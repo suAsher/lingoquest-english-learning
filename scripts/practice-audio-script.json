@@ -1,0 +1,1882 @@
+{
+  "revision": "practice-aac-v1",
+  "provenance": "Original LingoQuest scripts; local macOS synthesized speech, not human recordings.",
+  "units": [
+    "introductions",
+    "drinks",
+    "directions",
+    "corrections",
+    "shopping",
+    "appointments",
+    "routines",
+    "preferences",
+    "help",
+    "stories",
+    "plans",
+    "everyday-mission"
+  ],
+  "entries": [
+    {
+      "id": "f522f21963f536755f4eecff",
+      "text": "Hi! I'm Alex. What's your name?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/f522f21963f536755f4eecff.m4a"
+    },
+    {
+      "id": "472b5788e1be827fc7d165dd",
+      "text": "My name is Lin.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/472b5788e1be827fc7d165dd.m4a"
+    },
+    {
+      "id": "8cf818d23afa600d8f6fe837",
+      "text": "Nice to meet you, Lin.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/8cf818d23afa600d8f6fe837.m4a"
+    },
+    {
+      "id": "71e6c74a3059ef5aecb86271",
+      "text": "Could you say your name again?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/71e6c74a3059ef5aecb86271.m4a"
+    },
+    {
+      "id": "da4fd983e6d18e439ddbf759",
+      "text": "Alex. A-L-E-X.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/da4fd983e6d18e439ddbf759.m4a"
+    },
+    {
+      "id": "2596c4ee0b9278b4d1913166",
+      "text": "Alex. Nice to meet you, too.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/2596c4ee0b9278b4d1913166.m4a"
+    },
+    {
+      "id": "3a70391d8b625f5445298905",
+      "text": "What's your name?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/3a70391d8b625f5445298905.m4a"
+    },
+    {
+      "id": "627309eee9de90bc37fdfb3a",
+      "text": "Could you say that again?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/627309eee9de90bc37fdfb3a.m4a"
+    },
+    {
+      "id": "211c9bdf37a003132613fc72",
+      "text": "Hi! What's your name?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/211c9bdf37a003132613fc72.m4a"
+    },
+    {
+      "id": "9cfa1ffef897702797b0b32d",
+      "text": "I'm Lin.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/9cfa1ffef897702797b0b32d.m4a"
+    },
+    {
+      "id": "1354cd47d427a5b00f63d9a6",
+      "text": "Hi! I'm new here.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/1354cd47d427a5b00f63d9a6.m4a"
+    },
+    {
+      "id": "05579537db21b8769036325d",
+      "text": "May I ask your name?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/05579537db21b8769036325d.m4a"
+    },
+    {
+      "id": "d2cdf0f500997d56a50053a1",
+      "text": "My name is Charlie.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/d2cdf0f500997d56a50053a1.m4a"
+    },
+    {
+      "id": "30cb8834d46bdcae7bc9957d",
+      "text": "Could you repeat that, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/30cb8834d46bdcae7bc9957d.m4a"
+    },
+    {
+      "id": "c2113cbef424d495bde279f9",
+      "text": "Hello. Your name, please?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/c2113cbef424d495bde279f9.m4a"
+    },
+    {
+      "id": "56cf1d0b992ae8cd715301d9",
+      "text": "My name is Mei.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/56cf1d0b992ae8cd715301d9.m4a"
+    },
+    {
+      "id": "e96de09904034e1e03a0793f",
+      "text": "I'm Mei.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/e96de09904034e1e03a0793f.m4a"
+    },
+    {
+      "id": "4c1190b628d5eeed06e059b1",
+      "text": "Hello! I live next door.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/4c1190b628d5eeed06e059b1.m4a"
+    },
+    {
+      "id": "7ad9a434e2c18bde1820acb4",
+      "text": "Hello, this is Robin.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7ad9a434e2c18bde1820acb4.m4a"
+    },
+    {
+      "id": "db9240e1f3fe9909c06ef268",
+      "text": "Welcome! Could you introduce yourself?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/db9240e1f3fe9909c06ef268.m4a"
+    },
+    {
+      "id": "195f36ac72af684fccbbcff4",
+      "text": "My name is Sam.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/195f36ac72af684fccbbcff4.m4a"
+    },
+    {
+      "id": "a790b9436172e4d37f287067",
+      "text": "I'm Sam.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/a790b9436172e4d37f287067.m4a"
+    },
+    {
+      "id": "a024365331e25ec0a89977e9",
+      "text": "Hi! What would you like?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/a024365331e25ec0a89977e9.m4a"
+    },
+    {
+      "id": "c02a2e2d261d7794cf2be846",
+      "text": "I'd like a coffee, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/c02a2e2d261d7794cf2be846.m4a"
+    },
+    {
+      "id": "6329749760c8cdca0b8415ee",
+      "text": "Small or large?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/6329749760c8cdca0b8415ee.m4a"
+    },
+    {
+      "id": "f54b6ca953a658fbd21f7419",
+      "text": "Small, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/f54b6ca953a658fbd21f7419.m4a"
+    },
+    {
+      "id": "cad6643150f253ef147acbe6",
+      "text": "Anything else?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/cad6643150f253ef147acbe6.m4a"
+    },
+    {
+      "id": "346cf75976884a6231b716e7",
+      "text": "That's all, thank you.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/346cf75976884a6231b716e7.m4a"
+    },
+    {
+      "id": "97695b700d571494a5cb9807",
+      "text": "What would you like?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/97695b700d571494a5cb9807.m4a"
+    },
+    {
+      "id": "00f0a7be82fd251c85b60945",
+      "text": "Could I have a coffee, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/00f0a7be82fd251c85b60945.m4a"
+    },
+    {
+      "id": "900d99c467cf34615463680a",
+      "text": "A small one, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/900d99c467cf34615463680a.m4a"
+    },
+    {
+      "id": "94684c2506f3298a90caace3",
+      "text": "Hello! What can I get you?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/94684c2506f3298a90caace3.m4a"
+    },
+    {
+      "id": "e7c9e029034160a8c379ed5d",
+      "text": "I'd like a tea, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/e7c9e029034160a8c379ed5d.m4a"
+    },
+    {
+      "id": "00dacc6c21d7baf2bc6a0861",
+      "text": "Could I have a tea, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/00dacc6c21d7baf2bc6a0861.m4a"
+    },
+    {
+      "id": "a6d2015c6b70eb9386fe1ba8",
+      "text": "Nothing else, thank you.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/a6d2015c6b70eb9386fe1ba8.m4a"
+    },
+    {
+      "id": "109c0ee25bb67447b7e6636c",
+      "text": "What would you like to drink?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/109c0ee25bb67447b7e6636c.m4a"
+    },
+    {
+      "id": "4c241369ad358b7eda4e2158",
+      "text": "I'd like a juice, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/4c241369ad358b7eda4e2158.m4a"
+    },
+    {
+      "id": "0001a4528d61b477358bc66f",
+      "text": "Could I have a juice, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/0001a4528d61b477358bc66f.m4a"
+    },
+    {
+      "id": "5f6a7af82a759363f2573fcd",
+      "text": "Would you like a small or a large one?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/5f6a7af82a759363f2573fcd.m4a"
+    },
+    {
+      "id": "cac361918615e28a843ada06",
+      "text": "Large, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/cac361918615e28a843ada06.m4a"
+    },
+    {
+      "id": "20e7177b1241e3588b67f38c",
+      "text": "A large one, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/20e7177b1241e3588b67f38c.m4a"
+    },
+    {
+      "id": "c3a921e9cc60033afefebc8c",
+      "text": "Would you like anything else with that?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/c3a921e9cc60033afefebc8c.m4a"
+    },
+    {
+      "id": "18c8f86d1e5974863116f35e",
+      "text": "Excuse me. Where is the station?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/18c8f86d1e5974863116f35e.m4a"
+    },
+    {
+      "id": "48ae53448e00829a72f2f5f9",
+      "text": "Go straight. It's on the left.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/48ae53448e00829a72f2f5f9.m4a"
+    },
+    {
+      "id": "593eea9d4a03f16f19253bc0",
+      "text": "Could you speak slowly, please?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/593eea9d4a03f16f19253bc0.m4a"
+    },
+    {
+      "id": "a74ac0f86b03f75fdd1f6d72",
+      "text": "Go straight. Then look to your left.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/a74ac0f86b03f75fdd1f6d72.m4a"
+    },
+    {
+      "id": "a2e8dfa0715cd5ef892133b8",
+      "text": "Is it on the left?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/a2e8dfa0715cd5ef892133b8.m4a"
+    },
+    {
+      "id": "2280dfd9daab4e6df2aee5cb",
+      "text": "Yes, on the left.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/2280dfd9daab4e6df2aee5cb.m4a"
+    },
+    {
+      "id": "aecfe0705e0e68a81ee24498",
+      "text": "Where is the station?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/aecfe0705e0e68a81ee24498.m4a"
+    },
+    {
+      "id": "0e8a4d759eaea0a2266ecb82",
+      "text": "Could you speak more slowly?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/0e8a4d759eaea0a2266ecb82.m4a"
+    },
+    {
+      "id": "7b38ab38eb9ae6fba01584fb",
+      "text": "Hello. Can I help you?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7b38ab38eb9ae6fba01584fb.m4a"
+    },
+    {
+      "id": "7e2fc8e72437884f12174709",
+      "text": "Could you tell me where the station is?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/7e2fc8e72437884f12174709.m4a"
+    },
+    {
+      "id": "8496dd37dcc0dbfcc4440359",
+      "text": "It's on the left.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/8496dd37dcc0dbfcc4440359.m4a"
+    },
+    {
+      "id": "b2cbb827b627d92880fcd711",
+      "text": "On the left?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/b2cbb827b627d92880fcd711.m4a"
+    },
+    {
+      "id": "665d41ada89fc92a3eff4747",
+      "text": "Go straight past the shop, then turn right.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/665d41ada89fc92a3eff4747.m4a"
+    },
+    {
+      "id": "1d1f182dd3112a6906a6f4c7",
+      "text": "Could you say that more slowly, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/1d1f182dd3112a6906a6f4c7.m4a"
+    },
+    {
+      "id": "1db015838bafa3848f475ccd",
+      "text": "Are you looking for something?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/1db015838bafa3848f475ccd.m4a"
+    },
+    {
+      "id": "d1ac0af0b3a4dd5b9cf9dca7",
+      "text": "Where is the cafe?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d1ac0af0b3a4dd5b9cf9dca7.m4a"
+    },
+    {
+      "id": "19b61854a62a0cbd9bb7f557",
+      "text": "Could you tell me where the cafe is?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/19b61854a62a0cbd9bb7f557.m4a"
+    },
+    {
+      "id": "5eb231fbea032d0248a22cc2",
+      "text": "The bathroom is on your right.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/5eb231fbea032d0248a22cc2.m4a"
+    },
+    {
+      "id": "6c3ac8f815cfbce6e635bae7",
+      "text": "Is it on the right?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/6c3ac8f815cfbce6e635bae7.m4a"
+    },
+    {
+      "id": "609b6b953c94acedd3ee7efb",
+      "text": "On the right?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/609b6b953c94acedd3ee7efb.m4a"
+    },
+    {
+      "id": "e6fc8c0f7ceec889109ce4ee",
+      "text": "Platform two is downstairs, next to the ticket office.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/e6fc8c0f7ceec889109ce4ee.m4a"
+    },
+    {
+      "id": "5c5a301fbfd8bd71e5e2320b",
+      "text": "Where are you trying to go?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/5c5a301fbfd8bd71e5e2320b.m4a"
+    },
+    {
+      "id": "ff1a7ab0c7a96d54b50014bd",
+      "text": "I'd like a small coffee, please.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/ff1a7ab0c7a96d54b50014bd.m4a"
+    },
+    {
+      "id": "bf7abb32be767bb71c1f435f",
+      "text": "A large coffee?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/bf7abb32be767bb71c1f435f.m4a"
+    },
+    {
+      "id": "19f4c40519d082c4ca529d1d",
+      "text": "No, I meant a small coffee.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/19f4c40519d082c4ca529d1d.m4a"
+    },
+    {
+      "id": "bd7df509518d282220ea6292",
+      "text": "Two small coffees?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/bd7df509518d282220ea6292.m4a"
+    },
+    {
+      "id": "423bcfb9dcb8091a41f42ad4",
+      "text": "One small coffee, please.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/423bcfb9dcb8091a41f42ad4.m4a"
+    },
+    {
+      "id": "72637c4d52107feafd4a2b51",
+      "text": "One small coffee.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/72637c4d52107feafd4a2b51.m4a"
+    },
+    {
+      "id": "3e8f252b278d75dea749a25b",
+      "text": "Yes, that's right.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/3e8f252b278d75dea749a25b.m4a"
+    },
+    {
+      "id": "10e2d30fe59d9d0c557ff1e9",
+      "text": "One, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/10e2d30fe59d9d0c557ff1e9.m4a"
+    },
+    {
+      "id": "9f91c19eb70a9bca8c5ac472",
+      "text": "No, a small coffee, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/9f91c19eb70a9bca8c5ac472.m4a"
+    },
+    {
+      "id": "24b9b75f31ae3f2225a8191c",
+      "text": "No, just one small coffee.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/24b9b75f31ae3f2225a8191c.m4a"
+    },
+    {
+      "id": "d043974e641624e8032d9c4a",
+      "text": "One tea? Sorry, one coffee?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/d043974e641624e8032d9c4a.m4a"
+    },
+    {
+      "id": "d3932932457acf077852e2f2",
+      "text": "No, I meant a tea.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d3932932457acf077852e2f2.m4a"
+    },
+    {
+      "id": "6f0f4fdb3a9904647115f464",
+      "text": "A tea, please, not a coffee.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/6f0f4fdb3a9904647115f464.m4a"
+    },
+    {
+      "id": "3c9b1480a76bdcd61a921f8d",
+      "text": "One tea. Is that right?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/3c9b1480a76bdcd61a921f8d.m4a"
+    },
+    {
+      "id": "2fe3d14dff76814d85389e53",
+      "text": "Yes, one tea, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/2fe3d14dff76814d85389e53.m4a"
+    },
+    {
+      "id": "c444a5cf618ccac5f1ff934f",
+      "text": "One sandwich?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/c444a5cf618ccac5f1ff934f.m4a"
+    },
+    {
+      "id": "90d66cc3b91c3428be5ed230",
+      "text": "Two sandwiches, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/90d66cc3b91c3428be5ed230.m4a"
+    },
+    {
+      "id": "014d036face04802a8539ac6",
+      "text": "No, I meant two sandwiches.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/014d036face04802a8539ac6.m4a"
+    },
+    {
+      "id": "3680f9a12e67f229c7a9ce59",
+      "text": "Here's your small juice.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/3680f9a12e67f229c7a9ce59.m4a"
+    },
+    {
+      "id": "a0e63b7d50357190740b6580",
+      "text": "Sorry, I meant a large juice.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/a0e63b7d50357190740b6580.m4a"
+    },
+    {
+      "id": "aee97ffecc51e163bcde411d",
+      "text": "No, a large juice, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/aee97ffecc51e163bcde411d.m4a"
+    },
+    {
+      "id": "22ea7e5de5e47396d918239b",
+      "text": "Two sandwiches. Is that correct?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/22ea7e5de5e47396d918239b.m4a"
+    },
+    {
+      "id": "cf393dc08d252903203f1883",
+      "text": "Yes, two sandwiches, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/cf393dc08d252903203f1883.m4a"
+    },
+    {
+      "id": "91569688d5d4f0820d95ed5f",
+      "text": "How much is this bag?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/91569688d5d4f0820d95ed5f.m4a"
+    },
+    {
+      "id": "36b5943039c955c3662ec869",
+      "text": "It's twenty dollars.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/36b5943039c955c3662ec869.m4a"
+    },
+    {
+      "id": "2fbe2e64724b31f0551efa3a",
+      "text": "Do you have a cheaper one?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/2fbe2e64724b31f0551efa3a.m4a"
+    },
+    {
+      "id": "70fe685a9b3014026f4556e1",
+      "text": "This blue bag is ten dollars.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/70fe685a9b3014026f4556e1.m4a"
+    },
+    {
+      "id": "96c65716dec9dabb2bbee9b6",
+      "text": "Ten dollars?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/96c65716dec9dabb2bbee9b6.m4a"
+    },
+    {
+      "id": "52eb56ebb1ce4bd8e380190b",
+      "text": "Yes, ten.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/52eb56ebb1ce4bd8e380190b.m4a"
+    },
+    {
+      "id": "b47e9d64dd1a6ed029f4ca2b",
+      "text": "I'll take it.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/b47e9d64dd1a6ed029f4ca2b.m4a"
+    },
+    {
+      "id": "e888d80e1a6abbb2dad00406",
+      "text": "How much is this?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/e888d80e1a6abbb2dad00406.m4a"
+    },
+    {
+      "id": "bc58f36526693e704a73a10e",
+      "text": "Can I help you?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/bc58f36526693e704a73a10e.m4a"
+    },
+    {
+      "id": "50cba663d4ee6393a8da5ffb",
+      "text": "How much does this bag cost?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/50cba663d4ee6393a8da5ffb.m4a"
+    },
+    {
+      "id": "a5c1a0a27f219040fc1daf01",
+      "text": "Is there a cheaper one?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/a5c1a0a27f219040fc1daf01.m4a"
+    },
+    {
+      "id": "9444228ca28aed4a57cf97a6",
+      "text": "That's a nice notebook.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/9444228ca28aed4a57cf97a6.m4a"
+    },
+    {
+      "id": "b6ab0bd8c8f5e0faa31b26f0",
+      "text": "How much is this notebook?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/b6ab0bd8c8f5e0faa31b26f0.m4a"
+    },
+    {
+      "id": "f87f0c04d1d4430fa31bc952",
+      "text": "How much does this notebook cost?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/f87f0c04d1d4430fa31bc952.m4a"
+    },
+    {
+      "id": "427bc4981879c2f79ec5da6f",
+      "text": "This one is five dollars.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/427bc4981879c2f79ec5da6f.m4a"
+    },
+    {
+      "id": "f060da0702242ccf55610b00",
+      "text": "I'll take this one, please.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/f060da0702242ccf55610b00.m4a"
+    },
+    {
+      "id": "96f76a92d12017c26b3a8782",
+      "text": "This umbrella is thirty dollars.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/96f76a92d12017c26b3a8782.m4a"
+    },
+    {
+      "id": "e7f980032a6349fbf703c1ef",
+      "text": "Do you have a cheaper umbrella?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/e7f980032a6349fbf703c1ef.m4a"
+    },
+    {
+      "id": "31c784c9569d1c29af414ac3",
+      "text": "This one is ten dollars. Would you like it?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/31c784c9569d1c29af414ac3.m4a"
+    },
+    {
+      "id": "98c7c58c0009dce8ff530e72",
+      "text": "Are you interested in that umbrella?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/98c7c58c0009dce8ff530e72.m4a"
+    },
+    {
+      "id": "40e8f3976a4a25f1cbb3261d",
+      "text": "How much is this umbrella?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/40e8f3976a4a25f1cbb3261d.m4a"
+    },
+    {
+      "id": "8369a51b208bbd6e35c9fa3e",
+      "text": "How much does this umbrella cost?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/8369a51b208bbd6e35c9fa3e.m4a"
+    },
+    {
+      "id": "08e22f750942ef2c7d339342",
+      "text": "Are you free at three?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/08e22f750942ef2c7d339342.m4a"
+    },
+    {
+      "id": "06e147ab121de7cb10f2a301",
+      "text": "Sorry, I'm busy at three.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/06e147ab121de7cb10f2a301.m4a"
+    },
+    {
+      "id": "c4837786d936915d030b67e8",
+      "text": "How about four?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/c4837786d936915d030b67e8.m4a"
+    },
+    {
+      "id": "dea6849642f3a33ea9926a7c",
+      "text": "Four works for me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/dea6849642f3a33ea9926a7c.m4a"
+    },
+    {
+      "id": "80190ac3ab88c6d4022ab866",
+      "text": "Let's meet at the cafe.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/80190ac3ab88c6d4022ab866.m4a"
+    },
+    {
+      "id": "112b35065123d7ff9ce0ab60",
+      "text": "Great. See you there at four.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/112b35065123d7ff9ce0ab60.m4a"
+    },
+    {
+      "id": "f8109a03a658f21b4143e4de",
+      "text": "When would you like to meet?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/f8109a03a658f21b4143e4de.m4a"
+    },
+    {
+      "id": "a729c6dcb9ae0372371bbf75",
+      "text": "Are you available at three?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/a729c6dcb9ae0372371bbf75.m4a"
+    },
+    {
+      "id": "06741d0fa7d76a28a8412d62",
+      "text": "I'm busy at three.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/06741d0fa7d76a28a8412d62.m4a"
+    },
+    {
+      "id": "8892627cfab7c4d27c546eb4",
+      "text": "Would four work for you?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/8892627cfab7c4d27c546eb4.m4a"
+    },
+    {
+      "id": "0dcfdb9e01efa396caf7921b",
+      "text": "Where shall we meet?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/0dcfdb9e01efa396caf7921b.m4a"
+    },
+    {
+      "id": "3e15a171b7b2b6b528816263",
+      "text": "How about meeting at the cafe?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/3e15a171b7b2b6b528816263.m4a"
+    },
+    {
+      "id": "9cc9a292d690893fd579ac5f",
+      "text": "I'm free tomorrow afternoon.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/9cc9a292d690893fd579ac5f.m4a"
+    },
+    {
+      "id": "26c3171587d44113e0eb61f1",
+      "text": "Are you free at two tomorrow?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/26c3171587d44113e0eb61f1.m4a"
+    },
+    {
+      "id": "af0a6b856b19b6ffc98c9827",
+      "text": "Are you available at two tomorrow?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/af0a6b856b19b6ffc98c9827.m4a"
+    },
+    {
+      "id": "78942f45e29268ac1f8a3460",
+      "text": "Two doesn't work for me.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/78942f45e29268ac1f8a3460.m4a"
+    },
+    {
+      "id": "52973362e77693ed29e8f740",
+      "text": "How about five?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/52973362e77693ed29e8f740.m4a"
+    },
+    {
+      "id": "441a938bdccd4f3251d406a2",
+      "text": "Would five work for you?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/441a938bdccd4f3251d406a2.m4a"
+    },
+    {
+      "id": "f59c20600bd5f3e77070623a",
+      "text": "Where should I meet you?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/f59c20600bd5f3e77070623a.m4a"
+    },
+    {
+      "id": "fd2d8a77fcb95354efcd0dc6",
+      "text": "Let's meet at the station.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/fd2d8a77fcb95354efcd0dc6.m4a"
+    },
+    {
+      "id": "ab5871e078c19b44a89c48e7",
+      "text": "How about meeting at the station?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/ab5871e078c19b44a89c48e7.m4a"
+    },
+    {
+      "id": "caa725543348ec297bd3ac56",
+      "text": "Tomorrow afternoon could work.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/caa725543348ec297bd3ac56.m4a"
+    },
+    {
+      "id": "a9aaf431a9e00e944d1cecbd",
+      "text": "Are you free at five tomorrow?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/a9aaf431a9e00e944d1cecbd.m4a"
+    },
+    {
+      "id": "e1a8e16d5a886741ad54274e",
+      "text": "Are you available at five tomorrow?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/e1a8e16d5a886741ad54274e.m4a"
+    },
+    {
+      "id": "a6c8ac97138d20d7456a248c",
+      "text": "What time do you get up?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/a6c8ac97138d20d7456a248c.m4a"
+    },
+    {
+      "id": "7b7ef44e48f6bfe997c3d8e7",
+      "text": "I get up at seven.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/7b7ef44e48f6bfe997c3d8e7.m4a"
+    },
+    {
+      "id": "6dff9d51ead24811f56a58af",
+      "text": "How do you get to work?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/6dff9d51ead24811f56a58af.m4a"
+    },
+    {
+      "id": "953ee05d544a31373265e3a7",
+      "text": "I usually walk to work.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/953ee05d544a31373265e3a7.m4a"
+    },
+    {
+      "id": "9b7c2b0a55503f5addb812e7",
+      "text": "That's a good habit.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/9b7c2b0a55503f5addb812e7.m4a"
+    },
+    {
+      "id": "cf9f2b26a28d22eeaea477e7",
+      "text": "How often do you exercise?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/cf9f2b26a28d22eeaea477e7.m4a"
+    },
+    {
+      "id": "9292b41443125d11e6e5d803",
+      "text": "Twice a week.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/9292b41443125d11e6e5d803.m4a"
+    },
+    {
+      "id": "1abd417696a62bb7e15a44ea",
+      "text": "I usually get up at seven.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/1abd417696a62bb7e15a44ea.m4a"
+    },
+    {
+      "id": "2e74a928bbc377dbadd8c55d",
+      "text": "I walk to work most days.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/2e74a928bbc377dbadd8c55d.m4a"
+    },
+    {
+      "id": "ddff5f7bdf4bc0139fd447a7",
+      "text": "I like exercising.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/ddff5f7bdf4bc0139fd447a7.m4a"
+    },
+    {
+      "id": "1eb5270200cc59c55cd9724c",
+      "text": "How many times a week do you exercise?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/1eb5270200cc59c55cd9724c.m4a"
+    },
+    {
+      "id": "5edc98e1a8f9bb814046278c",
+      "text": "When do you have breakfast?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/5edc98e1a8f9bb814046278c.m4a"
+    },
+    {
+      "id": "bfe463c7e8e0eadbba8b0588",
+      "text": "I have breakfast at eight.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/bfe463c7e8e0eadbba8b0588.m4a"
+    },
+    {
+      "id": "316e63176643270867d746e2",
+      "text": "I usually have breakfast at eight.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/316e63176643270867d746e2.m4a"
+    },
+    {
+      "id": "bca529ec56a1a4057bd8aae9",
+      "text": "Do you usually take the bus to work?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/bca529ec56a1a4057bd8aae9.m4a"
+    },
+    {
+      "id": "7799f7567d43a873c3a39de3",
+      "text": "No, I usually walk to work.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/7799f7567d43a873c3a39de3.m4a"
+    },
+    {
+      "id": "b457f97866abc77f71a03059",
+      "text": "I really like cooking.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/b457f97866abc77f71a03059.m4a"
+    },
+    {
+      "id": "07de6cfd2e7cd353d426da2e",
+      "text": "How often do you cook?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/07de6cfd2e7cd353d426da2e.m4a"
+    },
+    {
+      "id": "810e54c7d4e186ef8e51f4b4",
+      "text": "How many times a week do you cook?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/810e54c7d4e186ef8e51f4b4.m4a"
+    },
+    {
+      "id": "121abaf937b00df805fc466b",
+      "text": "What time do you start work?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/121abaf937b00df805fc466b.m4a"
+    },
+    {
+      "id": "d9aeb0d6046b0f6d6af0d8cd",
+      "text": "I start work at nine.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d9aeb0d6046b0f6d6af0d8cd.m4a"
+    },
+    {
+      "id": "45a1cc61d1669e20a1e032e6",
+      "text": "I usually start work at nine.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/45a1cc61d1669e20a1e032e6.m4a"
+    },
+    {
+      "id": "02d40b492816438980f399c0",
+      "text": "Do you like tea or coffee?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/02d40b492816438980f399c0.m4a"
+    },
+    {
+      "id": "7f0beda3232372e572cd23e7",
+      "text": "I like tea.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/7f0beda3232372e572cd23e7.m4a"
+    },
+    {
+      "id": "b7cab7c2c23ce14c2d5e492c",
+      "text": "Why do you like it?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/b7cab7c2c23ce14c2d5e492c.m4a"
+    },
+    {
+      "id": "2491bb717fd89e6e71d6c0af",
+      "text": "Because it's relaxing. How about you?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/2491bb717fd89e6e71d6c0af.m4a"
+    },
+    {
+      "id": "c1aa5c438ba8e099bb4b449a",
+      "text": "I like coffee.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/c1aa5c438ba8e099bb4b449a.m4a"
+    },
+    {
+      "id": "9c673357dc725204ab3e2eae",
+      "text": "Why do you like coffee?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/9c673357dc725204ab3e2eae.m4a"
+    },
+    {
+      "id": "7dd62657ee6c2d1fd71f4b23",
+      "text": "Because I like the taste.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7dd62657ee6c2d1fd71f4b23.m4a"
+    },
+    {
+      "id": "f5dbcd956c3807690a3f9f08",
+      "text": "Because it's relaxing.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/f5dbcd956c3807690a3f9f08.m4a"
+    },
+    {
+      "id": "4c1abee46a461a528f4f0314",
+      "text": "How about you?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/4c1abee46a461a528f4f0314.m4a"
+    },
+    {
+      "id": "23a7cd58c1d2bb3bab54f13a",
+      "text": "Do you prefer tea or coffee?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/23a7cd58c1d2bb3bab54f13a.m4a"
+    },
+    {
+      "id": "baba781418784eed3fee1463",
+      "text": "I prefer tea.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/baba781418784eed3fee1463.m4a"
+    },
+    {
+      "id": "7ffff22169f44e86d797a048",
+      "text": "Why do you like tea?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7ffff22169f44e86d797a048.m4a"
+    },
+    {
+      "id": "69bbab611d5cae0925ec55d1",
+      "text": "I like it because it's relaxing.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/69bbab611d5cae0925ec55d1.m4a"
+    },
+    {
+      "id": "7086880a52dde7d058bc92bf",
+      "text": "That sounds nice.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7086880a52dde7d058bc92bf.m4a"
+    },
+    {
+      "id": "1dbc0f74c99e320c341d0a3e",
+      "text": "What about you?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/1dbc0f74c99e320c341d0a3e.m4a"
+    },
+    {
+      "id": "7d3df6263cbb85b987a67d29",
+      "text": "What do you like doing at weekends?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7d3df6263cbb85b987a67d29.m4a"
+    },
+    {
+      "id": "57ad275ef53533e84e5fd7de",
+      "text": "I like swimming.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/57ad275ef53533e84e5fd7de.m4a"
+    },
+    {
+      "id": "313d8ee0bcbe74706e48a278",
+      "text": "I enjoy swimming.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/313d8ee0bcbe74706e48a278.m4a"
+    },
+    {
+      "id": "54c38ad061862b1c7f0ef17e",
+      "text": "Why do you like listening to music?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/54c38ad061862b1c7f0ef17e.m4a"
+    },
+    {
+      "id": "0eb00ffa0c3a9ce7ef60f21e",
+      "text": "Because it helps me relax.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/0eb00ffa0c3a9ce7ef60f21e.m4a"
+    },
+    {
+      "id": "51ce8706d9f3d5a598e8d7c5",
+      "text": "Swimming sounds fun.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/51ce8706d9f3d5a598e8d7c5.m4a"
+    },
+    {
+      "id": "30604227d0cd7dec09d3e021",
+      "text": "What do you like doing?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/30604227d0cd7dec09d3e021.m4a"
+    },
+    {
+      "id": "ea7bfe28d1377141de5ef899",
+      "text": "What do you like listening to?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/ea7bfe28d1377141de5ef899.m4a"
+    },
+    {
+      "id": "d6a04b899cdd7080e07c80cb",
+      "text": "I like listening to music.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d6a04b899cdd7080e07c80cb.m4a"
+    },
+    {
+      "id": "8e7eb0aa091b2d5bb260c659",
+      "text": "I enjoy listening to music.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/8e7eb0aa091b2d5bb260c659.m4a"
+    },
+    {
+      "id": "cfb9617318f54e98919891c0",
+      "text": "Excuse me. Can you help me?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/cfb9617318f54e98919891c0.m4a"
+    },
+    {
+      "id": "dfc19de491acf6fb34805224",
+      "text": "Of course. What's the problem?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/dfc19de491acf6fb34805224.m4a"
+    },
+    {
+      "id": "ee00345f73ba66c35a6a4d99",
+      "text": "I can't open the door.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/ee00345f73ba66c35a6a4d99.m4a"
+    },
+    {
+      "id": "96529d40e94ca7c31c8fbcba",
+      "text": "Let me check your key.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/96529d40e94ca7c31c8fbcba.m4a"
+    },
+    {
+      "id": "31a423fc5ab7d3b4819c7ba2",
+      "text": "Thank you. Could you show me?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/31a423fc5ab7d3b4819c7ba2.m4a"
+    },
+    {
+      "id": "8e879e39b4e90e9d7eead7a1",
+      "text": "Yes. Turn the key to the right.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/8e879e39b4e90e9d7eead7a1.m4a"
+    },
+    {
+      "id": "4c47f4d04f66af002e508948",
+      "text": "Can you help me?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/4c47f4d04f66af002e508948.m4a"
+    },
+    {
+      "id": "608eba07a1503823c2b6b892",
+      "text": "It's something for opening a bottle.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/608eba07a1503823c2b6b892.m4a"
+    },
+    {
+      "id": "5cfd43f5ce6fca4fcbe12439",
+      "text": "Hello!",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/5cfd43f5ce6fca4fcbe12439.m4a"
+    },
+    {
+      "id": "c73da2883f50641b6293ea32",
+      "text": "Could you help me, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/c73da2883f50641b6293ea32.m4a"
+    },
+    {
+      "id": "00a7bcd2a53f715293033fdc",
+      "text": "What's the problem?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/00a7bcd2a53f715293033fdc.m4a"
+    },
+    {
+      "id": "34b917e7e2a3e8bc0b7b2603",
+      "text": "The door won't open.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/34b917e7e2a3e8bc0b7b2603.m4a"
+    },
+    {
+      "id": "449e35ba85c9a88a11931033",
+      "text": "What are you looking for?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/449e35ba85c9a88a11931033.m4a"
+    },
+    {
+      "id": "27155bab7ff4490d2fe4fda5",
+      "text": "I'm looking for something to open a bottle.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/27155bab7ff4490d2fe4fda5.m4a"
+    },
+    {
+      "id": "93093a620eb12831d0b4c50e",
+      "text": "I need something for opening a bottle.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/93093a620eb12831d0b4c50e.m4a"
+    },
+    {
+      "id": "7f4e8726f2dd705052844909",
+      "text": "What can't you do?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7f4e8726f2dd705052844909.m4a"
+    },
+    {
+      "id": "2d51bf420b634921ea19ff74",
+      "text": "I can't open this page.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/2d51bf420b634921ea19ff74.m4a"
+    },
+    {
+      "id": "466e0be27fa227e58b913822",
+      "text": "This page won't open.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/466e0be27fa227e58b913822.m4a"
+    },
+    {
+      "id": "3a4c6a1ec49d34c59307e249",
+      "text": "Good morning.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/3a4c6a1ec49d34c59307e249.m4a"
+    },
+    {
+      "id": "9a04fc62698d6d7eed07994a",
+      "text": "What do you need?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/9a04fc62698d6d7eed07994a.m4a"
+    },
+    {
+      "id": "827e9d21685631cedac7bcda",
+      "text": "I need something to cut paper.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/827e9d21685631cedac7bcda.m4a"
+    },
+    {
+      "id": "9358049326d2551b400c0145",
+      "text": "I'm looking for something for cutting paper.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/9358049326d2551b400c0145.m4a"
+    },
+    {
+      "id": "9957eb23d0b65fbb74665959",
+      "text": "What do you need help with?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/9957eb23d0b65fbb74665959.m4a"
+    },
+    {
+      "id": "ada52b514b71711433d0fa4d",
+      "text": "I can't open this bag.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/ada52b514b71711433d0fa4d.m4a"
+    },
+    {
+      "id": "f6fbeaf4aace2d924fb99ed8",
+      "text": "This bag won't open.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/f6fbeaf4aace2d924fb99ed8.m4a"
+    },
+    {
+      "id": "7bfd8e15a5b1bf64b4524f64",
+      "text": "What did you do yesterday?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7bfd8e15a5b1bf64b4524f64.m4a"
+    },
+    {
+      "id": "776855fa20cc94b1c98ee94f",
+      "text": "I went to the park.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/776855fa20cc94b1c98ee94f.m4a"
+    },
+    {
+      "id": "7dd912ddbbfd9fedffb88935",
+      "text": "What happened next?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/7dd912ddbbfd9fedffb88935.m4a"
+    },
+    {
+      "id": "088747dd6b3ad1a9dae0232e",
+      "text": "It started to rain. Then I called a friend.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/088747dd6b3ad1a9dae0232e.m4a"
+    },
+    {
+      "id": "92b431d5308dbe24afbf8f3a",
+      "text": "Did your friend help?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/92b431d5308dbe24afbf8f3a.m4a"
+    },
+    {
+      "id": "cb90ceba2a738fd2b73d9ce6",
+      "text": "Yes. In the end, everything was fine.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/cb90ceba2a738fd2b73d9ce6.m4a"
+    },
+    {
+      "id": "8eb4c3bb6085c5ee8fa4e2ef",
+      "text": "Then I called a friend.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/8eb4c3bb6085c5ee8fa4e2ef.m4a"
+    },
+    {
+      "id": "d5704ced82fc54a7597dd35a",
+      "text": "In the end, everything was fine.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d5704ced82fc54a7597dd35a.m4a"
+    },
+    {
+      "id": "7124869eaa39022cd45fb6e3",
+      "text": "I went to the park yesterday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/7124869eaa39022cd45fb6e3.m4a"
+    },
+    {
+      "id": "273b979a17c1a7cae232f302",
+      "text": "What did you do next?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/273b979a17c1a7cae232f302.m4a"
+    },
+    {
+      "id": "64f9aecdaaafef2096785f7e",
+      "text": "Next, I called a friend.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/64f9aecdaaafef2096785f7e.m4a"
+    },
+    {
+      "id": "f6076e8c66c353a83a1bbe54",
+      "text": "Was everything okay in the end?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/f6076e8c66c353a83a1bbe54.m4a"
+    },
+    {
+      "id": "ca3302114a6c8a3805e01157",
+      "text": "Yes, everything was fine in the end.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/ca3302114a6c8a3805e01157.m4a"
+    },
+    {
+      "id": "33970be7dc616ce77a90d9fa",
+      "text": "How did you spend yesterday morning?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/33970be7dc616ce77a90d9fa.m4a"
+    },
+    {
+      "id": "af006611f412949a6d38bec9",
+      "text": "I went to the market.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/af006611f412949a6d38bec9.m4a"
+    },
+    {
+      "id": "fcd16d76a2bda22974d6dc88",
+      "text": "I went to the market yesterday morning.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/fcd16d76a2bda22974d6dc88.m4a"
+    },
+    {
+      "id": "314843350869a288dbac4044",
+      "text": "What happened after you got home?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/314843350869a288dbac4044.m4a"
+    },
+    {
+      "id": "efa810a846b7474090f3e1d6",
+      "text": "Did it work out?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/efa810a846b7474090f3e1d6.m4a"
+    },
+    {
+      "id": "de131f2136e58fdee0d5e389",
+      "text": "Where did you go yesterday?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/de131f2136e58fdee0d5e389.m4a"
+    },
+    {
+      "id": "b79a3dea42e75a02e8a4d5eb",
+      "text": "I went to the station.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/b79a3dea42e75a02e8a4d5eb.m4a"
+    },
+    {
+      "id": "29902c4fe7f4fcb321c38a90",
+      "text": "I went to the station yesterday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/29902c4fe7f4fcb321c38a90.m4a"
+    },
+    {
+      "id": "1b453bf407672ff1a4a98d3b",
+      "text": "What are you going to do tomorrow?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/1b453bf407672ff1a4a98d3b.m4a"
+    },
+    {
+      "id": "534d2ea1dc2182e72a2489e1",
+      "text": "I'm going to visit a friend tomorrow.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/534d2ea1dc2182e72a2489e1.m4a"
+    },
+    {
+      "id": "10791499838da1d6522f069d",
+      "text": "Can we still meet on Saturday?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/10791499838da1d6522f069d.m4a"
+    },
+    {
+      "id": "d676b117cad2ee0abb65cd18",
+      "text": "I'm sorry, I can't make it.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d676b117cad2ee0abb65cd18.m4a"
+    },
+    {
+      "id": "9bedc6134f764621c471d125",
+      "text": "When would work for you?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/9bedc6134f764621c471d125.m4a"
+    },
+    {
+      "id": "2e2d28c6268d97b55b915f10",
+      "text": "Can we meet on Sunday instead?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/2e2d28c6268d97b55b915f10.m4a"
+    },
+    {
+      "id": "aed0ccf8aba0f91fa8d92ce4",
+      "text": "Sunday works for me.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/aed0ccf8aba0f91fa8d92ce4.m4a"
+    },
+    {
+      "id": "b0d281afbe49483b5048e780",
+      "text": "I can't make it.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/b0d281afbe49483b5048e780.m4a"
+    },
+    {
+      "id": "bb174cdb06b1a1e2e317c811",
+      "text": "Tomorrow, I'm going to visit a friend.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/bb174cdb06b1a1e2e317c811.m4a"
+    },
+    {
+      "id": "51fd8354b60a89441edb851b",
+      "text": "Will you be there on Saturday?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/51fd8354b60a89441edb851b.m4a"
+    },
+    {
+      "id": "8b209ecf2b2aa5bfa79e7bad",
+      "text": "Sorry, I can't make it on Saturday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/8b209ecf2b2aa5bfa79e7bad.m4a"
+    },
+    {
+      "id": "d46e7df54280a55dc760c447",
+      "text": "When can we meet instead?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/d46e7df54280a55dc760c447.m4a"
+    },
+    {
+      "id": "c1946c915cd537a8077ba2a6",
+      "text": "Could we meet on Sunday instead?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/c1946c915cd537a8077ba2a6.m4a"
+    },
+    {
+      "id": "3eb66a83774801a165512377",
+      "text": "Any plans for tomorrow?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/3eb66a83774801a165512377.m4a"
+    },
+    {
+      "id": "169325a715d8359eac429778",
+      "text": "I'm going to stay at home tomorrow.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/169325a715d8359eac429778.m4a"
+    },
+    {
+      "id": "3f7a9fe937d21f5668978cd6",
+      "text": "Tomorrow, I'm going to stay at home.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/3f7a9fe937d21f5668978cd6.m4a"
+    },
+    {
+      "id": "44eab78ed99874c8f190fc82",
+      "text": "Can you join us for dinner tonight?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/44eab78ed99874c8f190fc82.m4a"
+    },
+    {
+      "id": "8a361853432e7b743205f1c5",
+      "text": "Sorry, I can't make it tonight.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/8a361853432e7b743205f1c5.m4a"
+    },
+    {
+      "id": "dc7c09f6604f4d9c89872e28",
+      "text": "What day would be better?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/dc7c09f6604f4d9c89872e28.m4a"
+    },
+    {
+      "id": "bc1dbbb0e3e9f5582550ae64",
+      "text": "Can we meet on Monday instead?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/bc1dbbb0e3e9f5582550ae64.m4a"
+    },
+    {
+      "id": "d557fb41be2fc5769b42ac46",
+      "text": "Could we meet on Monday instead?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d557fb41be2fc5769b42ac46.m4a"
+    },
+    {
+      "id": "0f3b56150446d86406a0ffbd",
+      "text": "What are your plans for tomorrow?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/0f3b56150446d86406a0ffbd.m4a"
+    },
+    {
+      "id": "c59b14000575ef4c3fa5fc20",
+      "text": "I'm going to the market tomorrow.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/c59b14000575ef4c3fa5fc20.m4a"
+    },
+    {
+      "id": "d4345eff8672ab7adc6fd932",
+      "text": "I'm going to visit the market tomorrow.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/d4345eff8672ab7adc6fd932.m4a"
+    },
+    {
+      "id": "f66fb478a3f2fd78aca0423a",
+      "text": "It's on the left, next to the cafe.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/f66fb478a3f2fd78aca0423a.m4a"
+    },
+    {
+      "id": "b30b4da42aca5803f94bf61f",
+      "text": "Hello! What would you like?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/b30b4da42aca5803f94bf61f.m4a"
+    },
+    {
+      "id": "06c6ec028b25e8697fd63066",
+      "text": "I'm at the station. Can we meet at three?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/06c6ec028b25e8697fd63066.m4a"
+    },
+    {
+      "id": "3b7c18903469962705cb630c",
+      "text": "Sorry, I'm busy at three. How about four?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/3b7c18903469962705cb630c.m4a"
+    },
+    {
+      "id": "b03285af0e91d510ac1715bb",
+      "text": "Four is good. See you at the cafe.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/b03285af0e91d510ac1715bb.m4a"
+    },
+    {
+      "id": "6cd88c987a19591209c9b799",
+      "text": "Hello. Are you looking for somewhere?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/6cd88c987a19591209c9b799.m4a"
+    },
+    {
+      "id": "262c8c829188845276664c2c",
+      "text": "What can I get you?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/262c8c829188845276664c2c.m4a"
+    },
+    {
+      "id": "c47614aac0cf0fc7f08f8d4b",
+      "text": "Can we meet at three?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/c47614aac0cf0fc7f08f8d4b.m4a"
+    },
+    {
+      "id": "22255397310bd953eb2d8010",
+      "text": "Sorry, I can't meet at three. How about four?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/22255397310bd953eb2d8010.m4a"
+    },
+    {
+      "id": "21e4eb0972122c92e642113f",
+      "text": "Three doesn't work for me. Could we meet at four?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/21e4eb0972122c92e642113f.m4a"
+    },
+    {
+      "id": "4738a64553cbd7f18cff7ab5",
+      "text": "Sorry, we're out of coffee. We have tea.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/4738a64553cbd7f18cff7ab5.m4a"
+    },
+    {
+      "id": "03413dcfe77dae52502b1353",
+      "text": "Could I have a tea instead, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/03413dcfe77dae52502b1353.m4a"
+    },
+    {
+      "id": "28c0e817745ad3910d507fba",
+      "text": "Can I help you find something?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/28c0e817745ad3910d507fba.m4a"
+    },
+    {
+      "id": "348e2fa15b39f93145f9276a",
+      "text": "Sorry, I can't get there by four.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/348e2fa15b39f93145f9276a.m4a"
+    },
+    {
+      "id": "07392e910a62cb51b893fc1c",
+      "text": "We don't have tea today, but we have juice.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/practice/07392e910a62cb51b893fc1c.m4a"
+    },
+    {
+      "id": "903bf995cad653b11fa5c8e9",
+      "text": "Could I have a juice instead, please?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/practice/903bf995cad653b11fa5c8e9.m4a"
+    }
+  ]
+}

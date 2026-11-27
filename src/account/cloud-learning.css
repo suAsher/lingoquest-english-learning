@@ -1,0 +1,82 @@
+.account-cloud-panel {
+  margin-left: 246px;
+  padding: 14px 30px;
+  background: #edf5ef;
+  border-bottom: 1px solid #d7e5da;
+  color: #254b39;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.account-cloud-panel > span {
+  font-weight: 700;
+  margin-right: auto;
+}
+.account-cloud-panel button {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid #c5d8cc;
+  background: #fff;
+  color: #2b5b43;
+  cursor: pointer;
+  font: inherit;
+  min-height: 36px;
+}
+.account-cloud-panel button:hover:not(:disabled) {
+  background: #dcecdf;
+}
+.account-cloud-panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.account-cloud-panel button:focus-visible {
+  outline: 3px solid #69a98a;
+  outline-offset: 2px;
+}
+.account-cloud-panel section {
+  flex-basis: 100%;
+  padding: 14px 0;
+  border-top: 1px solid #c8dccf;
+}
+.account-cloud-panel section button {
+  margin: 4px 6px 4px 0;
+}
+.account-cloud-panel p {
+  flex-basis: 100%;
+  margin: 5px 0;
+}
+.account-cloud-panel [role="alert"] {
+  color: #a63b2f;
+}
+.account-cloud-panel ul {
+  padding-left: 20px;
+}
+.account-cloud-panel li {
+  margin: 6px 0;
+}
+@media (max-width: 1250px) {
+  .account-cloud-panel {
+    margin-left: 220px;
+  }
+}
+@media (max-width: 1050px) {
+  .account-cloud-panel {
+    margin-left: 192px;
+    padding: 12px 20px;
+  }
+}
+@media (max-width: 700px) {
+  .account-cloud-panel {
+    margin-left: 0;
+    padding: 12px 16px;
+  }
+  .account-cloud-panel > span {
+    flex-basis: 100%;
+  }
+  .account-cloud-panel button {
+    font-size: 12px;
+  }
+}

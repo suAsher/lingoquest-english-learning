@@ -1,0 +1,537 @@
+.curriculum-stage-tabs,
+.curriculum-map-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 25px 0;
+}
+.curriculum-stage-tab {
+  text-align: left;
+  border: 1px solid #dce5d4;
+  border-radius: 14px;
+  padding: 19px;
+  background: #fbfcf7;
+  color: #58724c;
+  min-width: 0;
+}
+.curriculum-stage-tab[aria-pressed="true"] {
+  border-color: #63876c;
+  background: #edf3e6;
+  box-shadow: 0 3px 12px #34593b08;
+}
+.curriculum-stage-tab .small-label {
+  color: #8c9c80;
+}
+.curriculum-stage-tab strong {
+  display: block;
+  font-size: 20px;
+  margin: 10px 0 8px;
+  color: #314b39;
+}
+.curriculum-stage-tab p {
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 0 0 13px;
+  color: #7d8e70;
+}
+.curriculum-stage-tab small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.8;
+}
+.curriculum-stage-tab .progress-track {
+  margin: 11px 0 7px;
+}
+.curriculum-stage-check {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #f1f4e9;
+  border: 1px solid #dde5d2;
+  border-radius: 13px;
+  padding: 19px 22px;
+  margin: 18px 0 22px;
+}
+.curriculum-stage-check h3 {
+  font-size: 16px;
+  color: #385640;
+  margin: 0 0 7px;
+}
+.curriculum-stage-check p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #7e8f72;
+}
+.curriculum-stage-check button {
+  flex-shrink: 0;
+}
+.curriculum-unit-focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 22px;
+}
+.curriculum-unit-focus span {
+  border: 1px solid #dee6d6;
+  border-radius: 20px;
+  padding: 6px 10px;
+  color: #6a825e;
+  background: #f9fbf4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.reading-lab {
+  border-top: 1px solid #e1e8d8;
+  margin: 25px 0;
+  padding-top: 24px;
+}
+.reading-lab h3 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #38523e;
+  font-size: 21px;
+  margin: 7px 0;
+}
+.reading-lab-intro {
+  color: #849577;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.reading-mode-tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 17px 0;
+}
+.reading-mode-tabs button {
+  color: #7f9371;
+  background: #f9fbf4;
+  border: 1px solid #dfe7d6;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 11px;
+}
+.reading-mode-tabs button[aria-pressed="true"] {
+  color: #fff;
+  background: #3c6952;
+  border-color: #3c6952;
+}
+.reading-text {
+  border: 1px solid #dce5d2;
+  background: #fffef8;
+  border-radius: 13px;
+  padding: 22px;
+}
+.reading-text-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 11px;
+}
+.reading-text-title h4 {
+  color: #385740;
+  font-size: 20px;
+  margin: 0;
+  line-height: 1.5;
+}
+.reading-paragraph {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 0;
+  border-top: 1px solid #e7ebdf;
+}
+.reading-paragraph > div {
+  flex: 1;
+  min-width: 0;
+}
+.reading-paragraph-number {
+  color: #acb89d;
+  font-size: 10px;
+  padding-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.reading-paragraph p {
+  color: #425c46;
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.reading-paragraph .reading-translation {
+  color: #8a9b7b;
+  font-size: 12px;
+  line-height: 1.9;
+  margin-top: 8px;
+}
+.reading-paragraph .icon-button {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+}
+.reading-stop {
+  font-size: 10px;
+  margin-top: 7px;
+}
+.reading-grammar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 15px;
+}
+.reading-grammar > article {
+  border: 1px solid #e0e7d7;
+  background: #f6f8ef;
+  padding: 19px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.reading-grammar h4 {
+  color: #3e5b42;
+  font-size: 16px;
+  margin: 8px 0;
+}
+.reading-grammar p {
+  font-size: 12px;
+  color: #819372;
+  line-height: 1.9;
+  margin: 8px 0;
+}
+.reading-grammar blockquote {
+  border-left: 2px solid #c5d5b4;
+  padding-left: 11px;
+  margin: 13px 0;
+  color: #48654a;
+  line-height: 1.8;
+  font-size: 13px;
+}
+.reading-grammar blockquote small {
+  display: block;
+  color: #8a9b7a;
+  font-size: 10px;
+  line-height: 1.8;
+}
+.reading-contrast {
+  border-top: 1px solid #dfe6d4;
+  padding-top: 10px;
+  margin-top: 13px;
+}
+.reading-contrast > span {
+  font-size: 10px;
+  color: #7f946f;
+}
+.reading-contrast p {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.reading-contrast p > span {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 5px;
+  font-size: 9px;
+  border-radius: 4px;
+  background: #e7ebdd;
+  color: #8e9e7b;
+}
+.reading-contrast .reading-wrong {
+  color: #aa866d;
+}
+.reading-contrast .reading-correct {
+  color: #49734e;
+}
+.reading-contrast > small {
+  font-size: 10px;
+  color: #8b9c7b;
+  line-height: 1.8;
+}
+.reading-retell {
+  background: #edf3e5;
+  border: 1px dashed #bdcfae;
+  border-radius: 13px;
+  padding: 22px;
+  color: #466447;
+}
+.reading-retell h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+.reading-retell ol {
+  padding-left: 23px;
+  margin: 0;
+}
+.reading-retell li {
+  padding: 5px 0;
+  line-height: 1.8;
+  font-size: 14px;
+}
+.reading-transfer {
+  border-top: 1px solid #d1ddc4;
+  margin-top: 18px;
+  padding-top: 16px;
+}
+.reading-transfer strong {
+  font-size: 12px;
+}
+.reading-transfer p {
+  font-size: 13px;
+  line-height: 1.9;
+  margin-bottom: 0;
+}
+.reading-method-note {
+  margin-top: 15px;
+}
+.curriculum-map-stage {
+  border: 1px solid #dce5d4;
+  background: #fbfcf7;
+  border-radius: 15px;
+  margin: 22px 0;
+  overflow: hidden;
+}
+.curriculum-map-stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 25px;
+  background: #eef3e7;
+}
+.curriculum-map-stage-header h2 {
+  color: #35513d;
+  font-size: 25px;
+  margin: 8px 0;
+}
+.curriculum-map-stage-header p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #809373;
+  margin: 0;
+  max-width: 650px;
+}
+.curriculum-map-progress {
+  flex-shrink: 0;
+  text-align: right;
+  color: #5c7a52;
+}
+.curriculum-map-progress strong {
+  display: block;
+  font-size: 22px;
+}
+.curriculum-map-progress small {
+  display: block;
+  font-size: 10px;
+  margin-top: 7px;
+}
+.curriculum-map-unit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 21px 25px;
+}
+.curriculum-map-unit {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 11px;
+  border: 1px solid #e0e7d6;
+  border-radius: 10px;
+  padding: 14px;
+  background: #fffef8;
+  min-width: 0;
+  color: #6c855f;
+}
+.curriculum-map-unit > span {
+  font-size: 11px;
+  min-width: 19px;
+  color: #9baa8c;
+  padding-top: 2px;
+}
+.curriculum-map-unit > div {
+  flex: 1;
+  min-width: 0;
+}
+.curriculum-map-unit strong {
+  display: block;
+  color: #46613f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.curriculum-map-unit small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #91a081;
+  margin-top: 5px;
+}
+.curriculum-map-unit svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.curriculum-map-unit.complete {
+  background: #edf3e5;
+  border-color: #cadab9;
+}
+.curriculum-map-stage > .curriculum-stage-check {
+  margin: 0 25px 21px;
+  background: #f5f8ee;
+}
+.curriculum-legacy {
+  border-top: 1px solid #dce5d4;
+  padding-top: 22px;
+  margin: 30px 0;
+}
+.curriculum-legacy > summary {
+  cursor: pointer;
+  color: #6c855d;
+  font-size: 14px;
+  padding: 10px 0;
+}
+.curriculum-legacy > p {
+  color: #91a180;
+  font-size: 12px;
+  line-height: 1.9;
+  margin: 10px 0 23px;
+}
+.curriculum-legacy .map-banner {
+  margin-top: 20px;
+}
+@media (max-width: 1000px) {
+  .curriculum-stage-tab {
+    padding: 15px;
+  }
+  .curriculum-stage-tab strong {
+    font-size: 17px;
+  }
+  .curriculum-map-unit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .curriculum-stage-tabs {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin: 20px 0;
+  }
+  .curriculum-stage-tab {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 16px;
+    padding: 15px 17px;
+  }
+  .curriculum-stage-tab .small-label,
+  .curriculum-stage-tab p {
+    grid-column: 1 / -1;
+  }
+  .curriculum-stage-tab strong {
+    font-size: 19px;
+    margin: 7px 0;
+  }
+  .curriculum-stage-tab small {
+    align-self: center;
+  }
+  .curriculum-stage-tab .progress-track {
+    grid-column: 1 / -1;
+  }
+  .curriculum-stage-check {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 17px;
+    gap: 14px;
+  }
+  .reading-lab h3 {
+    font-size: 19px;
+    line-height: 1.6;
+  }
+  .reading-lab .path-section-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .reading-lab .path-section-tag {
+    font-size: 8px;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  .reading-lab-intro {
+    font-size: 11px;
+  }
+  .reading-text {
+    padding: 17px 14px;
+  }
+  .reading-text-title {
+    flex-wrap: wrap;
+    gap: 11px;
+  }
+  .reading-text-title h4 {
+    font-size: 20px;
+  }
+  .reading-paragraph {
+    gap: 9px;
+  }
+  .reading-paragraph p {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .reading-paragraph .reading-translation {
+    font-size: 11px;
+  }
+  .reading-paragraph .icon-button {
+    width: 27px;
+    height: 30px;
+  }
+  .reading-paragraph-number {
+    font-size: 8px;
+  }
+  .reading-grammar {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .reading-grammar > article {
+    padding: 17px;
+  }
+  .reading-retell {
+    padding: 18px;
+  }
+  .reading-retell h4 {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .reading-retell li {
+    font-size: 13px;
+  }
+  .curriculum-map-stage-header {
+    padding: 20px 17px;
+    gap: 13px;
+  }
+  .curriculum-map-stage-header h2 {
+    font-size: 21px;
+  }
+  .curriculum-map-stage-header p {
+    font-size: 11px;
+  }
+  .curriculum-map-progress strong {
+    font-size: 17px;
+  }
+  .curriculum-map-progress small {
+    max-width: 80px;
+    font-size: 9px;
+    line-height: 1.8;
+  }
+  .curriculum-map-unit-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 17px;
+  }
+  .curriculum-map-unit {
+    padding: 14px;
+  }
+  .curriculum-map-stage > .curriculum-stage-check {
+    margin: 0 17px 17px;
+  }
+}

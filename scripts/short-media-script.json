@@ -1,0 +1,8 @@
+[
+  {"id":"coffee","palette":"pine","title":"A LITTLE COFFEE BREAK","lines":["Hi! What would you like?","I'd like a coffee, please.","Sure. Here you go."]},
+  {"id":"plans","palette":"lavender","title":"SLOW WEEKEND PLANS","lines":["Do you have plans for the weekend?","Not yet. How about you?","Let's go for a walk."]},
+  {"id":"help","palette":"blue","title":"A LITTLE HELP GOES FAR","lines":["Excuse me. Can you help me?","Of course. What do you need?","I'm looking for the train station."]},
+  {"id":"greetings","palette":"clay","title":"A NEW FRIEND, A NEW STORY","lines":["Hi! Is this seat taken?","No, please sit down.","Thanks. I'm Alex. Nice to meet you."]},
+  {"id":"food","palette":"umber","title":"SOMETHING WARM, PLEASE","lines":["Are you ready to order?","I'd like some noodles, please.","Anything to drink?"]},
+  {"id":"directions","palette":"teal","title":"FIND YOUR OWN WAY","lines":["Excuse me. Where is the station?","Go straight and turn left.","Thank you. Have a nice day."]}
+]

@@ -1,0 +1,176 @@
+import type { PracticeUnit } from "../content-types";
+
+export const unit: PracticeUnit = {
+  id: "preferences",
+  version: 1,
+  title: "把喜好聊下去",
+  goal: "说出一个喜好和简单原因，并把话题交还给对方。",
+  prerequisites: ["introductions", "routines"],
+  expressions: [
+    {
+      phraseId: "practice-like-tea",
+      english: "I like tea.",
+      meaning: "我喜欢茶。",
+      tip: "I like 后接喜欢的东西；不喜欢可说 I don't like。",
+    },
+    {
+      phraseId: "practice-because-relaxing",
+      english: "Because it's relaxing.",
+      meaning: "因为它让人放松。",
+      tip: "Because 用来说明原因；relaxing 是让人放松的。",
+    },
+    {
+      phraseId: "expr-how-about-you",
+      english: "How about you?",
+      meaning: "你呢？",
+      tip: "说完自己的情况后，把同一个问题交给对方，让对话继续。",
+    },
+  ],
+  dialogue: [
+    {
+      speaker: "Alex",
+      en: "Do you like tea or coffee?",
+      zh: "你喜欢茶还是咖啡？",
+    },
+    {
+      speaker: "Lin",
+      en: "I like tea.",
+      zh: "我喜欢茶。",
+    },
+    {
+      speaker: "Alex",
+      en: "Why do you like it?",
+      zh: "你为什么喜欢它？",
+    },
+    {
+      speaker: "Lin",
+      en: "Because it's relaxing. How about you?",
+      zh: "因为它让人放松。你呢？",
+    },
+    {
+      speaker: "Alex",
+      en: "I like coffee.",
+      zh: "我喜欢咖啡。",
+    },
+    {
+      speaker: "Lin",
+      en: "Why do you like coffee?",
+      zh: "你为什么喜欢咖啡？",
+    },
+    {
+      speaker: "Alex",
+      en: "Because I like the taste.",
+      zh: "因为我喜欢它的味道。",
+    },
+  ],
+  listen: {
+    prompt: "林为什么喜欢茶？",
+    options: ["因为让人放松", "因为很便宜", "因为 Alex 喜欢"],
+    answer: "因为让人放松",
+    explanation: "林用 Because it's relaxing 说明原因；Alex 喜欢的是咖啡。",
+  },
+  guided: [
+    {
+      id: "preferences-guided-1",
+      phraseId: "practice-like-tea",
+      situation: "朋友想知道你喜欢哪一种饮料，本轮你喜欢茶。",
+      partner: "Do you prefer tea or coffee?",
+      intent: "告诉对方你喜欢茶。",
+      accepted: ["I like tea.", "I prefer tea."],
+      focus: "是否作出了 tea 这个选择？",
+      omission: {
+        example: "I like drinks.",
+        reason: "饮料范围太宽，没有回答茶还是咖啡。",
+      },
+      success: "朋友知道你更喜欢茶。",
+    },
+    {
+      id: "preferences-guided-2",
+      phraseId: "practice-because-relaxing",
+      situation: "朋友想听你喜欢茶的原因。",
+      partner: "Why do you like tea?",
+      intent: "说明因为它让人放松。",
+      accepted: ["Because it's relaxing.", "I like it because it's relaxing."],
+      focus: "是否用 relaxing 说明一个具体原因？",
+      omission: {
+        example: "Because I like it.",
+        reason: "这重复了喜好，还没有解释为什么喜欢。",
+      },
+      success: "朋友了解了你喜欢茶的原因。",
+    },
+  ],
+  challenge: [
+    {
+      id: "preferences-challenge-1",
+      phraseId: "expr-how-about-you",
+      situation: "你已经说了自己喜欢茶，也解释了原因。",
+      partner: "That sounds nice.",
+      intent: "问问对方的喜好，让话题继续。",
+      accepted: ["How about you?", "What about you?"],
+      focus: "是否把话题交给对方，而不是直接结束？",
+      omission: {
+        example: "Okay, goodbye.",
+        reason: "这样会结束对话，没给对方分享喜好的机会。",
+      },
+      success: "对方可以分享自己的喜好。",
+    },
+    {
+      id: "preferences-challenge-2",
+      phraseId: "practice-like-tea",
+      situation: "聊周末活动时，本轮你喜欢游泳。",
+      partner: "What do you like doing at weekends?",
+      intent: "说你喜欢游泳。",
+      accepted: ["I like swimming.", "I enjoy swimming."],
+      focus: "是否说出 swimming 这个具体活动？",
+      omission: {
+        example: "I like weekends.",
+        reason: "喜欢周末还没有说明喜欢做什么。",
+      },
+      success: "朋友知道了一个可以继续聊的活动。",
+    },
+  ],
+  transfer: [
+    {
+      id: "preferences-transfer-1",
+      phraseId: "practice-because-relaxing",
+      situation: "你刚说喜欢听音乐，对方问为什么。",
+      partner: "Why do you like listening to music?",
+      intent: "解释音乐让你放松。",
+      accepted: ["Because it's relaxing.", "Because it helps me relax."],
+      focus: "是否回答原因，说明让人放松？",
+      omission: {
+        example: "I listen to music.",
+        reason: "这只说明行为，没有解释原因。",
+      },
+      success: "朋友理解了你听音乐的感受。",
+    },
+    {
+      id: "preferences-transfer-2",
+      phraseId: "expr-how-about-you",
+      situation: "你分享了喜欢游泳，对方还没说自己的兴趣。",
+      partner: "Swimming sounds fun.",
+      intent: "邀请对方也聊聊自己的喜好。",
+      accepted: ["How about you?", "What do you like doing?"],
+      focus: "是否邀请对方表达，而不是重复自己的兴趣？",
+      omission: {
+        example: "I like swimming too.",
+        reason: "对方还没说喜欢游泳，too 没有合适的依据。",
+      },
+      success: "对方可以选择一个兴趣继续聊。",
+    },
+    {
+      id: "preferences-transfer-3",
+      phraseId: "practice-like-tea",
+      situation: "同事问你放松时喜欢什么，本轮角色喜欢音乐。",
+      partner: "What do you like listening to?",
+      intent: "告诉同事你喜欢听音乐。",
+      accepted: ["I like listening to music.", "I enjoy listening to music."],
+      focus: "是否说出 music，并回应听什么的喜好？",
+      omission: {
+        example: "Because it's relaxing.",
+        reason: "这只有原因，还没有说明喜欢听什么。",
+      },
+      success: "同事知道可以继续和你聊音乐。",
+    },
+  ],
+};

@@ -1,0 +1,42 @@
+import { expect, it, vi } from "vitest";
+import { createInitialProgress } from "../learning/engine";
+import { allClips } from "../learning/content-registry";
+import { findPracticeForPhrase } from "../practice/bridge";
+import { useDiscoveryActions } from "./useDiscoveryActions";
+
+it("watching and collecting preserve the discovery history without inventing production skill", async () => {
+  let progress = createInitialProgress();
+  const notify = vi.fn();
+  const update = vi.fn(async change => { progress = change(progress); return true; });
+  const actions = useDiscoveryActions({ update, notify });
+  const clip = allClips.find(item => findPracticeForPhrase(item.phraseId))!;
+  actions.onWatched(clip.id);
+  await Promise.resolve();
+  expect(progress.experience.watchedClipIds).toContain(clip.id);
+  expect(progress.practice?.attempts).toEqual([]);
+  actions.onClipChange(clip.id);
+  await Promise.resolve();
+  expect(progress.experience.lastClipId).toBe(clip.id);
+  await expect(actions.onCollect(clip.phraseId, clip.id)).resolves.toBe(true);
+  expect(progress.experience.savedPhraseIds).toContain(clip.phraseId);
+  expect(progress.practice?.attempts).toEqual([]);
+  expect(progress.xp).toBe(0);
+  expect(notify).toHaveBeenCalledWith(expect.stringContaining("记忆背包"));
+  actions.onWatched("unknown");
+  await Promise.resolve();
+  expect(progress.experience.watchedClipIds).not.toContain("unknown");
+});
+it("reports unsaved feed activity and never announces a failed collection as saved", async () => {
+  const notify = vi.fn();
+  const update = vi.fn().mockRejectedValue(new Error("storage blocked"));
+  const actions = useDiscoveryActions({ update, notify });
+  actions.onWatched(allClips[0].id);
+  actions.onClipChange(allClips[0].id);
+  await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+  await expect(actions.onCollect(allClips[0].phraseId, allClips[0].id)).resolves.toBe(false);
+  expect(notify).toHaveBeenLastCalledWith("storage blocked");
+  notify.mockClear();
+  update.mockResolvedValueOnce(false);
+  await expect(actions.onCollect(allClips[0].phraseId, allClips[0].id)).resolves.toBe(false);
+  expect(notify).not.toHaveBeenCalled();
+});

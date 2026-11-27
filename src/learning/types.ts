@@ -1,0 +1,68 @@
+export interface Exercise {
+  id: string;
+  type: "choice" | "listen" | "build";
+  prompt: string;
+  english: string;
+  translation: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+}
+
+export interface Word {
+  kind?: "word" | "expression";
+  id: string;
+  english: string;
+  meaning: string;
+  phonetic: string;
+  example: string;
+  translation: string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  subtitle: string;
+  location: string;
+  emoji: string;
+  unit: number;
+  minutes: number;
+  words: Word[];
+  exercises: Exercise[];
+}
+
+export interface DailyStats {
+  xp: number;
+  lessons: number;
+  reviews: number;
+  activities: number;
+}
+export interface ReviewCard {
+  wordId: string;
+  due: string;
+  interval: number;
+  streak: number;
+}
+export interface Progress {
+  version: 12;
+  name: string;
+  dailyGoal: number;
+  xp: number;
+  completedLessons: string[];
+  history: Record<string, DailyStats>;
+  reviews: Record<string, ReviewCard>;
+  completions: Record<string, string[]>;
+  reviewLog: Record<string, string[]>;
+  experience: ExperienceState;
+  games: GameState;
+  defense: DefenseState;
+  adventure: AdventureState;
+  coach?: import("../coach/types").CoachState;
+  conversation?: import("../conversation/types").ConversationState;
+  practice?: import("../practice/types").PracticeState;
+  harbor?: import("../harbor/types").HarborState;
+}
+import type { ExperienceState } from "../experience/types";
+import type { GameState } from "../games/types";
+import type { DefenseState } from "../defense/types";
+import type { AdventureState } from "../adventure/types";

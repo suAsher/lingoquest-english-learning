@@ -1,0 +1,125 @@
+.manage-learning-profiles {
+  margin-top: 15px;
+}
+.learning-backup {
+  min-width: 0;
+}
+.backup-preview {
+  margin-top: 22px;
+  padding: 24px;
+  border: 1px solid #d7e2d1;
+  background: #f7f9f2;
+  border-radius: 14px;
+}
+.backup-preview h3 {
+  font-size: 19px;
+  margin: 9px 0 20px;
+  color: #344b39;
+}
+.backup-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.backup-comparison > div {
+  padding: 17px;
+  border-radius: 10px;
+  background: #fff;
+  min-width: 0;
+}
+.backup-comparison span {
+  display: block;
+  font-size: 11px;
+  color: #7a8c70;
+  margin-bottom: 9px;
+}
+.backup-comparison strong {
+  display: block;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.backup-comparison p {
+  font-size: 14px;
+  color: #4d765b;
+  margin-top: 8px;
+}
+.backup-comparison small {
+  display: block;
+  font-size: 11px;
+  color: #7a8c70;
+  line-height: 1.8;
+}
+.backup-warning {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: #6d795f;
+  line-height: 1.9;
+  margin-top: 18px;
+}
+.backup-warning svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.backup-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.backup-confirm-actions .primary-button {
+  font-size: 12px;
+  padding: 12px 18px;
+  min-height: 44px;
+}
+.backup-reading {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 16px;
+  font-size: 12px;
+  color: #687b60;
+}
+.backup-error {
+  font-size: 12px;
+  color: #95602e;
+  background: #faf4e9;
+  border: 1px solid #e7d9bd;
+  padding: 12px 15px;
+  border-radius: 8px;
+  line-height: 1.8;
+  margin-top: 14px;
+}
+@media (max-width: 700px) {
+  .backup-preview {
+    padding: 17px;
+  }
+  .backup-preview h3 {
+    font-size: 17px;
+  }
+  .backup-comparison {
+    gap: 9px;
+  }
+  .backup-comparison > div {
+    padding: 12px;
+  }
+  .backup-comparison strong {
+    font-size: 16px;
+  }
+  .backup-comparison small {
+    font-size: 10px;
+  }
+  .backup-warning {
+    font-size: 11px;
+  }
+  .backup-confirm-actions {
+    gap: 9px;
+  }
+  .backup-confirm-actions > button {
+    flex: 1;
+    justify-content: center;
+  }
+}

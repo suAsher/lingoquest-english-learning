@@ -1,0 +1,300 @@
+import type { LearningUnit } from "../types";
+
+export const directionsUnit: LearningUnit = {
+  id: "directions",
+  day: 6,
+  title: "问路之后听懂关键位置",
+  theme: "城市问路",
+  goal: "询问位置、距离，理解地标并确认路线。",
+  minutes: 12,
+  words: [
+    {
+      id: "path-directions-corner",
+      english: "corner",
+      meaning: "街角；拐角",
+      phonetic: "/ˈkɔːnə/",
+      example: "The shop is on the corner.",
+      translation: "商店在街角。",
+    },
+    {
+      id: "path-directions-opposite",
+      english: "opposite",
+      meaning: "在……对面",
+      phonetic: "/ˈɒpəzɪt/",
+      example: "The park is opposite the bank.",
+      translation: "公园在银行对面。",
+    },
+    {
+      id: "path-directions-crossing",
+      english: "crossing",
+      meaning: "人行横道；过街处",
+      phonetic: "/ˈkrɒsɪŋ/",
+      example: "Use the crossing near the bank.",
+      translation: "使用银行附近的人行横道。",
+    },
+    {
+      id: "path-directions-nearby",
+      english: "nearby",
+      meaning: "附近；附近的",
+      phonetic: "/ˌnɪəˈbaɪ/",
+      example: "Is there a café nearby?",
+      translation: "附近有咖啡馆吗？",
+    },
+    {
+      id: "path-directions-far-here",
+      english: "Is it far from here?",
+      meaning: "离这里远吗？",
+      phonetic: "/ɪz ɪt fɑː frəm hɪə/",
+      example: "The park sounds lovely. Is it far from here?",
+      translation: "公园听起来很不错。离这里远吗？",
+    },
+    {
+      id: "path-directions-opposite-bank",
+      english: "It's opposite the bank.",
+      meaning: "它在银行对面。",
+      phonetic: "/ɪts ˈɒpəzɪt ðə bæŋk/",
+      example: "The park is easy to find. It's opposite the bank.",
+      translation: "公园很容易找。它在银行对面。",
+    },
+  ],
+  course: {
+    id: "path-directions",
+    title: "问路之后听懂关键位置",
+    subtitle: "询问位置、距离，理解地标并确认路线。",
+    emoji: "🧭",
+    minutes: 6,
+    phraseIds: [
+      "path-directions-corner",
+      "path-directions-opposite",
+      "path-directions-crossing",
+      "path-directions-nearby",
+      "path-directions-far-here",
+      "path-directions-opposite-bank",
+    ],
+    slides: [
+      {
+        title: "用地标，让路线更清楚",
+        body: "Opposite 表示在对面，on the corner 表示在街角。听路线时先抓目标地点和明显地标，不必急着记下每个词。",
+        en: "The park is opposite the bank.",
+        zh: "公园在银行对面。",
+        tip: "Opposite 并不是 next to：对面和旁边是不同位置。",
+      },
+      {
+        title: "问位置之外，也问距离",
+        body: "Is it far from here? 问距离。A five-minute walk 表示步行五分钟；这不是汽车行程的保证。过街时仍要看交通信号。",
+        en: "Is it far from here? It is a five-minute walk.",
+        zh: "离这里远吗？步行五分钟。",
+        tip: "听不清距离可以请对方重复，再决定怎么走。",
+      },
+      {
+        title: "把地标和过街动作连起来",
+        body: "这段路线沿街走到街角的银行；公园在银行对面。Crossing 指可以过街的位置，过街仍需注意安全。",
+        en: "Walk along this street to the bank on the corner. The park is opposite the bank. Use the crossing to get there. It is a five-minute walk from here.",
+        zh: "沿这条街走到街角的银行。公园在银行对面，使用人行横道过去。从这里步行五分钟。",
+        tip: "先找到 bank，再确认 opposite，能减少走错街道的机会。",
+      },
+    ],
+    checks: [
+      {
+        id: "path-directions-check-1",
+        type: "choice",
+        prompt: "公园在银行“对面”，哪个词能表达这个关系？",
+        english: "The park is opposite the bank.",
+        translation: "公园在银行对面。",
+        options: ["opposite", "early", "cheaper"],
+        answer: "opposite",
+        explanation:
+          "Opposite 表示位置在对面；early 是时间，cheaper 是价格比较。",
+      },
+      {
+        id: "path-directions-check-2",
+        type: "listen",
+        prompt: "听距离说明：步行需要多久？",
+        english: "It is a five-minute walk.",
+        translation: "步行五分钟。",
+        options: ["Fifteen minutes.", "Five minutes.", "Fifty minutes."],
+        answer: "Five minutes.",
+        explanation:
+          "Five-minute walk 表示步行五分钟；注意 five 和 fifteen 的区别。",
+      },
+      {
+        id: "path-directions-check-3",
+        type: "build",
+        prompt: "拼出一句询问距离的话",
+        english: "Is it far from here?",
+        translation: "离这里远吗？",
+        options: ["Is", "it", "far", "from", "here?"],
+        answer: "Is it far from here?",
+        explanation: "Is it…? 是一般疑问句，far from here 询问距离这里是否远。",
+      },
+      {
+        id: "path-directions-check-4",
+        type: "choice",
+        prompt: "根据路线短文，公园在哪里？",
+        english: "The park is opposite the bank.",
+        translation: "公园在银行对面。",
+        options: [
+          "Opposite the bank.",
+          "Inside the bank.",
+          "Behind the station.",
+        ],
+        answer: "Opposite the bank.",
+        explanation:
+          "短文直接说明 opposite the bank，不是在银行里面，也没有说在车站后面。",
+      },
+    ],
+  },
+  scenario: {
+    id: "path-directions",
+    title: "找到公园的入口",
+    subtitle:
+      "角色卡：你想步行去公园。公园在银行对面，步行五分钟，需走人行横道。",
+    location: "公园旁的街口",
+    emoji: "🧭",
+    minutes: 4,
+    phraseIds: [
+      "path-directions-corner",
+      "path-directions-opposite",
+      "path-directions-crossing",
+      "path-directions-nearby",
+      "path-directions-far-here",
+      "path-directions-opposite-bank",
+    ],
+    steps: [
+      {
+        id: "path-directions-location",
+        character: "Alex · 社区伙伴",
+        line: "Hello! Are you looking for somewhere?",
+        translation: "你好！你在找什么地方吗？",
+        prompt: "礼貌地问公园在哪里。",
+        options: [
+          {
+            text: "Excuse me, where is the park?",
+            correct: true,
+            reply: "It is opposite the bank on the corner.",
+            explanation:
+              "Where is…? 用来询问位置，Excuse me 适合向陌生人开口。",
+          },
+          {
+            text: "How much is the park?",
+            correct: false,
+            reply: "The park is free. Are you asking where it is?",
+            explanation: "How much 询问价格，不是询问公园位置。",
+          },
+          {
+            text: "What time do you have breakfast?",
+            correct: false,
+            reply: "I have breakfast at home. Where are you going?",
+            explanation: "早餐问题无法帮助你找到公园。",
+          },
+        ],
+      },
+      {
+        id: "path-directions-landmark",
+        character: "Alex · 社区伙伴",
+        line: "The bank is on the corner. The park is opposite it.",
+        translation: "银行在街角，公园在它对面。",
+        prompt: "确认公园与银行的位置关系。",
+        options: [
+          {
+            text: "So the park is inside the bank?",
+            correct: false,
+            reply: "No, it is across the street from the bank.",
+            explanation: "Inside 是里面，不是对面。",
+          },
+          {
+            text: "So the park is opposite the bank?",
+            correct: true,
+            reply: "Yes, that is right.",
+            explanation: "So…? 可以重述关键信息，确认自己听懂了。",
+          },
+          {
+            text: "So the park is behind the station?",
+            correct: false,
+            reply: "No, look for the bank on the corner.",
+            explanation: "Station 和 behind 都不符合刚听到的路线。",
+          },
+        ],
+      },
+      {
+        id: "path-directions-distance",
+        character: "Alex · 社区伙伴",
+        line: "Would you like to walk there?",
+        translation: "你想步行过去吗？",
+        prompt: "先询问离这里远不远。",
+        options: [
+          {
+            text: "Is it expensive?",
+            correct: false,
+            reply: "The park is free to enter.",
+            explanation: "Expensive 询问是否贵，不能确定步行距离。",
+          },
+          {
+            text: "Can I pay by card?",
+            correct: false,
+            reply: "You do not need to pay to enter.",
+            explanation: "付款方式不适用于这里的距离问题。",
+          },
+          {
+            text: "Is it far from here?",
+            correct: true,
+            reply: "No. It is a five-minute walk.",
+            explanation: "Far from here 直接询问距离，便于决定是否步行。",
+          },
+        ],
+        acceptedAnswers: [
+          "Is it far from here?",
+          "Is the park far from here?",
+          "Is it a long walk from here?",
+        ],
+      },
+      {
+        id: "path-directions-confirm",
+        character: "Alex · 社区伙伴",
+        line: "Use the crossing near the bank to get to the park.",
+        translation: "从银行附近的人行横道过去到公园。",
+        prompt: "重述要使用人行横道，并感谢对方。",
+        options: [
+          {
+            text: "I'll use the crossing. Thank you.",
+            correct: true,
+            reply: "You are welcome. Enjoy the park.",
+            explanation:
+              "重复关键动作确认理解，Thank you 表达感谢；实际过街仍需遵守信号。",
+          },
+          {
+            text: "I'll walk into the bank. Thank you.",
+            correct: false,
+            reply: "The park is across the street, not inside the bank.",
+            explanation: "走进银行到不了对面的公园。",
+          },
+          {
+            text: "I'll cross anywhere. Thank you.",
+            correct: false,
+            reply: "Please use the marked crossing.",
+            explanation: "Anywhere 是随意过街，不是按指引使用人行横道。",
+          },
+        ],
+        acceptedAnswers: [
+          "I'll use the crossing. Thank you.",
+          "I will use the crossing. Thank you.",
+          "Use the crossing near the bank. Thank you.",
+        ],
+      },
+    ],
+  },
+  speaking: {
+    prompt:
+      "选一个你熟悉的公共地点，给别人一段简单步行路线。说一个地标和位置关系，再让对方确认。可用虚构路线，不用说家庭住址。",
+    modelAnswer:
+      "The park is opposite the bank on the corner. It is a five-minute walk from here. Use the crossing near the bank. Does that make sense?",
+    translation:
+      "公园在街角银行的对面。从这里步行五分钟。走银行附近的人行横道。这样说清楚了吗？",
+    checklist: [
+      "说清了目标地点和一个地标。",
+      "给出了位置关系或大致距离。",
+      "加入了确认理解的问题，并注意过街安全。",
+    ],
+    seconds: 45,
+  },
+};

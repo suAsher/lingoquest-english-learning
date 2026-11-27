@@ -1,0 +1,6 @@
+# CPU-only runtime; all speech model files are pre-staged and immutable.
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+onnxruntime==1.23.2
+numpy==1.26.4
+av==15.1.0

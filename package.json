@@ -1,0 +1,44 @@
+{
+  "name": "lingoquest",
+  "private": true,
+  "version": "0.16.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "node scripts/build-account-runtime.mjs && node scripts/export-conversation-audio.mjs --check && node scripts/export-practice-audio.mjs --check && node scripts/check-media.mjs && tsc -b && vite build && node scripts/build-sw.mjs",
+    "api:dev": "node server/index.mjs",
+    "api:test": "npm --prefix server test",
+    "api:coverage": "npm --prefix server run test:coverage",
+    "test:accounts": "playwright test -c playwright.accounts.config.ts",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:pwa": "node --test scripts/build-sw.test.mjs",
+    "test:media": "node --test scripts/check-media.test.mjs scripts/export-short-media.test.mjs",
+    "media:export": "node scripts/export-short-media.mjs",
+    "media:generate": "node scripts/export-short-media.mjs && python3 scripts/create-short-media.py --manifest scripts/expanded-short-media-script.json --skip-existing",
+    "test:practice-media": "node --test scripts/export-practice-audio.test.mjs",
+    "test:conversation-media": "node --test scripts/export-conversation-audio.test.mjs scripts/legacy-conversation.test.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "0.460.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "@vitest/coverage-v8": "4.1.12",
+    "fake-indexeddb": "^6.2.7",
+    "jsdom": "26.1.0",
+    "prettier": "^3.8.1",
+    "typescript": "^5.9.3",
+    "vite": "7.3.7",
+    "vitest": "4.1.12"
+  }
+}

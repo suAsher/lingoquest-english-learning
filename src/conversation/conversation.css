@@ -1,0 +1,342 @@
+.conversation-home,
+.conversation-week {
+  border: 1px solid #dce6d8;
+  background: #fff;
+  border-radius: 22px;
+  padding: 28px;
+  margin: 0 0 28px;
+}
+.conversation-home h2,
+.conversation-week h2 {
+  color: #254f3e;
+  font-size: clamp(24px, 4vw, 32px);
+  margin: 12px 0;
+  line-height: 1.4;
+}
+.conversation-home > p,
+.conversation-week > p {
+  line-height: 1.75;
+  color: #5e7468;
+}
+.conversation-home .primary-button,
+.conversation-week .primary-button {
+  background: #34634e;
+  color: white;
+  min-height: 48px;
+  font-size: 15px;
+  border-radius: 13px;
+}
+.conversation-home .practice-eyebrow,
+.conversation-week .practice-eyebrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.conversation-scene-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.conversation-scene-list > button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  text-align: left;
+  min-height: 92px;
+  border: 1px solid #dce5d9;
+  border-radius: 16px;
+  color: #264e3d;
+  background: #f7faf4;
+}
+.conversation-scene-list > button:hover:not(:disabled) {
+  background: #edf4e7;
+  border-color: #9db49a;
+}
+.conversation-scene-list > button:disabled {
+  opacity: 0.6;
+}
+.conversation-scene-number {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b8869;
+}
+.conversation-scene-list > button > div {
+  flex: 1;
+  min-width: 0;
+}
+.conversation-scene-list strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.conversation-scene-list small {
+  display: block;
+  color: #677c6e;
+  line-height: 1.6;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.conversation-resume {
+  display: grid;
+  gap: 12px;
+  background: #eef4e8;
+  padding: 20px;
+  border-radius: 16px;
+  margin-top: 20px;
+}
+.conversation-resume > span {
+  font-size: 13px;
+  color: #63796b;
+}
+.conversation-week label {
+  display: block;
+  font-weight: 650;
+  margin: 20px 0 8px;
+}
+.conversation-week select {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  min-height: 48px;
+  background: #f9fbf7;
+  border: 1px solid #c8d8c4;
+  border-radius: 12px;
+  color: #2b523f;
+  padding: 10px;
+  font: inherit;
+  margin-bottom: 12px;
+}
+.conversation-week-wait {
+  display: grid;
+  gap: 8px;
+  background: #f2f6ed;
+  border-radius: 14px;
+  padding: 20px;
+  line-height: 1.65;
+}
+.conversation-week-wait span {
+  font-size: 14px;
+}
+.conversation-week-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.conversation-evidence {
+  border: 1px solid #dbe5d6;
+  border-radius: 16px;
+  padding: 18px;
+  min-width: 0;
+}
+.conversation-evidence h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.conversation-evidence time {
+  font-size: 13px;
+  color: #6a7f70;
+}
+.conversation-evidence dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+}
+.conversation-evidence dt {
+  font-size: 12px;
+  color: #657b6b;
+}
+.conversation-evidence dd {
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+.conversation-evidence summary,
+.conversation-transcript summary,
+.conversation-reference summary,
+.conversation-transcription summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 12px 0;
+}
+.conversation-help {
+  background: #fff9e9;
+  border: 1px solid #e9d8ad;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 20px 0;
+}
+.conversation-help > p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 15px;
+}
+.conversation-help > div {
+  border-top: 1px solid #e9dfc3;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.conversation-help > div > span {
+  font-size: 12px;
+  color: #687561;
+}
+.conversation-help p[lang="en"] {
+  font-size: 18px;
+  line-height: 1.65;
+  margin: 8px 0;
+  color: #5c5230;
+}
+.conversation-spoken > .primary-button {
+  margin-top: 20px;
+}
+.conversation-self-check {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+.conversation-self-check > p {
+  line-height: 1.7;
+  margin: 0;
+}
+.conversation-self-check .practice-button-row {
+  margin-top: 6px;
+}
+.conversation-transcription {
+  border-top: 1px solid #dde5d7;
+  margin: 16px 0;
+}
+.conversation-transcription > p[lang="en"] {
+  background: #eef4e9;
+  border-radius: 12px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.conversation-focus {
+  padding: 16px;
+  background: #f2f6ec;
+  border-radius: 14px;
+  line-height: 1.7;
+}
+.conversation-feedback h2 {
+  font-size: 25px;
+  line-height: 1.45;
+  margin: 12px 0;
+}
+.conversation-feedback > p {
+  line-height: 1.75;
+}
+.conversation-reference {
+  margin: 20px 0;
+  border-block: 1px solid #dce4d6;
+}
+.conversation-reference > div {
+  padding: 4px 0 16px;
+}
+.conversation-reference p {
+  font-size: 18px;
+  line-height: 1.65;
+}
+.conversation-transcript {
+  margin-top: 28px;
+  border-top: 1px solid #dce4d6;
+}
+.conversation-trace-turn {
+  padding: 16px 0;
+  border-bottom: 1px solid #e0e6db;
+  overflow-wrap: anywhere;
+}
+.conversation-trace-turn > span,
+.conversation-trace-turn small {
+  font-size: 12px;
+  color: #6b7c6c;
+}
+.conversation-trace-turn p {
+  line-height: 1.65;
+  margin: 8px 0;
+}
+.conversation-complete-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding: 20px 0;
+}
+.conversation-complete-stats > span {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #edf3e6;
+}
+.conversation-recordings > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.conversation-recordings audio {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+}
+.conversation-recordings > [role="alert"] {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #9a4730;
+}
+.conversation-week-done {
+  background: #edf4e8;
+  border-radius: 12px;
+  padding: 16px;
+}
+@media (max-width: 600px) {
+  .conversation-home,
+  .conversation-week {
+    padding: 20px;
+    border-radius: 20px;
+  }
+  .conversation-home h2,
+  .conversation-week h2 {
+    font-size: 25px;
+  }
+  .conversation-scene-list > button {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .conversation-scene-list strong {
+    font-size: 17px;
+  }
+  .conversation-evidence {
+    padding: 16px;
+  }
+  .conversation-feedback h2 {
+    font-size: 22px;
+  }
+  .conversation-help {
+    padding: 16px;
+  }
+}
+
+.conversation-alternatives summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: #65775e;
+  padding: 6px 0;
+}
+
+.conversation-catalog > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: 650;
+  color: #315a42;
+  line-height: 1.6;
+}
+.conversation-catalog[open] > summary {
+  margin-bottom: 12px;
+}
+@media (min-width: 900px) {
+  .conversation-catalog .conversation-scene-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}

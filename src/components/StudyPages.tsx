@@ -1,0 +1,126 @@
+import type { ComponentProps } from "react";
+import type { Page } from "./Dashboard";
+import type { Progress } from "../learning/types";
+import type { useCoachActions } from "../hooks/useCoachActions";
+import type { useConversationActions } from "../hooks/useConversationActions";
+import type { usePracticeActions } from "../hooks/usePracticeActions";
+import CoachHome from "../coach/CoachHome";
+import ExpressionLibrary from "../coach/ExpressionLibrary";
+import ConversationHome from "../conversation/ConversationHome";
+import ConversationWeek from "../conversation/ConversationWeek";
+import PracticeHome from "../practice/PracticeHome";
+import PracticeReview from "../practice/PracticeReview";
+import LearningMine from "./LearningMine";
+import ScriptStudio from "../scripts/ScriptStudio";
+import ScriptEntry from "./ScriptEntry";
+import type { ApiCall } from "../account/api";
+
+export default function StudyPages({
+  page,
+  progress,
+  profileId,
+  scriptsApi,
+  suspended,
+  coach,
+  conversation,
+  practice,
+  navigate,
+  update,
+  notify,
+  onManageProfiles,
+  importBackup,
+}: {
+  page: Page;
+  progress: Progress;
+  profileId: string;
+  scriptsApi?: ApiCall;
+  suspended: boolean;
+  coach: ReturnType<typeof useCoachActions>;
+  conversation: ReturnType<typeof useConversationActions>;
+  practice: ReturnType<typeof usePracticeActions>;
+  navigate: (page: Page) => void;
+  update: ComponentProps<typeof LearningMine>["update"];
+  notify: (message: string) => void;
+  onManageProfiles: () => void;
+  importBackup: (next: Progress) => Promise<boolean>;
+}) {
+  if (page === "scripts")
+    return (
+      <ScriptStudio
+        key={profileId}
+        profileId={profileId}
+        api={scriptsApi}
+        suspended={suspended}
+        notify={notify}
+      />
+    );
+  if (page === "today")
+    return (
+      <PracticeHome
+        progress={progress}
+        leading={
+          <>
+            <ScriptEntry onOpen={() => navigate("scripts")} />
+            <CoachHome
+              progress={progress}
+              onMinutes={coach.minutes}
+              onStartExpression={(id) => void coach.start(id)}
+              onResumeExpression={coach.resume}
+              onStartConversation={(id) => void conversation.start(id)}
+              onResumeConversation={conversation.resume}
+              onLibrary={() => navigate("practice")}
+            />
+            <ConversationHome
+              compact
+              state={progress.conversation}
+              onStart={(scene, kind) => void conversation.start(scene, kind)}
+              onResume={conversation.resume}
+              onWeek={() => navigate("growth")}
+            />
+          </>
+        }
+        onStart={(unitId, mode) => void practice.start(unitId, mode)}
+        onResume={practice.resume}
+        onReview={() => navigate("practice")}
+      />
+    );
+  if (page === "practice")
+    return (
+      <>
+        <ExpressionLibrary
+          progress={progress}
+          onStart={(id) => void coach.start(id)}
+          onResume={coach.resume}
+        />
+        <details className="practice-foundation">
+          <summary>基础单元的到期复习</summary>
+          <PracticeReview
+            progress={progress}
+            onStart={(unit, mode, key) => void practice.start(unit, mode, key)}
+          />
+        </details>
+      </>
+    );
+  if (page === "growth")
+    return (
+      <LearningMine
+        profileId={profileId}
+        suspended={suspended}
+        progress={progress}
+        update={update}
+        notify={notify}
+        onManageProfiles={onManageProfiles}
+        importBackup={importBackup}
+      >
+        <ScriptEntry onOpen={() => navigate("scripts")} />
+        <ConversationWeek
+          state={progress.conversation}
+          profileId={profileId}
+          suspended={suspended}
+          onStart={(scene, kind) => void conversation.start(scene, kind)}
+          onResume={conversation.resume}
+        />
+      </LearningMine>
+    );
+  return null;
+}

@@ -1,0 +1,176 @@
+import type { PracticeUnit } from "../content-types";
+
+export const unit: PracticeUnit = {
+  id: "corrections",
+  version: 1,
+  title: "把听错的订单改回来",
+  goal: "当店员听错数量或饮料时，清楚纠正，并确认最后的订单。",
+  prerequisites: ["drinks"],
+  expressions: [
+    {
+      phraseId: "practice-correct-order",
+      english: "No, I meant a small coffee.",
+      meaning: "不是，我要的是小杯咖啡。",
+      tip: "No 后补上正确内容；I meant 表示我原本想要的是。",
+    },
+    {
+      phraseId: "practice-one-please",
+      english: "One, please.",
+      meaning: "请给我一个。",
+      tip: "数量听错时可以用 one 或 two，再补上商品让意思更明确。",
+    },
+    {
+      phraseId: "practice-thats-right",
+      english: "Yes, that's right.",
+      meaning: "是的，没错。",
+      tip: "对方复述正确后用这句确认，不需要把全部内容重说一次。",
+    },
+  ],
+  dialogue: [
+    {
+      speaker: "顾客",
+      en: "I'd like a small coffee, please.",
+      zh: "请给我一杯小杯咖啡。",
+    },
+    {
+      speaker: "店员",
+      en: "A large coffee?",
+      zh: "一杯大杯咖啡？",
+    },
+    {
+      speaker: "顾客",
+      en: "No, I meant a small coffee.",
+      zh: "不是，我要的是小杯咖啡。",
+    },
+    {
+      speaker: "店员",
+      en: "Two small coffees?",
+      zh: "两杯小杯咖啡？",
+    },
+    {
+      speaker: "顾客",
+      en: "One small coffee, please.",
+      zh: "一杯小杯咖啡，谢谢。",
+    },
+    {
+      speaker: "店员",
+      en: "One small coffee.",
+      zh: "一杯小杯咖啡。",
+    },
+    {
+      speaker: "顾客",
+      en: "Yes, that's right.",
+      zh: "是的，没错。",
+    },
+  ],
+  listen: {
+    prompt: "最后确认的订单是什么？",
+    options: ["一杯小杯咖啡", "两杯小杯咖啡", "一杯大杯咖啡"],
+    answer: "一杯小杯咖啡",
+    explanation: "顾客先纠正杯型，再纠正数量。最后确认的是 one small coffee。",
+  },
+  guided: [
+    {
+      id: "corrections-guided-1",
+      phraseId: "practice-correct-order",
+      situation: "你要小杯咖啡，店员却确认成大杯。",
+      partner: "A large coffee?",
+      intent: "告诉店员你要小杯咖啡。",
+      accepted: ["No, I meant a small coffee.", "No, a small coffee, please."],
+      focus: "是否先否定误听，再补上 small coffee？",
+      omission: {
+        example: "No.",
+        reason: "只否定还不能告诉店员正确订单。",
+      },
+      success: "店员知道需要把杯型改成小杯。",
+    },
+    {
+      id: "corrections-guided-2",
+      phraseId: "practice-one-please",
+      situation: "杯型已经确认，店员把数量听成两杯。",
+      partner: "Two small coffees?",
+      intent: "说明只要一杯小杯咖啡。",
+      accepted: ["One small coffee, please.", "No, just one small coffee."],
+      focus: "是否说出 one，清楚纠正数量？",
+      omission: {
+        example: "Small coffee.",
+        reason: "只说商品没有修正数量。",
+      },
+      success: "店员可以把数量改为一杯。",
+    },
+  ],
+  challenge: [
+    {
+      id: "corrections-challenge-1",
+      phraseId: "practice-correct-order",
+      situation: "你点了茶，但店员把饮料记成咖啡。",
+      partner: "One tea? Sorry, one coffee?",
+      intent: "明确说明你要的是茶。",
+      accepted: ["No, I meant a tea.", "A tea, please, not a coffee."],
+      focus: "是否清楚指出 tea 是正确商品？",
+      omission: {
+        example: "Yes.",
+        reason: "同意会使错误的咖啡订单继续。",
+      },
+      success: "店员可以改回茶。",
+    },
+    {
+      id: "corrections-challenge-2",
+      phraseId: "practice-thats-right",
+      situation: "店员已经正确复述为一杯茶。",
+      partner: "One tea. Is that right?",
+      intent: "确认订单正确。",
+      accepted: ["Yes, that's right.", "Yes, one tea, please."],
+      focus: "是否明确确认这次复述是正确的？",
+      omission: {
+        example: "Maybe.",
+        reason: "含糊回应不能让店员知道订单是否正确。",
+      },
+      success: "双方确认同一个订单，可以制作饮料。",
+    },
+  ],
+  transfer: [
+    {
+      id: "corrections-transfer-1",
+      phraseId: "practice-one-please",
+      situation: "买面包时，店员把你要的两份听成一份。",
+      partner: "One sandwich?",
+      intent: "纠正为两份三明治。",
+      accepted: ["Two sandwiches, please.", "No, I meant two sandwiches."],
+      focus: "是否说出 two 并对应 sandwiches？",
+      omission: {
+        example: "A sandwich, please.",
+        reason: "单数表达仍然是一个，没有修正数量。",
+      },
+      success: "店员可以准备两份三明治。",
+    },
+    {
+      id: "corrections-transfer-2",
+      phraseId: "practice-correct-order",
+      situation: "你要大杯果汁，但拿到的订单写着小杯。",
+      partner: "Here's your small juice.",
+      intent: "礼貌说明原本要大杯果汁。",
+      accepted: ["Sorry, I meant a large juice.", "No, a large juice, please."],
+      focus: "是否说明正确的大小和饮料，而不只是说错了？",
+      omission: {
+        example: "This is wrong.",
+        reason: "虽然指出出错，但缺少应该改成什么的信息。",
+      },
+      success: "店员知道应该核对大杯果汁订单。",
+    },
+    {
+      id: "corrections-transfer-3",
+      phraseId: "practice-thats-right",
+      situation: "你要求两份三明治，收银员改好后再次核对。",
+      partner: "Two sandwiches. Is that correct?",
+      intent: "确认这次数量和商品都正确。",
+      accepted: ["Yes, that's right.", "Yes, two sandwiches, please."],
+      focus: "是否在听清正确订单后明确确认？",
+      omission: {
+        example: "No.",
+        reason: "否定会让对方以为仍需修改订单。",
+      },
+      success: "双方确认两份三明治，可以结账。",
+    },
+  ],
+};

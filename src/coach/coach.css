@@ -1,0 +1,213 @@
+.coach-home {
+  border: 1px solid #d5e3ce;
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.coach-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #637e69;
+  font-size: 13px;
+}
+.coach-home h2 {
+  color: #254f3e;
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.4;
+  margin: 14px 0 20px;
+}
+.coach-minutes {
+  display: flex;
+  gap: 8px;
+}
+.coach-minutes button {
+  border: 1px solid #d8e3d0;
+  border-radius: 12px;
+  padding: 11px 16px;
+  min-height: 44px;
+  background: #f7faf4;
+  color: #526e5c;
+  font: inherit;
+  font-size: 14px;
+}
+.coach-minutes button[aria-pressed="true"] {
+  background: #315e48;
+  border-color: #315e48;
+  color: #fff;
+}
+.coach-work-count {
+  color: #697d6c;
+  font-size: 13px;
+  margin: 18px 0 14px;
+}
+.coach-next {
+  background: #f0f5e9;
+  padding: 20px;
+  border-radius: 17px;
+  color: #355b43;
+}
+.coach-next p {
+  margin: 0 0 18px;
+  line-height: 1.75;
+}
+.coach-next .primary-button {
+  width: 100%;
+  min-height: 50px;
+  background: #34634e;
+  color: #fff;
+  border-radius: 12px;
+  font-size: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.coach-home > .practice-note {
+  margin: 16px 0 4px;
+}
+.coach-error {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #9b4c35;
+}
+.expression-library > h1 {
+  color: #254f3e;
+  font-size: clamp(27px, 4vw, 36px);
+  margin: 12px 0;
+}
+.expression-library > p {
+  color: #647b6b;
+  line-height: 1.8;
+  max-width: 680px;
+}
+.expression-library > .primary-button {
+  margin: 10px 0;
+}
+.expression-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.expression-card {
+  border: 1px solid #dce5d6;
+  border-radius: 18px;
+  padding: 22px;
+  background: #fff;
+  min-width: 0;
+}
+.expression-card h2 {
+  font-size: 19px;
+  color: #305940;
+  line-height: 1.5;
+  margin: 14px 0 8px;
+}
+.expression-card > p {
+  line-height: 1.65;
+}
+.expression-pattern {
+  color: #355a44;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+.expression-stage {
+  display: inline-block;
+  font-size: 12px;
+  color: #67776b;
+  background: #f0f4eb;
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+.stage-helped {
+  background: #faf1dc;
+  color: #8a6d36;
+}
+.stage-independent {
+  background: #e6f0e0;
+  color: #46663b;
+}
+.expression-date {
+  color: #677c68;
+  font-size: 13px;
+}
+.expression-card .practice-soft-button {
+  min-height: 44px;
+  width: 100%;
+  margin-top: 8px;
+}
+.expression-session .practice-intent h2 {
+  line-height: 1.55;
+}
+.expression-example {
+  border: 1px solid #e6d6af;
+  border-radius: 16px;
+  background: #fff9ea;
+  padding: 18px;
+  margin: 18px 0;
+}
+.expression-example p {
+  line-height: 1.7;
+}
+.expression-example p[lang="en"] {
+  font-size: 20px;
+  color: #65552b;
+}
+.expression-example details summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+.expression-self-check {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+.expression-self-check p {
+  line-height: 1.7;
+}
+.expression-feedback {
+  padding: 20px 0;
+}
+.expression-feedback > p {
+  line-height: 1.8;
+}
+.expression-feedback blockquote {
+  margin: 20px 0;
+  padding: 16px;
+  background: #eef3e7;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.expression-feedback h2 {
+  font-size: 26px;
+  line-height: 1.4;
+}
+.expression-feedback .practice-button-row {
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .coach-home {
+    padding: 20px;
+    border-radius: 20px;
+  }
+  .coach-next {
+    padding: 17px;
+  }
+  .coach-minutes {
+    width: 100%;
+  }
+  .coach-minutes button {
+    flex: 1;
+    padding: 11px 8px;
+  }
+  .expression-card {
+    padding: 20px;
+  }
+  .expression-feedback h2 {
+    font-size: 23px;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "lingoquest-api",
+  "version": "0.16.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "build": "node ../scripts/build-account-runtime.mjs",
+    "test": "node --test --test-concurrency=2 tests/*.test.mjs",
+    "test:coverage": "c8 --all --include='*.mjs' --exclude='index.mjs' --exclude='owner.mjs' --exclude='backup.mjs' --exclude='runtime/**' --exclude='tests/**' --check-coverage --lines=80 --functions=80 --branches=80 --statements=80 npm test"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/rate-limit": "11.2.2",
+    "better-sqlite3": "13.0.3",
+    "fastify": "5.12.8",
+    "nodemailer": "10.3.1",
+    "otpauth": "9.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "c8": "9.1.0"
+  }
+}

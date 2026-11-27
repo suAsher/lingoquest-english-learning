@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily LingoQuest database backup
+
+[Timer]
+OnCalendar=*-*-* 03:20:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=lingoquest-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,35 @@
+import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+await build({
+  stdin: {
+    contents:
+      'export { parseProgress, serializeProgress } from "./src/learning/storage.ts"; export { createInitialProgress } from "./src/learning/engine.ts";',
+    resolveDir: root,
+    loader: "ts",
+    sourcefile: "progress-validator-entry.ts",
+  },
+  outfile: resolve(root, "server/runtime/progress-validator.mjs"),
+  bundle: true,
+  platform: "node",
+  target: "node22",
+  format: "esm",
+  sourcemap: false,
+});
+process.stdout.write(
+  "Built server progress validation from the existing learning schema.\n",
+);
+await build({
+  entryPoints: [resolve(root, "src/scripts/model.ts")],
+  outfile: resolve(root, "server/runtime/scripts-validator.mjs"),
+  bundle: true,
+  platform: "node",
+  target: "node22",
+  format: "esm",
+  sourcemap: false,
+});
+process.stdout.write(
+  "Built server personal-script validation from the shared schema.\n",
+);

@@ -1,0 +1,407 @@
+@media (max-width: 700px) {
+  body {
+    min-width: 360px;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    top: auto;
+    bottom: 0;
+    border-right: 0;
+    border-top: 1px solid #e6ebde;
+    padding: 6px 7px calc(7px + env(safe-area-inset-bottom));
+    background: #fcfdf9f5;
+    backdrop-filter: blur(14px);
+  }
+  .sidebar > .brand,
+  .sidebar-divider,
+  .nav-caption,
+  .sidebar-bottom {
+    display: none;
+  }
+  .sidebar nav {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+  }
+  .nav-item {
+    min-height: 54px;
+    padding: 6px 0;
+    gap: 5px;
+    border-radius: 8px;
+    flex-direction: column;
+    flex: 1;
+    text-align: center;
+    color: #a5b095;
+  }
+  .nav-item > svg {
+    height: 20px;
+  }
+  .nav-item strong {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .nav-item small,
+  .nav-active-dot {
+    display: none;
+  }
+  .nav-item.active {
+    background: none;
+    color: #4d7c4a;
+  }
+  .nav-item.active > svg {
+    fill: #e5edda;
+  }
+  .nav-count {
+    position: absolute;
+    top: 0;
+    right: 20%;
+    font-size: 7px;
+    padding: 1px 4px;
+    min-width: 13px;
+    background: #e6d7ad;
+  }
+  .nav-count + .nav-active-dot {
+    display: none;
+  }
+  .workspace {
+    margin: 0;
+    width: 100%;
+    padding-bottom: 78px;
+  }
+  .topbar {
+    height: 67px;
+    padding: 0 22px;
+    gap: 15px;
+  }
+  .breadcrumb {
+    gap: 8px;
+    font-size: 9px;
+  }
+  .breadcrumb > svg:first-child {
+    width: 20px;
+    height: 20px;
+    color: #4b7652;
+  }
+  .topbar-right {
+    gap: 14px;
+  }
+  .top-stat {
+    gap: 4px;
+  }
+  .top-stat strong {
+    font-size: 12px;
+  }
+  .top-stat > span {
+    font-size: 8px;
+  }
+  .top-stat svg {
+    width: 15px;
+  }
+  .topbar-separator {
+    height: 18px;
+  }
+  .avatar {
+    width: 29px;
+    height: 29px;
+    font-size: 9px;
+  }
+  .page-content {
+    padding: 25px 21px 23px;
+  }
+  .page-heading {
+    margin-bottom: 23px;
+  }
+  .page-heading h1 {
+    font-size: 25px;
+    letter-spacing: 0;
+    margin: 9px 0 7px;
+  }
+  .page-heading p {
+    font-size: 10px;
+    line-height: 1.9;
+    max-width: 320px;
+  }
+  .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.3px;
+  }
+  .page-heading > .gentle-label {
+    display: none;
+  }
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .main-column,
+  .right-column {
+    gap: 23px;
+  }
+  .adventure-hero {
+    min-height: 315px;
+    border-radius: 14px;
+  }
+  .hero-copy {
+    padding: 26px 22px;
+    width: 70%;
+  }
+  .hero-copy h2 {
+    font-size: 27px;
+    letter-spacing: 0.5px;
+    margin-top: 16px;
+  }
+  .hero-copy h2 em {
+    font-size: 35px;
+  }
+  .hero-copy p {
+    font-size: 9px;
+    margin: 12px 0 20px;
+  }
+  .hero-copy .primary-button {
+    min-width: 157px;
+    padding: 13px 17px;
+    font-size: 10px;
+  }
+  .hero-foot {
+    font-size: 7px;
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .hero-foot svg {
+    width: 11px;
+  }
+  .pill {
+    font-size: 8px;
+    padding: 5px 9px;
+  }
+  .island-art {
+    width: 80%;
+    height: 90%;
+    top: 25%;
+    right: -24%;
+  }
+  .floating-note {
+    top: 27px;
+    right: 17px;
+    font-size: 10px;
+  }
+  .hero-number {
+    font-size: 7px;
+    right: 16px;
+    bottom: 14px;
+  }
+  .stats-strip {
+    padding: 18px 7px;
+    border-radius: 11px;
+  }
+  .stats-strip > div {
+    padding: 0 9px;
+    gap: 8px;
+  }
+  .stat-icon {
+    width: 33px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .stats-strip strong {
+    font-size: 22px;
+  }
+  .stats-strip strong small {
+    font-size: 7px;
+    margin-left: 4px;
+  }
+  .stats-strip label {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .section-heading h2 {
+    font-size: 14px;
+  }
+  .section-heading p {
+    font-size: 9px;
+  }
+  .text-button {
+    font-size: 9px;
+  }
+  .next-lesson {
+    padding: 18px 15px;
+    gap: 15px;
+  }
+  .next-lesson h3 {
+    font-size: 16px;
+  }
+  .next-lesson p {
+    font-size: 9px;
+  }
+  .lesson-stamp {
+    width: 64px;
+    height: 80px;
+    font-size: 32px;
+  }
+  .small-label {
+    font-size: 7px;
+  }
+  .lesson-meta {
+    gap: 11px;
+    font-size: 7px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+  .round-arrow {
+    width: 29px;
+    height: 29px;
+  }
+  .discovery-grid {
+    gap: 9px;
+  }
+  .discovery-card {
+    min-height: 165px;
+    border-radius: 10px;
+    padding: 17px 12px;
+  }
+  .discovery-icon {
+    margin-bottom: 18px;
+  }
+  .discovery-icon svg {
+    height: 23px;
+    width: 23px;
+  }
+  .discovery-card h3 {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .discovery-card p {
+    font-size: 6.7px;
+  }
+  .tiny-badge {
+    font-size: 5px;
+    right: 5px;
+    top: 18px;
+    padding: 2px 3px;
+  }
+  .card-link {
+    font-size: 7px;
+    margin-top: 17px;
+  }
+  .card-link svg {
+    width: 12px;
+  }
+  .right-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .companion-card {
+    display: none;
+  }
+  .daily-card {
+    padding: 17px 15px 5px;
+    grid-column: span 2;
+  }
+  .daily-card .section-heading h2 {
+    font-size: 14px;
+  }
+  .daily-card .section-heading {
+    margin-bottom: 15px;
+  }
+  .goal-content {
+    gap: 20px;
+  }
+  .goal-content .progress-ring {
+    width: 85px !important;
+    height: 85px !important;
+  }
+  .goal-content .progress-ring strong {
+    font-size: 24px;
+  }
+  .goal-content .progress-ring small {
+    font-size: 8px;
+  }
+  .goal-content h3 {
+    font-size: 12px;
+  }
+  .goal-content p {
+    font-size: 9px;
+  }
+  .goal-content .text-button {
+    font-size: 9px;
+  }
+  .daily-tasks {
+    margin-top: 12px;
+  }
+  .daily-tasks strong {
+    font-size: 11px;
+  }
+  .daily-tasks small {
+    font-size: 9px;
+  }
+  .daily-tasks > button {
+    gap: 13px;
+  }
+  .daily-tasks > button > svg {
+    width: 16px;
+  }
+  .task-check {
+    width: 30px;
+    height: 30px;
+  }
+  .phrase-card {
+    grid-column: span 2;
+    position: relative;
+    min-height: 190px;
+    padding: 20px 22px;
+  }
+  .phrase-title .small-label {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .phrase-card blockquote {
+    font-size: 31px;
+    line-height: 1.35;
+    margin: 13px 0 12px;
+  }
+  .phrase-card blockquote br {
+    display: none;
+  }
+  .phrase-card > p {
+    font-size: 11px;
+  }
+  .phrase-line {
+    margin: 17px 0 10px;
+    width: 28px;
+  }
+  .phrase-note {
+    font-size: 8px;
+  }
+  .page-footer {
+    line-height: 1.8;
+    font-size: 8px;
+    align-items: flex-start;
+    margin-top: 24px;
+  }
+  .page-footer > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .footer-brand {
+    display: none;
+  }
+  .toast {
+    left: 18px;
+    right: 18px;
+    bottom: 90px;
+    max-width: none;
+    width: auto;
+    transform: none;
+    font-size: 11px;
+    padding: 13px 14px;
+  }
+  .toast > button {
+    margin-left: auto;
+  }
+  .toast > span {
+    max-width: none;
+  }
+}

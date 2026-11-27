@@ -1,0 +1,171 @@
+import type { PracticeUnit } from "../content-types";
+
+export const unit: PracticeUnit = {
+  id: "introductions",
+  version: 1,
+  title: "让新朋友认识你",
+  goal: "说出自己的名字，问对方名字，没听清时主动请对方重复。",
+  prerequisites: [],
+  expressions: [
+    {
+      phraseId: "path-introductions-my-name",
+      english: "My name is Lin.",
+      meaning: "我叫林。",
+      tip: "My name is 后接名字；也可以说 I'm。练习中可换成自己的名字，自查是否清楚。",
+    },
+    {
+      phraseId: "practice-ask-name",
+      english: "What's your name?",
+      meaning: "你叫什么名字？",
+      tip: "对方介绍前用这个问题；What's 是 What is 的缩写。",
+    },
+    {
+      phraseId: "path-clarifying-say-again",
+      english: "Could you say that again?",
+      meaning: "你能再说一遍吗？",
+      tip: "没听清时用完整请求，让交流继续，不用假装听懂。",
+    },
+  ],
+  dialogue: [
+    {
+      speaker: "Alex",
+      en: "Hi! I'm Alex. What's your name?",
+      zh: "嗨！我叫 Alex。你叫什么名字？",
+    },
+    {
+      speaker: "Lin",
+      en: "My name is Lin.",
+      zh: "我叫林。",
+    },
+    {
+      speaker: "Alex",
+      en: "Nice to meet you, Lin.",
+      zh: "很高兴认识你，林。",
+    },
+    {
+      speaker: "Lin",
+      en: "Could you say your name again?",
+      zh: "你能再说一遍你的名字吗？",
+    },
+    {
+      speaker: "Alex",
+      en: "Alex. A-L-E-X.",
+      zh: "Alex，拼作 A-L-E-X。",
+    },
+    {
+      speaker: "Lin",
+      en: "Alex. Nice to meet you, too.",
+      zh: "Alex。我也很高兴认识你。",
+    },
+  ],
+  listen: {
+    prompt: "林没听清什么？",
+    options: ["对方的名字", "见面的时间", "咖啡的价格"],
+    answer: "对方的名字",
+    explanation: "林请求对方再说一次名字，Alex 随后重复并拼出了名字。",
+  },
+  guided: [
+    {
+      id: "introductions-guided-1",
+      phraseId: "path-introductions-my-name",
+      situation: "你在语言活动里扮演林，刚见到 Alex。",
+      partner: "Hi! What's your name?",
+      intent: "告诉对方你叫林。",
+      accepted: ["My name is Lin.", "I'm Lin."],
+      focus: "是否说出了名字 Lin，而不仅仅是打招呼？",
+      omission: {
+        example: "Hello.",
+        reason: "打招呼还没有告诉对方你的名字。",
+      },
+      success: "Alex 知道了你的名字，轮到你认识他。",
+    },
+    {
+      id: "introductions-guided-2",
+      phraseId: "practice-ask-name",
+      situation: "轮到你认识桌边另一位新朋友。",
+      partner: "Hi! I'm new here.",
+      intent: "问问对方叫什么名字。",
+      accepted: ["What's your name?", "May I ask your name?"],
+      focus: "是否向对方提出了关于名字的问题？",
+      omission: {
+        example: "Nice to meet you.",
+        reason: "这是礼貌回应，但还没有询问名字。",
+      },
+      success: "新朋友可以介绍自己的名字。",
+    },
+  ],
+  challenge: [
+    {
+      id: "introductions-challenge-1",
+      phraseId: "path-clarifying-say-again",
+      situation: "你在安静的教室里没听清新朋友刚才说的话。",
+      partner: "My name is Charlie.",
+      intent: "礼貌请对方再说一遍。",
+      accepted: ["Could you say that again?", "Could you repeat that, please?"],
+      focus: "是否明确请求重复，而不是装作已经听懂？",
+      omission: {
+        example: "Yes.",
+        reason: "只说 Yes 会让对方以为你已经听清。",
+      },
+      success: "对方知道你没听清，可以重复介绍。",
+    },
+    {
+      id: "introductions-challenge-2",
+      phraseId: "path-introductions-my-name",
+      situation: "在社区活动签到时，你扮演 Mei。",
+      partner: "Hello. Your name, please?",
+      intent: "告诉工作人员你叫 Mei。",
+      accepted: ["My name is Mei.", "I'm Mei."],
+      focus: "名字是否说成了本轮需要的 Mei？",
+      omission: {
+        example: "My name.",
+        reason: "只有 name，没有提供对方需要的姓名。",
+      },
+      success: "工作人员可以在名单里查找 Mei。",
+    },
+  ],
+  transfer: [
+    {
+      id: "introductions-transfer-1",
+      phraseId: "practice-ask-name",
+      situation: "在公园认识了新邻居，双方还没有介绍姓名。",
+      partner: "Hello! I live next door.",
+      intent: "先询问新邻居的名字。",
+      accepted: ["What's your name?", "May I ask your name?"],
+      focus: "是否询问了姓名，而不是只回答居住信息？",
+      omission: {
+        example: "I live here too.",
+        reason: "这句回应了住处，但没有完成询问姓名的任务。",
+      },
+      success: "邻居有机会告诉你自己的名字。",
+    },
+    {
+      id: "introductions-transfer-2",
+      phraseId: "path-clarifying-say-again",
+      situation: "你在电话里没听清对方的自我介绍。",
+      partner: "Hello, this is Robin.",
+      intent: "请对方重复刚才的话。",
+      accepted: ["Could you say that again?", "Could you repeat that, please?"],
+      focus: "是否让对方知道需要再说一次？",
+      omission: {
+        example: "Hello, Robin.",
+        reason: "直接重复名字不能表达你没有听清。",
+      },
+      success: "电话另一端可以放慢并重复介绍。",
+    },
+    {
+      id: "introductions-transfer-3",
+      phraseId: "path-introductions-my-name",
+      situation: "你在新同事的欢迎会上扮演 Sam。",
+      partner: "Welcome! Could you introduce yourself?",
+      intent: "告诉大家你叫 Sam。",
+      accepted: ["My name is Sam.", "I'm Sam."],
+      focus: "是否用本轮的名字 Sam 清楚介绍自己？",
+      omission: {
+        example: "Nice to meet you.",
+        reason: "这表示礼貌，却没有告诉大家你的名字。",
+      },
+      success: "新同事知道如何称呼你。",
+    },
+  ],
+};

@@ -1,0 +1,481 @@
+@media (max-width: 700px) {
+  .is-discovery .topbar {
+    height: 56px;
+  }
+  .is-discovery .page-content {
+    padding-top: 14px;
+  }
+  .experience-heading {
+    margin: 0 0 16px;
+  }
+  .experience-heading h1 {
+    font-size: 21px;
+    line-height: 1.55;
+    max-width: none;
+    letter-spacing: -0.4px;
+    margin: 10px 0 9px;
+  }
+  .experience-heading p {
+    font-size: 10px;
+    line-height: 1.9;
+  }
+  .experience-heading .eyebrow {
+    display: none;
+  }
+  .conversation-goal {
+    display: none;
+  }
+  .experience-summary {
+    display: none;
+  }
+  .experience-summary > span {
+    font-size: 8px;
+    gap: 4px;
+  }
+  .experience-summary > span > svg {
+    width: 13px;
+  }
+  .experience-summary strong {
+    font-size: 12px;
+  }
+  .experience-modes {
+    gap: 6px;
+    margin-bottom: 15px;
+  }
+  .experience-modes > button {
+    padding: 10px 6px;
+    gap: 4px;
+    min-height: 54px;
+  }
+  .mode-symbol {
+    width: 20px;
+    height: 24px;
+    border-radius: 8px;
+    background: none;
+  }
+  [aria-selected="true"] > .mode-symbol {
+    background: none;
+  }
+  .mode-symbol > svg {
+    height: 18px;
+    width: 18px;
+  }
+  .experience-modes strong {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .experience-modes small {
+    display: none;
+  }
+  .mode-active-dot {
+    display: none;
+  }
+  .experience-content-grid {
+    gap: 24px;
+  }
+  .interest-chips {
+    gap: 7px;
+    margin-bottom: 15px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .interest-chips > button {
+    padding: 7px 12px;
+    font-size: 9px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 33px;
+  }
+  .shorts-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+  }
+  .shorts-stage {
+    width: 100%;
+    border-radius: 14px;
+  }
+  .feed-scroll {
+    height: max(360px, min(570px, calc(100svh - 360px)));
+    min-height: 360px;
+  }
+  .shorts-controls {
+    height: auto;
+    flex-direction: row;
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 2px;
+  }
+  .shorts-controls > button {
+    width: 38px;
+    height: 38px;
+  }
+  .shorts-controls > span {
+    writing-mode: horizontal-tb;
+    font-size: 9px;
+    letter-spacing: 0.7px;
+  }
+  .shorts-controls > span > br {
+    display: inline;
+  }
+  .shorts-controls > span > br:after {
+    content: " ";
+  }
+  .short-top {
+    top: 22px;
+    left: 24px;
+    right: 22px;
+  }
+  .short-channel {
+    font-size: 23px;
+  }
+  .short-channel > span {
+    font-size: 10px;
+  }
+  .clip-level {
+    font-size: 8px;
+  }
+  .short-captions {
+    left: 25px;
+    right: 23px;
+    bottom: 105px;
+  }
+  .short-location {
+    font-size: 10px;
+    margin-bottom: 17px;
+  }
+  .caption-en {
+    font-size: 29px;
+    line-height: 1.5;
+  }
+  .caption-zh {
+    font-size: 13px;
+    line-height: 1.9;
+    margin-top: 12px;
+  }
+  .video-tool-row {
+    bottom: 49px;
+    left: 21px;
+    right: 20px;
+    gap: 9px;
+  }
+  .video-tool-row > button {
+    min-height: 37px;
+    min-width: 37px;
+    font-size: 10px;
+    padding: 8px;
+  }
+  .video-tool-row > button:first-child > span {
+    display: block;
+    font-size: 8px;
+  }
+  .video-progress {
+    left: 25px;
+    right: 24px;
+    bottom: 34px;
+  }
+  .transcript-toggle {
+    left: 25px;
+    font-size: 8px;
+    bottom: 9px;
+  }
+  .feed-bottom-bar {
+    height: 39px;
+    padding: 0 17px;
+    font-size: 8px;
+  }
+  .short-companion {
+    width: 100%;
+    padding-top: 0;
+  }
+  .short-companion > .content-label {
+    font-size: 8px;
+  }
+  .short-companion > h2 {
+    font-size: 25px;
+    margin: 11px 0 9px;
+  }
+  .short-companion > p {
+    font-size: 12px;
+    line-height: 1.9;
+  }
+  .clip-expression {
+    padding: 23px 21px;
+    margin-top: 20px;
+  }
+  .clip-expression .content-label {
+    font-size: 8px;
+  }
+  .clip-expression h3 {
+    font-size: 23px;
+    line-height: 1.65;
+    margin: 12px 0 10px;
+  }
+  .clip-expression > p {
+    font-size: 12px;
+  }
+  .expression-actions {
+    margin-top: 19px;
+    gap: 11px;
+  }
+  .mini-action {
+    font-size: 11px;
+    min-height: 42px;
+    padding: 11px 15px;
+    gap: 7px;
+  }
+  .quick-challenge {
+    margin-top: 25px;
+    border: 1px solid #e2e9d7;
+    border-radius: 12px;
+    padding: 20px;
+    background: #fdfef9;
+  }
+  .quick-challenge .content-label {
+    font-size: 8px;
+  }
+  .quick-challenge h3 {
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 13px 0 16px;
+  }
+  .quick-options {
+    gap: 10px;
+  }
+  .quick-options > button {
+    font-size: 12px;
+    padding: 13px;
+    min-height: 47px;
+  }
+  .quick-challenge > .primary-button {
+    font-size: 12px;
+    padding: 13px;
+    margin-top: 16px;
+  }
+  .quick-feedback {
+    font-size: 11px;
+  }
+  .quick-done {
+    font-size: 10px;
+    line-height: 1.8;
+  }
+  .feed-learning-note {
+    font-size: 8px;
+    gap: 5px;
+    flex-wrap: wrap;
+    line-height: 1.8;
+  }
+  .feed-learning-note > button {
+    font-size: 8px;
+    gap: 2px;
+  }
+  .feed-learning-note > svg {
+    width: 12px;
+  }
+  .feed-empty {
+    padding: 45px 20px;
+  }
+  .feed-empty h3 {
+    font-size: 16px;
+  }
+  .feed-empty p {
+    font-size: 10px;
+  }
+  .clip-transcript {
+    inset: 83px 20px 96px;
+    padding: 33px 20px 15px;
+  }
+  .clip-transcript strong {
+    font-size: 15px;
+  }
+  .clip-transcript p > span {
+    font-size: 11px;
+  }
+  .experience-side {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .daily-rhythm {
+    grid-row: auto;
+    padding: 23px 21px 8px;
+  }
+  .daily-rhythm > .content-label {
+    font-size: 7px;
+  }
+  .daily-rhythm h2 {
+    font-size: 16px;
+    margin: 14px 0 23px;
+  }
+  .daily-rhythm-goal {
+    gap: 22px;
+  }
+  .daily-rhythm-goal > div:last-child > strong {
+    font-size: 11px;
+  }
+  .daily-rhythm-goal p {
+    font-size: 10px;
+  }
+  .daily-path strong {
+    font-size: 12px;
+  }
+  .daily-path small {
+    font-size: 10px;
+  }
+  .daily-path-step {
+    width: 29px;
+    height: 29px;
+    font-size: 10px;
+  }
+  .daily-path > button {
+    padding: 17px 0;
+    gap: 13px;
+  }
+  .foundation-entry {
+    padding: 20px 17px;
+    gap: 15px;
+  }
+  .foundation-entry strong {
+    font-size: 13px;
+  }
+  .foundation-entry small {
+    font-size: 11px;
+  }
+  .foundation-symbol {
+    height: 37px;
+    width: 37px;
+  }
+  .backpack-entry {
+    font-size: 10px;
+    padding: 9px 4px;
+  }
+  .experience-footer {
+    margin-top: 23px;
+    font-size: 8px;
+    line-height: 1.8;
+  }
+  .experience-footer > span:last-child {
+    display: none;
+  }
+  .mode-intro {
+    margin: 1px 0 21px;
+  }
+  .mode-intro > .content-label {
+    font-size: 7px;
+  }
+  .mode-intro h2 {
+    font-size: 24px;
+    line-height: 1.6;
+    margin: 11px 0;
+  }
+  .mode-intro > p {
+    font-size: 11px;
+    line-height: 1.9;
+  }
+  .scenario-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .scenario-cover-top {
+    padding: 18px 21px 0;
+    font-size: 8px;
+  }
+  .scenario-cover-top > span:last-child {
+    font-size: 7px;
+  }
+  .scenario-illustration {
+    height: 180px;
+  }
+  .scenario-illustration > span {
+    font-size: 80px;
+  }
+  .scenario-illustration > i {
+    right: 37px;
+    top: 30px;
+    font-size: 15px;
+    padding: 10px 14px;
+  }
+  .scenario-cover-copy {
+    padding: 23px 22px;
+  }
+  .scenario-cover-copy > .content-label {
+    font-size: 8px;
+  }
+  .scenario-cover-copy h3 {
+    font-size: 24px;
+    margin: 9px 0;
+  }
+  .scenario-cover-copy > p {
+    font-size: 12px;
+    min-height: auto;
+  }
+  .cover-meta {
+    font-size: 10px;
+    margin-top: 19px;
+  }
+  .scenario-cover .primary-button {
+    font-size: 12px;
+    padding: 14px;
+  }
+  .experience-note {
+    padding: 17px 18px;
+  }
+  .experience-note p {
+    font-size: 10px;
+  }
+  .microcourse-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .microcourse-card {
+    padding: 27px 23px;
+  }
+  .microcourse-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+  }
+  .microcourse-card > .content-label {
+    font-size: 8px;
+  }
+  .microcourse-card h3 {
+    font-size: 24px;
+    margin: 10px 0;
+  }
+  .microcourse-card > p {
+    font-size: 12px;
+    min-height: auto;
+  }
+  .microcourse-card > .text-button {
+    font-size: 12px;
+    margin-top: 24px;
+    min-height: 35px;
+  }
+  .course-number {
+    font-size: 8px;
+    top: 39px;
+    right: 24px;
+  }
+  .legacy-course-card {
+    padding: 21px 18px;
+    gap: 13px;
+  }
+  .legacy-course-card strong {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .legacy-course-card small {
+    font-size: 9px;
+    line-height: 1.8;
+  }
+  .resume-card h3 {
+    font-size: 15px;
+  }
+  .resume-card p {
+    font-size: 11px;
+  }
+  .resume-card .text-button {
+    font-size: 11px;
+  }
+}

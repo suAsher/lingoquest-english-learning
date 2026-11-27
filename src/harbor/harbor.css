@@ -1,0 +1,455 @@
+.harbor-chapter {
+  --harbor-ink: #e6f3ed;
+  --harbor-muted: #b0c6c4;
+  --harbor-gold: #f0cb81;
+  background: #102c36;
+  color: var(--harbor-ink);
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 760px;
+  margin: auto;
+  padding: 0 22px 32px;
+  border-radius: 24px;
+  box-sizing: border-box;
+  font-family: inherit;
+  overflow: hidden;
+}
+.harbor-chapter * {
+  box-sizing: border-box;
+}
+.harbor-chapter button,
+.harbor-chapter textarea {
+  font: inherit;
+}
+.harbor-chapter button {
+  cursor: pointer;
+}
+.harbor-chapter button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.harbor-chapter button:focus-visible,
+.harbor-chapter textarea:focus-visible {
+  outline: 3px solid #f0cb81;
+  outline-offset: 3px;
+}
+.harbor-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
+  border-bottom: 1px solid #36505a;
+}
+.harbor-top > div {
+  flex: 1;
+}
+.harbor-top span {
+  display: block;
+  font-size: 11px;
+  color: var(--harbor-muted);
+}
+.harbor-top strong {
+  font-size: 14px;
+}
+.harbor-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #193d46;
+  border: 1px solid #46616a;
+  border-radius: 12px;
+  color: inherit;
+}
+.harbor-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #e8c982;
+  color: #233b39;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  min-height: 48px;
+  font-weight: 700;
+  width: 100%;
+}
+.harbor-welcome {
+  margin: 0 -22px;
+}
+.harbor-landscape {
+  height: 230px;
+  background:
+    linear-gradient(0deg, #102c36 0%, transparent 42%),
+    url("/art/harbor-scene.webp") center/cover,
+    #315260;
+}
+.harbor-welcome-copy {
+  padding: 6px 24px 24px;
+}
+.harbor-kicker {
+  font-size: 11px;
+  letter-spacing: 0.17em;
+  color: #e8c982;
+}
+.harbor-chapter h1 {
+  font-size: 27px;
+  line-height: 1.45;
+  margin: 12px 0 10px;
+  letter-spacing: -0.03em;
+}
+.harbor-chapter h2 {
+  font-size: 19px;
+  margin: 10px 0;
+}
+.harbor-welcome p {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--harbor-muted);
+}
+.harbor-welcome .harbor-primary {
+  margin: 24px 0 14px;
+}
+.harbor-welcome small {
+  display: block;
+  text-align: center;
+  color: var(--harbor-muted);
+  font-size: 12px;
+}
+.harbor-last {
+  background: #1b4144;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 13px !important;
+}
+.harbor-history {
+  font-size: 12px !important;
+  text-align: center;
+}
+.harbor-story-progress {
+  display: flex;
+  gap: 6px;
+  padding: 16px 0;
+}
+.harbor-story-progress span {
+  height: 4px;
+  flex: 1;
+  background: #39505a;
+  font-size: 0;
+  border-radius: 3px;
+}
+.harbor-story-progress .active {
+  background: #e8c982;
+}
+.harbor-scene {
+  padding: 4px 0 10px;
+}
+.harbor-scene-art {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #183d45;
+  border-radius: 16px;
+  padding: 14px 12px;
+}
+.harbor-scene-art > .defense-art {
+  width: 90px;
+  min-width: 74px;
+  height: 104px;
+}
+.harbor-npc {
+  background: #20434a;
+  border-radius: 14px;
+  padding: 20px;
+}
+.harbor-scene-art .harbor-npc {
+  padding: 14px;
+  background: none;
+}
+.harbor-npc > span {
+  color: #a2d7c6;
+  font-size: 12px;
+}
+.harbor-npc > p {
+  font-size: 21px;
+  line-height: 1.55;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.harbor-quiet {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--harbor-muted);
+}
+.harbor-package-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 16px;
+  font-size: 14px;
+}
+.harbor-stepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.harbor-stepper > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 23px;
+  color: #e8c982;
+}
+.harbor-stepper button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #607a7d;
+  background: #1e4149;
+  color: inherit;
+  border-radius: 10px;
+  font-size: 22px;
+}
+.harbor-gates {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+.harbor-gates > button {
+  flex: 1;
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1b3c46;
+  border: 1px solid #506974;
+  border-radius: 12px;
+  color: inherit;
+  font-size: 14px;
+}
+.harbor-gates > button[aria-pressed="true"] {
+  border: 2px solid #e8c982;
+  background: #344b46;
+}
+.harbor-help {
+  padding: 14px 16px;
+  background: #234749;
+  border-left: 3px solid #e8c982;
+  border-radius: 8px;
+  line-height: 1.7;
+  font-size: 14px;
+  color: #e8f5e9;
+  margin: 16px 0;
+}
+.harbor-help p {
+  margin: 4px 0;
+}
+.harbor-held {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e8c982;
+}
+.harbor-delivery-scene {
+  margin: 0 -22px;
+  height: 170px;
+}
+.harbor-delivery > button {
+  min-height: 150px;
+}
+.harbor-delivery span {
+  font-size: 11px;
+  color: var(--harbor-muted);
+}
+.harbor-repaired {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: #205147;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+.harbor-repaired strong,
+.harbor-repaired span {
+  display: block;
+}
+.harbor-repaired span {
+  font-size: 12px;
+  color: #b9dcd0;
+  margin-top: 5px;
+}
+.harbor-equipment {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.harbor-equipment > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid #58737a;
+  border-radius: 14px;
+  background: #193e48;
+  color: inherit;
+  padding: 14px;
+}
+.harbor-equipment > button > div:nth-child(2) {
+  flex: 1;
+}
+.harbor-equipment h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+.harbor-equipment p {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.harbor-equipment small {
+  font-size: 11px;
+  color: var(--harbor-muted);
+  display: block;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+.harbor-equipment-preview {
+  width: 58px;
+  min-width: 58px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.harbor-equipment-preview .defense-art {
+  width: 52px;
+  height: 56px;
+}
+.harbor-equipment-multishot .harbor-equipment-preview {
+  color: #a7e6b2;
+}
+.harbor-equipment-burn .harbor-equipment-preview {
+  color: #ffbc86;
+}
+.harbor-equipment-chain .harbor-equipment-preview {
+  color: #9de6f6;
+}
+.harbor-support {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  padding: 12px 0;
+  border-top: 1px solid #3b5660;
+  margin-top: 18px;
+}
+.harbor-support button,
+.harbor-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  background: none;
+  border: 0;
+  color: #d3e9df;
+  font-size: 12px;
+  padding: 6px;
+}
+.harbor-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #f3d99e;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 8px 0;
+  margin: 0;
+}
+.harbor-feedback svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.harbor-reply {
+  padding: 6px 0;
+}
+.harbor-reply h2 {
+  margin-top: 22px;
+}
+.harbor-sentence {
+  padding: 12px;
+  background: #163843;
+  border: 1px solid #6d8786;
+  border-radius: 12px;
+}
+.harbor-sentence label {
+  display: block;
+  font-size: 11px;
+  color: #b8d0c8;
+  margin-bottom: 5px;
+}
+.harbor-sentence textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 70px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.harbor-sentence textarea::placeholder {
+  color: #a6beb7;
+  font-size: 14px;
+}
+.harbor-word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.harbor-word-bank button {
+  background: #31545a;
+  color: #eaf5e9;
+  border: 1px solid #76928f;
+  border-radius: 9px;
+  padding: 10px 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.harbor-reply-tools {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 12px;
+}
+.harbor-honesty {
+  display: block;
+  font-size: 11px;
+  color: #b5c9c4;
+  line-height: 1.7;
+  margin-top: 14px;
+}
+.harbor-speaking {
+  padding: 10px 0 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.harbor-speaking small {
+  display: block;
+  color: var(--harbor-muted);
+  font-size: 11px;
+}
+.harbor-speaking label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.harbor-speaking input {
+  width: 18px;
+  height: 18px;
+}
+.harbor-speaking .speaking-recorder {
+  color: #183b3b;
+}

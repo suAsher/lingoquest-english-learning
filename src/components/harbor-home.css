@@ -1,0 +1,259 @@
+.harbor-home {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 8px 0 28px;
+}
+.harbor-home-heading > span {
+  color: #607761;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.harbor-home-heading h1 {
+  font-size: 32px;
+  margin: 8px 0 10px;
+  color: #203e39;
+}
+.harbor-home-heading p {
+  color: #5d7065;
+  line-height: 1.7;
+  font-size: 15px;
+  margin: 0 0 24px;
+}
+.harbor-home-chapter {
+  overflow: hidden;
+  border-radius: 24px;
+  background: #133d45;
+  color: #f6f7ee;
+  box-shadow: 0 10px 30px #183a3910;
+}
+.harbor-home-scene {
+  height: 230px;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 40%, #367b7b, #143b48 75%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.harbor-home-scene > .defense-art {
+  width: 235px;
+  height: 200px;
+  margin-top: -30px;
+}
+.harbor-home-party {
+  display: flex;
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: end;
+  gap: 3px;
+}
+.harbor-home-party .defense-art {
+  height: 83px;
+  width: 83px;
+  filter: drop-shadow(0 4px 5px #102c42aa);
+}
+.harbor-home-party .defense-art:nth-child(2) {
+  height: 94px;
+  width: 94px;
+}
+.harbor-home-chapter-copy {
+  padding: 25px 28px 28px;
+}
+.harbor-home-duration {
+  font-size: 12px;
+  color: #bed8cb;
+}
+.harbor-home-chapter-copy h2 {
+  font-size: 24px;
+  line-height: 1.4;
+  margin: 12px 0 9px;
+  font-weight: 700;
+}
+.harbor-home-chapter-copy p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #cbdcda;
+  margin: 0 0 22px;
+}
+.harbor-home-start {
+  width: 100%;
+  min-height: 54px;
+  justify-content: center;
+  background: #f4d481 !important;
+  color: #193d42 !important;
+  border-radius: 13px !important;
+  font-size: 16px !important;
+  box-shadow: 0 4px 0 #a88347 !important;
+}
+.harbor-home-start:hover {
+  filter: brightness(1.06);
+}
+.harbor-home-chapter-copy > small {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  color: #bed8cb;
+  margin-top: 18px;
+  line-height: 1.6;
+}
+.harbor-home-footnote {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  margin: 19px 0 26px;
+  color: #617461;
+  font-size: 12px;
+}
+.harbor-home-more {
+  border-top: 1px solid #dae4d4;
+  padding: 17px 0;
+}
+.harbor-home-more > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 14px;
+  list-style: none;
+  color: #45644e;
+}
+.harbor-home-more[open] > summary svg {
+  transform: rotate(90deg);
+}
+.harbor-home-resources {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.harbor-home-resources > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 13px 14px;
+  background: #fff;
+  border: 1px solid #d8e4d5;
+  border-radius: 12px;
+  text-align: left;
+  color: #284f43;
+  cursor: pointer;
+}
+.harbor-home-resources > button small {
+  display: block;
+  flex-basis: 100%;
+  font-size: 12px;
+  color: #657967;
+}
+.harbor-home-mode-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.harbor-home-mode-list button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #d8e4d5;
+  border-radius: 10px;
+  background: #edf3e8;
+  color: #284f43;
+  padding: 10px;
+  cursor: pointer;
+}
+.harbor-home-resources > p {
+  font-size: 13px;
+  color: #617461;
+  line-height: 1.7;
+}
+.harbor-home-resources button:hover {
+  border-color: #638a73;
+}
+.harbor-home-resources button:focus-visible,
+.harbor-home-more > summary:focus-visible {
+  outline: 3px solid #dbb14d;
+  outline-offset: 3px;
+}
+@media (min-width: 850px) {
+  .harbor-home-chapter {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+  }
+  .harbor-home-scene {
+    height: 100%;
+    min-height: 340px;
+  }
+  .harbor-home-scene > .defense-art {
+    height: 250px;
+    width: 280px;
+  }
+  .harbor-home-party {
+    bottom: 25px;
+  }
+  .harbor-home-heading h1 {
+    font-size: 38px;
+  }
+  .harbor-home {
+    padding-top: 20px;
+  }
+}
+@media (max-width: 420px) {
+  .harbor-home-heading h1 {
+    font-size: 27px;
+  }
+  .harbor-home-heading p {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .harbor-home-scene {
+    height: 180px;
+  }
+  .harbor-home-scene > .defense-art {
+    height: 165px;
+    width: 200px;
+  }
+  .harbor-home-party .defense-art {
+    width: 65px;
+    height: 65px;
+  }
+  .harbor-home-party .defense-art:nth-child(2) {
+    width: 75px;
+    height: 75px;
+  }
+  .harbor-home-chapter-copy {
+    padding: 20px;
+  }
+  .harbor-home-chapter-copy h2 {
+    font-size: 21px;
+  }
+  .harbor-home-chapter-copy p {
+    font-size: 13px;
+    margin-bottom: 17px;
+  }
+}
+
+.harbor-home-landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+}
+.harbor-home-scene::after {
+  content: "";
+  position: absolute;
+  inset: 65% 0 0;
+  background: linear-gradient(transparent, #133d45bd);
+  pointer-events: none;
+}
+.harbor-home-party {
+  z-index: 1;
+}
+.harbor-home-resources > .adventure-journal {
+  margin: 8px 0;
+}

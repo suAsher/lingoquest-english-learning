@@ -1,0 +1,62 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.topbar-install {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #e4e9dc;
+  background: #f7f9f2;
+  color: #8b9e77;
+}
+.reading-fallback {
+  display: block;
+  margin: 15px auto;
+  font-size: 9px;
+}
+.reading-transcript {
+  background: #f2f5eb;
+  border-radius: 8px;
+  padding: 13px;
+  text-align: center;
+  font-size: 16px;
+  color: #7c9466;
+  margin: 12px 0;
+}
+.reading-transcript small {
+  display: block;
+  font-size: 8px;
+  color: #a9b897;
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .topbar-right {
+    gap: 10px;
+  }
+  .topbar-separator {
+    display: none;
+  }
+  .breadcrumb > span {
+    display: none;
+  }
+  .breadcrumb {
+    gap: 7px;
+  }
+  .topbar-install {
+    width: 28px;
+    height: 28px;
+  }
+  .topbar {
+    padding-left: 21px;
+    padding-right: 21px;
+  }
+}

@@ -1,0 +1,28 @@
+[Unit]
+Description=LingoQuest personal accounts API
+After=network.target
+
+[Service]
+Type=simple
+User=lingoquest
+Group=lingoquest
+WorkingDirectory=/opt/lingoquest/api-current
+EnvironmentFile=/etc/lingoquest/api.env
+ExecStart=/usr/bin/node /opt/lingoquest/api-current/index.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lingoquest
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=true
+LimitNOFILE=4096
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,349 @@
+@media (min-width: 1600px) {
+  .feed-scroll,
+  .shorts-controls {
+    height: 590px;
+  }
+  .shorts-layout {
+    grid-template-columns: minmax(270px, 1.1fr) 36px minmax(0, 1fr);
+    gap: 23px;
+  }
+  .caption-en {
+    font-size: 29px;
+  }
+  .short-companion > h2 {
+    font-size: 25px;
+  }
+  .clip-expression h3 {
+    font-size: 21px;
+  }
+  .short-companion > p {
+    font-size: 12px;
+  }
+  .quick-options > button {
+    font-size: 11px;
+    padding: 12px;
+  }
+}
+@media (max-width: 1250px) {
+  .experience-content-grid {
+    grid-template-columns: minmax(0, 1fr) 211px;
+    gap: 20px;
+  }
+  .shorts-layout {
+    grid-template-columns: minmax(210px, 0.95fr) 28px minmax(0, 1fr);
+    gap: 13px;
+  }
+  .experience-modes > button {
+    padding: 15px;
+    gap: 10px;
+  }
+  .experience-modes small {
+    font-size: 8px;
+  }
+  .experience-heading h1 {
+    font-size: 26px;
+  }
+  .daily-rhythm {
+    padding: 20px 13px 6px;
+  }
+  .daily-rhythm > .content-label {
+    font-size: 5.5px;
+  }
+  .daily-rhythm h2 {
+    font-size: 12px;
+  }
+  .daily-rhythm-goal {
+    gap: 9px;
+  }
+  .daily-rhythm-goal .progress-ring {
+    width: 70px !important;
+    height: 70px !important;
+  }
+  .daily-rhythm-goal > div:last-child > strong {
+    font-size: 8px;
+  }
+  .daily-rhythm-goal p {
+    font-size: 8px;
+  }
+  .daily-path strong {
+    font-size: 9px;
+  }
+  .daily-path small {
+    font-size: 7px;
+  }
+  .learning-promise {
+    padding: 23px 18px;
+  }
+  .learning-promise h3 {
+    font-size: 20px;
+  }
+  .foundation-entry {
+    padding: 15px 10px;
+    gap: 8px;
+  }
+  .foundation-entry strong {
+    font-size: 9px;
+  }
+  .foundation-entry small {
+    font-size: 8px;
+  }
+  .short-companion > h2 {
+    font-size: 19px;
+  }
+  .short-companion > p {
+    font-size: 10px;
+  }
+  .clip-expression {
+    padding: 17px 13px;
+  }
+  .clip-expression h3 {
+    font-size: 17px;
+  }
+  .mini-action {
+    font-size: 7px;
+    gap: 4px;
+    padding: 9px 7px;
+  }
+  .short-captions {
+    left: 18px;
+    right: 16px;
+  }
+  .caption-en {
+    font-size: 23px;
+  }
+  .short-top {
+    left: 17px;
+    right: 14px;
+  }
+  .clip-level {
+    font-size: 6px;
+  }
+  .video-tool-row {
+    left: 13px;
+    right: 12px;
+    gap: 5px;
+  }
+  .video-tool-row > button {
+    font-size: 8px;
+    min-width: 29px;
+    padding: 6px;
+  }
+  .video-tool-row > button:first-child > span {
+    display: none;
+  }
+  .quick-challenge h3 {
+    font-size: 12px;
+  }
+  .quick-options > button {
+    font-size: 9px;
+  }
+  .scenario-grid {
+    gap: 12px;
+  }
+  .scenario-cover-copy {
+    padding: 19px 14px;
+  }
+  .scenario-cover-copy h3 {
+    font-size: 15px;
+  }
+  .scenario-cover-top {
+    padding: 15px 12px 0;
+  }
+  .scenario-cover-top > span:last-child {
+    font-size: 5px;
+  }
+  .microcourse-card {
+    padding: 23px;
+  }
+  .microcourse-card h3 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 1120px) {
+  .experience-content-grid {
+    grid-template-columns: 1fr;
+  }
+  .experience-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+  }
+  .daily-rhythm {
+    grid-row: span 2;
+    padding: 21px 20px 7px;
+  }
+  .daily-rhythm > .content-label {
+    font-size: 7px;
+  }
+  .daily-rhythm h2 {
+    font-size: 15px;
+  }
+  .daily-rhythm-goal .progress-ring {
+    width: 86px !important;
+    height: 86px !important;
+  }
+  .daily-rhythm-goal {
+    gap: 18px;
+  }
+  .daily-rhythm-goal > div:last-child > strong {
+    font-size: 11px;
+  }
+  .daily-rhythm-goal p {
+    font-size: 10px;
+  }
+  .daily-path strong {
+    font-size: 11px;
+  }
+  .daily-path small {
+    font-size: 9px;
+  }
+  .daily-path > button {
+    padding: 17px 0;
+  }
+  .learning-promise {
+    display: none;
+  }
+  .foundation-entry {
+    padding: 18px 15px;
+  }
+  .foundation-entry strong {
+    font-size: 12px;
+  }
+  .foundation-entry small {
+    font-size: 10px;
+  }
+  .backpack-entry {
+    font-size: 10px;
+    padding: 12px 5px;
+  }
+  .resume-card {
+    padding: 23px;
+  }
+  .shorts-layout {
+    grid-template-columns: minmax(240px, 0.95fr) 35px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .short-companion > h2 {
+    font-size: 23px;
+  }
+  .short-companion > p {
+    font-size: 12px;
+  }
+  .clip-expression {
+    padding: 22px 18px;
+  }
+  .clip-expression h3 {
+    font-size: 21px;
+  }
+  .clip-expression > p {
+    font-size: 11px;
+  }
+  .mini-action {
+    font-size: 10px;
+    padding: 10px;
+  }
+  .quick-challenge h3 {
+    font-size: 14px;
+  }
+  .quick-options > button {
+    font-size: 11px;
+    padding: 12px;
+  }
+  .quick-challenge > .primary-button {
+    font-size: 11px;
+    padding: 13px;
+  }
+  .experience-summary {
+    gap: 20px;
+  }
+  .summary-message {
+    display: none !important;
+  }
+}
+@media (max-width: 850px) and (min-width: 701px) {
+  .experience-heading .conversation-goal {
+    display: none;
+  }
+  .experience-heading h1 {
+    font-size: 25px;
+  }
+  .experience-modes > button {
+    padding: 15px 12px;
+    gap: 9px;
+  }
+  .experience-modes strong {
+    font-size: 12px;
+  }
+  .experience-modes small {
+    font-size: 6px;
+  }
+  .mode-symbol {
+    width: 31px;
+    height: 33px;
+  }
+  .mode-symbol > svg {
+    width: 18px;
+  }
+  .shorts-layout {
+    grid-template-columns: minmax(220px, 0.9fr) 27px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .feed-scroll,
+  .shorts-controls {
+    height: 500px;
+  }
+  .short-companion > h2 {
+    font-size: 20px;
+  }
+  .short-companion > p {
+    font-size: 10px;
+  }
+  .clip-expression {
+    padding: 16px 14px;
+  }
+  .clip-expression h3 {
+    font-size: 18px;
+  }
+  .mini-action {
+    font-size: 8px;
+    padding: 8px;
+  }
+  .quick-challenge h3 {
+    font-size: 12px;
+  }
+  .quick-options > button {
+    font-size: 10px;
+    padding: 9px;
+  }
+  .daily-rhythm-goal > div:last-child > strong {
+    font-size: 9px;
+  }
+  .daily-rhythm-goal p {
+    font-size: 8px;
+  }
+  .scenario-grid {
+    grid-template-columns: 1fr;
+  }
+  .scenario-cover {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+  }
+  .scenario-cover-top {
+    grid-column: span 2;
+    height: 35px;
+  }
+  .scenario-cover-copy {
+    border: 0;
+    padding: 20px;
+  }
+  .scenario-illustration {
+    height: 100%;
+    min-height: 200px;
+  }
+  .microcourse-card {
+    padding: 23px 19px;
+  }
+  .microcourse-card h3 {
+    font-size: 18px;
+  }
+}

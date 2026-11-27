@@ -1,0 +1,21 @@
+@import "./styles/base.css";
+@import "./styles/dashboard.css";
+@import "./styles/journey-pages.css";
+@import "./styles/dialogs.css";
+@import "./styles/notifications.css";
+@import "./styles/desktop.css";
+@import "./styles/mobile-home.css";
+@import "./styles/mobile-pages.css";
+@import "./styles/accessibility.css";
+
+@import "./styles/experience.css";
+@import "./styles/shorts.css";
+@import "./styles/experience-responsive.css";
+@import "./styles/experience-mobile.css";
+@import "./styles/activities.css";
+@import "./styles/activities-mobile.css";
+@import "./styles/profiles.css";
+@import "./styles/backup.css";
+
+@import "./styles/vocabulary.css";
+@import "./styles/learning-path.css";

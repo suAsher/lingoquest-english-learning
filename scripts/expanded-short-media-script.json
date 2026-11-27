@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "daily-introductions-1",
+    "palette": "pine",
+    "art": "greetings",
+    "title": "INTRODUCTIONS",
+    "lines": [
+      "Welcome! What should I call you?",
+      "My name is Lin.",
+      "Hi, Lin. I am happy you are here."
+    ],
+    "captions": [
+      "欢迎！我该怎么称呼你？",
+      "我的名字是林。",
+      "你好，林。很高兴你来到这里。"
+    ]
+  },
+  {
+    "id": "daily-introductions-2",
+    "palette": "lavender",
+    "art": "greetings",
+    "title": "INTRODUCTIONS",
+    "lines": [
+      "Which city do you live in now?",
+      "I live in Chengdu.",
+      "That is a lovely city. My aunt lives there."
+    ],
+    "captions": [
+      "你现在住在哪座城市？",
+      "我住在成都。",
+      "那是座很可爱的城市。我阿姨也住在那里。"
+    ]
+  },
+  {
+    "id": "daily-introductions-3",
+    "palette": "blue",
+    "art": "greetings",
+    "title": "INTRODUCTIONS",
+    "lines": [
+      "What do you do at the moment?",
+      "I am a student.",
+      "What subject do you like most?"
+    ],
+    "captions": [
+      "你目前是做什么的？",
+      "我是一名学生。",
+      "你最喜欢哪门科目？"
+    ]
+  },
+  {
+    "id": "daily-preferences-1",
+    "palette": "clay",
+    "art": "home",
+    "title": "PREFERENCES",
+    "lines": [
+      "How do you like spending a quiet evening?",
+      "I enjoy cooking.",
+      "What is your favourite thing to make?"
+    ],
+    "captions": [
+      "安静的晚上你喜欢做什么？",
+      "我喜欢做饭。",
+      "你最喜欢做哪道菜？"
+    ]
+  },
+  {
+    "id": "daily-preferences-2",
+    "palette": "umber",
+    "art": "home",
+    "title": "PREFERENCES",
+    "lines": [
+      "I have a few hobbies outside work.",
+      "What do you enjoy?",
+      "I enjoy taking photos of birds."
+    ],
+    "captions": [
+      "工作之余，我有几个爱好。",
+      "你喜欢做什么？",
+      "我喜欢给鸟拍照。"
+    ]
+  },
+  {
+    "id": "daily-preferences-3",
+    "palette": "teal",
+    "art": "home",
+    "title": "PREFERENCES",
+    "lines": [
+      "What do you drink after lunch?",
+      "I drink tea in the afternoon.",
+      "Me too. Shall we make a pot?"
+    ],
+    "captions": [
+      "午饭后你喝什么？",
+      "我下午喝茶。",
+      "我也是。我们泡一壶好吗？"
+    ]
+  },
+  {
+    "id": "daily-routine-1",
+    "palette": "pine",
+    "art": "home",
+    "title": "ROUTINE",
+    "lines": [
+      "Do you get up early on workdays?",
+      "I get up at seven.",
+      "That gives you time for breakfast."
+    ],
+    "captions": [
+      "工作日你起得早吗？",
+      "我七点起床。",
+      "这样你就有时间吃早餐了。"
+    ]
+  },
+  {
+    "id": "daily-routine-2",
+    "palette": "lavender",
+    "art": "home",
+    "title": "ROUTINE",
+    "lines": [
+      "I have a class this evening.",
+      "What time do you start?",
+      "At six, so I will leave at five."
+    ],
+    "captions": [
+      "我今晚有一节课。",
+      "你几点开始？",
+      "六点开始，所以我五点出发。"
+    ]
+  },
+  {
+    "id": "daily-routine-3",
+    "palette": "blue",
+    "art": "home",
+    "title": "ROUTINE",
+    "lines": [
+      "How do you start your day?",
+      "I walk in the morning.",
+      "That sounds like a peaceful start."
+    ],
+    "captions": [
+      "你的一天通常怎样开始？",
+      "我早晨散步。",
+      "听起来是个平静的开始。"
+    ]
+  },
+  {
+    "id": "daily-ordering-1",
+    "palette": "clay",
+    "art": "food",
+    "title": "ORDERING",
+    "lines": [
+      "Would you like something warm to eat?",
+      "Could I have some soup?",
+      "Certainly. We have vegetable soup today."
+    ],
+    "captions": [
+      "你想吃点热的东西吗？",
+      "可以给我一些汤吗？",
+      "当然。今天有蔬菜汤。"
+    ]
+  },
+  {
+    "id": "daily-ordering-2",
+    "palette": "umber",
+    "art": "food",
+    "title": "ORDERING",
+    "lines": [
+      "What would you like to drink with your meal?",
+      "I'd like a glass of juice.",
+      "Apple or orange juice?"
+    ],
+    "captions": [
+      "你想配餐喝点什么？",
+      "我想要一杯果汁。",
+      "苹果汁还是橙汁？"
+    ]
+  },
+  {
+    "id": "daily-ordering-3",
+    "palette": "teal",
+    "art": "food",
+    "title": "ORDERING",
+    "lines": [
+      "Welcome! How can I help you?",
+      "Could I see the menu?",
+      "Of course. Take your time choosing."
+    ],
+    "captions": [
+      "欢迎！有什么可以帮你的吗？",
+      "我可以看一下菜单吗？",
+      "当然。你可以慢慢选。"
+    ]
+  },
+  {
+    "id": "daily-shopping-1",
+    "palette": "pine",
+    "art": "shop",
+    "title": "SHOPPING",
+    "lines": [
+      "Your notebook is five pounds.",
+      "Can I pay by card?",
+      "Yes. Please put your card here."
+    ],
+    "captions": [
+      "你的笔记本是五英镑。",
+      "我可以刷卡付款吗？",
+      "可以。请把卡放在这里。"
+    ]
+  },
+  {
+    "id": "daily-shopping-2",
+    "palette": "lavender",
+    "art": "shop",
+    "title": "SHOPPING",
+    "lines": [
+      "Your payment has gone through.",
+      "Could I have a receipt?",
+      "Here it is. Keep it in case you need it."
+    ],
+    "captions": [
+      "你的付款已经成功了。",
+      "可以给我一张小票吗？",
+      "给你。保留着，以备需要。"
+    ]
+  },
+  {
+    "id": "daily-shopping-3",
+    "palette": "blue",
+    "art": "shop",
+    "title": "SHOPPING",
+    "lines": [
+      "These notebooks come in three colours.",
+      "What is the price of this notebook?",
+      "Each one is five pounds."
+    ],
+    "captions": [
+      "这些笔记本有三种颜色。",
+      "这个笔记本的价格是多少？",
+      "每本都是五英镑。"
+    ]
+  },
+  {
+    "id": "daily-directions-1",
+    "palette": "clay",
+    "art": "map",
+    "title": "DIRECTIONS",
+    "lines": [
+      "The library is beside the river.",
+      "Is it far from here?",
+      "No. It is only a five-minute walk."
+    ],
+    "captions": [
+      "图书馆在河边。",
+      "离这里远吗？",
+      "不远。步行只要五分钟。"
+    ]
+  },
+  {
+    "id": "daily-directions-2",
+    "palette": "umber",
+    "art": "map",
+    "title": "DIRECTIONS",
+    "lines": [
+      "I can see the bank, but where is the park?",
+      "It's opposite the bank.",
+      "Great. I just need to cross the road."
+    ],
+    "captions": [
+      "我看见银行了，但公园在哪里？",
+      "它在银行对面。",
+      "太好了。我只需要过马路。"
+    ]
+  },
+  {
+    "id": "daily-directions-3",
+    "palette": "teal",
+    "art": "map",
+    "title": "DIRECTIONS",
+    "lines": [
+      "Where can I buy some bread?",
+      "The shop is on the corner.",
+      "I see it now. Thank you!"
+    ],
+    "captions": [
+      "我在哪里可以买到面包？",
+      "商店在街角。",
+      "我现在看见了。谢谢！"
+    ]
+  },
+  {
+    "id": "daily-clarifying-1",
+    "palette": "pine",
+    "art": "study",
+    "title": "CLARIFYING",
+    "lines": [
+      "Our group meets at quarter past eight.",
+      "Could you say that again?",
+      "Of course. We meet at eight fifteen."
+    ],
+    "captions": [
+      "我们小组八点一刻集合。",
+      "你能再说一遍吗？",
+      "当然。我们八点十五分集合。"
+    ]
+  },
+  {
+    "id": "daily-clarifying-2",
+    "palette": "lavender",
+    "art": "study",
+    "title": "CLARIFYING",
+    "lines": [
+      "Let me explain all the steps to you.",
+      "Could you speak more slowly?",
+      "Certainly. Let us start with step one."
+    ],
+    "captions": [
+      "我来把所有步骤给你讲一下。",
+      "你能说慢一点吗？",
+      "当然。我们从第一步开始。"
+    ]
+  },
+  {
+    "id": "daily-clarifying-3",
+    "palette": "blue",
+    "art": "study",
+    "title": "CLARIFYING",
+    "lines": [
+      "The address is eighteen Baker Street.",
+      "Could you repeat the address?",
+      "Sure. Eighteen Baker Street."
+    ],
+    "captions": [
+      "地址是贝克街十八号。",
+      "你能重复一下地址吗？",
+      "当然。贝克街十八号。"
+    ]
+  },
+  {
+    "id": "daily-plans-1",
+    "palette": "clay",
+    "art": "calendar",
+    "title": "PLANS",
+    "lines": [
+      "I would love to show you the new park.",
+      "Are you available tomorrow?",
+      "Yes, after lunch would be great."
+    ],
+    "captions": [
+      "我很想带你看看新公园。",
+      "你明天有空吗？",
+      "有空，午饭后就很好。"
+    ]
+  },
+  {
+    "id": "daily-plans-2",
+    "palette": "umber",
+    "art": "calendar",
+    "title": "PLANS",
+    "lines": [
+      "How about meeting outside the cafe at three?",
+      "That works for me.",
+      "Perfect. I will see you there."
+    ],
+    "captions": [
+      "三点在咖啡馆外见面怎么样？",
+      "这个安排对我合适。",
+      "太好了。到时在那里见。"
+    ]
+  },
+  {
+    "id": "daily-plans-3",
+    "palette": "teal",
+    "art": "calendar",
+    "title": "PLANS",
+    "lines": [
+      "We need a time to talk about the trip.",
+      "Are you available tomorrow?",
+      "I am busy then. What about Friday?"
+    ],
+    "captions": [
+      "我们需要找个时间聊聊旅行。",
+      "你明天有空吗？",
+      "我那时没空。周五怎么样？"
+    ]
+  },
+  {
+    "id": "daily-experiences-1",
+    "palette": "pine",
+    "art": "museum",
+    "title": "EXPERIENCES",
+    "lines": [
+      "Did you do anything interesting this week?",
+      "I visited a museum yesterday.",
+      "Which part did you like best?"
+    ],
+    "captions": [
+      "这周你做了什么有趣的事吗？",
+      "我昨天参观了一座博物馆。",
+      "你最喜欢哪一部分？"
+    ]
+  },
+  {
+    "id": "daily-experiences-2",
+    "palette": "lavender",
+    "art": "museum",
+    "title": "EXPERIENCES",
+    "lines": [
+      "How was your day by the sea?",
+      "I had a good time.",
+      "I am glad you enjoyed the little trip."
+    ],
+    "captions": [
+      "你在海边过得怎么样？",
+      "我玩得很开心。",
+      "很高兴你喜欢这次小旅行。"
+    ]
+  },
+  {
+    "id": "daily-experiences-3",
+    "palette": "blue",
+    "art": "museum",
+    "title": "EXPERIENCES",
+    "lines": [
+      "Was that museum visit today or yesterday?",
+      "I visited a museum yesterday.",
+      "Thanks. Now I know which day you mean."
+    ],
+    "captions": [
+      "那次参观博物馆是今天还是昨天？",
+      "我昨天参观了一座博物馆。",
+      "谢谢。现在我知道你指哪一天了。"
+    ]
+  },
+  {
+    "id": "daily-health-1",
+    "palette": "clay",
+    "art": "clinic",
+    "title": "HEALTH",
+    "lines": [
+      "You look tired. Are you all right?",
+      "I have a headache.",
+      "Would you like help finding a doctor?"
+    ],
+    "captions": [
+      "你看起来很疲惫。还好吗？",
+      "我头痛。",
+      "需要帮你找医生吗？"
+    ]
+  },
+  {
+    "id": "daily-health-2",
+    "palette": "umber",
+    "art": "clinic",
+    "title": "HEALTH",
+    "lines": [
+      "Do you need help finding somewhere?",
+      "Is there a pharmacy nearby?",
+      "Yes, there is one next to the station."
+    ],
+    "captions": [
+      "你需要帮忙找地方吗？",
+      "附近有药店吗？",
+      "有，车站旁边就有一家。"
+    ]
+  },
+  {
+    "id": "daily-health-3",
+    "palette": "teal",
+    "art": "clinic",
+    "title": "HEALTH",
+    "lines": [
+      "Why are you resting in a quiet room?",
+      "I have a headache.",
+      "Let me know if you want help contacting someone."
+    ],
+    "captions": [
+      "你为什么在安静的房间里休息？",
+      "我头痛。",
+      "如果你想联系别人求助，就告诉我。"
+    ]
+  },
+  {
+    "id": "daily-study-1",
+    "palette": "pine",
+    "art": "study",
+    "title": "STUDY",
+    "lines": [
+      "What would you like to work on this year?",
+      "I want to improve my English.",
+      "We can practise short conversations together."
+    ],
+    "captions": [
+      "今年你想在哪方面下功夫？",
+      "我想提高英语。",
+      "我们可以一起练习简短对话。"
+    ]
+  },
+  {
+    "id": "daily-study-2",
+    "palette": "lavender",
+    "art": "study",
+    "title": "STUDY",
+    "lines": [
+      "This sentence uses the word appointment.",
+      "Could you explain this word?",
+      "It means an arranged time to meet someone."
+    ],
+    "captions": [
+      "这个句子用了 appointment 这个词。",
+      "你能解释这个词吗？",
+      "它指和别人约好见面的时间。"
+    ]
+  },
+  {
+    "id": "daily-study-3",
+    "palette": "blue",
+    "art": "study",
+    "title": "STUDY",
+    "lines": [
+      "Why did you join our speaking group?",
+      "I want to improve my English.",
+      "We practise every Thursday after work."
+    ],
+    "captions": [
+      "你为什么加入我们的口语小组？",
+      "我想提高英语。",
+      "我们每周四下班后练习。"
+    ]
+  },
+  {
+    "id": "daily-work-1",
+    "palette": "clay",
+    "art": "office",
+    "title": "WORK",
+    "lines": [
+      "The poster needs one final check.",
+      "When is the deadline?",
+      "Please finish it by Thursday afternoon."
+    ],
+    "captions": [
+      "海报还需要最后检查一次。",
+      "截止时间是什么时候？",
+      "请在周四下午前完成。"
+    ]
+  },
+  {
+    "id": "daily-work-2",
+    "palette": "umber",
+    "art": "office",
+    "title": "WORK",
+    "lines": [
+      "The email is ready for the team.",
+      "I'll send it today.",
+      "Thanks. Please include the new schedule."
+    ],
+    "captions": [
+      "发给团队的邮件已经准备好了。",
+      "我今天会把它发出去。",
+      "谢谢。请附上新的日程安排。"
+    ]
+  },
+  {
+    "id": "daily-work-3",
+    "palette": "teal",
+    "art": "office",
+    "title": "WORK",
+    "lines": [
+      "What are you and your team working on?",
+      "Our project is about the city.",
+      "Are you making a map or a short film?"
+    ],
+    "captions": [
+      "你和团队正在做什么？",
+      "我们的项目是关于这座城市的。",
+      "你们是在做地图，还是拍短片？"
+    ]
+  },
+  {
+    "id": "daily-opinions-1",
+    "palette": "pine",
+    "art": "greetings",
+    "title": "OPINIONS",
+    "lines": [
+      "What do you think of practising in pairs?",
+      "I think this is useful.",
+      "Yes, we both get more time to speak."
+    ],
+    "captions": [
+      "你觉得两人一组练习怎么样？",
+      "我觉得这很有用。",
+      "是的，我们两个人都有更多开口的时间。"
+    ]
+  },
+  {
+    "id": "daily-opinions-2",
+    "palette": "lavender",
+    "art": "greetings",
+    "title": "OPINIONS",
+    "lines": [
+      "A longer lesson gives us more time to practise.",
+      "I see your point.",
+      "Perhaps we can try that next week."
+    ],
+    "captions": [
+      "更长的课能给我们更多练习时间。",
+      "我明白你的意思。",
+      "也许我们可以下周试试那个办法。"
+    ]
+  },
+  {
+    "id": "daily-opinions-3",
+    "palette": "blue",
+    "art": "greetings",
+    "title": "OPINIONS",
+    "lines": [
+      "Short, daily practice is easier to keep up.",
+      "I agree with you.",
+      "Let us choose a time we can both manage."
+    ],
+    "captions": [
+      "每天短时间练习更容易坚持。",
+      "我同意你的看法。",
+      "我们选一个彼此都能安排的时间吧。"
+    ]
+  },
+  {
+    "id": "daily-storytelling-1",
+    "palette": "clay",
+    "art": "map",
+    "title": "STORYTELLING",
+    "lines": [
+      "You checked the map. What happened next?",
+      "Then, I asked for help.",
+      "Who helped you find the right street?"
+    ],
+    "captions": [
+      "你查过地图了。接下来发生了什么？",
+      "然后，我寻求了帮助。",
+      "是谁帮你找到正确街道的？"
+    ]
+  },
+  {
+    "id": "daily-storytelling-2",
+    "palette": "umber",
+    "art": "map",
+    "title": "STORYTELLING",
+    "lines": [
+      "You were late for the meeting. Was it all right?",
+      "In the end, everything was fine.",
+      "Good. I am happy it worked out."
+    ],
+    "captions": [
+      "你开会迟到了。后来还好吗？",
+      "最后，一切都好。",
+      "那就好。很高兴事情顺利解决了。"
+    ]
+  },
+  {
+    "id": "daily-storytelling-3",
+    "palette": "teal",
+    "art": "map",
+    "title": "STORYTELLING",
+    "lines": [
+      "How did you find the new cafe?",
+      "First, I checked the address.",
+      "That was a good place to start."
+    ],
+    "captions": [
+      "你是怎样找到那家新咖啡馆的？",
+      "首先，我核对了地址。",
+      "从这一步开始很合适。"
+    ]
+  },
+  {
+    "id": "daily-present-actions-1",
+    "palette": "pine",
+    "art": "office",
+    "title": "PRESENT ACTIONS",
+    "lines": [
+      "What are you doing at the café today?",
+      "I am helping Mina right now.",
+      "The new wall colour looks lovely."
+    ],
+    "captions": [
+      "你今天正在咖啡馆做什么？",
+      "我现在正在帮 Mina。",
+      "墙的新颜色看起来很漂亮。"
+    ]
+  },
+  {
+    "id": "daily-present-actions-2",
+    "palette": "lavender",
+    "art": "office",
+    "title": "PRESENT ACTIONS",
+    "lines": [
+      "Do you normally work in this café?",
+      "I usually work in the bookshop.",
+      "Ah, you are only helping here today."
+    ],
+    "captions": [
+      "你平时在这家咖啡馆工作吗？",
+      "我通常在书店工作。",
+      "明白了，你只是今天在这里帮忙。"
+    ]
+  },
+  {
+    "id": "daily-present-actions-3",
+    "palette": "blue",
+    "art": "office",
+    "title": "PRESENT ACTIONS",
+    "lines": [
+      "How do you get to work most days?",
+      "I usually cycle to work.",
+      "That is a good daily habit."
+    ],
+    "captions": [
+      "大多数日子你怎么去上班？",
+      "我通常骑车上班。",
+      "那是一个不错的日常习惯。"
+    ]
+  },
+  {
+    "id": "daily-quantity-1",
+    "palette": "clay",
+    "art": "shop",
+    "title": "QUANTITY",
+    "lines": [
+      "Let's make bread for our neighbours.",
+      "How much flour do we need?",
+      "Half a bag will be enough."
+    ],
+    "captions": [
+      "我们给邻居们做面包吧。",
+      "我们需要多少面粉？",
+      "半袋就够了。"
+    ]
+  },
+  {
+    "id": "daily-quantity-2",
+    "palette": "umber",
+    "art": "shop",
+    "title": "QUANTITY",
+    "lines": [
+      "Do we need to buy more bowls?",
+      "We have enough bowls.",
+      "Then let us check the spoons."
+    ],
+    "captions": [
+      "我们需要再买一些碗吗？",
+      "我们的碗够用。",
+      "那我们检查一下勺子吧。"
+    ]
+  },
+  {
+    "id": "daily-quantity-3",
+    "palette": "teal",
+    "art": "shop",
+    "title": "QUANTITY",
+    "lines": [
+      "Is the soup nearly ready?",
+      "We need one more ingredient.",
+      "What is missing? I can go shopping."
+    ],
+    "captions": [
+      "汤快做好了吗？",
+      "我们还需要一种食材。",
+      "缺什么？我可以去买。"
+    ]
+  },
+  {
+    "id": "daily-past-events-1",
+    "palette": "pine",
+    "art": "museum",
+    "title": "PAST EVENTS",
+    "lines": [
+      "Where did you find your umbrella?",
+      "I found it beside the door.",
+      "I'm glad the worker kept it safe."
+    ],
+    "captions": [
+      "你在哪里找到了伞？",
+      "我在门边找到了它。",
+      "很高兴员工妥善保管了它。"
+    ]
+  },
+  {
+    "id": "daily-past-events-2",
+    "palette": "lavender",
+    "art": "museum",
+    "title": "PAST EVENTS",
+    "lines": [
+      "I left my umbrella there yesterday.",
+      "Did you call the café?",
+      "Yes, they checked beside the door."
+    ],
+    "captions": [
+      "我昨天把伞落在那里了。",
+      "你给咖啡馆打电话了吗？",
+      "打了，他们查看了门边。"
+    ]
+  },
+  {
+    "id": "daily-past-events-3",
+    "palette": "blue",
+    "art": "museum",
+    "title": "PAST EVENTS",
+    "lines": [
+      "What did you do after lunch yesterday?",
+      "I returned to the café after lunch.",
+      "Did they still have your umbrella?"
+    ],
+    "captions": [
+      "你昨天午饭后做了什么？",
+      "午饭后我回到了咖啡馆。",
+      "他们还保管着你的伞吗？"
+    ]
+  },
+  {
+    "id": "daily-future-plans-1",
+    "palette": "clay",
+    "art": "calendar",
+    "title": "FUTURE PLANS",
+    "lines": [
+      "What is your plan for the library event?",
+      "We are going to exchange books.",
+      "Lovely. I have several books to bring."
+    ],
+    "captions": [
+      "你们对图书馆活动有什么计划？",
+      "我们打算交换图书。",
+      "太好了。我有好几本书可以带来。"
+    ]
+  },
+  {
+    "id": "daily-future-plans-2",
+    "palette": "umber",
+    "art": "calendar",
+    "title": "FUTURE PLANS",
+    "lines": [
+      "These boxes need labels. I have none.",
+      "I'll bring some labels.",
+      "Thanks. That is exactly what we need."
+    ],
+    "captions": [
+      "这些箱子需要标签。我一个也没有。",
+      "我来带一些标签。",
+      "谢谢。那正是我们需要的。"
+    ]
+  },
+  {
+    "id": "daily-future-plans-3",
+    "palette": "teal",
+    "art": "calendar",
+    "title": "FUTURE PLANS",
+    "lines": [
+      "What will you do at the book swap?",
+      "I will volunteer at the book swap.",
+      "Visitors will appreciate a friendly welcome."
+    ],
+    "captions": [
+      "你会在换书活动中做什么？",
+      "我会在图书交换活动中做志愿者。",
+      "来访者会喜欢友好的迎接。"
+    ]
+  },
+  {
+    "id": "daily-comparisons-1",
+    "palette": "pine",
+    "art": "shop",
+    "title": "COMPARISONS",
+    "lines": [
+      "Why do you prefer the river path?",
+      "This route is quieter than the main road.",
+      "Good. We can talk while we walk."
+    ],
+    "captions": [
+      "你为什么更喜欢河边小路？",
+      "这条路线比主路更安静。",
+      "很好。我们可以边走边聊。"
+    ]
+  },
+  {
+    "id": "daily-comparisons-2",
+    "palette": "lavender",
+    "art": "shop",
+    "title": "COMPARISONS",
+    "lines": [
+      "We are late. Which option saves the most time?",
+      "The train is the fastest option.",
+      "Then let's check the next departure."
+    ],
+    "captions": [
+      "我们要迟到了。哪种选择最省时间？",
+      "火车是最快的选择。",
+      "那我们查一下下一班什么时候发车。"
+    ]
+  },
+  {
+    "id": "daily-comparisons-3",
+    "palette": "blue",
+    "art": "shop",
+    "title": "COMPARISONS",
+    "lines": [
+      "What is this street like before work?",
+      "This street is quiet in the morning.",
+      "Let's leave early and enjoy it."
+    ],
+    "captions": [
+      "上班前这条街是什么样的？",
+      "这条街早晨很安静。",
+      "我们早些出发，享受这份安静吧。"
+    ]
+  },
+  {
+    "id": "daily-requests-advice-1",
+    "palette": "clay",
+    "art": "clinic",
+    "title": "REQUESTS ADVICE",
+    "lines": [
+      "The rain is getting heavier outside.",
+      "Could I borrow your umbrella?",
+      "Of course. Bring it back this afternoon."
+    ],
+    "captions": [
+      "外面的雨越来越大了。",
+      "我可以借一下你的伞吗？",
+      "当然可以。今天下午还给我就好。"
+    ]
+  },
+  {
+    "id": "daily-requests-advice-2",
+    "palette": "umber",
+    "art": "clinic",
+    "title": "REQUESTS ADVICE",
+    "lines": [
+      "I want to use a room. What should I do?",
+      "You should ask at reception.",
+      "Good idea. They can check which rooms are free."
+    ],
+    "captions": [
+      "我想用一间房间。应该怎么办？",
+      "你应该去前台问问。",
+      "好主意。他们能查看哪些房间空着。"
+    ]
+  },
+  {
+    "id": "daily-requests-advice-3",
+    "palette": "teal",
+    "art": "clinic",
+    "title": "REQUESTS ADVICE",
+    "lines": [
+      "Can your group meet in any room?",
+      "I need permission to use this room.",
+      "The receptionist can check the room list."
+    ],
+    "captions": [
+      "你们的小组可以随便用任何房间吗？",
+      "我需要得到许可才能使用这个房间。",
+      "前台人员可以查看房间清单。"
+    ]
+  },
+  {
+    "id": "daily-life-experiences-1",
+    "palette": "pine",
+    "art": "museum",
+    "title": "LIFE EXPERIENCES",
+    "lines": [
+      "I am looking for a new weekend activity.",
+      "Have you ever tried pottery?",
+      "No, but I would love to try it."
+    ],
+    "captions": [
+      "我在找一种新的周末活动。",
+      "你曾经尝试过陶艺吗？",
+      "没有，但我很想试一试。"
+    ]
+  },
+  {
+    "id": "daily-life-experiences-2",
+    "palette": "lavender",
+    "art": "museum",
+    "title": "LIFE EXPERIENCES",
+    "lines": [
+      "When did you try pottery for the first time?",
+      "I tried it last month.",
+      "What did you make in that class?"
+    ],
+    "captions": [
+      "你第一次尝试陶艺是什么时候？",
+      "我上个月尝试过。",
+      "你在那节课上做了什么？"
+    ]
+  },
+  {
+    "id": "daily-life-experiences-3",
+    "palette": "blue",
+    "art": "museum",
+    "title": "LIFE EXPERIENCES",
+    "lines": [
+      "Do you spend more time making things now?",
+      "That experience has changed how I spend my weekends.",
+      "It sounds like you found a hobby you enjoy."
+    ],
+    "captions": [
+      "你现在花更多时间动手制作了吗？",
+      "那次经历改变了我度过周末的方式。",
+      "听起来你找到了一项喜欢的爱好。"
+    ]
+  },
+  {
+    "id": "daily-past-interruptions-1",
+    "palette": "clay",
+    "art": "home",
+    "title": "PAST INTERRUPTIONS",
+    "lines": [
+      "What were you doing during the power cut?",
+      "I was reading when the lights went out.",
+      "Did you have enough light near the window?"
+    ],
+    "captions": [
+      "停电时，你在做什么？",
+      "灯灭时，我正在阅读。",
+      "窗边的光线够用吗？"
+    ]
+  },
+  {
+    "id": "daily-past-interruptions-2",
+    "palette": "umber",
+    "art": "home",
+    "title": "PAST INTERRUPTIONS",
+    "lines": [
+      "What were you doing while the librarian checked the room?",
+      "We were waiting while the librarian checked the room.",
+      "Staying together was the sensible thing to do."
+    ],
+    "captions": [
+      "图书管理员检查房间时，你们在做什么？",
+      "图书管理员检查房间时，我们在等待。",
+      "待在一起是明智的做法。"
+    ]
+  },
+  {
+    "id": "daily-past-interruptions-3",
+    "palette": "teal",
+    "art": "home",
+    "title": "PAST INTERRUPTIONS",
+    "lines": [
+      "Was your study session quiet the whole time?",
+      "Suddenly, the lights went out while we were studying.",
+      "That must have been quite a surprise."
+    ],
+    "captions": [
+      "你们整个学习过程一直很平静吗？",
+      "突然，我们学习时灯灭了。",
+      "那一定让人很意外。"
+    ]
+  },
+  {
+    "id": "daily-future-conditions-1",
+    "palette": "pine",
+    "art": "calendar",
+    "title": "FUTURE CONDITIONS",
+    "lines": [
+      "What is our backup plan for Saturday?",
+      "If it rains, we will meet at the café.",
+      "Great, I will bring a small board game."
+    ],
+    "captions": [
+      "周六我们的备用计划是什么？",
+      "如果下雨，我们就在咖啡馆见。",
+      "好，我会带一个小桌游。"
+    ]
+  },
+  {
+    "id": "daily-future-conditions-2",
+    "palette": "lavender",
+    "art": "calendar",
+    "title": "FUTURE CONDITIONS",
+    "lines": [
+      "Do we have to stay inside all day?",
+      "We will go outside if the weather improves.",
+      "Then let's check the sky after lunch."
+    ],
+    "captions": [
+      "我们必须整天待在室内吗？",
+      "如果天气转好，我们就到外面去。",
+      "那我们午饭后看看天气吧。"
+    ]
+  },
+  {
+    "id": "daily-future-conditions-3",
+    "palette": "blue",
+    "art": "calendar",
+    "title": "FUTURE CONDITIONS",
+    "lines": [
+      "Why are you packing an umbrella?",
+      "The forecast says it may rain tomorrow.",
+      "I will take one too, just in case."
+    ],
+    "captions": [
+      "你为什么装了一把伞？",
+      "天气预报说明天可能下雨。",
+      "那我也带一把，以防万一。"
+    ]
+  },
+  {
+    "id": "daily-relative-details-1",
+    "palette": "clay",
+    "art": "office",
+    "title": "RELATIVE DETAILS",
+    "lines": [
+      "There are several dark bags on this shelf.",
+      "I need the bag that has a red strap.",
+      "This one matches. Can you describe something inside?"
+    ],
+    "captions": [
+      "这个架子上有几个深色包。",
+      "我要找带红色背带的那个包。",
+      "这个符合描述。你能说出里面的一样东西吗？"
+    ]
+  },
+  {
+    "id": "daily-relative-details-2",
+    "palette": "umber",
+    "art": "office",
+    "title": "RELATIVE DETAILS",
+    "lines": [
+      "Who showed you where to find your bag?",
+      "She is the person who helped me.",
+      "I will thank her before we leave."
+    ],
+    "captions": [
+      "谁告诉你去哪里找包的？",
+      "她就是帮助我的那个人。",
+      "我们离开前，我会向她道谢。"
+    ]
+  },
+  {
+    "id": "daily-relative-details-3",
+    "palette": "teal",
+    "art": "office",
+    "title": "RELATIVE DETAILS",
+    "lines": [
+      "The red strap and green notebook match your description.",
+      "These details help us identify the right bag.",
+      "Let's confirm the owner before handing it over."
+    ],
+    "captions": [
+      "红色背带和绿色笔记本符合你的描述。",
+      "这些细节帮助我们认出正确的包。",
+      "交还之前，我们先确认一下主人吧。"
+    ]
+  },
+  {
+    "id": "daily-reported-messages-1",
+    "palette": "pine",
+    "art": "study",
+    "title": "REPORTED MESSAGES",
+    "lines": [
+      "What did Nora say about our next meeting?",
+      "She said that the meeting was on Friday.",
+      "Thanks. I will update my calendar."
+    ],
+    "captions": [
+      "Nora 对我们下次会议说了什么？",
+      "她说会议在周五。",
+      "谢谢。我会更新日历。"
+    ]
+  },
+  {
+    "id": "daily-reported-messages-2",
+    "palette": "lavender",
+    "art": "study",
+    "title": "REPORTED MESSAGES",
+    "lines": [
+      "Did Ben offer to help with the meeting?",
+      "He said he would send the address.",
+      "Good, then everyone will know where to go."
+    ],
+    "captions": [
+      "Ben 提出帮忙安排会议了吗？",
+      "他说他会发送地址。",
+      "好，那每个人就知道该去哪里了。"
+    ]
+  },
+  {
+    "id": "daily-reported-messages-3",
+    "palette": "blue",
+    "art": "study",
+    "title": "REPORTED MESSAGES",
+    "lines": [
+      "Did Nora confirm which day we should meet?",
+      "Her message said the meeting was on Friday.",
+      "I will check that message before making plans."
+    ],
+    "captions": [
+      "Nora 确认我们应该哪天见面了吗？",
+      "她的消息说会议在周五。",
+      "安排计划之前，我会查看那条消息。"
+    ]
+  },
+  {
+    "id": "daily-connected-opinions-1",
+    "palette": "clay",
+    "art": "greetings",
+    "title": "CONNECTED OPINIONS",
+    "lines": [
+      "Why not cycle to the garden? It costs less.",
+      "Although cycling is cheaper, the bus is more convenient.",
+      "I agree, especially when we carry heavy tools."
+    ],
+    "captions": [
+      "为什么不骑车去花园呢？那更省钱。",
+      "虽然骑车更便宜，但公交更方便。",
+      "我同意，尤其是我们要带较重的工具时。"
+    ]
+  },
+  {
+    "id": "daily-connected-opinions-2",
+    "palette": "umber",
+    "art": "greetings",
+    "title": "CONNECTED OPINIONS",
+    "lines": [
+      "Which way would you choose for today's trip?",
+      "I prefer the bus because it saves time.",
+      "That makes sense. We need to arrive early."
+    ],
+    "captions": [
+      "今天这次出行，你会选择哪种方式？",
+      "我更喜欢公交，因为它节省时间。",
+      "有道理。我们需要早到。"
+    ]
+  },
+  {
+    "id": "daily-connected-opinions-3",
+    "palette": "teal",
+    "art": "greetings",
+    "title": "CONNECTED OPINIONS",
+    "lines": [
+      "Should we always use the same way to travel?",
+      "Our choice should match the situation.",
+      "Let's compare the time, cost, and things we carry."
+    ],
+    "captions": [
+      "我们出行应该总用同一种方式吗？",
+      "我们的选择应该符合实际情况。",
+      "我们比较一下时间、费用和需要携带的物品吧。"
+    ]
+  }
+]

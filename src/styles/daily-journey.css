@@ -1,0 +1,556 @@
+.daily-journey-page {
+  width: 100%;
+  min-width: 0;
+}
+.daily-heading h1 {
+  letter-spacing: -0.7px;
+}
+.daily-minute-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-top: 27px;
+}
+.daily-minute-picker > button {
+  min-width: 0;
+  border: 1px solid #dde6d6;
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: #fbfcf8;
+  color: #7b8d71;
+  text-align: left;
+}
+.daily-minute-picker > button[aria-pressed="true"] {
+  border-color: #69876b;
+  background: #edf3e6;
+  box-shadow: 0 3px 12px #33543d08;
+}
+.daily-choice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.daily-choice-top > strong {
+  color: #3b634a;
+  font-size: 27px;
+  line-height: 1.25;
+}
+.daily-choice-top > strong small {
+  font-size: 11px;
+  font-weight: 500;
+}
+.daily-choice-top > span {
+  font-size: 10px;
+  border: 1px solid #dce6d1;
+  padding: 4px 7px;
+  border-radius: 15px;
+}
+.daily-minute-picker > button > small {
+  display: block;
+  margin-top: 9px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.daily-gentle-note {
+  font-size: 11px;
+  color: #87977a;
+  line-height: 1.9;
+  margin: 12px 0 22px;
+}
+.daily-route-overview {
+  display: flex;
+  gap: 25px;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #dce6d3;
+  border-radius: 16px;
+  padding: 25px;
+  background: linear-gradient(115deg, #f0f5e9, #fafcf5);
+}
+.daily-route-overview > div:first-child {
+  max-width: 660px;
+  min-width: 0;
+}
+.daily-route-overview h2 {
+  color: #354e3c;
+  font-size: 24px;
+  font-weight: 650;
+  margin: 12px 0 9px;
+}
+.daily-route-overview p {
+  font-size: 12px;
+  color: #839174;
+  line-height: 1.9;
+  margin: 0;
+}
+.daily-route-progress {
+  flex-shrink: 0;
+  min-width: 145px;
+}
+.daily-route-progress > strong {
+  display: block;
+  color: #3e674b;
+  font-size: 32px;
+}
+.daily-route-progress > strong small {
+  font-size: 16px;
+  font-weight: 500;
+  color: #9aa58a;
+}
+.daily-route-progress > span {
+  display: block;
+  font-size: 10px;
+  color: #8b997c;
+  margin: 6px 0 12px;
+}
+.daily-route-progress .progress-track {
+  height: 5px;
+}
+.daily-task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+  margin: 23px 0 30px;
+}
+.daily-task {
+  min-width: 0;
+  padding: 22px;
+  background: #fdfefa;
+  border: 1px solid #e1e8d9;
+  border-radius: 15px;
+  position: relative;
+}
+.daily-task.complete {
+  background: #f5f9ee;
+  border-color: #c8dabd;
+}
+.daily-task-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.daily-task-step {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfe7d5;
+  border-radius: 50%;
+  color: #8d9c7c;
+  font-size: 10px;
+  font-weight: 600;
+}
+.daily-task.complete .daily-task-step {
+  color: #fff;
+  background: #6c8b61;
+  border-color: #6c8b61;
+}
+.daily-task-top > span:last-child {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 9px;
+  color: #95a087;
+}
+.daily-task-icon {
+  height: 53px;
+  width: 53px;
+  display: grid;
+  place-items: center;
+  background: #edf4e3;
+  color: #7e986c;
+  border-radius: 15px;
+  margin: 17px 0;
+}
+.daily-task h3 {
+  color: #3c533e;
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+.daily-task > p {
+  color: #89967a;
+  font-size: 12px;
+  line-height: 1.9;
+  margin: 0;
+}
+.daily-task-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0e6;
+}
+.daily-task-evidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #91a17f;
+  font-size: 9px;
+}
+.daily-task.complete .daily-task-evidence {
+  color: #6b8a58;
+}
+.daily-task-footer .text-button {
+  font-size: 11px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.daily-speaking {
+  padding: 27px;
+  border: 1px solid #dfe7d5;
+  border-radius: 16px;
+  background: #fcfdf8;
+  margin: 26px 0;
+}
+.daily-speaking .path-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 23px;
+  line-height: 1.6;
+}
+.daily-speaking .path-section-heading h2:focus {
+  outline: 2px solid #a9c49a;
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+.daily-speaking-prompt {
+  font-size: 16px;
+  line-height: 1.9;
+  color: #4e6947;
+  padding: 19px 21px;
+  margin: 17px 0 12px;
+  background: #eff4e7;
+  border-radius: 12px;
+  border: 1px solid #e1e9d5;
+}
+.daily-speaking-intro {
+  color: #8c997d;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.daily-speaking-model {
+  border: 1px solid #e3ead9;
+  background: #f8fbf2;
+  padding: 16px 18px;
+  border-radius: 11px;
+  margin-top: 19px;
+}
+.daily-speaking-model summary {
+  color: #6e865d;
+  font-size: 12px;
+  cursor: pointer;
+}
+.daily-speaking-model > p {
+  color: #465f42;
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 16px 0 9px;
+  overflow-wrap: anywhere;
+}
+.daily-speaking-model > small {
+  display: block;
+  color: #8a977d;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.daily-speaking-model > button {
+  margin-top: 14px;
+  font-size: 11px;
+}
+.daily-speaking-confirm {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid #e5ebdc;
+  margin-top: 23px;
+  padding-top: 21px;
+}
+.daily-speaking-confirm > div {
+  min-width: 0;
+  max-width: 640px;
+}
+.daily-speaking-confirm strong {
+  color: #627c53;
+  font-size: 12px;
+  font-weight: 600;
+}
+.daily-speaking-confirm p {
+  color: #97a18c;
+  font-size: 10px;
+  line-height: 1.9;
+  margin: 7px 0 0;
+}
+.daily-speaking-confirm > button {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.daily-save-issue {
+  color: #8e6845;
+  background: #f9f1df;
+  border: 1px solid #ebdcc0;
+  font-size: 12px;
+  line-height: 1.8;
+  border-radius: 9px;
+  padding: 12px 16px;
+  margin: 20px 0;
+}
+.daily-finish {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  border: 1px solid #cdddba;
+  border-radius: 15px;
+  padding: 23px;
+  background: #edf5e3;
+  color: #5c7f4d;
+}
+.daily-finish > span {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0edd2;
+  flex-shrink: 0;
+}
+.daily-finish h2 {
+  font-size: 20px;
+  line-height: 1.6;
+  margin: 0 0 7px;
+  color: #41613a;
+}
+.daily-finish p {
+  font-size: 12px;
+  color: #829774;
+  line-height: 1.9;
+  margin: 0;
+}
+.daily-free-choice {
+  display: flex;
+  gap: 25px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 26px 0 14px;
+}
+.daily-free-choice h2 {
+  color: #647a55;
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+.daily-free-choice p {
+  color: #98a18c;
+  font-size: 10px;
+  line-height: 1.9;
+  margin: 0;
+}
+.daily-free-choice > div:last-child {
+  display: flex;
+  gap: 12px 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.daily-free-choice button {
+  font-size: 11px;
+  gap: 6px;
+}
+.daily-journey-page button:disabled {
+  cursor: default;
+}
+@media (max-width: 1100px) {
+  .daily-route-overview {
+    padding: 22px;
+    gap: 20px;
+  }
+  .daily-route-overview h2 {
+    font-size: 21px;
+  }
+  .daily-route-progress {
+    min-width: 110px;
+  }
+  .daily-task {
+    padding: 19px;
+  }
+  .daily-free-choice {
+    align-items: start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .daily-free-choice > div:last-child {
+    justify-content: flex-start;
+    flex-shrink: 1;
+  }
+}
+@media (max-width: 700px) {
+  .daily-heading {
+    margin-bottom: 18px;
+  }
+  .daily-heading h1 {
+    font-size: 27px;
+  }
+  .daily-minute-picker {
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .daily-minute-picker > button {
+    padding: 12px 9px;
+    border-radius: 10px;
+  }
+  .daily-choice-top {
+    align-items: start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .daily-choice-top > strong {
+    font-size: 24px;
+  }
+  .daily-choice-top > strong small {
+    font-size: 9px;
+  }
+  .daily-choice-top > span {
+    font-size: 8px;
+    padding: 3px 7px;
+  }
+  .daily-minute-picker > button > small {
+    font-size: 9px;
+    line-height: 1.8;
+  }
+  .daily-gentle-note {
+    font-size: 10px;
+    line-height: 1.9;
+    margin-bottom: 19px;
+  }
+  .daily-route-overview {
+    padding: 20px 17px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 19px;
+  }
+  .daily-route-overview h2 {
+    font-size: 20px;
+    line-height: 1.6;
+  }
+  .daily-route-overview p {
+    font-size: 11px;
+  }
+  .daily-route-progress {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto 1fr;
+    gap: 0 13px;
+  }
+  .daily-route-progress > strong {
+    font-size: 28px;
+    grid-row: span 2;
+  }
+  .daily-route-progress > strong small {
+    font-size: 14px;
+  }
+  .daily-route-progress > span {
+    margin: 0 0 8px;
+  }
+  .daily-task-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 18px 0 24px;
+  }
+  .daily-task {
+    padding: 19px;
+  }
+  .daily-task-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    margin: 13px 0;
+  }
+  .daily-task h3 {
+    font-size: 18px;
+  }
+  .daily-task > p {
+    font-size: 11px;
+  }
+  .daily-task-footer {
+    margin-top: 17px;
+  }
+  .daily-task-footer .text-button {
+    font-size: 11px;
+  }
+  .daily-speaking {
+    padding: 20px 16px;
+    border-radius: 13px;
+  }
+  .daily-speaking .path-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .daily-speaking .path-section-heading h2 {
+    font-size: 20px;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .daily-speaking .path-section-heading h2 > svg {
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .daily-speaking .path-section-tag {
+    align-self: flex-start;
+  }
+  .daily-speaking-prompt {
+    font-size: 14px;
+    line-height: 1.9;
+    padding: 15px;
+  }
+  .daily-speaking-model {
+    padding: 15px;
+  }
+  .daily-speaking-model > p {
+    font-size: 13px;
+  }
+  .daily-speaking-confirm {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+  .daily-speaking-confirm > button {
+    width: 100%;
+    min-height: 43px;
+  }
+  .daily-finish {
+    padding: 19px 16px;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .daily-finish > span {
+    width: 36px;
+    height: 36px;
+  }
+  .daily-finish h2 {
+    font-size: 18px;
+  }
+  .daily-finish p {
+    font-size: 11px;
+  }
+  .daily-free-choice > div:last-child {
+    gap: 14px 18px;
+    width: 100%;
+  }
+  .daily-free-choice .secondary-button {
+    width: 100%;
+    min-height: 43px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-journey-page * {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}

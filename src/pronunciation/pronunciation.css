@@ -1,0 +1,133 @@
+.pronunciation-practice {
+  border: 1px solid #cfddd0;
+  background: #f4f8f0;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 16px 0;
+  color: #254b40;
+}
+.pronunciation-practice h3,
+.pronunciation-feedback h4 {
+  margin: 0 0 12px;
+}
+.pronunciation-target {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.pronunciation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.pronunciation-actions button,
+.pronunciation-practice > button {
+  border: 1px solid #bed1c3;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: white;
+  color: #245d4f;
+  min-height: 42px;
+}
+.pronunciation-actions .primary-button {
+  background: #245d4f;
+  color: white;
+}
+.pronunciation-practice button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.pronunciation-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.6;
+}
+.pronunciation-consent input {
+  margin-top: 6px;
+  flex: 0 0 auto;
+}
+.pronunciation-error {
+  background: #fff0e9;
+  color: #9c3a20;
+  border: 1px solid #edbba4;
+  padding: 12px;
+  border-radius: 12px;
+}
+.pronunciation-feedback {
+  margin-top: 18px;
+  border-top: 1px solid #cfddd0;
+  padding-top: 18px;
+}
+.pronunciation-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.pronunciation-scores dd {
+  margin: 4px 0 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.pronunciation-words {
+  list-style: none;
+  padding: 0;
+}
+.pronunciation-words li {
+  margin: 10px 0;
+  padding: 12px;
+  background: white;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.pronunciation-words li > div:first-child {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.pronunciation-phonemes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pronunciation-phonemes span {
+  padding: 2px 5px;
+  background: #f2f5ee;
+  border-radius: 5px;
+}
+.pronunciation-phonemes .needs-practice {
+  background: #fff0dc;
+  color: #8c4f15;
+}
+.pronunciation-note {
+  color: #52695a;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.pronunciation-sound-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+.pronunciation-sound-comparison dt {
+  font-size: 0.83rem;
+  color: #52695a;
+}
+.pronunciation-sound-comparison dd {
+  margin: 5px 0 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 500px) {
+  .pronunciation-sound-comparison {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 500px) {
+  .pronunciation-practice {
+    padding: 15px;
+  }
+}

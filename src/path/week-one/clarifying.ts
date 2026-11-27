@@ -1,0 +1,300 @@
+import type { LearningUnit } from "../types";
+
+export const clarifyingUnit: LearningUnit = {
+  id: "clarifying",
+  day: 7,
+  title: "没听清，也能让交流继续",
+  theme: "澄清与确认",
+  goal: "请求重复、放慢语速或拼写，并重述关键信息。",
+  minutes: 12,
+  words: [
+    {
+      id: "path-clarifying-repeat",
+      english: "repeat",
+      meaning: "重复",
+      phonetic: "/rɪˈpiːt/",
+      example: "Could you repeat the address?",
+      translation: "你能重复一下地址吗？",
+    },
+    {
+      id: "path-clarifying-slowly",
+      english: "slowly",
+      meaning: "缓慢地",
+      phonetic: "/ˈsləʊli/",
+      example: "Please speak slowly.",
+      translation: "请慢慢说。",
+    },
+    {
+      id: "path-clarifying-meaning",
+      english: "meaning",
+      meaning: "意思；含义",
+      phonetic: "/ˈmiːnɪŋ/",
+      example: "What is the meaning of this word?",
+      translation: "这个词是什么意思？",
+    },
+    {
+      id: "path-clarifying-spell",
+      english: "spell",
+      meaning: "拼写",
+      phonetic: "/spel/",
+      example: "Could you spell your surname?",
+      translation: "你能拼一下你的姓吗？",
+    },
+    {
+      id: "path-clarifying-say-again",
+      english: "Could you say that again?",
+      meaning: "你能再说一遍吗？",
+      phonetic: "/kəd ju seɪ ðæt əˈɡen/",
+      example: "Sorry, could you say that again?",
+      translation: "抱歉，你能再说一遍吗？",
+    },
+    {
+      id: "path-clarifying-speak-slowly",
+      english: "Could you speak more slowly?",
+      meaning: "你能说慢一点吗？",
+      phonetic: "/kəd ju spiːk mɔː ˈsləʊli/",
+      example: "I am learning English. Could you speak more slowly?",
+      translation: "我正在学英语。你能说慢一点吗？",
+    },
+  ],
+  course: {
+    id: "path-clarifying",
+    title: "没听清，也能让交流继续",
+    subtitle: "请求重复、放慢语速或拼写，并重述关键信息。",
+    emoji: "👂",
+    minutes: 6,
+    phraseIds: [
+      "path-clarifying-repeat",
+      "path-clarifying-slowly",
+      "path-clarifying-meaning",
+      "path-clarifying-spell",
+      "path-clarifying-say-again",
+      "path-clarifying-speak-slowly",
+    ],
+    slides: [
+      {
+        title: "请求重复是交流的一部分",
+        body: "没听清时可以说 Sorry, could you say that again?，也可以说 Could you repeat that?。不需要假装听懂。",
+        en: "Sorry, could you say that again?",
+        zh: "抱歉，你能再说一遍吗？",
+        tip: "Sorry 在这里引出礼貌请求，不是承认学习失败。",
+      },
+      {
+        title: "根据问题选择澄清方法",
+        body: "语速太快时请求更慢；名字不熟时请求拼写；不认识词义时问意思。不同困难需要不同问题。",
+        en: "Could you speak more slowly? Could you spell that?",
+        zh: "你能说慢一点吗？你能拼一下吗？",
+        tip: "More slowly 比较语速，spell 关注字母顺序。",
+      },
+      {
+        title: "听懂之后再确认一次",
+        body: "前台信息包含地点和时间。Lin 没听清地点名称，先请对方拼写，再把时间与地点合起来确认。",
+        en: "The class starts at six in Cedar Hall. Lin asks the receptionist to repeat the time and spell Cedar. She then says, “Six o’clock in Cedar Hall. Is that right?” The receptionist says yes.",
+        zh: "课程六点在 Cedar Hall 开始。林请前台重复时间并拼写 Cedar，然后确认：“六点，在 Cedar Hall，对吗？”前台回答是的。",
+        tip: "澄清不是只说 again；拿到信息后重述一次，能检查是否仍有误解。",
+      },
+    ],
+    checks: [
+      {
+        id: "path-clarifying-check-1",
+        type: "choice",
+        prompt: "想让对方按字母说出名字，应使用哪个词？",
+        english: "Could you spell that?",
+        translation: "你能拼一下吗？",
+        options: ["repeat", "spell", "meaning"],
+        answer: "spell",
+        explanation:
+          "Spell 是拼写；repeat 是重复，meaning 是意思。想知道字母顺序时应请求拼写。",
+      },
+      {
+        id: "path-clarifying-check-2",
+        type: "listen",
+        prompt: "听这个请求：说话者希望对方怎样做？",
+        english: "Could you speak more slowly?",
+        translation: "你能说慢一点吗？",
+        options: ["Speak louder.", "Write the price.", "Speak more slowly."],
+        answer: "Speak more slowly.",
+        explanation: "More slowly 表示更慢，不是更大声，也不是要求写价格。",
+      },
+      {
+        id: "path-clarifying-check-3",
+        type: "build",
+        prompt: "拼出一句请求重复的话",
+        english: "Could you say that again?",
+        translation: "你能再说一遍吗？",
+        options: ["Could", "you", "say", "that", "again?"],
+        answer: "Could you say that again?",
+        explanation:
+          "Could you…? 是礼貌请求；again 表示再次，整句是在请求重复刚才的信息。",
+      },
+      {
+        id: "path-clarifying-check-4",
+        type: "choice",
+        prompt: "根据短文，课程几点在哪里开始？",
+        english: "At six in Cedar Hall.",
+        translation: "六点在 Cedar Hall。",
+        options: [
+          "At seven in Cedar Hall.",
+          "At six in Cedar Hall.",
+          "At six in the café.",
+        ],
+        answer: "At six in Cedar Hall.",
+        explanation:
+          "短文开头和 Lin 的确认都提到 six 和 Cedar Hall，两个信息要一起核对。",
+      },
+    ],
+  },
+  scenario: {
+    id: "path-clarifying",
+    title: "听清一门课的时间与地点",
+    subtitle:
+      "角色卡：课程六点在 Cedar Hall。先请求重复，再问拼写，最后确认信息。",
+    location: "社区课程前台",
+    emoji: "👂",
+    minutes: 4,
+    phraseIds: [
+      "path-clarifying-repeat",
+      "path-clarifying-slowly",
+      "path-clarifying-meaning",
+      "path-clarifying-spell",
+      "path-clarifying-say-again",
+      "path-clarifying-speak-slowly",
+    ],
+    steps: [
+      {
+        id: "path-clarifying-repeat",
+        character: "Alex · 课程前台",
+        line: "The class starts at six in Cedar Hall.",
+        translation: "课程六点在 Cedar Hall 开始。",
+        prompt: "你没听清这条信息，请对方再说一遍。",
+        options: [
+          {
+            text: "Yes, I understand everything.",
+            correct: false,
+            reply: "Great. I will see you there.",
+            explanation: "角色没听清，假装全懂会失去澄清机会。",
+          },
+          {
+            text: "Could you say that again, please?",
+            correct: true,
+            reply: "Of course. The class starts at six in Cedar Hall.",
+            explanation: "Could you say that again? 用于请求重复刚才的信息。",
+          },
+          {
+            text: "Can I have a receipt?",
+            correct: false,
+            reply: "There is no payment today. Did you hear the class details?",
+            explanation: "小票请求不能帮助确认课程信息。",
+          },
+        ],
+      },
+      {
+        id: "path-clarifying-slower",
+        character: "Alex · 课程前台",
+        line: "The class starts at six in Cedar Hall, just across the street.",
+        translation: "课程六点在 Cedar Hall 开始，就在街对面。",
+        prompt: "信息有点多，请对方说慢一点，方便你记下来。",
+        options: [
+          {
+            text: "Could you speak louder?",
+            correct: false,
+            reply: "Sure! THE CLASS STARTS AT SIX!",
+            explanation: "Louder 是更大声；这里需要更慢的语速。",
+          },
+          {
+            text: "Could you start the class later?",
+            correct: false,
+            reply: "I am sorry, the time is fixed.",
+            explanation: "这句请求改上课时间，不是让前台说慢一点。",
+          },
+          {
+            text: "Could you speak more slowly?",
+            correct: true,
+            reply: "Certainly. Six o’clock. In Cedar Hall.",
+            explanation: "More slowly 是要求降低语速，不是简单改变音量。",
+          },
+        ],
+      },
+      {
+        id: "path-clarifying-spelling",
+        character: "Alex · 课程前台",
+        line: "The building is called Cedar Hall.",
+        translation: "这栋楼叫 Cedar Hall。",
+        prompt: "你想记下地点名称，请前台拼写 Cedar。",
+        options: [
+          {
+            text: "Could you spell Cedar, please?",
+            correct: true,
+            reply: "C-E-D-A-R. Cedar Hall.",
+            explanation:
+              "Could you spell…? 用来询问字母，Cedar 的顺序是 C-E-D-A-R。",
+          },
+          {
+            text: "Could you spell six, please?",
+            correct: false,
+            reply: "S-I-X. Did you mean the building name?",
+            explanation: "你需要地点名 Cedar 的拼写，不是数字 six。",
+          },
+          {
+            text: "What is the price of Cedar Hall?",
+            correct: false,
+            reply: "You do not need to pay to enter the hall.",
+            explanation: "Price 询问价格，无法解决名称拼写。",
+          },
+        ],
+        acceptedAnswers: [
+          "Could you spell Cedar, please?",
+          "Can you spell Cedar?",
+          "How do you spell Cedar?",
+        ],
+      },
+      {
+        id: "path-clarifying-confirm",
+        character: "Alex · 课程前台",
+        line: "Do you have the details now?",
+        translation: "你现在记清楚了吗？",
+        prompt: "完整确认时间六点、地点 Cedar Hall，并问是否正确。",
+        options: [
+          {
+            text: "Seven o'clock in Cedar Hall. Is that right?",
+            correct: false,
+            reply: "The place is right, but the class starts at six.",
+            explanation: "地点正确，时间应是六点而不是七点。",
+          },
+          {
+            text: "Six o'clock in Cedar Hall. Is that right?",
+            correct: true,
+            reply: "Yes, exactly. See you at six.",
+            explanation:
+              "把时间和地点一起重述，再用 Is that right? 检查自己的理解。",
+          },
+          {
+            text: "Six o'clock in the café. Is that right?",
+            correct: false,
+            reply: "The time is right, but please come to Cedar Hall.",
+            explanation: "时间正确，地点应是 Cedar Hall，而不是咖啡馆。",
+          },
+        ],
+        acceptedAnswers: [
+          "Six o'clock in Cedar Hall. Is that right?",
+          "At six in Cedar Hall, right?",
+          "The class starts at six in Cedar Hall. Is that correct?",
+        ],
+      },
+    ],
+  },
+  speaking: {
+    prompt:
+      "模拟你没听懂一条安排：先请求重复或放慢，再询问一个名字的拼写，最后重述时间和地点确认。可以用自己的虚构安排。",
+    modelAnswer:
+      "Sorry, could you say that again? Could you speak more slowly? How do you spell Cedar? Six o'clock in Cedar Hall. Is that right? Thank you for your help.",
+    translation:
+      "抱歉，你能再说一遍吗？你能说慢一点吗？Cedar 怎样拼写？六点，在 Cedar Hall，对吗？谢谢你的帮助。",
+    checklist: [
+      "根据困难选择了重复、放慢或拼写请求。",
+      "重述了至少两项关键信息。",
+      "用确认问题检查理解，而不是假装听懂。",
+    ],
+    seconds: 45,
+  },
+};

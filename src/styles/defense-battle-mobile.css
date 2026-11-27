@@ -1,0 +1,266 @@
+.defense-tactical-guide {
+  margin-top: 18px;
+  border: 1px solid #36545e;
+  border-radius: 12px;
+  background: #102a37;
+  color: var(--df-muted);
+}
+.defense-tactical-guide summary {
+  min-height: 44px;
+  padding: 14px 15px;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #c1dbd1;
+}
+.defense-guide-content {
+  padding: 0 17px 17px;
+}
+.defense-guide-formation {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.defense-command-explanations {
+  margin-top: 17px;
+}
+.defense-command-explanations article {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid #294653;
+  padding: 15px 0;
+}
+.defense-command-explanations article > div {
+  flex: 1;
+  min-width: 0;
+}
+.defense-command-explanations strong {
+  font-family: Georgia, serif;
+  color: #e2eddf;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.defense-command-explanations span {
+  color: #a4c2b7;
+  font-size: 10px;
+  margin-left: 8px;
+}
+.defense-command-explanations p {
+  color: var(--df-muted);
+  font-size: 10px;
+  line-height: 1.8;
+  margin-top: 6px;
+}
+.defense-command-explanations button {
+  min-height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #405d67;
+  background: #23414d;
+  border-radius: 10px;
+}
+.defense-tactical-guide .defense-current-build {
+  margin-top: 12px;
+}
+@media (max-width: 650px) {
+  .defense-battle-layout.is-battling {
+    gap: 8px;
+  }
+  .defense-battle-layout.is-battling .defense-wave-heading {
+    margin-bottom: 6px;
+    min-height: 34px;
+  }
+  .defense-battle-layout.is-battling .defense-wave-heading h1 {
+    font-size: 20px;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .defense-battle-layout.is-battling .defense-wave-heading .defense-eyebrow {
+    display: none;
+  }
+  .defense-battle-layout.is-battling .defense-wave-badge {
+    padding: 4px 9px;
+  }
+  .defense-battle-layout.is-battling .defense-wave-badge b {
+    font-size: 19px;
+  }
+  .defense-battle-layout.is-battling .defense-battle-resources {
+    margin-bottom: 7px;
+    min-height: 20px;
+  }
+  .defense-battle-layout.is-battling .defense-field {
+    height: 190px;
+  }
+  .defense-battle-layout.is-battling .defense-enemy {
+    width: 39px;
+    height: 40px;
+  }
+  .defense-battle-layout.is-battling .defense-enemy.is-boss {
+    width: 55px;
+    height: 58px;
+  }
+  .defense-battle-layout.is-battling .defense-formation {
+    padding: 7px;
+    gap: 5px;
+  }
+  .defense-battle-layout.is-battling .defense-slot {
+    height: 57px;
+    min-height: 44px;
+  }
+  .defense-battle-layout.is-battling .defense-slot > svg.defense-art {
+    width: 51px;
+    height: 51px;
+    margin-top: -5px;
+  }
+  .defense-battle-layout.is-battling .defense-slot > small {
+    display: none;
+  }
+  .defense-battle-layout.is-battling .defense-slot b {
+    font-size: 8px;
+    bottom: 3px;
+  }
+  .defense-battle-layout.is-battling .defense-hero-stars {
+    font-size: 9px;
+    bottom: 16px;
+    right: 7px;
+  }
+  .defense-battle-layout.is-battling .defense-slot.is-empty > span {
+    font-size: 9px;
+    margin-top: 2px;
+  }
+  .defense-battle-layout.is-battling .defense-slot.is-empty > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .defense-battle-layout.is-battling .defense-formation-tools {
+    margin-top: 7px;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .defense-battle-layout.is-battling .defense-formation-tools strong {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .defense-battle-layout.is-battling .defense-formation-tools > div > small {
+    display: none;
+  }
+  .defense-battle-layout.is-battling .defense-summon {
+    min-height: 44px;
+    padding: 6px 11px;
+  }
+  .defense-battle-layout.is-battling .defense-summon > span {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .defense-battle-layout.is-battling .defense-summon small {
+    font-size: 9px;
+  }
+  .defense-battle-layout.is-battling .defense-orders {
+    position: relative;
+    padding: 7px 8px 8px;
+    border-radius: 12px;
+  }
+  .defense-battle-layout.is-battling .defense-orders:before {
+    content: "TACTICS · 战术指令";
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    color: #b7d8cc;
+    display: block;
+    line-height: 22px;
+  }
+  .defense-battle-layout.is-battling .defense-orders-heading,
+  .defense-battle-layout.is-battling .defense-orders > p {
+    display: none;
+  }
+  .defense-battle-layout.is-battling .defense-chinese-toggle {
+    position: absolute;
+    top: 7px;
+    right: 10px;
+    margin: 0;
+    min-height: 22px;
+    font-size: 10px;
+  }
+  .defense-battle-layout.is-battling .defense-chinese-toggle input {
+    width: 14px;
+    height: 14px;
+  }
+  .defense-battle-layout.is-battling .defense-command-grid {
+    margin-top: 5px;
+    gap: 6px;
+  }
+  .defense-battle-layout.is-battling .defense-command {
+    border-radius: 9px;
+  }
+  .defense-battle-layout.is-battling .defense-cast {
+    min-height: 54px;
+    padding: 7px 7px;
+    gap: 6px;
+    border-bottom: 0;
+  }
+  .defense-battle-layout.is-battling .defense-cast strong {
+    font-size: 13px;
+    line-height: 1.23;
+    padding-right: 5px;
+  }
+  .defense-battle-layout.is-battling .defense-cast small {
+    font-size: 9px;
+    line-height: 1.25;
+    margin-top: 3px;
+  }
+  .defense-battle-layout.is-battling .defense-command-symbol {
+    width: 24px;
+    height: 28px;
+  }
+  .defense-battle-layout.is-battling .defense-command-symbol svg {
+    width: 18px;
+    height: 18px;
+  }
+  .defense-battle-layout.is-battling .defense-cast > i {
+    top: 3px;
+    right: 4px;
+    font-size: 8px;
+  }
+  .defense-battle-layout.is-battling .defense-live-tip {
+    display: none;
+  }
+  .defense-battle-layout.is-battling .defense-tactical-guide {
+    margin-top: 8px;
+  }
+  .defense-tactical-guide summary {
+    font-size: 11px;
+    padding: 12px 13px;
+  }
+  .defense-guide-content {
+    padding: 0 14px 15px;
+  }
+  .defense-guide-formation {
+    font-size: 11px;
+    line-height: 1.8;
+  }
+  .defense-command-explanations {
+    margin-top: 11px;
+  }
+  .defense-command-explanations article {
+    gap: 10px;
+    padding: 13px 0;
+  }
+  .defense-command-explanations strong {
+    font-size: 14px;
+  }
+  .defense-command-explanations span {
+    font-size: 10px;
+    display: block;
+    margin: 4px 0;
+  }
+  .defense-command-explanations p {
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  .defense-tactical-guide .defense-command-hint {
+    font-size: 10px;
+  }
+  .defense-tactical-guide .defense-rules-note p {
+    font-size: 10px;
+  }
+}

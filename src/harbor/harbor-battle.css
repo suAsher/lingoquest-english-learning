@@ -1,0 +1,425 @@
+.harbor-in-battle {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.harbor-in-battle .harbor-top {
+  height: 62px;
+}
+.harbor-in-battle .harbor-story-progress {
+  padding: 12px 0;
+}
+.harbor-battle-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.harbor-battle-heading h1 {
+  font-size: 21px;
+  margin: 0 0 3px;
+}
+.harbor-battle-heading span {
+  font-size: 11px;
+  color: var(--harbor-muted);
+}
+.harbor-battle-heading > strong {
+  color: #e8c982;
+  font-size: 18px;
+}
+.harbor-resources {
+  display: flex;
+  gap: 15px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.harbor-resources > span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.harbor-resources meter {
+  width: 48px;
+  height: 8px;
+}
+.harbor-field {
+  height: min(47dvh, 405px);
+  min-height: 280px;
+  border-radius: 16px;
+  background: linear-gradient(#315762, #173c48);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #55727a;
+  isolation: isolate;
+}
+.harbor-field-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: #b2ccc7;
+  padding-top: 8px;
+}
+.harbor-lane-lines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.harbor-lane-lines i {
+  flex: 1;
+  border-right: 1px dashed #7e999250;
+  background: linear-gradient(180deg, transparent, #a2c1a50a);
+}
+.harbor-lane-lines i:last-child {
+  border: 0;
+}
+.harbor-enemy {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  transform: translateX(-50%);
+  transition: top 0.48s linear;
+  z-index: 2;
+}
+.harbor-enemy > .defense-art {
+  width: 100%;
+  height: 100%;
+}
+.harbor-enemy > span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #b8ef97;
+  border-radius: 2px;
+}
+.harbor-enemy.is-burning {
+  filter: drop-shadow(0 0 7px #ff9b47);
+}
+.harbor-enemy.is-frozen {
+  filter: drop-shadow(0 0 7px #6fdfff);
+}
+.harbor-team {
+  position: absolute;
+  display: flex;
+  bottom: 28px;
+  left: 0;
+  right: 0;
+  z-index: 4;
+}
+.harbor-hero {
+  width: 33.333%;
+  border: 0;
+  background: none;
+  color: #f0f7e9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  position: relative;
+}
+.harbor-hero > .defense-art {
+  width: 64px;
+  height: 70px;
+  filter: drop-shadow(0 5px 4px #0b2330);
+}
+.harbor-hero > span {
+  font-size: 10px;
+  border-radius: 8px;
+  background: #102d3ab8;
+  padding: 3px 7px;
+}
+.harbor-hero.selected {
+  filter: drop-shadow(0 0 5px #f8d782);
+}
+.harbor-front-gates {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  border-top: 5px solid #78958b;
+  background: #284947;
+  height: 24px;
+  z-index: 3;
+}
+.harbor-front-gates > span {
+  font-size: 9px;
+  padding: 3px 8px;
+  color: #b5cbc2;
+}
+.harbor-front-gates .is-repaired {
+  background: #47725c;
+  color: #edf8cf;
+}
+.harbor-projectiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+.harbor-trail {
+  stroke-width: 2;
+  stroke: #d0f4a2;
+  stroke-dasharray: 15 7;
+  animation: harbor-shot 0.48s ease-out both;
+}
+.harbor-trail-fire {
+  stroke: #ffb274;
+  stroke-width: 5;
+  stroke-dasharray: 8 5;
+}
+.harbor-trail-ice {
+  stroke: #96eafb;
+  stroke-width: 3;
+  stroke-dasharray: 4 5;
+}
+.harbor-trail-strike {
+  stroke: #fff0b3;
+  stroke-width: 6;
+  stroke-dasharray: 5 3;
+}
+.harbor-impact {
+  position: absolute;
+  z-index: 4;
+  color: #e2f5ab;
+  transform: translate(-50%, -50%);
+  font-size: 27px;
+  pointer-events: none;
+  animation: harbor-hit 0.5s ease-out both;
+}
+.harbor-impact-fire {
+  color: #ffb271;
+  text-shadow: 0 0 15px #fa7825;
+}
+.harbor-impact-ice {
+  color: #a6eefa;
+}
+.harbor-impact-strike {
+  color: #fff0b3;
+}
+.harbor-impact-leak {
+  color: #ffb3a9;
+  top: 72% !important;
+}
+.harbor-impact small {
+  font-size: 12px;
+  position: absolute;
+  top: -10px;
+  right: -14px;
+}
+.harbor-battle-under {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin: 9px 0;
+  font-size: 10px;
+  color: var(--harbor-muted);
+}
+.harbor-battle-under > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.harbor-build-label {
+  color: #e8c982;
+  white-space: nowrap;
+}
+.harbor-active-skill {
+  padding: 12px;
+  border: 1px solid #506d73;
+  background: #193d47;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.harbor-active-skill > div:first-child {
+  flex: 1;
+}
+.harbor-active-skill strong {
+  font-size: 14px;
+  display: block;
+}
+.harbor-active-skill span {
+  font-size: 10px;
+  display: block;
+  color: var(--harbor-muted);
+  margin-top: 4px;
+}
+.harbor-target-lanes {
+  display: flex;
+  gap: 4px;
+}
+.harbor-target-lanes button {
+  width: 37px;
+  height: 40px;
+  font-size: 11px;
+  background: #274b52;
+  color: inherit;
+  border: 1px solid #668283;
+  border-radius: 8px;
+}
+.harbor-target-lanes button[aria-pressed="true"] {
+  background: #506345;
+  border-color: #e8c982;
+  color: #ffebac;
+}
+.harbor-active-skill > .harbor-primary {
+  width: auto;
+  font-size: 13px;
+  padding: 11px;
+  min-height: 40px;
+}
+.harbor-tactic-note {
+  font-size: 11px;
+  margin: 9px 0;
+}
+.harbor-pause {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #102b36e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+}
+.harbor-pause h2 {
+  font-size: 24px;
+}
+.harbor-pause p {
+  font-size: 13px;
+  color: var(--harbor-muted);
+}
+.harbor-pause button {
+  max-width: 220px;
+  margin-top: 18px;
+}
+.harbor-in-battle > .harbor-feedback {
+  font-size: 11px;
+}
+.harbor-in-battle .harbor-top + .harbor-story-progress {
+  display: none;
+}
+@keyframes harbor-shot {
+  from {
+    stroke-dashoffset: 120;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes harbor-hit {
+  from {
+    opacity: 1;
+    scale: 0.7;
+  }
+  to {
+    opacity: 0;
+    scale: 1.3;
+    translate: 0 -12px;
+  }
+}
+@media (min-width: 700px) {
+  .harbor-chapter {
+    padding-left: 42px;
+    padding-right: 42px;
+  }
+  .harbor-field {
+    height: 405px;
+  }
+  .harbor-landscape {
+    height: 280px;
+  }
+  .harbor-welcome {
+    margin: 0 -42px;
+  }
+  .harbor-welcome-copy {
+    padding: 10px 42px 40px;
+  }
+  .harbor-chapter h1 {
+    font-size: 32px;
+  }
+  .harbor-equipment-preview {
+    width: 72px;
+  }
+  .harbor-equipment-preview .defense-art {
+    width: 68px;
+    height: 68px;
+  }
+}
+@media (max-width: 370px) {
+  .harbor-active-skill > div:first-child {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .harbor-field {
+    min-height: 250px;
+    height: 40dvh;
+  }
+  .harbor-chapter {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .harbor-gates {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .harbor-enemy {
+    transition: none;
+  }
+  .harbor-trail,
+  .harbor-impact {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+.harbor-chapter[role="dialog"] {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  max-width: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0;
+  padding-left: max(22px, calc((100vw - 620px) / 2));
+  padding-right: max(22px, calc((100vw - 620px) / 2));
+}
+.harbor-chapter[role="dialog"] .harbor-top {
+  position: sticky;
+  top: 0;
+  background: #102c36;
+  z-index: 10;
+}
+.harbor-chapter[role="dialog"].harbor-in-battle {
+  padding-left: max(16px, calc((100vw - 620px) / 2));
+  padding-right: max(16px, calc((100vw - 620px) / 2));
+}
+.harbor-battle-heading span {
+  display: block;
+  max-width: 285px;
+  line-height: 1.6;
+}
+.harbor-retry {
+  padding: 0 0 20px;
+}
+.harbor-retry p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #d2e5db;
+}
+.harbor-retry small {
+  display: block;
+  margin-top: 10px;
+  color: #adc8bd;
+  font-size: 11px;
+}

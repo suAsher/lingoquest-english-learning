@@ -1,0 +1,280 @@
+@media (max-width: 1100px) {
+  .arcade-game-grid {
+    grid-template-columns: 1fr;
+  }
+  .arcade-game-card {
+    display: grid;
+    grid-template-columns: 115px 1fr;
+    gap: 0 17px;
+  }
+  .arcade-card-art {
+    grid-row: 1 / 7;
+    height: 100%;
+    min-height: 150px;
+    margin: 0;
+  }
+  .arcade-game-card > .primary-button,
+  .arcade-game-card > .arcade-new-round,
+  .arcade-game-card > .arcade-replace-note {
+    grid-column: 2;
+  }
+  .arcade-game-card h3 {
+    font-size: 22px;
+    margin: 10px 0;
+  }
+  .arcade-card-meta {
+    margin: 5px 0 14px;
+  }
+  .arcade-game-card > .arcade-resume-note {
+    grid-column: 2;
+  }
+}
+@media (max-width: 700px) {
+  .arcade-hub-heading {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 19px;
+  }
+  .arcade-hub-heading h2 {
+    font-size: 23px;
+  }
+  .arcade-hub-heading p {
+    font-size: 11px;
+  }
+  .arcade-hub-heading > button {
+    margin-top: 0;
+    font-size: 11px;
+  }
+  .arcade-hub-choices {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 12px;
+    gap: 11px;
+  }
+  .arcade-hub-choices label {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .arcade-game-card {
+    grid-template-columns: 81px minmax(0, 1fr);
+    padding: 13px;
+    gap: 0 13px;
+  }
+  .arcade-card-art {
+    min-height: 145px;
+  }
+  .arcade-card-art > span {
+    font-size: 39px;
+  }
+  .arcade-card-art > i {
+    font-size: 18px;
+    right: 8px;
+  }
+  .arcade-card-art > b {
+    left: 5px;
+  }
+  .arcade-card-label {
+    font-size: 8px;
+    gap: 4px;
+  }
+  .arcade-card-label > svg {
+    width: 13px;
+  }
+  .arcade-game-card > strong {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+  .arcade-game-card > p {
+    font-size: 10px;
+  }
+  .arcade-game-card > .primary-button {
+    font-size: 10px;
+    padding: 10px;
+  }
+  .arcade-card-meta > span {
+    font-size: 8px;
+  }
+  .arcade-rules {
+    font-size: 10px;
+  }
+  .arcade-player-heading {
+    align-items: flex-start;
+    gap: 8px;
+    padding-right: 54px;
+    margin-bottom: 15px;
+  }
+  .arcade-player-heading .small-label {
+    font-size: 7px;
+  }
+  .arcade-player-heading h2 {
+    font-size: 18px;
+  }
+  .arcade-round-progress {
+    font-size: 9px;
+    padding: 6px 8px;
+    margin-top: 17px;
+  }
+  .match-game h2,
+  .build-game h2,
+  .listen-game h2 {
+    font-size: 19px;
+    margin-top: 16px;
+  }
+  .arcade-instruction {
+    font-size: 11px;
+    margin-bottom: 17px;
+  }
+  .arcade-garden {
+    min-height: 112px;
+    gap: 17px;
+    padding: 16px 10px;
+  }
+  .arcade-sun {
+    top: 11px;
+    left: 15px;
+    font-size: 25px;
+  }
+  .arcade-sprout > span {
+    font-size: 30px;
+  }
+  .match-columns {
+    gap: 9px;
+  }
+  .match-columns > div {
+    gap: 8px;
+    grid-template-rows: repeat(4, minmax(67px, auto));
+  }
+  .match-tile {
+    font-size: 13px;
+    padding: 10px 9px;
+  }
+  .match-tile.meaning {
+    font-size: 11px;
+  }
+  .arcade-helper-row {
+    gap: 7px 13px;
+    margin: 13px 0;
+  }
+  .arcade-helper-row > button {
+    font-size: 10px;
+  }
+  .arcade-hint {
+    padding: 12px;
+  }
+  .arcade-hint p {
+    font-size: 14px;
+  }
+  .arcade-bridge {
+    height: 108px;
+    gap: 5px;
+  }
+  .bridge-bank {
+    font-size: 30px;
+    padding: 0 4px;
+  }
+  .bridge-span {
+    width: 42px;
+  }
+  .bridge-translation {
+    font-size: 12px;
+  }
+  .bridge-sentence {
+    padding: 18px 13px;
+    min-height: 93px;
+    font-size: 13px;
+  }
+  .bridge-sentence.has-words {
+    font-size: 18px;
+  }
+  .arcade-token-bank {
+    gap: 8px;
+  }
+  .arcade-token-bank > button {
+    padding: 9px 12px;
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .arcade-submit {
+    min-width: 150px;
+    font-size: 12px;
+  }
+  .arcade-delivery {
+    height: 107px;
+    gap: 9px;
+    font-size: 28px;
+  }
+  .delivery-van {
+    font-size: 39px;
+  }
+  .delivery-route {
+    gap: 13px;
+    padding: 0 6px 8px;
+  }
+  .delivery-listen {
+    padding: 16px;
+    min-width: 150px;
+  }
+  .delivery-destinations > button {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .delivery-destinations strong {
+    font-size: 12px;
+  }
+  .arcade-quiet {
+    font-size: 10px;
+  }
+  .arcade-round-footer {
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 19px;
+  }
+  .arcade-round-footer p {
+    font-size: 9px;
+  }
+  .arcade-round-footer > button {
+    font-size: 10px;
+  }
+  .arcade-outcome-art {
+    font-size: 62px;
+  }
+  .arcade-outcome > h2 {
+    font-size: 23px;
+  }
+  .arcade-result-stats {
+    padding: 17px 0;
+  }
+  .arcade-result-stats strong {
+    font-size: 20px;
+  }
+  .arcade-result-stats span {
+    font-size: 9px;
+  }
+  .arcade-result-stats > div {
+    padding: 0 7px;
+  }
+  .arcade-review-actions {
+    justify-content: stretch;
+  }
+  .arcade-review-actions > button {
+    flex: 1;
+  }
+  .arcade-outcome-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .arcade-outcome-actions > button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-sprout.grown > span {
+    animation: none;
+  }
+  .match-tile,
+  .arcade-sprout > span {
+    transition: none;
+  }
+}

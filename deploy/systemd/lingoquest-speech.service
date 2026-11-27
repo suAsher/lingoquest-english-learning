@@ -1,0 +1,47 @@
+[Unit]
+Description=LingoQuest private speech comparison worker
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/lingoquest/speech-current
+ExecStart=/opt/lingoquest/speech-venv/bin/python /opt/lingoquest/speech-current/service.py
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Environment=OMP_NUM_THREADS=2
+Environment=HF_HUB_OFFLINE=1
+Environment=LINGOQUEST_SPEECH_MODELS=/opt/lingoquest/speech-models
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
+KillMode=control-group
+LimitCORE=0
+MemoryHigh=1500M
+MemoryMax=1800M
+CPUQuota=200%
+TasksMax=64
+LimitNOFILE=128
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=127.0.0.0/8
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,484 @@
+.experience-home .experience-modes {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.experience-home-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.experience-home-grid > .experience-side {
+  display: none;
+}
+.today-product-home {
+  padding: 2px 0 14px;
+}
+.today-continue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 30px;
+  border: 1px solid #d7e5cc;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #f0f6e7, #fbfcf6);
+  margin: 0 0 20px;
+}
+.today-continue-copy {
+  max-width: 450px;
+}
+.today-continue .small-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #79936b;
+  font-size: 8px;
+  letter-spacing: 1.8px;
+}
+.today-continue h2 {
+  font-size: 27px;
+  line-height: 1.5;
+  color: #3a5b44;
+  margin: 12px 0;
+}
+.today-continue p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #84967a;
+  margin: 0 0 20px;
+}
+.today-continue .primary-button {
+  font-size: 12px;
+  min-height: 43px;
+}
+.today-route-count {
+  width: 165px;
+  flex-shrink: 0;
+  padding-top: 9px;
+}
+.today-route-count > strong {
+  display: block;
+  color: #557b55;
+  font-family: var(--font-heading);
+  font-size: 34px;
+  letter-spacing: 2px;
+}
+.today-route-count > span {
+  font-size: 10px;
+  color: #8c9e7d;
+  display: block;
+  margin: 10px 0 14px;
+}
+.today-route-count .progress-track {
+  height: 6px;
+}
+.today-route-count > small {
+  display: block;
+  color: #9ca88e;
+  font-size: 9px;
+  margin-top: 12px;
+}
+.today-primary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.today-expedition-card,
+.today-encounter-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 26px 25px;
+  min-height: 232px;
+}
+.today-expedition-card {
+  background:
+    radial-gradient(ellipse at 100% 0, #38636a, transparent 70%), #102b3a;
+  color: #ecf8f1;
+  border: 1px solid #325765;
+}
+.today-planet {
+  position: absolute;
+  right: -15px;
+  top: 6px;
+  width: 132px;
+  opacity: 0.52;
+  z-index: -1;
+}
+.today-expedition-card .small-label {
+  font-size: 8px;
+  letter-spacing: 1.8px;
+  color: #9ad9cc;
+}
+.today-expedition-card h3 {
+  font-size: 23px;
+  line-height: 1.5;
+  max-width: 210px;
+  margin: 17px 0 11px;
+}
+.today-expedition-card p {
+  font-size: 11px;
+  line-height: 1.9;
+  max-width: 270px;
+  color: #abc7cb;
+}
+.today-expedition-card button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d8bf73;
+  background: #e8cb83;
+  border-radius: 9px;
+  color: #293e3f;
+  padding: 11px 14px;
+  min-height: 42px;
+  font-size: 11px;
+  font-weight: 650;
+  margin-top: 20px;
+  cursor: pointer;
+}
+.today-expedition-card button > svg:last-child {
+  margin-left: 10px;
+}
+.today-encounter-card {
+  border: 1px solid #e5dfc9;
+  background: #f8f4e9;
+}
+.today-card-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #ede4ca;
+  color: #9a8651;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+}
+.today-encounter-card .small-label {
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: #9f986f;
+}
+.today-encounter-card h3 {
+  font-size: 21px;
+  line-height: 1.5;
+  color: #68603e;
+  margin: 11px 0;
+}
+.today-encounter-card p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #999277;
+}
+.today-encounter-card .text-button {
+  font-size: 11px;
+  color: #8c7d48;
+  margin-top: 12px;
+}
+.today-small-actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+}
+.today-small-actions > button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 19px;
+  border: 1px solid #e0e8d8;
+  background: #fffef9;
+  border-radius: 12px;
+  text-align: left;
+  color: #8a9d7e;
+  cursor: pointer;
+}
+.today-small-actions > button > span {
+  min-width: 0;
+  flex: 1;
+}
+.today-small-actions strong {
+  display: block;
+  color: #56714f;
+  font-size: 12px;
+  font-weight: 600;
+}
+.today-small-actions small {
+  display: block;
+  color: #9aa78d;
+  font-size: 10px;
+  line-height: 1.7;
+  margin-top: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.today-product-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 10px;
+  line-height: 1.9;
+  color: #98a48a;
+  margin: 20px 2px;
+}
+.today-product-note > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.adventure-journal {
+  border: 1px solid #e0e7d6;
+  border-radius: 13px;
+  background: #f7f9ef;
+  margin-top: 19px;
+}
+.adventure-journal > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 17px 18px;
+  color: #6d855f;
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.adventure-journal > summary:before {
+  content: "▸";
+  font-size: 12px;
+  color: #9bac8e;
+}
+.adventure-journal[open] > summary:before {
+  content: "▾";
+}
+.adventure-journal > summary > span {
+  margin-left: auto;
+  font-size: 9px;
+  color: #a0ac91;
+}
+.adventure-journal > div {
+  padding: 0 18px 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.adventure-journal section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #627b57;
+  margin: 7px 0 14px;
+}
+.adventure-journal section > p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #9aa68d;
+}
+.adventure-journal .text-button {
+  font-size: 10px;
+  margin-top: 10px;
+}
+.adventure-journal-entry {
+  border-top: 1px solid #e1e8d8;
+  padding: 13px 0;
+}
+.adventure-journal-entry > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adventure-journal-entry strong {
+  font-size: 11px;
+  color: #738867;
+}
+.adventure-journal-entry small {
+  font-size: 8px;
+  color: #a0ac93;
+  line-height: 1.9;
+}
+.adventure-journal-entry p {
+  font-family: var(--font-heading);
+  color: #4d6e4d;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.adventure-battle-report {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid #e1e8d8;
+}
+.adventure-battle-report strong {
+  display: block;
+  font-size: 11px;
+  color: #738867;
+}
+.adventure-battle-report small {
+  display: block;
+  font-size: 8px;
+  color: #a0ac93;
+  line-height: 1.9;
+  margin-top: 5px;
+}
+.adventure-battle-report > span {
+  font-size: 10px;
+  color: #718860;
+  text-align: right;
+}
+.today-product-home button:focus-visible {
+  outline: 3px solid #a0be8f;
+  outline-offset: 3px;
+}
+.today-product-home button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 700px) {
+  .experience-modes {
+    gap: 4px;
+  }
+  .experience-home .experience-modes > button {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    min-height: 54px;
+    gap: 3px;
+    padding: 5px 2px;
+  }
+  .experience-home .experience-modes strong {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .experience-home .experience-modes .mode-symbol {
+    width: 18px;
+    height: 18px;
+  }
+  .today-continue {
+    padding: 23px 20px;
+    gap: 18px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .today-continue h2 {
+    font-size: 22px;
+    max-width: none;
+    text-wrap: balance;
+  }
+  .today-continue p {
+    font-size: 11px;
+    margin-bottom: 17px;
+  }
+  .today-continue .small-label {
+    font-size: 7px;
+    letter-spacing: 1.2px;
+  }
+  .today-route-count {
+    position: relative;
+    width: auto;
+    padding-top: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px 14px;
+    align-items: center;
+  }
+  .today-route-count > strong {
+    font-size: 25px;
+    grid-column: 2;
+    grid-row: 1/3;
+    letter-spacing: 1px;
+  }
+  .today-route-count > span {
+    margin: 0;
+    font-size: 9px;
+  }
+  .today-route-count .progress-track {
+    grid-column: 1;
+    max-width: 220px;
+  }
+  .today-route-count > small {
+    grid-column: 1/3;
+    margin-top: 0;
+    font-size: 8px;
+  }
+  .today-primary-actions {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .today-expedition-card,
+  .today-encounter-card {
+    padding: 22px;
+    min-height: 0;
+  }
+  .today-expedition-card h3 {
+    font-size: 24px;
+    margin-top: 13px;
+  }
+  .today-expedition-card p {
+    max-width: 240px;
+    font-size: 11px;
+  }
+  .today-planet {
+    right: 3px;
+    top: 12px;
+    width: 145px;
+  }
+  .today-encounter-card {
+    display: grid;
+    grid-template-columns: 43px 1fr;
+    gap: 6px 13px;
+  }
+  .today-card-symbol {
+    grid-column: 1;
+    grid-row: 1/4;
+    width: 40px;
+    height: 42px;
+    margin: 0;
+  }
+  .today-encounter-card .small-label {
+    grid-column: 2;
+    font-size: 7px;
+  }
+  .today-encounter-card h3 {
+    grid-column: 2;
+    font-size: 19px;
+    margin: 2px 0;
+  }
+  .today-encounter-card p {
+    grid-column: 2;
+    margin: 3px 0;
+    font-size: 10px;
+  }
+  .today-encounter-card > button {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 3px !important;
+  }
+  .today-small-actions > button {
+    padding: 15px;
+    gap: 12px;
+  }
+  .today-small-actions strong {
+    font-size: 11px;
+  }
+  .today-small-actions small {
+    font-size: 9px;
+  }
+  .adventure-journal > summary {
+    font-size: 11px;
+    padding: 16px 14px;
+  }
+  .adventure-journal > summary > span {
+    font-size: 8px;
+  }
+  .adventure-journal > div {
+    grid-template-columns: 1fr;
+    padding: 0 14px 15px;
+    gap: 12px;
+  }
+  .today-product-note {
+    font-size: 9px;
+  }
+}

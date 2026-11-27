@@ -1,0 +1,13 @@
+[Unit]
+Description=Renew LingoQuest short-lived IP TLS certificate
+After=network-online.target docker.service nginx.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/lingoquest/deployment/renew-certificate.sh
+TimeoutStartSec=600
+UMask=0077
+NoNewPrivileges=true
+

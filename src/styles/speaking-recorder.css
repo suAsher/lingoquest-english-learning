@@ -1,0 +1,77 @@
+.speaking-recorder {
+  border: 1px solid #dce6d3;
+  border-radius: 15px;
+  background: #f9fbf5;
+  padding: 22px;
+  margin-top: 22px;
+}
+.recorder-heading {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #46684f;
+  font-size: 14px;
+}
+.recorder-description,
+.recorder-message {
+  color: #7c8d72;
+  font-size: 11px;
+  line-height: 1.9;
+  margin: 10px 0;
+}
+.recorder-state {
+  color: #526d55;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 17px 0 12px;
+}
+.recorder-timer {
+  font-size: 12px;
+  color: #a2694e;
+  font-variant-numeric: tabular-nums;
+}
+.recorder-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.recorder-actions > button {
+  min-height: 42px;
+  font-size: 11px;
+}
+.recorder-playback {
+  margin-top: 18px;
+  padding-top: 17px;
+  border-top: 1px solid #e1e9da;
+}
+.recorder-playback audio {
+  width: 100%;
+  max-width: 100%;
+  height: 44px;
+  margin-bottom: 12px;
+}
+.recorder-error {
+  color: #975b46;
+  background: #f9eee4;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 14px 0 0;
+}
+@media (max-width: 700px) {
+  .speaking-recorder {
+    padding: 18px 16px;
+    border-radius: 12px;
+  }
+  .recorder-heading {
+    font-size: 13px;
+  }
+  .recorder-actions {
+    gap: 9px;
+  }
+  .recorder-actions > button {
+    padding: 11px 13px;
+  }
+}

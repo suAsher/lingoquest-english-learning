@@ -1,0 +1,529 @@
+@media (max-width: 700px) {
+  .map-banner {
+    padding: 24px 21px;
+    border-radius: 13px;
+    gap: 15px;
+  }
+  .map-banner h2 {
+    font-size: 24px;
+    margin: 9px 0;
+  }
+  .map-banner p {
+    font-size: 9px;
+    max-width: 200px;
+  }
+  .chapter-progress {
+    width: 85px;
+    flex-shrink: 0;
+  }
+  .chapter-progress strong {
+    font-size: 26px;
+  }
+  .chapter-progress strong small {
+    font-size: 13px;
+  }
+  .chapter-progress > span {
+    font-size: 8px;
+  }
+  .map-deco {
+    right: 80px;
+    font-size: 170px;
+  }
+  .map-path {
+    margin: 28px auto;
+  }
+  .map-path:before {
+    left: 16px;
+  }
+  .map-stop {
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .stop-number {
+    width: 34px;
+    height: 34px;
+    font-size: 9px;
+    border-width: 4px;
+  }
+  .stop-number svg {
+    width: 15px;
+  }
+  .map-stop > button {
+    gap: 13px;
+    padding: 19px 14px;
+    border-radius: 11px;
+  }
+  .map-emoji {
+    width: 47px;
+    height: 66px;
+    font-size: 26px;
+    border-radius: 9px;
+  }
+  .map-stop h2 {
+    font-size: 15px;
+    margin: 6px 0;
+  }
+  .map-stop p {
+    font-size: 9px;
+  }
+  .map-action svg {
+    width: 17px;
+  }
+  .lesson-tag {
+    font-size: 7px;
+    padding: 3px 5px;
+    margin-top: 9px;
+  }
+  .map-ending h3 {
+    font-size: 13px;
+  }
+  .map-ending p {
+    font-size: 9px;
+    margin: 0 15px;
+  }
+  .review-banner {
+    padding: 23px 20px;
+    gap: 17px;
+    margin-bottom: 28px;
+  }
+  .review-sprout {
+    font-size: 38px;
+    width: 65px;
+    height: 65px;
+    align-self: flex-start;
+    margin-top: 14px;
+  }
+  .review-banner h2 {
+    font-size: 19px;
+    line-height: 1.7;
+  }
+  .review-banner p {
+    font-size: 9px;
+    margin-top: 7px;
+  }
+  .review-banner .primary-button {
+    font-size: 10px;
+  }
+  .empty-state {
+    min-height: 290px;
+    padding: 40px 20px;
+  }
+  .empty-state h3 {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .empty-state p {
+    font-size: 10px;
+  }
+  .word-collection {
+    gap: 12px;
+  }
+  .word-card {
+    padding: 16px 14px;
+    border-radius: 10px;
+  }
+  .word-card h3 {
+    font-size: 21px;
+  }
+  .word-phonetic {
+    font-size: 10px;
+  }
+  .word-card > p {
+    font-size: 10px;
+  }
+  .word-card blockquote {
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 16px;
+  }
+  .word-card > small {
+    font-size: 9px;
+    line-height: 1.8;
+    display: block;
+  }
+  .word-due {
+    font-size: 7px;
+    line-height: 1.8;
+    margin-top: 16px;
+    padding-top: 10px;
+  }
+  .section-heading > .small-label {
+    font-size: 6px;
+    letter-spacing: 0;
+  }
+  .speaking-card {
+    padding: 20px 18px;
+  }
+  .speaking-scene {
+    gap: 11px;
+  }
+  .speaking-scene > span:first-child {
+    width: 46px;
+    height: 46px;
+    font-size: 23px;
+  }
+  .speaking-scene h3 {
+    font-size: 12px;
+  }
+  .speaking-scene .small-label {
+    font-size: 6px;
+    letter-spacing: 0.7px;
+  }
+  .speaking-pagination {
+    font-size: 9px;
+  }
+  .speaking-phrase {
+    padding: 25px 0;
+  }
+  .speaking-phrase h2 {
+    font-size: 26px;
+    line-height: 1.6;
+  }
+  .speaking-phrase > p {
+    font-size: 11px;
+  }
+  .speaking-mic > span {
+    font-size: 8px;
+    max-width: 260px;
+  }
+  .speaking-nav > span {
+    display: none;
+  }
+  .speaking-text input {
+    font-size: 11px;
+  }
+  .speaking-tips {
+    display: block;
+    padding: 23px;
+  }
+  .speaking-tips h3 {
+    margin: 17px 0 10px;
+  }
+  .speaking-tips .quiet-note {
+    margin-top: 17px;
+    font-size: 9px;
+  }
+  .speaking-tips p {
+    font-size: 10px;
+  }
+  .profile-banner {
+    padding: 23px 21px;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .profile-avatar {
+    width: 62px;
+    height: 62px;
+    font-size: 22px;
+  }
+  .profile-banner h2 {
+    font-size: 23px;
+  }
+  .profile-banner p {
+    font-size: 10px;
+  }
+  .level-progress {
+    width: 100%;
+    margin: 6px 0 0;
+  }
+  .level-progress > span {
+    font-size: 9px;
+  }
+  .level-progress small {
+    font-size: 8px;
+  }
+  .growth-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .growth-stats > div {
+    padding: 20px;
+    grid-template-columns: 42px 1fr;
+  }
+  .growth-stats svg {
+    width: 22px;
+  }
+  .growth-stats strong {
+    font-size: 27px;
+  }
+  .growth-stats span {
+    font-size: 9px;
+  }
+  .growth-grid {
+    gap: 20px;
+  }
+  .surface-card {
+    padding: 23px 19px;
+  }
+  .week-day {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .week-chart small {
+    font-size: 7px;
+  }
+  .goal-options {
+    gap: 10px;
+  }
+  .goal-options strong {
+    font-size: 16px;
+  }
+  .goal-options span {
+    font-size: 9px;
+  }
+  .goal-settings .quiet-note {
+    font-size: 9px;
+  }
+  .badges-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .badge-card h3 {
+    font-size: 13px;
+  }
+  .badge-card p {
+    font-size: 9px;
+  }
+  .name-form {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .name-form > label {
+    width: 100%;
+    font-size: 10px;
+  }
+  .name-form input {
+    max-width: calc(100% - 100px);
+    font-size: 12px;
+  }
+  .name-form .secondary-button {
+    font-size: 10px;
+    min-width: 85px;
+    padding: 11px 13px;
+  }
+  .backup-actions {
+    gap: 9px;
+  }
+  .backup-actions .secondary-button {
+    font-size: 10px;
+    padding: 11px;
+  }
+  .backup-actions > span {
+    font-size: 9px;
+    width: 100%;
+    margin: 3px 0 0;
+  }
+  .privacy-note {
+    font-size: 8px;
+  }
+  .settings-card h2 {
+    font-size: 14px;
+  }
+  .settings-card > div:first-child > p {
+    font-size: 9px;
+  }
+  .modal-backdrop {
+    padding: 14px;
+  }
+  .dialog {
+    border-radius: 15px;
+    max-height: calc(100dvh - 28px);
+    width: 100%;
+  }
+  .dialog-close {
+    top: 14px;
+    right: 13px;
+    min-width: 29px;
+    min-height: 29px;
+    padding: 5px;
+  }
+  .dialog-close svg {
+    width: 17px;
+  }
+  .lesson-top {
+    margin: 25px 56px 17px 22px;
+    font-size: 9px;
+  }
+  .lesson-top > span:first-child {
+    font-size: 10px;
+  }
+  .lesson-progress {
+    margin: 0 22px;
+    height: 6px;
+  }
+  .exercise-body {
+    padding: 25px 24px;
+    min-height: 340px;
+  }
+  .exercise-type {
+    font-size: 9px;
+    margin-bottom: 14px;
+  }
+  .exercise-body h2 {
+    font-size: 20px;
+  }
+  .exercise-phrase {
+    font-size: 20px;
+    padding: 16px;
+    margin: 21px 0;
+  }
+  .answer-options {
+    gap: 10px;
+    margin-top: 21px;
+  }
+  .answer-options > button {
+    font-size: 11px;
+    padding: 12px 11px;
+    gap: 9px;
+    min-height: 62px;
+    line-height: 1.7;
+  }
+  .option-letter {
+    padding: 0 4px;
+    font-size: 9px;
+  }
+  .answer-options > button > svg {
+    width: 16px;
+  }
+  .lesson-bottom {
+    padding: 19px 22px;
+    gap: 10px;
+  }
+  .lesson-bottom > span {
+    font-size: 9px;
+  }
+  .lesson-bottom .primary-button {
+    min-width: 121px;
+    font-size: 11px;
+  }
+  .answer-feedback {
+    padding: 18px 23px;
+    gap: 10px;
+  }
+  .answer-feedback > svg {
+    width: 19px;
+  }
+  .answer-feedback strong {
+    font-size: 11px;
+  }
+  .answer-feedback p {
+    font-size: 10px;
+    line-height: 1.9;
+  }
+  .listen-orb {
+    width: 86px;
+    height: 86px;
+    border-radius: 22px;
+  }
+  .sentence-builder {
+    min-height: 76px;
+    padding: 12px;
+    gap: 7px;
+  }
+  .sentence-builder > span {
+    font-size: 10px;
+  }
+  .sentence-builder > button,
+  .word-bank > button:not(.icon-button) {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .word-bank {
+    gap: 8px;
+  }
+  .lesson-result {
+    padding: 35px 24px 30px;
+  }
+  .lesson-result > .eyebrow {
+    font-size: 6px;
+    letter-spacing: 0.8px;
+  }
+  .lesson-result h2 {
+    font-size: 24px;
+  }
+  .lesson-result > p {
+    font-size: 10px;
+  }
+  .result-art {
+    width: 160px;
+    margin-top: 19px;
+  }
+  .result-art svg {
+    width: 150px;
+  }
+  .result-stats {
+    gap: 28px;
+  }
+  .result-stats strong {
+    font-size: 24px;
+  }
+  .result-stats span {
+    font-size: 8px;
+  }
+  .result-tip {
+    padding: 13px;
+  }
+  .result-tip p {
+    font-size: 9px;
+  }
+  .review-player {
+    padding: 35px 21px 27px;
+  }
+  .review-player > .eyebrow {
+    font-size: 6px;
+    letter-spacing: 0.7px;
+  }
+  .review-flashcard h2 {
+    font-size: 32px;
+  }
+  .review-player > h2 {
+    font-size: 20px;
+    line-height: 1.7;
+  }
+  .review-actions {
+    gap: 9px;
+  }
+  .review-actions > button {
+    font-size: 9px;
+    padding: 12px;
+    gap: 6px;
+  }
+  .review-actions .secondary-button {
+    flex: 1;
+  }
+  .review-actions .primary-button {
+    flex: 1;
+  }
+  .install-content {
+    padding: 28px 22px;
+  }
+  .install-content h2 {
+    font-size: 21px;
+  }
+  .install-content > p {
+    font-size: 10px;
+  }
+  .install-content > .eyebrow {
+    font-size: 6px;
+    letter-spacing: 0.9px;
+  }
+  .install-steps p {
+    font-size: 9px;
+  }
+  .install-steps strong {
+    font-size: 11px;
+  }
+  .offline-note p {
+    font-size: 9px;
+  }
+  .offline-indicator {
+    font-size: 7px;
+    padding: 4px;
+  }
+  .save-error {
+    font-size: 10px;
+    padding: 12px 20px;
+  }
+}

@@ -1,0 +1,639 @@
+.defense-expedition-setup {
+  margin: 30px 0;
+}
+.defense-captain-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.defense-captain-options > button {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 17px 13px;
+  border: 1px solid var(--df-line);
+  border-radius: 15px;
+  background: #102a36;
+  cursor: pointer;
+}
+.defense-captain-options > button[aria-pressed="true"] {
+  border-color: var(--df-aqua);
+  background: #173d43;
+  box-shadow: inset 0 0 0 1px #81ddbd33;
+}
+.defense-captain-options > button > svg.defense-art {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+.defense-captain-options > button > svg:last-child:not(.defense-art) {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  color: var(--df-aqua);
+}
+.defense-captain-options span {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--df-gold);
+}
+.defense-captain-options strong {
+  display: block;
+  font-size: 15px;
+  margin: 6px 0;
+}
+.defense-captain-options p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--df-muted);
+}
+.defense-difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.defense-difficulty-options > button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid var(--df-line);
+  border-radius: 12px;
+  background: #102633;
+  padding: 14px;
+  min-height: 64px;
+  cursor: pointer;
+}
+.defense-difficulty-options > button[aria-pressed="true"] {
+  border-color: var(--df-gold);
+  background: #2c3636;
+}
+.defense-difficulty-options strong {
+  font-size: 13px;
+  display: block;
+}
+.defense-difficulty-options small {
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--df-muted);
+  display: block;
+  margin-top: 4px;
+}
+.defense-stage-stars {
+  font-style: normal;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--df-gold);
+  margin-top: 9px;
+  display: block;
+}
+.defense-rule-preview {
+  border: 1px solid var(--df-line);
+  background: #17303b;
+  border-radius: 13px;
+  padding: 17px;
+  margin-bottom: 15px;
+}
+.defense-rule-preview h2 {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 5px 0;
+}
+.defense-rule-preview p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--df-muted);
+}
+.defense-rule-preview small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #bdd3c6;
+  margin-top: 10px;
+}
+.defense-first-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 17px;
+  margin-bottom: 18px;
+  border: 1px solid #578f7e;
+  border-radius: 13px;
+  background: #183d42;
+}
+.defense-first-guide > svg {
+  color: var(--df-aqua);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.defense-first-guide > div {
+  flex: 1;
+}
+.defense-first-guide span {
+  display: block;
+  font-size: 9px;
+  color: var(--df-aqua);
+  letter-spacing: 0.8px;
+}
+.defense-first-guide strong {
+  display: block;
+  font-size: 13px;
+  margin: 4px 0;
+}
+.defense-first-guide p {
+  font-size: 11px;
+  color: var(--df-muted);
+  line-height: 1.8;
+}
+.defense-first-guide > button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #456b6d;
+  border-radius: 8px;
+  background: #23464a;
+  flex-shrink: 0;
+}
+.defense-guide-steps {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.defense-guide-steps i {
+  width: 18px;
+  height: 5px;
+  display: grid;
+  place-items: center;
+  background: #37595b;
+  border-radius: 8px;
+}
+.defense-guide-steps i.is-done {
+  background: var(--df-aqua);
+}
+.defense-guide-steps i svg {
+  display: none;
+}
+.defense-first-guide.is-compact {
+  padding: 5px 9px;
+  margin-bottom: 8px;
+  align-items: center;
+  min-height: 30px;
+  gap: 8px;
+}
+.defense-first-guide.is-compact > svg {
+  width: 15px;
+  margin-top: 0;
+}
+.defense-first-guide.is-compact > div > span,
+.defense-first-guide.is-compact .defense-guide-steps {
+  display: none;
+}
+.defense-first-guide.is-compact strong {
+  font-size: 11px;
+  margin: 0;
+}
+.defense-first-guide.is-compact > button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+}
+.defense-guide-reopen {
+  margin-bottom: 8px;
+}
+.defense-guide-reopen button {
+  min-height: 28px;
+}
+.defense-camp {
+  max-width: 710px;
+  margin: 10px auto 20px;
+  text-align: center;
+  border: 1px solid #476b70;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 50% 0, #28535a, #102b38 60%);
+  padding: 35px 30px;
+}
+.defense-camp-art {
+  position: relative;
+  width: 150px;
+  height: 120px;
+  margin: 0 auto;
+  color: var(--df-aqua);
+  display: grid;
+  place-items: center;
+}
+.defense-camp-art > svg:last-child {
+  position: absolute;
+  bottom: 8px;
+  right: 7px;
+  color: var(--df-gold);
+}
+.defense-camp-art i {
+  position: absolute;
+  top: 7px;
+  right: 15px;
+  font-style: normal;
+  color: var(--df-gold);
+  font-size: 25px;
+}
+.defense-camp h1 {
+  font-size: 30px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+.defense-camp > p {
+  font-size: 12px;
+  color: var(--df-muted);
+  line-height: 1.9;
+  max-width: 560px;
+  margin: 0 auto 18px;
+}
+.defense-camp-speaker {
+  padding: 15px;
+  border-left: 2px solid var(--df-aqua);
+  text-align: left;
+  background: #183c46;
+  margin: 22px 0;
+}
+.defense-camp-speaker strong {
+  display: block;
+  font-size: 11px;
+  color: var(--df-aqua);
+}
+.defense-camp-speaker span {
+  display: block;
+  font-size: 18px;
+  font-family: Georgia, serif;
+  margin-top: 9px;
+}
+.defense-camp-supplies {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+.defense-camp-supplies > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 8px;
+  background: #1e3d47;
+  border: 1px solid #385c64;
+  border-radius: 13px;
+}
+.defense-camp-supplies svg {
+  color: var(--df-gold);
+}
+.defense-camp-supplies strong {
+  font-size: 17px;
+}
+.defense-camp-supplies small {
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--df-muted);
+}
+.defense-camp > .defense-button {
+  margin: 8px auto;
+  display: flex;
+}
+.defense-journals {
+  display: grid;
+  gap: 15px;
+  margin: 30px 0;
+}
+.defense-journals > details {
+  padding: 18px 20px;
+  border: 1px solid var(--df-line);
+  border-radius: 15px;
+  background: #112b36;
+}
+.defense-journals summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  min-height: 26px;
+  color: var(--df-gold);
+}
+.defense-journals section {
+  margin-top: 17px;
+}
+.defense-journals section > p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--df-muted);
+}
+.defense-journals ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.defense-journals li {
+  display: flex;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid #294852;
+}
+.defense-journals li > svg {
+  color: var(--df-aqua);
+  margin-top: 3px;
+}
+.defense-journals li strong {
+  font-size: 13px;
+}
+.defense-journals li p,
+.defense-journals li small {
+  font-size: 11px;
+  color: var(--df-muted);
+  line-height: 1.8;
+  margin-top: 6px;
+}
+.defense-discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.defense-discovery-grid > article {
+  min-height: 105px;
+  padding: 15px;
+  border: 1px dashed #38515b;
+  border-radius: 10px;
+  opacity: 0.6;
+}
+.defense-discovery-grid > article.is-found {
+  border-style: solid;
+  opacity: 1;
+  background: #193b40;
+}
+.defense-discovery-grid article > span {
+  font-size: 23px;
+  color: var(--df-gold);
+}
+.defense-discovery-grid strong {
+  display: block;
+  font-size: 13px;
+  margin-top: 7px;
+}
+.defense-discovery-grid small {
+  font-size: 9px;
+  color: var(--df-gold);
+  display: block;
+  margin-top: 6px;
+}
+.defense-discovery-grid p {
+  font-size: 10px;
+  line-height: 1.9;
+  color: var(--df-muted);
+  margin-top: 8px;
+}
+.defense-debrief {
+  text-align: left;
+  padding: 21px 24px;
+  border: 1px solid var(--df-line);
+  border-radius: 14px;
+  background: #122f3a;
+  margin: 22px 0;
+}
+.defense-debrief h2 {
+  font-size: 17px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.defense-debrief > p {
+  font-size: 12px;
+  color: var(--df-muted);
+  line-height: 1.9;
+  margin-top: 13px;
+}
+.defense-debrief-facts {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+  font-size: 11px;
+  color: var(--df-muted);
+}
+.defense-debrief-facts strong {
+  color: var(--df-gold);
+  font-size: 17px;
+  margin: 0 3px;
+}
+.defense-damage-breakdown {
+  margin-top: 15px;
+}
+.defense-damage-breakdown > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 11px;
+}
+.defense-damage-breakdown span {
+  width: 70px;
+  color: var(--df-muted);
+}
+.defense-damage-breakdown i {
+  height: 6px;
+  background: #264853;
+  border-radius: 5px;
+  flex: 1;
+  overflow: hidden;
+}
+.defense-damage-breakdown em {
+  display: block;
+  height: 100%;
+  background: #91d9be;
+  border-radius: 5px;
+}
+.defense-damage-breakdown strong {
+  min-width: 35px;
+  font-size: 12px;
+}
+.defense-damage-breakdown > p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--df-muted);
+}
+.defense-result-mode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 10px 0;
+  font-size: 12px;
+  color: var(--df-muted);
+}
+.defense-result-mode b {
+  color: var(--df-gold);
+  letter-spacing: 4px;
+  font-size: 19px;
+}
+@media (max-width: 650px) {
+  .defense-expedition-setup {
+    margin: 22px 0;
+  }
+  .defense-captain-options {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .defense-captain-options > button {
+    padding: 12px;
+    gap: 13px;
+  }
+  .defense-captain-options > button > svg.defense-art {
+    width: 58px;
+    height: 58px;
+  }
+  .defense-captain-options strong {
+    font-size: 14px;
+  }
+  .defense-captain-options p {
+    font-size: 11px;
+  }
+  .defense-difficulty-options {
+    gap: 7px;
+  }
+  .defense-difficulty-options > button {
+    padding: 11px 8px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 100px;
+  }
+  .defense-difficulty-options strong {
+    font-size: 13px;
+  }
+  .defense-difficulty-options small {
+    font-size: 10px;
+  }
+  .defense-first-guide:not(.is-compact) {
+    padding: 12px;
+    gap: 9px;
+  }
+  .defense-first-guide p {
+    font-size: 11px;
+  }
+  .defense-guide-reopen button {
+    font-size: 10px !important;
+  }
+  .defense-stage-stars {
+    font-size: 12px;
+  }
+  .defense-camp {
+    padding: 24px 18px;
+    border-radius: 18px;
+    margin-top: 0;
+  }
+  .defense-camp h1 {
+    font-size: 24px;
+  }
+  .defense-camp > p {
+    font-size: 12px;
+  }
+  .defense-camp-speaker span {
+    font-size: 17px;
+  }
+  .defense-camp-supplies {
+    gap: 7px;
+  }
+  .defense-camp-supplies > span {
+    padding: 14px 6px;
+  }
+  .defense-camp-supplies strong {
+    font-size: 15px;
+  }
+  .defense-camp-supplies small {
+    font-size: 10px;
+  }
+  .defense-camp > .defense-button {
+    min-height: 44px;
+  }
+  .defense-journals > details {
+    padding: 15px;
+  }
+  .defense-journals summary {
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .defense-discovery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .defense-discovery-grid > article {
+    padding: 12px;
+  }
+  .defense-debrief {
+    padding: 18px;
+  }
+  .defense-debrief h2 {
+    font-size: 16px;
+  }
+  .defense-debrief-facts {
+    gap: 14px;
+  }
+  .defense-damage-breakdown > div {
+    font-size: 10px;
+  }
+}
+.defense-manual {
+  padding: 18px 20px;
+  background: #14363f;
+  border: 1px solid #436970;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+.defense-manual header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.defense-manual header button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #45656c;
+  border-radius: 8px;
+  background: #21404b;
+  display: grid;
+  place-items: center;
+}
+.defense-manual ol {
+  padding-left: 20px;
+  margin: 13px 0 0;
+}
+.defense-manual li {
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 12px 0;
+}
+.defense-manual li p {
+  font-size: 11px;
+  color: var(--df-muted);
+  margin-top: 4px;
+}
+.defense-boss-state {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border: 1px solid #b5a1d3;
+  border-radius: 5px;
+  padding: 3px 5px;
+  font-size: 10px;
+  line-height: 1.3;
+  background: #3a2857;
+  color: #f4e5ff;
+  box-shadow: 0 2px 8px #0003;
+}
+.defense-wave-preview {
+  color: var(--df-gold) !important;
+  font-size: 11px !important;
+  margin: 7px 0;
+}

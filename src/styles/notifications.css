@@ -1,0 +1,76 @@
+.toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 25px;
+  left: calc(50% + 123px);
+  transform: translateX(-50%);
+  max-width: 600px;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: #fffef6;
+  border: 1px solid #d9e2cb;
+  border-radius: 11px;
+  box-shadow: 0 10px 30px #34482d20;
+  font-size: 11px;
+  color: #8a9b71;
+  animation: fade-in 0.2s;
+}
+.toast > span {
+  max-width: 460px;
+  line-height: 1.8;
+}
+.toast > svg {
+  flex-shrink: 0;
+}
+.toast > button {
+  padding: 5px;
+  background: none;
+  color: #a8b594;
+  display: flex;
+  margin-left: 12px;
+}
+.save-error {
+  background: #fbf0dc;
+  border-bottom: 1px solid #e5d2a7;
+  color: #aa8b53;
+  font-size: 11px;
+  padding: 13px 30px;
+  line-height: 1.8;
+}
+.save-error button {
+  background: none;
+  text-decoration: underline;
+  color: #866b3c;
+  font-size: 11px;
+  padding-left: 10px;
+}
+.skip-link {
+  position: fixed;
+  left: 20px;
+  top: -60px;
+  z-index: 100;
+  background: var(--green);
+  color: white;
+  padding: 12px;
+}
+.skip-link:focus {
+  top: 12px;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 10px #e9d2c750;
+  }
+}

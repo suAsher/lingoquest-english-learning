@@ -1,0 +1,285 @@
+@media (max-width: 700px) {
+  .activity-dialog-header {
+    padding: 24px 53px 17px 22px;
+    font-size: 9px;
+    gap: 10px;
+  }
+  .activity-progress {
+    margin: 0 22px;
+    height: 5px;
+  }
+  .scenario-scene {
+    padding: 23px 22px 25px;
+  }
+  .scenario-setting {
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .scenario-scene-emoji {
+    width: 51px;
+    height: 54px;
+    border-radius: 14px;
+    font-size: 27px;
+  }
+  .scenario-setting h2 {
+    font-size: 19px;
+    margin: 5px 0;
+  }
+  .scenario-setting p {
+    font-size: 10px;
+  }
+  .activity-kicker {
+    font-size: 8px;
+    letter-spacing: 0.7px;
+  }
+  .scenario-character {
+    font-size: 10px;
+  }
+  .scenario-character > span {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+  }
+  .scenario-speech {
+    padding: 19px 58px 19px 18px;
+  }
+  .scenario-speech > p {
+    font-size: 21px;
+    line-height: 1.7;
+  }
+  .scenario-speech > span {
+    font-size: 11px;
+  }
+  .scenario-speech > .icon-button {
+    right: 7px;
+    top: 13px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .scenario-hint {
+    font-size: 10px;
+    min-height: 40px;
+    margin: 9px 0 15px;
+  }
+  .scenario-response-heading h3 {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .activity-choice-list {
+    gap: 10px;
+  }
+  .activity-choice-list > button {
+    padding: 13px;
+    min-height: 59px;
+    gap: 10px;
+  }
+  .activity-choice-list > button > strong {
+    font-size: 12px;
+  }
+  .activity-choice-list > button > span {
+    font-size: 9px;
+    min-width: 23px;
+    min-height: 23px;
+  }
+  .scenario-typed > input {
+    font-size: 16px;
+    min-height: 60px;
+    padding: 14px;
+  }
+  .scenario-typed > input::placeholder {
+    font-size: 10px;
+  }
+  .scenario-hint-answers > button {
+    min-height: 42px;
+    font-size: 11px;
+  }
+  .activity-feedback {
+    padding: 18px 23px;
+    gap: 10px;
+  }
+  .activity-feedback > svg {
+    width: 19px;
+  }
+  .activity-feedback strong {
+    font-size: 11px;
+  }
+  .activity-feedback p {
+    font-size: 10px;
+    line-height: 1.9;
+  }
+  .activity-feedback .scenario-npc-reply {
+    font-size: 15px;
+  }
+  .activity-dialog-footer {
+    padding: 17px 22px;
+    gap: 11px;
+  }
+  .activity-dialog-footer > span {
+    max-width: 130px;
+    font-size: 8px;
+    line-height: 1.8;
+  }
+  .activity-dialog-footer .primary-button {
+    font-size: 11px;
+    gap: 10px;
+    padding: 12px 14px;
+    min-height: 45px;
+  }
+  .activity-dialog-footer .text-button {
+    font-size: 10px;
+    min-height: 42px;
+  }
+  .activity-outcome {
+    padding: 38px 24px 28px;
+  }
+  .activity-outcome-art {
+    width: 95px;
+    height: 95px;
+    font-size: 47px;
+    margin-bottom: 25px;
+  }
+  .activity-outcome > .eyebrow {
+    font-size: 6px;
+    letter-spacing: 0.8px;
+  }
+  .activity-outcome h2 {
+    font-size: 23px;
+    line-height: 1.5;
+    margin: 16px 0 13px;
+  }
+  .activity-outcome > p {
+    font-size: 11px;
+  }
+  .activity-outcome-stats {
+    gap: 24px;
+    margin: 26px 0 24px;
+  }
+  .activity-outcome-stats > span + span {
+    padding-left: 24px;
+  }
+  .activity-outcome-stats strong {
+    font-size: 21px;
+  }
+  .activity-outcome-stats small {
+    font-size: 9px;
+  }
+  .activity-outcome > .activity-outcome-note {
+    font-size: 9px;
+    padding: 13px;
+  }
+  .activity-outcome .primary-button {
+    font-size: 10px;
+    gap: 10px;
+    min-height: 45px;
+  }
+  .activity-replay {
+    font-size: 10px;
+  }
+  .activity-recovery {
+    padding: 65px 25px;
+  }
+  .activity-recovery h2 {
+    font-size: 21px;
+  }
+  .activity-recovery p {
+    font-size: 11px;
+  }
+  .microcourse-reading {
+    padding: 25px 24px;
+  }
+  .microcourse-identity {
+    gap: 11px;
+  }
+  .microcourse-identity > span {
+    width: 43px;
+    height: 45px;
+    font-size: 24px;
+  }
+  .microcourse-identity h3 {
+    font-size: 12px;
+  }
+  .microcourse-identity .activity-kicker {
+    font-size: 7px;
+    letter-spacing: 0.7px;
+  }
+  .microcourse-step {
+    font-size: 46px;
+    margin-top: 25px;
+  }
+  .microcourse-reading > h2 {
+    font-size: 22px;
+    margin: 15px 0;
+  }
+  .microcourse-body {
+    font-size: 12px;
+    line-height: 2;
+  }
+  .microcourse-example {
+    padding: 23px 19px;
+    margin: 22px 0;
+  }
+  .microcourse-example p {
+    font-size: 22px;
+    max-width: 90%;
+    line-height: 1.7;
+  }
+  .microcourse-example > span {
+    font-size: 11px;
+  }
+  .microcourse-example > .icon-button {
+    right: 8px;
+    top: 10px;
+  }
+  .microcourse-tip {
+    padding: 15px;
+    font-size: 10px;
+    gap: 9px;
+  }
+  .microcourse-tip > svg {
+    width: 18px;
+  }
+  .microcourse-practice {
+    padding: 24px 23px 28px;
+  }
+  .activity-question > h2 {
+    font-size: 21px;
+    margin: 12px 0 21px;
+  }
+  .activity-example {
+    padding: 17px;
+    margin-bottom: 20px;
+    gap: 10px;
+  }
+  .activity-example p {
+    font-size: 18px;
+  }
+  .activity-sentence {
+    padding: 13px;
+    gap: 7px;
+    min-height: 82px;
+  }
+  .activity-sentence > button,
+  .activity-word-bank > button:not(.icon-button) {
+    font-size: 12px;
+    padding: 9px 12px;
+    min-height: 42px;
+  }
+  .activity-sentence > span {
+    font-size: 10px;
+  }
+  .activity-word-bank {
+    gap: 8px;
+    margin-top: 17px;
+  }
+  .activity-listen {
+    gap: 10px;
+  }
+  .activity-listen > p {
+    font-size: 15px;
+  }
+  .activity-audio-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 22px;
+  }
+}

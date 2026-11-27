@@ -1,0 +1,101 @@
+.recording-library {
+  margin: 24px 0;
+  padding: 24px;
+  background: var(--paper, #fff);
+  border: 1px solid var(--border, #dce4d8);
+  border-radius: 20px;
+}
+.recording-library-heading {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.recording-library h2 {
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+.recording-library p {
+  line-height: 1.7;
+}
+.recording-library-heading p {
+  margin: 0;
+  color: var(--text-secondary, #52685b);
+}
+.recording-privacy,
+.recording-usage {
+  font-size: 13px;
+  color: var(--text-secondary, #52685b);
+}
+.recording-group {
+  margin-top: 24px;
+}
+.recording-group h3 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 16px;
+}
+.recording-group h3 span {
+  font-size: 12px;
+  font-weight: 400;
+  color: #52685b;
+}
+.recording-item {
+  padding: 16px 0;
+  border-top: 1px solid #e1e7de;
+}
+.recording-item p {
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.recording-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #52685b;
+}
+.recording-item audio {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 12px 0;
+}
+.recording-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.recording-item-actions button {
+  min-height: 44px;
+}
+.recording-delete-confirm {
+  margin-top: 12px;
+  padding: 12px;
+  background: #fff5e8;
+  border-radius: 12px;
+}
+.recording-delete-confirm p {
+  font-size: 13px;
+}
+.recording-error {
+  color: #9a3d2d;
+  font-size: 14px;
+}
+.recording-empty {
+  padding: 16px 0;
+  color: #52685b;
+}
+@media (max-width: 600px) {
+  .recording-library {
+    padding: 18px;
+    margin: 18px 0;
+  }
+  .recording-library h2 {
+    font-size: 20px;
+  }
+  .recording-library-heading {
+    gap: 8px;
+  }
+}
