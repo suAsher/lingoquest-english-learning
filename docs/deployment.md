@@ -6,6 +6,17 @@
 
 2026-10-27 首次部署到 `ssh tengxun`。使用 HTTPS；原有 80 端口 OpenClaw 代理保留，未替换其首页。纯 IP 和带版本参数的地址指向同一应用，版本参数不划分用户会话，也不需要另装图标。
 
+## v0.18.0 分级朗读已上线
+
+**2026-11-28 已升级前端和API。** “今天／我的 → 分级朗读”：12篇原创短文，预读、精读（意群、点词释义、逐句中文、示范音）、理解题、分段朗读校验和小结。登录用户的朗读结果用现有跟读校验（服务器已开启，local）标在原文上。语音服务未改动，仍为0.16.0；Nginx未修改。见 [设计](superpowers/specs/2026-11-28-graded-reader-design.md)。
+
+- 发布：前端 `a04f0e5847b41bfc`（归档SHA256 `a04f0e5847b41bfc9887f9aaff530a3cea1f0daa6fa3fbc2fcded0cde4fa022f`），API `0.18.0-eb142d122231`（归档SHA256 `eb142d122231d38abe1eb0aa1e2dd64d3901cdeedc814a6ca71694084aba2687`）。上一版前端 `2d1ab9720951ea9e`、API `0.17.0-81beaf2b3512` 保留，指针见 `previous-release-0.18.0.txt`、`previous-api-0.18.0.txt`。
+- API只因打包的进度校验器变化（接受可选的 `reader` 进度字段），无数据库结构变化。服务器Node22 `npm ci` 后API测试127项通过；本机前端1,463项通过。
+- 公网首页与SW与本地构建逐字节一致；6个构建资源均返回200；`/api/health` 返回0.18.0；新增251条阅读示范音（5.6MB），Range请求返回206；未登录访问跟读校验接口返回401；公网分级朗读页显示12篇文章。
+- 未在公网用真实麦克风跑一遍分段校验；逐词标记由组件测试和对齐单元测试覆盖。
+- 备份：数据库 `/var/lib/lingoquest/backups/pre-reader-0.18.0.sqlite`（完整性检查ok）；私有环境 `/opt/lingoquest/backups/api-env-pre-reader-0.18.0`（0600）；Nginx `/opt/lingoquest/backups/nginx-pre-reader-0.18.0.conf`。
+- 回滚：原子切回上述前端与API指针并重启API。旧API的进度校验器会丢弃 `reader` 字段，期间保存的阅读进度会丢失，但不影响其他数据；不需要恢复数据库。
+
 ## v0.17.0 职场对练代码已上线（默认关闭）
 
 **2026-11-28 已升级前端和API。** 职场对练入口和页面已上线；服务器尚未配置模型（`LINGOQUEST_LLM_ENABLED`未设置），登录用户看到“尚未开通”，不会调用任何模型服务。语音服务未改动，仍为0.16.0。
