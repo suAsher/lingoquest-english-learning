@@ -66,7 +66,7 @@ def verify(path, directory):
 
 def validate_entry(entry, collection):
     ident = entry.get("id", "")
-    if (collection not in {"practice", "conversation"}
+    if (collection not in {"practice", "conversation", "reader"}
             or not re.fullmatch(r"[a-f0-9]{24}", ident)
             or entry.get("voice") not in {"Samantha", "Daniel"}
             or entry.get("rate") != 150
@@ -106,7 +106,7 @@ def main():
     parser.add_argument("--manifest", type=Path, default=ROOT / "scripts/practice-audio-script.json")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--workers", type=int, default=2)
-    parser.add_argument("--collection", choices=["practice", "conversation"], default="practice")
+    parser.add_argument("--collection", choices=["practice", "conversation", "reader"], default="practice")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
     entries = manifest.get("entries")

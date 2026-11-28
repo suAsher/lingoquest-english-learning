@@ -171,6 +171,8 @@ export function LearningApp({
       ? "scripts"
       : window.location.hash === "#/roleplay"
         ? "roleplay"
+        : window.location.hash === "#/reader"
+        ? "reader"
         : new URLSearchParams(window.location.search).get("view") === "feed"
         ? "feed"
         : "today",
@@ -288,7 +290,8 @@ export function LearningApp({
   const navigate = (next: Page) => {
     if (!canLeaveScripts()) return;
     setPage(next);
-    const hashed = (value: string) => value === "scripts" || value === "roleplay";
+    const hashed = (value: string) =>
+      value === "scripts" || value === "roleplay" || value === "reader";
     if (hashed(next) || hashed(window.location.hash.slice(2)))
       window.history.replaceState(
         null,
@@ -430,6 +433,9 @@ export function LearningApp({
             practice={practice}
             navigate={navigate}
             update={update}
+            updateProgress={(change) =>
+              update(change, { requirePersistence: true })
+            }
             notify={setNotice}
             onManageProfiles={openProfiles}
             importBackup={(next) => update(next, { requirePersistence: true })}

@@ -25,6 +25,8 @@ interface Props {
   onListen: (text: string, slow: boolean) => void;
   onBeforeRecord?: () => void;
   onBusyChange?: (busy: boolean) => void;
+  /** Called with every validated result, including single-word retries. */
+  onResult?: (result: PronunciationResult) => void;
 }
 interface Attempt {
   id: string;
@@ -44,6 +46,7 @@ export default function PronunciationPractice({
   onListen,
   onBeforeRecord,
   onBusyChange,
+  onResult,
 }: Props) {
   const [capabilities, setCapabilities] =
     useState<PronunciationCapabilities | null>(null);
@@ -69,6 +72,8 @@ export default function PronunciationPractice({
   const alive = useRef(true);
   const busyCallback = useRef(onBusyChange);
   busyCallback.current = onBusyChange;
+  const resultCallback = useRef(onResult);
+  resultCallback.current = onResult;
   const cancelRequest = useCallback(() => {
     generation.current += 1;
     attempt.current = null;
@@ -115,6 +120,7 @@ export default function PronunciationPractice({
         if (!valid()) return;
         if (!validResult(value, body)) throw new Error("invalid result");
         setResult(value);
+        resultCallback.current?.(value);
       } catch (failure) {
         if (!valid()) return;
         setError(

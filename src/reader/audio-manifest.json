@@ -1,0 +1,1777 @@
+{
+  "revision": "reader-aac-v1",
+  "provenance": "Original LingoQuest passages; local macOS synthesized speech, not human recordings.",
+  "units": [
+    "my-morning",
+    "new-coworker",
+    "saturday-market",
+    "asking-the-way",
+    "business-trip",
+    "new-phone",
+    "dinner-with-leo",
+    "moving-a-meeting",
+    "store-outage",
+    "project-update",
+    "year-of-english",
+    "choosing-a-job"
+  ],
+  "entries": [
+    {
+      "id": "8b2308d4eaddfb0a6d36910a",
+      "text": "I get up at half past six every morning.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8b2308d4eaddfb0a6d36910a.m4a"
+    },
+    {
+      "id": "64c1cb2ebe8d1354948d2583",
+      "text": "First, I open the window and drink a glass of water.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/64c1cb2ebe8d1354948d2583.m4a"
+    },
+    {
+      "id": "4116dd7d32ba88d07a4d56d9",
+      "text": "Then I take a quick shower and get dressed.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4116dd7d32ba88d07a4d56d9.m4a"
+    },
+    {
+      "id": "af196e7a6c8093f118fc104b",
+      "text": "For breakfast, I usually have eggs and toast.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/af196e7a6c8093f118fc104b.m4a"
+    },
+    {
+      "id": "1f4850917e0b1f90e60107b8",
+      "text": "I check the weather on my phone while I eat.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1f4850917e0b1f90e60107b8.m4a"
+    },
+    {
+      "id": "02750984475ca9aa54477e6c",
+      "text": "If it is going to rain, I take an umbrella.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/02750984475ca9aa54477e6c.m4a"
+    },
+    {
+      "id": "8fc5a998b3137810894f5c90",
+      "text": "I leave home at a quarter to eight.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8fc5a998b3137810894f5c90.m4a"
+    },
+    {
+      "id": "f4c9d34e9a39172feaaf5419",
+      "text": "The walk to the station takes about ten minutes.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f4c9d34e9a39172feaaf5419.m4a"
+    },
+    {
+      "id": "9911865300743cc65ba3564b",
+      "text": "My routine is simple, but it helps me start the day calmly.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/9911865300743cc65ba3564b.m4a"
+    },
+    {
+      "id": "da16ac309d066a24367bb4bd",
+      "text": "half past six",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/da16ac309d066a24367bb4bd.m4a"
+    },
+    {
+      "id": "fa11088405c069151133d996",
+      "text": "get dressed",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/fa11088405c069151133d996.m4a"
+    },
+    {
+      "id": "61b9f966e79d5b00e1842b60",
+      "text": "usually",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/61b9f966e79d5b00e1842b60.m4a"
+    },
+    {
+      "id": "98b18f214cdbdd74f211176d",
+      "text": "toast",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/98b18f214cdbdd74f211176d.m4a"
+    },
+    {
+      "id": "e5051ff669d87f88b604b8eb",
+      "text": "weather",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e5051ff669d87f88b604b8eb.m4a"
+    },
+    {
+      "id": "f27c73f350c76d2196385fbf",
+      "text": "umbrella",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f27c73f350c76d2196385fbf.m4a"
+    },
+    {
+      "id": "6b88900ca055698dfa0e8a24",
+      "text": "a quarter to eight",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6b88900ca055698dfa0e8a24.m4a"
+    },
+    {
+      "id": "2b907194243945a9a7e8dc15",
+      "text": "routine",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2b907194243945a9a7e8dc15.m4a"
+    },
+    {
+      "id": "69ab676a3b3555c1ac84beae",
+      "text": "calmly",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/69ab676a3b3555c1ac84beae.m4a"
+    },
+    {
+      "id": "b4d1db61d0cbfd981ee10cb3",
+      "text": "Today a new coworker joined our team.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/b4d1db61d0cbfd981ee10cb3.m4a"
+    },
+    {
+      "id": "a1601b8ab963ea7ba8c6b35c",
+      "text": "Her name is Mia, and she sits next to me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a1601b8ab963ea7ba8c6b35c.m4a"
+    },
+    {
+      "id": "4620677a999a1c55c414d0eb",
+      "text": "She comes from a small town near the sea.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4620677a999a1c55c414d0eb.m4a"
+    },
+    {
+      "id": "f58fdcb79dd6b9f48c9a44ac",
+      "text": "At lunch, I showed her the cafe on the first floor.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f58fdcb79dd6b9f48c9a44ac.m4a"
+    },
+    {
+      "id": "cd10b64a499f5be9ece21d79",
+      "text": "She ordered soup and asked me about our work.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/cd10b64a499f5be9ece21d79.m4a"
+    },
+    {
+      "id": "099bf0a94d48fa61bffc86de",
+      "text": "I told her that we help customers with their computers.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/099bf0a94d48fa61bffc86de.m4a"
+    },
+    {
+      "id": "dbcc65dffba31c31c7cf9c4a",
+      "text": "She listened carefully and wrote down a few notes.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/dbcc65dffba31c31c7cf9c4a.m4a"
+    },
+    {
+      "id": "0146255dd6d511c20e5dcfad",
+      "text": "After lunch, she said, \"Thanks for showing me around.\"",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/0146255dd6d511c20e5dcfad.m4a"
+    },
+    {
+      "id": "71bb5060a62d1daf8f442094",
+      "text": "I think we will work well together.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/71bb5060a62d1daf8f442094.m4a"
+    },
+    {
+      "id": "524644494afb7c82e61423dd",
+      "text": "coworker",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/524644494afb7c82e61423dd.m4a"
+    },
+    {
+      "id": "930da7472420f9771943802a",
+      "text": "joined",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/930da7472420f9771943802a.m4a"
+    },
+    {
+      "id": "a97f8752c68587456843570a",
+      "text": "next to",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a97f8752c68587456843570a.m4a"
+    },
+    {
+      "id": "748c1b09533be5c894220731",
+      "text": "ordered",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/748c1b09533be5c894220731.m4a"
+    },
+    {
+      "id": "d3c70e81e9db5caea4ac2e16",
+      "text": "customers",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d3c70e81e9db5caea4ac2e16.m4a"
+    },
+    {
+      "id": "6286cd53c1f1de02bfc762f2",
+      "text": "carefully",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6286cd53c1f1de02bfc762f2.m4a"
+    },
+    {
+      "id": "7127d1b5a051aa2365ab8407",
+      "text": "wrote down",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/7127d1b5a051aa2365ab8407.m4a"
+    },
+    {
+      "id": "de55d8fcf2489b73a946943a",
+      "text": "showing me around",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/de55d8fcf2489b73a946943a.m4a"
+    },
+    {
+      "id": "785d37063699bb87bb2dcc10",
+      "text": "work well together",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/785d37063699bb87bb2dcc10.m4a"
+    },
+    {
+      "id": "2e5cf96d5d8115979d785e94",
+      "text": "On Saturday morning, I go to the market near my home.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2e5cf96d5d8115979d785e94.m4a"
+    },
+    {
+      "id": "14e8cd46250ce54c86ea2c02",
+      "text": "I always bring my own bag.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/14e8cd46250ce54c86ea2c02.m4a"
+    },
+    {
+      "id": "830ebf539e399d7345b0860f",
+      "text": "First, I buy fruit: apples, bananas, and some grapes.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/830ebf539e399d7345b0860f.m4a"
+    },
+    {
+      "id": "bfd7d06e81e4217af5e11fdc",
+      "text": "The grapes look fresh, but they are a bit expensive.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/bfd7d06e81e4217af5e11fdc.m4a"
+    },
+    {
+      "id": "32523054372d036b823aa1ea",
+      "text": "I ask the seller, \"How much are they?\"",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/32523054372d036b823aa1ea.m4a"
+    },
+    {
+      "id": "1df746c66e6b2de8321e947f",
+      "text": "He says they are eight dollars a box.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1df746c66e6b2de8321e947f.m4a"
+    },
+    {
+      "id": "be8e833b3fc8e7cf17fb7a69",
+      "text": "I buy one box and some vegetables for the week.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/be8e833b3fc8e7cf17fb7a69.m4a"
+    },
+    {
+      "id": "85be3a184c3db27b39e6f5f3",
+      "text": "My bag gets heavy, so I take a taxi home.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/85be3a184c3db27b39e6f5f3.m4a"
+    },
+    {
+      "id": "bb89d1dd353ec0d3bde52147",
+      "text": "Shopping at the market takes time, but I enjoy it.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/bb89d1dd353ec0d3bde52147.m4a"
+    },
+    {
+      "id": "6ca47d26ebc43b7865fdc5d2",
+      "text": "market",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6ca47d26ebc43b7865fdc5d2.m4a"
+    },
+    {
+      "id": "3d2f4e707b409b677787c880",
+      "text": "my own bag",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/3d2f4e707b409b677787c880.m4a"
+    },
+    {
+      "id": "c7848336b8375266edfa197f",
+      "text": "grapes",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c7848336b8375266edfa197f.m4a"
+    },
+    {
+      "id": "b178d758166e058a0ef38bcf",
+      "text": "fresh",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/b178d758166e058a0ef38bcf.m4a"
+    },
+    {
+      "id": "bcdaf402c5fc56209cf906b5",
+      "text": "a bit expensive",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/bcdaf402c5fc56209cf906b5.m4a"
+    },
+    {
+      "id": "8225d40d7932a22b0efdc793",
+      "text": "seller",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8225d40d7932a22b0efdc793.m4a"
+    },
+    {
+      "id": "1d69dccd21ab3be294923ea6",
+      "text": "How much",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1d69dccd21ab3be294923ea6.m4a"
+    },
+    {
+      "id": "cfd6d7d8727b6af1648e8583",
+      "text": "vegetables",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/cfd6d7d8727b6af1648e8583.m4a"
+    },
+    {
+      "id": "477cbf46ca4e533454880170",
+      "text": "heavy",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/477cbf46ca4e533454880170.m4a"
+    },
+    {
+      "id": "ff32befcb3d5145cc8b4ef7d",
+      "text": "enjoy",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/ff32befcb3d5145cc8b4ef7d.m4a"
+    },
+    {
+      "id": "2ad30490dd0f60e3d7051d15",
+      "text": "Last week, I got lost in a new part of the city.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2ad30490dd0f60e3d7051d15.m4a"
+    },
+    {
+      "id": "66bce4e88cf15a0dcfc31fcb",
+      "text": "My phone battery was dead, so I could not use the map.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/66bce4e88cf15a0dcfc31fcb.m4a"
+    },
+    {
+      "id": "34224f85c46f8bdf7aed4018",
+      "text": "I saw a woman with a dog and walked up to her.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/34224f85c46f8bdf7aed4018.m4a"
+    },
+    {
+      "id": "691d205d4cc084162b0cfd27",
+      "text": "\"Excuse me, how do I get to the train station?\"",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/691d205d4cc084162b0cfd27.m4a"
+    },
+    {
+      "id": "1c5c6365d990b4f2afecd753",
+      "text": "She smiled and pointed down the street.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1c5c6365d990b4f2afecd753.m4a"
+    },
+    {
+      "id": "2e41044050348713b6ab9194",
+      "text": "\"Go straight for two blocks and turn left at the bank.\"",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2e41044050348713b6ab9194.m4a"
+    },
+    {
+      "id": "ea3e7dfe0c04864a7eeaca97",
+      "text": "\"The station is across from a big park.\"",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/ea3e7dfe0c04864a7eeaca97.m4a"
+    },
+    {
+      "id": "982943e6f9010acd6e8a7231",
+      "text": "I thanked her and followed her directions.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/982943e6f9010acd6e8a7231.m4a"
+    },
+    {
+      "id": "18418d6d2b9eaad7cd6d387e",
+      "text": "Ten minutes later, I was on the train.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/18418d6d2b9eaad7cd6d387e.m4a"
+    },
+    {
+      "id": "33fb1732f9b1cf0e1a21422e",
+      "text": "got lost",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/33fb1732f9b1cf0e1a21422e.m4a"
+    },
+    {
+      "id": "4fde484e3f652db5ea83b8c2",
+      "text": "battery",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4fde484e3f652db5ea83b8c2.m4a"
+    },
+    {
+      "id": "cd733865ed27a865f07b6092",
+      "text": "dead",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/cd733865ed27a865f07b6092.m4a"
+    },
+    {
+      "id": "25bddb4a49867889dde5efaa",
+      "text": "Excuse me",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/25bddb4a49867889dde5efaa.m4a"
+    },
+    {
+      "id": "8c29315e0ddd55e8318d9a97",
+      "text": "how do I get to",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8c29315e0ddd55e8318d9a97.m4a"
+    },
+    {
+      "id": "c764acaa31208f1d2de360e7",
+      "text": "pointed",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c764acaa31208f1d2de360e7.m4a"
+    },
+    {
+      "id": "2d1a992ed57d7bf3c90fb7d6",
+      "text": "Go straight",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2d1a992ed57d7bf3c90fb7d6.m4a"
+    },
+    {
+      "id": "efea788ff8d2472d56ec6a31",
+      "text": "blocks",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/efea788ff8d2472d56ec6a31.m4a"
+    },
+    {
+      "id": "c87702de803393cc0b9a7b91",
+      "text": "turn left",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c87702de803393cc0b9a7b91.m4a"
+    },
+    {
+      "id": "a222743f3a48fbf2765c9fbc",
+      "text": "across from",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a222743f3a48fbf2765c9fbc.m4a"
+    },
+    {
+      "id": "4b0041a775ce7113edf9ad0f",
+      "text": "directions",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4b0041a775ce7113edf9ad0f.m4a"
+    },
+    {
+      "id": "57e8c563f6d2eb9ef7e3ff69",
+      "text": "Last month, I went on my first business trip to Shanghai.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/57e8c563f6d2eb9ef7e3ff69.m4a"
+    },
+    {
+      "id": "596fa2f87294da5eae83b2c4",
+      "text": "My manager asked me to meet a customer and explain our new product.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/596fa2f87294da5eae83b2c4.m4a"
+    },
+    {
+      "id": "ee0ebabcdba684ac225e69eb",
+      "text": "I was nervous, so I practiced my presentation on the plane.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/ee0ebabcdba684ac225e69eb.m4a"
+    },
+    {
+      "id": "d17e2efd431b07a4a395f949",
+      "text": "The hotel was close to the office, which saved me a lot of time.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d17e2efd431b07a4a395f949.m4a"
+    },
+    {
+      "id": "8aaaaec6c30427f7718a9508",
+      "text": "On the first day, the meeting started late because of a power cut.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8aaaaec6c30427f7718a9508.m4a"
+    },
+    {
+      "id": "ff7ef99a91310ac674c9974b",
+      "text": "While we were waiting, the customer and I talked about food and travel.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/ff7ef99a91310ac674c9974b.m4a"
+    },
+    {
+      "id": "ee5d6ff51311c152e8f458cf",
+      "text": "That small talk made the meeting much easier.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/ee5d6ff51311c152e8f458cf.m4a"
+    },
+    {
+      "id": "24b60437b6279aad9c821296",
+      "text": "When I finally gave my presentation, I spoke slowly and checked that they understood.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/24b60437b6279aad9c821296.m4a"
+    },
+    {
+      "id": "374704c6cc59da241eeabb9e",
+      "text": "They asked good questions, and I answered most of them.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/374704c6cc59da241eeabb9e.m4a"
+    },
+    {
+      "id": "3eb9728a00c38db1fbb834ba",
+      "text": "For the rest, I promised to send details by email.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/3eb9728a00c38db1fbb834ba.m4a"
+    },
+    {
+      "id": "60fa57512a7c04caf67ff013",
+      "text": "business trip",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/60fa57512a7c04caf67ff013.m4a"
+    },
+    {
+      "id": "891fb55c2d2ba1a719fd43b5",
+      "text": "manager",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/891fb55c2d2ba1a719fd43b5.m4a"
+    },
+    {
+      "id": "0b4fc11ce311f7adc6d467ee",
+      "text": "explain",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/0b4fc11ce311f7adc6d467ee.m4a"
+    },
+    {
+      "id": "a14e24b60c5ea2692f4201a1",
+      "text": "product",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a14e24b60c5ea2692f4201a1.m4a"
+    },
+    {
+      "id": "84611aefdd32d13d43ce78bd",
+      "text": "nervous",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/84611aefdd32d13d43ce78bd.m4a"
+    },
+    {
+      "id": "5e6c24f6ddc7e4a613ca2580",
+      "text": "presentation",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/5e6c24f6ddc7e4a613ca2580.m4a"
+    },
+    {
+      "id": "c290a0f6111959fd988789bc",
+      "text": "saved me a lot of time",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c290a0f6111959fd988789bc.m4a"
+    },
+    {
+      "id": "40ddf35752b31371a87a53bf",
+      "text": "power cut",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/40ddf35752b31371a87a53bf.m4a"
+    },
+    {
+      "id": "7041377a8fcc4650b2256a24",
+      "text": "small talk",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/7041377a8fcc4650b2256a24.m4a"
+    },
+    {
+      "id": "8eca96979009387b7a6f38c1",
+      "text": "promised",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8eca96979009387b7a6f38c1.m4a"
+    },
+    {
+      "id": "cc922d651e4c7de088a0fc32",
+      "text": "details",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/cc922d651e4c7de088a0fc32.m4a"
+    },
+    {
+      "id": "95013769f2768a7cf1c07d3f",
+      "text": "My old phone was five years old, and the battery died very quickly.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/95013769f2768a7cf1c07d3f.m4a"
+    },
+    {
+      "id": "174eab4cdf704b884157afdc",
+      "text": "So last weekend, I decided to buy a new one.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/174eab4cdf704b884157afdc.m4a"
+    },
+    {
+      "id": "40f91c57b2c9ce09cde12db5",
+      "text": "I compared three models online before I went to the store.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/40f91c57b2c9ce09cde12db5.m4a"
+    },
+    {
+      "id": "c20325f8a42d54b4807e462a",
+      "text": "The most expensive one had the best camera, but it was too big.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c20325f8a42d54b4807e462a.m4a"
+    },
+    {
+      "id": "51b01ade66217bdb391a041a",
+      "text": "The cheapest one was light, but its screen was not very clear.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/51b01ade66217bdb391a041a.m4a"
+    },
+    {
+      "id": "8958eee21a2ebc62c384e53d",
+      "text": "In the end, I chose the one in the middle.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8958eee21a2ebc62c384e53d.m4a"
+    },
+    {
+      "id": "3c745cc9f509a42099e95efc",
+      "text": "The salesperson helped me move my photos and contacts to the new phone.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/3c745cc9f509a42099e95efc.m4a"
+    },
+    {
+      "id": "e4e3db0919c9f7b255b8d34a",
+      "text": "It took about half an hour, so I had a coffee while I waited.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e4e3db0919c9f7b255b8d34a.m4a"
+    },
+    {
+      "id": "f72ce113bc32bc2f7df7676c",
+      "text": "Now my phone lasts the whole day, and my photos look much better.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f72ce113bc32bc2f7df7676c.m4a"
+    },
+    {
+      "id": "4942033e776d5280182f03ca",
+      "text": "I am glad I did some research first.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4942033e776d5280182f03ca.m4a"
+    },
+    {
+      "id": "6c02e581e7c98d6a10052830",
+      "text": "decided",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6c02e581e7c98d6a10052830.m4a"
+    },
+    {
+      "id": "694dc811bd1e4fa95d934fa6",
+      "text": "compared",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/694dc811bd1e4fa95d934fa6.m4a"
+    },
+    {
+      "id": "57ee5f8bc8d6547957066814",
+      "text": "models",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/57ee5f8bc8d6547957066814.m4a"
+    },
+    {
+      "id": "5090658ec7a1483bb428ed8d",
+      "text": "expensive",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/5090658ec7a1483bb428ed8d.m4a"
+    },
+    {
+      "id": "104090383c40a697396b9a07",
+      "text": "screen",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/104090383c40a697396b9a07.m4a"
+    },
+    {
+      "id": "323732f347affcf539a5fad9",
+      "text": "In the end",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/323732f347affcf539a5fad9.m4a"
+    },
+    {
+      "id": "b0f55cf4c99973036e058c48",
+      "text": "salesperson",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/b0f55cf4c99973036e058c48.m4a"
+    },
+    {
+      "id": "83bbe14f461d9e5bcfa9295f",
+      "text": "contacts",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/83bbe14f461d9e5bcfa9295f.m4a"
+    },
+    {
+      "id": "00466d20695eae422f479b68",
+      "text": "lasts",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/00466d20695eae422f479b68.m4a"
+    },
+    {
+      "id": "20eab3735f1bbe0b4b283b22",
+      "text": "research",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/20eab3735f1bbe0b4b283b22.m4a"
+    },
+    {
+      "id": "98c8d1a01ffa4904871c2cfd",
+      "text": "On Friday, my friend Leo and I had dinner at a new restaurant.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/98c8d1a01ffa4904871c2cfd.m4a"
+    },
+    {
+      "id": "4e94388ac214485a33b7729f",
+      "text": "I booked a table for seven o'clock, but Leo was twenty minutes late.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4e94388ac214485a33b7729f.m4a"
+    },
+    {
+      "id": "6e4782af651498af86e0d832",
+      "text": "He sent me a message: \"Sorry, the bus is stuck in traffic.\"",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6e4782af651498af86e0d832.m4a"
+    },
+    {
+      "id": "675c33d9b61c8b9ed296e34d",
+      "text": "While I was waiting, I read the menu and chose a few dishes.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/675c33d9b61c8b9ed296e34d.m4a"
+    },
+    {
+      "id": "135483f255c9c03a5b11f610",
+      "text": "When he arrived, we ordered noodles, fish, and a salad to share.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/135483f255c9c03a5b11f610.m4a"
+    },
+    {
+      "id": "1dc17b7a9569418f0d3901f3",
+      "text": "The food was delicious, but the music was a little too loud.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1dc17b7a9569418f0d3901f3.m4a"
+    },
+    {
+      "id": "e1e6e361ccbabc1f5d74a1af",
+      "text": "We asked the waiter if we could move to a quieter table.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e1e6e361ccbabc1f5d74a1af.m4a"
+    },
+    {
+      "id": "44a51a60abcc08bd8e5cf898",
+      "text": "He found us a seat by the window.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/44a51a60abcc08bd8e5cf898.m4a"
+    },
+    {
+      "id": "d4d117b49141032c4cf06de5",
+      "text": "We talked for two hours about work, movies, and our plans for the summer.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d4d117b49141032c4cf06de5.m4a"
+    },
+    {
+      "id": "0a3ce86e0c903807b87d9876",
+      "text": "Before we left, we agreed to meet again next month.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/0a3ce86e0c903807b87d9876.m4a"
+    },
+    {
+      "id": "eda57f7ef1c3edd21f6f3ce7",
+      "text": "booked",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/eda57f7ef1c3edd21f6f3ce7.m4a"
+    },
+    {
+      "id": "2d168bf269b8824aba9f6f27",
+      "text": "stuck in traffic",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2d168bf269b8824aba9f6f27.m4a"
+    },
+    {
+      "id": "58301be2e3a831724364f1ed",
+      "text": "menu",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/58301be2e3a831724364f1ed.m4a"
+    },
+    {
+      "id": "1180c24265b8696e66d7a9cc",
+      "text": "dishes",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1180c24265b8696e66d7a9cc.m4a"
+    },
+    {
+      "id": "f2bbb3e0658365141e78e48c",
+      "text": "to share",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f2bbb3e0658365141e78e48c.m4a"
+    },
+    {
+      "id": "872f9babb830b2424c8e8502",
+      "text": "delicious",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/872f9babb830b2424c8e8502.m4a"
+    },
+    {
+      "id": "977e532544ce53ccf8fcbade",
+      "text": "loud",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/977e532544ce53ccf8fcbade.m4a"
+    },
+    {
+      "id": "27cd847a5673b9244ecabde8",
+      "text": "waiter",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/27cd847a5673b9244ecabde8.m4a"
+    },
+    {
+      "id": "129afd7fee8e2f27d3e60122",
+      "text": "quieter",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/129afd7fee8e2f27d3e60122.m4a"
+    },
+    {
+      "id": "7f2720ad0a02c5049b6569a5",
+      "text": "by the window",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/7f2720ad0a02c5049b6569a5.m4a"
+    },
+    {
+      "id": "1be0e5ac68d1fc329f59659b",
+      "text": "agreed",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1be0e5ac68d1fc329f59659b.m4a"
+    },
+    {
+      "id": "159704b59ddf10b4cc0bfb2e",
+      "text": "On Monday morning, I got an email from a customer named Ms. Chen.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/159704b59ddf10b4cc0bfb2e.m4a"
+    },
+    {
+      "id": "b7003e5527cc5d29545927b8",
+      "text": "She asked to move our Wednesday meeting because she had to fly to Beijing.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/b7003e5527cc5d29545927b8.m4a"
+    },
+    {
+      "id": "53660dbfd6a663d211365c06",
+      "text": "I checked my calendar and found two free times later in the week.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/53660dbfd6a663d211365c06.m4a"
+    },
+    {
+      "id": "bc0eab7c0bcafe986c88010b",
+      "text": "I wrote back: \"Would Thursday at ten or Friday at three work for you?\"",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/bc0eab7c0bcafe986c88010b.m4a"
+    },
+    {
+      "id": "f06a2978fbfca0576125aba0",
+      "text": "She replied an hour later and chose Friday afternoon.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f06a2978fbfca0576125aba0.m4a"
+    },
+    {
+      "id": "dd3c54430a8d8b8166b864bb",
+      "text": "I sent her a new meeting invitation and updated the agenda.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/dd3c54430a8d8b8166b864bb.m4a"
+    },
+    {
+      "id": "02e7ddad0e8ed36be5c5a87f",
+      "text": "I also told my team about the change, so nobody would go to the wrong meeting.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/02e7ddad0e8ed36be5c5a87f.m4a"
+    },
+    {
+      "id": "4824830c1ebfdf694760e985",
+      "text": "On Friday, everyone joined on time, and we finished early.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4824830c1ebfdf694760e985.m4a"
+    },
+    {
+      "id": "c18b4c6d4d8e1b0d283433a0",
+      "text": "Ms. Chen thanked me for being flexible.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c18b4c6d4d8e1b0d283433a0.m4a"
+    },
+    {
+      "id": "5b127a2ba200a98caad1eb76",
+      "text": "calendar",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/5b127a2ba200a98caad1eb76.m4a"
+    },
+    {
+      "id": "6ea8d9186b002621cdda4f10",
+      "text": "free times",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6ea8d9186b002621cdda4f10.m4a"
+    },
+    {
+      "id": "979a0522f08d4d97f6ad8f9b",
+      "text": "wrote back",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/979a0522f08d4d97f6ad8f9b.m4a"
+    },
+    {
+      "id": "a597b50f7b27b57802d5503a",
+      "text": "work for you",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a597b50f7b27b57802d5503a.m4a"
+    },
+    {
+      "id": "f92645f03351adf4c716d440",
+      "text": "replied",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f92645f03351adf4c716d440.m4a"
+    },
+    {
+      "id": "980ec609d960ca6093ae0d7b",
+      "text": "invitation",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/980ec609d960ca6093ae0d7b.m4a"
+    },
+    {
+      "id": "69bbbdf4842d210270094124",
+      "text": "agenda",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/69bbbdf4842d210270094124.m4a"
+    },
+    {
+      "id": "2b9658f78bf4a63a05d6ffcb",
+      "text": "on time",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2b9658f78bf4a63a05d6ffcb.m4a"
+    },
+    {
+      "id": "dc027c3a599940861f78992f",
+      "text": "flexible",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/dc027c3a599940861f78992f.m4a"
+    },
+    {
+      "id": "90458017580b64c42a09b3b4",
+      "text": "Last Tuesday, our online store stopped working at around nine in the morning.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/90458017580b64c42a09b3b4.m4a"
+    },
+    {
+      "id": "270a7469b3f7c1920319de87",
+      "text": "Customers could open the website, but they could not pay for their orders.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/270a7469b3f7c1920319de87.m4a"
+    },
+    {
+      "id": "860e11a948dfa9b42cd74edc",
+      "text": "Within minutes, our support team received dozens of angry messages.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/860e11a948dfa9b42cd74edc.m4a"
+    },
+    {
+      "id": "6b611de5e1e9defc44605a19",
+      "text": "My job was to keep customers informed while the engineers looked for the cause.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6b611de5e1e9defc44605a19.m4a"
+    },
+    {
+      "id": "50d4125b174d039fd1dcde4b",
+      "text": "First, I posted a short notice on our website saying that we knew about the problem.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/50d4125b174d039fd1dcde4b.m4a"
+    },
+    {
+      "id": "e24450db49406110d278998b",
+      "text": "Then I promised an update every thirty minutes, even if there was no new information.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e24450db49406110d278998b.m4a"
+    },
+    {
+      "id": "00fac835e9101e1c58ade58f",
+      "text": "This was important, because silence often makes people more worried than bad news.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/00fac835e9101e1c58ade58f.m4a"
+    },
+    {
+      "id": "ad76e200dcb94a5220748492",
+      "text": "By eleven o'clock, the engineers had found the problem: a payment service had expired.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/ad76e200dcb94a5220748492.m4a"
+    },
+    {
+      "id": "e8da413da36c7e3e78f13b07",
+      "text": "They renewed it, tested the system, and everything worked again by noon.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e8da413da36c7e3e78f13b07.m4a"
+    },
+    {
+      "id": "15879f49892fb7c78f32fa1a",
+      "text": "Afterwards, I wrote to every customer who had contacted us and offered a small discount.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/15879f49892fb7c78f32fa1a.m4a"
+    },
+    {
+      "id": "2df6a61ba5df057d4c6b0138",
+      "text": "Most of them thanked us for being honest about what had happened.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2df6a61ba5df057d4c6b0138.m4a"
+    },
+    {
+      "id": "6d70ad241756f755e6f5973e",
+      "text": "online store",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6d70ad241756f755e6f5973e.m4a"
+    },
+    {
+      "id": "c2eae6794e4ac7011d5c378e",
+      "text": "orders",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c2eae6794e4ac7011d5c378e.m4a"
+    },
+    {
+      "id": "a9d3c296233f8ed228d8d2ff",
+      "text": "dozens of",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a9d3c296233f8ed228d8d2ff.m4a"
+    },
+    {
+      "id": "37e5225a0c4b1b91b0734e90",
+      "text": "keep customers informed",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/37e5225a0c4b1b91b0734e90.m4a"
+    },
+    {
+      "id": "551a2856564f988cfd4b2d31",
+      "text": "engineers",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/551a2856564f988cfd4b2d31.m4a"
+    },
+    {
+      "id": "9c7523e55b4e6c1ffea1664c",
+      "text": "cause",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/9c7523e55b4e6c1ffea1664c.m4a"
+    },
+    {
+      "id": "a2987df0adf6ba9e6797f9b6",
+      "text": "notice",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a2987df0adf6ba9e6797f9b6.m4a"
+    },
+    {
+      "id": "1f57484057fa95b1bd46f953",
+      "text": "update",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1f57484057fa95b1bd46f953.m4a"
+    },
+    {
+      "id": "70f1289cdff4b3a5bf64d5f5",
+      "text": "silence",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/70f1289cdff4b3a5bf64d5f5.m4a"
+    },
+    {
+      "id": "3e00d8bdbb01c2e8b484251c",
+      "text": "expired",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/3e00d8bdbb01c2e8b484251c.m4a"
+    },
+    {
+      "id": "374853431e206dc6fd51afcc",
+      "text": "renewed",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/374853431e206dc6fd51afcc.m4a"
+    },
+    {
+      "id": "cf1b6bfbb4e7cf25e507c2eb",
+      "text": "discount",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/cf1b6bfbb4e7cf25e507c2eb.m4a"
+    },
+    {
+      "id": "859e8589555f6f8409f94d7d",
+      "text": "honest",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/859e8589555f6f8409f94d7d.m4a"
+    },
+    {
+      "id": "9f863443d0017c317112290e",
+      "text": "Every Friday, I send a short project update to our biggest customer.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/9f863443d0017c317112290e.m4a"
+    },
+    {
+      "id": "36a0f54f10709260f0881e92",
+      "text": "I have learned that a good update answers three questions:",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/36a0f54f10709260f0881e92.m4a"
+    },
+    {
+      "id": "dc1b70cd360cf3f7c0d9d0e0",
+      "text": "what we finished, what we are working on now, and what might cause a delay.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/dc1b70cd360cf3f7c0d9d0e0.m4a"
+    },
+    {
+      "id": "98b31724de603a8a6e468959",
+      "text": "This week, we finished testing the new login page, and it is ready to launch.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/98b31724de603a8a6e468959.m4a"
+    },
+    {
+      "id": "14403d860887840f146795e3",
+      "text": "We are now moving the old data to the new system, which will take about two weeks.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/14403d860887840f146795e3.m4a"
+    },
+    {
+      "id": "90185eacba5a27d5d28b692a",
+      "text": "There is one risk: some of the old records are missing email addresses.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/90185eacba5a27d5d28b692a.m4a"
+    },
+    {
+      "id": "d23b089a92486b61ecf844f0",
+      "text": "If we cannot fix them in time, those users will need to reset their passwords.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d23b089a92486b61ecf844f0.m4a"
+    },
+    {
+      "id": "045cdfccf3e98277fc0c91f0",
+      "text": "In my update, I explained the risk clearly and suggested two possible solutions.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/045cdfccf3e98277fc0c91f0.m4a"
+    },
+    {
+      "id": "4e60c677c2e335165893b448",
+      "text": "I also asked the customer to choose one by next Wednesday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4e60c677c2e335165893b448.m4a"
+    },
+    {
+      "id": "65011d01aa6eae9cce505b86",
+      "text": "Writing updates like this used to take me an hour.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/65011d01aa6eae9cce505b86.m4a"
+    },
+    {
+      "id": "b68dfaa32d39293678161a42",
+      "text": "Now I can do it in twenty minutes, because I follow the same simple structure.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/b68dfaa32d39293678161a42.m4a"
+    },
+    {
+      "id": "141fce8e85a8d107f4673a1a",
+      "text": "project update",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/141fce8e85a8d107f4673a1a.m4a"
+    },
+    {
+      "id": "025640d431eeaaac6a5e240c",
+      "text": "delay",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/025640d431eeaaac6a5e240c.m4a"
+    },
+    {
+      "id": "54161455999ab82e908ad1ac",
+      "text": "testing",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/54161455999ab82e908ad1ac.m4a"
+    },
+    {
+      "id": "aeecf1de5cdec236b1edc59d",
+      "text": "launch",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/aeecf1de5cdec236b1edc59d.m4a"
+    },
+    {
+      "id": "767124b90b2e4358d39158b0",
+      "text": "data",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/767124b90b2e4358d39158b0.m4a"
+    },
+    {
+      "id": "e555bb05b14d26104eb799b1",
+      "text": "risk",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e555bb05b14d26104eb799b1.m4a"
+    },
+    {
+      "id": "0a7f36b13fba85f62030988d",
+      "text": "records",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/0a7f36b13fba85f62030988d.m4a"
+    },
+    {
+      "id": "9459ad86562333851a39ac18",
+      "text": "reset their passwords",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/9459ad86562333851a39ac18.m4a"
+    },
+    {
+      "id": "e7fc27f776585e0e9de4c904",
+      "text": "suggested",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e7fc27f776585e0e9de4c904.m4a"
+    },
+    {
+      "id": "57ed909975fa23410b5180d5",
+      "text": "solutions",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/57ed909975fa23410b5180d5.m4a"
+    },
+    {
+      "id": "54959f744bfac8aef792e21f",
+      "text": "used to",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/54959f744bfac8aef792e21f.m4a"
+    },
+    {
+      "id": "13a24280eb396da22104a146",
+      "text": "structure",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/13a24280eb396da22104a146.m4a"
+    },
+    {
+      "id": "d96900e9561f3ad5b40b2c5a",
+      "text": "A year ago, I could read simple English, but I was afraid to speak.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d96900e9561f3ad5b40b2c5a.m4a"
+    },
+    {
+      "id": "28d1a8b5869158815ffeb43d",
+      "text": "In meetings, I understood most of what people said, but my answers came too slowly.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/28d1a8b5869158815ffeb43d.m4a"
+    },
+    {
+      "id": "1a8241b4da1fda532b974d88",
+      "text": "So I made a plan that I could follow even on busy days.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1a8241b4da1fda532b974d88.m4a"
+    },
+    {
+      "id": "d4dcd1fde8fb04060447b5f3",
+      "text": "Every morning, I read one short article aloud for ten minutes.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d4dcd1fde8fb04060447b5f3.m4a"
+    },
+    {
+      "id": "d9083bb0bad4c2f9ecc612b6",
+      "text": "At first, I stopped at almost every long word, and my voice sounded flat.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d9083bb0bad4c2f9ecc612b6.m4a"
+    },
+    {
+      "id": "16495a5f398b6e9d57d52c61",
+      "text": "After a few weeks, I started reading in small groups of words instead of word by word.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/16495a5f398b6e9d57d52c61.m4a"
+    },
+    {
+      "id": "4973842473e10a3a3c27dfd8",
+      "text": "This changed everything, because English sentences began to sound natural to me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4973842473e10a3a3c27dfd8.m4a"
+    },
+    {
+      "id": "d9fcacc5278dd9205f279531",
+      "text": "I also recorded myself once a week and compared it with the example audio.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d9fcacc5278dd9205f279531.m4a"
+    },
+    {
+      "id": "48bd6f0a03875f14f3bc55e5",
+      "text": "Listening to my own voice was uncomfortable, but it showed me exactly what to fix.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/48bd6f0a03875f14f3bc55e5.m4a"
+    },
+    {
+      "id": "881cf3e3f44ac6f225297f33",
+      "text": "Today, I still make mistakes, but I can join a discussion without preparing every sentence.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/881cf3e3f44ac6f225297f33.m4a"
+    },
+    {
+      "id": "31fba0baa1e49fe156479a0e",
+      "text": "The biggest lesson for me is that small daily practice beats long weekend study.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/31fba0baa1e49fe156479a0e.m4a"
+    },
+    {
+      "id": "2c6175628724bd8c25b121ec",
+      "text": "afraid",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2c6175628724bd8c25b121ec.m4a"
+    },
+    {
+      "id": "e11aa79ff771eae90a9f6750",
+      "text": "understood",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/e11aa79ff771eae90a9f6750.m4a"
+    },
+    {
+      "id": "bb6a11bd8cfe2659d69c898b",
+      "text": "made a plan",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/bb6a11bd8cfe2659d69c898b.m4a"
+    },
+    {
+      "id": "1eb618b0d2ce3ecd00e75c75",
+      "text": "aloud",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1eb618b0d2ce3ecd00e75c75.m4a"
+    },
+    {
+      "id": "88641e2103721702b5187fcb",
+      "text": "At first",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/88641e2103721702b5187fcb.m4a"
+    },
+    {
+      "id": "c7d362c92876d765deac60e8",
+      "text": "flat",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/c7d362c92876d765deac60e8.m4a"
+    },
+    {
+      "id": "58ce832897636f88a0cdaa18",
+      "text": "groups of words",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/58ce832897636f88a0cdaa18.m4a"
+    },
+    {
+      "id": "2d0b8268dd32c52ae3669ee8",
+      "text": "instead of",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2d0b8268dd32c52ae3669ee8.m4a"
+    },
+    {
+      "id": "b306f15d1fa6babc38137357",
+      "text": "natural",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/b306f15d1fa6babc38137357.m4a"
+    },
+    {
+      "id": "30f492071006499f244ae274",
+      "text": "recorded",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/30f492071006499f244ae274.m4a"
+    },
+    {
+      "id": "05b8c78ceffe2f54171c0de0",
+      "text": "uncomfortable",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/05b8c78ceffe2f54171c0de0.m4a"
+    },
+    {
+      "id": "184482d68807bb35b9ddc6c3",
+      "text": "discussion",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/184482d68807bb35b9ddc6c3.m4a"
+    },
+    {
+      "id": "d040ece458b5a234346ef34c",
+      "text": "beats",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/d040ece458b5a234346ef34c.m4a"
+    },
+    {
+      "id": "6b364ba9bd35406ff1809623",
+      "text": "Last spring, I had to choose between two job offers.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6b364ba9bd35406ff1809623.m4a"
+    },
+    {
+      "id": "71e46d949be0e3642e4faf00",
+      "text": "The first was at a large company with a high salary and a famous name.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/71e46d949be0e3642e4faf00.m4a"
+    },
+    {
+      "id": "6e41ed6e32963782efa59583",
+      "text": "The second was at a small start-up that paid less but offered more responsibility.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6e41ed6e32963782efa59583.m4a"
+    },
+    {
+      "id": "638e33a9a8bcec25ef628136",
+      "text": "At first, the choice seemed easy, because the money was so different.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/638e33a9a8bcec25ef628136.m4a"
+    },
+    {
+      "id": "9444a294b002c664600d5be6",
+      "text": "However, when I talked to people at both companies, I noticed something important.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/9444a294b002c664600d5be6.m4a"
+    },
+    {
+      "id": "cd20363560aebe6d636b3fdf",
+      "text": "At the large company, new employees spent their first year mostly watching others work.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/cd20363560aebe6d636b3fdf.m4a"
+    },
+    {
+      "id": "2ca9f9b69c2353acc85d8e88",
+      "text": "At the start-up, I would speak with customers from my very first week.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2ca9f9b69c2353acc85d8e88.m4a"
+    },
+    {
+      "id": "939a35e88c821d3cdda68de7",
+      "text": "I wanted to improve my communication skills quickly, so this mattered a lot to me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/939a35e88c821d3cdda68de7.m4a"
+    },
+    {
+      "id": "8965b0c77d9460ed2799d3ff",
+      "text": "I also asked myself which job I would regret not taking in five years.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/8965b0c77d9460ed2799d3ff.m4a"
+    },
+    {
+      "id": "51eedbc4e0cfffd5812cd091",
+      "text": "In the end, I accepted the start-up offer.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/51eedbc4e0cfffd5812cd091.m4a"
+    },
+    {
+      "id": "4f1480b0d8b6ae7ff15f20a6",
+      "text": "The first months were hard, and I often felt out of my depth.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4f1480b0d8b6ae7ff15f20a6.m4a"
+    },
+    {
+      "id": "0016416bb651b32d02a83972",
+      "text": "But I learned fast, and I have never regretted my decision.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/0016416bb651b32d02a83972.m4a"
+    },
+    {
+      "id": "45880a3e116d85b680caac66",
+      "text": "job offers",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/45880a3e116d85b680caac66.m4a"
+    },
+    {
+      "id": "6d5f22922e888582bddfda86",
+      "text": "salary",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/6d5f22922e888582bddfda86.m4a"
+    },
+    {
+      "id": "3191095f381471f86ba3d01b",
+      "text": "start-up",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/3191095f381471f86ba3d01b.m4a"
+    },
+    {
+      "id": "4447a99cbaf26c3c7eb8a5f2",
+      "text": "responsibility",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4447a99cbaf26c3c7eb8a5f2.m4a"
+    },
+    {
+      "id": "f82bd2359e9b4b9dba85e3c9",
+      "text": "However",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/f82bd2359e9b4b9dba85e3c9.m4a"
+    },
+    {
+      "id": "4115863b8bf3fb7739652c98",
+      "text": "noticed",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/4115863b8bf3fb7739652c98.m4a"
+    },
+    {
+      "id": "1208cdb2a85caf1d8e1b8070",
+      "text": "employees",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1208cdb2a85caf1d8e1b8070.m4a"
+    },
+    {
+      "id": "a87a0545abaff231a5677092",
+      "text": "communication skills",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a87a0545abaff231a5677092.m4a"
+    },
+    {
+      "id": "904ac9e6592b35de9384ce8b",
+      "text": "mattered",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/904ac9e6592b35de9384ce8b.m4a"
+    },
+    {
+      "id": "1603860377ec3abc71168014",
+      "text": "regret",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/1603860377ec3abc71168014.m4a"
+    },
+    {
+      "id": "2108163d0edbce20efa04e28",
+      "text": "accepted",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/2108163d0edbce20efa04e28.m4a"
+    },
+    {
+      "id": "a4250c9ef5c77c1c1efa9cb8",
+      "text": "out of my depth",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/a4250c9ef5c77c1c1efa9cb8.m4a"
+    },
+    {
+      "id": "ed9d351173101928d350ab64",
+      "text": "decision",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/reader/ed9d351173101928d350ab64.m4a"
+    }
+  ]
+}

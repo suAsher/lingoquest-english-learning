@@ -1,0 +1,181 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ApiCall } from "../account/api";
+import { createInitialProgress } from "../learning/engine";
+import type { Progress } from "../learning/types";
+import type { PronunciationResult } from "../pronunciation/types";
+import ReaderStudio from "./ReaderStudio";
+import { tokenize } from "./text";
+
+vi.mock("../conversation/SpeechDraft", () => ({
+  default: ({ onConfirm }: { onConfirm: (value: string) => void }) => (
+    <button onClick={() => onConfirm("I get up at six every morning")}>
+      测试转写
+    </button>
+  ),
+}));
+
+vi.mock("../pronunciation/PronunciationPractice", () => ({
+  default: ({
+    referenceText,
+    onResult,
+  }: {
+    referenceText: string;
+    onResult: (result: PronunciationResult) => void;
+  }) => (
+    <button
+      onClick={() =>
+        onResult({
+          id: "r",
+          provider: "local",
+          locale: "en-US",
+          referenceText,
+          recognizedText: "",
+          kind: "sentence",
+          status: "assessed",
+          scores: {
+            accuracy: null,
+            fluency: null,
+            completeness: null,
+            pronunciation: null,
+          },
+          comparison: { status: "review", method: "phoneme-comparison-v1" },
+          words: tokenize(referenceText).map((token, index) => ({
+            word: token.text,
+            accuracy: null,
+            phonemes: [],
+            errorType:
+              index === 1
+                ? "Mispronunciation"
+                : index === 2
+                  ? "Omission"
+                  : "None",
+            comparison: {
+              status: index === 1 || index === 2 ? "review" : "matched",
+              expected: ["a"],
+              heard: index === 2 ? [] : ["a"],
+            },
+          })),
+        })
+      }
+    >
+      测试校验
+    </button>
+  ),
+}));
+
+let latest: Progress;
+function Harness({ api }: { api?: ApiCall }) {
+  const [progress, setProgress] = useState(createInitialProgress);
+  latest = progress;
+  return (
+    <ReaderStudio
+      progress={progress}
+      api={api}
+      notify={() => {}}
+      update={async (change) => {
+        setProgress((previous) => (latest = change(previous)));
+        return true;
+      }}
+    />
+  );
+}
+
+afterEach(cleanup);
+window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+
+const word = (text: string) =>
+  [...document.querySelectorAll<HTMLElement>(".reader-text .reader-word")].find(
+    (element) => element.textContent === text,
+  )!;
+
+async function openMorningAndReachCheck() {
+  fireEvent.click(screen.getByRole("button", { name: /我的早晨/ }));
+  expect(await screen.findByText("half past six")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "开始精读" }));
+
+  // Sense groups are on by default and can be turned off.
+  expect(document.querySelectorAll(".reader-bar").length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByLabelText("意群断句"));
+  expect(document.querySelectorAll(".reader-bar")).toHaveLength(0);
+
+  fireEvent.click(word("umbrella"));
+  expect(screen.getByLabelText("释义").textContent).toContain("雨伞");
+  fireEvent.click(word("window"));
+  expect(screen.getByLabelText("释义").textContent).toContain(
+    "本文未收录这个词的释义",
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "显示第 1 句中文" }));
+  expect(screen.getByText("我每天早上六点半起床。")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "读懂了，做两道题" }));
+  fireEvent.click(screen.getByLabelText("七点四十五分"));
+  fireEvent.click(screen.getByLabelText("打车去车站"));
+  fireEvent.click(screen.getByRole("button", { name: "核对答案" }));
+  fireEvent.click(screen.getByRole("button", { name: "开始朗读校验" }));
+}
+
+describe("ReaderStudio", () => {
+  it("lets a guest read with aids and self-check by transcript", async () => {
+    render(<Harness />);
+    await openMorningAndReachCheck();
+
+    expect(screen.getByText(/登录后可以使用跟读校验/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "测试转写" }));
+    // "half past" is missing from the transcript; "six" still lines up.
+    expect(word("half").className).toContain("mark-text-missing");
+
+    fireEvent.click(screen.getByRole("button", { name: /完成，看小结/ }));
+    expect(await screen.findByText(/识别文字对照（不判断读音）/)).toBeTruthy();
+    expect(screen.queryByText("读音匹配")).toBeNull();
+
+    const entry = latest.reader!.passages["my-morning"];
+    expect(entry.step).toBe("summary");
+    expect(entry.translations).toBe(1);
+    expect(entry.lookups).toBe(2);
+    expect(entry.questions).toEqual({ answered: 2, correct: 1 });
+    expect(entry.checks).toHaveLength(1);
+    expect(entry.checks[0]).toMatchObject({
+      source: "transcript",
+      segments: 1,
+      matched: 0,
+    });
+  });
+
+  it("marks the sound check result on the passage for a signed-in learner", async () => {
+    render(<Harness api={vi.fn() as unknown as ApiCall} />);
+    await openMorningAndReachCheck();
+
+    fireEvent.click(screen.getByRole("button", { name: "测试校验" }));
+    const words = document
+      .querySelectorAll(".reader-sentence")[0]
+      .querySelectorAll(".reader-word");
+    expect(words[0].className).toContain("mark-matched");
+    expect(words[1].getAttribute("title")).toBe("可能读错");
+    expect(words[2].getAttribute("title")).toBe("可能漏读");
+
+    fireEvent.click(screen.getByRole("button", { name: /完成，看小结/ }));
+    expect(await screen.findByText(/跟读校验（音素对比）/)).toBeTruthy();
+    expect(document.querySelector(".reader-flagged")!.textContent).toContain(
+      "get",
+    );
+    expect(latest.reader!.passages["my-morning"].checks[0]).toMatchObject({
+      source: "phoneme",
+      segments: 1,
+      review: 1,
+      omitted: 1,
+    });
+  });
+
+  it("offers to continue the last unfinished passage", async () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: /新同事/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "开始精读" }));
+    fireEvent.click(screen.getByRole("button", { name: "← 返回文章列表" }));
+    expect(
+      screen.getByRole("button", { name: /继续读《新同事》/ }),
+    ).toBeTruthy();
+  });
+});

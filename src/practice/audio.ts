@@ -19,6 +19,15 @@ const sources = new Map(
 );
 let active: Playback | null = null;
 
+/** Lazily loaded features (e.g. the reader) add their narration without growing this bundle. */
+export function registerNarration(
+  entries: readonly { text: string; url: string }[],
+): void {
+  for (const entry of entries)
+    if (/^\/media\/[a-z]+\/[a-f0-9]{24}\.m4a$/.test(entry.url))
+      sources.set(normalized(entry.text), entry.url);
+}
+
 function releaseMedia(audio: HTMLAudioElement | null) {
   if (!audio) return;
   audio.onended = null;

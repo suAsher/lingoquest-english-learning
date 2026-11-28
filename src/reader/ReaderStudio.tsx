@@ -1,0 +1,830 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { BookOpen, Pause, Play, Repeat, Volume2, X } from "lucide-react";
+import type { ApiCall } from "../account/api";
+import type { Progress } from "../learning/types";
+import {
+  playPracticeSequence,
+  registerNarration,
+  stopPracticeAudio,
+} from "../practice/audio";
+import { speak } from "../components/ui";
+import { curriculumStages } from "../curriculum/stages";
+import narration from "./audio-manifest.json";
+import { countMarks } from "./align";
+import { findPassage, passageWords, readerPassages } from "./content";
+import ReaderCheck, { type SegmentResult } from "./ReaderCheck";
+import ReaderText, { markKey, markLabel, type WordPick } from "./ReaderText";
+import { applyReaderEvent, currentPassageId, type ReaderEvent } from "./state";
+import { tokenize } from "./text";
+import {
+  READER_STEPS,
+  type ReaderCheckRecord,
+  type ReaderPassage,
+  type ReaderStep,
+  type WordMark,
+} from "./types";
+import "./reader.css";
+
+const narrationEntries = narration.entries as { text: string; url: string }[];
+registerNarration(narrationEntries);
+
+const stepLabel: Record<ReaderStep, string> = {
+  preview: "预读",
+  read: "精读",
+  questions: "理解",
+  check: "朗读校验",
+  summary: "小结",
+};
+
+interface Props {
+  progress: Progress;
+  update: (change: (latest: Progress) => Progress) => Promise<boolean>;
+  api?: ApiCall;
+  notify: (message: string) => void;
+  suspended?: boolean;
+  initialPassage?: string | null;
+}
+
+export default function ReaderStudio({
+  progress,
+  update,
+  api,
+  notify,
+  suspended = false,
+  initialPassage = null,
+}: Props) {
+  const [openId, setOpenId] = useState<string | null>(initialPassage);
+  const dispatch = useCallback(
+    (event: ReaderEvent) =>
+      update((latest) => ({
+        ...latest,
+        reader: applyReaderEvent(latest.reader, event),
+      })),
+    [update],
+  );
+  useEffect(() => {
+    window.scrollTo?.({ top: 0, behavior: "instant" });
+  }, [openId]);
+  useEffect(() => stopPracticeAudio, []);
+
+  const passage = openId ? findPassage(openId) : undefined;
+  if (passage)
+    return (
+      <PassageView
+        key={passage.id}
+        passage={passage}
+        progress={progress}
+        dispatch={dispatch}
+        api={api}
+        notify={notify}
+        suspended={suspended}
+        onBack={() => {
+          stopPracticeAudio();
+          setOpenId(null);
+        }}
+      />
+    );
+
+  const state = progress.reader;
+  const current = currentPassageId(state);
+  return (
+    <div className="script-studio reader-studio">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">
+            <BookOpen size={14} aria-hidden="true" /> Graded reading
+          </span>
+          <h1>分级朗读</h1>
+          <p>
+            读一篇难度合适的短文：先看意群和释义读懂，再整篇朗读，可能读错和漏读的词会标在原文上。
+          </p>
+        </div>
+      </div>
+      {current && (
+        <button
+          type="button"
+          className="practice-review-preview"
+          onClick={() => {
+            void dispatch({ type: "open", id: current });
+            setOpenId(current);
+          }}
+        >
+          <BookOpen size={25} aria-hidden="true" />
+          <span>
+            <strong>继续读《{findPassage(current)?.titleZh}》</strong>
+            <small>
+              上次读到「{stepLabel[state!.passages[current].step]}」。
+            </small>
+          </span>
+        </button>
+      )}
+      {curriculumStages.map((stage) => (
+        <section key={stage.id} aria-labelledby={`reader-stage-${stage.id}`}>
+          <h2 id={`reader-stage-${stage.id}`}>{stage.title}</h2>
+          <ul className="reader-list">
+            {readerPassages
+              .filter((item) => item.stage === stage.id)
+              .map((item) => {
+                const entry = state?.passages[item.id];
+                const checks = entry?.checks.length ?? 0;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="reader-card"
+                      onClick={() => {
+                        void dispatch({ type: "open", id: item.id });
+                        setOpenId(item.id);
+                      }}
+                    >
+                      <strong>{item.titleZh}</strong>
+                      <span lang="en">{item.titleEn}</span>
+                      <small>
+                        {passageWords(item)} 词 · {item.checkSegments.length}{" "}
+                        段朗读 ·{" "}
+                        {!entry
+                          ? "未开始"
+                          : checks
+                            ? `朗读过 ${checks} 次`
+                            : `读到「${stepLabel[entry.step]}」`}
+                      </small>
+                    </button>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
+      <p className="script-note">
+        短文为原创内容，示范音是合成配音，不是真人录音。阶段描述的是材料难度，不代表你的水平。
+      </p>
+    </div>
+  );
+}
+
+function PassageView({
+  passage,
+  progress,
+  dispatch,
+  api,
+  notify,
+  suspended,
+  onBack,
+}: {
+  passage: ReaderPassage;
+  progress: Progress;
+  dispatch: (event: ReaderEvent) => Promise<boolean>;
+  api?: ApiCall;
+  notify: (message: string) => void;
+  suspended: boolean;
+  onBack: () => void;
+}) {
+  const entry = progress.reader?.passages[passage.id];
+  const [step, setStepState] = useState<ReaderStep>(entry?.step ?? "preview");
+  const [showChunks, setShowChunks] = useState(true);
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  const [pick, setPick] = useState<WordPick | null>(null);
+  const [playing, setPlaying] = useState<number | null>(null);
+  const [slow, setSlow] = useState(false);
+  const [segment, setSegment] = useState(0);
+  const [results, setResults] = useState<Record<number, SegmentResult>>({});
+  const [answers, setAnswers] = useState<(number | null)[]>(
+    passage.questions.map(() => null),
+  );
+  const [submitted, setSubmitted] = useState(false);
+  const playToken = useRef(0);
+
+  const setStep = (next: ReaderStep) => {
+    stop();
+    setPick(null);
+    setStepState(next);
+    void dispatch({ type: "step", id: passage.id, step: next });
+    window.scrollTo?.({ top: 0, behavior: "instant" });
+  };
+
+  const stop = () => {
+    playToken.current += 1;
+    stopPracticeAudio();
+    setPlaying(null);
+  };
+  const play = async (indexes: number[], loop = false) => {
+    const token = ++playToken.current;
+    do {
+      for (const index of indexes) {
+        if (token !== playToken.current) return;
+        setPlaying(index);
+        const ok = await playPracticeSequence(
+          [passage.sentences[index].en],
+          notify,
+          slow,
+        );
+        if (!ok || token !== playToken.current) {
+          if (token === playToken.current) setPlaying(null);
+          return;
+        }
+      }
+    } while (loop && token === playToken.current);
+    if (token === playToken.current) setPlaying(null);
+  };
+  useEffect(() => {
+    if (suspended) stop();
+  }, [suspended]);
+
+  const listen = (text: string, slowly: boolean) => {
+    stop();
+    const known = narrationEntries.some(
+      (item) => item.text.toLowerCase() === text.toLowerCase(),
+    );
+    if (known || passage.sentences.some((s) => s.en === text))
+      void playPracticeSequence([text], notify, slowly);
+    else speak(text, notify, slowly);
+  };
+
+  const marks = useMemo(() => {
+    const map: Record<string, WordMark> = {};
+    for (const [index, result] of Object.entries(results)) {
+      let cursor = 0;
+      for (const si of passage.checkSegments[Number(index)]) {
+        const count = tokenize(passage.sentences[si].en).length;
+        for (let ti = 0; ti < count; ti++) {
+          const mark = result.marks[cursor++];
+          if (mark && mark !== "text-ok") map[markKey(si, ti)] = mark;
+        }
+      }
+    }
+    return map;
+  }, [results, passage]);
+
+  const flagged = useMemo(() => {
+    const words = new Map<string, WordMark>();
+    for (const [key, mark] of Object.entries(marks)) {
+      if (!["review", "omitted", "text-changed", "text-missing"].includes(mark))
+        continue;
+      const [si, ti] = key.split(":").map(Number);
+      const word = tokenize(passage.sentences[si].en)[ti].text;
+      if (!words.has(word.toLowerCase())) words.set(word.toLowerCase(), mark);
+    }
+    return [...words.entries()].map(([word, mark]) => ({ word, mark }));
+  }, [marks, passage]);
+
+  const finishCheck = async () => {
+    const values = Object.values(results);
+    const source = values.some((r) => r.source === "phoneme")
+      ? "phoneme"
+      : values.some((r) => r.source === "transcript")
+        ? "transcript"
+        : "self";
+    const used = Object.entries(results).filter(([, r]) => r.source === source);
+    const words = used.reduce(
+      (sum, [index]) =>
+        sum +
+        passage.checkSegments[Number(index)].reduce(
+          (n, si) => n + tokenize(passage.sentences[si].en).length,
+          0,
+        ),
+      0,
+    );
+    const counts = countMarks(used.flatMap(([, r]) => r.marks));
+    await dispatch({
+      type: "check",
+      id: passage.id,
+      record: {
+        source,
+        segments: used.length,
+        words,
+        matched: counts.matched,
+        review: counts.review,
+        omitted: counts.omitted,
+        uncertain: counts.uncertain,
+      },
+    });
+    setStep("summary");
+  };
+
+  const segmentSet = new Set(passage.checkSegments[segment]);
+  const highlight = playing !== null ? new Set([playing]) : undefined;
+
+  return (
+    <div className="script-studio reader-studio">
+      <button type="button" className="text-button" onClick={onBack}>
+        ← 返回文章列表
+      </button>
+      <header className="reader-head">
+        <h1>{passage.titleZh}</h1>
+        <p lang="en">{passage.titleEn}</p>
+      </header>
+      <nav className="reader-steps" aria-label="阅读步骤">
+        {READER_STEPS.map((item, index) => (
+          <button
+            key={item}
+            type="button"
+            aria-current={item === step ? "step" : undefined}
+            className={item === step ? "is-current" : undefined}
+            onClick={() => setStep(item)}
+          >
+            {index + 1}. {stepLabel[item]}
+          </button>
+        ))}
+      </nav>
+
+      {step === "preview" && (
+        <section aria-label="预读">
+          <p className="script-note">
+            先认识这几个词，读正文时会轻松很多。点喇叭听读音。
+          </p>
+          <ul className="reader-glossary">
+            {passage.preview.map((term) => {
+              const gloss = passage.glossary.find((g) => g.term === term)!;
+              return (
+                <li key={term}>
+                  <button
+                    type="button"
+                    className="reader-inline-button"
+                    aria-label={`听 ${term}`}
+                    onClick={() => listen(term, false)}
+                  >
+                    <Volume2 size={16} aria-hidden="true" />
+                  </button>
+                  <strong lang="en">{term}</strong>
+                  <span>{gloss.zh}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="reader-actions">
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => setStep("read")}
+            >
+              开始精读
+            </button>
+          </div>
+        </section>
+      )}
+
+      {(step === "read" || step === "check") && (
+        <div className="reader-toolbar">
+          <label>
+            <input
+              type="checkbox"
+              checked={showChunks}
+              onChange={(event) => setShowChunks(event.target.checked)}
+            />
+            意群断句
+          </label>
+          {step === "read" && (
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={slow}
+                  onChange={(event) => setSlow(event.target.checked)}
+                />
+                慢速
+              </label>
+              {playing === null ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    void play(passage.sentences.map((_, index) => index))
+                  }
+                >
+                  <Play size={15} aria-hidden="true" /> 全文连播
+                </button>
+              ) : (
+                <>
+                  <button type="button" onClick={stop}>
+                    <Pause size={15} aria-hidden="true" /> 停止
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void play([playing], true)}
+                  >
+                    <Repeat size={15} aria-hidden="true" /> 循环这一句
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {(step === "read" || step === "check") && (
+        <>
+          <ReaderText
+            passage={passage}
+            showChunks={showChunks}
+            revealed={step === "read" ? revealed : new Set()}
+            marks={marks}
+            highlight={step === "read" ? highlight : undefined}
+            only={step === "check" ? segmentSet : undefined}
+            onWord={(next) => {
+              setPick(next);
+              if (step === "read")
+                void dispatch({ type: "aid", id: passage.id, aid: "lookup" });
+            }}
+            onPlay={step === "read" ? (index) => void play([index]) : undefined}
+            onTranslate={
+              step === "read"
+                ? (index) => {
+                    setRevealed((previous) => {
+                      const next = new Set(previous);
+                      if (next.has(index)) next.delete(index);
+                      else {
+                        next.add(index);
+                        void dispatch({
+                          type: "aid",
+                          id: passage.id,
+                          aid: "translation",
+                        });
+                      }
+                      return next;
+                    });
+                  }
+                : undefined
+            }
+          />
+          {pick && (
+            <WordCard
+              pick={pick}
+              onListen={listen}
+              onClose={() => setPick(null)}
+            />
+          )}
+          {step === "check" && <MarkLegend marks={marks} />}
+        </>
+      )}
+
+      {step === "read" && (
+        <>
+          <details className="reader-word-list">
+            <summary>本文词表（{passage.glossary.length}）</summary>
+            <ul className="reader-glossary">
+              {passage.glossary.map((gloss) => (
+                <li key={gloss.term}>
+                  <button
+                    type="button"
+                    className="reader-inline-button"
+                    aria-label={`听 ${gloss.term}`}
+                    onClick={() => listen(gloss.term, false)}
+                  >
+                    <Volume2 size={16} aria-hidden="true" />
+                  </button>
+                  <strong lang="en">{gloss.term}</strong>
+                  <span>{gloss.zh}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <div className="reader-actions">
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => setStep("questions")}
+            >
+              读懂了，做两道题
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === "questions" && (
+        <section aria-label="理解题" className="reader-questions">
+          {passage.questions.map((question, qi) => (
+            <fieldset key={qi}>
+              <legend>
+                {qi + 1}. {question.promptZh}
+              </legend>
+              {question.options.map((option, oi) => (
+                <label
+                  key={oi}
+                  className={
+                    submitted && oi === question.answer
+                      ? "is-answer"
+                      : submitted && answers[qi] === oi
+                        ? "is-wrong"
+                        : undefined
+                  }
+                >
+                  <input
+                    type="radio"
+                    name={`q${qi}`}
+                    checked={answers[qi] === oi}
+                    disabled={submitted}
+                    onChange={() =>
+                      setAnswers((list) =>
+                        list.map((value, index) => (index === qi ? oi : value)),
+                      )
+                    }
+                  />
+                  {option}
+                </label>
+              ))}
+              {submitted && (
+                <p className="script-note">
+                  {answers[qi] === question.answer
+                    ? "✓ 选对了。"
+                    : "再看看原文："}
+                  {question.whyZh}
+                </p>
+              )}
+            </fieldset>
+          ))}
+          <div className="reader-actions">
+            {!submitted ? (
+              <button
+                type="button"
+                className="primary-button"
+                disabled={answers.some((a) => a === null)}
+                onClick={() => {
+                  setSubmitted(true);
+                  void dispatch({
+                    type: "questions",
+                    id: passage.id,
+                    answered: passage.questions.length,
+                    correct: passage.questions.filter(
+                      (question, index) => answers[index] === question.answer,
+                    ).length,
+                  });
+                }}
+              >
+                核对答案
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => setStep("check")}
+              >
+                开始朗读校验
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {step === "check" && (
+        <ReaderCheck
+          passage={passage}
+          segment={segment}
+          results={results}
+          api={api}
+          suspended={suspended}
+          notify={notify}
+          onSegment={(next) => {
+            setPick(null);
+            setSegment(next);
+          }}
+          onResult={(index, result) =>
+            setResults((previous) => ({ ...previous, [index]: result }))
+          }
+          onListen={listen}
+          onBeforeRecord={stop}
+          onFinish={() => void finishCheck()}
+        />
+      )}
+
+      {step === "summary" && (
+        <Summary
+          marked={
+            Object.keys(marks).length > 0 ? (
+              <>
+                <ReaderText
+                  passage={passage}
+                  showChunks={false}
+                  revealed={new Set()}
+                  marks={marks}
+                  onWord={setPick}
+                />
+                {pick && (
+                  <WordCard
+                    pick={pick}
+                    onListen={listen}
+                    onClose={() => setPick(null)}
+                  />
+                )}
+                <MarkLegend marks={marks} />
+              </>
+            ) : null
+          }
+          passage={passage}
+          checks={entry?.checks ?? []}
+          flagged={flagged}
+          questions={entry?.questions ?? null}
+          selfSmooth={entry?.selfSmooth ?? null}
+          onListen={listen}
+          onSelfSmooth={(value) =>
+            void dispatch({ type: "self-smooth", id: passage.id, value })
+          }
+          onAgain={() => {
+            setResults({});
+            setSegment(0);
+            setStep("check");
+          }}
+          onBack={onBack}
+        />
+      )}
+    </div>
+  );
+}
+
+function WordCard({
+  pick,
+  onListen,
+  onClose,
+}: {
+  pick: WordPick;
+  onListen: (text: string, slow: boolean) => void;
+  onClose: () => void;
+}) {
+  const term = pick.gloss?.term ?? pick.word;
+  return (
+    <aside className="reader-word-card" aria-live="polite" aria-label="释义">
+      <div>
+        <strong lang="en">{term}</strong>
+        <span>{pick.gloss ? pick.gloss.zh : "本文未收录这个词的释义"}</span>
+        {pick.mark && markLabel[pick.mark] && (
+          <small className={`reader-mark-tag mark-${pick.mark}`}>
+            {markLabel[pick.mark]}
+          </small>
+        )}
+      </div>
+      <div className="reader-word-actions">
+        <button type="button" onClick={() => onListen(pick.word, false)}>
+          <Volume2 size={15} aria-hidden="true" /> 听 {pick.word}
+        </button>
+        <button type="button" onClick={() => onListen(pick.word, true)}>
+          慢速
+        </button>
+        {pick.gloss &&
+          pick.gloss.term.toLowerCase() !== pick.word.toLowerCase() && (
+            <button
+              type="button"
+              onClick={() => onListen(pick.gloss!.term, false)}
+            >
+              听整个短语
+            </button>
+          )}
+        <button type="button" aria-label="关闭释义" onClick={onClose}>
+          <X size={15} aria-hidden="true" />
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+/** Explains only the kinds of marks on screen, so a transcript check never shows "读音匹配". */
+function MarkLegend({ marks }: { marks: Readonly<Record<string, WordMark>> }) {
+  const present = new Set(Object.values(marks));
+  const kinds = (Object.keys(markLabel) as WordMark[]).filter((kind) =>
+    present.has(kind),
+  );
+  if (!kinds.length) return null;
+  return (
+    <ul className="reader-legend" aria-label="标记说明">
+      {kinds.map((kind) => (
+        <li key={kind}>
+          <span className={`reader-word mark-${kind}`}>word</span>{" "}
+          {markLabel[kind]}
+        </li>
+      ))}
+      <li>没有标记：暂无法判断，或这段还没读</li>
+    </ul>
+  );
+}
+
+function Summary({
+  marked,
+  passage,
+  checks,
+  flagged,
+  questions,
+  selfSmooth,
+  onListen,
+  onSelfSmooth,
+  onAgain,
+  onBack,
+}: {
+  marked: ReactNode;
+  passage: ReaderPassage;
+  checks: ReaderCheckRecord[];
+  flagged: { word: string; mark: WordMark }[];
+  questions: { answered: number; correct: number } | null;
+  selfSmooth: string | null;
+  onListen: (text: string, slow: boolean) => void;
+  onSelfSmooth: (value: boolean) => void;
+  onAgain: () => void;
+  onBack: () => void;
+}) {
+  const latest = checks.at(-1);
+  const first = latest
+    ? checks.find((check) => check.source === latest.source)
+    : undefined;
+  const sourceText = {
+    phoneme: "跟读校验（音素对比）",
+    transcript: "识别文字对照（不判断读音）",
+    self: "录音回听（自查）",
+  };
+  return (
+    <section className="reader-summary" aria-label="小结">
+      {latest ? (
+        <>
+          <h2>这次朗读</h2>
+          <p>
+            方式：{sourceText[latest.source]} · 读了 {latest.segments}/
+            {passage.checkSegments.length} 段，共 {latest.words} 词。
+          </p>
+          {latest.source !== "self" && (
+            <ul className="reader-counts">
+              {latest.source === "phoneme" && (
+                <li>
+                  <strong>{latest.matched}</strong> 读音匹配
+                </li>
+              )}
+              <li>
+                <strong>{latest.review}</strong>{" "}
+                {latest.source === "phoneme" ? "可能读错" : "识别成别的词"}
+              </li>
+              <li>
+                <strong>{latest.omitted}</strong>{" "}
+                {latest.source === "phoneme" ? "可能漏读" : "识别文字里没有"}
+              </li>
+              {latest.source === "phoneme" && (
+                <li>
+                  <strong>{latest.uncertain}</strong> 暂无法判断
+                </li>
+              )}
+            </ul>
+          )}
+          {first && first !== latest && latest.source !== "self" && (
+            <p className="script-note">
+              和这篇第一次同方式朗读（{first.at.slice(0, 10)}
+              ）相比：标出的问题词从 {first.review + first.omitted} 个变为{" "}
+              {latest.review + latest.omitted} 个。读的段数不同时不能直接比较。
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="script-note">
+          还没有朗读记录。可以回到“朗读校验”读一遍。
+        </p>
+      )}
+
+      {marked}
+
+      {flagged.length > 0 && (
+        <>
+          <h2>这次标出的词</h2>
+          <ul className="reader-flagged">
+            {flagged.map(({ word, mark }) => (
+              <li key={word}>
+                <button type="button" onClick={() => onListen(word, false)}>
+                  <Volume2 size={15} aria-hidden="true" />{" "}
+                  <span lang="en">{word}</span>
+                </button>
+                <small className={`reader-mark-tag mark-${mark}`}>
+                  {markLabel[mark]}
+                </small>
+              </li>
+            ))}
+          </ul>
+          <p className="script-note">
+            这些是提示，不是判决：短词、连读、口音都可能让判断出错，觉得自己读得对就不必改。
+          </p>
+        </>
+      )}
+
+      {questions && (
+        <p>
+          理解题：选对 {questions.correct}/{questions.answered}。
+        </p>
+      )}
+
+      <label className="reader-self-check">
+        <input
+          type="checkbox"
+          checked={Boolean(selfSmooth)}
+          onChange={(event) => onSelfSmooth(event.target.checked)}
+        />
+        我自己觉得这篇读顺了（自评，只给你自己参考）
+      </label>
+
+      <div className="reader-actions">
+        <button type="button" className="primary-button" onClick={onAgain}>
+          再朗读一遍
+        </button>
+        <button type="button" onClick={onBack}>
+          选下一篇
+        </button>
+      </div>
+    </section>
+  );
+}

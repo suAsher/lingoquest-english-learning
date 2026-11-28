@@ -15,8 +15,10 @@ import ScriptStudio from "../scripts/ScriptStudio";
 import ScriptEntry from "./ScriptEntry";
 import type { ApiCall } from "../account/api";
 import RoleplayEntry from "../roleplay/RoleplayEntry";
+import ReaderEntry from "../reader/ReaderEntry";
 
 const RoleplayStudio = lazy(() => import("../roleplay/RoleplayStudio"));
+const ReaderStudio = lazy(() => import("../reader/ReaderStudio"));
 
 export default function StudyPages({
   page,
@@ -29,6 +31,7 @@ export default function StudyPages({
   practice,
   navigate,
   update,
+  updateProgress,
   notify,
   onManageProfiles,
   importBackup,
@@ -43,6 +46,7 @@ export default function StudyPages({
   practice: ReturnType<typeof usePracticeActions>;
   navigate: (page: Page) => void;
   update: ComponentProps<typeof LearningMine>["update"];
+  updateProgress: (change: (latest: Progress) => Progress) => Promise<boolean>;
   notify: (message: string) => void;
   onManageProfiles: () => void;
   importBackup: (next: Progress) => Promise<boolean>;
@@ -63,12 +67,29 @@ export default function StudyPages({
         <RoleplayStudio api={scriptsApi} notify={notify} suspended={suspended} />
       </Suspense>
     );
+  if (page === "reader")
+    return (
+      <Suspense fallback={<p className="script-note">正在打开分级朗读…</p>}>
+        <ReaderStudio
+          key={profileId}
+          progress={progress}
+          update={updateProgress}
+          api={scriptsApi}
+          notify={notify}
+          suspended={suspended}
+        />
+      </Suspense>
+    );
   if (page === "today")
     return (
       <PracticeHome
         progress={progress}
         leading={
           <>
+            <ReaderEntry
+              state={progress.reader}
+              onOpen={() => navigate("reader")}
+            />
             <ScriptEntry onOpen={() => navigate("scripts")} />
             <RoleplayEntry onOpen={() => navigate("roleplay")} />
             <CoachHome
@@ -122,6 +143,10 @@ export default function StudyPages({
         onManageProfiles={onManageProfiles}
         importBackup={importBackup}
       >
+        <ReaderEntry
+          state={progress.reader}
+          onOpen={() => navigate("reader")}
+        />
         <ScriptEntry onOpen={() => navigate("scripts")} />
         <RoleplayEntry onOpen={() => navigate("roleplay")} />
         <ConversationWeek

@@ -61,6 +61,7 @@ export interface Progress {
   conversation?: import("../conversation/types").ConversationState;
   practice?: import("../practice/types").PracticeState;
   harbor?: import("../harbor/types").HarborState;
+  reader?: import("../reader/types").ReaderState;
 }
 import type { ExperienceState } from "../experience/types";
 import type { GameState } from "../games/types";
