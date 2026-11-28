@@ -115,7 +115,7 @@ function registerUserChanges(app, ctx) {
         mfa_pending=NULL,mfa_pending_expires=NULL,mfa_counter=-1,recovery_hashes='[]',updated_at=? WHERE id=?`)
         .run(`deleted-${target.id}@invalid.example`, timestamp, target.id);
       cancelChallenges(db, target.id);
-      for (const table of ['cloud_progress', 'progress_snapshots', 'activation_tokens', 'personal_scripts', 'personal_script_tombstones', 'pronunciation_usage']) {
+      for (const table of ['cloud_progress', 'progress_snapshots', 'activation_tokens', 'personal_scripts', 'personal_script_tombstones', 'pronunciation_usage', 'roleplay_sessions', 'roleplay_usage', 'roleplay_cards']) {
         if (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").get(table)) db.prepare(`DELETE FROM ${table} WHERE user_id=?`).run(target.id);
       }
       db.prepare('UPDATE membership_grants SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL').run(timestamp, target.id);

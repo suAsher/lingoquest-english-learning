@@ -33,3 +33,15 @@ await build({
 process.stdout.write(
   "Built server personal-script validation from the shared schema.\n",
 );
+await build({
+  entryPoints: [resolve(root, "src/roleplay/runtime.ts")],
+  outfile: resolve(root, "server/runtime/roleplay-validator.mjs"),
+  bundle: true,
+  platform: "node",
+  target: "node22",
+  format: "esm",
+  sourcemap: false,
+});
+process.stdout.write(
+  "Built server role-play validation from the shared schema.\n",
+);

@@ -24,6 +24,7 @@ import { Ring, SectionHeading, speak } from "./ui";
 
 export type Page =
   | "scripts"
+  | "roleplay"
   | "practice"
   | "legacy"
   | "feed"

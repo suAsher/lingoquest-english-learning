@@ -169,7 +169,9 @@ export function LearningApp({
   const [page, setPage] = useState<Page>(() =>
     window.location.hash === "#/scripts"
       ? "scripts"
-      : new URLSearchParams(window.location.search).get("view") === "feed"
+      : window.location.hash === "#/roleplay"
+        ? "roleplay"
+        : new URLSearchParams(window.location.search).get("view") === "feed"
         ? "feed"
         : "today",
   );
@@ -286,11 +288,12 @@ export function LearningApp({
   const navigate = (next: Page) => {
     if (!canLeaveScripts()) return;
     setPage(next);
-    if (next === "scripts" || window.location.hash === "#/scripts")
+    const hashed = (value: string) => value === "scripts" || value === "roleplay";
+    if (hashed(next) || hashed(window.location.hash.slice(2)))
       window.history.replaceState(
         null,
         "",
-        `${window.location.pathname}${window.location.search}${next === "scripts" ? "#/scripts" : ""}`,
+        `${window.location.pathname}${window.location.search}${hashed(next) ? `#/${next}` : ""}`,
       );
     window.scrollTo?.({ top: 0, behavior: "instant" });
   };

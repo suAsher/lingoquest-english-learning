@@ -81,10 +81,11 @@ export function safeEqual(a, b) {
   return first.length === second.length && timingSafeEqual(first, second);
 }
 
-const CIPHER_CONTEXT = Buffer.from('LingoQuest:mfa:v1');
-
-export function createCipher(secretKey) {
+// The default context keeps every existing MFA ciphertext readable.
+export function createCipher(secretKey, context = 'LingoQuest:mfa:v1') {
   if (typeof secretKey !== 'string' || Buffer.byteLength(secretKey) < 32) throw new Error('Invalid encryption key');
+  if (typeof context !== 'string' || !/^LingoQuest:[a-z-]+:v\d+$/.test(context)) throw new Error('Invalid cipher context');
+  const CIPHER_CONTEXT = Buffer.from(context);
   const key = createHash('sha256').update(secretKey).digest();
   return Object.freeze({
     encrypt(value) {

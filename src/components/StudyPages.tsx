@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { lazy, Suspense, type ComponentProps } from "react";
 import type { Page } from "./Dashboard";
 import type { Progress } from "../learning/types";
 import type { useCoachActions } from "../hooks/useCoachActions";
@@ -14,6 +14,9 @@ import LearningMine from "./LearningMine";
 import ScriptStudio from "../scripts/ScriptStudio";
 import ScriptEntry from "./ScriptEntry";
 import type { ApiCall } from "../account/api";
+import RoleplayEntry from "../roleplay/RoleplayEntry";
+
+const RoleplayStudio = lazy(() => import("../roleplay/RoleplayStudio"));
 
 export default function StudyPages({
   page,
@@ -54,6 +57,12 @@ export default function StudyPages({
         notify={notify}
       />
     );
+  if (page === "roleplay")
+    return (
+      <Suspense fallback={<p className="script-note">正在打开职场对练…</p>}>
+        <RoleplayStudio api={scriptsApi} notify={notify} suspended={suspended} />
+      </Suspense>
+    );
   if (page === "today")
     return (
       <PracticeHome
@@ -61,6 +70,7 @@ export default function StudyPages({
         leading={
           <>
             <ScriptEntry onOpen={() => navigate("scripts")} />
+            <RoleplayEntry onOpen={() => navigate("roleplay")} />
             <CoachHome
               progress={progress}
               onMinutes={coach.minutes}
@@ -113,6 +123,7 @@ export default function StudyPages({
         importBackup={importBackup}
       >
         <ScriptEntry onOpen={() => navigate("scripts")} />
+        <RoleplayEntry onOpen={() => navigate("roleplay")} />
         <ConversationWeek
           state={progress.conversation}
           profileId={profileId}

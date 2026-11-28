@@ -1,0 +1,249 @@
+.roleplay-studio h2 {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  margin: 24px 0 10px;
+}
+.roleplay-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #fff8ec;
+  border: 1px solid #ecd9b8;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 16px 0;
+}
+.roleplay-scenarios {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.roleplay-scenarios li,
+.roleplay-brief,
+.roleplay-compose,
+.roleplay-debrief section,
+.roleplay-cards {
+  background: #fff;
+  border: 1px solid #e1e8dd;
+  border-radius: 20px;
+  padding: 18px 20px;
+}
+.roleplay-scenarios li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.roleplay-scenarios h2 {
+  margin: 0;
+}
+.roleplay-scenarios p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  flex: 1;
+}
+.roleplay-scenarios small,
+.roleplay-turn small,
+.roleplay-objectives small {
+  color: #68776d;
+  font-size: 12px;
+}
+.roleplay-scenarios .primary-button {
+  align-self: flex-start;
+}
+.roleplay-brief h1 {
+  margin: 4px 0 8px;
+  font-size: 22px;
+}
+.roleplay-brief p {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.roleplay-objectives {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.roleplay-objectives li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #5b6c63;
+}
+.roleplay-objectives li.is-met {
+  color: #214c3a;
+}
+.roleplay-objectives q {
+  flex-basis: 100%;
+  margin-left: 22px;
+  font-size: 13px;
+  color: #285342;
+}
+.roleplay-transcript {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.roleplay-turn {
+  max-width: min(640px, 88%);
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  align-items: start;
+}
+.roleplay-turn.is-partner {
+  background: #fff;
+  border: 1px solid #e1e8dd;
+  align-self: flex-start;
+}
+.roleplay-turn.is-user {
+  background: #e5f1e9;
+  align-self: flex-end;
+}
+.roleplay-turn.is-waiting p {
+  color: #68776d;
+}
+.roleplay-speaker {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: #68776d;
+}
+.roleplay-turn p {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.roleplay-compose label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.roleplay-compose textarea,
+.roleplay-cards textarea {
+  width: 100%;
+  border: 1px solid #d7e2d8;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+.roleplay-hints ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.roleplay-caution {
+  background: #fff8ec;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.roleplay-summary {
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 16px 0;
+}
+.roleplay-debrief section {
+  margin-top: 14px;
+}
+.roleplay-debrief section h2 {
+  margin-top: 0;
+}
+.roleplay-suggestions,
+.roleplay-expressions {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 14px;
+}
+.roleplay-expressions {
+  list-style: none;
+  padding: 0;
+}
+.roleplay-suggestions p {
+  margin: 4px 0;
+}
+.roleplay-suggestions del {
+  color: #88351d;
+}
+.roleplay-suggestions ins {
+  color: #214c3a;
+  text-decoration: none;
+  font-weight: 600;
+}
+.roleplay-suggestions small {
+  color: #5b6c63;
+}
+.roleplay-tag {
+  display: inline-block;
+  font-size: 11px;
+  background: #eef3ee;
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: #285342;
+}
+.roleplay-expressions label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.roleplay-expressions label > span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.roleplay-recent {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.roleplay-recent li {
+  display: flex;
+  gap: 8px;
+}
+.roleplay-recent li button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+}
+.roleplay-cards h1 {
+  font-size: 22px;
+  margin: 6px 0 14px;
+}
+.roleplay-cards label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.roleplay-card-answer {
+  margin-top: 12px;
+}
+@media (max-width: 640px) {
+  .roleplay-turn {
+    max-width: 100%;
+  }
+  .roleplay-scenarios li,
+  .roleplay-brief,
+  .roleplay-compose,
+  .roleplay-debrief section,
+  .roleplay-cards {
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+}

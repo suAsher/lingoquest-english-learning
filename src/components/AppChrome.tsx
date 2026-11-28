@@ -101,6 +101,7 @@ export function AppTopbar({
       speak: "口语角",
       legacy: "课程与游戏",
       scripts: "我的讲稿",
+      roleplay: "职场对练",
     }[
       page as
         | "daily"
@@ -110,6 +111,7 @@ export function AppTopbar({
         | "speak"
         | "legacy"
         | "scripts"
+        | "roleplay"
     ];
   return (
     <header className="topbar">

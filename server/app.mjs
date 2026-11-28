@@ -9,15 +9,19 @@ import { initializeBilling } from "./billing.mjs";
 import { initializeProgress } from "./progress.mjs";
 import { initializePersonalScripts } from "./personal-scripts.mjs";
 import { initializePronunciation } from "./pronunciation.mjs";
+import { initializeRoleplay } from "./roleplay.mjs";
 
 export async function createApp({
   config = readConfig(),
   db: suppliedDb,
   now = () => new Date(),
   pronunciationFetch,
+  roleplayFetch,
 } = {}) {
   if (config.production && pronunciationFetch)
     throw new Error("Test speech transports are disabled in production.");
+  if (config.production && roleplayFetch)
+    throw new Error("Test model transports are disabled in production.");
   const db = suppliedDb ?? openDatabase(config.database);
   const app = Fastify({
     logger: false,
@@ -33,6 +37,7 @@ export async function createApp({
     now,
     audit: createAudit(db, now),
     pronunciationFetch,
+    roleplayFetch,
   };
   const rate = createRateLimiter(ctx);
   app.decorate("context", ctx);
@@ -75,6 +80,7 @@ export async function createApp({
     initializeProgress(app, ctx);
     initializePersonalScripts(app, ctx);
     initializePronunciation(app, ctx);
+    initializeRoleplay(app, ctx);
     app.get("/api/health", () => {
       db.prepare("SELECT 1").get();
       return { success: true, data: { status: "ok", version: "0.16.0" } };
