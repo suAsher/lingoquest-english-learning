@@ -6,6 +6,16 @@
 
 2026-10-27 首次部署到 `ssh tengxun`。使用 HTTPS；原有 80 端口 OpenClaw 代理保留，未替换其首页。纯 IP 和带版本参数的地址指向同一应用，版本参数不划分用户会话，也不需要另装图标。
 
+## v0.17.0 职场对练代码已上线（默认关闭）
+
+**2026-11-28 已升级前端和API。** 职场对练入口和页面已上线；服务器尚未配置模型（`LINGOQUEST_LLM_ENABLED`未设置），登录用户看到“尚未开通”，不会调用任何模型服务。语音服务未改动，仍为0.16.0。
+
+- 发布：前端 `2d1ab9720951ea9e`（归档SHA256 `2d1ab9720951ea9e591342c93606a1caa260763591a154964735302f649cb6a3`），API `0.17.0-81beaf2b3512`（归档SHA256 `81beaf2b3512404d74a89a53853d29eb17240cfcc7e20893024e43a7b8fd8e15`）。上一版前端 `fc1640efe066a4d4`、API `0.16.0-07a3b098b912` 保留，指针见 `previous-release-0.17.0.txt`、`previous-api-0.17.0.txt`。
+- 服务器Node22 `npm ci` 后API测试127项通过；本机前端1,385项通过。API启动后新增 `roleplay_sessions`、`roleplay_usage`、`roleplay_totals`、`roleplay_cards` 四张表，原有表未改动。
+- 公网首页与SW与本地构建逐字节一致；4个构建资源均返回200；`/api/health` 返回0.17.0；未登录访问对练接口返回401；媒体Range返回206。
+- 备份：数据库 `/var/lib/lingoquest/backups/pre-roleplay-0.17.0.sqlite`（完整性检查ok）；私有环境 `/opt/lingoquest/backups/api-env-pre-roleplay-0.17.0`（0600）；Nginx `/opt/lingoquest/backups/nginx-pre-roleplay-0.17.0.conf`（未修改Nginx）。
+- 开通：把 `server/roleplay.env.example` 中的 `LINGOQUEST_LLM_*` 加入 `/etc/lingoquest/api.env` 后重启API。回滚：原子切回上述前端与API指针并重启API；旧API忽略新增四张表，不需要恢复数据库。
+
 ## v0.16.0 跟读校验已上线
 
 **2026-11-11 已升级前端、API和独立语音服务，通过公网真实录音链路验证。** 原地址、账号、安装图标与讲稿继续使用。“我的讲稿 → 单词／逐句 → 跟读校验”：同意本次录音上传本站，听示范、开始跟读、结束校验，再点词重练。见 [使用说明](pronunciation.md)。
