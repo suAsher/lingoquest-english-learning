@@ -34,6 +34,42 @@ export interface ListenEpisode {
   patterns: ListenPattern[];
   glossary: { term: string; zh: string }[];
 }
+/** Speaking drill for one pattern: the fixed words and two situations to use it in. */
+export interface ListenDrill {
+  frame: string[];
+  situations: { zh: string; sample: string }[];
+}
+export interface ListenSpeak {
+  qEn: string;
+  qZh: string;
+  sample: string;
+  keywords: string[];
+}
+export interface ListenRetell {
+  keywords: string[];
+  sample: string;
+  sampleZh: string;
+}
+export interface ListenEpisodeExtra {
+  n: number;
+  patterns: ListenDrill[];
+  speak: ListenSpeak[];
+  retell: ListenRetell;
+}
+/** An unseen dialogue, listened to without text, to check progress honestly. */
+export interface ListenCheck {
+  after: number;
+  level: "L1" | "L2";
+  titleZh: string;
+  sceneZh: string;
+  lines: ListenLine[];
+  questions: ListenQuestion[];
+}
+export interface ListenExtras {
+  id: string;
+  episodes: ListenEpisodeExtra[];
+  checks: ListenCheck[];
+}
 export interface ListenStory {
   id: string;
   titleZh: string;
@@ -41,6 +77,7 @@ export interface ListenStory {
   introZh: string;
   characters: ListenCharacter[];
   episodes: ListenEpisode[];
+  extras?: ListenExtras;
 }
 
 /** Small index shipped with the main bundle; full stories load on demand. */
@@ -56,13 +93,15 @@ export interface ListenCatalogStory {
     level: "L1" | "L2";
     lines: number;
   }[];
+  checks: { after: number; level: "L1" | "L2"; titleZh: string }[];
 }
 
 export const LISTEN_STEPS = [
   "blind",
   "study",
   "dictation",
-  "shadow",
+  "pattern",
+  "speak",
   "summary",
 ] as const;
 export type ListenStep = (typeof LISTEN_STEPS)[number];
@@ -77,10 +116,31 @@ export interface ListenEpisodeProgress {
   reveals: number;
   lookups: number;
   dictation: { total: number; firstTry: number; shown: number } | null;
+  /** Pattern drills: items done and how many were right on the first check. */
+  pattern: { items: number; firstTry: number } | null;
+  /**
+   * Speaking: keyword coverage is a text check of typed or transcribed answers, and
+   * `selfOk` is the learner's own judgement — neither is a speaking score.
+   */
+  speak: {
+    answers: number;
+    keywordHits: number;
+    keywordTotal: number;
+    selfOk: number;
+  } | null;
   /** Day the episode was finished (YYYY-MM-DD). */
   done: string | null;
 }
 
+export interface ListenCheckResult {
+  at: string;
+  plays: number;
+  correct: number;
+  total: number;
+}
+
 export interface ListenState {
   episodes: Record<string, ListenEpisodeProgress>;
+  /** Stage-check attempts by check id, oldest first. Only the first is truly "unseen". */
+  checks?: Record<string, ListenCheckResult[]>;
 }

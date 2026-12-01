@@ -14,6 +14,9 @@ const VOICES = new Set([
   "Rishi",
 ]);
 const WORD = /[A-Za-z]+(?:['’][A-Za-z]+)*/g;
+const UNSAFE = /[\u0000-\u001f]/;
+const tokens = (text) =>
+  (text.match(WORD) ?? []).map((word) => word.toLowerCase().replace(/’/g, "'"));
 
 export function checkStory(story) {
   const fail = (message) => {
@@ -31,7 +34,7 @@ export function checkStory(story) {
     if (!["L1", "L2"].includes(episode.level)) fail(`${tag} level`);
     for (const line of episode.lines) {
       if (!who.has(line.who) || !line.en || !line.zh) fail(`${tag} line`);
-      if (line.en.length > 160 || /[\u0000-\u001f]/.test(line.en))
+      if (line.en.length > 160 || UNSAFE.test(line.en))
         fail(`${tag} unsafe line`);
     }
     if (episode.questions.length !== 2) fail(`${tag} questions`);
@@ -54,7 +57,71 @@ export function checkStory(story) {
   return story;
 }
 
-export function buildCatalog(stories) {
+/** Drills, speaking tasks and stage checks must line up with the storyline they extend. */
+export function checkExtras(story, extras) {
+  const fail = (message) => {
+    throw new Error(`${story.id} extras: ${message}`);
+  };
+  if (extras.id !== story.id) fail("id differs");
+  if (extras.episodes.length !== story.episodes.length) fail("episode count");
+  const who = new Set(story.characters.map((item) => item.id));
+  extras.episodes.forEach((extra, index) => {
+    const episode = story.episodes[index];
+    const tag = `episode ${index + 1}`;
+    if (extra.n !== episode.n || extra.patterns.length !== 3)
+      fail(`${tag} shape`);
+    extra.patterns.forEach((drill, pi) => {
+      if (drill.situations.length !== 2 || !drill.frame.length)
+        fail(`${tag} drill shape`);
+      for (const text of [
+        ...episode.patterns[pi].examples.map((item) => item.en),
+        ...drill.situations.map((item) => item.sample),
+      ]) {
+        if (text.length > 160 || UNSAFE.test(text)) fail(`${tag} unsafe text`);
+        if (!drill.frame.every((word) => tokens(text).includes(word)))
+          fail(`${tag} frame ${drill.frame} missing in "${text}"`);
+      }
+    });
+    if (extra.speak.length !== 2) fail(`${tag} speak`);
+    for (const item of extra.speak) {
+      if (
+        UNSAFE.test(item.qEn + item.sample) ||
+        item.qEn.length > 160 ||
+        item.sample.length > 200
+      )
+        fail(`${tag} unsafe speak text`);
+      if (!item.keywords.every((word) => tokens(item.sample).includes(word)))
+        fail(`${tag} speak keywords`);
+    }
+    if (
+      extra.retell.sample.length > 500 ||
+      UNSAFE.test(extra.retell.sample) ||
+      !extra.retell.keywords.every((word) =>
+        tokens(extra.retell.sample).includes(word),
+      )
+    )
+      fail(`${tag} retell`);
+  });
+  if (extras.checks.map((check) => check.after).join() !== "4,8")
+    fail("checks");
+  for (const check of extras.checks) {
+    if (check.questions.length !== 4) fail("check questions");
+    for (const question of check.questions)
+      if (question.options.length !== 3 || question.answer !== 0)
+        fail("check question shape (correct option first)");
+    for (const line of check.lines)
+      if (
+        !who.has(line.who) ||
+        !line.en ||
+        line.en.length > 160 ||
+        UNSAFE.test(line.en)
+      )
+        fail("check line");
+  }
+  return extras;
+}
+
+export function buildCatalog(stories, extras = {}) {
   return stories.map((story) => ({
     id: story.id,
     titleZh: story.titleZh,
@@ -66,6 +133,11 @@ export function buildCatalog(stories) {
       titleEn: episode.titleEn,
       level: episode.level,
       lines: episode.lines.length,
+    })),
+    checks: (extras[story.id]?.checks ?? []).map((check) => ({
+      after: check.after,
+      level: check.level,
+      titleZh: check.titleZh,
     })),
   }));
 }
@@ -84,14 +156,22 @@ if (
     ...ids.filter((id) => !ORDER.includes(id)).sort(),
   ];
   const stories = [];
+  const extras = {};
   for (const id of sorted) {
     const story = JSON.parse(
       await readFile(resolve(folder, `${id}.json`), "utf8"),
     );
     if (story.id !== id) throw new Error(`${id}: file name and id differ`);
     stories.push(checkStory(story));
+    extras[id] = checkExtras(
+      story,
+      JSON.parse(
+        await readFile(resolve(root, `src/listen/extras/${id}.json`), "utf8"),
+      ),
+    );
   }
-  const serialized = JSON.stringify(buildCatalog(stories), null, 1) + "\n";
+  // Compact on purpose: formatters must not rewrite a generated file.
+  const serialized = JSON.stringify(buildCatalog(stories, extras)) + "\n";
   const target = resolve(root, "src/listen/catalog.json");
   const episodes = stories.reduce(
     (sum, story) => sum + story.episodes.length,
@@ -102,7 +182,9 @@ if (
       throw new Error(
         "Listening catalog is stale. Run node scripts/build-listen-data.mjs.",
       );
-    console.log(`Verified ${stories.length} storylines, ${episodes} episodes.`);
+    console.log(
+      `Verified ${stories.length} storylines, ${episodes} episodes, ${stories.length * 2} stage checks.`,
+    );
   } else {
     await writeFile(target, serialized);
     console.log(

@@ -1,11 +1,13 @@
-import { isEpisodeId, listenCatalog, episodeId } from "./catalog";
+import { episodeId, isCheckId, isEpisodeId, listenCatalog } from "./catalog";
 import {
   LISTEN_STEPS,
+  type ListenCheckResult,
   type ListenEpisodeProgress,
   type ListenState,
   type ListenStep,
 } from "./types";
 
+export const MAX_CHECK_ATTEMPTS = 5;
 const INVALID = "听力记录格式无效，请保留备份后重试。";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -58,7 +60,31 @@ function parseEpisode(value: unknown): ListenEpisodeProgress {
     };
     if (dictation.firstTry + dictation.shown > dictation.total) fail();
   }
-  if (!LISTEN_STEPS.includes(raw.step as ListenStep)) fail();
+  // Records saved before 0.21 have no pattern or speak fields.
+  let pattern: ListenEpisodeProgress["pattern"] = null;
+  if (raw.pattern !== null && raw.pattern !== undefined) {
+    const item = object(raw.pattern);
+    pattern = {
+      items: count(item.items, 30),
+      firstTry: count(item.firstTry, 30),
+    };
+    if (pattern.firstTry > pattern.items) fail();
+  }
+  let speak: ListenEpisodeProgress["speak"] = null;
+  if (raw.speak !== null && raw.speak !== undefined) {
+    const item = object(raw.speak);
+    speak = {
+      answers: count(item.answers, 10),
+      keywordHits: count(item.keywordHits, 60),
+      keywordTotal: count(item.keywordTotal, 60),
+      selfOk: count(item.selfOk, 10),
+    };
+    if (speak.keywordHits > speak.keywordTotal || speak.selfOk > speak.answers)
+      fail();
+  }
+  // "shadow" was a step of its own before 0.21; it now lives inside "speak".
+  const step = raw.step === "shadow" ? "speak" : raw.step;
+  if (!LISTEN_STEPS.includes(step as ListenStep)) fail();
   if (
     raw.done !== null &&
     (typeof raw.done !== "string" || !DAY.test(raw.done))
@@ -67,25 +93,50 @@ function parseEpisode(value: unknown): ListenEpisodeProgress {
   return {
     openedAt: timestamp(raw.openedAt),
     lastAt: timestamp(raw.lastAt),
-    step: raw.step as ListenStep,
+    step: step as ListenStep,
     blind,
     reveals: count(raw.reveals),
     lookups: count(raw.lookups),
     dictation,
+    pattern,
+    speak,
     done: raw.done as string | null,
   };
 }
 
+function parseCheckResult(value: unknown): ListenCheckResult {
+  const raw = object(value);
+  const result = {
+    at: timestamp(raw.at),
+    plays: count(raw.plays, 20),
+    correct: count(raw.correct, 10),
+    total: count(raw.total, 10),
+  };
+  if (result.correct > result.total) fail();
+  return result;
+}
+
 export function parseListenState(value: unknown): ListenState {
-  const entries = Object.entries(object(object(value).episodes));
+  const raw = object(value);
+  const entries = Object.entries(object(raw.episodes));
   if (entries.length > 2000) fail();
-  // Retired episodes are dropped instead of failing the whole backup.
+  const checks =
+    raw.checks === undefined ? [] : Object.entries(object(raw.checks));
+  if (checks.length > 500) fail();
+  // Retired episodes and checks are dropped instead of failing the whole backup.
+  const kept = checks
+    .filter(([id]) => isCheckId(id))
+    .map(([id, list]): [string, ListenCheckResult[]] => {
+      if (!Array.isArray(list) || list.length > MAX_CHECK_ATTEMPTS) fail();
+      return [id, list.map(parseCheckResult)];
+    });
   return {
     episodes: Object.fromEntries(
       entries
         .filter(([id]) => isEpisodeId(id))
         .map(([id, entry]) => [id, parseEpisode(entry)]),
     ),
+    ...(kept.length ? { checks: Object.fromEntries(kept) } : {}),
   };
 }
 
@@ -109,6 +160,15 @@ export type ListenEvent =
       firstTry: number;
       shown: number;
     }
+  | { type: "pattern"; id: string; items: number; firstTry: number }
+  | {
+      type: "speak";
+      id: string;
+      answers: number;
+      keywordHits: number;
+      keywordTotal: number;
+      selfOk: number;
+    }
   | { type: "done"; id: string; day: string };
 
 export function applyListenEvent(
@@ -126,6 +186,8 @@ export function applyListenEvent(
     reveals: 0,
     lookups: 0,
     dictation: null,
+    pattern: null,
+    speak: null,
     done: null,
   };
   let next = previous;
@@ -167,13 +229,54 @@ export function applyListenEvent(
         },
       };
       break;
+    case "pattern":
+      next = {
+        ...previous,
+        pattern: {
+          items: Math.min(event.items, 30),
+          firstTry: Math.min(event.firstTry, event.items, 30),
+        },
+      };
+      break;
+    case "speak":
+      next = {
+        ...previous,
+        speak: {
+          answers: Math.min(event.answers, 10),
+          keywordHits: Math.min(event.keywordHits, event.keywordTotal, 60),
+          keywordTotal: Math.min(event.keywordTotal, 60),
+          selfOk: Math.min(event.selfOk, event.answers, 10),
+        },
+      };
+      break;
     case "done":
       next = { ...previous, step: "summary", done: previous.done ?? event.day };
       break;
   }
   return {
+    ...base,
     episodes: { ...base.episodes, [event.id]: { ...next, lastAt: now } },
   };
+}
+
+/** Record one stage-check attempt. Early attempts are kept so the first stays visible. */
+export function recordCheck(
+  state: ListenState | undefined,
+  id: string,
+  result: Omit<ListenCheckResult, "at">,
+  now = new Date().toISOString(),
+): ListenState {
+  const base = state ?? createListenState();
+  if (!isCheckId(id)) return base;
+  const previous = base.checks?.[id] ?? [];
+  if (previous.length >= MAX_CHECK_ATTEMPTS) return base;
+  const entry: ListenCheckResult = {
+    at: now,
+    plays: Math.min(result.plays, 20),
+    total: Math.min(result.total, 10),
+    correct: Math.min(result.correct, result.total, 10),
+  };
+  return { ...base, checks: { ...base.checks, [id]: [...previous, entry] } };
 }
 
 /** Continue the latest unfinished episode; otherwise the next unopened one, story by story. */

@@ -11,7 +11,7 @@ import HomeToday, { activeDays } from "../home/HomeToday";
 import { createInitialProgress, localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import { parseProgressData } from "../learning/validation";
-import { episodeId, listenCatalog } from "./catalog";
+import { checkId, episodeId, listenCatalog } from "./catalog";
 import { loadStory } from "./stories";
 import ListenStudio from "./ListenStudio";
 import {
@@ -25,6 +25,7 @@ vi.mock("./player", () => ({
   playLines: vi.fn(async () => true),
   stopListening: vi.fn(),
 }));
+vi.mock("../conversation/SpeechDraft", () => ({ default: () => null }));
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 
 let latest: Progress;
@@ -59,6 +60,10 @@ describe("listening content", () => {
       expect(item.episodes.map((episode) => episode.lines)).toEqual(
         story.episodes.map((episode) => episode.lines.length),
       );
+      expect(item.checks.map((check) => check.after)).toEqual([4, 8]);
+      expect(story.extras!.episodes).toHaveLength(8);
+      for (const check of story.extras!.checks)
+        for (const question of check.questions) expect(question.answer).toBe(0);
       const ids = new Set(story.characters.map((character) => character.id));
       for (const episode of story.episodes) {
         expect(episode.lines.every((line) => ids.has(line.who))).toBe(true);
@@ -211,12 +216,69 @@ describe("ListenStudio", () => {
         );
         fireEvent.click(screen.getByRole("button", { name: "检查" }));
       } else fireEvent.click(screen.getByRole("button", { name: "看答案" }));
-      fireEvent.click(screen.getByRole("button", { name: /下一句|去跟读/ }));
+      fireEvent.click(screen.getByRole("button", { name: /下一句|去练句型/ }));
     }
     expect(latest.listen!.episodes[id].dictation).toEqual({
       total: 3,
       firstTry: 1,
       shown: 2,
+    });
+
+    // Pattern drills: arrange, say it with other words, use it in a situation.
+    const extra = story.extras!.episodes[0];
+    const answerWith = (text: string) => {
+      fireEvent.change(screen.getByRole("textbox"), {
+        target: { value: text },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "核对" }));
+    };
+    episode.patterns.forEach((pattern, index) => {
+      fireEvent.click(screen.getByRole("button", { name: "排不出来" }));
+      fireEvent.click(screen.getByRole("button", { name: "下一项" }));
+      answerWith(pattern.examples[1].en);
+      expect(screen.getByText("和参考说法一致。")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "下一项" }));
+      // A wrong pattern on the last situation is reported, not accepted.
+      answerWith(
+        index === 2
+          ? "I do not know"
+          : extra.patterns[index].situations[0].sample,
+      );
+      if (index === 2)
+        expect(screen.getByText(/还没用上句型里的/)).toBeTruthy();
+      fireEvent.click(
+        screen.getByRole("button", { name: /下一项|去开口回答/ }),
+      );
+    });
+    expect(latest.listen!.episodes[id].pattern).toEqual({
+      items: 9,
+      firstTry: 5,
+    });
+
+    // Speaking: two questions answered, the retelling skipped.
+    for (const question of extra.speak) {
+      answerWith(question.sample);
+      expect(
+        screen.getByText(
+          new RegExp(
+            `用到关键词 ${question.keywords.length}/${question.keywords.length} 个`,
+          ),
+        ),
+      ).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "我说出来了" }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: "说不出来，看参考" }));
+    expect(screen.getByText(extra.retell.sampleZh)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "还不行，下次再练" }));
+    const spoken = extra.speak.reduce(
+      (sum, item) => sum + item.keywords.length,
+      0,
+    );
+    expect(latest.listen!.episodes[id].speak).toEqual({
+      answers: 2,
+      keywordHits: spoken,
+      keywordTotal: spoken + extra.retell.keywords.length,
+      selfOk: 2,
     });
 
     expect(screen.getByText(/登录后可以用跟读校验/)).toBeTruthy();
@@ -225,6 +287,45 @@ describe("ListenStudio", () => {
     fireEvent.click(screen.getByRole("button", { name: "完成这一集" }));
     expect(latest.listen!.episodes[id].done).toBe(localDate());
     expect(screen.getByRole("button", { name: "下一集" })).toBeTruthy();
+  });
+});
+
+describe("stage check", () => {
+  it("plays an unseen dialogue at most twice, hides the text, and records the first attempt", async () => {
+    const story = await loadStory("work");
+    const check = story.extras!.checks[0];
+    render(<Harness />);
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /听完第 4 集后/ })[0],
+    );
+    expect(
+      await screen.findByRole("heading", { name: check.titleZh }),
+    ).toBeTruthy();
+    expect(screen.queryByText(check.lines[0].en)).toBeNull();
+    expect(screen.getByRole("button", { name: "提交" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "播放对话" }));
+    check.questions.forEach((question, index) =>
+      fireEvent.click(
+        screen.getByLabelText(
+          index === 3 ? question.options[1] : question.options[0],
+        ),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "提交" }));
+    expect(latest.listen!.checks![checkId("work", 4)]).toEqual([
+      expect.objectContaining({ plays: 1, correct: 3, total: 4 }),
+    ]);
+    expect(screen.getByText(check.lines[0].en)).toBeTruthy();
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "返回剧集列表" }).at(-1)!,
+    );
+    expect(screen.getAllByRole("button", { name: /首次 3\/4/ })).toHaveLength(
+      1,
+    );
   });
 });
 

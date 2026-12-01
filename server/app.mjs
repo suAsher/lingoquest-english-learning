@@ -83,7 +83,7 @@ export async function createApp({
     initializeRoleplay(app, ctx);
     app.get("/api/health", () => {
       db.prepare("SELECT 1").get();
-      return { success: true, data: { status: "ok", version: "0.20.0" } };
+      return { success: true, data: { status: "ok", version: "0.21.0" } };
     });
     app.get("/api/config", () => {
       const payments = db

@@ -1,6 +1,8 @@
 """Render listening-episode narration with local macOS voices (no network APIs).
 
 public/media/listen/<story>/<episode>-<line>.m4a — each character keeps one voice.
+Drill examples (p), situation samples (s), questions (q), answers (a), retellings (r)
+and stage-check lines (c) sit beside them.
 L1 episodes are read a little slower than L2. Synthesized speech, not human recordings.
 A receipt records the text+voice+rate each file was made from; `--check` fails when
 audio is missing or stale.
@@ -34,6 +36,26 @@ def jobs():
                 if voice not in VOICES:
                     raise ValueError("Unknown voice: " + voice)
                 yield f'{story["id"]}/{int(episode["n"])}-{index}', line["en"], voice, RATES[episode["level"]]
+        extras_path = ROOT / "src/listen/extras" / path.name
+        if not extras_path.exists():
+            continue
+        extras = json.loads(extras_path.read_text())
+        sid = story["id"]
+        narrators = ("Samantha", "Daniel", "Karen")
+        for episode, extra in zip(story["episodes"], extras["episodes"]):
+            n, rate = int(episode["n"]), RATES[episode["level"]]
+            for pi, (pattern, drill) in enumerate(zip(episode["patterns"], extra["patterns"])):
+                for ei, example in enumerate(pattern["examples"]):
+                    yield f"{sid}/p{n}-{pi}-{ei}", example["en"], narrators[(pi + ei) % 3], rate
+                for si, situation in enumerate(drill["situations"]):
+                    yield f"{sid}/s{n}-{pi}-{si}", situation["sample"], narrators[(pi + si + 1) % 3], rate
+            for qi, item in enumerate(extra["speak"]):
+                yield f"{sid}/q{n}-{qi}", item["qEn"], "Daniel", rate
+                yield f"{sid}/a{n}-{qi}", item["sample"], "Samantha", rate
+            yield f"{sid}/r{n}", extra["retell"]["sample"], "Karen", rate
+        for check in extras["checks"]:
+            for index, line in enumerate(check["lines"]):
+                yield f'{sid}/c{int(check["after"])}-{index}', line["en"], voices[line["who"]], RATES[check["level"]]
 
 
 def digest(text, voice, rate):
@@ -48,7 +70,7 @@ def seconds(path):
 
 def render(job):
     key, text, voice, rate = job
-    if not isinstance(text, str) or not 1 <= len(text) <= 300 or any(ord(c) < 32 for c in text):
+    if not isinstance(text, str) or not 1 <= len(text) <= 500 or any(ord(c) < 32 for c in text):
         raise ValueError("Unsafe narration text: " + key)
     target = OUT / (key + ".m4a")
     with tempfile.TemporaryDirectory(prefix="lingoquest-listen-") as folder:
@@ -66,7 +88,7 @@ def render(job):
         subprocess.run(["/usr/bin/afconvert", str(aiff), str(encoded), "-f", "m4af", "-d", "aac",
                         "-b", "48000", "-c", "1", "-q", "127"], capture_output=True, text=True, check=True)
         length = seconds(encoded)
-        if encoded.stat().st_size < 600 or not 0.1 <= length <= 40:
+        if encoded.stat().st_size < 600 or not 0.1 <= length <= 60:
             raise ValueError("Invalid narration: " + key)
         target.parent.mkdir(parents=True, exist_ok=True)
         staged = target.with_suffix(".tmp")

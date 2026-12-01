@@ -20,17 +20,22 @@ import { createVocabState, shuffled, toggleBook } from "../vocab/engine";
 import { loadLookup } from "../vocab/lookup";
 import type { VocabWord } from "../vocab/types";
 import {
+  audioUrl,
+  checkId,
   episodeId,
   lineAudioUrl,
   listenCatalog,
   parseEpisodeId,
 } from "./catalog";
+import { PatternStep, SpeakStep } from "./DrillSteps";
+import StageCheck from "./StageCheck";
 import { loadStory } from "./stories";
 import { playLines, stopListening } from "./player";
 import {
   applyListenEvent,
   doneCount,
   nextEpisodeId,
+  recordCheck,
   type ListenEvent,
 } from "./state";
 import {
@@ -45,7 +50,8 @@ const stepLabel: Record<ListenStep, string> = {
   blind: "盲听",
   study: "精听",
   dictation: "听写",
-  shadow: "跟读",
+  pattern: "句型",
+  speak: "开口",
   summary: "小结",
 };
 const RATES = [0.8, 1, 1.15] as const;
@@ -66,6 +72,10 @@ export default function ListenStudio({
   suspended = false,
 }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [openCheck, setOpenCheck] = useState<{
+    storyId: string;
+    after: number;
+  } | null>(null);
   const dispatch = useCallback(
     (event: ListenEvent) =>
       void update((latest) => ({
@@ -76,9 +86,24 @@ export default function ListenStudio({
   );
   useEffect(() => {
     window.scrollTo?.({ top: 0, behavior: "instant" });
-  }, [openId]);
+  }, [openId, openCheck]);
   useEffect(() => stopListening, []);
 
+  if (openCheck)
+    return (
+      <CheckLoader
+        key={`${openCheck.storyId}-${openCheck.after}`}
+        storyId={openCheck.storyId}
+        after={openCheck.after}
+        progress={progress}
+        update={update}
+        notify={notify}
+        onBack={() => {
+          stopListening();
+          setOpenCheck(null);
+        }}
+      />
+    );
   if (openId)
     return (
       <EpisodeLoader
@@ -199,12 +224,117 @@ export default function ListenStudio({
               );
             })}
           </ol>
+          {story.checks.length > 0 && (
+            <div className="listen-checks">
+              <strong>阶段检查</strong>
+              <small>没听过的新对话，只听不看</small>
+              <div className="lq-chips">
+                {story.checks.map((check) => {
+                  const first =
+                    state?.checks?.[checkId(story.id, check.after)]?.[0];
+                  return (
+                    <button
+                      key={check.after}
+                      type="button"
+                      onClick={() =>
+                        setOpenCheck({ storyId: story.id, after: check.after })
+                      }
+                    >
+                      听完第 {check.after} 集后
+                      {first ? ` · 首次 ${first.correct}/${first.total}` : ""}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
       ))}
       <p className="lq-note">
         对话为原创内容；声音是合成配音，每个角色固定一种口音（美、英、澳、爱尔兰、南非、印度）。合成音比真人整齐，真实对话会更快、更含糊。
       </p>
     </div>
+  );
+}
+
+function CheckLoader({
+  storyId,
+  after,
+  progress,
+  update,
+  notify,
+  onBack,
+}: {
+  storyId: string;
+  after: number;
+  progress: Progress;
+  update: Props["update"];
+  notify: (message: string) => void;
+  onBack: () => void;
+}) {
+  const [story, setStory] = useState<ListenStory | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState<number | null>(null);
+  // Attempts made before this visit: the result screen compares against the first of them.
+  const [history] = useState(
+    () => progress.listen?.checks?.[checkId(storyId, after)] ?? [],
+  );
+  useEffect(() => {
+    let alive = true;
+    loadStory(storyId)
+      .then((value) => alive && setStory(value))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [storyId]);
+  const check = story?.extras?.checks.find((item) => item.after === after);
+  if (failed || (story && !check))
+    return (
+      <div className="lq-page listen-studio">
+        <button type="button" className="lq-back" onClick={onBack}>
+          ← 返回剧集列表
+        </button>
+        <p className="lq-alert" role="alert">
+          阶段检查没有加载成功，请检查网络后重试。
+        </p>
+      </div>
+    );
+  if (!story || !check)
+    return (
+      <div className="lq-page listen-studio">
+        <p className="lq-note" role="status">
+          正在加载…
+        </p>
+      </div>
+    );
+  return (
+    <StageCheck
+      story={story}
+      check={check}
+      history={history}
+      playing={playing}
+      onPlay={() =>
+        playLines(
+          check.lines.map((line, index) => ({
+            url: audioUrl(storyId, `c${after}-${index}`),
+            text: line.en,
+          })),
+          { notify, onLine: (index) => setPlaying(index < 0 ? null : index) },
+        )
+      }
+      onStop={() => {
+        stopListening();
+        setPlaying(null);
+      }}
+      onResult={(result) =>
+        void update((latest) => ({
+          ...latest,
+          listen: recordCheck(latest.listen, checkId(storyId, after), result),
+        }))
+      }
+      onBack={onBack}
+    />
   );
 }
 
@@ -304,6 +434,22 @@ function EpisodeView({
           setPlaying(position < 0 ? null : indexes[position]),
       },
     );
+  const playClip = (name: string, text: string, slow = false) =>
+    void playLines([{ url: audioUrl(story.id, name), text }], {
+      rate: slow ? 0.8 : 1,
+      notify,
+    });
+  const extra = story.extras?.episodes.find((item) => item.n === episode.n);
+  const [speakDone, setSpeakDone] = useState(false);
+  const stepsNav = useRef<HTMLElement | null>(null);
+  // Keep the current step visible in the horizontally scrolling step bar (no page jump).
+  useEffect(() => {
+    const nav = stepsNav.current;
+    const current = nav?.querySelector<HTMLElement>(".is-current");
+    if (nav && current)
+      nav.scrollLeft =
+        current.offsetLeft - nav.clientWidth / 2 + current.clientWidth / 2;
+  }, [step]);
   useEffect(() => {
     if (suspended) stop();
   }, [suspended]);
@@ -352,7 +498,7 @@ function EpisodeView({
         <h1>{episode.titleZh}</h1>
         <p>{episode.sceneZh}</p>
       </header>
-      <nav className="lq-steps" aria-label="学习步骤">
+      <nav className="lq-steps" aria-label="学习步骤" ref={stepsNav}>
         {LISTEN_STEPS.map((item, index) => (
           <button
             key={item}
@@ -421,12 +567,49 @@ function EpisodeView({
               firstTry,
               shown,
             });
-            setStep("shadow");
+            setStep(extra ? "pattern" : "speak");
           }}
         />
       )}
 
-      {step === "shadow" && (
+      {step === "pattern" &&
+        (extra ? (
+          <PatternStep
+            key={id}
+            episode={episode}
+            extra={extra}
+            repeat={Boolean(entry?.pattern)}
+            sessionKey={id}
+            notify={notify}
+            onPlay={playClip}
+            onStop={stop}
+            onFinish={(items, firstTry) => {
+              dispatch({ type: "pattern", id, items, firstTry });
+              setStep("speak");
+            }}
+          />
+        ) : (
+          <p className="lq-note">这一集还没有句型练习。</p>
+        ))}
+
+      {step === "speak" && extra && !speakDone && (
+        <SpeakStep
+          key={id}
+          episode={episode}
+          extra={extra}
+          sessionKey={id}
+          notify={notify}
+          shadow={null}
+          onPlay={playClip}
+          onStop={stop}
+          onFinish={(result) => {
+            dispatch({ type: "speak", id, ...result });
+            setSpeakDone(true);
+          }}
+        />
+      )}
+
+      {step === "speak" && (speakDone || !extra) && (
         <ShadowStep
           sessionKey={id}
           episode={episode}
@@ -464,6 +647,22 @@ function EpisodeView({
             <li>
               <strong>{entry?.reveals ?? 0}</strong>
               <span>看文字 / 中文的次数</span>
+            </li>
+            <li>
+              <strong>
+                {entry?.pattern
+                  ? `${entry.pattern.firstTry}/${entry.pattern.items}`
+                  : "—"}
+              </strong>
+              <span>句型练习一次做对</span>
+            </li>
+            <li>
+              <strong>
+                {entry?.speak
+                  ? `${entry.speak.keywordHits}/${entry.speak.keywordTotal}`
+                  : "—"}
+              </strong>
+              <span>开口用到的关键词</span>
             </li>
           </ul>
           <p className="lq-note">
@@ -1020,7 +1219,7 @@ function DictationStep({
           </>
         ) : (
           <button type="button" className="lq-primary" onClick={next}>
-            {index + 1 < episode.dictation.length ? "下一句" : "去跟读"}
+            {index + 1 < episode.dictation.length ? "下一句" : "去练句型"}
           </button>
         )}
       </div>
@@ -1051,7 +1250,7 @@ function ShadowStep({
   return (
     <section className="lq-card" aria-label="跟读">
       <p className="lq-note">
-        挑刚才听写的句子跟读：先听，再尽量用同样的节奏说出来。
+        可选：挑刚才听写的句子跟读，先听，再尽量用同样的节奏说出来。
       </p>
       <div className="lq-chips" role="group" aria-label="选择句子">
         {lines.map((_, index) => (

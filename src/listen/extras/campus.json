@@ -1,0 +1,918 @@
+{
+ "id": "campus",
+ "episodes": [
+  {
+   "n": 1,
+   "patterns": [
+    {
+     "frame": [
+      "can",
+      "i",
+      "get",
+      "please"
+     ],
+     "situations": [
+      {
+       "zh": "天气很冷，你想礼貌地向店员要一杯热饮。",
+       "sample": "Can I get a hot drink, please?"
+      },
+      {
+       "zh": "你在店里遇到困难，想礼貌地请店员帮个忙。",
+       "sample": "Can I get some help, please?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "please"
+     ],
+     "situations": [
+      {
+       "zh": "你在朋友的小店帮忙，想请顾客留下电话号码。",
+       "sample": "Please write your phone number on this page."
+      },
+      {
+       "zh": "你当小组长，想请吵闹的同学安静下来听你说。",
+       "sample": "Please be quiet and listen to me."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "need",
+      "a"
+     ],
+     "situations": [
+      {
+       "zh": "忙了一整天很累，你想告诉家人你需要好好休息。",
+       "sample": "I need a good rest."
+      },
+      {
+       "zh": "你丢了房间钥匙，想告诉前台你需要一把新的。",
+       "sample": "I need a new key for my room."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Chen show Ms. Lee?",
+     "qZh": "陈给李女士看了什么？",
+     "sample": "Chen shows his passport to Ms. Lee.",
+     "keywords": [
+      "shows",
+      "passport"
+     ]
+    },
+    {
+     "qEn": "When does Chen's class start?",
+     "qZh": "陈的课什么时候开始？",
+     "sample": "It starts at nine tomorrow morning.",
+     "keywords": [
+      "nine",
+      "tomorrow"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "office",
+     "passport",
+     "form",
+     "address",
+     "card",
+     "nine",
+     "alarm"
+    ],
+    "sample": "Chen goes to the student office on his first day. He shows his passport and fills in a form. Ms. Lee helps him with the address. She gives him a student card and a map. His class starts at nine tomorrow, so he needs a good alarm.",
+    "sampleZh": "陈第一天来到学生办公室。他出示护照并填了表。李女士帮他弄清地址，给了他学生卡和地图。他的课明天九点开始，所以他需要一个好闹钟。"
+   }
+  },
+  {
+   "n": 2,
+   "patterns": [
+    {
+     "frame": [
+      "is",
+      "this",
+      "my"
+     ],
+     "situations": [
+      {
+       "zh": "在酒店，服务员带你到房间门口，你想确认这是不是你订的房间。",
+       "sample": "Is this my room, or the next one?"
+      },
+      {
+       "zh": "在餐厅，服务员端来一碗汤，你想确认是不是你点的。",
+       "sample": "Is this my soup, or the other one?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "where",
+      "is",
+      "the"
+     ],
+     "situations": [
+      {
+       "zh": "在陌生的城市里，你想问路人最近的银行在哪里。",
+       "sample": "Where is the nearest bank, please?"
+      },
+      {
+       "zh": "带孩子去新学校报到，你想问办公室在哪里。",
+       "sample": "Where is the school office, please?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "want",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "周末天气好，你想约朋友去公园玩。",
+       "sample": "Want to go to the park this weekend?"
+      },
+      {
+       "zh": "下班后你想邀请同事一起去吃点东西。",
+       "sample": "Want to get something to eat after work?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Where is the kitchen?",
+     "qZh": "厨房在哪里？",
+     "sample": "It's on this floor, and many people share it.",
+     "keywords": [
+      "floor",
+      "share",
+      "people"
+     ]
+    },
+    {
+     "qEn": "What does Ben love to drink?",
+     "qZh": "本喜欢喝什么？",
+     "sample": "Ben loves tea. He drinks it all day.",
+     "keywords": [
+      "tea",
+      "drinks"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "room",
+     "bed",
+     "kitchen",
+     "share",
+     "tea",
+     "afraid"
+    ],
+    "sample": "Chen meets Ben in his new room. Ben shows him the bed and the window. The kitchen is on the same floor, and many people share it. Ben loves tea, so Chen gives him some from home. Chen has his first class tomorrow, and he is a little afraid.",
+    "sampleZh": "陈在新房间里见到了本。本给他看了床和窗户。厨房在同一层，很多人共用。本爱喝茶，所以陈请他喝自己从家里带来的茶。陈明天有第一节课，他有点害怕。"
+   }
+  },
+  {
+   "n": 3,
+   "patterns": [
+    {
+     "frame": [
+      "can",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "你在街上，想请路人告诉你现在几点了。",
+       "sample": "Can you tell me the time, please?"
+      },
+      {
+       "zh": "在服装店，你想请店员拿一件大一号的给你看。",
+       "sample": "Can you show me a bigger size?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "didn't",
+      "catch"
+     ],
+     "situations": [
+      {
+       "zh": "开会时同事介绍了自己，你没听清他的姓。",
+       "sample": "Sorry, I didn't catch your last name."
+      },
+      {
+       "zh": "在车站，广播报站名时你没听到下一站是哪里。",
+       "sample": "I didn't catch the name of the next stop."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "can",
+      "you",
+      "help",
+      "me"
+     ],
+     "situations": [
+      {
+       "zh": "搬家时有个箱子太重，你一个人搬不动。",
+       "sample": "Can you help me with this heavy box?"
+      },
+      {
+       "zh": "你的新手机不会设置，想请懂的朋友帮忙。",
+       "sample": "Can you help me set up my phone?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What did Chen not hear in class?",
+     "qZh": "陈在课上没听清什么？",
+     "sample": "He didn't hear the homework.",
+     "keywords": [
+      "hear",
+      "homework"
+     ]
+    },
+    {
+     "qEn": "Who helps Chen with the homework?",
+     "qZh": "谁帮陈解决作业的问题？",
+     "sample": "Anna helps him. She wrote it down and sends her notes.",
+     "keywords": [
+      "anna",
+      "notes"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "class",
+     "catch",
+     "anna",
+     "page",
+     "first",
+     "notes"
+    ],
+    "sample": "After class, Chen doesn't catch the homework. The professor has to go, so he can't ask again. Then Anna says she wrote it down. The homework is to read page twenty and write one page about his first day. Anna sends him her notes by email.",
+    "sampleZh": "下课后，陈没听清作业。教授要走了，他没法再问。这时安娜说她记下来了。作业是读第二十页，并写一页关于他第一天的文字。安娜用邮件把笔记发给他。"
+   }
+  },
+  {
+   "n": 4,
+   "patterns": [
+    {
+     "frame": [
+      "i'm",
+      "looking",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "在陌生的城市里，你想问路找最近的公交站。",
+       "sample": "I'm looking for the nearest bus stop."
+      },
+      {
+       "zh": "在书店里，你想给儿子找一本故事书。",
+       "sample": "I'm looking for a story book for my son."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "let",
+      "me"
+     ],
+     "situations": [
+      {
+       "zh": "朋友约你周末见面，你想先看一下日程再回答。",
+       "sample": "Let me check my calendar first."
+      },
+      {
+       "zh": "同事双手拿满东西，你想帮他开门。",
+       "sample": "Let me open the door for you."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "can",
+      "i",
+      "here"
+     ],
+     "situations": [
+      {
+       "zh": "在咖啡店里，你想问能不能在这里给手机充电。",
+       "sample": "Can I charge my phone here?"
+      },
+      {
+       "zh": "在公园里，你想问能不能在这里拍照。",
+       "sample": "Can I take photos here?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What book does Chen want?",
+     "qZh": "陈想要哪本书？",
+     "sample": "He wants a book called Study Skills.",
+     "keywords": [
+      "book",
+      "study",
+      "skills"
+     ]
+    },
+    {
+     "qEn": "Why can't Chen take the book now?",
+     "qZh": "为什么陈现在拿不到书？",
+     "sample": "Because someone else has it now.",
+     "keywords": [
+      "someone",
+      "has"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "book",
+     "library",
+     "someone",
+     "ask",
+     "reading",
+     "floor"
+    ],
+    "sample": "Chen looks for a book at the library. Ms. Lee works there on Fridays too. The book is not on the shelf because someone has it now. Chen can ask for it, or he can read it in the reading room. The reading room is on the third floor.",
+    "sampleZh": "陈在图书馆找一本书。李女士星期五也在这里工作。书不在书架上，因为现在有人借走了。陈可以预约，也可以在阅览室看。阅览室在三楼。"
+   }
+  },
+  {
+   "n": 5,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "think",
+      "we",
+      "should"
+     ],
+     "situations": [
+      {
+       "zh": "下雨了，你想建议朋友们改坐火车去旅行。",
+       "sample": "I think we should take the train instead."
+      },
+      {
+       "zh": "项目快到截止日期了，你想建议同事先做最难的部分。",
+       "sample": "I think we should start with the hardest part."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "what",
+      "if",
+      "we"
+     ],
+     "situations": [
+      {
+       "zh": "家人想去海边，但周末的票太贵，你想提议改到平日。",
+       "sample": "What if we go on a weekday instead?"
+      },
+      {
+       "zh": "你和同事的会议时间冲突，想提议改成线上开会。",
+       "sample": "What if we have the meeting online?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'd",
+      "prefer"
+     ],
+     "situations": [
+      {
+       "zh": "在餐厅点菜时，你想说今晚更想吃鱼。",
+       "sample": "I'd prefer fish tonight, if that's okay."
+      },
+      {
+       "zh": "朋友约你周六见面，但你更想约在周日。",
+       "sample": "I'd prefer to meet on Sunday morning."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Ben want to do a survey?",
+     "qZh": "本为什么想做问卷调查？",
+     "sample": "He thinks it's faster, and people like numbers.",
+     "keywords": [
+      "faster",
+      "numbers"
+     ]
+    },
+    {
+     "qEn": "What do they decide to do in the end?",
+     "qZh": "他们最后决定怎么做？",
+     "sample": "They decide to do ten interviews and a short survey.",
+     "keywords": [
+      "interviews",
+      "survey"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "project",
+     "survey",
+     "interviews",
+     "both",
+     "questions",
+     "practise"
+    ],
+    "sample": "The group talks about its student life project. Ben wants a survey because it is fast and numbers look strong. Anna prefers interviews because they can hear real stories. Chen suggests doing both, ten interviews and a short survey. Ben writes the survey questions, and Chen and Anna do the interviews. Chen will practise his questions on Ben tonight.",
+    "sampleZh": "小组在讨论关于学生生活的项目。本想做问卷，因为快，而且数字很有说服力。安娜更喜欢访谈，因为能听到真实的故事。陈提议两个都做：十个访谈加一份简短问卷。本写问卷问题，陈和安娜做访谈。陈今晚要在本身上练习他的问题。"
+   }
+  },
+  {
+   "n": 6,
+   "patterns": [
+    {
+     "frame": [
+      "do",
+      "you",
+      "have",
+      "a",
+      "minute"
+     ],
+     "situations": [
+      {
+       "zh": "你在公司遇到问题，想占用经理一点时间请教。",
+       "sample": "Do you have a minute? I need your advice."
+      },
+      {
+       "zh": "你收到一封看不懂的信，想请邻居帮忙看一下。",
+       "sample": "Do you have a minute to look at this letter?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "what",
+      "does",
+      "mean"
+     ],
+     "situations": [
+      {
+       "zh": "你在路上看到一个不认识的红色路牌，想问朋友。",
+       "sample": "What does this red sign mean?"
+      },
+      {
+       "zh": "同事邮件里有个陌生的缩写，你想问是什么意思。",
+       "sample": "What does this short word mean in your email?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "don't",
+      "understand"
+     ],
+     "situations": [
+      {
+       "zh": "医生解释了药怎么吃，但你没听懂。",
+       "sample": "I don't understand how to take this medicine."
+      },
+      {
+       "zh": "在地铁站，你看不懂线路图，想请工作人员解释。",
+       "sample": "I don't understand this map. Can you explain?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Professor Hill mean by \"Be more direct\"?",
+     "qZh": "希尔教授说的“Be more direct”是什么意思？",
+     "sample": "She means you should say the main idea first, then the reasons.",
+     "keywords": [
+      "main",
+      "idea",
+      "reasons"
+     ]
+    },
+    {
+     "qEn": "Why is Chen surprised at the end?",
+     "qZh": "陈最后为什么吃惊？",
+     "sample": "He didn't know about the presentation next week.",
+     "keywords": [
+      "presentation",
+      "week"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "office",
+     "understand",
+     "main",
+     "reasons",
+     "english",
+     "presentation"
+    ],
+    "sample": "Chen visits Professor Hill in her office. He doesn't understand her comment about being direct. She explains that readers here want the main idea first, then the reasons. Chen worries about his English, but she says his ideas are good. Then she tells him about a presentation next week, and Chen is surprised.",
+    "sampleZh": "陈到希尔教授的办公室拜访。他不明白教授关于“直接一点”的评语。她解释说这里的读者想先看到主要观点，再看理由。陈担心自己的英语，但她说他的想法很好。然后她告诉他下周要做一个演讲，陈很吃惊。"
+   }
+  },
+  {
+   "n": 7,
+   "patterns": [
+    {
+     "frame": [
+      "try"
+     ],
+     "situations": [
+      {
+       "zh": "朋友晚上总是睡不着，你想给他一个小建议。",
+       "sample": "Try drinking some warm milk before bed."
+      },
+      {
+       "zh": "同事的电脑很慢，你想建议他关掉一些窗口。",
+       "sample": "Try closing some of the open windows."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "you're",
+      "too"
+     ],
+     "situations": [
+      {
+       "zh": "朋友开车开得太快，你有点害怕，想让他慢点。",
+       "sample": "You're driving too fast. Please slow down."
+      },
+      {
+       "zh": "室友在深夜放音乐，你想温和地提醒他太吵了。",
+       "sample": "You're playing your music too loudly."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "can",
+      "we",
+      "once",
+      "more"
+     ],
+     "situations": [
+      {
+       "zh": "合唱排练时你想请大家把那首歌再唱一遍。",
+       "sample": "Can we sing that song once more?"
+      },
+      {
+       "zh": "开会快结束时，你想再确认一次见面时间。",
+       "sample": "Can we check the time once more?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Anna say about Chen's speaking speed?",
+     "qZh": "安娜怎么评价陈的语速？",
+     "sample": "She says he speaks too fast, so he should take a breath.",
+     "keywords": [
+      "fast",
+      "breath"
+     ]
+    },
+    {
+     "qEn": "How does Anna help Chen look up more?",
+     "qZh": "安娜怎么帮陈多抬头看观众？",
+     "sample": "She tells him to put three words on each card.",
+     "keywords": [
+      "three",
+      "words",
+      "card"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "nervous",
+     "topic",
+     "fast",
+     "breath",
+     "three",
+     "disaster"
+    ],
+    "sample": "Chen is nervous about his presentation, so Anna helps him practise. His topic is how tea makes friends, and Anna loves it. She says he speaks too fast, so he should take a breath between sentences. She also tells him to put just three words on each card. Then he will look up more. Anna even tells him about her own disaster, and Chen feels better.",
+    "sampleZh": "陈对演讲很紧张，所以安娜帮他练习。他的主题是茶如何交到朋友，安娜很喜欢。她说他说得太快，句子之间应该喘口气。她还让他每张卡片只写三个词，这样他就会多抬头。安娜甚至讲了自己的一次惨败，陈感觉好多了。"
+   }
+  },
+  {
+   "n": 8,
+   "patterns": [
+    {
+     "frame": [
+      "are",
+      "you",
+      "going",
+      "away",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "假期快到了，你想问同事这个长周末有没有出远门。",
+       "sample": "Are you going away for the long weekend?"
+      },
+      {
+       "zh": "春节快到了，你想问朋友有没有打算出去玩。",
+       "sample": "Are you going away for Spring Festival?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "haven't",
+      "decided"
+     ],
+     "situations": [
+      {
+       "zh": "朋友问你暑假打算去哪里，你还没想好。",
+       "sample": "I haven't decided where to go this summer."
+      },
+      {
+       "zh": "在商店里，店员问你喜欢哪种颜色，你还没想好。",
+       "sample": "I haven't decided which colour I like best."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "want",
+      "to",
+      "but"
+     ],
+     "situations": [
+      {
+       "zh": "你想出去跑步，但外面正在下雨。",
+       "sample": "I want to go running, but it's raining."
+      },
+      {
+       "zh": "你想买一台新电脑，但是钱不够。",
+       "sample": "I want to buy a new laptop, but I have no money."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Professor Hill praise Chen's presentation?",
+     "qZh": "希尔教授为什么夸奖陈的演讲？",
+     "sample": "His main idea was clear from the very first sentence.",
+     "keywords": [
+      "main",
+      "idea",
+      "clear"
+     ]
+    },
+    {
+     "qEn": "What does Ben ask Chen to do for the holiday?",
+     "qZh": "本邀请陈假期做什么？",
+     "sample": "He asks Chen to visit his parents by train.",
+     "keywords": [
+      "visit",
+      "parents",
+      "train"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "presentation",
+     "main",
+     "holiday",
+     "decided",
+     "parents",
+     "term"
+    ],
+    "sample": "Chen finishes his presentation, and his friends tell him it was great. Professor Hill says his main idea was clear from the first sentence. She asks about the holiday. Anna is going home, but Chen has not decided. Ben invites him to visit his parents by train. Chen agrees and says this first term was better than he expected.",
+    "sampleZh": "陈讲完了演讲，朋友们都说很棒。希尔教授说他的主要观点从第一句话就很清楚。她问起假期的安排。安娜要回家，但陈还没决定。本邀请他坐火车去看自己的父母。陈答应了，并说第一个学期比他预想的要好。"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "after": 4,
+   "level": "L1",
+   "titleZh": "找不到钥匙",
+   "sceneZh": "下课后，陈在宿舍门口找不到房间钥匙，本在旁边帮他。",
+   "lines": [
+    {
+     "who": "chen",
+     "en": "Ben, I can't find my key!",
+     "zh": "本，我找不到我的钥匙了！"
+    },
+    {
+     "who": "ben",
+     "en": "Look in your pocket first.",
+     "zh": "先看看你的口袋。"
+    },
+    {
+     "who": "chen",
+     "en": "I did. It's not there.",
+     "zh": "看过了，不在那儿。"
+    },
+    {
+     "who": "ben",
+     "en": "Did you leave it in your room?",
+     "zh": "你是不是落在房间里了？"
+    },
+    {
+     "who": "chen",
+     "en": "No. Oh! I left it in the classroom.",
+     "zh": "不是。哦！我落在教室里了。"
+    },
+    {
+     "who": "ben",
+     "en": "Then go back and look for it.",
+     "zh": "那就回去找找。"
+    },
+    {
+     "who": "chen",
+     "en": "But the door is closed now.",
+     "zh": "可是现在门关了。"
+    },
+    {
+     "who": "ben",
+     "en": "Ask Professor Hill. She is still there.",
+     "zh": "去问希尔教授，她还在那儿。"
+    },
+    {
+     "who": "chen",
+     "en": "Good idea! Thanks, Ben.",
+     "zh": "好主意！谢谢你，本。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "陈遇到了什么麻烦？",
+     "options": [
+      "找不到房间钥匙",
+      "手机丢了",
+      "忘了交作业"
+     ],
+     "answer": 0,
+     "whyZh": "他说 \"I can't find my key!\"。"
+    },
+    {
+     "promptZh": "钥匙最可能落在哪里？",
+     "options": [
+      "教室里",
+      "房间里",
+      "口袋里"
+     ],
+     "answer": 0,
+     "whyZh": "陈说 \"I left it in the classroom.\"。"
+    },
+    {
+     "promptZh": "本最先建议陈找哪里？",
+     "options": [
+      "口袋",
+      "书包",
+      "桌子上"
+     ],
+     "answer": 0,
+     "whyZh": "本说 \"Look in your pocket first.\"。"
+    },
+    {
+     "promptZh": "本让陈去问谁？",
+     "options": [
+      "希尔教授",
+      "李女士",
+      "安娜"
+     ],
+     "answer": 0,
+     "whyZh": "本说 \"Ask Professor Hill. She is still there.\"。"
+    }
+   ]
+  },
+  {
+   "after": 8,
+   "level": "L2",
+   "titleZh": "车站买票",
+   "sceneZh": "假期前，陈和本在火车站买去本家的车票。",
+   "lines": [
+    {
+     "who": "ben",
+     "en": "The machine isn't taking my card. Let me try again.",
+     "zh": "机器不收我的卡，我再试一次。"
+    },
+    {
+     "who": "chen",
+     "en": "Maybe it's broken. There's a short line at the desk.",
+     "zh": "可能坏了。售票窗口的队很短。"
+    },
+    {
+     "who": "ben",
+     "en": "Good idea. Let's ask about the cheapest ticket for two people.",
+     "zh": "好主意，我们问问两个人最便宜的票。"
+    },
+    {
+     "who": "chen",
+     "en": "The next train leaves at ten past four, right?",
+     "zh": "下一班火车四点十分开，对吗？"
+    },
+    {
+     "who": "ben",
+     "en": "Yes, but it's very full. Everyone goes home for the holiday.",
+     "zh": "对，但车上很挤，大家都回家过假期。"
+    },
+    {
+     "who": "chen",
+     "en": "Then we might not get two seats together.",
+     "zh": "那我们可能坐不到一起。"
+    },
+    {
+     "who": "ben",
+     "en": "The later train is cheaper, and it's usually quiet.",
+     "zh": "晚一班更便宜，通常也比较安静。"
+    },
+    {
+     "who": "chen",
+     "en": "How much later? I don't want to arrive in the dark.",
+     "zh": "晚多久？我不想天黑才到。"
+    },
+    {
+     "who": "ben",
+     "en": "Only forty minutes. We'll get there before dinner.",
+     "zh": "只晚四十分钟，我们能在晚饭前到。"
+    },
+    {
+     "who": "chen",
+     "en": "Okay, let's take that one. I'll buy the tickets, and you buy the snacks.",
+     "zh": "好，坐那班吧。我买票，你买零食。"
+    },
+    {
+     "who": "ben",
+     "en": "Perfect. My mum always asks if we're hungry anyway.",
+     "zh": "太好了。反正我妈总会问我们饿不饿。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "他们为什么不坐下一班火车？",
+     "options": [
+      "车很满，可能没有并排的座位",
+      "票已经卖完了",
+      "它开得太慢了"
+     ],
+     "answer": 0,
+     "whyZh": "陈说 \"we might not get two seats together\"，本说车 \"very full\"。"
+    },
+    {
+     "promptZh": "他们一开始为什么没买成票？",
+     "options": [
+      "机器不收本的卡",
+      "机器没有纸了",
+      "窗口排了很长的队"
+     ],
+     "answer": 0,
+     "whyZh": "本说 \"The machine isn't taking my card.\"。"
+    },
+    {
+     "promptZh": "晚一班车比下一班晚多久？",
+     "options": [
+      "四十分钟",
+      "十分钟",
+      "一个小时"
+     ],
+     "answer": 0,
+     "whyZh": "本说 \"Only forty minutes.\"。"
+    },
+    {
+     "promptZh": "他们最后怎么分工？",
+     "options": [
+      "陈买票，本买零食",
+      "本买票，陈买零食",
+      "两个人都买票"
+     ],
+     "answer": 0,
+     "whyZh": "陈说 \"I'll buy the tickets, and you buy the snacks.\"。"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,918 @@
+{
+ "id": "city",
+ "episodes": [
+  {
+   "n": 1,
+   "patterns": [
+    {
+     "frame": [
+      "can",
+      "i"
+     ],
+     "situations": [
+      {
+       "zh": "你在朋友家，觉得有点热，想问能不能把空调打开。",
+       "sample": "Can I turn on the air conditioning?"
+      },
+      {
+       "zh": "你在图书馆，想借同桌的笔记看一下，先礼貌地问一声。",
+       "sample": "Can I look at your notes for a minute?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "here"
+     ],
+     "situations": [
+      {
+       "zh": "在饭店，朋友问账单在哪，你把账单递给他。",
+       "sample": "Here is the bill. I'll pay."
+      },
+      {
+       "zh": "朋友帮你照看家，你把备用钥匙交给他。",
+       "sample": "Here are the keys to my house."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "but",
+      "i",
+      "like",
+      "it"
+     ],
+     "situations": [
+      {
+       "zh": "朋友问你新买的旧自行车怎么样，它有点旧，但你满意。",
+       "sample": "It's a bit slow, but I like it."
+      },
+      {
+       "zh": "你在小饭馆吃了一道很辣的菜，不太容易吃，但很喜欢。",
+       "sample": "It's very hot, but I like it."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Where does Wei look at the flat?",
+     "qZh": "Wei 在哪里看房？",
+     "sample": "He looks at a flat with Mr Hall, the owner.",
+     "keywords": [
+      "flat",
+      "hall"
+     ]
+    },
+    {
+     "qEn": "How does Wei feel about the bedroom?",
+     "qZh": "Wei 觉得卧室怎么样？",
+     "sample": "It is small, but he likes it.",
+     "keywords": [
+      "small",
+      "likes"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "flat",
+     "living",
+     "rooms",
+     "likes",
+     "price",
+     "keys"
+    ],
+    "sample": "Wei goes to see a flat. Mr Hall shows him the living room and the other rooms. The flat is not big, but Wei likes it. The price is fine for him. He says yes, and Mr Hall gives him the keys. Wei can move in soon.",
+    "sampleZh": "Wei 去看一套公寓。Hall 先生带他看了客厅和其他房间。公寓不大，但 Wei 喜欢。价格他也觉得可以。他说要租，Hall 先生把钥匙给了他。Wei 很快就能搬进来。"
+   }
+  },
+  {
+   "n": 2,
+   "patterns": [
+    {
+     "frame": [
+      "do",
+      "you",
+      "need",
+      "help",
+      "with"
+     ],
+     "situations": [
+      {
+       "zh": "你看到同事抱着很多文件，想主动帮忙。",
+       "sample": "Do you need help with those papers?"
+      },
+      {
+       "zh": "朋友在做饭，你想问问要不要帮忙切菜。",
+       "sample": "Do you need help with the vegetables?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "turn",
+      "at",
+      "the"
+     ],
+     "situations": [
+      {
+       "zh": "有游客问你去火车站怎么走，你告诉他在路口转弯。",
+       "sample": "Turn left at the next corner."
+      },
+      {
+       "zh": "你在电话里告诉朋友怎么走到你家，先说在哪儿转弯。",
+       "sample": "Turn right at the big tree."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "minutes",
+      "away"
+     ],
+     "situations": [
+      {
+       "zh": "朋友问你的学校远不远，你告诉他走路的时间。",
+       "sample": "It's only a few minutes away."
+      },
+      {
+       "zh": "有人问最近的医院在哪，你说骑车很快就到。",
+       "sample": "The hospital is a few minutes away."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Who is Anna?",
+     "qZh": "Anna 是谁？",
+     "sample": "She is Wei's neighbour. She lives next door.",
+     "keywords": [
+      "neighbour",
+      "next"
+     ]
+    },
+    {
+     "qEn": "Where can Wei buy food?",
+     "qZh": "Wei 可以去哪儿买吃的？",
+     "sample": "He can go to the supermarket near his flat.",
+     "keywords": [
+      "supermarket",
+      "near"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "wei",
+     "boxes",
+     "anna",
+     "neighbour",
+     "china",
+     "supermarket"
+    ],
+    "sample": "Wei is moving boxes into his new flat. Anna, his neighbour, says hello and asks if he needs help. Wei says no thanks. He tells her he is from China and works with computers. Anna says there is a good supermarket five minutes away. Wei will go there tomorrow.",
+    "sampleZh": "Wei 正在把箱子搬进新公寓。邻居 Anna 来打招呼，问他要不要帮忙。Wei 说不用，谢谢。他告诉她自己来自中国，从事电脑工作。Anna 说五分钟远的地方有一家不错的超市。Wei 打算明天去。"
+   }
+  },
+  {
+   "n": 3,
+   "patterns": [
+    {
+     "frame": [
+      "where",
+      "can",
+      "i",
+      "find"
+     ],
+     "situations": [
+      {
+       "zh": "你在书店想买一本字典，不知道在哪个书架，问店员。",
+       "sample": "Where can I find a dictionary?"
+      },
+      {
+       "zh": "你在大商场想找卖手机壳的地方，向服务台询问。",
+       "sample": "Where can I find phone cases?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "can",
+      "i",
+      "pay",
+      "with"
+     ],
+     "situations": [
+      {
+       "zh": "你在小店买东西，想问店员能不能刷这张银行卡。",
+       "sample": "Can I pay with this card?"
+      },
+      {
+       "zh": "你在饭馆想问能不能用信用卡付账。",
+       "sample": "Can I pay with my bank card?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "do",
+      "you",
+      "want"
+     ],
+     "situations": [
+      {
+       "zh": "朋友来你家，你想问他要不要喝点水。",
+       "sample": "Do you want some water?"
+      },
+      {
+       "zh": "你和同事准备出去吃午饭，问她想不想一起去。",
+       "sample": "Do you want to come with me?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Wei want to buy first?",
+     "qZh": "Wei 先想买什么？",
+     "sample": "He wants to buy some food for his new home.",
+     "keywords": [
+      "food",
+      "buy"
+     ]
+    },
+    {
+     "qEn": "How does Wei pay?",
+     "qZh": "Wei 怎么付钱？",
+     "sample": "He pays with money because he has no card.",
+     "keywords": [
+      "money",
+      "card"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "shop",
+     "woman",
+     "food",
+     "bag",
+     "money",
+     "bank"
+    ],
+    "sample": "Wei goes to the shop for the first time. A woman helps him find his food. He asks for a bag and pays for it. He has no card, so he pays with money. He says he needs a bank account next.",
+    "sampleZh": "Wei 第一次去商店。一位女店员帮他找到要买的食物。他要了一个袋子并付了钱。他没有卡，所以付现金。他说接下来要开一个银行账户。"
+   }
+  },
+  {
+   "n": 4,
+   "patterns": [
+    {
+     "frame": [
+      "i'd",
+      "like",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你在酒店前台，想礼貌地说想多住一晚。",
+       "sample": "I'd like to stay one more night."
+      },
+      {
+       "zh": "你在咖啡店，想请店员给你一杯喝的。",
+       "sample": "I'd like to get a drink, please."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "do",
+      "you",
+      "have"
+     ],
+     "situations": [
+      {
+       "zh": "你在文具店想买胶水，问店员有没有。",
+       "sample": "Do you have any glue?"
+      },
+      {
+       "zh": "你想知道新同学有没有手机，好加他的号码。",
+       "sample": "Do you have a phone number?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "will",
+      "in"
+     ],
+     "situations": [
+      {
+       "zh": "你在网上买了鞋，朋友问什么时候到，你告诉他几天。",
+       "sample": "It will come in a few days."
+      },
+      {
+       "zh": "你在诊所等医生，朋友问还要等多久，你说很快。",
+       "sample": "The doctor will come in a minute."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Wei want at the bank?",
+     "qZh": "Wei 在银行想做什么？",
+     "sample": "He wants to open a bank account.",
+     "keywords": [
+      "open",
+      "bank",
+      "account"
+     ]
+    },
+    {
+     "qEn": "How does the card come?",
+     "qZh": "卡是怎么送来的？",
+     "sample": "It comes by post to his flat in five days.",
+     "keywords": [
+      "post",
+      "flat",
+      "days"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "bank",
+     "account",
+     "passport",
+     "papers",
+     "signs",
+     "card"
+    ],
+    "sample": "Wei goes to a bank to open an account. The worker asks for his passport and a letter with his address. Wei shows her his flat papers, and she says they are perfect. He signs his name. His card will come by post in five days. She tells him not to use his birthday.",
+    "sampleZh": "Wei 去银行开户。职员要他的护照和一封写有地址的信。Wei 给她看了房子的文件，她说很好。他签了名。他的卡五天后会寄来。她让他别用生日当密码。"
+   }
+  },
+  {
+   "n": 5,
+   "patterns": [
+    {
+     "frame": [
+      "could",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "你在餐馆想请服务员再拿一杯水来。",
+       "sample": "Could you bring me some more water, please?"
+      },
+      {
+       "zh": "你在办公室听不清同事的话，想请他再说一遍。",
+       "sample": "Could you say that again, please?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "how",
+      "much",
+      "will",
+      "cost"
+     ],
+     "situations": [
+      {
+       "zh": "你想把旧电脑修好，打电话问店里大概要花多少钱。",
+       "sample": "How much will it cost to fix my laptop?"
+      },
+      {
+       "zh": "你想报名学游泳，问教练一个月的学费。",
+       "sample": "How much will a month of lessons cost?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'll",
+      "you",
+      "before",
+      "i"
+     ],
+     "situations": [
+      {
+       "zh": "同事在等你的报告，你保证在交给老板之前先给他看。",
+       "sample": "I'll show you before I send it."
+      },
+      {
+       "zh": "你和室友合租，你想保证出门前先通知她。",
+       "sample": "I'll text you before I come home."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What is wrong with the kitchen tap, and what does Wei do first?",
+     "qZh": "厨房水龙头怎么了？Wei 先做了什么？",
+     "sample": "The tap is leaking. Wei turns off the water under the sink.",
+     "keywords": [
+      "leaking",
+      "turns",
+      "water"
+     ]
+    },
+    {
+     "qEn": "Why does Wei call Jo, and when does she come?",
+     "qZh": "Wei 为什么打给 Jo？她什么时候来？",
+     "sample": "Mr Hall is out of town, so Wei calls Jo. She comes at four o'clock.",
+     "keywords": [
+      "hall",
+      "jo",
+      "four"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "tap",
+     "leaking",
+     "water",
+     "jo",
+     "four",
+     "bucket"
+    ],
+    "sample": "Wei's kitchen tap is leaking, so he calls Mr Hall. Mr Hall tells him to turn off the water and call Jo, because he is out of town. Jo can come at four o'clock that afternoon. She says the cost depends on the job, and she will tell Wei before she starts. Wei has no bucket, so he plans to use a big pot.",
+    "sampleZh": "Wei 厨房的水龙头漏水，所以他打电话给 Hall 先生。因为 Hall 先生不在城里，他让 Wei 关掉水并打给 Jo。Jo 当天下午四点能来。她说费用要看情况，开始之前会告诉 Wei。Wei 没有水桶，打算用一口大锅。"
+   }
+  },
+  {
+   "n": 6,
+   "patterns": [
+    {
+     "frame": [
+      "i've",
+      "had",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "你去药店买药，告诉药剂师你背疼很久了。",
+       "sample": "I've had a bad back for a long time."
+      },
+      {
+       "zh": "你向朋友介绍你的旧自行车，说你骑了很多年。",
+       "sample": "I've had this bike for a long time."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "that",
+      "sounds",
+      "like"
+     ],
+     "situations": [
+      {
+       "zh": "朋友说周末想去爬山，你觉得这个主意不错。",
+       "sample": "That sounds like a great idea."
+      },
+      {
+       "zh": "同事说他昨晚没睡，隔壁一直很吵，你替他难过。",
+       "sample": "That sounds like a long night."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "call",
+      "me",
+      "if",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "朋友独自去外地旅行，你叮嘱他有困难就联系你。",
+       "sample": "Call me if you have any problems."
+      },
+      {
+       "zh": "室友今晚要晚归，你让他到楼下时打电话给你开门。",
+       "sample": "Call me if you are at the door."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What is wrong with Wei, and for how long?",
+     "qZh": "Wei 怎么了？多久了？",
+     "sample": "He has a sore throat and a cough. He has had them for three days.",
+     "keywords": [
+      "sore",
+      "throat",
+      "cough"
+     ]
+    },
+    {
+     "qEn": "What does the doctor tell Wei to do?",
+     "qZh": "医生让 Wei 怎么做？",
+     "sample": "She tells him to take pills, drink water and stay home for two days.",
+     "keywords": [
+      "pills",
+      "water",
+      "home"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "sore",
+     "throat",
+     "fever",
+     "cold",
+     "pills",
+     "home"
+    ],
+    "sample": "Wei has had a sore throat and a cough for three days. The doctor looks at his throat and asks about a fever. She says it sounds like a cold, and it is nothing serious. She gives him pills to take twice a day. She tells him to stay home for two days and drink lots of water.",
+    "sampleZh": "Wei 嗓子疼、咳嗽已经三天了。医生看了他的喉咙，问他有没有发烧。她说听起来是感冒，不严重。她给他开了药，每天吃两次。她让他在家休息两天，多喝水。"
+   }
+  },
+  {
+   "n": 7,
+   "patterns": [
+    {
+     "frame": [
+      "been",
+      "waiting",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "你在车站等了很久，朋友打电话来，你说在等某个人。",
+       "sample": "I've been waiting for my sister."
+      },
+      {
+       "zh": "你在网上订了书，一直等快递，朋友问你在忙什么。",
+       "sample": "I've been waiting for a package all day."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "you",
+      "look"
+     ],
+     "situations": [
+      {
+       "zh": "朋友换了新发型，你想夸夸他。",
+       "sample": "You look so different with short hair!"
+      },
+      {
+       "zh": "同事连续加班几天，你发现他很累，关心他。",
+       "sample": "You look very tired. Are you okay?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "do",
+      "you",
+      "know"
+     ],
+     "situations": [
+      {
+       "zh": "你在陌生小区里找不到楼，想问路人知不知道物业办公室在哪。",
+       "sample": "Do you know where the office is?"
+      },
+      {
+       "zh": "你在聚会上看到一位陌生人，想问朋友他是谁。",
+       "sample": "Do you know who he is?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why can't Wei find his parcel?",
+     "qZh": "Wei 为什么找不到包裹？",
+     "sample": "The numbers on the address are wrong, so it went to the wrong flat.",
+     "keywords": [
+      "numbers",
+      "wrong",
+      "flat"
+     ]
+    },
+    {
+     "qEn": "How does Anna help Wei with the parcel?",
+     "qZh": "Anna 怎么帮 Wei 找包裹？",
+     "sample": "She knows her friend in the other flat, so she texts him.",
+     "keywords": [
+      "friend",
+      "texts",
+      "flat"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "parcel",
+     "address",
+     "flat",
+     "anna",
+     "tom",
+     "dinner"
+    ],
+    "sample": "A worker calls Wei about his parcel from the bank. She left it at his door, but Wei can't see it. The address on it has the wrong flat number, so it went to flat twelve. Anna knows the person there, her friend Tom. She texts him, and Tom has the parcel. Wei says thank you, and Anna asks him to cook dinner for her.",
+    "sampleZh": "工作人员打电话给 Wei，说银行寄来的包裹已放在他门口，但 Wei 没看到。包裹上的门牌号弄错了，所以送到了十二号。Anna 认识那里的人，她的朋友 Tom。她给他发了短信，包裹在 Tom 那儿。Wei 向她道谢，Anna 请他下次做顿饭。"
+   }
+  },
+  {
+   "n": 8,
+   "patterns": [
+    {
+     "frame": [
+      "are",
+      "you",
+      "free"
+     ],
+     "situations": [
+      {
+       "zh": "你想请同学周末一起看电影，先问他有没有空。",
+       "sample": "Are you free this Saturday afternoon?"
+      },
+      {
+       "zh": "你想约同事下班后吃饭，先问她今晚有没有空。",
+       "sample": "Are you free after work tonight?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "would",
+      "you",
+      "like",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "朋友第一次来你家，你想请他尝尝你煮的汤。",
+       "sample": "Would you like to try my soup?"
+      },
+      {
+       "zh": "你想邀请邻居周日一起去公园散步。",
+       "sample": "Would you like to walk in the park with me?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "is",
+      "there",
+      "anything",
+      "i",
+      "should"
+     ],
+     "situations": [
+      {
+       "zh": "你要去朋友的婚礼，想问问有没有要带的东西。",
+       "sample": "Is there anything I should bring to the wedding?"
+      },
+      {
+       "zh": "你第一天上班，想问同事有没有需要提前准备的事。",
+       "sample": "Is there anything I should prepare for tomorrow?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Wei want to cook for Anna?",
+     "qZh": "Wei 想为 Anna 做什么菜？",
+     "sample": "He wants to make dumplings, just like his mother makes them.",
+     "keywords": [
+      "dumplings",
+      "mother"
+     ]
+    },
+    {
+     "qEn": "Why can't Anna eat some foods, and who else joins dinner?",
+     "qZh": "Anna 不能吃什么？还有谁来吃饭？",
+     "sample": "She can't eat nuts. Mr Hall joins dinner too.",
+     "keywords": [
+      "nuts",
+      "hall"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "weekend",
+     "dinner",
+     "dumplings",
+     "nuts",
+     "cake",
+     "hall"
+    ],
+    "sample": "Wei asks Anna if she is free this weekend, because he wants to cook dinner for her. He plans to make dumplings. Anna says she can't eat nuts, and she will bring a cake. Mr Hall walks by and asks about the tap, which is now fixed. Wei invites him too, and Mr Hall says he will bring some drinks.",
+    "sampleZh": "Wei 问 Anna 这个周末有没有空，因为他想为她做晚饭。他打算包饺子。Anna 说她不能吃坚果，她会带一个蛋糕。Hall 先生路过，问起水龙头，已经修好了。Wei 也邀请了他，Hall 先生说会带些饮料。"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "after": 4,
+   "level": "L1",
+   "titleZh": "在公交站",
+   "sceneZh": "Wei 在公交站遇到 Anna，两人聊到去图书馆。",
+   "lines": [
+    {
+     "who": "anna",
+     "en": "Hi, Wei! Where are you going?",
+     "zh": "嗨，Wei！你要去哪儿？"
+    },
+    {
+     "who": "wei",
+     "en": "To the library. I need a book.",
+     "zh": "去图书馆。我要借一本书。"
+    },
+    {
+     "who": "anna",
+     "en": "The bus is late today.",
+     "zh": "今天公共汽车晚点了。"
+    },
+    {
+     "who": "wei",
+     "en": "Oh no. How long is the walk?",
+     "zh": "哦不。走路要多久？"
+    },
+    {
+     "who": "anna",
+     "en": "About twenty minutes. I'll walk with you.",
+     "zh": "大约二十分钟。我陪你走。"
+    },
+    {
+     "who": "wei",
+     "en": "Great! Is the library open now?",
+     "zh": "太好了！图书馆现在开门吗？"
+    },
+    {
+     "who": "anna",
+     "en": "Yes, it opens at nine.",
+     "zh": "开门了，九点开。"
+    },
+    {
+     "who": "wei",
+     "en": "Good. It's ten now. Let's go!",
+     "zh": "好。现在十点了。我们走吧！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Wei 要去哪里？",
+     "options": [
+      "图书馆",
+      "超市",
+      "银行"
+     ],
+     "answer": 0,
+     "whyZh": "Wei 说 \"To the library. I need a book.\"，所以去图书馆。"
+    },
+    {
+     "promptZh": "Wei 为什么去那里？",
+     "options": [
+      "他要借一本书",
+      "他要见朋友",
+      "他要办银行卡"
+     ],
+     "answer": 0,
+     "whyZh": "Wei 说 \"I need a book.\"，他需要一本书。"
+    },
+    {
+     "promptZh": "走路大约要多久？",
+     "options": [
+      "二十分钟",
+      "十分钟",
+      "五分钟"
+     ],
+     "answer": 0,
+     "whyZh": "Anna 说 \"About twenty minutes.\"。"
+    },
+    {
+     "promptZh": "Anna 打算怎么做？",
+     "options": [
+      "陪 Wei 走过去",
+      "自己坐公共汽车",
+      "在家等 Wei"
+     ],
+     "answer": 0,
+     "whyZh": "Anna 说 \"I'll walk with you.\"。"
+    }
+   ]
+  },
+  {
+   "after": 8,
+   "level": "L2",
+   "titleZh": "咖啡馆里的周末计划",
+   "sceneZh": "Wei 和 Anna 在咖啡馆点餐，Jo 是服务员，Anna 邀请 Wei 周六去海边。",
+   "lines": [
+    {
+     "who": "jo",
+     "en": "Good afternoon. Are you two ready to order?",
+     "zh": "下午好。你们两位点好餐了吗？"
+    },
+    {
+     "who": "anna",
+     "en": "Yes. I'll have the soup, please. Wei, what about you?",
+     "zh": "好了。我要汤。Wei，你呢？"
+    },
+    {
+     "who": "wei",
+     "en": "I'm not sure. Is the chicken pie any good?",
+     "zh": "我不确定。鸡肉派好吃吗？"
+    },
+    {
+     "who": "jo",
+     "en": "It's our best one, but it takes twenty minutes.",
+     "zh": "这是我们最好吃的，不过要等二十分钟。"
+    },
+    {
+     "who": "wei",
+     "en": "That's fine. We're not in a hurry. I'll have it.",
+     "zh": "没关系。我们不赶时间。我要这个。"
+    },
+    {
+     "who": "anna",
+     "en": "By the way, I'm going to the beach on Saturday. Do you want to come?",
+     "zh": "对了，我周六要去海边。你想一起去吗？"
+    },
+    {
+     "who": "wei",
+     "en": "I'd love to, but I have to work in the morning.",
+     "zh": "我很想去，但上午我得上班。"
+    },
+    {
+     "who": "anna",
+     "en": "No problem. We can leave after lunch instead.",
+     "zh": "没问题。我们可以改成午饭后出发。"
+    },
+    {
+     "who": "wei",
+     "en": "Perfect. Should I bring anything?",
+     "zh": "太好了。我要带点什么吗？"
+    },
+    {
+     "who": "anna",
+     "en": "Just a hat. The sun is very strong there.",
+     "zh": "带顶帽子就行。那儿太阳很大。"
+    },
+    {
+     "who": "jo",
+     "en": "Here are your drinks. Enjoy your meal!",
+     "zh": "这是你们的饮料。祝用餐愉快！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Wei 点了什么？",
+     "options": [
+      "鸡肉派",
+      "汤",
+      "面条"
+     ],
+     "answer": 0,
+     "whyZh": "Wei 说 \"Is the chicken pie any good?\" 然后说 \"I'll have it.\"，点的是鸡肉派。"
+    },
+    {
+     "promptZh": "Wei 为什么不能周六上午去海边？",
+     "options": [
+      "他上午要上班",
+      "他要去看医生",
+      "他要等快递"
+     ],
+     "answer": 0,
+     "whyZh": "Wei 说 \"I have to work in the morning.\"。"
+    },
+    {
+     "promptZh": "他们最后决定什么时候出发？",
+     "options": [
+      "午饭后",
+      "早饭前",
+      "周日上午"
+     ],
+     "answer": 0,
+     "whyZh": "Anna 说 \"We can leave after lunch instead.\"。"
+    },
+    {
+     "promptZh": "Anna 让 Wei 带什么？",
+     "options": [
+      "一顶帽子",
+      "一把伞",
+      "一些饮料"
+     ],
+     "answer": 0,
+     "whyZh": "Anna 说 \"Just a hat.\"。"
+    }
+   ]
+  }
+ ]
+}

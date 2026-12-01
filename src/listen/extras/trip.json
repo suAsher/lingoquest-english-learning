@@ -1,0 +1,933 @@
+{
+ "id": "trip",
+ "episodes": [
+  {
+   "n": 1,
+   "patterns": [
+    {
+     "frame": [
+      "do",
+      "you",
+      "have"
+     ],
+     "situations": [
+      {
+       "zh": "你在商店买了很多东西，想问店员有没有袋子来装。",
+       "sample": "Do you have a bag for all this, please?"
+      },
+      {
+       "zh": "你想约朋友周末一起出去玩，先问问他有没有空。",
+       "sample": "Do you have time this weekend?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "can",
+      "i"
+     ],
+     "situations": [
+      {
+       "zh": "你在朋友家，手机没电了，想借他的手机打个电话。",
+       "sample": "Can I use your phone for a minute?"
+      },
+      {
+       "zh": "你在餐馆，觉得里面太热，想问服务员能不能坐外面。",
+       "sample": "Can I sit outside, please?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "go",
+      "straight"
+     ],
+     "situations": [
+      {
+       "zh": "有游客在学校门口问你图书馆怎么走，你给他指路。",
+       "sample": "Go straight and the library is on your left."
+      },
+      {
+       "zh": "朋友第一次来你家，你在电话里告诉他怎么走过来。",
+       "sample": "Go straight for two minutes, then you'll see my house."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Where does Mei want to sit?",
+     "qZh": "梅想坐在哪里？",
+     "sample": "She wants to sit by the window.",
+     "keywords": [
+      "sit",
+      "window"
+     ]
+    },
+    {
+     "qEn": "How does Mei know the way?",
+     "qZh": "梅怎么知道路怎么走？",
+     "sample": "Tom tells her to go straight and then turn left.",
+     "keywords": [
+      "straight",
+      "left"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "trip",
+     "passport",
+     "bag",
+     "window",
+     "seat",
+     "gate"
+    ],
+    "sample": "Mei is on her first trip alone. Tom asks for her passport, and she has one bag to check. She asks for a window seat, and Tom gives her seat 12A. Then he tells her the way to gate 5.",
+    "sampleZh": "这是梅第一次一个人旅行。汤姆要她的护照，她有一个包要托运。她想要靠窗的座位，汤姆给了她12A。然后他告诉她去五号登机口怎么走。"
+   }
+  },
+  {
+   "n": 2,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "have",
+      "a",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "你和朋友去餐馆，告诉服务员你们订了四个人的桌子。",
+       "sample": "I have a table for 4 at 7."
+      },
+      {
+       "zh": "你到电影院门口，告诉工作人员你已经买了晚场电影的票。",
+       "sample": "I have a seat for the late film."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "is",
+      "there",
+      "a",
+      "near",
+      "here"
+     ],
+     "situations": [
+      {
+       "zh": "你刚搬到新地方，想知道附近有没有好学校。",
+       "sample": "Is there a good school near here?"
+      },
+      {
+       "zh": "你在街上肚子饿了，想问路人附近有没有便宜的餐馆。",
+       "sample": "Is there a cheap restaurant near here?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "which",
+      "way",
+      "is"
+     ],
+     "situations": [
+      {
+       "zh": "你在大学里找不到教室，向一位同学问路。",
+       "sample": "Which way is room 12, please?"
+      },
+      {
+       "zh": "你刚下火车，想去车站，但不知道往哪边走。",
+       "sample": "Which way is the station, please?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Where is Mei's room?",
+     "qZh": "梅的房间在哪里？",
+     "sample": "It's on the first floor, the second door on the right.",
+     "keywords": [
+      "floor",
+      "door"
+     ]
+    },
+    {
+     "qEn": "What does Mei want to do tomorrow?",
+     "qZh": "梅明天想做什么？",
+     "sample": "She wants to see the old town tomorrow.",
+     "keywords": [
+      "old",
+      "town"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "hotel",
+     "room",
+     "floor",
+     "eat",
+     "tomorrow",
+     "town"
+    ],
+    "sample": "Mei arrives at the hotel in the evening. She has a room for a week. Ana finds her name and gives her a room on the first floor. Mei asks about a place to eat, and Ana says there is one close by. Tomorrow Mei wants to see the old town.",
+    "sampleZh": "梅傍晚到了酒店，她订了一个星期的房间。安娜找到她的名字，给了她一楼的房间。梅问哪里可以吃饭，安娜说就在附近。明天梅想去看老城。"
+   }
+  },
+  {
+   "n": 3,
+   "patterns": [
+    {
+     "frame": [
+      "lost"
+     ],
+     "situations": [
+      {
+       "zh": "你在大城市里和朋友走散了，打电话告诉他你的情况。",
+       "sample": "I'm lost in the city. Where are you?"
+      },
+      {
+       "zh": "你在陌生城市出了地铁站，找不到方向，向路人求助。",
+       "sample": "Sorry, I think I'm lost."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "how",
+      "do",
+      "we",
+      "get",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你和朋友在湖边玩，想问问怎么回到市中心。",
+       "sample": "How do we get to the city from here?"
+      },
+      {
+       "zh": "你和同事在路上，想问路人去火车站怎么走。",
+       "sample": "How do we get to the train station?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "want",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "下课后，你想约同学一起去图书馆学习。",
+       "sample": "Want to study together after class?"
+      },
+      {
+       "zh": "你想邀请邻居来你家吃晚饭。",
+       "sample": "Want to come to my house for dinner?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Mei want to find?",
+     "qZh": "梅想找什么地方？",
+     "sample": "She wants to find the old town.",
+     "keywords": [
+      "find",
+      "old",
+      "town"
+     ]
+    },
+    {
+     "qEn": "Who tells them the way to the old town?",
+     "qZh": "谁告诉她们去老城的路？",
+     "sample": "A man tells them to go back and turn right at the bank.",
+     "keywords": [
+      "man",
+      "back",
+      "bank"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "lost",
+     "map",
+     "lena",
+     "man",
+     "bank",
+     "walk"
+    ],
+    "sample": "Mei is lost. She cannot find the old town with her map. She meets Lena, who is lost too. They ask a man for help, and he tells them to go back and turn right at the bank. Then Lena asks Mei to walk with her, and Mei says yes.",
+    "sampleZh": "梅迷路了，用地图也找不到老城。她遇到了同样迷路的莉娜。她们向一位男士问路，他让她们往回走，在银行那儿右转。然后莉娜邀请梅一起走，梅答应了。"
+   }
+  },
+  {
+   "n": 4,
+   "patterns": [
+    {
+     "frame": [
+      "i'll",
+      "have"
+     ],
+     "situations": [
+      {
+       "zh": "你在餐馆，想给服务员点一份鱼。",
+       "sample": "I'll have the fish, please."
+      },
+      {
+       "zh": "朋友问你想喝什么，你想要一点水。",
+       "sample": "I'll have some water, thank you."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "would",
+      "you",
+      "like"
+     ],
+     "situations": [
+      {
+       "zh": "朋友来你家做客，你想问他要不要喝点东西。",
+       "sample": "Would you like something to drink?"
+      },
+      {
+       "zh": "你在公司想邀请新同事和大家一起吃午饭。",
+       "sample": "Would you like to have lunch with us?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "what's",
+      "in"
+     ],
+     "situations": [
+      {
+       "zh": "朋友做了一道菜，你很好奇里面有什么。",
+       "sample": "What's in it? It looks so good."
+      },
+      {
+       "zh": "同学带来一个礼物盒，你想问里面是什么。",
+       "sample": "What's in it? Is it for me?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Mei eat?",
+     "qZh": "梅吃了什么？",
+     "sample": "She eats fish and some rice.",
+     "keywords": [
+      "fish",
+      "rice"
+     ]
+    },
+    {
+     "qEn": "Why does Mei ask Ana a question?",
+     "qZh": "梅为什么问安娜问题？",
+     "sample": "She can't read the words, so she asks what's in the food.",
+     "keywords": [
+      "read",
+      "food"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "restaurant",
+     "read",
+     "fish",
+     "rice",
+     "drink",
+     "train"
+    ],
+    "sample": "Mei and Lena go to a restaurant. Mei can't read the words, so Ana tells her about the fish. Both girls take it with some rice, and Mei has a hot drink. Lena says she will take a train to the sea tomorrow.",
+    "sampleZh": "梅和莉娜去了一家餐馆。梅看不懂菜单，安娜给她介绍了鱼。两个女孩都点了它配米饭，梅还要了一杯热饮。莉娜说她明天要坐火车去海边。"
+   }
+  },
+  {
+   "n": 5,
+   "patterns": [
+    {
+     "frame": [
+      "what",
+      "does",
+      "look",
+      "like"
+     ],
+     "situations": [
+      {
+       "zh": "朋友想在机场接他的表弟，你想问问他表弟长什么样。",
+       "sample": "What does your cousin look like? I'll find him."
+      },
+      {
+       "zh": "同学的水杯丢了，你想帮他找，先问问水杯的样子。",
+       "sample": "What does your bottle look like?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i've",
+      "lost",
+      "my"
+     ],
+     "situations": [
+      {
+       "zh": "你在地铁上把雨伞落下了，向工作人员说明情况。",
+       "sample": "I've lost my umbrella on the train."
+      },
+      {
+       "zh": "你在酒店前台，告诉服务员你把房卡弄丢了。",
+       "sample": "I've lost my room key, sorry."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "can",
+      "you",
+      "tell",
+      "me"
+     ],
+     "situations": [
+      {
+       "zh": "你在书店找一本书，想礼貌地问店员放在哪里。",
+       "sample": "Can you tell me where the cookbooks are?"
+      },
+      {
+       "zh": "你坐出租车，想问司机还要多久能到。",
+       "sample": "Can you tell me how long it takes?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Mei's bag look like?",
+     "qZh": "梅的包是什么样子的？",
+     "sample": "It's small and blue, with a yellow star on it.",
+     "keywords": [
+      "small",
+      "blue",
+      "yellow"
+     ]
+    },
+    {
+     "qEn": "Why does Mei go to the information desk with Lena?",
+     "qZh": "梅为什么和莉娜去问讯处？",
+     "sample": "She goes there to ask about her lost bag, because her passport is inside.",
+     "keywords": [
+      "lost",
+      "bag",
+      "passport"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "water",
+     "gone",
+     "desk",
+     "blue",
+     "found",
+     "chocolate"
+    ],
+    "sample": "Mei puts her bag down to buy water, and then it is gone. Lena helps her, and they go to the information desk. Mei tells Tom the bag is small and blue with a yellow star. Tom says someone found it on a seat. Inside are her passport, some money and a lot of chocolate.",
+    "sampleZh": "梅放下包去买水，回来包就不见了。莉娜帮她，她们去了问讯处。梅告诉汤姆包又小又蓝，上面有一颗黄星星。汤姆说有人在座位上发现了它。里面有她的护照、一些钱和很多巧克力。"
+   }
+  },
+  {
+   "n": 6,
+   "patterns": [
+    {
+     "frame": [
+      "how",
+      "much",
+      "is",
+      "it",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "你想租一辆自行车，问老板骑两个小时要多少钱。",
+       "sample": "How much is it for two hours?"
+      },
+      {
+       "zh": "你带孩子去公园，想知道儿童票的价格。",
+       "sample": "How much is it for a child?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "why",
+      "don't",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "朋友感冒了很累，你建议他今晚在你家休息。",
+       "sample": "Why don't you rest at my place tonight?"
+      },
+      {
+       "zh": "同事的工作做不完，你建议他请老板帮忙。",
+       "sample": "Why don't you ask your boss for help?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "is",
+      "there",
+      "another",
+      "can",
+      "take"
+     ],
+     "situations": [
+      {
+       "zh": "路上堵车了，你想问司机还有没有别的路可以走。",
+       "sample": "Is there another way we can take?"
+      },
+      {
+       "zh": "你们错过了地铁，想问工作人员有没有别的线路能去机场。",
+       "sample": "Is there another line we can take to the airport?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why do Mei and Lena have to wait?",
+     "qZh": "梅和莉娜为什么要等？",
+     "sample": "The four o'clock train is an hour late, so they wait for it.",
+     "keywords": [
+      "train",
+      "late",
+      "wait"
+     ]
+    },
+    {
+     "qEn": "What would you do if your train was late?",
+     "qZh": "如果你的火车晚点了，你会做什么？",
+     "sample": "I would wait and read a book, or call a friend.",
+     "keywords": [
+      "wait",
+      "book"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "tickets",
+     "late",
+     "slow",
+     "wait",
+     "coffee",
+     "tour"
+    ],
+    "sample": "Mei and Lena buy two tickets to the coast. The man says the four o'clock train is an hour late. There is a slow train, but it takes much longer, so they decide to wait for the fast one. The tickets are forty in total. Lena then asks Mei to have coffee and join her day tour tomorrow.",
+    "sampleZh": "梅和莉娜买了两张去海边的票。工作人员说四点的火车晚点一小时。有一趟慢车，但要久得多，所以她们决定等快车。票一共四十。然后莉娜请梅喝咖啡，还邀请她明天一起参加一日游。"
+   }
+  },
+  {
+   "n": 7,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "almost"
+     ],
+     "situations": [
+      {
+       "zh": "你在地铁上差点把手机落下了，想跟朋友说说这件事。",
+       "sample": "I almost lost my phone on the train."
+      },
+      {
+       "zh": "你在聚会上突然想不起朋友的名字，差点出丑，想自嘲一句。",
+       "sample": "I almost forgot your name just now."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "but",
+      "it's",
+      "more",
+      "fun",
+      "with"
+     ],
+     "situations": [
+      {
+       "zh": "你想说逛街不难，但是和妹妹一起更有意思。",
+       "sample": "Shopping is easy, but it's more fun with my sister."
+      },
+      {
+       "zh": "你想邀请朋友一起跑步，说一个人跑太无聊。",
+       "sample": "Running is good, but it's more fun with a friend."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "let's",
+      "keep",
+      "in",
+      "touch"
+     ],
+     "situations": [
+      {
+       "zh": "同事要去别的城市工作了，你和他道别。",
+       "sample": "Good luck in your new job. Let's keep in touch."
+      },
+      {
+       "zh": "课程快结束了，你想和新认识的同学以后继续联系。",
+       "sample": "Let's keep in touch after the class ends."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Mei almost miss the bus?",
+     "qZh": "梅为什么差点没赶上车？",
+     "sample": "She woke up late, so she almost missed the bus.",
+     "keywords": [
+      "woke",
+      "late",
+      "bus"
+     ]
+    },
+    {
+     "qEn": "How does Mei feel about the trip now?",
+     "qZh": "梅现在觉得这次旅行怎么样？",
+     "sample": "She was nervous at first, but now she's enjoying it with her friend.",
+     "keywords": [
+      "nervous",
+      "enjoying",
+      "friend"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "late",
+     "bus",
+     "castle",
+     "view",
+     "photos",
+     "touch"
+    ],
+    "sample": "Mei wakes up late and almost misses the day tour bus. Lena saves her a seat. The guide takes the group to an old castle on the hill. The view is amazing, and the two friends take photos of each other. Lena says travelling is more fun with a friend, and Mei agrees. They promise to keep in touch.",
+    "sampleZh": "梅起晚了，差点没赶上一日游的车。莉娜给她留了座位。导游带大家去山上的老城堡。风景太美了，两个朋友互相拍照。莉娜说旅行有朋友更有趣，梅也同意。她们约好保持联系。"
+   }
+  },
+  {
+   "n": 8,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "need",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "你的妹妹下周过生日，你想说你得给她准备一个蛋糕。",
+       "sample": "I need a cake for my sister's birthday."
+      },
+      {
+       "zh": "明天有考试，你想向同桌借一支笔。",
+       "sample": "I need a pen for the exam tomorrow."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "what",
+      "about"
+     ],
+     "situations": [
+      {
+       "zh": "你和朋友在逛街，你想让他看看一件红色的衣服。",
+       "sample": "What about this red one? It's nice."
+      },
+      {
+       "zh": "你想约家人这个周末去湖边玩。",
+       "sample": "What about a trip to the lake this weekend?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "send",
+      "me",
+      "a",
+      "message",
+      "when"
+     ],
+     "situations": [
+      {
+       "zh": "朋友今晚坐飞机，你想让他到酒店后告诉你一声。",
+       "sample": "Send me a message when you get to the hotel."
+      },
+      {
+       "zh": "你在开会，想让同事会议结束后联系你。",
+       "sample": "Send me a message when the meeting ends."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Mei choose tea instead of cups for gifts?",
+     "qZh": "梅为什么买茶叶而不是杯子当礼物？",
+     "sample": "The cups might break in her bag, and tea is light and easy to carry.",
+     "keywords": [
+      "cups",
+      "break",
+      "tea",
+      "light"
+     ]
+    },
+    {
+     "qEn": "How does Mei feel about leaving, and why?",
+     "qZh": "梅对离开有什么感受？为什么？",
+     "sample": "She doesn't want to leave because she has a new friend and the week went fast.",
+     "keywords": [
+      "leave",
+      "friend",
+      "fast"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "gifts",
+     "cups",
+     "tea",
+     "boxes",
+     "scared",
+     "promise"
+    ],
+    "sample": "On the last night, Mei goes shopping for gifts for her family. The cups are nice, but she is afraid they will break. Lena says tea is light, so Mei buys three boxes. Then Mei and Lena say goodbye. Mei says she was scared at the airport, but now she does not want to leave. They promise to travel together next time.",
+    "sampleZh": "最后一个晚上，梅去给家人买礼物。杯子很好看，但她怕会碎。莉娜说茶叶很轻，于是梅买了三盒。然后梅和莉娜道别。梅说她在机场时很害怕，现在却不想走。她们约定下次一起旅行。"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "after": 4,
+   "level": "L1",
+   "titleZh": "买一顶帽子",
+   "sceneZh": "梅和莉娜在小店里，梅想买一顶帽子。",
+   "lines": [
+    {
+     "who": "ana",
+     "en": "Good morning! Look at these hats.",
+     "zh": "早上好！看看这些帽子。"
+    },
+    {
+     "who": "mei",
+     "en": "I like the red one. How much is it?",
+     "zh": "我喜欢红色的。多少钱？"
+    },
+    {
+     "who": "ana",
+     "en": "The red one is 10 dollars.",
+     "zh": "红色的十美元。"
+    },
+    {
+     "who": "mei",
+     "en": "Can I try it?",
+     "zh": "我能试试吗？"
+    },
+    {
+     "who": "ana",
+     "en": "Of course. How is it?",
+     "zh": "当然。怎么样？"
+    },
+    {
+     "who": "mei",
+     "en": "It's too big for me.",
+     "zh": "对我来说太大了。"
+    },
+    {
+     "who": "ana",
+     "en": "Here is a small blue one. It's 8 dollars.",
+     "zh": "这儿有顶小号的蓝色帽子，八美元。"
+    },
+    {
+     "who": "lena",
+     "en": "Mei, that looks great on you!",
+     "zh": "梅，你戴着真好看！"
+    },
+    {
+     "who": "mei",
+     "en": "Thank you! I'll take the blue one.",
+     "zh": "谢谢！我要蓝色的。"
+    },
+    {
+     "who": "ana",
+     "en": "Thanks. 8 dollars, please.",
+     "zh": "谢谢。请付八美元。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "梅在小店里想买什么？",
+     "options": [
+      "帽子",
+      "包",
+      "雨伞"
+     ],
+     "answer": 0,
+     "whyZh": "安娜说 \"Look at these hats.\"，梅接着问红色那顶多少钱。"
+    },
+    {
+     "promptZh": "红色的帽子多少钱？",
+     "options": [
+      "十美元",
+      "八美元",
+      "十八美元"
+     ],
+     "answer": 0,
+     "whyZh": "安娜说 \"The red one is ten dollars.\""
+    },
+    {
+     "promptZh": "梅为什么不要红色的帽子？",
+     "options": [
+      "戴着太大了",
+      "颜色不好看",
+      "价钱太高了"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 \"It's too big for me.\""
+    },
+    {
+     "promptZh": "梅最后买了哪一顶？",
+     "options": [
+      "蓝色的小号帽子",
+      "红色的帽子",
+      "没有买"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 \"I'll take the blue one.\""
+    }
+   ]
+  },
+  {
+   "after": 8,
+   "level": "L2",
+   "titleZh": "回家后的一通电话",
+   "sceneZh": "梅回家一周后，莉娜打来电话，聊下一次旅行。",
+   "lines": [
+    {
+     "who": "lena",
+     "en": "Hi Mei! It's Lena. Are you home safely? I wanted to say hello.",
+     "zh": "嗨，梅！我是莉娜。你平安到家了吗？我想问候你一声。"
+    },
+    {
+     "who": "mei",
+     "en": "Hi Lena! Yes, I got home on Sunday. I was so tired, I slept all day.",
+     "zh": "嗨，莉娜！到了，星期天到的。我太累了，睡了一整天。"
+    },
+    {
+     "who": "lena",
+     "en": "Ha! Listen, I'm planning a trip in the spring. Do you want to come?",
+     "zh": "哈！听着，我在计划春天的旅行。你想来吗？"
+    },
+    {
+     "who": "mei",
+     "en": "Of course! Where are you thinking of going?",
+     "zh": "当然！你想去哪儿？"
+    },
+    {
+     "who": "lena",
+     "en": "Maybe a small island in the south. The hotels are cheap and the beaches are quiet.",
+     "zh": "也许去南方的一个小岛。那儿酒店便宜，海滩也很安静。"
+    },
+    {
+     "who": "mei",
+     "en": "That sounds nice. But I can't go in April. I have a big test at work.",
+     "zh": "听起来不错。但四月我去不了，工作上有个大考试。"
+    },
+    {
+     "who": "lena",
+     "en": "No problem. What about May? The weather is warmer then, too.",
+     "zh": "没问题。五月怎么样？那时天气也更暖和。"
+    },
+    {
+     "who": "mei",
+     "en": "May is perfect. I'll ask my boss for a week off tomorrow.",
+     "zh": "五月太合适了。明天我跟老板请一周假。"
+    },
+    {
+     "who": "lena",
+     "en": "Great! I'll look at flights tonight and send you the prices.",
+     "zh": "太好了！今晚我看看航班，把价格发给你。"
+    },
+    {
+     "who": "mei",
+     "en": "Thanks. My family loved the tea, by the way. They want more!",
+     "zh": "谢谢。顺便说一下，我家人很喜欢那茶，还想要呢！"
+    },
+    {
+     "who": "lena",
+     "en": "Good to hear! Maybe we can go back to the old town for more.",
+     "zh": "听到真高兴！也许我们可以回老城再买一些。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "莉娜为什么给梅打电话？",
+     "options": [
+      "邀请梅春天一起去旅行",
+      "问梅的包找到了没有",
+      "请梅帮她买茶叶"
+     ],
+     "answer": 0,
+     "whyZh": "莉娜说 \"I'm planning a trip in the spring. Do you want to come?\""
+    },
+    {
+     "promptZh": "梅为什么说四月去不了？",
+     "options": [
+      "她工作上有个大考试",
+      "她要去看家人",
+      "她没有钱"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 \"I can't go in April. I have a big test at work.\""
+    },
+    {
+     "promptZh": "她们最后觉得什么时候去合适？",
+     "options": [
+      "五月",
+      "四月",
+      "夏天"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 \"May is perfect.\""
+    },
+    {
+     "promptZh": "梅的家人觉得茶怎么样？",
+     "options": [
+      "很喜欢，还想要更多",
+      "太苦了，不喜欢",
+      "觉得太贵了"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 \"My family loved the tea, by the way. They want more!\""
+    }
+   ]
+  }
+ ]
+}

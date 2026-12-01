@@ -16,6 +16,18 @@ const ids = new Set(
 export const isEpisodeId = (value: unknown): value is string =>
   typeof value === "string" && ids.has(value);
 
+export const checkId = (storyId: string, after: number) =>
+  `${storyId}-c${after}`;
+const checkIds = new Set(
+  listenCatalog.flatMap((story) =>
+    (story.checks ?? []).map((check) => checkId(story.id, check.after)),
+  ),
+);
+export const isCheckId = (value: unknown): value is string =>
+  typeof value === "string" && checkIds.has(value);
+export const audioUrl = (storyId: string, name: string) =>
+  `/media/listen/${storyId}/${name}.m4a`;
+
 export function parseEpisodeId(id: string): { storyId: string; n: number } {
   const cut = id.lastIndexOf("-");
   return { storyId: id.slice(0, cut), n: Number(id.slice(cut + 1)) };
