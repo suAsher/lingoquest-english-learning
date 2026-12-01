@@ -2,10 +2,11 @@
   max-width: 760px;
 }
 .vocab-card {
-  background: #fff;
-  border: 1px solid #e1e8dd;
-  border-radius: 22px;
-  padding: 18px 20px;
+  background: var(--lq-surface);
+  border: 1px solid var(--lq-line);
+  border-radius: var(--lq-radius);
+  box-shadow: var(--lq-shadow);
+  padding: 20px;
   margin: 14px 0;
 }
 .vocab-card h2 {
@@ -17,17 +18,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #68776d;
+  color: var(--lq-muted);
   font-size: 13px;
   margin-bottom: 8px;
 }
 .vocab-callout {
-  background: #fff8ec;
-  border-color: #ecd9b8;
+  background: var(--lq-warn-soft);
+  border-color: var(--lq-warn-line);
 }
 .vocab-progress {
   height: 6px;
-  background: #eef3ee;
+  background: var(--lq-soft);
   border-radius: 999px;
   overflow: hidden;
   margin-bottom: 14px;
@@ -35,7 +36,7 @@
 .vocab-progress span {
   display: block;
   height: 100%;
-  background: #2f8a5b;
+  background: var(--lq-primary);
   transition: width 0.2s;
 }
 .vocab-card h2[lang="en"] {
@@ -53,7 +54,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #5b6c63;
+  color: var(--lq-muted);
   margin: 0 0 8px;
 }
 .vocab-zh {
@@ -61,7 +62,7 @@
   margin: 0 0 12px;
 }
 .vocab-example {
-  background: #f6f9f4;
+  background: var(--lq-soft);
   border-radius: 14px;
   padding: 12px 14px;
   margin: 10px 0;
@@ -74,7 +75,7 @@
   line-height: 1.6;
 }
 .vocab-example strong {
-  color: #214c3a;
+  color: var(--lq-primary-strong);
 }
 .vocab-listen {
   display: flex;
@@ -100,7 +101,7 @@
   min-height: 52px;
   text-align: left;
   background: #fff;
-  border: 1.5px solid #d7e2d8;
+  border: 1.5px solid var(--lq-line);
   border-radius: 14px;
   padding: 10px 14px;
   font-size: 16px;
@@ -108,40 +109,34 @@
   color: inherit;
 }
 .vocab-studio .vocab-option:hover:not(:disabled) {
-  border-color: #2f8a5b;
+  border-color: var(--lq-primary);
 }
 .vocab-studio .vocab-option.is-unknown {
   grid-column: 1 / -1;
   min-height: 44px;
   text-align: center;
-  color: #5b6c63;
+  color: var(--lq-muted);
   border-style: dashed;
 }
 .vocab-studio .vocab-option.is-right {
-  background: #e5f1e9;
-  border-color: #2f8a5b;
+  background: var(--lq-ok-soft);
+  border-color: var(--lq-ok);
 }
 .vocab-studio .vocab-option.is-wrong {
-  background: #fff1dd;
-  border-color: #d0791f;
+  background: var(--lq-warn-soft);
+  border-color: var(--lq-warn);
 }
 .vocab-feedback {
   /* Clears the fixed bottom navigation when scrolled into view. */
   scroll-margin-bottom: 96px;
-  border-top: 1px solid #e1e8dd;
+  border-top: 1px solid var(--lq-line);
   padding-top: 12px;
 }
 .vocab-feedback p {
   margin: 0 0 8px;
 }
 .vocab-feedback-example {
-  color: #3d4f45;
-}
-.vocab-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
+  color: var(--lq-muted);
 }
 .vocab-studio .vocab-star,
 .vocab-studio .vocab-icon,
@@ -151,7 +146,7 @@
 .vocab-card h2 button {
   border: none;
   background: transparent;
-  color: #5b7a69;
+  color: var(--lq-muted);
   padding: 4px 6px;
   border-radius: 8px;
   cursor: pointer;
@@ -160,7 +155,7 @@
   min-height: 0;
 }
 .vocab-studio .vocab-star[aria-pressed="true"] {
-  color: #d0791f;
+  color: var(--lq-warn);
 }
 .vocab-steps {
   margin: 0 0 10px;
@@ -176,17 +171,17 @@
   margin: 10px 0;
 }
 .vocab-built {
-  border-bottom: 2px solid #d7e2d8;
+  border-bottom: 2px solid var(--lq-line);
   padding-bottom: 8px;
 }
 .vocab-placeholder {
-  color: #8a9690;
+  color: var(--lq-muted);
   font-size: 14px;
   align-self: center;
 }
 .vocab-studio .vocab-token {
-  background: #f6f9f4;
-  border: 1.5px solid #d7e2d8;
+  background: var(--lq-soft);
+  border: 1.5px solid var(--lq-line);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 17px;
@@ -202,7 +197,7 @@
   gap: 10px;
 }
 .vocab-result li {
-  background: #f6f9f4;
+  background: var(--lq-soft);
   border-radius: 14px;
   padding: 12px 14px;
   display: grid;
@@ -213,7 +208,7 @@
 }
 .vocab-result span {
   font-size: 13px;
-  color: #5b6c63;
+  color: var(--lq-muted);
 }
 .vocab-minutes,
 .vocab-filters > div {
@@ -223,7 +218,7 @@
 }
 .vocab-studio .vocab-minutes button,
 .vocab-studio .vocab-filters > div button {
-  border: 1px solid #d7e2d8;
+  border: 1px solid var(--lq-line);
   background: #fff;
   border-radius: 999px;
   padding: 6px 12px;
@@ -234,8 +229,8 @@
 }
 .vocab-studio .vocab-minutes button.is-current,
 .vocab-studio .vocab-filters > div button.is-current {
-  background: #214c3a;
-  border-color: #214c3a;
+  background: var(--lq-primary);
+  border-color: var(--lq-primary);
   color: #fff;
 }
 .vocab-bands {
@@ -256,21 +251,21 @@
   gap: 4px 10px;
 }
 .vocab-bands small {
-  color: #68776d;
+  color: var(--lq-muted);
   font-size: 12px;
 }
 .vocab-bar {
   display: flex;
   height: 8px;
-  background: #eef3ee;
+  background: var(--lq-soft);
   border-radius: 999px;
   overflow: hidden;
 }
 .vocab-bar .is-solid {
-  background: #2f8a5b;
+  background: var(--lq-primary);
 }
 .vocab-bar .is-learning {
-  background: #a9d3b9;
+  background: var(--lq-primary-line);
 }
 .vocab-filters {
   display: flex;
@@ -283,7 +278,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #d7e2d8;
+  border: 1px solid var(--lq-line);
   border-radius: 999px;
   padding: 4px 12px;
 }
@@ -306,14 +301,14 @@
   align-items: center;
   gap: 8px;
   padding: 7px 0;
-  border-bottom: 1px solid #eef3ee;
+  border-bottom: 1px solid var(--lq-soft);
 }
 .vocab-list-word {
   display: grid;
 }
 .vocab-list-word small,
 .vocab-list-status {
-  color: #68776d;
+  color: var(--lq-muted);
   font-size: 12px;
 }
 .vocab-list-zh {
@@ -351,4 +346,12 @@
     grid-column: 3;
     grid-row: 2;
   }
+}
+
+.vocab-studio .vocab-option {
+  min-height: 56px;
+  font-size: 17px;
+}
+.vocab-studio .vocab-token {
+  min-height: 44px;
 }

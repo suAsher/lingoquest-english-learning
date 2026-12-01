@@ -208,7 +208,7 @@ export default function VocabSession({
             </button>
           )}
         </div>
-        <div className="vocab-actions">
+        <div className="lq-actions">
           <button
             type="button"
             className="primary-button"

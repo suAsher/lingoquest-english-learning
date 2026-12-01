@@ -26,8 +26,9 @@ it("keeps the foundational practice accessible and resumes the same saved step",
     navigation.getAllByRole("button").map((button) => button.textContent),
   ).toEqual([
     expect.stringContaining("今天"),
-    expect.stringContaining("发现"),
-    expect.stringContaining("复习"),
+    expect.stringContaining("词汇"),
+    expect.stringContaining("听力"),
+    expect.stringContaining("朗读"),
     expect.stringContaining("我的"),
   ]);
   expect(screen.queryByRole("button", { name: "开始海港灯塔" })).toBeNull();

@@ -16,11 +16,12 @@ import ScriptEntry from "./ScriptEntry";
 import type { ApiCall } from "../account/api";
 import RoleplayEntry from "../roleplay/RoleplayEntry";
 import ReaderEntry from "../reader/ReaderEntry";
-import TodayPlan from "../vocab/TodayPlan";
+import HomeToday from "../home/HomeToday";
 
 const RoleplayStudio = lazy(() => import("../roleplay/RoleplayStudio"));
 const ReaderStudio = lazy(() => import("../reader/ReaderStudio"));
 const VocabStudio = lazy(() => import("../vocab/VocabStudio"));
+const ListenStudio = lazy(() => import("../listen/ListenStudio"));
 
 export default function StudyPages({
   page,
@@ -93,40 +94,61 @@ export default function StudyPages({
         />
       </Suspense>
     );
+  if (page === "listen")
+    return (
+      <Suspense fallback={<p className="script-note">正在打开听力剧集…</p>}>
+        <ListenStudio
+          key={profileId}
+          progress={progress}
+          update={updateProgress}
+          api={scriptsApi}
+          notify={notify}
+          suspended={suspended}
+        />
+      </Suspense>
+    );
   if (page === "today")
     return (
-      <PracticeHome
+      <HomeToday
         progress={progress}
-        leading={
+        navigate={navigate}
+        more={
           <>
-            <TodayPlan
-              progress={progress}
-              onVocab={() => navigate("vocab")}
-              onReader={() => navigate("reader")}
-            />
             <ScriptEntry onOpen={() => navigate("scripts")} />
             <RoleplayEntry onOpen={() => navigate("roleplay")} />
-            <CoachHome
-              progress={progress}
-              onMinutes={coach.minutes}
-              onStartExpression={(id) => void coach.start(id)}
-              onResumeExpression={coach.resume}
-              onStartConversation={(id) => void conversation.start(id)}
-              onResumeConversation={conversation.resume}
-              onLibrary={() => navigate("practice")}
-            />
-            <ConversationHome
-              compact
-              state={progress.conversation}
-              onStart={(scene, kind) => void conversation.start(scene, kind)}
-              onResume={conversation.resume}
-              onWeek={() => navigate("growth")}
-            />
+            <details className="home-legacy">
+              <summary>生活口语单元与每日对话</summary>
+              <PracticeHome
+                progress={progress}
+                leading={
+                  <>
+                    <CoachHome
+                      progress={progress}
+                      onMinutes={coach.minutes}
+                      onStartExpression={(id) => void coach.start(id)}
+                      onResumeExpression={coach.resume}
+                      onStartConversation={(id) => void conversation.start(id)}
+                      onResumeConversation={conversation.resume}
+                      onLibrary={() => navigate("practice")}
+                    />
+                    <ConversationHome
+                      compact
+                      state={progress.conversation}
+                      onStart={(scene, kind) =>
+                        void conversation.start(scene, kind)
+                      }
+                      onResume={conversation.resume}
+                      onWeek={() => navigate("growth")}
+                    />
+                  </>
+                }
+                onStart={(unitId, mode) => void practice.start(unitId, mode)}
+                onResume={practice.resume}
+                onReview={() => navigate("practice")}
+              />
+            </details>
           </>
         }
-        onStart={(unitId, mode) => void practice.start(unitId, mode)}
-        onResume={practice.resume}
-        onReview={() => navigate("practice")}
       />
     );
   if (page === "practice")

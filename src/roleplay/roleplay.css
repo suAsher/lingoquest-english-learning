@@ -7,8 +7,8 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  background: #fff8ec;
-  border: 1px solid #ecd9b8;
+  background: var(--lq-warn-soft);
+  border: 1px solid var(--lq-warn-line);
   border-radius: 14px;
   padding: 12px 14px;
   font-size: 13px;
@@ -29,7 +29,7 @@
 .roleplay-debrief section,
 .roleplay-cards {
   background: #fff;
-  border: 1px solid #e1e8dd;
+  border: 1px solid var(--lq-line);
   border-radius: 20px;
   padding: 18px 20px;
 }
@@ -50,7 +50,7 @@
 .roleplay-scenarios small,
 .roleplay-turn small,
 .roleplay-objectives small {
-  color: #68776d;
+  color: var(--lq-muted);
   font-size: 12px;
 }
 .roleplay-scenarios .primary-button {
@@ -78,16 +78,16 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #5b6c63;
+  color: var(--lq-muted);
 }
 .roleplay-objectives li.is-met {
-  color: #214c3a;
+  color: var(--lq-primary);
 }
 .roleplay-objectives q {
   flex-basis: 100%;
   margin-left: 22px;
   font-size: 13px;
-  color: #285342;
+  color: var(--lq-primary-strong);
 }
 .roleplay-transcript {
   list-style: none;
@@ -108,20 +108,20 @@
 }
 .roleplay-turn.is-partner {
   background: #fff;
-  border: 1px solid #e1e8dd;
+  border: 1px solid var(--lq-line);
   align-self: flex-start;
 }
 .roleplay-turn.is-user {
-  background: #e5f1e9;
+  background: var(--lq-ok-soft);
   align-self: flex-end;
 }
 .roleplay-turn.is-waiting p {
-  color: #68776d;
+  color: var(--lq-muted);
 }
 .roleplay-speaker {
   grid-column: 1 / -1;
   font-size: 11px;
-  color: #68776d;
+  color: var(--lq-muted);
 }
 .roleplay-turn p {
   margin: 0;
@@ -136,7 +136,7 @@
 .roleplay-compose textarea,
 .roleplay-cards textarea {
   width: 100%;
-  border: 1px solid #d7e2d8;
+  border: 1px solid var(--lq-line);
   border-radius: 12px;
   padding: 10px 12px;
   font: inherit;
@@ -150,7 +150,7 @@
   line-height: 1.8;
 }
 .roleplay-caution {
-  background: #fff8ec;
+  background: var(--lq-warn-soft);
   border-radius: 10px;
   padding: 8px 12px;
 }
@@ -183,20 +183,20 @@
   color: #88351d;
 }
 .roleplay-suggestions ins {
-  color: #214c3a;
+  color: var(--lq-primary);
   text-decoration: none;
   font-weight: 600;
 }
 .roleplay-suggestions small {
-  color: #5b6c63;
+  color: var(--lq-muted);
 }
 .roleplay-tag {
   display: inline-block;
   font-size: 11px;
-  background: #eef3ee;
+  background: var(--lq-soft);
   border-radius: 6px;
   padding: 1px 6px;
-  color: #285342;
+  color: var(--lq-primary-strong);
 }
 .roleplay-expressions label {
   display: flex;

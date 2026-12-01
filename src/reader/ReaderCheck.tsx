@@ -121,7 +121,7 @@ export default function ReaderCheck({
         />
       </details>
 
-      <div className="reader-actions">
+      <div className="lq-actions">
         <button
           type="button"
           disabled={busy || segment === 0}

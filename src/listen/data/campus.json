@@ -1,0 +1,1726 @@
+{
+ "id": "campus",
+ "titleZh": "留学第一学期",
+ "titleEn": "First Term Abroad",
+ "introZh": "陈来国外读硕士。从注册报到到假期计划，看他如何一步步适应新生活。",
+ "characters": [
+  {
+   "id": "chen",
+   "name": "Chen",
+   "roleZh": "主角，刚来留学的硕士新生",
+   "voice": "Daniel"
+  },
+  {
+   "id": "ben",
+   "name": "Ben",
+   "roleZh": "热情爱喝茶的室友",
+   "voice": "Rishi"
+  },
+  {
+   "id": "anna",
+   "name": "Anna",
+   "roleZh": "友善的同班同学",
+   "voice": "Samantha"
+  },
+  {
+   "id": "hill",
+   "name": "Professor Hill",
+   "roleZh": "课程教授，说话清楚直接",
+   "voice": "Moira"
+  },
+  {
+   "id": "lee",
+   "name": "Ms. Lee",
+   "roleZh": "学生办公室和图书馆的工作人员",
+   "voice": "Tessa"
+  }
+ ],
+ "episodes": [
+  {
+   "n": 1,
+   "titleZh": "注册报到",
+   "titleEn": "Registration Day",
+   "level": "L1",
+   "sceneZh": "陈第一天到学生办公室办理注册手续。",
+   "lines": [
+    {
+     "who": "lee",
+     "en": "Hello. Can I help you?",
+     "zh": "你好，需要帮忙吗？"
+    },
+    {
+     "who": "chen",
+     "en": "Hi. I'm a new student. My name is Chen.",
+     "zh": "你好，我是新生，我叫陈。"
+    },
+    {
+     "who": "lee",
+     "en": "Welcome, Chen. Do you have your passport?",
+     "zh": "欢迎，陈。你带护照了吗？"
+    },
+    {
+     "who": "chen",
+     "en": "Yes, here it is.",
+     "zh": "带了，在这儿。"
+    },
+    {
+     "who": "lee",
+     "en": "Thank you. Please fill in this form.",
+     "zh": "谢谢。请填一下这张表。"
+    },
+    {
+     "who": "chen",
+     "en": "Sorry, what is this word here?",
+     "zh": "抱歉，这个词是什么意思？"
+    },
+    {
+     "who": "lee",
+     "en": "That's your address. Write where you live.",
+     "zh": "是你的地址，写下你住的地方。"
+    },
+    {
+     "who": "chen",
+     "en": "Oh, I see. I live in Room 12.",
+     "zh": "哦，明白了。我住12号房。"
+    },
+    {
+     "who": "lee",
+     "en": "Great. Here is your student card.",
+     "zh": "好的，这是你的学生卡。"
+    },
+    {
+     "who": "chen",
+     "en": "Thanks! Can I get a map, please?",
+     "zh": "谢谢！能给我一张地图吗？"
+    },
+    {
+     "who": "lee",
+     "en": "Sure. And your class starts at nine tomorrow.",
+     "zh": "当然。还有，你的课明天九点开始。"
+    },
+    {
+     "who": "chen",
+     "en": "Nine? Oh no, I need a good alarm!",
+     "zh": "九点？糟了，我得有个靠谱的闹钟！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "工作人员请陈做什么？",
+     "options": [
+      "填一张表格",
+      "交学费",
+      "拍一张照片"
+     ],
+     "answer": 0,
+     "whyZh": "她说 \"Please fill in this form.\"，请他填表。"
+    },
+    {
+     "promptZh": "陈的课什么时候开始？",
+     "options": [
+      "今天下午三点",
+      "明天九点",
+      "下周一九点"
+     ],
+     "answer": 1,
+     "whyZh": "她说 \"your class starts at nine tomorrow\"，明天九点开始。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 4,
+     "blanks": [
+      "fill",
+      "form"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "student",
+      "card"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "class",
+      "nine"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can I get …, please?",
+     "zh": "想礼貌地向别人要东西时用。",
+     "examples": [
+      {
+       "en": "Can I get some water, please?",
+       "zh": "我能要点水吗？"
+      },
+      {
+       "en": "Can I get the bill, please?",
+       "zh": "请给我结账好吗？"
+      },
+      {
+       "en": "Can I get a bag, please?",
+       "zh": "能给我一个袋子吗？"
+      }
+     ]
+    },
+    {
+     "en": "Please fill in …",
+     "zh": "请对方填写或完成某事，语气礼貌。",
+     "examples": [
+      {
+       "en": "Please fill in your name here.",
+       "zh": "请在这里填上你的名字。"
+      },
+      {
+       "en": "Please sit down and wait.",
+       "zh": "请坐下等一等。"
+      },
+      {
+       "en": "Please read this page first.",
+       "zh": "请先读这一页。"
+      }
+     ]
+    },
+    {
+     "en": "I need a …",
+     "zh": "说明自己需要什么东西。",
+     "examples": [
+      {
+       "en": "I need a new phone.",
+       "zh": "我需要一部新手机。"
+      },
+      {
+       "en": "I need a coffee.",
+       "zh": "我需要来杯咖啡。"
+      },
+      {
+       "en": "I need a long holiday.",
+       "zh": "我需要一个长假。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "passport",
+     "zh": "护照"
+    },
+    {
+     "term": "fill in",
+     "zh": "填写"
+    },
+    {
+     "term": "form",
+     "zh": "表格"
+    },
+    {
+     "term": "address",
+     "zh": "地址"
+    },
+    {
+     "term": "student card",
+     "zh": "学生证"
+    },
+    {
+     "term": "alarm",
+     "zh": "闹钟"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titleZh": "遇见室友",
+   "titleEn": "Meet the Roommate",
+   "level": "L1",
+   "sceneZh": "陈搬进宿舍，第一次见到室友本。",
+   "lines": [
+    {
+     "who": "ben",
+     "en": "Hi! You must be Chen. I'm Ben.",
+     "zh": "嗨！你一定是陈吧。我是本。"
+    },
+    {
+     "who": "chen",
+     "en": "Nice to meet you, Ben. Is this my bed?",
+     "zh": "很高兴认识你，本。这是我的床吗？"
+    },
+    {
+     "who": "ben",
+     "en": "Yes, it is. The window is yours too.",
+     "zh": "对，窗户也归你。"
+    },
+    {
+     "who": "chen",
+     "en": "Great. Where is the kitchen?",
+     "zh": "太好了。厨房在哪儿？"
+    },
+    {
+     "who": "ben",
+     "en": "It's on this floor. We share it with many people.",
+     "zh": "就在这一层。我们和很多人共用。"
+    },
+    {
+     "who": "chen",
+     "en": "Many people? Is it clean?",
+     "zh": "很多人？干净吗？"
+    },
+    {
+     "who": "ben",
+     "en": "Yes, it's fine. But don't touch my food!",
+     "zh": "还行。不过别碰我的食物！"
+    },
+    {
+     "who": "chen",
+     "en": "I won't. Do you like tea?",
+     "zh": "不会的。你喜欢茶吗？"
+    },
+    {
+     "who": "ben",
+     "en": "I love tea. I drink it all day.",
+     "zh": "我爱喝茶，一整天都在喝。"
+    },
+    {
+     "who": "chen",
+     "en": "Good. I have some from home. Want to try?",
+     "zh": "好极了。我带了些家乡的茶，想尝尝吗？"
+    },
+    {
+     "who": "ben",
+     "en": "Yes, please! Is your first class tomorrow?",
+     "zh": "好呀！你的第一节课是明天吗？"
+    },
+    {
+     "who": "chen",
+     "en": "Yes, in the morning. I'm a little afraid.",
+     "zh": "是的，上午。我有点害怕。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "关于厨房，本说了什么？",
+     "options": [
+      "厨房在楼下",
+      "要和很多人共用",
+      "厨房还在修理"
+     ],
+     "answer": 1,
+     "whyZh": "本说 \"We share it with many people.\"。"
+    },
+    {
+     "promptZh": "本最不希望陈做什么？",
+     "options": [
+      "碰他的食物",
+      "喝他的茶",
+      "用他的窗户"
+     ],
+     "answer": 0,
+     "whyZh": "本说 \"don't touch my food!\"，别碰他的食物。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "meet",
+      "bed"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "floor",
+      "share"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "touch",
+      "food"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Is this my …?",
+     "zh": "确认某样东西是不是自己的。",
+     "examples": [
+      {
+       "en": "Is this my seat?",
+       "zh": "这是我的座位吗？"
+      },
+      {
+       "en": "Is this my coat?",
+       "zh": "这是我的外套吗？"
+      },
+      {
+       "en": "Is this my table?",
+       "zh": "这是我的桌子吗？"
+      }
+     ]
+    },
+    {
+     "en": "Where is the …?",
+     "zh": "问某个地方或东西在哪里。",
+     "examples": [
+      {
+       "en": "Where is the bus stop?",
+       "zh": "公交站在哪里？"
+      },
+      {
+       "en": "Where is the toilet?",
+       "zh": "洗手间在哪里？"
+      },
+      {
+       "en": "Where is the post office?",
+       "zh": "邮局在哪里？"
+      }
+     ]
+    },
+    {
+     "en": "Want to …?",
+     "zh": "随意地邀请别人一起做某事。",
+     "examples": [
+      {
+       "en": "Want to have lunch?",
+       "zh": "想一起吃午饭吗？"
+      },
+      {
+       "en": "Want to see a film tonight?",
+       "zh": "今晚想看电影吗？"
+      },
+      {
+       "en": "Want to walk with me?",
+       "zh": "想跟我一起走走吗？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "share",
+     "zh": "共用"
+    },
+    {
+     "term": "floor",
+     "zh": "楼层"
+    },
+    {
+     "term": "touch",
+     "zh": "碰，摸"
+    },
+    {
+     "term": "afraid",
+     "zh": "害怕的"
+    },
+    {
+     "term": "Nice to meet you",
+     "zh": "很高兴认识你"
+    },
+    {
+     "term": "kitchen",
+     "zh": "厨房"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titleZh": "没听清的作业",
+   "titleEn": "Missing the Homework",
+   "level": "L1",
+   "sceneZh": "第一堂课结束，陈没听清楚作业是什么。",
+   "lines": [
+    {
+     "who": "hill",
+     "en": "That's all for today. Read page 20 for Friday.",
+     "zh": "今天就到这里。周五前读第20页。"
+    },
+    {
+     "who": "chen",
+     "en": "Sorry, Professor. Can you say that again?",
+     "zh": "抱歉，教授。您能再说一遍吗？"
+    },
+    {
+     "who": "hill",
+     "en": "Of course. Read page 20 and write one page.",
+     "zh": "当然。读第20页，再写一页。"
+    },
+    {
+     "who": "chen",
+     "en": "Write one page? About what?",
+     "zh": "写一页？写什么？"
+    },
+    {
+     "who": "hill",
+     "en": "Sorry, I have to go. Ask your classmates.",
+     "zh": "抱歉，我得走了。问问同学吧。"
+    },
+    {
+     "who": "chen",
+     "en": "Oh no. I didn't catch the homework.",
+     "zh": "糟了，我没听清作业。"
+    },
+    {
+     "who": "anna",
+     "en": "Hi! I'm Anna. I wrote it down.",
+     "zh": "嗨！我是安娜。我记下来了。"
+    },
+    {
+     "who": "chen",
+     "en": "Really? Can you help me, please?",
+     "zh": "真的吗？你能帮帮我吗？"
+    },
+    {
+     "who": "anna",
+     "en": "Sure. Write about your first day here.",
+     "zh": "当然。写你来这里的第一天。"
+    },
+    {
+     "who": "chen",
+     "en": "That's easy! My first day was funny.",
+     "zh": "那容易！我的第一天挺有趣的。"
+    },
+    {
+     "who": "anna",
+     "en": "Ha! Give me your email. I'll send my notes.",
+     "zh": "哈！给我你的邮箱，我把笔记发你。"
+    },
+    {
+     "who": "chen",
+     "en": "You're very kind. Thank you, Anna!",
+     "zh": "你人真好。谢谢你，安娜！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "陈遇到了什么小麻烦？",
+     "options": [
+      "迟到了",
+      "没听清作业",
+      "忘带书了"
+     ],
+     "answer": 1,
+     "whyZh": "他说 \"I didn't catch the homework.\"，没听清作业。"
+    },
+    {
+     "promptZh": "作业的内容是什么？",
+     "options": [
+      "做二十道题",
+      "准备一个小演讲",
+      "读第20页，写一页关于来这里第一天的文字"
+     ],
+     "answer": 2,
+     "whyZh": "教授说读第20页并写一页，安娜说 \"Write about your first day here.\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "say",
+      "again"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "catch",
+      "homework"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "first",
+      "day"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can you say that again?",
+     "zh": "没听清时请对方重复，很常用。",
+     "examples": [
+      {
+       "en": "Can you say that again, please?",
+       "zh": "您能再说一遍吗？"
+      },
+      {
+       "en": "Can you speak more slowly?",
+       "zh": "你能说慢一点吗？"
+      },
+      {
+       "en": "Can you say it again?",
+       "zh": "你能再说一次吗？"
+      }
+     ]
+    },
+    {
+     "en": "I didn't catch …",
+     "zh": "表示没听清或没听懂某句话。",
+     "examples": [
+      {
+       "en": "I didn't catch your name.",
+       "zh": "我没听清你的名字。"
+      },
+      {
+       "en": "I didn't catch the last word.",
+       "zh": "我没听清最后一个词。"
+      },
+      {
+       "en": "I didn't catch the time.",
+       "zh": "我没听清时间。"
+      }
+     ]
+    },
+    {
+     "en": "Can you help me, please?",
+     "zh": "请别人帮忙的礼貌说法。",
+     "examples": [
+      {
+       "en": "Can you help me with this bag?",
+       "zh": "你能帮我拿这个包吗？"
+      },
+      {
+       "en": "Can you help me find my keys?",
+       "zh": "你能帮我找钥匙吗？"
+      },
+      {
+       "en": "Can you help me, please?",
+       "zh": "能请你帮帮我吗？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "homework",
+     "zh": "作业"
+    },
+    {
+     "term": "page",
+     "zh": "页"
+    },
+    {
+     "term": "catch",
+     "zh": "听清，听懂"
+    },
+    {
+     "term": "classmates",
+     "zh": "同学"
+    },
+    {
+     "term": "wrote it down",
+     "zh": "记下来了"
+    },
+    {
+     "term": "notes",
+     "zh": "笔记"
+    },
+    {
+     "term": "kind",
+     "zh": "友善的"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titleZh": "图书馆找书",
+   "titleEn": "Finding a Book",
+   "level": "L1",
+   "sceneZh": "陈去图书馆找教授要求的书，又碰到一位熟人。",
+   "lines": [
+    {
+     "who": "chen",
+     "en": "Excuse me, I'm looking for this book.",
+     "zh": "打扰一下，我在找这本书。"
+    },
+    {
+     "who": "lee",
+     "en": "Oh, hello again, Chen! I work here on Fridays too.",
+     "zh": "哦，陈，又见面了！我周五也在这里上班。"
+    },
+    {
+     "who": "chen",
+     "en": "Ms. Lee! You work everywhere!",
+     "zh": "李女士！您到处都在工作！"
+    },
+    {
+     "who": "lee",
+     "en": "Ha! Yes, I do. What's the book?",
+     "zh": "哈！是啊。是哪本书？"
+    },
+    {
+     "who": "chen",
+     "en": "It's called \"Study Skills\". Professor Hill wants us to read it.",
+     "zh": "叫《学习技巧》。希尔教授要我们读。"
+    },
+    {
+     "who": "lee",
+     "en": "Let me check. Hmm, someone has it now.",
+     "zh": "我查一下。嗯，现在有人借走了。"
+    },
+    {
+     "who": "chen",
+     "en": "Oh no. Can I wait for it?",
+     "zh": "糟了。我能等它吗？"
+    },
+    {
+     "who": "lee",
+     "en": "You can ask for it. Then we call you.",
+     "zh": "你可以预约，到时我们打电话给你。"
+    },
+    {
+     "who": "chen",
+     "en": "Great. Or can I read it here?",
+     "zh": "好。或者我能在这里读吗？"
+    },
+    {
+     "who": "lee",
+     "en": "Yes! There's one copy for the reading room. Third floor.",
+     "zh": "可以！阅览室有一本，在三楼。"
+    },
+    {
+     "who": "chen",
+     "en": "Third floor. Thank you so much!",
+     "zh": "三楼。非常感谢！"
+    },
+    {
+     "who": "lee",
+     "en": "Good luck! And don't forget your student card.",
+     "zh": "祝你顺利！别忘了带学生卡。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "陈为什么没能立刻借到书？",
+     "options": [
+      "书被别人借走了",
+      "图书馆已经关门",
+      "他没带学生卡"
+     ],
+     "answer": 0,
+     "whyZh": "李女士说 \"someone has it now\"，书被别人借走了。"
+    },
+    {
+     "promptZh": "陈接下来可以怎么看这本书？",
+     "options": [
+      "等到下周",
+      "去三楼阅览室看",
+      "在网上买"
+     ],
+     "answer": 1,
+     "whyZh": "她说 \"one copy for the reading room. Third floor.\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "looking",
+      "book"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "ask",
+      "call"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "copy",
+      "reading",
+      "room"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'm looking for …",
+     "zh": "在找某样东西或某个人。",
+     "examples": [
+      {
+       "en": "I'm looking for my phone.",
+       "zh": "我在找我的手机。"
+      },
+      {
+       "en": "I'm looking for a cheap hotel.",
+       "zh": "我在找一家便宜的酒店。"
+      },
+      {
+       "en": "I'm looking for Room 5.",
+       "zh": "我在找5号房间。"
+      }
+     ]
+    },
+    {
+     "en": "Let me …",
+     "zh": "说“让我来……”，表示自己去做某事。",
+     "examples": [
+      {
+       "en": "Let me think for a minute.",
+       "zh": "让我想一想。"
+      },
+      {
+       "en": "Let me help you with that.",
+       "zh": "让我来帮你。"
+      },
+      {
+       "en": "Let me see the menu.",
+       "zh": "让我看看菜单。"
+      }
+     ]
+    },
+    {
+     "en": "Can I … here?",
+     "zh": "询问能否在这里做某事。",
+     "examples": [
+      {
+       "en": "Can I sit here?",
+       "zh": "我能坐这里吗？"
+      },
+      {
+       "en": "Can I park here?",
+       "zh": "我能把车停这里吗？"
+      },
+      {
+       "en": "Can I wait here?",
+       "zh": "我能在这里等吗？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "Excuse me",
+     "zh": "打扰一下"
+    },
+    {
+     "term": "looking for",
+     "zh": "寻找"
+    },
+    {
+     "term": "check",
+     "zh": "查一下"
+    },
+    {
+     "term": "copy",
+     "zh": "（书的）一本"
+    },
+    {
+     "term": "reading room",
+     "zh": "阅览室"
+    },
+    {
+     "term": "floor",
+     "zh": "楼层"
+    },
+    {
+     "term": "Good luck",
+     "zh": "祝你好运"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titleZh": "小组意见不同",
+   "titleEn": "Different Ideas",
+   "level": "L2",
+   "sceneZh": "小组项目会议上，大家对做问卷还是做访谈意见不一。",
+   "lines": [
+    {
+     "who": "anna",
+     "en": "Okay, everyone, our project is about student life. Any ideas?",
+     "zh": "好了各位，我们的项目是关于学生生活的。有什么想法吗？"
+    },
+    {
+     "who": "ben",
+     "en": "I think we should do a survey. Ask fifty students.",
+     "zh": "我觉得我们应该做问卷，问五十个学生。"
+    },
+    {
+     "who": "chen",
+     "en": "Fifty is a lot. We only have three weeks.",
+     "zh": "五十个太多了，我们只有三周。"
+    },
+    {
+     "who": "ben",
+     "en": "True, but numbers look strong. People like numbers.",
+     "zh": "没错，但数据看起来有说服力。大家喜欢数据。"
+    },
+    {
+     "who": "anna",
+     "en": "I'd prefer interviews. We can hear real stories.",
+     "zh": "我更想做访谈，能听到真实的故事。"
+    },
+    {
+     "who": "chen",
+     "en": "Interviews sound good, but they take a long time to write up.",
+     "zh": "访谈听起来不错，但整理成文字要很久。"
+    },
+    {
+     "who": "ben",
+     "en": "See? A survey is faster.",
+     "zh": "你看，问卷更快吧。"
+    },
+    {
+     "who": "anna",
+     "en": "Faster, yes, but is it better? I'm not sure.",
+     "zh": "是更快，但更好吗？我不确定。"
+    },
+    {
+     "who": "chen",
+     "en": "What if we do both? Ten interviews and a short survey.",
+     "zh": "要不两个都做？十个访谈加一份简短问卷。"
+    },
+    {
+     "who": "anna",
+     "en": "Hmm, that could work. Who writes the survey questions?",
+     "zh": "嗯，这可以。谁来写问卷的题目？"
+    },
+    {
+     "who": "ben",
+     "en": "I can do that. I'm good with forms.",
+     "zh": "我来吧，我擅长做表格。"
+    },
+    {
+     "who": "chen",
+     "en": "Then Anna and I will do the interviews.",
+     "zh": "那我和安娜负责访谈。"
+    },
+    {
+     "who": "anna",
+     "en": "Deal. But Chen, your English questions need to be clear.",
+     "zh": "成交。不过陈，你的英文问题要问得清楚。"
+    },
+    {
+     "who": "chen",
+     "en": "Don't worry. I'll practise on Ben tonight, in the kitchen.",
+     "zh": "放心。我今晚在厨房拿本练习。"
+    },
+    {
+     "who": "ben",
+     "en": "Fine, but not during my tea time!",
+     "zh": "行，但别在我喝茶的时候！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "小组最开始的分歧是什么？",
+     "options": [
+      "做什么主题",
+      "本想做问卷，安娜想做访谈",
+      "什么时候交作业"
+     ],
+     "answer": 1,
+     "whyZh": "本说 \"we should do a survey\"，安娜说 \"I'd prefer interviews\"。"
+    },
+    {
+     "promptZh": "最后他们怎么决定的？",
+     "options": [
+      "十个访谈加一份简短问卷",
+      "只做五十份问卷",
+      "只做十个访谈"
+     ],
+     "answer": 0,
+     "whyZh": "陈提议 \"Ten interviews and a short survey\"，大家同意。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "survey",
+      "fifty"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "interviews",
+      "short"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "English",
+      "questions",
+      "clear"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I think we should …",
+     "zh": "提出建议，语气不太强硬。",
+     "examples": [
+      {
+       "en": "I think we should leave now.",
+       "zh": "我觉得我们该走了。"
+      },
+      {
+       "en": "I think we should ask the teacher.",
+       "zh": "我觉得我们该问老师。"
+      },
+      {
+       "en": "I think we should take a taxi.",
+       "zh": "我觉得我们该打车。"
+      }
+     ]
+    },
+    {
+     "en": "What if we …?",
+     "zh": "提出一个折中或新的办法。",
+     "examples": [
+      {
+       "en": "What if we meet at six instead?",
+       "zh": "要不我们改成六点见？"
+      },
+      {
+       "en": "What if we share the cost?",
+       "zh": "要不我们分摊费用？"
+      },
+      {
+       "en": "What if we try the other road?",
+       "zh": "要不我们走另一条路试试？"
+      }
+     ]
+    },
+    {
+     "en": "I'd prefer …",
+     "zh": "委婉表达自己更喜欢的选择。",
+     "examples": [
+      {
+       "en": "I'd prefer tea to coffee.",
+       "zh": "比起咖啡我更喜欢茶。"
+      },
+      {
+       "en": "I'd prefer to walk.",
+       "zh": "我更想走路去。"
+      },
+      {
+       "en": "I'd prefer the window seat.",
+       "zh": "我更想要靠窗的座位。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "survey",
+     "zh": "问卷调查"
+    },
+    {
+     "term": "interviews",
+     "zh": "访谈"
+    },
+    {
+     "term": "prefer",
+     "zh": "更喜欢"
+    },
+    {
+     "term": "What if we",
+     "zh": "要是我们……会怎样"
+    },
+    {
+     "term": "Deal",
+     "zh": "一言为定"
+    },
+    {
+     "term": "practise",
+     "zh": "练习"
+    },
+    {
+     "term": "clear",
+     "zh": "清楚的"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titleZh": "教授答疑时间",
+   "titleEn": "Office Hours",
+   "level": "L2",
+   "sceneZh": "陈去教授办公室，想弄懂论文评语的意思。",
+   "lines": [
+    {
+     "who": "chen",
+     "en": "Excuse me, Professor Hill. Do you have a minute?",
+     "zh": "打扰一下，希尔教授。您有空吗？"
+    },
+    {
+     "who": "hill",
+     "en": "Of course, Chen. Come in and sit down. What's up?",
+     "zh": "当然，陈。进来坐。有什么事？"
+    },
+    {
+     "who": "chen",
+     "en": "I read your comments on my first paper. I don't understand one point.",
+     "zh": "我读了您对我第一篇论文的评语，有一点没看懂。"
+    },
+    {
+     "who": "hill",
+     "en": "Which one? Show me.",
+     "zh": "哪一点？给我看看。"
+    },
+    {
+     "who": "chen",
+     "en": "Here. You wrote \"Be more direct.\" What does that mean?",
+     "zh": "这里，您写了“更直接一点”，是什么意思？"
+    },
+    {
+     "who": "hill",
+     "en": "Well, here we say the main idea first. Then the reasons.",
+     "zh": "嗯，在这里我们先说主要观点，再说理由。"
+    },
+    {
+     "who": "chen",
+     "en": "Oh, I see. In my country, we usually give the reasons first.",
+     "zh": "哦，明白了。在我的国家，我们通常先讲理由。"
+    },
+    {
+     "who": "hill",
+     "en": "That's interesting. Both ways are fine, but readers here expect the point early.",
+     "zh": "很有意思。两种都可以，但这里的读者希望早点看到重点。"
+    },
+    {
+     "who": "chen",
+     "en": "So I should start with my answer?",
+     "zh": "所以我应该从答案开始写？"
+    },
+    {
+     "who": "hill",
+     "en": "Exactly. One clear sentence at the beginning will help a lot.",
+     "zh": "没错。开头一句清楚的话会很有帮助。"
+    },
+    {
+     "who": "chen",
+     "en": "That sounds easy. But I worry my English isn't good enough.",
+     "zh": "听起来不难。但我担心自己的英语不够好。"
+    },
+    {
+     "who": "hill",
+     "en": "Your ideas are good, Chen. The English will get better every week.",
+     "zh": "你的想法很好，陈。英语会一周比一周好。"
+    },
+    {
+     "who": "chen",
+     "en": "Thank you. That makes me feel much better.",
+     "zh": "谢谢您，这让我好多了。"
+    },
+    {
+     "who": "hill",
+     "en": "And next week, you'll give a short presentation. Are you ready?",
+     "zh": "还有，下周你要做一个简短的演讲。准备好了吗？"
+    },
+    {
+     "who": "chen",
+     "en": "A presentation? I didn't know about that!",
+     "zh": "演讲？我不知道有这回事！"
+    },
+    {
+     "who": "hill",
+     "en": "It's on the course page. Check it tonight. Don't panic!",
+     "zh": "课程页面上有，今晚看一下。别慌！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "教授说的 \"Be more direct\" 是什么意思？",
+     "options": [
+      "多写几个例子",
+      "字写得更工整",
+      "先说主要观点，再说理由"
+     ],
+     "answer": 2,
+     "whyZh": "她解释 \"we say the main idea first. Then the reasons.\"。"
+    },
+    {
+     "promptZh": "陈在谈话中得知了什么新消息？",
+     "options": [
+      "论文要重写",
+      "下周要做一个简短演讲",
+      "教授下周不在"
+     ],
+     "answer": 1,
+     "whyZh": "教授说 \"next week, you'll give a short presentation\"，陈说他之前不知道。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 5,
+     "blanks": [
+      "main",
+      "idea",
+      "reasons"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "clear",
+      "sentence",
+      "beginning"
+     ]
+    },
+    {
+     "line": 13,
+     "blanks": [
+      "week",
+      "presentation",
+      "ready"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Do you have a minute?",
+     "zh": "想占用对方一点时间时的礼貌开场。",
+     "examples": [
+      {
+       "en": "Do you have a minute to talk?",
+       "zh": "你有空聊一下吗？"
+      },
+      {
+       "en": "Do you have a minute, Mum?",
+       "zh": "妈，你有空吗？"
+      },
+      {
+       "en": "Do you have a minute before lunch?",
+       "zh": "午饭前你有空吗？"
+      }
+     ]
+    },
+    {
+     "en": "What does … mean?",
+     "zh": "询问某个词或句子的意思。",
+     "examples": [
+      {
+       "en": "What does this sign mean?",
+       "zh": "这个标志是什么意思？"
+      },
+      {
+       "en": "What does \"deadline\" mean?",
+       "zh": "“deadline”是什么意思？"
+      },
+      {
+       "en": "What does he mean by that?",
+       "zh": "他这话是什么意思？"
+      }
+     ]
+    },
+    {
+     "en": "I don't understand …",
+     "zh": "坦白说自己没弄懂，请对方解释。",
+     "examples": [
+      {
+       "en": "I don't understand this question.",
+       "zh": "我不懂这个问题。"
+      },
+      {
+       "en": "I don't understand the second step.",
+       "zh": "我不懂第二步。"
+      },
+      {
+       "en": "I don't understand why it's late.",
+       "zh": "我不明白为什么晚了。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "comments",
+     "zh": "评语，意见"
+    },
+    {
+     "term": "paper",
+     "zh": "论文"
+    },
+    {
+     "term": "direct",
+     "zh": "直接的"
+    },
+    {
+     "term": "main idea",
+     "zh": "主要观点"
+    },
+    {
+     "term": "reasons",
+     "zh": "理由"
+    },
+    {
+     "term": "presentation",
+     "zh": "演讲，展示"
+    },
+    {
+     "term": "Don't panic",
+     "zh": "别慌"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titleZh": "练习演讲",
+   "titleEn": "Practising Together",
+   "level": "L2",
+   "sceneZh": "陈请安娜帮忙，为下周的短演讲做练习。",
+   "lines": [
+    {
+     "who": "chen",
+     "en": "Anna, thanks for helping me. I'm really nervous about this.",
+     "zh": "安娜，谢谢你帮我。我真的很紧张。"
+    },
+    {
+     "who": "anna",
+     "en": "No problem. Let's start with your first slide. What's your topic?",
+     "zh": "没问题。从第一张幻灯片开始吧。你的主题是什么？"
+    },
+    {
+     "who": "chen",
+     "en": "My topic is how tea makes friends. It's a bit silly, I know.",
+     "zh": "我的主题是茶如何交朋友。有点傻，我知道。"
+    },
+    {
+     "who": "anna",
+     "en": "I love it! Funny topics are easier to remember. Try saying it out loud.",
+     "zh": "我喜欢！有趣的主题更好记。试着大声说出来。"
+    },
+    {
+     "who": "chen",
+     "en": "Hello everyone. Today I want to talk about tea and friends.",
+     "zh": "大家好。今天我想聊聊茶和朋友。"
+    },
+    {
+     "who": "anna",
+     "en": "Good, but slow down a little. You're speaking too fast.",
+     "zh": "不错，但稍微慢一点，你说得太快了。"
+    },
+    {
+     "who": "chen",
+     "en": "Really? I thought my English was too slow!",
+     "zh": "真的吗？我还以为我的英语太慢了！"
+    },
+    {
+     "who": "anna",
+     "en": "It gets fast when you're nervous. Take a breath between sentences.",
+     "zh": "紧张时就会变快。句子之间喘口气。"
+    },
+    {
+     "who": "chen",
+     "en": "Okay, I'll try again. Hello, everyone. Today, I'd like to talk about tea.",
+     "zh": "好，我再试一次。大家好，今天我想谈谈茶。"
+    },
+    {
+     "who": "anna",
+     "en": "Much better! Now look at us, not at your paper.",
+     "zh": "好多了！现在看着我们，别看稿子。"
+    },
+    {
+     "who": "chen",
+     "en": "That's hard. I always look at the paper.",
+     "zh": "这很难，我总是看稿子。"
+    },
+    {
+     "who": "anna",
+     "en": "Put just three words on each card. Then you'll look up more.",
+     "zh": "每张卡片只写三个词，这样你就会多抬头。"
+    },
+    {
+     "who": "chen",
+     "en": "That's a clever idea. Where did you learn it?",
+     "zh": "这主意真聪明。你在哪学的？"
+    },
+    {
+     "who": "anna",
+     "en": "From my first presentation last year. It was a disaster!",
+     "zh": "来自我去年的第一次演讲，那简直是场灾难！"
+    },
+    {
+     "who": "chen",
+     "en": "Ha! Now I feel better. Can we practise once more?",
+     "zh": "哈！我现在好多了。我们再练一次好吗？"
+    },
+    {
+     "who": "anna",
+     "en": "Sure. And this time, I'll be your audience.",
+     "zh": "当然。这次我来当你的观众。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "安娜觉得陈的演讲有什么问题？",
+     "options": [
+      "说得太快",
+      "声音太小",
+      "内容太长"
+     ],
+     "answer": 0,
+     "whyZh": "她说 \"You're speaking too fast.\"，并建议句子间喘口气。"
+    },
+    {
+     "promptZh": "安娜教陈怎样少看稿子？",
+     "options": [
+      "背下全文",
+      "带一张大纸",
+      "每张卡片只写三个词"
+     ],
+     "answer": 2,
+     "whyZh": "她说 \"Put just three words on each card.\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 5,
+     "blanks": [
+      "slow",
+      "speaking",
+      "fast"
+     ]
+    },
+    {
+     "line": 11,
+     "blanks": [
+      "three",
+      "words",
+      "card"
+     ]
+    },
+    {
+     "line": 13,
+     "blanks": [
+      "presentation",
+      "year",
+      "disaster"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Try …ing",
+     "zh": "建议对方试试某种做法。",
+     "examples": [
+      {
+       "en": "Try turning it off and on.",
+       "zh": "试试把它关掉再打开。"
+      },
+      {
+       "en": "Try writing a short list.",
+       "zh": "试着写一个简短的清单。"
+      },
+      {
+       "en": "Try using a different word.",
+       "zh": "试试换个词。"
+      }
+     ]
+    },
+    {
+     "en": "You're …ing too …",
+     "zh": "指出对方某方面过度了，语气温和。",
+     "examples": [
+      {
+       "en": "You're walking too fast for me.",
+       "zh": "你走得太快了，我跟不上。"
+      },
+      {
+       "en": "You're working too hard.",
+       "zh": "你工作太拼了。"
+      },
+      {
+       "en": "You're talking too quietly.",
+       "zh": "你说话声音太小了。"
+      }
+     ]
+    },
+    {
+     "en": "Can we … once more?",
+     "zh": "请求再来一次。",
+     "examples": [
+      {
+       "en": "Can we try once more?",
+       "zh": "我们能再试一次吗？"
+      },
+      {
+       "en": "Can we listen once more?",
+       "zh": "我们能再听一遍吗？"
+      },
+      {
+       "en": "Can we meet once more?",
+       "zh": "我们能再见一次面吗？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "slide",
+     "zh": "幻灯片"
+    },
+    {
+     "term": "topic",
+     "zh": "主题"
+    },
+    {
+     "term": "silly",
+     "zh": "傻气的"
+    },
+    {
+     "term": "out loud",
+     "zh": "出声地"
+    },
+    {
+     "term": "take a breath",
+     "zh": "喘口气"
+    },
+    {
+     "term": "clever",
+     "zh": "聪明的"
+    },
+    {
+     "term": "audience",
+     "zh": "听众，观众"
+    },
+    {
+     "term": "disaster",
+     "zh": "灾难"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titleZh": "演讲之后的假期",
+   "titleEn": "After the Presentation",
+   "level": "L2",
+   "sceneZh": "最终演讲结束后，大家聊起假期的安排。",
+   "lines": [
+    {
+     "who": "anna",
+     "en": "You did it, Chen! That was a great presentation.",
+     "zh": "你做到了，陈！演讲太棒了。"
+    },
+    {
+     "who": "chen",
+     "en": "Thanks! My legs are still shaking. Did I speak too fast?",
+     "zh": "谢谢！我的腿还在发抖。我说得太快了吗？"
+    },
+    {
+     "who": "ben",
+     "en": "Not at all. I watched from the back, and you looked calm.",
+     "zh": "一点也不。我在后排看，你显得很镇定。"
+    },
+    {
+     "who": "anna",
+     "en": "And the tea joke made everyone laugh!",
+     "zh": "而且茶的笑话把大家都逗笑了！"
+    },
+    {
+     "who": "hill",
+     "en": "Well done, Chen. Your main idea was clear from the first sentence.",
+     "zh": "做得好，陈。你的主要观点从第一句话就很清楚。"
+    },
+    {
+     "who": "chen",
+     "en": "Thank you, Professor. I remembered your advice from office hours.",
+     "zh": "谢谢教授，我记住了您答疑时的建议。"
+    },
+    {
+     "who": "hill",
+     "en": "I can see that. Are you all going away for the holiday?",
+     "zh": "看得出来。你们假期都要出远门吗？"
+    },
+    {
+     "who": "anna",
+     "en": "I'm going home to see my family. What about you, Chen?",
+     "zh": "我回家看家人。陈，你呢？"
+    },
+    {
+     "who": "chen",
+     "en": "I haven't decided. I want to see the city, but I'll miss home too.",
+     "zh": "我还没决定。我想逛逛这座城市，但也会想家。"
+    },
+    {
+     "who": "ben",
+     "en": "Then come with me! My parents live two hours away by train.",
+     "zh": "那跟我走吧！我父母住在坐火车两小时的地方。"
+    },
+    {
+     "who": "chen",
+     "en": "Really? Wouldn't I be in the way?",
+     "zh": "真的吗？我会不会打扰你们？"
+    },
+    {
+     "who": "ben",
+     "en": "Of course not. My mum loves guests. She'll give you lots of tea.",
+     "zh": "当然不会。我妈妈喜欢客人，她会给你很多茶。"
+    },
+    {
+     "who": "chen",
+     "en": "Ha! Then I'll bring some from home. Let me check the train times.",
+     "zh": "哈！那我带点家乡的茶去。我查一下火车时间。"
+    },
+    {
+     "who": "anna",
+     "en": "Send us photos! And have a great holiday, both of you.",
+     "zh": "记得发照片！你们俩假期愉快。"
+    },
+    {
+     "who": "hill",
+     "en": "See you next term. Come and tell me about your trip.",
+     "zh": "下学期见。来跟我讲讲你的旅行。"
+    },
+    {
+     "who": "chen",
+     "en": "I will, Professor. Thanks, everyone. This first term was better than I expected.",
+     "zh": "我会的，教授。谢谢大家，这第一学期比我想的好。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "陈假期最后打算怎么过？",
+     "options": [
+      "回国看家人",
+      "留在宿舍写论文",
+      "去本父母家，并查火车时间"
+     ],
+     "answer": 2,
+     "whyZh": "本邀请他去父母家，陈说 \"Let me check the train times.\"。"
+    },
+    {
+     "promptZh": "教授夸陈哪一点？",
+     "options": [
+      "主要观点从第一句就很清楚",
+      "说得很慢",
+      "幻灯片很漂亮"
+     ],
+     "answer": 0,
+     "whyZh": "她说 \"Your main idea was clear from the first sentence.\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 4,
+     "blanks": [
+      "main",
+      "clear",
+      "sentence"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "parents",
+      "hours",
+      "train"
+     ]
+    },
+    {
+     "line": 13,
+     "blanks": [
+      "photos",
+      "great",
+      "holiday"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Are you going away for …?",
+     "zh": "询问对方假期或周末有没有出门。",
+     "examples": [
+      {
+       "en": "Are you going away for the weekend?",
+       "zh": "你周末要出远门吗？"
+      },
+      {
+       "en": "Are you going away for New Year?",
+       "zh": "你新年要出去吗？"
+      },
+      {
+       "en": "Are you going away for the summer?",
+       "zh": "你暑假要出去吗？"
+      }
+     ]
+    },
+    {
+     "en": "I haven't decided.",
+     "zh": "表示还没拿定主意。",
+     "examples": [
+      {
+       "en": "I haven't decided yet.",
+       "zh": "我还没决定。"
+      },
+      {
+       "en": "I haven't decided what to eat.",
+       "zh": "我还没想好吃什么。"
+      },
+      {
+       "en": "I haven't decided which one to buy.",
+       "zh": "我还没想好买哪个。"
+      }
+     ]
+    },
+    {
+     "en": "I want to …, but …",
+     "zh": "先说想做的事，再说顾虑。",
+     "examples": [
+      {
+       "en": "I want to go, but I'm tired.",
+       "zh": "我想去，但我累了。"
+      },
+      {
+       "en": "I want to help, but I'm busy.",
+       "zh": "我想帮忙，但我很忙。"
+      },
+      {
+       "en": "I want to buy it, but it's expensive.",
+       "zh": "我想买，但太贵了。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "shaking",
+     "zh": "发抖"
+    },
+    {
+     "term": "calm",
+     "zh": "镇定的"
+    },
+    {
+     "term": "advice",
+     "zh": "建议"
+    },
+    {
+     "term": "holiday",
+     "zh": "假期"
+    },
+    {
+     "term": "parents",
+     "zh": "父母"
+    },
+    {
+     "term": "guests",
+     "zh": "客人"
+    },
+    {
+     "term": "term",
+     "zh": "学期"
+    },
+    {
+     "term": "trip",
+     "zh": "旅行"
+    }
+   ]
+  }
+ ]
+}

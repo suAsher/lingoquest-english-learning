@@ -69,7 +69,7 @@ export default function SentenceBuilder({
           ))}
       </div>
       {!disabled && (
-        <div className="vocab-actions">
+        <div className="lq-actions">
           <button
             type="button"
             className="primary-button"

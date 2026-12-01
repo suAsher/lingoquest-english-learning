@@ -1,0 +1,1650 @@
+{
+ "id": "friends",
+ "titleZh": "周末和朋友",
+ "titleEn": "Weekends with Friends",
+ "introZh": "Yan 加入了周末徒步和桌游小组，在一次次聚会中交到朋友，也慢慢敢开口说英语。",
+ "characters": [
+  {
+   "id": "yan",
+   "name": "Yan",
+   "roleZh": "主角，刚加入小组的中国女生，在学英语",
+   "voice": "Samantha"
+  },
+  {
+   "id": "mia",
+   "name": "Mia",
+   "roleZh": "小组组织者，热情爽快",
+   "voice": "Karen"
+  },
+  {
+   "id": "ben",
+   "name": "Ben",
+   "roleZh": "爱开玩笑、爱睡觉的男生",
+   "voice": "Daniel"
+  },
+  {
+   "id": "nora",
+   "name": "Nora",
+   "roleZh": "温柔的画画爱好者，会弹吉他",
+   "voice": "Moira"
+  }
+ ],
+ "episodes": [
+  {
+   "n": 1,
+   "titleZh": "第一次见面",
+   "titleEn": "The First Meet-up",
+   "level": "L1",
+   "sceneZh": "周六上午，Yan 第一次来到户外和桌游小组的聚会。",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "Hi! Are you new here?",
+     "zh": "嗨！你是新来的吗？"
+    },
+    {
+     "who": "yan",
+     "en": "Yes, I am. My name is Yan.",
+     "zh": "是的。我叫 Yan。"
+    },
+    {
+     "who": "mia",
+     "en": "Nice to meet you, Yan. I'm Mia.",
+     "zh": "很高兴认识你，Yan。我是 Mia。"
+    },
+    {
+     "who": "yan",
+     "en": "Nice to meet you too. Are you the leader?",
+     "zh": "我也很高兴认识你。你是组长吗？"
+    },
+    {
+     "who": "mia",
+     "en": "Yes! We hike and play games on weekends.",
+     "zh": "是的！我们周末爬山、玩游戏。"
+    },
+    {
+     "who": "yan",
+     "en": "That sounds fun. I'm from China.",
+     "zh": "听起来很有意思。我来自中国。"
+    },
+    {
+     "who": "mia",
+     "en": "Oh, really? Which city?",
+     "zh": "哦，真的吗？哪个城市？"
+    },
+    {
+     "who": "yan",
+     "en": "Chengdu. But I live here now. I'm a teacher.",
+     "zh": "成都。不过我现在住在这里。我是老师。"
+    },
+    {
+     "who": "ben",
+     "en": "Hi, I'm Ben. Do you want some water?",
+     "zh": "嗨，我是 Ben。你要喝点水吗？"
+    },
+    {
+     "who": "yan",
+     "en": "Yes, please. My English is not very good.",
+     "zh": "好的，谢谢。我的英语不太好。"
+    },
+    {
+     "who": "ben",
+     "en": "No problem! It sounds fine to me. Welcome!",
+     "zh": "没问题！我听着挺好的。欢迎！"
+    },
+    {
+     "who": "mia",
+     "en": "Come with us next week. We have a short hike.",
+     "zh": "下周跟我们一起来吧。我们有一段短途徒步。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Yan 是做什么工作的？",
+     "options": [
+      "老师",
+      "银行职员",
+      "画家"
+     ],
+     "answer": 0,
+     "whyZh": "Yan 说：I'm a teacher."
+    },
+    {
+     "promptZh": "Yan 对自己有什么担心？",
+     "options": [
+      "担心找不到路",
+      "担心英语不好",
+      "担心不会爬山"
+     ],
+     "answer": 1,
+     "whyZh": "她说：My English is not very good."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "meet",
+      "leader"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "hike",
+      "games",
+      "weekends"
+     ]
+    },
+    {
+     "line": 11,
+     "blanks": [
+      "week",
+      "hike"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Nice to meet you.",
+     "zh": "第一次见面时的问候，对方也可以回答 Nice to meet you too。",
+     "examples": [
+      {
+       "en": "Nice to meet you. I'm Lily.",
+       "zh": "很高兴认识你。我是 Lily。"
+      },
+      {
+       "en": "Nice to meet you, Mr. Wang.",
+       "zh": "很高兴认识您，王先生。"
+      },
+      {
+       "en": "Nice to meet you too. How are you?",
+       "zh": "我也很高兴认识你。你好吗？"
+      }
+     ]
+    },
+    {
+     "en": "I'm from …",
+     "zh": "介绍自己来自哪个国家或地方。",
+     "examples": [
+      {
+       "en": "I'm from Shanghai.",
+       "zh": "我来自上海。"
+      },
+      {
+       "en": "I'm from a small town near the sea.",
+       "zh": "我来自海边的一个小镇。"
+      },
+      {
+       "en": "Are you from here?",
+       "zh": "你是本地人吗？"
+      }
+     ]
+    },
+    {
+     "en": "Do you want some …?",
+     "zh": "礼貌地请别人吃或喝点东西。",
+     "examples": [
+      {
+       "en": "Do you want some water?",
+       "zh": "你要喝点水吗？"
+      },
+      {
+       "en": "Do you want some tea or coffee?",
+       "zh": "你要喝茶还是咖啡？"
+      },
+      {
+       "en": "Do you want some help with that?",
+       "zh": "你需要我帮忙吗？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "leader",
+     "zh": "领队，组长"
+    },
+    {
+     "term": "weekends",
+     "zh": "周末"
+    },
+    {
+     "term": "hike",
+     "zh": "徒步，爬山"
+    },
+    {
+     "term": "No problem",
+     "zh": "没问题"
+    },
+    {
+     "term": "Welcome",
+     "zh": "欢迎"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titleZh": "聊聊爱好",
+   "titleEn": "Talking About Hobbies",
+   "level": "L1",
+   "sceneZh": "活动间隙，Yan 和 Nora、Ben 坐在一起聊天。",
+   "lines": [
+    {
+     "who": "nora",
+     "en": "Hi, Yan! I'm Nora. Mia told me about you.",
+     "zh": "嗨，Yan！我是 Nora。Mia 跟我提起过你。"
+    },
+    {
+     "who": "yan",
+     "en": "Hi, Nora. Nice to meet you.",
+     "zh": "嗨，Nora。很高兴认识你。"
+    },
+    {
+     "who": "nora",
+     "en": "So, what do you do in your free time?",
+     "zh": "那你空闲时间都做什么？"
+    },
+    {
+     "who": "yan",
+     "en": "I like cooking and watching movies. What about you?",
+     "zh": "我喜欢做饭和看电影。你呢？"
+    },
+    {
+     "who": "nora",
+     "en": "I love painting. I paint flowers and trees.",
+     "zh": "我爱画画。我画花和树。"
+    },
+    {
+     "who": "ben",
+     "en": "I just sleep on weekends. That's my hobby!",
+     "zh": "我周末就是睡觉。这是我的爱好！"
+    },
+    {
+     "who": "nora",
+     "en": "Ben, that's not a hobby!",
+     "zh": "Ben，那不算爱好！"
+    },
+    {
+     "who": "ben",
+     "en": "It is for me. I'm very good at it.",
+     "zh": "对我来说算。我可擅长了。"
+    },
+    {
+     "who": "yan",
+     "en": "Ha! Nora, do you like music too?",
+     "zh": "哈！Nora，你也喜欢音乐吗？"
+    },
+    {
+     "who": "nora",
+     "en": "Yes, I play the guitar. Not very well.",
+     "zh": "喜欢，我弹吉他。弹得不太好。"
+    },
+    {
+     "who": "yan",
+     "en": "I want to learn the guitar someday.",
+     "zh": "我想有一天学吉他。"
+    },
+    {
+     "who": "nora",
+     "en": "Come to my house. I can teach you.",
+     "zh": "来我家吧。我可以教你。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Ben 说他的爱好是什么？",
+     "options": [
+      "睡觉",
+      "画画",
+      "弹吉他"
+     ],
+     "answer": 0,
+     "whyZh": "Ben 说：I just sleep on weekends. That's my hobby!"
+    },
+    {
+     "promptZh": "Nora 对 Yan 提出了什么邀请？",
+     "options": [
+      "请她吃饭",
+      "请她去画展",
+      "请她去家里学吉他"
+     ],
+     "answer": 2,
+     "whyZh": "Nora 说：Come to my house. I can teach you."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "free",
+      "time"
+     ]
+    },
+    {
+     "line": 3,
+     "blanks": [
+      "cooking",
+      "movies"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "play",
+      "guitar"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "What do you do in your free time?",
+     "zh": "询问对方空闲时间的爱好。",
+     "examples": [
+      {
+       "en": "What do you do on Sundays?",
+       "zh": "你星期天都做什么？"
+      },
+      {
+       "en": "What do you do after work?",
+       "zh": "你下班后做什么？"
+      },
+      {
+       "en": "What do you do to relax?",
+       "zh": "你怎么放松自己？"
+      }
+     ]
+    },
+    {
+     "en": "I like … and …",
+     "zh": "说出自己的两个爱好，后面接动词加 -ing。",
+     "examples": [
+      {
+       "en": "I like reading and walking.",
+       "zh": "我喜欢读书和散步。"
+      },
+      {
+       "en": "I like swimming and taking photos.",
+       "zh": "我喜欢游泳和拍照。"
+      },
+      {
+       "en": "She likes singing and dancing.",
+       "zh": "她喜欢唱歌和跳舞。"
+      }
+     ]
+    },
+    {
+     "en": "I want to learn …",
+     "zh": "说想学什么新东西。",
+     "examples": [
+      {
+       "en": "I want to learn how to swim.",
+       "zh": "我想学游泳。"
+      },
+      {
+       "en": "I want to learn Spanish next year.",
+       "zh": "我明年想学西班牙语。"
+      },
+      {
+       "en": "He wants to learn to cook.",
+       "zh": "他想学做饭。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "free time",
+     "zh": "空闲时间"
+    },
+    {
+     "term": "cooking",
+     "zh": "做饭"
+    },
+    {
+     "term": "painting",
+     "zh": "画画"
+    },
+    {
+     "term": "hobby",
+     "zh": "爱好"
+    },
+    {
+     "term": "guitar",
+     "zh": "吉他"
+    },
+    {
+     "term": "someday",
+     "zh": "有一天"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titleZh": "计划徒步",
+   "titleEn": "Planning the Hike",
+   "level": "L1",
+   "sceneZh": "大家在群里讨论周六的徒步，要带什么东西。",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "OK, everyone. Our trip is this weekend.",
+     "zh": "好了，大家。我们的出行就在这个周末。"
+    },
+    {
+     "who": "ben",
+     "en": "What time do we start?",
+     "zh": "我们几点出发？"
+    },
+    {
+     "who": "mia",
+     "en": "At eight in the morning. Don't be late, Ben!",
+     "zh": "早上八点。别迟到，Ben！"
+    },
+    {
+     "who": "ben",
+     "en": "Eight? That's too early!",
+     "zh": "八点？太早了！"
+    },
+    {
+     "who": "yan",
+     "en": "What should I bring?",
+     "zh": "我应该带什么？"
+    },
+    {
+     "who": "mia",
+     "en": "Bring water, warm clothes, and good shoes.",
+     "zh": "带水、保暖的衣服，还有一双好鞋。"
+    },
+    {
+     "who": "yan",
+     "en": "Should I bring food too?",
+     "zh": "我也要带吃的吗？"
+    },
+    {
+     "who": "nora",
+     "en": "Yes. I'll bring the drinks. Yan, can you make lunch?",
+     "zh": "要。我带饮料。Yan，你能做午饭吗？"
+    },
+    {
+     "who": "yan",
+     "en": "Sure. I can cook for everyone.",
+     "zh": "可以。我可以给大家做饭。"
+    },
+    {
+     "who": "ben",
+     "en": "Great! I'll bring... myself.",
+     "zh": "太好了！我会带……我自己。"
+    },
+    {
+     "who": "mia",
+     "en": "Ben, please bring some food too!",
+     "zh": "Ben，你也请带点吃的！"
+    },
+    {
+     "who": "ben",
+     "en": "OK, OK. I'll bring some good music.",
+     "zh": "好啦好啦。我带点好音乐。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "徒步几点出发？",
+     "options": [
+      "早上六点",
+      "早上八点",
+      "中午十二点"
+     ],
+     "answer": 1,
+     "whyZh": "Mia 说：At eight in the morning."
+    },
+    {
+     "promptZh": "Yan 答应做什么？",
+     "options": [
+      "带饮料",
+      "带音乐",
+      "给大家做饭"
+     ],
+     "answer": 2,
+     "whyZh": "Nora 请她做午饭，Yan 说：I can cook for everyone."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "eight",
+      "morning"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "water",
+      "clothes",
+      "shoes"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "drinks",
+      "lunch"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "What should I bring?",
+     "zh": "问自己该带什么。",
+     "examples": [
+      {
+       "en": "What should I bring to the party?",
+       "zh": "我该带什么去聚会？"
+      },
+      {
+       "en": "What should I wear tomorrow?",
+       "zh": "我明天该穿什么？"
+      },
+      {
+       "en": "What should I do first?",
+       "zh": "我该先做什么？"
+      }
+     ]
+    },
+    {
+     "en": "Don't be late.",
+     "zh": "提醒别人不要迟到，也可以换成其他动词。",
+     "examples": [
+      {
+       "en": "Don't be late for class.",
+       "zh": "上课别迟到。"
+      },
+      {
+       "en": "Don't forget your keys.",
+       "zh": "别忘了你的钥匙。"
+      },
+      {
+       "en": "Don't worry about it.",
+       "zh": "别为这事担心。"
+      }
+     ]
+    },
+    {
+     "en": "I'll bring …",
+     "zh": "主动说我来带某样东西。",
+     "examples": [
+      {
+       "en": "I'll bring some drinks.",
+       "zh": "我来带些饮料。"
+      },
+      {
+       "en": "I'll bring my camera.",
+       "zh": "我带相机。"
+      },
+      {
+       "en": "I'll bring a big bag for the trash.",
+       "zh": "我带一个大袋子装垃圾。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "bring",
+     "zh": "带来"
+    },
+    {
+     "term": "clothes",
+     "zh": "衣服"
+    },
+    {
+     "term": "shoes",
+     "zh": "鞋子"
+    },
+    {
+     "term": "drinks",
+     "zh": "饮料"
+    },
+    {
+     "term": "lunch",
+     "zh": "午饭"
+    },
+    {
+     "term": "music",
+     "zh": "音乐"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titleZh": "天气变了",
+   "titleEn": "The Weather Changes",
+   "level": "L1",
+   "sceneZh": "周六在山路上，天色突然暗了下来。",
+   "lines": [
+    {
+     "who": "yan",
+     "en": "Wow, it's beautiful here!",
+     "zh": "哇，这里真美！"
+    },
+    {
+     "who": "mia",
+     "en": "Yes! Look, the sky is so blue today.",
+     "zh": "是啊！你看，今天天空好蓝。"
+    },
+    {
+     "who": "ben",
+     "en": "I'm tired. Are we there yet?",
+     "zh": "我累了。我们到了吗？"
+    },
+    {
+     "who": "mia",
+     "en": "Not yet. One more hour.",
+     "zh": "还没。还要一个小时。"
+    },
+    {
+     "who": "nora",
+     "en": "Look, the sky is getting dark.",
+     "zh": "你们看，天色变暗了。"
+    },
+    {
+     "who": "mia",
+     "en": "Oh no. I think it will rain.",
+     "zh": "哦不。我觉得要下雨了。"
+    },
+    {
+     "who": "yan",
+     "en": "I have a big umbrella with me.",
+     "zh": "我带了一把大伞。"
+    },
+    {
+     "who": "ben",
+     "en": "Yan, you're great! I only have my phone.",
+     "zh": "Yan，你太棒了！我只有手机。"
+    },
+    {
+     "who": "nora",
+     "en": "Let's go under that big tree.",
+     "zh": "我们去那棵大树下吧。"
+    },
+    {
+     "who": "yan",
+     "en": "Quick! It's starting to rain now.",
+     "zh": "快！现在开始下雨了。"
+    },
+    {
+     "who": "mia",
+     "en": "Don't worry. We can wait here and talk.",
+     "zh": "别担心。我们可以在这儿一边等一边聊天。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Nora 注意到了什么？",
+     "options": [
+      "天色变暗了",
+      "前面有一条河",
+      "路上有只小狗"
+     ],
+     "answer": 0,
+     "whyZh": "Nora 说：the sky is getting dark."
+    },
+    {
+     "promptZh": "开始下雨后，大家打算怎么办？",
+     "options": [
+      "在树下一边等一边聊天",
+      "马上回家",
+      "继续往山上走"
+     ],
+     "answer": 0,
+     "whyZh": "Nora 说去大树下，Mia 说：We can wait here and talk."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "sky",
+      "blue"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "big",
+      "umbrella"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "wait",
+      "talk"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Look at …",
+     "zh": "让别人注意看某样东西。",
+     "examples": [
+      {
+       "en": "Look at that bird!",
+       "zh": "看那只鸟！"
+      },
+      {
+       "en": "Look at the beautiful sunset.",
+       "zh": "看这美丽的日落。"
+      },
+      {
+       "en": "Look at my new shoes.",
+       "zh": "看我的新鞋。"
+      }
+     ]
+    },
+    {
+     "en": "I think it will …",
+     "zh": "说出自己对天气或未来的判断。",
+     "examples": [
+      {
+       "en": "I think it will snow tonight.",
+       "zh": "我觉得今晚会下雪。"
+      },
+      {
+       "en": "I think it will be sunny tomorrow.",
+       "zh": "我觉得明天会晴天。"
+      },
+      {
+       "en": "I think it will be a good day.",
+       "zh": "我觉得今天会是美好的一天。"
+      }
+     ]
+    },
+    {
+     "en": "Let's go …",
+     "zh": "提议大家一起去某个地方。",
+     "examples": [
+      {
+       "en": "Let's go home now.",
+       "zh": "我们现在回家吧。"
+      },
+      {
+       "en": "Let's go to the park.",
+       "zh": "我们去公园吧。"
+      },
+      {
+       "en": "Let's go inside, it's cold.",
+       "zh": "我们进屋吧，外面冷。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "sky",
+     "zh": "天空"
+    },
+    {
+     "term": "rain",
+     "zh": "下雨"
+    },
+    {
+     "term": "umbrella",
+     "zh": "雨伞"
+    },
+    {
+     "term": "tired",
+     "zh": "累的"
+    },
+    {
+     "term": "Quick",
+     "zh": "快点"
+    },
+    {
+     "term": "Don't worry",
+     "zh": "别担心"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titleZh": "桌游之夜",
+   "titleEn": "Board Game Night",
+   "level": "L2",
+   "sceneZh": "周五晚上，大家在 Mia 家玩桌游，Yan 来讲规则。",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "Welcome, everyone! Tonight we're playing my favorite board game.",
+     "zh": "欢迎大家！今晚我们玩我最喜欢的桌游。"
+    },
+    {
+     "who": "ben",
+     "en": "Is it hard? I never read the rules.",
+     "zh": "难吗？我从来不看规则。"
+    },
+    {
+     "who": "mia",
+     "en": "It's easy. Everyone starts with five cards, and you take turns.",
+     "zh": "很简单。每人开始有五张牌，大家轮流出牌。"
+    },
+    {
+     "who": "yan",
+     "en": "Wait, can I explain it in my own words? I want to practise.",
+     "zh": "等一下，我能用自己的话讲吗？我想练习一下。"
+    },
+    {
+     "who": "mia",
+     "en": "Of course! Go ahead.",
+     "zh": "当然！请讲。"
+    },
+    {
+     "who": "yan",
+     "en": "OK. On your turn, you pick one card and put one card down.",
+     "zh": "好。轮到你时，你拿一张牌，再放下一张牌。"
+    },
+    {
+     "who": "yan",
+     "en": "If you get three cards that match, you win the round.",
+     "zh": "如果你凑齐三张一样的牌，就赢下这一轮。"
+    },
+    {
+     "who": "nora",
+     "en": "That's right! Yan explains it better than the rule book.",
+     "zh": "对！Yan 讲得比规则书还清楚。"
+    },
+    {
+     "who": "ben",
+     "en": "So I can't just look at your cards?",
+     "zh": "那我不能直接看你们的牌吗？"
+    },
+    {
+     "who": "mia",
+     "en": "No, Ben. That's cheating.",
+     "zh": "不行，Ben。那是作弊。"
+    },
+    {
+     "who": "ben",
+     "en": "Oh. That explains why I always lose.",
+     "zh": "哦。难怪我总是输。"
+    },
+    {
+     "who": "yan",
+     "en": "I think you lose because you laugh too much.",
+     "zh": "我觉得你输是因为你笑得太多了。"
+    },
+    {
+     "who": "nora",
+     "en": "Ha! She's got you, Ben. Let's start!",
+     "zh": "哈！被她说中了，Ben。开始吧！"
+    },
+    {
+     "who": "ben",
+     "en": "Fine, but if I win, I get all the snacks.",
+     "zh": "好吧，但如果我赢了，所有零食归我。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "赢下一轮的条件是什么？",
+     "options": [
+      "先把牌全部出完",
+      "抽到最大的牌",
+      "手里有三张一样的牌"
+     ],
+     "answer": 2,
+     "whyZh": "Yan 说：If you get three cards that match, you win the round."
+    },
+    {
+     "promptZh": "Yan 觉得 Ben 为什么总输？",
+     "options": [
+      "因为他笑得太多",
+      "因为他不看规则",
+      "因为他偷看别人的牌"
+     ],
+     "answer": 0,
+     "whyZh": "Yan 说：you lose because you laugh too much."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "five",
+      "cards",
+      "turns"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "three",
+      "match",
+      "round"
+     ]
+    },
+    {
+     "line": 11,
+     "blanks": [
+      "lose",
+      "laugh",
+      "much"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can I … in my own words?",
+     "zh": "请求用自己的话表达，练习口语很实用。",
+     "examples": [
+      {
+       "en": "Can I say it in my own words?",
+       "zh": "我能用自己的话说吗？"
+      },
+      {
+       "en": "Can I write it in my own words?",
+       "zh": "我能用自己的话写下来吗？"
+      },
+      {
+       "en": "Can I tell the story in my own words?",
+       "zh": "我能用自己的话讲这个故事吗？"
+      }
+     ]
+    },
+    {
+     "en": "If you …, you win.",
+     "zh": "解释规则时用 If 说明条件和结果。",
+     "examples": [
+      {
+       "en": "If you get ten points, you win.",
+       "zh": "如果你得到十分，你就赢了。"
+      },
+      {
+       "en": "If you finish first, you win.",
+       "zh": "如果你第一个完成，你就赢了。"
+      },
+      {
+       "en": "If you miss the bus, you walk.",
+       "zh": "如果你错过公交车，就得走路。"
+      }
+     ]
+    },
+    {
+     "en": "That explains why …",
+     "zh": "恍然大悟，难怪。",
+     "examples": [
+      {
+       "en": "That explains why you're so tired.",
+       "zh": "难怪你这么累。"
+      },
+      {
+       "en": "That explains why the room was empty.",
+       "zh": "难怪房间是空的。"
+      },
+      {
+       "en": "That explains why he was late.",
+       "zh": "难怪他迟到了。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "board game",
+     "zh": "桌游"
+    },
+    {
+     "term": "rules",
+     "zh": "规则"
+    },
+    {
+     "term": "take turns",
+     "zh": "轮流"
+    },
+    {
+     "term": "explain",
+     "zh": "解释"
+    },
+    {
+     "term": "match",
+     "zh": "匹配，一样"
+    },
+    {
+     "term": "cheating",
+     "zh": "作弊"
+    },
+    {
+     "term": "round",
+     "zh": "一轮，一局"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titleZh": "生日惊喜出错了",
+   "titleEn": "The Surprise That Went Wrong",
+   "level": "L2",
+   "sceneZh": "大家躲在 Mia 家，准备给 Nora 一个生日惊喜。",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "Okay, Nora will be here in a minute. Turn off the lights!",
+     "zh": "好了，Nora 一分钟后就到。快关灯！"
+    },
+    {
+     "who": "ben",
+     "en": "I can't see anything. Where did I put the cake?",
+     "zh": "我什么都看不见。我把蛋糕放哪儿了？"
+    },
+    {
+     "who": "yan",
+     "en": "It's on the table, Ben. Please be careful with it!",
+     "zh": "在桌子上，Ben。请小心点！"
+    },
+    {
+     "who": "ben",
+     "en": "Got it. Oh no, I think I just stepped on something.",
+     "zh": "知道了。哦不，我好像踩到什么东西了。"
+    },
+    {
+     "who": "yan",
+     "en": "That's my bag! Shh, I hear someone at the door.",
+     "zh": "那是我的包！嘘，我听到门口有人。"
+    },
+    {
+     "who": "mia",
+     "en": "Surprise! Happy birthday, Nora!",
+     "zh": "惊喜！生日快乐，Nora！"
+    },
+    {
+     "who": "nora",
+     "en": "Oh! Thank you... but my birthday is next Saturday.",
+     "zh": "哦！谢谢你们……可是我的生日是下周六。"
+    },
+    {
+     "who": "mia",
+     "en": "What? Ben, you told me it was today!",
+     "zh": "什么？Ben，你告诉我是今天的！"
+    },
+    {
+     "who": "ben",
+     "en": "Well, I thought it was today. I read the date wrong.",
+     "zh": "嗯，我以为是今天。我把日期看错了。"
+    },
+    {
+     "who": "nora",
+     "en": "It's okay. It's very sweet. And I never say no to cake!",
+     "zh": "没关系。你们真贴心。而且我从不拒绝蛋糕！"
+    },
+    {
+     "who": "ben",
+     "en": "Sorry, the cake is a little flat now.",
+     "zh": "抱歉，蛋糕现在有点扁了。"
+    },
+    {
+     "who": "yan",
+     "en": "It still smells great. Let's eat it now and have another party next week!",
+     "zh": "它闻着还是很香。我们现在吃，下周再办一次派对！"
+    },
+    {
+     "who": "nora",
+     "en": "Deal! But Ben, next time I'm checking the date myself.",
+     "zh": "成交！不过 Ben，下次我要自己确认日期。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "惊喜哪里出了错？",
+     "options": [
+      "Nora 的生日其实在下周六",
+      "蛋糕被人吃掉了",
+      "Nora 没有来"
+     ],
+     "answer": 0,
+     "whyZh": "Nora 说：my birthday is next Saturday."
+    },
+    {
+     "promptZh": "最后大家决定怎么做？",
+     "options": [
+      "把蛋糕扔掉",
+      "改天再也不庆祝",
+      "现在吃蛋糕，下周再办派对"
+     ],
+     "answer": 2,
+     "whyZh": "Yan 说：Let's eat it now and have another party next week!"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "minute",
+      "lights"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "birthday",
+      "Saturday"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "thought",
+      "date",
+      "wrong"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I think I just …",
+     "zh": "说刚刚发生的小意外。",
+     "examples": [
+      {
+       "en": "I think I just lost my keys.",
+       "zh": "我好像刚把钥匙弄丢了。"
+      },
+      {
+       "en": "I think I just heard a noise.",
+       "zh": "我好像刚听到一个声音。"
+      },
+      {
+       "en": "I think I just saw your brother.",
+       "zh": "我好像刚看到你哥哥了。"
+      }
+     ]
+    },
+    {
+     "en": "I thought it was …",
+     "zh": "说自己以为是什么，结果弄错了。",
+     "examples": [
+      {
+       "en": "I thought it was Friday.",
+       "zh": "我还以为是星期五。"
+      },
+      {
+       "en": "I thought it was your phone.",
+       "zh": "我还以为是你的手机。"
+      },
+      {
+       "en": "I thought it was free, but it wasn't.",
+       "zh": "我还以为是免费的，其实不是。"
+      }
+     ]
+    },
+    {
+     "en": "I never say no to …",
+     "zh": "表示自己很喜欢某样东西，从不拒绝。",
+     "examples": [
+      {
+       "en": "I never say no to ice cream.",
+       "zh": "我从不拒绝冰淇淋。"
+      },
+      {
+       "en": "I never say no to a free lunch.",
+       "zh": "我从不拒绝免费午餐。"
+      },
+      {
+       "en": "She never says no to a walk.",
+       "zh": "她从不拒绝散步。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "surprise",
+     "zh": "惊喜"
+    },
+    {
+     "term": "careful",
+     "zh": "小心的"
+    },
+    {
+     "term": "stepped on",
+     "zh": "踩到"
+    },
+    {
+     "term": "flat",
+     "zh": "扁的"
+    },
+    {
+     "term": "Deal",
+     "zh": "一言为定"
+    },
+    {
+     "term": "date",
+     "zh": "日期"
+    },
+    {
+     "term": "sweet",
+     "zh": "贴心的"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titleZh": "说英语有点害羞",
+   "titleEn": "Feeling Shy in English",
+   "level": "L2",
+   "sceneZh": "聚会快结束时，Yan 安静地坐着，Nora 过来关心她。",
+   "lines": [
+    {
+     "who": "nora",
+     "en": "Yan, you're quiet today. Is everything okay?",
+     "zh": "Yan，你今天很安静。一切都好吗？"
+    },
+    {
+     "who": "yan",
+     "en": "I'm fine, but I feel a little shy sometimes.",
+     "zh": "我没事，不过我有时会有点害羞。"
+    },
+    {
+     "who": "nora",
+     "en": "Shy? You explained the game so well last week.",
+     "zh": "害羞？你上周讲游戏讲得那么好。"
+    },
+    {
+     "who": "yan",
+     "en": "That was just one time. Usually, I'm afraid of making mistakes.",
+     "zh": "那只是一次。平时我很怕说错。"
+    },
+    {
+     "who": "nora",
+     "en": "Everyone makes mistakes. Even Ben, and English is his first language!",
+     "zh": "每个人都会犯错。连 Ben 也是，而英语是他的母语！"
+    },
+    {
+     "who": "ben",
+     "en": "It's true. Yesterday I told my boss I was \"boring\" instead of \"bored.\"",
+     "zh": "没错。昨天我告诉老板我很“无聊”，而不是“感到无聊”。"
+    },
+    {
+     "who": "yan",
+     "en": "Really? That's funny. I thought everyone else spoke perfectly.",
+     "zh": "真的吗？好好笑。我还以为别人都说得很完美。"
+    },
+    {
+     "who": "mia",
+     "en": "Nobody does. We just keep talking. That's how we get better.",
+     "zh": "没人完美。我们只是不停地说。这样才会进步。"
+    },
+    {
+     "who": "yan",
+     "en": "Sometimes I know the words, but my mouth doesn't move fast enough.",
+     "zh": "有时我知道那些词，可是嘴巴跟不上。"
+    },
+    {
+     "who": "mia",
+     "en": "Then go slowly. We'll wait. We're not in a hurry.",
+     "zh": "那就慢慢说。我们等你。我们不着急。"
+    },
+    {
+     "who": "yan",
+     "en": "Thank you. That makes me feel much better.",
+     "zh": "谢谢你们。我感觉好多了。"
+    },
+    {
+     "who": "ben",
+     "en": "And if you make a mistake, I'll make a bigger one.",
+     "zh": "如果你说错了，我会犯个更大的错。"
+    },
+    {
+     "who": "yan",
+     "en": "Deal. Maybe I'll try to speak more at the next meeting.",
+     "zh": "一言为定。也许下次聚会我会多说一点。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Yan 为什么平时不爱说话？",
+     "options": [
+      "她不喜欢这个小组",
+      "她害怕说错",
+      "她觉得游戏很无聊"
+     ],
+     "answer": 1,
+     "whyZh": "Yan 说：I'm afraid of making mistakes."
+    },
+    {
+     "promptZh": "Mia 建议 Yan 怎么做？",
+     "options": [
+      "先把句子写下来",
+      "慢慢说，大家会等她",
+      "少说话多听"
+     ],
+     "answer": 1,
+     "whyZh": "Mia 说：Then go slowly. We'll wait."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "afraid",
+      "mistakes"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "words",
+      "mouth",
+      "fast"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "speak",
+      "next",
+      "meeting"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'm afraid of …",
+     "zh": "说自己害怕某事，后面接名词或动词 -ing。",
+     "examples": [
+      {
+       "en": "I'm afraid of dogs.",
+       "zh": "我怕狗。"
+      },
+      {
+       "en": "I'm afraid of speaking in public.",
+       "zh": "我害怕当众讲话。"
+      },
+      {
+       "en": "She's afraid of being late.",
+       "zh": "她怕迟到。"
+      }
+     ]
+    },
+    {
+     "en": "Everyone makes mistakes.",
+     "zh": "安慰别人时常说，也可以说 Everyone has bad days。",
+     "examples": [
+      {
+       "en": "Everyone makes mistakes sometimes.",
+       "zh": "人人都会偶尔犯错。"
+      },
+      {
+       "en": "Everyone has bad days. Don't worry.",
+       "zh": "人人都有倒霉的日子，别担心。"
+      },
+      {
+       "en": "Everyone starts as a beginner.",
+       "zh": "每个人都是从新手开始的。"
+      }
+     ]
+    },
+    {
+     "en": "That makes me feel …",
+     "zh": "说某事让自己有什么感觉。",
+     "examples": [
+      {
+       "en": "That makes me feel happy.",
+       "zh": "这让我很开心。"
+      },
+      {
+       "en": "That makes me feel safe.",
+       "zh": "这让我觉得安全。"
+      },
+      {
+       "en": "This song makes me feel calm.",
+       "zh": "这首歌让我觉得平静。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "shy",
+     "zh": "害羞的"
+    },
+    {
+     "term": "afraid",
+     "zh": "害怕的"
+    },
+    {
+     "term": "mistakes",
+     "zh": "错误"
+    },
+    {
+     "term": "first language",
+     "zh": "母语"
+    },
+    {
+     "term": "bored",
+     "zh": "感到无聊的"
+    },
+    {
+     "term": "perfectly",
+     "zh": "完美地"
+    },
+    {
+     "term": "in a hurry",
+     "zh": "匆忙，着急"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titleZh": "一起去旅行",
+   "titleEn": "Planning a Weekend Trip",
+   "level": "L2",
+   "sceneZh": "大家坐在咖啡馆里，讨论下个周末的小旅行。",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "Okay, team, let's plan our trip. Where do we want to go?",
+     "zh": "好了，各位，我们来计划旅行吧。想去哪儿？"
+    },
+    {
+     "who": "nora",
+     "en": "I'd love to see the lake. We could stay in a small cabin.",
+     "zh": "我想去看湖。我们可以住在一间小木屋里。"
+    },
+    {
+     "who": "ben",
+     "en": "A cabin? Does it have a bed? That's all I need.",
+     "zh": "木屋？有床吗？我只要有床就行。"
+    },
+    {
+     "who": "yan",
+     "en": "How long is the drive? I get carsick on long trips.",
+     "zh": "开车要多久？长途旅行我会晕车。"
+    },
+    {
+     "who": "mia",
+     "en": "About three hours. We can stop halfway for coffee.",
+     "zh": "大约三个小时。我们可以在半路停下来喝咖啡。"
+    },
+    {
+     "who": "nora",
+     "en": "I can drive. Ben, you can sit in the back and sleep.",
+     "zh": "我来开车。Ben，你可以坐后面睡觉。"
+    },
+    {
+     "who": "ben",
+     "en": "Perfect. That's my favorite weekend activity.",
+     "zh": "太好了。这是我最爱的周末活动。"
+    },
+    {
+     "who": "mia",
+     "en": "Great. Yan, would you like to book the cabin? It's good English practice.",
+     "zh": "太好了。Yan，你想订木屋吗？这是很好的英语练习。"
+    },
+    {
+     "who": "yan",
+     "en": "Me? I'm a little nervous, but I'll try. Can you help me?",
+     "zh": "我吗？我有点紧张，不过我会试试。你能帮我吗？"
+    },
+    {
+     "who": "mia",
+     "en": "Of course. We'll write the email together after dinner tonight.",
+     "zh": "当然。今晚晚饭后我们一起写邮件。"
+    },
+    {
+     "who": "yan",
+     "en": "Okay. What should I say?",
+     "zh": "好的。我该写什么？"
+    },
+    {
+     "who": "nora",
+     "en": "Just tell them who we are, how many people, and which dates.",
+     "zh": "就告诉他们我们是谁、几个人，还有哪几天。"
+    },
+    {
+     "who": "ben",
+     "en": "And ask if breakfast is included. That's the most important part.",
+     "zh": "再问问含不含早餐。那是最重要的部分。"
+    },
+    {
+     "who": "yan",
+     "en": "Got it. Next weekend, we're going on a trip together!",
+     "zh": "明白了。下个周末，我们要一起去旅行啦！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Yan 为什么问开车要多久？",
+     "options": [
+      "她赶时间",
+      "她长途旅行会晕车",
+      "她想早点回家"
+     ],
+     "answer": 1,
+     "whyZh": "Yan 说：I get carsick on long trips."
+    },
+    {
+     "promptZh": "订木屋的任务交给了谁？",
+     "options": [
+      "Yan",
+      "Ben",
+      "Nora"
+     ],
+     "answer": 0,
+     "whyZh": "Mia 对 Yan 说：would you like to book the cabin?"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "lake",
+      "stay",
+      "cabin"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "three",
+      "hours",
+      "halfway"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "email",
+      "together",
+      "dinner"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'd love to …",
+     "zh": "礼貌地表达很想做某事。",
+     "examples": [
+      {
+       "en": "I'd love to join you.",
+       "zh": "我很想加入你们。"
+      },
+      {
+       "en": "I'd love to visit Japan someday.",
+       "zh": "我很想有一天去日本。"
+      },
+      {
+       "en": "I'd love to try that restaurant.",
+       "zh": "我很想试试那家餐厅。"
+      }
+     ]
+    },
+    {
+     "en": "Would you like to …?",
+     "zh": "礼貌地邀请或询问对方是否愿意。",
+     "examples": [
+      {
+       "en": "Would you like to come with us?",
+       "zh": "你想和我们一起来吗？"
+      },
+      {
+       "en": "Would you like to sit down?",
+       "zh": "你想坐下吗？"
+      },
+      {
+       "en": "Would you like to try some?",
+       "zh": "你想尝一点吗？"
+      }
+     ]
+    },
+    {
+     "en": "How long is …?",
+     "zh": "问路程或时间有多长。",
+     "examples": [
+      {
+       "en": "How long is the flight?",
+       "zh": "航班要多久？"
+      },
+      {
+       "en": "How long is the meeting?",
+       "zh": "会议多长时间？"
+      },
+      {
+       "en": "How long is the walk to the station?",
+       "zh": "走到车站要多久？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "cabin",
+     "zh": "小木屋"
+    },
+    {
+     "term": "drive",
+     "zh": "驾车路程；开车"
+    },
+    {
+     "term": "carsick",
+     "zh": "晕车的"
+    },
+    {
+     "term": "halfway",
+     "zh": "半路上"
+    },
+    {
+     "term": "book",
+     "zh": "预订"
+    },
+    {
+     "term": "nervous",
+     "zh": "紧张的"
+    },
+    {
+     "term": "included",
+     "zh": "包含在内的"
+    }
+   ]
+  }
+ ]
+}

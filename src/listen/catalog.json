@@ -1,0 +1,322 @@
+[
+ {
+  "id": "work",
+  "titleZh": "新工作",
+  "titleEn": "The New Job",
+  "introZh": "Lin 是一名中国工程师，来到海外分公司上班。跟着她经历第一个月的紧张、小失误和温暖。",
+  "episodes": [
+   {
+    "n": 1,
+    "titleZh": "第一天",
+    "titleEn": "The First Day",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 2,
+    "titleZh": "领工牌和电脑",
+    "titleEn": "Badge and Laptop",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 3,
+    "titleZh": "第一次团队会议",
+    "titleEn": "The Team Meeting",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 4,
+    "titleZh": "和同事吃午饭",
+    "titleEn": "Lunch with Emma",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 5,
+    "titleZh": "请同事帮忙",
+    "titleEn": "Asking for Help",
+    "level": "L2",
+    "lines": 16
+   },
+   {
+    "n": 6,
+    "titleZh": "一个小失误",
+    "titleEn": "A Small Mistake",
+    "level": "L2",
+    "lines": 14
+   },
+   {
+    "n": 7,
+    "titleZh": "向经理汇报",
+    "titleEn": "A Quick Update",
+    "level": "L2",
+    "lines": 15
+   },
+   {
+    "n": 8,
+    "titleZh": "团队聚餐",
+    "titleEn": "Team Dinner",
+    "level": "L2",
+    "lines": 16
+   }
+  ]
+ },
+ {
+  "id": "city",
+  "titleZh": "搬到新城市",
+  "titleEn": "A New City",
+  "introZh": "Wei 搬到一座说英语的城市：看房、认识邻居、逛超市、开银行账户，还有各种小意外。",
+  "episodes": [
+   {
+    "n": 1,
+    "titleZh": "看房",
+    "titleEn": "Viewing the Flat",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 2,
+    "titleZh": "认识邻居",
+    "titleEn": "Meeting the Neighbour",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 3,
+    "titleZh": "第一次逛超市",
+    "titleEn": "First Time at the Supermarket",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 4,
+    "titleZh": "开银行账户",
+    "titleEn": "Opening a Bank Account",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 5,
+    "titleZh": "水龙头漏水了",
+    "titleEn": "A Leaking Tap",
+    "level": "L2",
+    "lines": 15
+   },
+   {
+    "n": 6,
+    "titleZh": "感冒看医生",
+    "titleEn": "Seeing the Doctor",
+    "level": "L2",
+    "lines": 13
+   },
+   {
+    "n": 7,
+    "titleZh": "包裹送错了",
+    "titleEn": "The Wrong Address",
+    "level": "L2",
+    "lines": 15
+   },
+   {
+    "n": 8,
+    "titleZh": "请邻居吃饭",
+    "titleEn": "Dinner for the Neighbour",
+    "level": "L2",
+    "lines": 15
+   }
+  ]
+ },
+ {
+  "id": "trip",
+  "titleZh": "一个人的旅行",
+  "titleEn": "Travelling Solo",
+  "introZh": "梅第一次一个人出国旅行：从机场、酒店到迷路、丢包，还遇到了一位好朋友。",
+  "episodes": [
+   {
+    "n": 1,
+    "titleZh": "机场值机",
+    "titleEn": "Check-in",
+    "level": "L1",
+    "lines": 11
+   },
+   {
+    "n": 2,
+    "titleZh": "酒店前台",
+    "titleEn": "The Front Desk",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 3,
+    "titleZh": "有点迷路",
+    "titleEn": "A Little Lost",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 4,
+    "titleZh": "点一份本地菜",
+    "titleEn": "Ordering Lunch",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 5,
+    "titleZh": "包不见了",
+    "titleEn": "The Missing Bag",
+    "level": "L2",
+    "lines": 15
+   },
+   {
+    "n": 6,
+    "titleZh": "买票与晚点",
+    "titleEn": "Tickets and a Delay",
+    "level": "L2",
+    "lines": 14
+   },
+   {
+    "n": 7,
+    "titleZh": "一日游",
+    "titleEn": "The Day Tour",
+    "level": "L2",
+    "lines": 14
+   },
+   {
+    "n": 8,
+    "titleZh": "再见，礼物",
+    "titleEn": "Gifts and Goodbye",
+    "level": "L2",
+    "lines": 14
+   }
+  ]
+ },
+ {
+  "id": "campus",
+  "titleZh": "留学第一学期",
+  "titleEn": "First Term Abroad",
+  "introZh": "陈来国外读硕士。从注册报到到假期计划，看他如何一步步适应新生活。",
+  "episodes": [
+   {
+    "n": 1,
+    "titleZh": "注册报到",
+    "titleEn": "Registration Day",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 2,
+    "titleZh": "遇见室友",
+    "titleEn": "Meet the Roommate",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 3,
+    "titleZh": "没听清的作业",
+    "titleEn": "Missing the Homework",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 4,
+    "titleZh": "图书馆找书",
+    "titleEn": "Finding a Book",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 5,
+    "titleZh": "小组意见不同",
+    "titleEn": "Different Ideas",
+    "level": "L2",
+    "lines": 15
+   },
+   {
+    "n": 6,
+    "titleZh": "教授答疑时间",
+    "titleEn": "Office Hours",
+    "level": "L2",
+    "lines": 16
+   },
+   {
+    "n": 7,
+    "titleZh": "练习演讲",
+    "titleEn": "Practising Together",
+    "level": "L2",
+    "lines": 16
+   },
+   {
+    "n": 8,
+    "titleZh": "演讲之后的假期",
+    "titleEn": "After the Presentation",
+    "level": "L2",
+    "lines": 16
+   }
+  ]
+ },
+ {
+  "id": "friends",
+  "titleZh": "周末和朋友",
+  "titleEn": "Weekends with Friends",
+  "introZh": "Yan 加入了周末徒步和桌游小组，在一次次聚会中交到朋友，也慢慢敢开口说英语。",
+  "episodes": [
+   {
+    "n": 1,
+    "titleZh": "第一次见面",
+    "titleEn": "The First Meet-up",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 2,
+    "titleZh": "聊聊爱好",
+    "titleEn": "Talking About Hobbies",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 3,
+    "titleZh": "计划徒步",
+    "titleEn": "Planning the Hike",
+    "level": "L1",
+    "lines": 12
+   },
+   {
+    "n": 4,
+    "titleZh": "天气变了",
+    "titleEn": "The Weather Changes",
+    "level": "L1",
+    "lines": 11
+   },
+   {
+    "n": 5,
+    "titleZh": "桌游之夜",
+    "titleEn": "Board Game Night",
+    "level": "L2",
+    "lines": 14
+   },
+   {
+    "n": 6,
+    "titleZh": "生日惊喜出错了",
+    "titleEn": "The Surprise That Went Wrong",
+    "level": "L2",
+    "lines": 13
+   },
+   {
+    "n": 7,
+    "titleZh": "说英语有点害羞",
+    "titleEn": "Feeling Shy in English",
+    "level": "L2",
+    "lines": 13
+   },
+   {
+    "n": 8,
+    "titleZh": "一起去旅行",
+    "titleEn": "Planning a Weekend Trip",
+    "level": "L2",
+    "lines": 14
+   }
+  ]
+ }
+]

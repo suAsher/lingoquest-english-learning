@@ -111,7 +111,7 @@ export default function Placement({
           不会的请选“不认识 /
           没听懂”，不要猜——猜对会让结果偏高，之后学的内容就会太难。结果只用来决定从哪里开始学，不是考试分数。
         </p>
-        <div className="vocab-actions">
+        <div className="lq-actions">
           <button
             type="button"
             className="primary-button"
@@ -293,7 +293,7 @@ export default function Placement({
               </button>
             ))}
         </div>
-        <div className="vocab-actions">
+        <div className="lq-actions">
           <button
             type="button"
             className="primary-button"
@@ -355,7 +355,7 @@ export default function Placement({
           这是抽样估计，每段只抽 6
           个词，误差不小；它不是词汇量认证，也不预测考试成绩。随时可以重测。
         </p>
-        <div className="vocab-actions">
+        <div className="lq-actions">
           <button
             type="button"
             className="primary-button"

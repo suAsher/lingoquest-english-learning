@@ -95,7 +95,7 @@ export default function ReaderStudio({
   const state = progress.reader;
   const current = currentPassageId(state);
   return (
-    <div className="script-studio reader-studio">
+    <div className="lq-page reader-studio">
       <div className="page-heading">
         <div>
           <span className="eyebrow">
@@ -312,7 +312,7 @@ function PassageView({
   const highlight = playing !== null ? new Set([playing]) : undefined;
 
   return (
-    <div className="script-studio reader-studio">
+    <div className="lq-page reader-studio">
       <button type="button" className="text-button" onClick={onBack}>
         ← 返回文章列表
       </button>
@@ -320,7 +320,7 @@ function PassageView({
         <h1>{passage.titleZh}</h1>
         <p lang="en">{passage.titleEn}</p>
       </header>
-      <nav className="reader-steps" aria-label="阅读步骤">
+      <nav className="lq-steps" aria-label="阅读步骤">
         {READER_STEPS.map((item, index) => (
           <button
             key={item}
@@ -329,7 +329,8 @@ function PassageView({
             className={item === step ? "is-current" : undefined}
             onClick={() => setStep(item)}
           >
-            {index + 1}. {stepLabel[item]}
+            <span>{index + 1}</span>
+            {stepLabel[item]}
           </button>
         ))}
       </nav>
@@ -358,7 +359,7 @@ function PassageView({
               );
             })}
           </ul>
-          <div className="reader-actions">
+          <div className="lq-actions">
             <button
               type="button"
               className="primary-button"
@@ -484,7 +485,7 @@ function PassageView({
               ))}
             </ul>
           </details>
-          <div className="reader-actions">
+          <div className="lq-actions">
             <button
               type="button"
               className="primary-button"
@@ -538,7 +539,7 @@ function PassageView({
               )}
             </fieldset>
           ))}
-          <div className="reader-actions">
+          <div className="lq-actions">
             {!submitted ? (
               <button
                 type="button"
@@ -817,7 +818,7 @@ function Summary({
         我自己觉得这篇读顺了（自评，只给你自己参考）
       </label>
 
-      <div className="reader-actions">
+      <div className="lq-actions">
         <button type="button" className="primary-button" onClick={onAgain}>
           再朗读一遍
         </button>

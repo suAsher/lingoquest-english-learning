@@ -45,9 +45,6 @@ export function AppSidebar({
               <strong>{item.label}</strong>
               <small>{item.en}</small>
             </span>
-            {item.page === "practice" && due > 0 && (
-              <span className="nav-count">{due}</span>
-            )}
             {page === item.page && <span className="nav-active-dot" />}
           </button>
         ))}
@@ -71,7 +68,7 @@ export function AppSidebar({
         </button>
         <div className="sidebar-version">
           <span className="status-dot" />
-          LingoQuest v0.19.0
+          LingoQuest v0.20.0
         </div>
       </div>
     </aside>
@@ -104,6 +101,9 @@ export function AppTopbar({
       roleplay: "职场对练",
       reader: "分级朗读",
       vocab: "核心词汇",
+      listen: "听力剧集",
+      feed: "短视频",
+      practice: "表达复习",
     }[
       page as
         | "daily"
@@ -116,6 +116,9 @@ export function AppTopbar({
         | "roleplay"
         | "reader"
         | "vocab"
+        | "listen"
+        | "feed"
+        | "practice"
     ];
   return (
     <header className="topbar">

@@ -75,7 +75,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
 
   if (failed)
     return (
-      <div className="script-studio vocab-studio">
+      <div className="lq-page vocab-studio">
         <p className="script-error" role="alert">
           词表没有加载成功，请检查网络后刷新页面。
         </p>
@@ -83,7 +83,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
     );
   if (!words)
     return (
-      <div className="script-studio vocab-studio">
+      <div className="lq-page vocab-studio">
         <p className="script-note" role="status">
           正在加载词表…
         </p>
@@ -92,7 +92,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
 
   if (view.kind === "placement")
     return (
-      <div className="script-studio vocab-studio">
+      <div className="lq-page lq-flow vocab-studio">
         <Placement
           words={words}
           seed={view.seed}
@@ -108,7 +108,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
 
   if (view.kind === "session")
     return (
-      <div className="script-studio vocab-studio">
+      <div className="lq-page lq-flow vocab-studio">
         <button
           type="button"
           className="text-button"
@@ -131,7 +131,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
 
   if (view.kind === "done")
     return (
-      <div className="script-studio vocab-studio">
+      <div className="lq-page vocab-studio">
         <section className="vocab-card" aria-label="本次小结">
           <h2>这一组完成了</h2>
           <ul className="vocab-result">
@@ -150,7 +150,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
             答错的词明天会再出现；答对的会隔 2、4、7、15、30、60
             天各复习一次，每次换一种方式（看词、听音、听句填词、看义选词、听句排词）。
           </p>
-          <div className="vocab-actions">
+          <div className="lq-actions">
             <button
               type="button"
               className="primary-button"
@@ -169,7 +169,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
   const todayLog = state.log[today];
 
   return (
-    <div className="script-studio vocab-studio">
+    <div className="lq-page vocab-studio">
       <div className="page-heading">
         <div>
           <span className="eyebrow">
@@ -190,7 +190,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
             测一下你听得出多少、看得懂多少，然后从合适的位置开始，不用从 the、be
             学起。
           </p>
-          <div className="vocab-actions">
+          <div className="lq-actions">
             <button
               type="button"
               className="primary-button"
@@ -230,7 +230,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
           {todayLog &&
             ` 今天已学新词 ${todayLog.n} 个，练习 ${todayLog.r} 次。`}
         </p>
-        <div className="vocab-actions">
+        <div className="lq-actions">
           <button
             type="button"
             className="primary-button"
@@ -298,7 +298,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
             {placement.listening.correct}/{placement.listening.answered}，排句子{" "}
             {placement.sentences.correct}/{placement.sentences.answered}。
           </p>
-          <div className="vocab-actions">
+          <div className="lq-actions">
             <button
               type="button"
               onClick={() =>

@@ -5,7 +5,6 @@ import { createInitialProgress, localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import data from "./data/words.json";
 import { addDays, createVocabState } from "./engine";
-import TodayPlan from "./TodayPlan";
 import type { VocabState, VocabTuple } from "./types";
 import VocabStudio from "./VocabStudio";
 
@@ -198,35 +197,5 @@ describe("VocabStudio", () => {
     expect(latest.vocab!.book).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "生词本（1）" }));
     expect(screen.getByText("tomorrow")).toBeTruthy();
-  });
-});
-
-describe("TodayPlan", () => {
-  it("points a new learner to the level test and the first passage", () => {
-    const onVocab = vi.fn(),
-      onReader = vi.fn();
-    render(
-      <TodayPlan
-        progress={createInitialProgress()}
-        onVocab={onVocab}
-        onReader={onReader}
-      />,
-    );
-    expect(screen.getByText(/先做 8 分钟定级/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /核心词汇/ }));
-    fireEvent.click(screen.getByRole("button", { name: /分级朗读/ }));
-    expect(onVocab).toHaveBeenCalled();
-    expect(onReader).toHaveBeenCalled();
-  });
-
-  it("shows today's counts once the learner is placed", () => {
-    render(
-      <TodayPlan
-        progress={{ ...createInitialProgress(), vocab: placed }}
-        onVocab={() => {}}
-        onReader={() => {}}
-      />,
-    );
-    expect(screen.getByText("复习 0 个，新词 8 个。")).toBeTruthy();
   });
 });

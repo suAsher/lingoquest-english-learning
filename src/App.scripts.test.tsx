@@ -38,10 +38,10 @@ it("opens personal scripts from Today with the current guest profile", () => {
   expect(shown.mock.calls.at(-1)?.[0].api).toBeUndefined();
 });
 
-it("keeps scripts reachable from Mine while preserving the four main destinations", () => {
+it("keeps scripts reachable from Mine while preserving the five main destinations", () => {
   render(<App />);
   const navigation = within(screen.getByRole("navigation", { name: "主导航" }));
-  expect(navigation.getAllByRole("button")).toHaveLength(4);
+  expect(navigation.getAllByRole("button")).toHaveLength(5);
   fireEvent.click(navigation.getByRole("button", { name: /^我的/ }));
   fireEvent.click(screen.getByRole("button", { name: "我的讲稿" }));
   expect(screen.getByRole("region", { name: "私人讲稿工作台" })).toBeTruthy();

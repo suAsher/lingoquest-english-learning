@@ -27,6 +27,7 @@ export type Page =
   | "roleplay"
   | "reader"
   | "vocab"
+  | "listen"
   | "practice"
   | "legacy"
   | "feed"

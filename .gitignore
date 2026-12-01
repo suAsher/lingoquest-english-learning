@@ -10,7 +10,7 @@ release/
 docs/design-audits/
 server/runtime/
 server/data/
-data/
+/data/
 private/
 *.sqlite
 *.sqlite-wal

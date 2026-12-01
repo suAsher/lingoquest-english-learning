@@ -66,14 +66,10 @@ it("completes a persisted two-minute daily expression and stops the daily queue"
   setup();
   expect(screen.getByText("今天的安排完成了。")).toBeTruthy();
 });
-it("makes the expression library available from the main review page", () => {
+it("makes the expression library available from the home page", () => {
   setup();
-  fireEvent.click(
-    within(screen.getByRole("navigation", { name: "主导航" })).getByRole(
-      "button",
-      { name: /^复习/ },
-    ),
-  );
+  // Since 0.20 the review page is reached from "今天 → 更多练习".
+  fireEvent.click(screen.getByRole("button", { name: /^表达复习/ }));
   expect(screen.getByRole("region", { name: "我的表达库" })).toBeTruthy();
 });
 it("keeps a failed expression draft editable and retries before advancing", async () => {

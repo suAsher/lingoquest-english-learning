@@ -175,6 +175,8 @@ export function LearningApp({
         ? "reader"
         : window.location.hash === "#/vocab"
         ? "vocab"
+        : window.location.hash === "#/listen"
+        ? "listen"
         : new URLSearchParams(window.location.search).get("view") === "feed"
         ? "feed"
         : "today",
@@ -296,7 +298,8 @@ export function LearningApp({
       value === "scripts" ||
       value === "roleplay" ||
       value === "reader" ||
-      value === "vocab";
+      value === "vocab" ||
+      value === "listen";
     if (hashed(next) || hashed(window.location.hash.slice(2)))
       window.history.replaceState(
         null,
