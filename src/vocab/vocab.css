@@ -355,3 +355,13 @@
 .vocab-studio .vocab-token {
   min-height: 44px;
 }
+.vocab-gloss-zh {
+  color: var(--lq-muted);
+  font-size: 14px;
+  margin-left: 8px;
+}
+.vocab-zh .text-button,
+.vocab-feedback .text-button {
+  margin-left: 8px;
+  font-size: 13px;
+}

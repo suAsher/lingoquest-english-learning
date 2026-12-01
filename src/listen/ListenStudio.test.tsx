@@ -29,8 +29,11 @@ vi.mock("../conversation/SpeechDraft", () => ({ default: () => null }));
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 
 let latest: Progress;
-function Harness() {
-  const [progress, setProgress] = useState(createInitialProgress);
+function Harness({ prefs }: { prefs?: Progress["prefs"] }) {
+  const [progress, setProgress] = useState<Progress>(() => ({
+    ...createInitialProgress(),
+    ...(prefs ? { prefs } : {}),
+  }));
   latest = progress;
   return (
     <ListenStudio
@@ -46,7 +49,7 @@ function Harness() {
 afterEach(cleanup);
 
 describe("listening content", () => {
-  it("ships five storylines of eight episodes with keyed answers that match the text", async () => {
+  it("ships five storylines of fourteen episodes with keyed answers that match the text", async () => {
     expect(listenCatalog.map((story) => story.id)).toEqual([
       "work",
       "city",
@@ -56,12 +59,22 @@ describe("listening content", () => {
     ]);
     for (const item of listenCatalog) {
       const story = await loadStory(item.id);
-      expect(story.episodes).toHaveLength(8);
+      expect(story.episodes).toHaveLength(14);
       expect(item.episodes.map((episode) => episode.lines)).toEqual(
         story.episodes.map((episode) => episode.lines.length),
       );
-      expect(item.checks.map((check) => check.after)).toEqual([4, 8]);
-      expect(story.extras!.episodes).toHaveLength(8);
+      expect(item.checks.map((check) => check.after)).toEqual([4, 8, 14]);
+      expect(story.extras!.episodes).toHaveLength(14);
+      // Every question and situation has an English version for English-first study.
+      for (const episode of story.episodes) {
+        expect(episode.sceneEn).toBeTruthy();
+        for (const question of episode.questions)
+          expect(question.optionsEn).toHaveLength(3);
+      }
+      for (const extra of story.extras!.episodes)
+        for (const drill of extra.patterns)
+          for (const situation of drill.situations)
+            expect(situation.en).toBeTruthy();
       for (const check of story.extras!.checks)
         for (const question of check.questions) expect(question.answer).toBe(0);
       const ids = new Set(story.characters.map((character) => character.id));
@@ -287,6 +300,35 @@ describe("ListenStudio", () => {
     fireEvent.click(screen.getByRole("button", { name: "完成这一集" }));
     expect(latest.listen!.episodes[id].done).toBe(localDate());
     expect(screen.getByRole("button", { name: "下一集" })).toBeTruthy();
+  });
+});
+
+describe("English-first mode", () => {
+  it("shows questions and situations in English and drops the Chinese cue", async () => {
+    const story = await loadStory("work");
+    const episode = story.episodes[0];
+    const extra = story.extras!.episodes[0];
+    render(<Harness prefs={{ support: "en" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /下一集 · 新工作/ }));
+    expect(await screen.findByText(episode.sceneEn!)).toBeTruthy();
+    expect(
+      screen.getByText(
+        new RegExp(episode.questions[0].promptEn!.replace(/[?]/g, "\\?")),
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByLabelText(episode.questions[0].optionsEn![0]).length,
+    ).toBe(1);
+
+    fireEvent.click(screen.getByRole("button", { name: /句型/ }));
+    fireEvent.click(screen.getByRole("button", { name: "排不出来" }));
+    fireEvent.click(screen.getByRole("button", { name: "下一项" }));
+    // "Say it with other words" becomes listen-and-say-from-memory: no Chinese sentence.
+    expect(screen.queryByText(episode.patterns[0].examples[1].zh)).toBeNull();
+    expect(screen.getByRole("button", { name: /听这句话/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "说不出来，看参考" }));
+    fireEvent.click(screen.getByRole("button", { name: "下一项" }));
+    expect(screen.getByText(extra.patterns[0].situations[0].en!)).toBeTruthy();
   });
 });
 

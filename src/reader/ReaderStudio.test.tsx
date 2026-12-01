@@ -103,9 +103,8 @@ async function openMorningAndReachCheck() {
   fireEvent.click(word("umbrella"));
   expect(screen.getByLabelText("释义").textContent).toContain("雨伞");
   fireEvent.click(word("window"));
-  expect(screen.getByLabelText("释义").textContent).toContain(
-    "本文未收录这个词的释义",
-  );
+  // Not in the passage glossary: the meaning comes from the 2,809-word core list.
+  expect(await screen.findByText("窗户；窗口")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "显示第 1 句中文" }));
   expect(screen.getByText("我每天早上六点半起床。")).toBeTruthy();

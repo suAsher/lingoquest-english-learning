@@ -6,7 +6,7 @@ let cache: Promise<VocabWord[]> | null = null;
 export function loadWords(): Promise<VocabWord[]> {
   cache ??= import("./data/words.json").then((module) =>
     (module.default as unknown as VocabTuple[]).map(
-      ([word, ipa, zh, example, form, exampleZh], index) => ({
+      ([word, ipa, zh, example, form, exampleZh, def], index) => ({
         rank: index + 1,
         word,
         ipa,
@@ -14,6 +14,7 @@ export function loadWords(): Promise<VocabWord[]> {
         example,
         form,
         exampleZh,
+        def: def ?? "",
       }),
     ),
   );

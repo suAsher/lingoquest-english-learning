@@ -13,11 +13,13 @@
      "situations": [
       {
        "zh": "你在商店买了很多东西，想问店员有没有袋子来装。",
-       "sample": "Do you have a bag for all this, please?"
+       "sample": "Do you have a bag for all this, please?",
+       "en": "You bought many things in a shop. You want to ask the shop worker if they have something to put them in."
       },
       {
        "zh": "你想约朋友周末一起出去玩，先问问他有没有空。",
-       "sample": "Do you have time this weekend?"
+       "sample": "Do you have time this weekend?",
+       "en": "You want to go out with a friend this weekend. First, ask if he is free."
       }
      ]
     },
@@ -29,11 +31,13 @@
      "situations": [
       {
        "zh": "你在朋友家，手机没电了，想借他的手机打个电话。",
-       "sample": "Can I use your phone for a minute?"
+       "sample": "Can I use your phone for a minute?",
+       "en": "You are at a friend's home and your phone has no power. You want to borrow his phone to make a call."
       },
       {
        "zh": "你在餐馆，觉得里面太热，想问服务员能不能坐外面。",
-       "sample": "Can I sit outside, please?"
+       "sample": "Can I sit outside, please?",
+       "en": "You are in a restaurant and it is too hot inside. You want to ask the waiter about sitting outside."
       }
      ]
     },
@@ -45,11 +49,13 @@
      "situations": [
       {
        "zh": "有游客在学校门口问你图书馆怎么走，你给他指路。",
-       "sample": "Go straight and the library is on your left."
+       "sample": "Go straight and the library is on your left.",
+       "en": "A visitor at your school gate asks the way to the library. You tell him how to get there."
       },
       {
        "zh": "朋友第一次来你家，你在电话里告诉他怎么走过来。",
-       "sample": "Go straight for two minutes, then you'll see my house."
+       "sample": "Go straight for two minutes, then you'll see my house.",
+       "en": "A friend is coming to your home for the first time. You tell him on the phone how to walk there."
       }
      ]
     }
@@ -100,11 +106,13 @@
      "situations": [
       {
        "zh": "你和朋友去餐馆，告诉服务员你们订了四个人的桌子。",
-       "sample": "I have a table for 4 at 7."
+       "sample": "I have a table for 4 at 7.",
+       "en": "You and a friend are at a restaurant. Tell the waiter you have a table for four people."
       },
       {
        "zh": "你到电影院门口，告诉工作人员你已经买了晚场电影的票。",
-       "sample": "I have a seat for the late film."
+       "sample": "I have a seat for the late film.",
+       "en": "You are at the door of the cinema. Tell the worker you already have tickets for the late film."
       }
      ]
     },
@@ -119,11 +127,13 @@
      "situations": [
       {
        "zh": "你刚搬到新地方，想知道附近有没有好学校。",
-       "sample": "Is there a good school near here?"
+       "sample": "Is there a good school near here?",
+       "en": "You just moved to a new place. You want to know if there is a good school close by."
       },
       {
        "zh": "你在街上肚子饿了，想问路人附近有没有便宜的餐馆。",
-       "sample": "Is there a cheap restaurant near here?"
+       "sample": "Is there a cheap restaurant near here?",
+       "en": "You are hungry on the street. You want to ask someone about a cheap restaurant close by."
       }
      ]
     },
@@ -136,11 +146,13 @@
      "situations": [
       {
        "zh": "你在大学里找不到教室，向一位同学问路。",
-       "sample": "Which way is room 12, please?"
+       "sample": "Which way is room 12, please?",
+       "en": "You cannot find your room at the university. You ask another student for the way."
       },
       {
        "zh": "你刚下火车，想去车站，但不知道往哪边走。",
-       "sample": "Which way is the station, please?"
+       "sample": "Which way is the station, please?",
+       "en": "You just got off the train and want to go to the station, but you do not know which way."
       }
      ]
     }
@@ -188,11 +200,13 @@
      "situations": [
       {
        "zh": "你在大城市里和朋友走散了，打电话告诉他你的情况。",
-       "sample": "I'm lost in the city. Where are you?"
+       "sample": "I'm lost in the city. Where are you?",
+       "en": "You lost your friend in a big city. You call him and tell him where you are."
       },
       {
        "zh": "你在陌生城市出了地铁站，找不到方向，向路人求助。",
-       "sample": "Sorry, I think I'm lost."
+       "sample": "Sorry, I think I'm lost.",
+       "en": "You came out of the metro in a new city and cannot find your way. You ask someone for help."
       }
      ]
     },
@@ -207,11 +221,13 @@
      "situations": [
       {
        "zh": "你和朋友在湖边玩，想问问怎么回到市中心。",
-       "sample": "How do we get to the city from here?"
+       "sample": "How do we get to the city from here?",
+       "en": "You and a friend are by the lake. You want to ask how to get back to the city centre."
       },
       {
        "zh": "你和同事在路上，想问路人去火车站怎么走。",
-       "sample": "How do we get to the train station?"
+       "sample": "How do we get to the train station?",
+       "en": "You are on the road with a coworker. You want to ask someone the way to the train station."
       }
      ]
     },
@@ -223,11 +239,13 @@
      "situations": [
       {
        "zh": "下课后，你想约同学一起去图书馆学习。",
-       "sample": "Want to study together after class?"
+       "sample": "Want to study together after class?",
+       "en": "After class, you want to ask a classmate to study with you at the library."
       },
       {
        "zh": "你想邀请邻居来你家吃晚饭。",
-       "sample": "Want to come to my house for dinner?"
+       "sample": "Want to come to my house for dinner?",
+       "en": "You want to ask your neighbour to come to your home for dinner."
       }
      ]
     }
@@ -278,11 +296,13 @@
      "situations": [
       {
        "zh": "你在餐馆，想给服务员点一份鱼。",
-       "sample": "I'll have the fish, please."
+       "sample": "I'll have the fish, please.",
+       "en": "You are in a restaurant and want to order fish from the waiter."
       },
       {
        "zh": "朋友问你想喝什么，你想要一点水。",
-       "sample": "I'll have some water, thank you."
+       "sample": "I'll have some water, thank you.",
+       "en": "A friend asks what you want to drink. You would like some water."
       }
      ]
     },
@@ -295,11 +315,13 @@
      "situations": [
       {
        "zh": "朋友来你家做客，你想问他要不要喝点东西。",
-       "sample": "Would you like something to drink?"
+       "sample": "Would you like something to drink?",
+       "en": "A friend is visiting your home. You want to ask if he would like anything to drink."
       },
       {
        "zh": "你在公司想邀请新同事和大家一起吃午饭。",
-       "sample": "Would you like to have lunch with us?"
+       "sample": "Would you like to have lunch with us?",
+       "en": "At work, you want to ask the new coworker to have lunch with everyone."
       }
      ]
     },
@@ -311,11 +333,13 @@
      "situations": [
       {
        "zh": "朋友做了一道菜，你很好奇里面有什么。",
-       "sample": "What's in it? It looks so good."
+       "sample": "What's in it? It looks so good.",
+       "en": "A friend made a dish and you want to know what is inside it."
       },
       {
        "zh": "同学带来一个礼物盒，你想问里面是什么。",
-       "sample": "What's in it? Is it for me?"
+       "sample": "What's in it? Is it for me?",
+       "en": "A classmate brings a gift box. You want to ask what is inside it."
       }
      ]
     }
@@ -366,11 +390,13 @@
      "situations": [
       {
        "zh": "朋友想在机场接他的表弟，你想问问他表弟长什么样。",
-       "sample": "What does your cousin look like? I'll find him."
+       "sample": "What does your cousin look like? I'll find him.",
+       "en": "Your friend will meet his cousin at the airport. You want to ask what the cousin looks like."
       },
       {
        "zh": "同学的水杯丢了，你想帮他找，先问问水杯的样子。",
-       "sample": "What does your bottle look like?"
+       "sample": "What does your bottle look like?",
+       "en": "Your classmate lost his water bottle. You want to help find it and ask about it first."
       }
      ]
     },
@@ -383,11 +409,13 @@
      "situations": [
       {
        "zh": "你在地铁上把雨伞落下了，向工作人员说明情况。",
-       "sample": "I've lost my umbrella on the train."
+       "sample": "I've lost my umbrella on the train.",
+       "en": "You left your umbrella on the metro. You tell a worker what happened."
       },
       {
        "zh": "你在酒店前台，告诉服务员你把房卡弄丢了。",
-       "sample": "I've lost my room key, sorry."
+       "sample": "I've lost my room key, sorry.",
+       "en": "You are at a hotel desk. You tell the worker that your room key is gone."
       }
      ]
     },
@@ -401,11 +429,13 @@
      "situations": [
       {
        "zh": "你在书店找一本书，想礼貌地问店员放在哪里。",
-       "sample": "Can you tell me where the cookbooks are?"
+       "sample": "Can you tell me where the cookbooks are?",
+       "en": "You are looking for a book in a bookshop. You politely ask a worker where it is."
       },
       {
        "zh": "你坐出租车，想问司机还要多久能到。",
-       "sample": "Can you tell me how long it takes?"
+       "sample": "Can you tell me how long it takes?",
+       "en": "You are in a taxi. You want to ask the driver how much longer the trip is."
       }
      ]
     }
@@ -459,11 +489,13 @@
      "situations": [
       {
        "zh": "你想租一辆自行车，问老板骑两个小时要多少钱。",
-       "sample": "How much is it for two hours?"
+       "sample": "How much is it for two hours?",
+       "en": "You want to rent a bike. Ask the owner about the price for two hours."
       },
       {
        "zh": "你带孩子去公园，想知道儿童票的价格。",
-       "sample": "How much is it for a child?"
+       "sample": "How much is it for a child?",
+       "en": "You take your child to the park. You want to know the ticket price for a child."
       }
      ]
     },
@@ -476,11 +508,13 @@
      "situations": [
       {
        "zh": "朋友感冒了很累，你建议他今晚在你家休息。",
-       "sample": "Why don't you rest at my place tonight?"
+       "sample": "Why don't you rest at my place tonight?",
+       "en": "Your friend has a cold and feels tired. You suggest that he rests at your home tonight."
       },
       {
        "zh": "同事的工作做不完，你建议他请老板帮忙。",
-       "sample": "Why don't you ask your boss for help?"
+       "sample": "Why don't you ask your boss for help?",
+       "en": "Your coworker cannot finish his work. You suggest that he asks the boss for help."
       }
      ]
     },
@@ -495,11 +529,13 @@
      "situations": [
       {
        "zh": "路上堵车了，你想问司机还有没有别的路可以走。",
-       "sample": "Is there another way we can take?"
+       "sample": "Is there another way we can take?",
+       "en": "There is a traffic jam. You want to ask the driver if you can go another way."
       },
       {
        "zh": "你们错过了地铁，想问工作人员有没有别的线路能去机场。",
-       "sample": "Is there another line we can take to the airport?"
+       "sample": "Is there another line we can take to the airport?",
+       "en": "You missed the metro. You ask a worker about another line to the airport."
       }
      ]
     }
@@ -549,11 +585,13 @@
      "situations": [
       {
        "zh": "你在地铁上差点把手机落下了，想跟朋友说说这件事。",
-       "sample": "I almost lost my phone on the train."
+       "sample": "I almost lost my phone on the train.",
+       "en": "You nearly left your phone on the metro. You want to tell a friend about it."
       },
       {
        "zh": "你在聚会上突然想不起朋友的名字，差点出丑，想自嘲一句。",
-       "sample": "I almost forgot your name just now."
+       "sample": "I almost forgot your name just now.",
+       "en": "At a party you suddenly could not remember your friend's name. You want to joke about it."
       }
      ]
     },
@@ -568,11 +606,13 @@
      "situations": [
       {
        "zh": "你想说逛街不难，但是和妹妹一起更有意思。",
-       "sample": "Shopping is easy, but it's more fun with my sister."
+       "sample": "Shopping is easy, but it's more fun with my sister.",
+       "en": "You think shopping is not hard, but it is more fun with your sister."
       },
       {
        "zh": "你想邀请朋友一起跑步，说一个人跑太无聊。",
-       "sample": "Running is good, but it's more fun with a friend."
+       "sample": "Running is good, but it's more fun with a friend.",
+       "en": "You invite a friend to run with you and say running alone is boring."
       }
      ]
     },
@@ -586,11 +626,13 @@
      "situations": [
       {
        "zh": "同事要去别的城市工作了，你和他道别。",
-       "sample": "Good luck in your new job. Let's keep in touch."
+       "sample": "Good luck in your new job. Let's keep in touch.",
+       "en": "A coworker is moving to work in another city. You say goodbye and wish him well."
       },
       {
        "zh": "课程快结束了，你想和新认识的同学以后继续联系。",
-       "sample": "Let's keep in touch after the class ends."
+       "sample": "Let's keep in touch after the class ends.",
+       "en": "The course is nearly over. You want to stay in contact with your new classmate."
       }
      ]
     }
@@ -642,11 +684,13 @@
      "situations": [
       {
        "zh": "你的妹妹下周过生日，你想说你得给她准备一个蛋糕。",
-       "sample": "I need a cake for my sister's birthday."
+       "sample": "I need a cake for my sister's birthday.",
+       "en": "Your sister's birthday is next week. You want to say that you must get her a cake."
       },
       {
        "zh": "明天有考试，你想向同桌借一支笔。",
-       "sample": "I need a pen for the exam tomorrow."
+       "sample": "I need a pen for the exam tomorrow.",
+       "en": "You have an exam tomorrow. You want to borrow a pen from your classmate."
       }
      ]
     },
@@ -658,11 +702,13 @@
      "situations": [
       {
        "zh": "你和朋友在逛街，你想让他看看一件红色的衣服。",
-       "sample": "What about this red one? It's nice."
+       "sample": "What about this red one? It's nice.",
+       "en": "You are shopping with a friend. You want him to look at a red shirt."
       },
       {
        "zh": "你想约家人这个周末去湖边玩。",
-       "sample": "What about a trip to the lake this weekend?"
+       "sample": "What about a trip to the lake this weekend?",
+       "en": "You want to ask your family about going to the lake this weekend."
       }
      ]
     },
@@ -677,11 +723,13 @@
      "situations": [
       {
        "zh": "朋友今晚坐飞机，你想让他到酒店后告诉你一声。",
-       "sample": "Send me a message when you get to the hotel."
+       "sample": "Send me a message when you get to the hotel.",
+       "en": "A friend is flying tonight. You want him to tell you when he arrives at the hotel."
       },
       {
        "zh": "你在开会，想让同事会议结束后联系你。",
-       "sample": "Send me a message when the meeting ends."
+       "sample": "Send me a message when the meeting ends.",
+       "en": "You are in a meeting. You want your coworker to contact you when it ends."
       }
      ]
     }
@@ -720,6 +768,554 @@
     ],
     "sample": "On the last night, Mei goes shopping for gifts for her family. The cups are nice, but she is afraid they will break. Lena says tea is light, so Mei buys three boxes. Then Mei and Lena say goodbye. Mei says she was scared at the airport, but now she does not want to leave. They promise to travel together next time.",
     "sampleZh": "最后一个晚上，梅去给家人买礼物。杯子很好看，但她怕会碎。莉娜说茶叶很轻，于是梅买了三盒。然后梅和莉娜道别。梅说她在机场时很害怕，现在却不想走。她们约定下次一起旅行。"
+   }
+  },
+  {
+   "n": 9,
+   "patterns": [
+    {
+     "frame": [
+      "how",
+      "about"
+     ],
+     "situations": [
+      {
+       "zh": "你想约朋友今天下午一起去河边散步，你会怎么提议？",
+       "en": "You want to invite a friend for a walk by the river this afternoon. What do you say?",
+       "sample": "How about a walk by the river?"
+      },
+      {
+       "zh": "你和同事要定开会时间，你想提议下周二早上九点。",
+       "en": "You and a coworker need a time for a meeting. You think Tuesday at nine is good. What do you say?",
+       "sample": "How about Tuesday morning at nine?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "need",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "明天山上很冷，你提醒同伴要带厚外套。",
+       "en": "It will be cold in the hills tomorrow. You tell your friend to bring warm coats.",
+       "sample": "We'll need to bring warm coats tomorrow."
+      },
+      {
+       "zh": "旅行快到了，你提醒朋友该订酒店了，不然就没房间。",
+       "en": "The trip is close, and good hotels are filling up. You tell your friend to book soon.",
+       "sample": "We need to book a hotel soon."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "been"
+     ],
+     "situations": [
+      {
+       "zh": "你遇到很久没见的老同学，想说好久不见。",
+       "en": "You meet an old classmate in the street after many years. How do you say hello?",
+       "sample": "It's been a long time!"
+      },
+      {
+       "zh": "朋友问你这周过得怎么样，你一直很忙，很累。",
+       "en": "A friend asks about your week. You had too much work and you feel tired. What do you say?",
+       "sample": "It's been a very busy week."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Where does Lena want to go?",
+     "qZh": "莉娜想去哪里？",
+     "sample": "She wants to go to a lake in the north, about two hours from the airport.",
+     "keywords": [
+      "lake",
+      "north"
+     ]
+    },
+    {
+     "qEn": "What problem do they have during the call?",
+     "qZh": "视频通话时她们遇到什么问题？",
+     "sample": "The sound and the internet are bad, so they cannot always hear each other.",
+     "keywords": [
+      "sound",
+      "internet"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "months",
+     "video",
+     "lake",
+     "car",
+     "week",
+     "flights"
+    ],
+    "sample": "Months later, Mei and Lena talk on a video call. Lena found a nice lake in the north, two hours from the airport. They need to rent a car, and Lena will drive. They choose the first week of May. Lena will book the flights tonight, but the internet is slow.",
+    "sampleZh": "几个月后，梅和莉娜在视频里聊天。莉娜在北边找到一个漂亮的湖，离机场两小时。她们要租车，由莉娜开。她们选了五月第一周。莉娜今晚订机票，不过网很慢。"
+   }
+  },
+  {
+   "n": 10,
+   "patterns": [
+    {
+     "frame": [
+      "can",
+      "we"
+     ],
+     "situations": [
+      {
+       "zh": "你和朋友在餐馆，想问服务员能不能把两张桌子拼在一起。",
+       "en": "You and your friends are at a restaurant. You want to put two tables together. You ask the waiter.",
+       "sample": "Can we move these two tables together?"
+      },
+      {
+       "zh": "你在店里买东西，想问能不能用手机付款。",
+       "en": "You are at the shop counter with your phone in your hand. You ask if you may pay with it.",
+       "sample": "Can we pay with my phone?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "what",
+      "if"
+     ],
+     "situations": [
+      {
+       "zh": "明天要去郊外野餐，你担心下雨，问同伴有没有备用计划。",
+       "en": "You plan a picnic tomorrow, but you worry about bad weather. You ask your friend about a plan B.",
+       "sample": "What if it rains tomorrow?"
+      },
+      {
+       "zh": "你担心自己睡过头赶不上早班车，问朋友怎么办。",
+       "en": "You worry that you will sleep late and miss the early bus. You ask your friend what to do.",
+       "sample": "What if I miss the early bus?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "before",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "朋友要出远门，你提醒他走之前检查门窗。",
+       "en": "Your friend is leaving for a long trip. You tell him to check the doors and windows first.",
+       "sample": "Check the windows before you leave."
+      },
+      {
+       "zh": "你的小孩要去上学，你提醒他出门前带上伞。",
+       "en": "Your child is going to school and the sky is dark. You tell him to take something.",
+       "sample": "Take an umbrella before you go out."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Mei worry about?",
+     "qZh": "梅担心什么？",
+     "sample": "She is nervous about driving in a new country.",
+     "keywords": [
+      "nervous",
+      "driving"
+     ]
+    },
+    {
+     "qEn": "What must they do before they leave the car park?",
+     "qZh": "她们离开前必须做什么？",
+     "sample": "They must check the car for marks and take some photos.",
+     "keywords": [
+      "check",
+      "photos"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "rental",
+     "licence",
+     "driver",
+     "fuel",
+     "road",
+     "photos"
+    ],
+    "sample": "At the rental desk, Lena has a small car booked. Tom asks for her licence and adds Mei as a second driver. He says to keep to the right and bring the car back with full fuel. If something goes wrong on the road, they can call the number on the key. Before leaving, they take photos of the car.",
+    "sampleZh": "在租车柜台，莉娜订了一辆小车。汤姆要她的驾照，并把梅加为第二位司机。他说要靠右行驶，还车时要加满油。如果路上出问题，可以打钥匙上的电话。离开前，她们给车拍了照片。"
+   }
+  },
+  {
+   "n": 11,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "think"
+     ],
+     "situations": [
+      {
+       "zh": "朋友问你为什么还没到，你觉得是路上堵车了。",
+       "en": "A friend asks why the bus is not here yet. You guess that the road is full of cars.",
+       "sample": "I think there is a lot of traffic."
+      },
+      {
+       "zh": "你在商店看到一件外套，觉得颜色很适合你的朋友。",
+       "en": "You see a nice coat in a shop. You feel the colour is right for your friend. What do you say?",
+       "sample": "I think this blue coat is good for you."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "could",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "你在街上想让路人帮你们全家拍张合影。",
+       "en": "You are on the street with your family and want a group photo. You ask a stranger.",
+       "sample": "Could you take a photo of us, please?"
+      },
+      {
+       "zh": "老师讲得太快，你没听清，想请他再说一遍。",
+       "en": "Your teacher speaks very fast and you missed the last part. You politely ask for it again.",
+       "sample": "Could you say that again, please?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "know",
+      "how",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "别人问你会不会做饭，你告诉他你会做几个简单的菜。",
+       "en": "A new friend asks if you can cook. You can make a few easy dishes. What do you say?",
+       "sample": "I know how to cook a few easy dishes."
+      },
+      {
+       "zh": "你的朋友想学游泳，你问他会不会。",
+       "en": "Your friend wants to join you at the pool. You are not sure if he can swim. You ask him.",
+       "sample": "Do you know how to swim?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does the car do before they stop?",
+     "qZh": "她们停车前车有什么表现？",
+     "sample": "The car pulls to the left, so Mei thinks it has a flat tyre.",
+     "keywords": [
+      "pulls",
+      "flat"
+     ]
+    },
+    {
+     "qEn": "How does Tom help the two friends?",
+     "qZh": "汤姆怎么帮助她们？",
+     "sample": "He finds the spare tyre and changes it for them.",
+     "keywords": [
+      "spare",
+      "changes"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "noise",
+     "tyre",
+     "signal",
+     "tractor",
+     "spare",
+     "town"
+    ],
+    "sample": "On a quiet road, the car makes a strange noise. Mei thinks it has a flat tyre. There is no phone signal, but a man comes by on a tractor. Tom finds the spare under the floor and changes the wheel quickly. He tells them to drive slowly and fix the tyre in town.",
+    "sampleZh": "在安静的路上，车发出奇怪的声音。梅觉得是爆胎了。手机没有信号，但有个男人开着拖拉机经过。汤姆在地板下找到备胎，很快换好了轮子。他让她们慢慢开，到镇上把轮胎修好。"
+   }
+  },
+  {
+   "n": 12,
+   "patterns": [
+    {
+     "frame": [
+      "thank",
+      "you",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "朋友帮你搬了一整天的家，晚上你想向他表示感谢。",
+       "en": "Your friend helped you move house all day. At night you want to thank him. What do you say?",
+       "sample": "Thank you for your help today."
+      },
+      {
+       "zh": "同事特意给你带了一杯热咖啡，你向她道谢。",
+       "en": "A coworker brought you a hot coffee this morning without being asked. You thank her.",
+       "sample": "Thank you for the coffee this morning."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "would",
+      "you",
+      "like"
+     ],
+     "situations": [
+      {
+       "zh": "客人来你家，你想问他要不要喝点茶。",
+       "en": "A guest arrives at your home on a cold day. You want to offer him something warm.",
+       "sample": "Would you like some tea?"
+      },
+      {
+       "zh": "在咖啡店里，你想问朋友要不要再来一块蛋糕。",
+       "en": "You are with a friend in a cafe. The cake plate is almost empty. You ask if he wants more.",
+       "sample": "Would you like another piece of cake?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "best",
+      "ever"
+     ],
+     "situations": [
+      {
+       "zh": "你吃了朋友做的面条，觉得非常好吃，想夸他。",
+       "en": "Your friend made noodles for you. They taste wonderful. You want to praise his cooking.",
+       "sample": "This is the best soup I have ever had."
+      },
+      {
+       "zh": "你刚结束一次很难忘的旅行，向同事描述它。",
+       "en": "You just came back from a trip you loved. A coworker asks how it was. You say it was special.",
+       "sample": "It was the best trip I have ever had."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What are they having for dinner?",
+     "qZh": "她们晚饭吃什么？",
+     "sample": "They are having lamb soup, bread, and an apple cake.",
+     "keywords": [
+      "soup",
+      "cake"
+     ]
+    },
+    {
+     "qEn": "Why does Ana say nothing is spicy?",
+     "qZh": "安娜为什么说没有辣的东西？",
+     "sample": "Mei can't eat spicy food, and Tom doesn't like it either.",
+     "keywords": [
+      "spicy",
+      "food"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "house",
+     "tea",
+     "soup",
+     "cake",
+     "spicy",
+     "guests"
+    ],
+    "sample": "Mei and Lena visit a local family for dinner. They bring some tea as a gift, and Ana welcomes them to her lovely house. The guests enjoy lamb soup, bread, and apple cake. Mei says it is the best soup she has ever had. She cannot eat spicy food, but Ana says nothing is spicy.",
+    "sampleZh": "梅和莉娜去一户当地人家吃晚饭。她们带了茶当礼物，安娜在她漂亮的家里欢迎她们。客人们享用了羊肉汤、面包和苹果蛋糕。梅说这是她喝过最好的汤。她不能吃辣，但安娜说没有辣的。"
+   }
+  },
+  {
+   "n": 13,
+   "patterns": [
+    {
+     "frame": [
+      "let",
+      "me"
+     ],
+     "situations": [
+      {
+       "zh": "同事抱着很多文件走不动了，你想帮他拿一部分。",
+       "en": "A coworker is carrying too many files and walking slowly. You want to take some of them.",
+       "sample": "Let me carry some of those for you."
+      },
+      {
+       "zh": "朋友问你周末有没有空，你要先看看日历才能回答。",
+       "en": "A friend asks if you are free this weekend. You need to look at your calendar first.",
+       "sample": "Let me check my calendar first."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "without"
+     ],
+     "situations": [
+      {
+       "zh": "你想告诉朋友，在这家博物馆不用买票也可以进去。",
+       "en": "Your friend wants to visit a museum. You know it is open to everyone on Sundays. You tell him.",
+       "sample": "You can go in without paying on Sundays."
+      },
+      {
+       "zh": "你的孩子总是不看路就过马路，你提醒他。",
+       "en": "Your child often crosses the street and does not look. You warn him about it.",
+       "sample": "Don't cross the street without looking."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "it",
+      "says"
+     ],
+     "situations": [
+      {
+       "zh": "你在门口看到一张告示，想告诉朋友商店几点开门。",
+       "en": "You read a note on the shop door about the opening time. Your friend asks you what it means.",
+       "sample": "It says the shop opens at nine."
+      },
+      {
+       "zh": "朋友问你药盒上怎么说，你读给他听。",
+       "en": "Your friend cannot read the small words on a medicine box. You tell him how often to take it.",
+       "sample": "It says take two every day."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What mistake does Mei make?",
+     "qZh": "梅犯了什么错误？",
+     "sample": "She picks the wrong day when she books the tickets online.",
+     "keywords": [
+      "wrong",
+      "day"
+     ]
+    },
+    {
+     "qEn": "What will Mei do while they wait?",
+     "qZh": "她们等的时候梅要做什么？",
+     "sample": "She will buy lunch for Lena while they wait for the noon tour.",
+     "keywords": [
+      "buy",
+      "lunch"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "tickets",
+     "wrong",
+     "sorry",
+     "noon",
+     "free",
+     "lunch"
+    ],
+    "sample": "Mei and Lena arrive at the museum with their tickets. Ana sees that the tickets are for the wrong day. Mei says sorry because she clicked too fast. Ana can change them to the noon tour, and it is free this time. To say thanks, Mei will buy lunch while they wait.",
+    "sampleZh": "梅和莉娜带着票来到博物馆。安娜看出票的日期不对。梅说对不起，因为她点得太快了。安娜可以把票改成中午的那一场，这次免费。为了表示感谢，梅会在她们等的时候请吃午饭。"
+   }
+  },
+  {
+   "n": 14,
+   "patterns": [
+    {
+     "frame": [
+      "is",
+      "there",
+      "any"
+     ],
+     "situations": [
+      {
+       "zh": "你在朋友家做饭，想问冰箱里还有没有鸡蛋。",
+       "en": "You are cooking at a friend's house. You open the fridge and want to know about eggs.",
+       "sample": "Is there any egg in the fridge?"
+      },
+      {
+       "zh": "你在酒店前台，想问今晚还有没有空房间。",
+       "en": "You are at a hotel desk late at night and need a room. You ask the clerk.",
+       "sample": "Is there any room left for tonight?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "this",
+      "time"
+     ],
+     "situations": [
+      {
+       "zh": "你上次考试迟到了，现在向老师保证下次会早到。",
+       "en": "You were late for class last week. Now you promise your teacher about the future.",
+       "sample": "This time I will come early."
+      },
+      {
+       "zh": "你和朋友每次都是他付钱，这次你想请客。",
+       "en": "Your friend always pays the bill. Today you want to pay, and you tell him so.",
+       "sample": "This time I'm paying for dinner."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "for",
+      "free"
+     ],
+     "situations": [
+      {
+       "zh": "你告诉朋友，那家书店给学生免费送笔记本。",
+       "en": "A friend likes notebooks. You know a bookstore that gives them to students. You tell him.",
+       "sample": "They give notebooks to students for free."
+      },
+      {
+       "zh": "你的邻居帮你修好了自行车，没有收你钱。",
+       "en": "Your neighbour fixed your bike and refused any money. You tell your friend about it.",
+       "sample": "He fixed my bike for free."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why do Mei and Lena miss the flight?",
+     "qZh": "梅和莉娜为什么错过航班？",
+     "sample": "The bus was late, and Mei stopped to buy some chocolate.",
+     "keywords": [
+      "bus",
+      "chocolate"
+     ]
+    },
+    {
+     "qEn": "What will Mei do differently next time?",
+     "qZh": "下次梅会有什么不同做法？",
+     "sample": "She will set three alarms, and they will leave a day early.",
+     "keywords": [
+      "alarms",
+      "early"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "flight",
+     "bus",
+     "desk",
+     "tomorrow",
+     "free",
+     "alarms"
+    ],
+    "sample": "Mei and Lena miss their flight because the bus was late. They go to the desk, and Tom finds a flight tomorrow at eight. He changes the tickets for free. Mei promises to set three alarms. Even with a flat tyre and wrong tickets, both friends say it was a great trip.",
+    "sampleZh": "梅和莉娜因为公交晚点错过了航班。她们去柜台，汤姆找到明天八点的一班。他免费帮她们改了票。梅保证会设三个闹钟。即使遇到爆胎和订错票，两个朋友都说这是一次很棒的旅行。"
    }
   }
  ],
@@ -790,7 +1386,13 @@
       "雨伞"
      ],
      "answer": 0,
-     "whyZh": "安娜说 \"Look at these hats.\"，梅接着问红色那顶多少钱。"
+     "whyZh": "安娜说 \"Look at these hats.\"，梅接着问红色那顶多少钱。",
+     "promptEn": "What does Mei want to buy in the shop?",
+     "optionsEn": [
+      "A hat",
+      "A bag",
+      "An umbrella"
+     ]
     },
     {
      "promptZh": "红色的帽子多少钱？",
@@ -800,7 +1402,13 @@
       "十八美元"
      ],
      "answer": 0,
-     "whyZh": "安娜说 \"The red one is ten dollars.\""
+     "whyZh": "安娜说 \"The red one is ten dollars.\"",
+     "promptEn": "How much is the red hat?",
+     "optionsEn": [
+      "Ten dollars",
+      "Eight dollars",
+      "Eighteen dollars"
+     ]
     },
     {
      "promptZh": "梅为什么不要红色的帽子？",
@@ -810,7 +1418,13 @@
       "价钱太高了"
      ],
      "answer": 0,
-     "whyZh": "梅说 \"It's too big for me.\""
+     "whyZh": "梅说 \"It's too big for me.\"",
+     "promptEn": "Why doesn't Mei want the red hat?",
+     "optionsEn": [
+      "It is too big for her",
+      "The colour is not nice",
+      "The price is too high"
+     ]
     },
     {
      "promptZh": "梅最后买了哪一顶？",
@@ -820,9 +1434,16 @@
       "没有买"
      ],
      "answer": 0,
-     "whyZh": "梅说 \"I'll take the blue one.\""
+     "whyZh": "梅说 \"I'll take the blue one.\"",
+     "promptEn": "Which hat does Mei buy in the end?",
+     "optionsEn": [
+      "The small blue one",
+      "The red one",
+      "She buys none"
+     ]
     }
-   ]
+   ],
+   "sceneEn": "Mei and Lena are in a small shop, and Mei wants to buy a hat."
   },
   {
    "after": 8,
@@ -895,7 +1516,13 @@
       "请梅帮她买茶叶"
      ],
      "answer": 0,
-     "whyZh": "莉娜说 \"I'm planning a trip in the spring. Do you want to come?\""
+     "whyZh": "莉娜说 \"I'm planning a trip in the spring. Do you want to come?\"",
+     "promptEn": "Why does Lena call Mei?",
+     "optionsEn": [
+      "To ask Mei on a spring trip",
+      "To ask if Mei's bag was found",
+      "To ask Mei to buy her tea"
+     ]
     },
     {
      "promptZh": "梅为什么说四月去不了？",
@@ -905,7 +1532,13 @@
       "她没有钱"
      ],
      "answer": 0,
-     "whyZh": "梅说 \"I can't go in April. I have a big test at work.\""
+     "whyZh": "梅说 \"I can't go in April. I have a big test at work.\"",
+     "promptEn": "Why can't Mei go in April?",
+     "optionsEn": [
+      "She has a big test at work",
+      "She will see her family",
+      "She has no money"
+     ]
     },
     {
      "promptZh": "她们最后觉得什么时候去合适？",
@@ -915,7 +1548,13 @@
       "夏天"
      ],
      "answer": 0,
-     "whyZh": "梅说 \"May is perfect.\""
+     "whyZh": "梅说 \"May is perfect.\"",
+     "promptEn": "When do they decide is a good time?",
+     "optionsEn": [
+      "May",
+      "April",
+      "Summer"
+     ]
     },
     {
      "promptZh": "梅的家人觉得茶怎么样？",
@@ -925,7 +1564,154 @@
       "觉得太贵了"
      ],
      "answer": 0,
-     "whyZh": "梅说 \"My family loved the tea, by the way. They want more!\""
+     "whyZh": "梅说 \"My family loved the tea, by the way. They want more!\"",
+     "promptEn": "What does Mei's family think of the tea?",
+     "optionsEn": [
+      "They loved it and want more",
+      "It was too bitter",
+      "It was too expensive"
+     ]
+    }
+   ],
+   "sceneEn": "One week after Mei gets home, Lena calls her to talk about the next trip."
+  },
+  {
+   "after": 14,
+   "level": "L2",
+   "titleZh": "在药店买药",
+   "sceneZh": "梅旅行前感冒了，去药店向药剂师说明症状。",
+   "sceneEn": "Mei has a cold before a trip and asks the pharmacist for help.",
+   "lines": [
+    {
+     "who": "tom",
+     "en": "Good morning. Can I help you?",
+     "zh": "早上好。需要帮忙吗？"
+    },
+    {
+     "who": "mei",
+     "en": "Yes, I have a bad cold. My head hurts, and my nose is running.",
+     "zh": "是的，我感冒很重。头疼，还流鼻涕。"
+    },
+    {
+     "who": "tom",
+     "en": "I see. Do you have a fever or a cough?",
+     "zh": "明白了。你发烧或者咳嗽吗？"
+    },
+    {
+     "who": "mei",
+     "en": "No fever, but I cough a little at night.",
+     "zh": "没发烧，但晚上有点咳嗽。"
+    },
+    {
+     "who": "tom",
+     "en": "How long have you felt like this?",
+     "zh": "你这样多久了？"
+    },
+    {
+     "who": "mei",
+     "en": "Since yesterday. And I have to take a train on Friday.",
+     "zh": "从昨天开始。而且我周五要坐火车。"
+    },
+    {
+     "who": "tom",
+     "en": "Then take these. One after each meal, three times a day.",
+     "zh": "那就吃这些。每顿饭后一片，一天三次。"
+    },
+    {
+     "who": "lena",
+     "en": "Can she take them with tea?",
+     "zh": "她可以用茶送服吗？"
+    },
+    {
+     "who": "tom",
+     "en": "Water is better. And please get some rest.",
+     "zh": "用水更好。还有请多休息。"
+    },
+    {
+     "who": "mei",
+     "en": "Is it okay to drive after taking them?",
+     "zh": "吃了以后可以开车吗？"
+    },
+    {
+     "who": "tom",
+     "en": "They can make you sleepy, so I'd wait.",
+     "zh": "它们会让人犯困，所以我建议先别开。"
+    },
+    {
+     "who": "mei",
+     "en": "Good to know. How much is it?",
+     "zh": "知道了。多少钱？"
+    },
+    {
+     "who": "tom",
+     "en": "Six dollars. Feel better soon!",
+     "zh": "六美元。早日康复！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "梅哪里不舒服？",
+     "promptEn": "What is wrong with Mei?",
+     "options": [
+      "她感冒了",
+      "她摔伤了腿",
+      "她牙疼"
+     ],
+     "optionsEn": [
+      "She has a cold",
+      "She hurt her leg",
+      "She has a toothache"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 “I have a bad cold.”，还说头疼、流鼻涕。"
+    },
+    {
+     "promptZh": "药应该怎么吃？",
+     "promptEn": "How should she take the medicine?",
+     "options": [
+      "每顿饭后一次，一天三次",
+      "每晚睡前一次",
+      "只在咳嗽时吃"
+     ],
+     "optionsEn": [
+      "After each meal, three times a day",
+      "Once at night before bed",
+      "Only when she coughs"
+     ],
+     "answer": 0,
+     "whyZh": "药剂师说 “One after each meal, three times a day.”。"
+    },
+    {
+     "promptZh": "药剂师为什么建议梅先别开车？",
+     "promptEn": "Why does the pharmacist say not to drive?",
+     "options": [
+      "药会让人犯困",
+      "梅没有驾照",
+      "车还没修好"
+     ],
+     "optionsEn": [
+      "The medicine can make her sleepy",
+      "Mei has no licence",
+      "The car is not fixed"
+     ],
+     "answer": 0,
+     "whyZh": "药剂师说 “They can make you sleepy, so I'd wait.”。"
+    },
+    {
+     "promptZh": "梅什么时候要出行？",
+     "promptEn": "When does Mei have to travel?",
+     "options": [
+      "周五，坐火车",
+      "今天，坐飞机",
+      "周末，开车"
+     ],
+     "optionsEn": [
+      "On Friday, by train",
+      "Today, by plane",
+      "At the weekend, by car"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 “I have to take a train on Friday.”。"
     }
    ]
   }

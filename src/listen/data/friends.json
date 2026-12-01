@@ -107,7 +107,13 @@
       "画家"
      ],
      "answer": 0,
-     "whyZh": "Yan 说：I'm a teacher."
+     "whyZh": "Yan 说：I'm a teacher.",
+     "promptEn": "What is Yan's job?",
+     "optionsEn": [
+      "A teacher",
+      "A bank worker",
+      "An artist"
+     ]
     },
     {
      "promptZh": "Yan 对自己有什么担心？",
@@ -117,7 +123,13 @@
       "担心不会爬山"
      ],
      "answer": 1,
-     "whyZh": "她说：My English is not very good."
+     "whyZh": "她说：My English is not very good.",
+     "promptEn": "What is Yan worried about?",
+     "optionsEn": [
+      "She may lose her way",
+      "Her English is not good",
+      "She cannot climb mountains"
+     ]
     }
    ],
    "dictation": [
@@ -221,7 +233,8 @@
      "term": "Welcome",
      "zh": "欢迎"
     }
-   ]
+   ],
+   "sceneEn": "On Saturday morning, Yan comes to the outdoor and board game group for the first time."
   },
   {
    "n": 2,
@@ -300,7 +313,13 @@
       "弹吉他"
      ],
      "answer": 0,
-     "whyZh": "Ben 说：I just sleep on weekends. That's my hobby!"
+     "whyZh": "Ben 说：I just sleep on weekends. That's my hobby!",
+     "promptEn": "What does Ben say is his hobby?",
+     "optionsEn": [
+      "Sleeping",
+      "Drawing",
+      "Playing the guitar"
+     ]
     },
     {
      "promptZh": "Nora 对 Yan 提出了什么邀请？",
@@ -310,7 +329,13 @@
       "请她去家里学吉他"
      ],
      "answer": 2,
-     "whyZh": "Nora 说：Come to my house. I can teach you."
+     "whyZh": "Nora 说：Come to my house. I can teach you.",
+     "promptEn": "What does Nora ask Yan to do?",
+     "optionsEn": [
+      "Have dinner with her",
+      "Go to an art show",
+      "Learn guitar at her home"
+     ]
     }
    ],
    "dictation": [
@@ -417,7 +442,8 @@
      "term": "someday",
      "zh": "有一天"
     }
-   ]
+   ],
+   "sceneEn": "During a break, Yan sits and talks with Nora and Ben."
   },
   {
    "n": 3,
@@ -496,7 +522,13 @@
       "中午十二点"
      ],
      "answer": 1,
-     "whyZh": "Mia 说：At eight in the morning."
+     "whyZh": "Mia 说：At eight in the morning.",
+     "promptEn": "What time does the hike start?",
+     "optionsEn": [
+      "Six in the morning",
+      "Eight in the morning",
+      "Twelve at noon"
+     ]
     },
     {
      "promptZh": "Yan 答应做什么？",
@@ -506,7 +538,13 @@
       "给大家做饭"
      ],
      "answer": 2,
-     "whyZh": "Nora 请她做午饭，Yan 说：I can cook for everyone."
+     "whyZh": "Nora 请她做午饭，Yan 说：I can cook for everyone.",
+     "promptEn": "What does Yan agree to do?",
+     "optionsEn": [
+      "Bring drinks",
+      "Bring music",
+      "Cook for everyone"
+     ]
     }
    ],
    "dictation": [
@@ -614,7 +652,8 @@
      "term": "music",
      "zh": "音乐"
     }
-   ]
+   ],
+   "sceneEn": "In the group chat, everyone talks about Saturday's hike and what to bring."
   },
   {
    "n": 4,
@@ -688,7 +727,13 @@
       "路上有只小狗"
      ],
      "answer": 0,
-     "whyZh": "Nora 说：the sky is getting dark."
+     "whyZh": "Nora 说：the sky is getting dark.",
+     "promptEn": "What does Nora notice?",
+     "optionsEn": [
+      "The sky is getting dark",
+      "There is a river ahead",
+      "A little dog is on the road"
+     ]
     },
     {
      "promptZh": "开始下雨后，大家打算怎么办？",
@@ -698,7 +743,13 @@
       "继续往山上走"
      ],
      "answer": 0,
-     "whyZh": "Nora 说去大树下，Mia 说：We can wait here and talk."
+     "whyZh": "Nora 说去大树下，Mia 说：We can wait here and talk.",
+     "promptEn": "After the rain starts, what do they plan to do?",
+     "optionsEn": [
+      "Wait under a tree and talk",
+      "Go home at once",
+      "Keep walking up the hill"
+     ]
     }
    ],
    "dictation": [
@@ -805,7 +856,8 @@
      "term": "Don't worry",
      "zh": "别担心"
     }
-   ]
+   ],
+   "sceneEn": "On Saturday on the mountain road, the sky suddenly gets dark."
   },
   {
    "n": 5,
@@ -894,7 +946,13 @@
       "手里有三张一样的牌"
      ],
      "answer": 2,
-     "whyZh": "Yan 说：If you get three cards that match, you win the round."
+     "whyZh": "Yan 说：If you get three cards that match, you win the round.",
+     "promptEn": "What do you need to win a round?",
+     "optionsEn": [
+      "Play all your cards first",
+      "Get the biggest card",
+      "Have three cards that are the same"
+     ]
     },
     {
      "promptZh": "Yan 觉得 Ben 为什么总输？",
@@ -904,7 +962,13 @@
       "因为他偷看别人的牌"
      ],
      "answer": 0,
-     "whyZh": "Yan 说：you lose because you laugh too much."
+     "whyZh": "Yan 说：you lose because you laugh too much.",
+     "promptEn": "Why does Yan think Ben always loses?",
+     "optionsEn": [
+      "He laughs too much",
+      "He does not read the rules",
+      "He looks at other people's cards"
+     ]
     }
    ],
    "dictation": [
@@ -1018,7 +1082,8 @@
      "term": "round",
      "zh": "一轮，一局"
     }
-   ]
+   ],
+   "sceneEn": "On Friday night at Mia's home, everyone plays a board game and Yan explains the rules."
   },
   {
    "n": 6,
@@ -1102,7 +1167,13 @@
       "Nora 没有来"
      ],
      "answer": 0,
-     "whyZh": "Nora 说：my birthday is next Saturday."
+     "whyZh": "Nora 说：my birthday is next Saturday.",
+     "promptEn": "What went wrong with the surprise?",
+     "optionsEn": [
+      "Nora's birthday is actually next Saturday",
+      "Someone ate the cake",
+      "Nora did not come"
+     ]
     },
     {
      "promptZh": "最后大家决定怎么做？",
@@ -1112,7 +1183,13 @@
       "现在吃蛋糕，下周再办派对"
      ],
      "answer": 2,
-     "whyZh": "Yan 说：Let's eat it now and have another party next week!"
+     "whyZh": "Yan 说：Let's eat it now and have another party next week!",
+     "promptEn": "What do they decide to do in the end?",
+     "optionsEn": [
+      "Throw the cake away",
+      "Never celebrate again",
+      "Eat cake now, have a party next week"
+     ]
     }
    ],
    "dictation": [
@@ -1224,7 +1301,8 @@
      "term": "sweet",
      "zh": "贴心的"
     }
-   ]
+   ],
+   "sceneEn": "Everyone hides at Mia's house to prepare a birthday surprise for Nora."
   },
   {
    "n": 7,
@@ -1308,7 +1386,13 @@
       "她觉得游戏很无聊"
      ],
      "answer": 1,
-     "whyZh": "Yan 说：I'm afraid of making mistakes."
+     "whyZh": "Yan 说：I'm afraid of making mistakes.",
+     "promptEn": "Why does Yan not talk much usually?",
+     "optionsEn": [
+      "She does not like this group",
+      "She is afraid of making mistakes",
+      "She thinks the games are boring"
+     ]
     },
     {
      "promptZh": "Mia 建议 Yan 怎么做？",
@@ -1318,7 +1402,13 @@
       "少说话多听"
      ],
      "answer": 1,
-     "whyZh": "Mia 说：Then go slowly. We'll wait."
+     "whyZh": "Mia 说：Then go slowly. We'll wait.",
+     "promptEn": "What does Mia advise Yan to do?",
+     "optionsEn": [
+      "Write the sentences down first",
+      "Speak slowly, and they will wait",
+      "Speak less and listen more"
+     ]
     }
    ],
    "dictation": [
@@ -1431,7 +1521,8 @@
      "term": "in a hurry",
      "zh": "匆忙，着急"
     }
-   ]
+   ],
+   "sceneEn": "Near the end of the party, Yan sits quietly and Nora comes over to ask about her."
   },
   {
    "n": 8,
@@ -1520,7 +1611,13 @@
       "她想早点回家"
      ],
      "answer": 1,
-     "whyZh": "Yan 说：I get carsick on long trips."
+     "whyZh": "Yan 说：I get carsick on long trips.",
+     "promptEn": "Why does Yan ask how long the drive is?",
+     "optionsEn": [
+      "She is in a hurry",
+      "Long trips make her carsick",
+      "She wants to go home early"
+     ]
     },
     {
      "promptZh": "订木屋的任务交给了谁？",
@@ -1530,7 +1627,13 @@
       "Nora"
      ],
      "answer": 0,
-     "whyZh": "Mia 对 Yan 说：would you like to book the cabin?"
+     "whyZh": "Mia 对 Yan 说：would you like to book the cabin?",
+     "promptEn": "Who must book the wooden house?",
+     "optionsEn": [
+      "Yan",
+      "Ben",
+      "Nora"
+     ]
     }
    ],
    "dictation": [
@@ -1643,6 +1746,1390 @@
     {
      "term": "included",
      "zh": "包含在内的"
+    }
+   ],
+   "sceneEn": "Everyone sits in a cafe and talks about a short trip next weekend."
+  },
+  {
+   "n": 9,
+   "titleZh": "Nora 的第一次画展",
+   "titleEn": "Nora's First Art Show",
+   "level": "L2",
+   "sceneZh": "周六下午，Nora 的第一次小型画展马上开幕，朋友们都来支持她。",
+   "sceneEn": "On Saturday afternoon, Nora's first small art show is about to open, and her friends come to help.",
+   "lines": [
+    {
+     "who": "nora",
+     "en": "Okay, the show opens in ten minutes. I feel sick.",
+     "zh": "好了，画展十分钟后开幕。我觉得想吐。"
+    },
+    {
+     "who": "mia",
+     "en": "Breathe, Nora. The room looks wonderful.",
+     "zh": "深呼吸，Nora。展厅看起来很棒。"
+    },
+    {
+     "who": "yan",
+     "en": "I can't believe these are all yours. They're so beautiful!",
+     "zh": "真不敢相信这些都是你画的。太美了！"
+    },
+    {
+     "who": "nora",
+     "en": "Thanks. Only five paintings, but it's my first show.",
+     "zh": "谢谢。只有五幅画，不过这是我的第一次画展。"
+    },
+    {
+     "who": "ben",
+     "en": "Which one is the cat? Wait, is that a cat or a lamp?",
+     "zh": "哪幅是猫？等等，那是猫还是台灯？"
+    },
+    {
+     "who": "nora",
+     "en": "Ben, that's a tree. It's the one from our hike.",
+     "zh": "Ben，那是一棵树。就是我们徒步时的那棵。"
+    },
+    {
+     "who": "ben",
+     "en": "Oh! Right. I knew that. I was just checking the light.",
+     "zh": "哦！对。我知道。我只是在检查光线。"
+    },
+    {
+     "who": "mia",
+     "en": "You should be proud of yourself. Look, people are coming in.",
+     "zh": "你应该为自己骄傲。看，有人进来了。"
+    },
+    {
+     "who": "nora",
+     "en": "Oh no, a woman is looking at my blue painting.",
+     "zh": "哦不，有位女士在看我的蓝色那幅画。"
+    },
+    {
+     "who": "yan",
+     "en": "She's smiling. Go and say hello. I'll stay right here.",
+     "zh": "她在笑呢。去打个招呼吧。我就在这儿。"
+    },
+    {
+     "who": "nora",
+     "en": "Okay. Wish me luck.",
+     "zh": "好。祝我好运。"
+    },
+    {
+     "who": "ben",
+     "en": "Good luck! And if she asks the price, say it's free.",
+     "zh": "祝你好运！要是她问价钱，就说免费。"
+    },
+    {
+     "who": "nora",
+     "en": "She bought it! My very first sale!",
+     "zh": "她买下了！我的第一笔生意！"
+    },
+    {
+     "who": "yan",
+     "en": "That's wonderful! You're an artist now!",
+     "zh": "太棒了！你现在是艺术家了！"
+    },
+    {
+     "who": "ben",
+     "en": "Great. Now can we eat the snacks?",
+     "zh": "太好了。现在我们能吃零食了吗？"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Nora 一开始为什么不舒服？",
+     "promptEn": "Why does Nora feel sick at the start?",
+     "options": [
+      "她的第一次画展马上要开幕了",
+      "她昨晚没有睡好",
+      "她不喜欢自己的画"
+     ],
+     "optionsEn": [
+      "Her first show is about to open",
+      "She did not sleep well last night",
+      "She does not like her paintings"
+     ],
+     "answer": 0,
+     "whyZh": "她说：The show opens in ten minutes. I feel sick. 还说 it's my first show。"
+    },
+    {
+     "promptZh": "故事的结尾发生了什么？",
+     "promptEn": "What happens at the end of the story?",
+     "options": [
+      "一位女士买下了 Nora 的一幅画",
+      "Ben 把画弄坏了",
+      "Nora 决定不开画展了"
+     ],
+     "optionsEn": [
+      "A woman buys one of Nora's paintings",
+      "Ben breaks a painting",
+      "Nora decides to close the show"
+     ],
+     "answer": 0,
+     "whyZh": "Nora 说：She bought it! My very first sale!"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "opens",
+      "minutes"
+     ]
+    },
+    {
+     "line": 3,
+     "blanks": [
+      "paintings",
+      "first"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "proud",
+      "people"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I can't believe …",
+     "zh": "表示难以置信，后面接一个完整的句子。",
+     "examples": [
+      {
+       "en": "I can't believe it's already December.",
+       "zh": "我真不敢相信已经十二月了。"
+      },
+      {
+       "en": "I can't believe you cooked all this food.",
+       "zh": "我真不敢相信这些菜都是你做的。"
+      },
+      {
+       "en": "I can't believe we won the game.",
+       "zh": "我真不敢相信我们赢了比赛。"
+      }
+     ]
+    },
+    {
+     "en": "You should be proud of …",
+     "zh": "鼓励别人，说他应该为某事感到骄傲。",
+     "examples": [
+      {
+       "en": "You should be proud of your work.",
+       "zh": "你应该为自己的工作骄傲。"
+      },
+      {
+       "en": "You should be proud of your little sister.",
+       "zh": "你应该为你妹妹骄傲。"
+      },
+      {
+       "en": "You should be proud of how far you've come.",
+       "zh": "你应该为自己走了这么远而骄傲。"
+      }
+     ]
+    },
+    {
+     "en": "Which one …?",
+     "zh": "在几样东西里问是哪一个。",
+     "examples": [
+      {
+       "en": "Which one is your bag?",
+       "zh": "哪个是你的包？"
+      },
+      {
+       "en": "Which one do you want, the red or the blue?",
+       "zh": "你要哪个，红的还是蓝的？"
+      },
+      {
+       "en": "Which one is cheaper?",
+       "zh": "哪个更便宜？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "show",
+     "zh": "展览，演出"
+    },
+    {
+     "term": "painting",
+     "zh": "画，绘画作品"
+    },
+    {
+     "term": "proud",
+     "zh": "骄傲的，自豪的"
+    },
+    {
+     "term": "lamp",
+     "zh": "台灯"
+    },
+    {
+     "term": "luck",
+     "zh": "运气"
+    },
+    {
+     "term": "sale",
+     "zh": "销售，卖出"
+    },
+    {
+     "term": "artist",
+     "zh": "艺术家"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titleZh": "晚餐出了问题",
+   "titleEn": "The Dinner Disaster",
+   "level": "L2",
+   "sceneZh": "周日晚上，Yan 在自己家请大家吃饭，可是做饭的过程不太顺利。",
+   "sceneEn": "On Sunday evening, Yan cooks dinner for her friends at her apartment, but things go wrong.",
+   "lines": [
+    {
+     "who": "yan",
+     "en": "Okay, everyone, dinner is almost ready. Ben, please watch the rice.",
+     "zh": "好了，大家，晚饭快好了。Ben，请看着点米饭。"
+    },
+    {
+     "who": "ben",
+     "en": "Sure. How long do I watch it? Ten seconds?",
+     "zh": "没问题。我要看多久？十秒钟？"
+    },
+    {
+     "who": "mia",
+     "en": "Wait, is something burning? I smell smoke.",
+     "zh": "等等，是不是有东西烧焦了？我闻到烟味。"
+    },
+    {
+     "who": "ben",
+     "en": "Oh no! I forgot to turn down the heat.",
+     "zh": "哦不！我忘了把火调小。"
+    },
+    {
+     "who": "yan",
+     "en": "The rice! It's black at the bottom. Open the window!",
+     "zh": "米饭！底下都黑了。快开窗！"
+    },
+    {
+     "who": "nora",
+     "en": "Don't worry. I'll check the soup. Yan, did you add salt?",
+     "zh": "别担心。我来看看汤。Yan，你放盐了吗？"
+    },
+    {
+     "who": "yan",
+     "en": "Yes, two spoons. Wait, I think I added sugar!",
+     "zh": "放了，两勺。等等，我好像放的是糖！"
+    },
+    {
+     "who": "nora",
+     "en": "Let me taste it. Ugh... it's very sweet soup.",
+     "zh": "我尝尝。呃……这汤太甜了。"
+    },
+    {
+     "who": "ben",
+     "en": "It's not as bad as my rice. Mine is a campfire.",
+     "zh": "没我的米饭那么糟。我的简直是篝火。"
+    },
+    {
+     "who": "mia",
+     "en": "Why don't we order pizza? I'll call right now.",
+     "zh": "我们干脆点披萨怎么样？我现在就打电话。"
+    },
+    {
+     "who": "yan",
+     "en": "I'm sorry, everyone. I wanted this dinner to be perfect.",
+     "zh": "对不起，大家。我本想让这顿饭很完美。"
+    },
+    {
+     "who": "nora",
+     "en": "It is perfect. We're together, and now we have a good story.",
+     "zh": "已经很完美了。我们在一起，而且现在有了个好故事。"
+    },
+    {
+     "who": "ben",
+     "en": "And we have pizza coming. Cooking class is over.",
+     "zh": "而且披萨马上来了。烹饪课结束。"
+    },
+    {
+     "who": "yan",
+     "en": "Next time, Ben only washes the dishes.",
+     "zh": "下次，Ben 只负责洗碗。"
+    },
+    {
+     "who": "ben",
+     "en": "Fair. But I'll wash them very slowly.",
+     "zh": "公平。不过我会洗得很慢很慢。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Yan 的晚餐出了哪两个问题？",
+     "promptEn": "What two things go wrong with the dinner?",
+     "options": [
+      "米饭烧焦了，汤放成了糖",
+      "菜不够吃，大家来晚了",
+      "锅坏了，汤洒了"
+     ],
+     "optionsEn": [
+      "The rice burns and the soup has sugar",
+      "There is not enough food and people are late",
+      "The pot breaks and the soup spills"
+     ],
+     "answer": 0,
+     "whyZh": "Ben 说 I forgot to turn down the heat，Yan 说 I think I added sugar!"
+    },
+    {
+     "promptZh": "最后大家决定怎么解决晚饭？",
+     "promptEn": "How do the friends solve the dinner problem?",
+     "options": [
+      "点披萨",
+      "重新做一遍",
+      "去餐厅吃"
+     ],
+     "optionsEn": [
+      "They order pizza",
+      "They cook everything again",
+      "They go to a restaurant"
+     ],
+     "answer": 0,
+     "whyZh": "Mia 说：Why don't we order pizza? I'll call right now."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "dinner",
+      "almost",
+      "ready"
+     ]
+    },
+    {
+     "line": 3,
+     "blanks": [
+      "forgot",
+      "turn",
+      "heat"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "order",
+      "pizza"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I forgot to …",
+     "zh": "说忘记做某件事，后面接动词原形。",
+     "examples": [
+      {
+       "en": "I forgot to lock the door.",
+       "zh": "我忘了锁门。"
+      },
+      {
+       "en": "I forgot to call my mother yesterday.",
+       "zh": "我昨天忘了给妈妈打电话。"
+      },
+      {
+       "en": "She forgot to bring her key.",
+       "zh": "她忘了带钥匙。"
+      }
+     ]
+    },
+    {
+     "en": "It's not as … as …",
+     "zh": "比较时说某事没有那么……，语气比较缓和。",
+     "examples": [
+      {
+       "en": "It's not as cold as yesterday.",
+       "zh": "没有昨天那么冷。"
+      },
+      {
+       "en": "The test was not as hard as I thought.",
+       "zh": "考试没有我想的那么难。"
+      },
+      {
+       "en": "This bag is not as heavy as that one.",
+       "zh": "这个包没有那个重。"
+      }
+     ]
+    },
+    {
+     "en": "Why don't we …?",
+     "zh": "提出建议，相当于“我们为什么不……呢？”。",
+     "examples": [
+      {
+       "en": "Why don't we take a short walk?",
+       "zh": "我们为什么不去散个步呢？"
+      },
+      {
+       "en": "Why don't we ask Tom to come too?",
+       "zh": "我们为什么不叫上 Tom 一起呢？"
+      },
+      {
+       "en": "Why don't we meet at six?",
+       "zh": "我们六点见面怎么样？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "burning",
+     "zh": "烧焦，着火"
+    },
+    {
+     "term": "smoke",
+     "zh": "烟"
+    },
+    {
+     "term": "heat",
+     "zh": "火力，热度"
+    },
+    {
+     "term": "salt",
+     "zh": "盐"
+    },
+    {
+     "term": "sugar",
+     "zh": "糖"
+    },
+    {
+     "term": "taste",
+     "zh": "尝，品尝"
+    },
+    {
+     "term": "pizza",
+     "zh": "披萨"
+    },
+    {
+     "term": "perfect",
+     "zh": "完美的"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "titleZh": "一条群消息",
+   "titleEn": "A Joke That Hurt",
+   "level": "L2",
+   "sceneZh": "周三晚上，Ben 在群里的一句玩笑让 Mia 很不开心，朋友们想办法解决。",
+   "sceneEn": "On Wednesday evening, a joke in the group chat upsets Mia, and her friends try to fix it.",
+   "lines": [
+    {
+     "who": "nora",
+     "en": "Yan, Mia has been quiet all day. Did something happen?",
+     "zh": "Yan，Mia 一整天都很安静。出什么事了吗？"
+    },
+    {
+     "who": "yan",
+     "en": "I think it's about Ben's message in the group chat.",
+     "zh": "我觉得跟 Ben 在群里发的消息有关。"
+    },
+    {
+     "who": "nora",
+     "en": "The one that says \"Mia always decides everything\"?",
+     "zh": "是说“Mia 总是什么都自己定”的那条吗？"
+    },
+    {
+     "who": "yan",
+     "en": "Yes. He meant it as a joke, but she's upset.",
+     "zh": "是的。他本是开玩笑，可她很难过。"
+    },
+    {
+     "who": "ben",
+     "en": "Hey, you two. Why are you whispering about me?",
+     "zh": "嘿，你们俩。为什么在小声说我？"
+    },
+    {
+     "who": "yan",
+     "en": "Ben, I think you should talk to Mia. Honestly, she's hurt.",
+     "zh": "Ben，我觉得你该和 Mia 谈谈。说真的，她受伤了。"
+    },
+    {
+     "who": "ben",
+     "en": "Hurt? It was a joke! Oh. Maybe it didn't sound like one.",
+     "zh": "受伤？那是玩笑！哦。也许听起来不像玩笑。"
+    },
+    {
+     "who": "mia",
+     "en": "It didn't. I work hard to plan everything for all of you.",
+     "zh": "确实不像。我很努力地为你们所有人安排一切。"
+    },
+    {
+     "who": "ben",
+     "en": "I know you do. I'm really sorry, Mia. I didn't think.",
+     "zh": "我知道。我真的很抱歉，Mia。我没多想。"
+    },
+    {
+     "who": "mia",
+     "en": "Thank you. I thought you didn't care about the group.",
+     "zh": "谢谢你。我还以为你不在乎这个小组。"
+    },
+    {
+     "who": "ben",
+     "en": "I care a lot. Without you, I'd sleep every weekend.",
+     "zh": "我很在乎。没有你，我每个周末都会在睡觉。"
+    },
+    {
+     "who": "mia",
+     "en": "You already do that, Ben.",
+     "zh": "你本来就这样，Ben。"
+    },
+    {
+     "who": "nora",
+     "en": "Maybe Mia can share the planning next time?",
+     "zh": "也许下次 Mia 可以让大家分担一下计划？"
+    },
+    {
+     "who": "mia",
+     "en": "Good idea. Ben, you can plan the next hike.",
+     "zh": "好主意。Ben，下次徒步由你来安排。"
+    },
+    {
+     "who": "ben",
+     "en": "Me? Okay. But we're starting at noon.",
+     "zh": "我？好吧。不过我们中午才出发。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Mia 为什么难过？",
+     "promptEn": "Why is Mia upset?",
+     "options": [
+      "她看到 Ben 在群里说她什么都自己决定",
+      "Ben 忘了她的生日",
+      "Ben 没来参加聚会"
+     ],
+     "optionsEn": [
+      "She saw Ben's message saying she decides everything",
+      "Ben forgot her birthday",
+      "Ben did not come to the meeting"
+     ],
+     "answer": 0,
+     "whyZh": "Nora 提到那条消息：Mia always decides everything，Yan 说 she's upset。"
+    },
+    {
+     "promptZh": "最后他们决定怎么办？",
+     "promptEn": "What do they decide at the end?",
+     "options": [
+      "下次让 Ben 安排徒步",
+      "以后不再用群聊",
+      "让 Mia 休息一个月"
+     ],
+     "optionsEn": [
+      "Ben will plan the next hike",
+      "They will stop using the group chat",
+      "Mia will rest for a month"
+     ],
+     "answer": 0,
+     "whyZh": "Mia 说：Ben, you can plan the next hike."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "message",
+      "group",
+      "chat"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "talk",
+      "hurt"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "thought",
+      "care",
+      "group"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'm really sorry …",
+     "zh": "诚恳道歉，后面可接 about 加名词，或一个完整的句子。",
+     "examples": [
+      {
+       "en": "I'm really sorry I'm late.",
+       "zh": "我真的很抱歉我迟到了。"
+      },
+      {
+       "en": "I'm really sorry about the mess.",
+       "zh": "我真的很抱歉弄得这么乱。"
+      },
+      {
+       "en": "I'm really sorry, I didn't see you.",
+       "zh": "我真的很抱歉，我没看到你。"
+      }
+     ]
+    },
+    {
+     "en": "I think you should …",
+     "zh": "给别人温和的建议。",
+     "examples": [
+      {
+       "en": "I think you should rest today.",
+       "zh": "我觉得你今天该休息。"
+      },
+      {
+       "en": "I think you should call your teacher.",
+       "zh": "我觉得你应该给老师打电话。"
+      },
+      {
+       "en": "I think you should try the blue one.",
+       "zh": "我觉得你该试试蓝色的那个。"
+      }
+     ]
+    },
+    {
+     "en": "I thought you didn't …",
+     "zh": "说你原来以为对方不……，结果发现不是这样。",
+     "examples": [
+      {
+       "en": "I thought you didn't like fish.",
+       "zh": "我还以为你不喜欢吃鱼。"
+      },
+      {
+       "en": "I thought you didn't know him.",
+       "zh": "我还以为你不认识他。"
+      },
+      {
+       "en": "I thought you didn't want to come.",
+       "zh": "我还以为你不想来。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "group chat",
+     "zh": "群聊"
+    },
+    {
+     "term": "upset",
+     "zh": "难过的，不高兴的"
+    },
+    {
+     "term": "hurt",
+     "zh": "受伤的，伤心的"
+    },
+    {
+     "term": "honestly",
+     "zh": "说实话"
+    },
+    {
+     "term": "whispering",
+     "zh": "小声说话"
+    },
+    {
+     "term": "share",
+     "zh": "分担，分享"
+    },
+    {
+     "term": "care",
+     "zh": "在乎"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "titleZh": "新成员 Leo",
+   "titleEn": "The New Member",
+   "level": "L2",
+   "sceneZh": "周六早上，一位叫 Leo 的新成员第一次来，他很害羞，Yan 主动照顾他。",
+   "sceneEn": "On Saturday morning, a shy new member named Leo comes for the first time, and Yan looks after him.",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "Everyone, this is Leo. He's new, and it's his first weekend here.",
+     "zh": "大家，这是 Leo。他是新来的，这是他第一个周末。"
+    },
+    {
+     "who": "nora",
+     "en": "Welcome, Leo! Did you find the place okay?",
+     "zh": "欢迎，Leo！你找到这里还顺利吗？"
+    },
+    {
+     "who": "yan",
+     "en": "He says the map was confusing, but he found it.",
+     "zh": "他说地图有点乱，不过他找到了。"
+    },
+    {
+     "who": "ben",
+     "en": "What? I didn't hear him. Is he talking to you, Yan?",
+     "zh": "什么？我没听见他说话。他是在跟你说吗，Yan？"
+    },
+    {
+     "who": "yan",
+     "en": "Yes, he's very quiet. Leo, it's okay. We're friendly.",
+     "zh": "对，他声音很小。Leo，没关系。我们很友好。"
+    },
+    {
+     "who": "mia",
+     "en": "Yan, can you sit with Leo? I need to get the snacks.",
+     "zh": "Yan，你能陪 Leo 坐一会儿吗？我要去拿零食。"
+    },
+    {
+     "who": "yan",
+     "en": "Of course. I know how it feels on the first day.",
+     "zh": "当然。我知道第一天是什么感觉。"
+    },
+    {
+     "who": "nora",
+     "en": "What did he just say?",
+     "zh": "他刚说什么？"
+    },
+    {
+     "who": "yan",
+     "en": "He says he likes hiking, but he's never played board games.",
+     "zh": "他说他喜欢徒步，不过从没玩过桌游。"
+    },
+    {
+     "who": "ben",
+     "en": "No problem! Yan will explain the rules. She's the expert.",
+     "zh": "没问题！Yan 来讲规则。她是专家。"
+    },
+    {
+     "who": "yan",
+     "en": "Me? Okay. Leo, you take one card, then you put one down.",
+     "zh": "我？好吧。Leo，你拿一张牌，然后放下一张。"
+    },
+    {
+     "who": "mia",
+     "en": "Look at that. A few months ago, she was the new girl.",
+     "zh": "你们看。几个月前，她还是新来的女孩呢。"
+    },
+    {
+     "who": "yan",
+     "en": "And now I'm the teacher again. I like it.",
+     "zh": "现在我又当上老师了。我喜欢这样。"
+    },
+    {
+     "who": "nora",
+     "en": "Leo is smiling. I think he's having fun.",
+     "zh": "Leo 在笑。我觉得他玩得很开心。"
+    },
+    {
+     "who": "yan",
+     "en": "He says, \"Thank you for being kind.\" That makes me happy.",
+     "zh": "他说：“谢谢你们这么友善。”这让我很开心。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "为什么 Yan 要替 Leo 回答大家的问题？",
+     "promptEn": "Why does Yan answer for Leo?",
+     "options": [
+      "Leo 声音很小，别人听不清",
+      "Leo 不会说英语",
+      "Leo 不想和大家说话"
+     ],
+     "optionsEn": [
+      "Leo is so quiet that others cannot hear",
+      "Leo cannot speak English",
+      "Leo does not want to talk to anyone"
+     ],
+     "answer": 0,
+     "whyZh": "Ben 说：I didn't hear him，Yan 回答：he's very quiet。"
+    },
+    {
+     "promptZh": "Yan 这次在小组里扮演了什么角色？",
+     "promptEn": "What role does Yan have in this story?",
+     "options": [
+      "她帮助新人，教他玩游戏",
+      "她第一次参加聚会",
+      "她负责准备零食"
+     ],
+     "optionsEn": [
+      "She helps the new person and teaches him the game",
+      "She joins the group for the first time",
+      "She prepares the snacks"
+     ],
+     "answer": 0,
+     "whyZh": "Ben 说：Yan will explain the rules。Mia 说：A few months ago, she was the new girl."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "first",
+      "weekend"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "course",
+      "feels",
+      "first"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "likes",
+      "hiking",
+      "board"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can you …?",
+     "zh": "礼貌地请别人帮忙做某事。",
+     "examples": [
+      {
+       "en": "Can you open the window?",
+       "zh": "你能把窗户打开吗？"
+      },
+      {
+       "en": "Can you help me with this box?",
+       "zh": "你能帮我搬一下这个箱子吗？"
+      },
+      {
+       "en": "Can you send me the picture?",
+       "zh": "你能把照片发给我吗？"
+      }
+     ]
+    },
+    {
+     "en": "I know how it feels.",
+     "zh": "表示理解对方的感受，因为自己也经历过。",
+     "examples": [
+      {
+       "en": "I know how it feels to be new.",
+       "zh": "我知道当新人是什么滋味。"
+      },
+      {
+       "en": "I know how it feels to wait alone.",
+       "zh": "我知道独自等待是什么滋味。"
+      },
+      {
+       "en": "Don't worry. I know how it feels.",
+       "zh": "别担心。我懂这种感觉。"
+      }
+     ]
+    },
+    {
+     "en": "He's having fun.",
+     "zh": "说某人玩得开心，也可以换成别的人称。",
+     "examples": [
+      {
+       "en": "The kids are having fun in the snow.",
+       "zh": "孩子们在雪地里玩得很开心。"
+      },
+      {
+       "en": "Are you having fun?",
+       "zh": "你玩得开心吗？"
+      },
+      {
+       "en": "We're having fun at the lake.",
+       "zh": "我们在湖边玩得很开心。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "new",
+     "zh": "新来的"
+    },
+    {
+     "term": "confusing",
+     "zh": "令人困惑的"
+    },
+    {
+     "term": "friendly",
+     "zh": "友好的"
+    },
+    {
+     "term": "board games",
+     "zh": "桌游"
+    },
+    {
+     "term": "expert",
+     "zh": "专家，高手"
+    },
+    {
+     "term": "kind",
+     "zh": "友善的"
+    },
+    {
+     "term": "hiking",
+     "zh": "徒步"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "titleZh": "Yan 的祝酒词",
+   "titleEn": "Yan's Toast",
+   "level": "L2",
+   "sceneZh": "周五晚上，小组庆祝成立一周年，Mia 请 Yan 用英语说几句祝酒词。",
+   "sceneEn": "On Friday evening, the group celebrates its first birthday, and Mia asks Yan to give a short toast in English.",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "Okay, everyone, glasses up! Our group is one year old today.",
+     "zh": "好了，大家，举杯！我们小组今天满一岁了。"
+    },
+    {
+     "who": "ben",
+     "en": "One year? I only remember sleeping.",
+     "zh": "一年了？我只记得睡觉。"
+    },
+    {
+     "who": "mia",
+     "en": "Yan, would you say a few words? Just a short toast.",
+     "zh": "Yan，你愿意说几句吗？就一段简短的祝酒词。"
+    },
+    {
+     "who": "yan",
+     "en": "Now? I'm not ready. Can I have a minute?",
+     "zh": "现在？我还没准备好。能给我一分钟吗？"
+    },
+    {
+     "who": "nora",
+     "en": "Take your time. Just say what you feel.",
+     "zh": "慢慢来。说说你的真实感受就好。"
+    },
+    {
+     "who": "yan",
+     "en": "Okay. A year ago, I was new, and I was afraid to speak.",
+     "zh": "好。一年前，我是新人，我不敢开口说话。"
+    },
+    {
+     "who": "yan",
+     "en": "You waited for me, and you never laughed at my mistakes.",
+     "zh": "你们等着我，从不笑话我的错误。"
+    },
+    {
+     "who": "ben",
+     "en": "Well, sometimes I laughed a little. But in a kind way.",
+     "zh": "嗯，有时候我是笑了一点。但笑得很友善。"
+    },
+    {
+     "who": "yan",
+     "en": "Ben, please! I'm almost finished. Thank you for being my friends.",
+     "zh": "Ben，别闹！我快说完了。谢谢你们做我的朋友。"
+    },
+    {
+     "who": "yan",
+     "en": "Here's to good hikes, good food, and many more weekends together!",
+     "zh": "为美好的徒步、美食，和更多一起度过的周末干杯！"
+    },
+    {
+     "who": "mia",
+     "en": "Cheers! That was perfect, Yan.",
+     "zh": "干杯！太完美了，Yan。"
+    },
+    {
+     "who": "nora",
+     "en": "Cheers! I'm not crying. I just have something in my eye.",
+     "zh": "干杯！我没哭。我只是眼睛里进了东西。"
+    },
+    {
+     "who": "ben",
+     "en": "Best toast ever. Short, sweet, and only Nora cried.",
+     "zh": "最棒的祝酒词。简短、温暖，只有 Nora 哭了。"
+    },
+    {
+     "who": "yan",
+     "en": "I did it! I spoke for one whole minute.",
+     "zh": "我做到了！我整整说了一分钟。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "这次聚会是为了庆祝什么？",
+     "promptEn": "What is the group celebrating?",
+     "options": [
+      "小组成立一周年",
+      "Yan 的生日",
+      "Nora 的新画"
+     ],
+     "optionsEn": [
+      "The group's first birthday",
+      "Yan's birthday",
+      "Nora's new painting"
+     ],
+     "answer": 0,
+     "whyZh": "Mia 说：Our group is one year old today."
+    },
+    {
+     "promptZh": "Yan 在祝酒词里主要表达了什么？",
+     "promptEn": "What does Yan mainly say in her toast?",
+     "options": [
+      "感谢大家耐心等她、不笑话她",
+      "她要离开小组",
+      "她想让大家多做饭"
+     ],
+     "optionsEn": [
+      "She thanks everyone for being patient and kind",
+      "She is leaving the group",
+      "She wants everyone to cook more"
+     ],
+     "answer": 0,
+     "whyZh": "Yan 说：You waited for me, and you never laughed at my mistakes. 还说 Thank you for being my friends。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "few",
+      "words",
+      "short"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "year",
+      "afraid",
+      "speak"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "hikes",
+      "food",
+      "weekends"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "A year ago, I was …",
+     "zh": "讲述一段时间之前的情况，后面接形容词或名词。",
+     "examples": [
+      {
+       "en": "A year ago, I was a student.",
+       "zh": "一年前，我还是个学生。"
+      },
+      {
+       "en": "Two days ago, I was very sick.",
+       "zh": "两天前，我病得很重。"
+      },
+      {
+       "en": "A week ago, I was in Paris.",
+       "zh": "一周前，我还在巴黎。"
+      }
+     ]
+    },
+    {
+     "en": "Thank you for being …",
+     "zh": "感谢别人一直以来的陪伴或做法，后面接名词或 -ing 形式。",
+     "examples": [
+      {
+       "en": "Thank you for being so kind.",
+       "zh": "谢谢你这么友善。"
+      },
+      {
+       "en": "Thank you for your help today.",
+       "zh": "谢谢你今天的帮助。"
+      },
+      {
+       "en": "Thank you for coming to my party.",
+       "zh": "谢谢你来参加我的聚会。"
+      }
+     ]
+    },
+    {
+     "en": "Here's to …",
+     "zh": "举杯时说“为……干杯”，后面接名词。",
+     "examples": [
+      {
+       "en": "Here's to a happy new year!",
+       "zh": "为快乐的新年干杯！"
+      },
+      {
+       "en": "Here's to good friends and good food.",
+       "zh": "为好朋友和美食干杯。"
+      },
+      {
+       "en": "Here's to the best team in town!",
+       "zh": "为本市最棒的队伍干杯！"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "toast",
+     "zh": "祝酒词"
+    },
+    {
+     "term": "glasses up",
+     "zh": "举杯"
+    },
+    {
+     "term": "ago",
+     "zh": "以前"
+    },
+    {
+     "term": "afraid",
+     "zh": "害怕的"
+    },
+    {
+     "term": "mistakes",
+     "zh": "错误"
+    },
+    {
+     "term": "cheers",
+     "zh": "干杯"
+    },
+    {
+     "term": "Here's to",
+     "zh": "为……干杯"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "titleZh": "年终聚会",
+   "titleEn": "The Year-End Party",
+   "level": "L2",
+   "sceneZh": "十二月底，大家在 Mia 家开年终聚会，聊起明年的计划。",
+   "sceneEn": "At the end of December, the friends have a party at Mia's house and talk about their plans for next year.",
+   "lines": [
+    {
+     "who": "mia",
+     "en": "Welcome to our party, everyone! Please take some food and sit down.",
+     "zh": "欢迎来参加聚会，大家！请拿点吃的坐下吧。"
+    },
+    {
+     "who": "ben",
+     "en": "Finally! I've been looking at that cake for an hour.",
+     "zh": "终于！我盯着那个蛋糕看了一个小时了。"
+    },
+    {
+     "who": "nora",
+     "en": "Wait, first let's talk about next year. What are your plans?",
+     "zh": "等等，先聊聊明年。你们有什么计划？"
+    },
+    {
+     "who": "yan",
+     "en": "I'm going to practise more, and talk with a stranger every week.",
+     "zh": "我要多练习，每周都和一个陌生人聊天。"
+    },
+    {
+     "who": "mia",
+     "en": "I love that. Next year, I'm going to plan a big camping trip.",
+     "zh": "我喜欢。明年我要策划一次大的露营旅行。"
+    },
+    {
+     "who": "ben",
+     "en": "Camping? Outside? With no bed?",
+     "zh": "露营？在外面？没有床？"
+    },
+    {
+     "who": "mia",
+     "en": "Yes. And Yan will book the tents, in English, all by herself.",
+     "zh": "对。而且 Yan 会用英语自己订帐篷。"
+    },
+    {
+     "who": "yan",
+     "en": "All by myself? Okay. This time I won't be nervous.",
+     "zh": "全靠我自己？好吧。这次我不会紧张了。"
+    },
+    {
+     "who": "nora",
+     "en": "I'm going to have another art show in the spring.",
+     "zh": "我要在春天再办一次画展。"
+    },
+    {
+     "who": "ben",
+     "en": "I'll come to that one too. I promise I won't call a tree a cat.",
+     "zh": "那次我也会去。我保证不会把树说成猫。"
+    },
+    {
+     "who": "nora",
+     "en": "Ha! Ben, what's your plan?",
+     "zh": "哈！Ben，你的计划是什么？"
+    },
+    {
+     "who": "ben",
+     "en": "I promise to get up before ten, at least on Saturdays.",
+     "zh": "我保证十点前起床，至少周六这样。"
+    },
+    {
+     "who": "mia",
+     "en": "That's the best plan I've ever heard. Let's drink to it!",
+     "zh": "这是我听过最好的计划。为它干杯！"
+    },
+    {
+     "who": "yan",
+     "en": "To next year, and to our weekend family!",
+     "zh": "为明年，也为我们的周末一家人干杯！"
+    },
+    {
+     "who": "nora",
+     "en": "To next year!",
+     "zh": "为明年！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Mia 明年想做什么？",
+     "promptEn": "What does Mia want to do next year?",
+     "options": [
+      "策划一次大的露营旅行",
+      "搬到新城市",
+      "办一次画展"
+     ],
+     "optionsEn": [
+      "Plan a big camping trip",
+      "Move to a new city",
+      "Have an art show"
+     ],
+     "answer": 0,
+     "whyZh": "Mia 说：Next year, I'm going to plan a big camping trip."
+    },
+    {
+     "promptZh": "Ben 对明年做出了什么保证？",
+     "promptEn": "What does Ben promise for next year?",
+     "options": [
+      "至少周六十点前起床",
+      "每周都去徒步",
+      "不再睡觉"
+     ],
+     "optionsEn": [
+      "To get up before ten, at least on Saturdays",
+      "To go hiking every week",
+      "To stop sleeping"
+     ],
+     "answer": 0,
+     "whyZh": "Ben 说：I promise to get up before ten, at least on Saturdays."
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "talk",
+      "plans",
+      "year"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "love",
+      "camping",
+      "trip"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "come",
+      "promise",
+      "tree"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "What are your plans for …?",
+     "zh": "询问对方对某段时间的打算。",
+     "examples": [
+      {
+       "en": "What are your plans for tonight?",
+       "zh": "你今晚有什么打算？"
+      },
+      {
+       "en": "What are your plans for the summer?",
+       "zh": "你暑假有什么打算？"
+      },
+      {
+       "en": "What are your plans for the new year?",
+       "zh": "你新年有什么打算？"
+      }
+     ]
+    },
+    {
+     "en": "Next year, I'm going to …",
+     "zh": "说明年打算做的事，可把 next year 换成别的时间。",
+     "examples": [
+      {
+       "en": "Next year, I'm going to learn to swim.",
+       "zh": "明年我打算学游泳。"
+      },
+      {
+       "en": "Next year, we're going to visit Japan.",
+       "zh": "明年我们打算去日本。"
+      },
+      {
+       "en": "Next year, she's going to start a small shop.",
+       "zh": "明年她打算开一家小店。"
+      }
+     ]
+    },
+    {
+     "en": "I promise …",
+     "zh": "郑重承诺，后面可接 to 加动词，或一个完整的句子。",
+     "examples": [
+      {
+       "en": "I promise I won't be late again.",
+       "zh": "我保证不会再迟到了。"
+      },
+      {
+       "en": "I promise to call you tomorrow.",
+       "zh": "我保证明天给你打电话。"
+      },
+      {
+       "en": "I promise I'll keep it a secret.",
+       "zh": "我保证会保密。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "plans",
+     "zh": "计划，打算"
+    },
+    {
+     "term": "camping",
+     "zh": "露营"
+    },
+    {
+     "term": "tents",
+     "zh": "帐篷"
+    },
+    {
+     "term": "by herself",
+     "zh": "她自己"
+    },
+    {
+     "term": "nervous",
+     "zh": "紧张的"
+    },
+    {
+     "term": "spring",
+     "zh": "春天"
+    },
+    {
+     "term": "promise",
+     "zh": "保证，承诺"
+    },
+    {
+     "term": "stranger",
+     "zh": "陌生人"
     }
    ]
   }

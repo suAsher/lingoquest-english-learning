@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Volume2 } from "lucide-react";
 import SpeechDraft from "../conversation/SpeechDraft";
+import { useSupport } from "../study/support";
 import { loadLookup } from "../vocab/lookup";
 import SentenceBuilder from "../vocab/SentenceBuilder";
 import {
@@ -170,6 +171,7 @@ export function PatternStep({
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const firstTry = useRef(0);
   const reveal = useReveal(result !== null);
+  const english = useSupport() === "en";
   const same = useSameWord();
 
   const item = items[index];
@@ -183,6 +185,8 @@ export function PatternStep({
   useEffect(() => {
     if (item.kind === "arrange")
       onPlay(exampleAudio(0), pattern.examples[0].en);
+    else if (item.kind === "translate" && english)
+      onPlay(exampleAudio(1), pattern.examples[1].en);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
@@ -277,10 +281,35 @@ export function PatternStep({
 
       {item.kind === "translate" && (
         <>
-          <p className="listen-cue">{pattern.examples[1].zh}</p>
+          {english ? (
+            <div className="listen-toolbar">
+              <button
+                type="button"
+                className="lq-secondary"
+                onClick={() => onPlay(exampleAudio(1), pattern.examples[1].en)}
+              >
+                <Volume2 size={15} aria-hidden="true" /> 听这句话
+              </button>
+              <button
+                type="button"
+                className="lq-secondary"
+                onClick={() =>
+                  onPlay(exampleAudio(1), pattern.examples[1].en, true)
+                }
+              >
+                慢速
+              </button>
+            </div>
+          ) : (
+            <p className="listen-cue">{pattern.examples[1].zh}</p>
+          )}
           <AnswerBox
             key={index}
-            label="用这个句型说出上面的意思"
+            label={
+              english
+                ? "听完后不看文字，凭记忆把这句话说出来"
+                : "用这个句型说出上面的意思"
+            }
             disabled={result !== null}
             sessionKey={`${sessionKey}:p${index}`}
             notify={notify}
@@ -315,7 +344,12 @@ export function PatternStep({
 
       {item.kind === "situation" && (
         <>
-          <p className="listen-cue">{situation.zh}</p>
+          <p
+            className="listen-cue"
+            lang={english && situation.en ? "en" : undefined}
+          >
+            {(english && situation.en) || situation.zh}
+          </p>
           <AnswerBox
             key={index}
             label="这个情境下你会怎么说？"

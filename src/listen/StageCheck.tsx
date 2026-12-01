@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { useSupport } from "../study/support";
 import { shuffled } from "../vocab/engine";
 import type { ListenCheck, ListenCheckResult, ListenStory } from "./types";
 
@@ -50,6 +51,7 @@ export default function StageCheck({
     (question, index) => answers[index] === question.answer,
   ).length;
   const first = history.length === 0;
+  const english = useSupport() === "en";
 
   return (
     <div className="lq-page lq-flow listen-studio">
@@ -62,7 +64,7 @@ export default function StageCheck({
           {check.level === "L1" ? "慢速" : "正常语速"}）
         </span>
         <h1>{check.titleZh}</h1>
-        <p>{check.sceneZh}</p>
+        <p>{(english && check.sceneEn) || check.sceneZh}</p>
       </header>
 
       <section className="lq-card" aria-label="听对话">
@@ -107,7 +109,7 @@ export default function StageCheck({
             disabled={submitted || plays === 0}
           >
             <legend>
-              {qi + 1}. {question.promptZh}
+              {qi + 1}. {(english && question.promptEn) || question.promptZh}
             </legend>
             {[...orders[qi], -1].map((oi) => (
               <label
@@ -130,7 +132,10 @@ export default function StageCheck({
                     )
                   }
                 />
-                {oi < 0 ? "没听懂" : question.options[oi]}
+                {oi < 0
+                  ? "没听懂"
+                  : (english && question.optionsEn?.[oi]) ||
+                    question.options[oi]}
               </label>
             ))}
             {submitted && <p className="lq-note">{question.whyZh}</p>}

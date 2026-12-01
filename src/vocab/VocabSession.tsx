@@ -12,6 +12,7 @@ import {
   type SessionItem,
   type SessionPlan,
 } from "./engine";
+import type { Support } from "../study/support";
 import type { ExerciseKind, VocabState, VocabWord } from "./types";
 
 interface QueueItem extends SessionItem {
@@ -25,6 +26,8 @@ interface Props {
   plan: SessionPlan;
   today: string;
   seed: number;
+  /** "en": English definitions replace Chinese glosses; Chinese stays one tap away. */
+  support: Support;
   change: (update: (state: VocabState) => VocabState) => void;
   notify: (message: string) => void;
   onDone: (summary: {
@@ -50,10 +53,13 @@ export default function VocabSession({
   plan,
   today,
   seed,
+  support,
   change,
   notify,
   onDone,
 }: Props) {
+  const english = support === "en";
+  const [showGloss, setShowGloss] = useState(false);
   const initial = useMemo<QueueItem[]>(
     () => [
       ...plan.reviews,
@@ -84,7 +90,11 @@ export default function VocabSession({
       return [];
     const byWord = item.kind === "cloze" || item.kind === "recall";
     const keyOf = (rank: number) =>
-      byWord ? words[rank - 1].word.toLowerCase() : words[rank - 1].zh;
+      byWord
+        ? words[rank - 1].word.toLowerCase()
+        : english
+          ? words[rank - 1].def
+          : words[rank - 1].zh;
     const others = distractors(item.rank, seed + position, keyOf);
     return shuffled([item.rank, ...others], seed + position * 31 + item.rank);
   }, [item, word, words, seed, position]);
@@ -109,6 +119,7 @@ export default function VocabSession({
   const next = () => {
     setPicked(null);
     setShowZh(false);
+    setShowGloss(false);
     setPosition((value) => value + 1);
   };
   const requeue = (entry: QueueItem) =>
@@ -182,7 +193,24 @@ export default function VocabSession({
             慢速
           </button>
         </p>
-        <p className="vocab-zh">{word.zh}</p>
+        {english ? (
+          <p className="vocab-zh">
+            <span lang="en">{word.def}</span>
+            {showGloss ? (
+              <small className="vocab-gloss-zh">{word.zh}</small>
+            ) : (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setShowGloss(true)}
+              >
+                看中文
+              </button>
+            )}
+          </p>
+        ) : (
+          <p className="vocab-zh">{word.zh}</p>
+        )}
         <div className="vocab-example">
           <p lang="en">
             {exampleParts.map((part, index) =>
@@ -295,10 +323,14 @@ export default function VocabSession({
               <Volume2 size={15} aria-hidden="true" />
             </button>
           </p>
-          {answered && <p>{word.exampleZh}</p>}
+          {answered && !english && <p>{word.exampleZh}</p>}
         </div>
       )}
-      {item.kind === "recall" && <h2 className="vocab-zh-prompt">{word.zh}</h2>}
+      {item.kind === "recall" && (
+        <h2 className="vocab-zh-prompt" lang={english ? "en" : undefined}>
+          {english ? word.def : word.zh}
+        </h2>
+      )}
       {item.kind === "build" && (
         <>
           <div className="vocab-listen">
@@ -325,7 +357,9 @@ export default function VocabSession({
               </button>
             )}
           </div>
-          {(showZh || answered) && <p className="vocab-zh">{word.exampleZh}</p>}
+          {(showZh || (answered && !english)) && (
+            <p className="vocab-zh">{word.exampleZh}</p>
+          )}
           <SentenceBuilder
             key={`${position}:${item.rank}`}
             sentence={word.example}
@@ -344,7 +378,9 @@ export default function VocabSession({
               ? rank === item.rank && item.kind === "cloze"
                 ? word.form.toLowerCase()
                 : option.word
-              : option.zh;
+              : english
+                ? option.def
+                : option.zh;
             const status = !answered
               ? ""
               : rank === item.rank
@@ -356,7 +392,7 @@ export default function VocabSession({
               <button
                 key={rank}
                 type="button"
-                lang={byWord ? "en" : undefined}
+                lang={byWord || english ? "en" : undefined}
                 className={`vocab-option${status}`}
                 disabled={answered}
                 onClick={() => choose(rank)}
@@ -380,7 +416,20 @@ export default function VocabSession({
         <div className="vocab-feedback" role="status" ref={feedback}>
           <p>
             <strong lang="en">{word.word}</strong>{" "}
-            <span lang="en">/{word.ipa}/</span> {word.zh}
+            <span lang="en">/{word.ipa}/</span>{" "}
+            {english ? <span lang="en">{word.def}</span> : word.zh}
+            {english &&
+              (showGloss ? (
+                <small className="vocab-gloss-zh"> {word.zh}</small>
+              ) : (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setShowGloss(true)}
+                >
+                  看中文
+                </button>
+              ))}
           </p>
           {item.kind !== "cloze" && (
             <p lang="en" className="vocab-feedback-example">

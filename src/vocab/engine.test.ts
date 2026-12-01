@@ -45,8 +45,8 @@ describe("word data", () => {
     expect(new Set(data.map((item) => item[3].toLowerCase())).size).toBe(
       VOCAB_SIZE,
     );
-    for (const [word, ipa, zh, example, form, exampleZh] of data) {
-      expect(word && ipa && zh && exampleZh).toBeTruthy();
+    for (const [word, ipa, zh, example, form, exampleZh, def] of data) {
+      expect(word && ipa && zh && exampleZh && def).toBeTruthy();
       expect(example.split(new RegExp(`\\b${form}\\b`)).length, word).toBe(2);
     }
   });

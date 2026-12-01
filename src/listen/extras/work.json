@@ -12,11 +12,13 @@
      "situations": [
       {
        "zh": "朋友一个人搬一大箱东西很吃力，你想主动帮他。",
-       "sample": "Let me carry that box for you."
+       "sample": "Let me carry that box for you.",
+       "en": "Your friend is moving a big box alone and it is hard. You want to offer to help."
       },
       {
        "zh": "游客在街上找地铁站，你想亲自带他过去。",
-       "sample": "Let me take you to the station."
+       "sample": "Let me take you to the station.",
+       "en": "A visitor is looking for the subway station on the street. You want to go with him and show the way."
       }
      ]
     },
@@ -29,11 +31,13 @@
      "situations": [
       {
        "zh": "电影结束后，朋友问你要不要再去逛逛，你想说有点累了。",
-       "sample": "I'm a little tired after the movie."
+       "sample": "I'm a little tired after the movie.",
+       "en": "After the movie, your friend asks if you want to walk around more. You want to say you are a bit tired."
       },
       {
        "zh": "明天就要考试了，你有点担心，想告诉朋友。",
-       "sample": "I'm a little worried about the test."
+       "sample": "I'm a little worried about the test.",
+       "en": "You have a test tomorrow and feel a bit worried. You want to tell your friend."
       }
      ]
     },
@@ -46,11 +50,13 @@
      "situations": [
       {
        "zh": "同事问你周末能不能来帮忙搬家，你很乐意。",
-       "sample": "I'm happy to come on Saturday."
+       "sample": "I'm happy to come on Saturday.",
+       "en": "A coworker asks if you can help move house this weekend. You are glad to help."
       },
       {
        "zh": "老师问你想不想参加学校比赛，你很愿意。",
-       "sample": "I'm happy to join the school game."
+       "sample": "I'm happy to join the school game.",
+       "en": "Your teacher asks if you want to join the school game. You are glad to say yes."
       }
      ]
     }
@@ -103,11 +109,13 @@
      "situations": [
       {
        "zh": "在图书馆，你不会用公共电脑，想问工作人员。",
-       "sample": "How do I use this computer?"
+       "sample": "How do I use this computer?",
+       "en": "At the library, you do not know how to use the public computer. You want to ask the staff."
       },
       {
        "zh": "住在酒店里，你不知道房门的钥匙卡怎么刷。",
-       "sample": "How do I use this key for the door?"
+       "sample": "How do I use this key for the door?",
+       "en": "At a hotel, you do not know how to use the key card for your room door. You want to ask."
       }
      ]
     },
@@ -118,11 +126,13 @@
      "situations": [
       {
        "zh": "在餐厅吃完饭，你想请服务员把账单拿来。",
-       "sample": "Please bring me the bill."
+       "sample": "Please bring me the bill.",
+       "en": "After dinner in a restaurant, you want to ask the waiter to bring you the bill."
       },
       {
        "zh": "在家里，你想让孩子关掉电视去睡觉。",
-       "sample": "Please turn off the TV and go to bed."
+       "sample": "Please turn off the TV and go to bed.",
+       "en": "At home, you want your child to turn off the TV and go to bed."
       }
      ]
     },
@@ -135,11 +145,13 @@
      "situations": [
       {
        "zh": "朋友要一个人去爬山，你想让他遇到麻烦就联系你。",
-       "sample": "Call me if you get lost."
+       "sample": "Call me if you get lost.",
+       "en": "Your friend is going to walk up a mountain alone. You want him to contact you if there is trouble."
       },
       {
        "zh": "你要出差，想让家人有急事时打你电话。",
-       "sample": "Call me if anything is wrong at home."
+       "sample": "Call me if anything is wrong at home.",
+       "en": "You are going away for work. You want your family to phone you if something urgent happens."
       }
      ]
     }
@@ -192,11 +204,13 @@
      "situations": [
       {
        "zh": "搬家时，你想请邻居帮你抬一个大箱子。",
-       "sample": "Can you help with this box?"
+       "sample": "Can you help with this box?",
+       "en": "You are moving house. You want to ask your neighbor to help you lift a big box."
       },
       {
        "zh": "在学校，你想请同学帮你检查一下英语作文。",
-       "sample": "Can you help with my English?"
+       "sample": "Can you help with my English?",
+       "en": "At school, you want to ask a classmate to check your English writing."
       }
      ]
     },
@@ -209,11 +223,13 @@
      "situations": [
       {
        "zh": "朋友问你最近在忙什么，你在准备一个大考试。",
-       "sample": "I'm working on a big test this month."
+       "sample": "I'm working on a big test this month.",
+       "en": "A friend asks what you are busy with lately. You are getting ready for a big test."
       },
       {
        "zh": "邻居问你在院子里做什么，你在修自行车。",
-       "sample": "I'm working on my bike today."
+       "sample": "I'm working on my bike today.",
+       "en": "A neighbor asks what you are doing in the yard. You are fixing a bike."
       }
      ]
     },
@@ -226,11 +242,13 @@
      "situations": [
       {
        "zh": "在车站，你想问下一班公交车几点来。",
-       "sample": "What time is the next bus?"
+       "sample": "What time is the next bus?",
+       "en": "At the bus stop, you want to ask when the next bus comes."
       },
       {
        "zh": "朋友请你去参加聚会，你想问几点开始。",
-       "sample": "What time is the party on Saturday?"
+       "sample": "What time is the party on Saturday?",
+       "en": "A friend invites you to a party. You want to ask what time it starts."
       }
      ]
     }
@@ -281,11 +299,13 @@
      "situations": [
       {
        "zh": "第一次来一家小餐厅，你想问店员晚饭吃什么好。",
-       "sample": "What's good here for dinner?"
+       "sample": "What's good here for dinner?",
+       "en": "It is your first time at a small restaurant. You want to ask the waiter what is good for dinner."
       },
       {
        "zh": "在餐厅里，你想问服务员鱼和汤哪个更好。",
-       "sample": "What's good here, the fish or the soup?"
+       "sample": "What's good here, the fish or the soup?",
+       "en": "At a restaurant, you want to ask the waiter which is better, the fish or the soup."
       }
      ]
     },
@@ -299,11 +319,13 @@
      "situations": [
       {
        "zh": "朋友来家里做客，你想问他要不要再喝点水。",
-       "sample": "Do you want some more water?"
+       "sample": "Do you want some more water?",
+       "en": "A friend is visiting your home. You want to ask if he wants some more water."
       },
       {
        "zh": "朋友吃完饭还没饱，你想问他要不要再吃点鱼。",
-       "sample": "Do you want some more fish?"
+       "sample": "Do you want some more fish?",
+       "en": "Your friend is still hungry after the meal. You want to ask if he wants some more fish."
       }
      ]
     },
@@ -316,11 +338,13 @@
      "situations": [
       {
        "zh": "在餐厅点菜，你想要大份的，想告诉服务员。",
-       "sample": "I'll have the big one, please."
+       "sample": "I'll have the big one, please.",
+       "en": "You are ordering food at a restaurant. You want a big one and want to tell the waiter."
       },
       {
        "zh": "在餐厅点菜，你想要鱼和一点水。",
-       "sample": "I'll have the fish and some water, please."
+       "sample": "I'll have the fish and some water, please.",
+       "en": "You are ordering at a restaurant. You want fish and a little water."
       }
      ]
     }
@@ -374,11 +398,13 @@
      "situations": [
       {
        "zh": "你想请老板在开会前看一下你的报告。",
-       "sample": "Do you have a minute before the meeting?"
+       "sample": "Do you have a minute before the meeting?",
+       "en": "You want to ask your boss to look at your report before the meeting."
       },
       {
        "zh": "在学校，你想请老师看一下你的答案对不对。",
-       "sample": "Do you have a minute to look at my answer?"
+       "sample": "Do you have a minute to look at my answer?",
+       "en": "At school, you want to ask your teacher to check if your answer is right."
       }
      ]
     },
@@ -392,11 +418,13 @@
      "situations": [
       {
        "zh": "在手机店，你想请店员教你怎么设置新手机。",
-       "sample": "Could you show me how to set up this phone?"
+       "sample": "Could you show me how to set up this phone?",
+       "en": "At a phone shop, you want to ask the worker to teach you how to set up your new phone."
       },
       {
        "zh": "在健身房，你想请教练教你怎么启动这台机器。",
-       "sample": "Could you show me how to start this machine?"
+       "sample": "Could you show me how to start this machine?",
+       "en": "At the gym, you want to ask the trainer to show you how to start this machine."
       }
      ]
     },
@@ -409,11 +437,13 @@
      "situations": [
       {
        "zh": "在家按说明书做事，你卡在第二步，想请家人帮忙。",
-       "sample": "I'm stuck on the second step here."
+       "sample": "I'm stuck on the second step here.",
+       "en": "You are following the manual at home and are stuck on step two. You want to ask your family for help."
       },
       {
        "zh": "写邮件时你不知道怎么写结尾，想请同事帮忙。",
-       "sample": "I'm stuck on the last line of this email."
+       "sample": "I'm stuck on the last line of this email.",
+       "en": "You do not know how to end an email. You want to ask a coworker for help."
       }
      ]
     }
@@ -465,11 +495,13 @@
      "situations": [
       {
        "zh": "填表时你发现有一栏写错了，想委婉地告诉工作人员。",
-       "sample": "I think I made a mistake on this form."
+       "sample": "I think I made a mistake on this form.",
+       "en": "You see you wrote a wrong thing in one box on a form. You want to tell the staff politely."
       },
       {
        "zh": "烤蛋糕时你放了太多糖，想告诉朋友。",
-       "sample": "I think I made the cake too sweet."
+       "sample": "I think I made the cake too sweet.",
+       "en": "You put too much sugar in a cake. You want to tell your friend."
       }
      ]
     },
@@ -482,11 +514,13 @@
      "situations": [
       {
        "zh": "你错过了火车，后悔没有早点出门。",
-       "sample": "I should have left home earlier."
+       "sample": "I should have left home earlier.",
+       "en": "You missed the train and wish you had left home earlier."
       },
       {
        "zh": "考试没考好，你后悔上周没有多复习。",
-       "sample": "I should have studied more last week."
+       "sample": "I should have studied more last week.",
+       "en": "You did badly on the exam and wish you had studied more last week."
       }
      ]
     },
@@ -499,11 +533,13 @@
      "situations": [
       {
        "zh": "旅行时你带的行李太重，想说下次改进。",
-       "sample": "Next time, I'll bring a smaller bag."
+       "sample": "Next time, I'll bring a smaller bag.",
+       "en": "Your bag was too heavy on the trip. You want to say you will do better next time."
       },
       {
        "zh": "你忘了朋友的生日，想说下次会提前提醒自己。",
-       "sample": "Next time, I'll put it in my calendar."
+       "sample": "Next time, I'll put it in my calendar.",
+       "en": "You forgot your friend's birthday. You want to say you will remind yourself earlier next time."
       }
      ]
     }
@@ -554,11 +590,13 @@
      "situations": [
       {
        "zh": "在酒店前台，你想要一间风景好的房间。",
-       "sample": "I'd like a room with a nice view."
+       "sample": "I'd like a room with a nice view.",
+       "en": "At a hotel desk, you want a room with a nice view."
       },
       {
        "zh": "在理发店，你想让理发师把头发剪短一点。",
-       "sample": "I'd like my hair a bit shorter."
+       "sample": "I'd like my hair a bit shorter.",
+       "en": "At the barber, you want the hair cut a bit shorter."
       }
      ]
     },
@@ -570,11 +608,13 @@
      "situations": [
       {
        "zh": "朋友看起来不开心，你想问他有没有什么事。",
-       "sample": "Is anything wrong? You look sad."
+       "sample": "Is anything wrong? You look sad.",
+       "en": "Your friend looks unhappy. You want to ask if something is wrong."
       },
       {
        "zh": "朋友出门前，你想提醒他看看有没有忘带东西。",
-       "sample": "Is anything missing from your bag?"
+       "sample": "Is anything missing from your bag?",
+       "en": "Your friend is leaving the house. You want to remind him to check if he forgot anything."
       }
      ]
     },
@@ -588,11 +628,13 @@
      "situations": [
       {
        "zh": "放假前，你想问同学暑假有什么打算。",
-       "sample": "What's your plan for the summer holiday?"
+       "sample": "What's your plan for the summer holiday?",
+       "en": "Before the holiday, you want to ask a classmate about plans for the summer."
       },
       {
        "zh": "朋友快过生日了，你想问他打算怎么庆祝。",
-       "sample": "What's your plan for your birthday dinner?"
+       "sample": "What's your plan for your birthday dinner?",
+       "en": "Your friend's birthday is soon. You want to ask how he plans to celebrate."
       }
      ]
     }
@@ -644,11 +686,13 @@
      "situations": [
       {
        "zh": "你约朋友吃饭，路上堵车迟到了。",
-       "sample": "Sorry I'm late. There was a lot of traffic."
+       "sample": "Sorry I'm late. There was a lot of traffic.",
+       "en": "You asked a friend to dinner, but you were late because of traffic. You want to say sorry."
       },
       {
        "zh": "你上课迟到了，想向老师道歉。",
-       "sample": "Sorry I'm late. I forgot my keys at home."
+       "sample": "Sorry I'm late. I forgot my keys at home.",
+       "en": "You were late for class. You want to say sorry to the teacher."
       }
      ]
     },
@@ -661,11 +705,13 @@
      "situations": [
       {
        "zh": "看着女儿长大，你觉得时间过得飞快。",
-       "sample": "It feels like she was a baby yesterday."
+       "sample": "It feels like she was a baby yesterday.",
+       "en": "You watch your daughter grow up and feel time goes very fast."
       },
       {
        "zh": "旅行的第一周很长，你想说像过了一个月。",
-       "sample": "It feels like we've been here for a month."
+       "sample": "It feels like we've been here for a month.",
+       "en": "The first week of your trip felt very long, like a whole month."
       }
      ]
     },
@@ -680,11 +726,13 @@
      "situations": [
       {
        "zh": "你想感谢以前的老板，说他教了你很多。",
-       "sample": "I learned a lot from my old boss."
+       "sample": "I learned a lot from my old boss.",
+       "en": "You want to thank your old boss and say he taught you a lot."
       },
       {
        "zh": "朋友问你那本书怎么样，你说学到很多。",
-       "sample": "I learned a lot from this book about money."
+       "sample": "I learned a lot from this book about money.",
+       "en": "A friend asks about the book. You say you learned a lot from it."
       }
      ]
     }
@@ -722,6 +770,574 @@
     ],
     "sample": "The team had dinner to celebrate Lin's first month. Lin was late because the train was slow. Everyone remembered her nervous first day and the deleted folder. Raj was still waiting for his chocolate cake. Mark said the team was happy with her work. Lin said she learned a lot, and then they all said cheers.",
     "sampleZh": "团队聚餐，庆祝 Lin 入职一个月。Lin 因为火车慢而迟到了。大家都记得她紧张的第一天和被删掉的文件夹。Raj 还在等他的巧克力蛋糕。Mark 说团队对她的工作很满意。Lin 说她学到了很多，然后大家一起干杯。"
+   }
+  },
+  {
+   "n": 9,
+   "patterns": [
+    {
+     "frame": [
+      "what",
+      "if"
+     ],
+     "situations": [
+      {
+       "zh": "你明天要做一个报告，担心电脑开不了机，想问同事怎么办。",
+       "en": "You have to give a talk tomorrow, and you worry about your computer. Ask your colleague what you should do.",
+       "sample": "What if my computer doesn't start?"
+      },
+      {
+       "zh": "你们计划周日野餐，但天气预报说有雨，你想问朋友怎么办。",
+       "en": "You and a friend plan a picnic for Sunday, but the weather report says rain. Ask your friend about the plan.",
+       "sample": "What if it rains on Sunday?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "get",
+      "back",
+      "to",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "客人问你一个价格，你不确定，想说查清楚后再答复。",
+       "en": "A customer asks the price of something, but you are not sure. Tell the customer you will find out and answer later.",
+       "sample": "Let me check the price and get back to you."
+      },
+      {
+       "zh": "朋友邀请你下个月去旅行，你要先看看日程再答复。",
+       "en": "A friend invites you on a trip next month. You need to look at your calendar first. Say you will answer later.",
+       "sample": "I'll look at my plans and get back to you."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "is",
+      "better",
+      "than"
+     ],
+     "situations": [
+      {
+       "zh": "朋友工作出了问题总是自己藏着，你劝他告诉老板。",
+       "en": "Your friend made a mistake at work and wants to hide it. Give him your advice.",
+       "sample": "Telling your boss is better than hiding it."
+      },
+      {
+       "zh": "你和朋友在选交通方式，今天路上很堵，你觉得坐火车更好。",
+       "en": "You and a friend can take the train or drive, but the roads are full today. Say which you prefer.",
+       "sample": "The train is better than driving today."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Emma tell Lin to smile?",
+     "qZh": "Emma 为什么让 Lin 微笑？",
+     "sample": "Because the customer can hear it, and her voice sounds warmer.",
+     "keywords": [
+      "customer",
+      "voice",
+      "warmer"
+     ]
+    },
+    {
+     "qEn": "How do you feel before an important phone call?",
+     "qZh": "重要的电话之前你是什么感觉？",
+     "sample": "I feel nervous, so I write notes and speak slowly.",
+     "keywords": [
+      "nervous",
+      "notes",
+      "slowly"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "call",
+     "nervous",
+     "smile",
+     "notes",
+     "friday",
+     "email"
+    ],
+    "sample": "Lin has her first customer call in ten minutes. She is nervous, so Emma tells her to smile and speak slowly. Mark says Lin should only listen and take notes. After the call, Mark says she did well. The customer wants the login page fixed by Friday. Lin will send a short email and thank them for being patient.",
+    "sampleZh": "Lin 十分钟后有第一次客户电话。她很紧张，Emma 让她微笑并放慢语速。Mark 说 Lin 只要听和记笔记。通话结束后，Mark 说她做得很好。客户想让登录页面周五前修好。Lin 会发一封简短的邮件，并感谢他们的耐心。"
+   }
+  },
+  {
+   "n": 10,
+   "patterns": [
+    {
+     "frame": [
+      "if",
+      "goes",
+      "wrong"
+     ],
+     "situations": [
+      {
+       "zh": "朋友第一次做饭请客，有点担心，你安慰他还有备用办法。",
+       "en": "Your friend is cooking dinner for guests for the first time and feels worried. Say what you will do if the cake fails.",
+       "sample": "If the cake goes wrong, we'll order pizza."
+      },
+      {
+       "zh": "朋友第一次一个人出国旅行，你让他出事就联系你。",
+       "en": "Your friend is travelling alone for the first time. Tell him to contact you when there is trouble.",
+       "sample": "If anything goes wrong, call me day or night."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "thank",
+      "you",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "你是餐厅服务员，客人等了二十分钟，你想感谢他并告诉他桌子好了。",
+       "en": "You work in a restaurant. A guest waited twenty minutes for a table, and now it is ready. Speak to the guest.",
+       "sample": "Thank you for waiting. Your table is ready."
+      },
+      {
+       "zh": "朋友凌晨五点开车送你去机场，你想表示感谢。",
+       "en": "Your friend drove you to the airport at five in the morning. Say thanks to him.",
+       "sample": "Thank you for driving me so early."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "sort",
+      "out"
+     ],
+     "situations": [
+      {
+       "zh": "你是酒店员工，客人说房间太冷，你想答应马上处理。",
+       "en": "You work at a hotel. A guest says the room is too cold. Promise to deal with it quickly.",
+       "sample": "I'll sort it out right now."
+      },
+      {
+       "zh": "朋友不小心订了两张不同日期的票，你想让他别担心。",
+       "en": "Your friend booked two tickets for different days by mistake and looks upset. Calm him down.",
+       "sample": "Don't worry, we'll sort it out."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What went wrong during the demo?",
+     "qZh": "演示时出了什么问题？",
+     "sample": "The login page kept spinning, because someone turned off the test server.",
+     "keywords": [
+      "login",
+      "spinning",
+      "server"
+     ]
+    },
+    {
+     "qEn": "What do you do when something breaks at work?",
+     "qZh": "工作中东西出问题时你怎么做？",
+     "sample": "I stay calm, look for the cause, and ask a colleague for help.",
+     "keywords": [
+      "calm",
+      "cause",
+      "help"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "demo",
+     "spins",
+     "slides",
+     "raj",
+     "server",
+     "works"
+    ],
+    "sample": "The team is ready to show a new login page to a customer. Lin starts the demo, but the page only spins. Mark keeps everyone calm and shows slides while they wait. Raj finds the problem, because someone turned off the test server during lunch. Raj turns it back on, and the demo works. Mark says next time they will check the server first.",
+    "sampleZh": "团队准备给客户演示新的登录页面。Lin 开始演示，但页面一直在转圈。Mark 让大家保持冷静，并在等待时看幻灯片。Raj 找到了问题：有人在午饭时关掉了测试服务器。Raj 把它重新打开，演示就成功了。Mark 说下次他们会先检查服务器。"
+   }
+  },
+  {
+   "n": 11,
+   "patterns": [
+    {
+     "frame": [
+      "try",
+      "turning"
+     ],
+     "situations": [
+      {
+       "zh": "朋友的电脑突然不动了，你给他一个常见的建议。",
+       "en": "Your friend's computer has stopped moving. Give him a simple idea to try.",
+       "sample": "Try turning it off and on again."
+      },
+      {
+       "zh": "邻居的电视声音太大，你想客气地请他调小。",
+       "en": "Your neighbour's TV is very loud at night. Politely suggest a small change.",
+       "sample": "Try turning the sound down a little."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "give",
+      "me"
+     ],
+     "situations": [
+      {
+       "zh": "朋友在门口等你出门，你还要穿鞋，请他稍等。",
+       "en": "Your friend is waiting at the door, but you still need to put on your shoes. Ask him to wait.",
+       "sample": "Give me two minutes to get ready."
+      },
+      {
+       "zh": "同事问你报告什么时候好，你需要一个小时。",
+       "en": "A colleague asks when your report will be ready. You need about an hour.",
+       "sample": "Give me an hour, and I'll send it."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "keep"
+     ],
+     "situations": [
+      {
+       "zh": "你在跟医生说话，告诉他你晚上总是醒来。",
+       "en": "You are talking to a doctor. Tell him about your trouble with sleep.",
+       "sample": "I keep waking up at night."
+      },
+      {
+       "zh": "你在 IT 部门，说你总是忘记新密码。",
+       "en": "You are at the IT desk with a problem about your new password. Explain it.",
+       "sample": "I keep forgetting my password."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Lin turn her camera off?",
+     "qZh": "Lin 为什么关掉摄像头？",
+     "sample": "Her internet is slow, so her picture freezes and her voice sounds like a robot.",
+     "keywords": [
+      "internet",
+      "picture",
+      "robot"
+     ]
+    },
+    {
+     "qEn": "Where do you like to work, at home or in the office?",
+     "qZh": "你喜欢在家还是在办公室工作？",
+     "sample": "I like the office, because it is quiet and I can ask my team questions.",
+     "keywords": [
+      "office",
+      "quiet",
+      "questions"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "home",
+     "slow",
+     "freezes",
+     "router",
+     "kitchen",
+     "hungry"
+    ],
+    "sample": "Lin works from home, but her internet is very slow. During a video call, her picture freezes, so she turns her camera off. Emma asks about her Wi-Fi. The router is in the kitchen, and Lin's desk is in the bedroom. Lin moves her laptop to the kitchen, and the sound is clear again. But the fridge is loud, and she keeps getting hungry.",
+    "sampleZh": "Lin 在家办公，但网速很慢。视频会议时她的画面卡住，所以她关掉了摄像头。Emma 问起她的无线网。路由器在厨房，Lin 的书桌在卧室。Lin 把电脑搬到厨房，声音又清楚了。但冰箱很吵，她还总是觉得饿。"
+   }
+  },
+  {
+   "n": 12,
+   "patterns": [
+    {
+     "frame": [
+      "talk",
+      "about"
+     ],
+     "situations": [
+      {
+       "zh": "你想和老师谈谈自己的作业，礼貌地开口。",
+       "en": "You want to speak with your teacher about your homework. Start the conversation politely.",
+       "sample": "I'd like to talk about my homework."
+      },
+      {
+       "zh": "你的室友晚上很吵，你想认真地和他谈一谈。",
+       "en": "Your roommate is loud at night. You want to have a calm talk with him.",
+       "sample": "I'd like to talk about the noise at night."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "more",
+      "than"
+     ],
+     "situations": [
+      {
+       "zh": "朋友怕英语说错不敢开口，你鼓励他。",
+       "en": "Your friend is afraid to speak English because of mistakes. Encourage him.",
+       "sample": "Speaking matters more than perfect grammar."
+      },
+      {
+       "zh": "朋友担心送的礼物不够贵，你安慰他。",
+       "en": "Your friend worries that his gift is not expensive enough. Make him feel better.",
+       "sample": "Your time means more than an expensive gift."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "find",
+      "it"
+     ],
+     "situations": [
+      {
+       "zh": "有人问你学英语感觉如何，你觉得说得快很难。",
+       "en": "Someone asks how learning English feels for you. Say that fast speaking is difficult.",
+       "sample": "I find it hard to speak fast."
+      },
+      {
+       "zh": "朋友问你对新城市的感觉，你觉得走路去哪都很方便。",
+       "en": "A friend asks how you like your new city. Say that walking around is simple.",
+       "sample": "I find it easy to walk everywhere."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Mark want Lin to do in meetings?",
+     "qZh": "Mark 希望 Lin 在会议上做什么？",
+     "sample": "He wants her to say one thing in every meeting, even a small question.",
+     "keywords": [
+      "one",
+      "every",
+      "question"
+     ]
+    },
+    {
+     "qEn": "How do you feel when someone gives you feedback?",
+     "qZh": "别人给你反馈时你有什么感觉？",
+     "sample": "I feel a little nervous, but I'm happy to learn how to improve.",
+     "keywords": [
+      "nervous",
+      "happy",
+      "improve"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "months",
+     "careful",
+     "meetings",
+     "afraid",
+     "grammar",
+     "payment"
+    ],
+    "sample": "Mark talks with Lin about her first two months. He says her tests are careful and the customer liked her email. But Lin waits too long to speak in meetings, because she is afraid her English is not good enough. Mark says her ideas matter more than perfect grammar. He asks her to say one thing in every meeting. He will also ask Emma to help her with the payment part.",
+    "sampleZh": "Mark 和 Lin 谈她头两个月的表现。他说她的测试很细致，客户也喜欢她的邮件。但 Lin 在会议上等太久才发言。她怕自己的英语不够好。Mark 说她的想法比完美的语法更重要。他请她每次会议都说一件事。他还会请 Emma 帮她学付款部分。"
+   }
+  },
+  {
+   "n": 13,
+   "patterns": [
+    {
+     "frame": [
+      "look",
+      "after"
+     ],
+     "situations": [
+      {
+       "zh": "你下周出差，想请邻居帮你照顾花草。",
+       "en": "You will travel next week. Ask your neighbour to take care of your plants.",
+       "sample": "Can you look after my plants this week?"
+      },
+      {
+       "zh": "你要去一下洗手间，想请同桌帮你看着外套。",
+       "en": "You must leave the table for a moment. Ask your friend to watch your coat.",
+       "sample": "Could you look after my coat for a moment?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "remind",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你明天要买牛奶，怕自己会忘，请室友提醒你。",
+       "en": "You need to buy milk tomorrow, but you often forget things. Ask your roommate for help.",
+       "sample": "Remind me to buy milk tomorrow."
+      },
+      {
+       "zh": "你出门上班，天要下雨，请在家的丈夫提醒孩子们。",
+       "en": "You are leaving for work, and rain is coming. Ask your husband to tell the kids about it.",
+       "sample": "Remind the kids to take an umbrella."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'm",
+      "just"
+     ],
+     "situations": [
+      {
+       "zh": "你在商店里逛，店员问你需不需要帮忙。",
+       "en": "You are walking around a shop. A shop worker asks if you need help. Say you only want to look.",
+       "sample": "I'm just looking around, thanks."
+      },
+      {
+       "zh": "朋友看你一直盯着手机，问你在做什么。",
+       "en": "A friend sees you staring at your phone and asks what you are doing.",
+       "sample": "I'm just checking the weather."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Mark ask Lin to look after the intern?",
+     "qZh": "Mark 为什么让 Lin 照顾实习生？",
+     "sample": "Because Lin is still new, so she remembers how it feels on the first day.",
+     "keywords": [
+      "new",
+      "remembers",
+      "first"
+     ]
+    },
+    {
+     "qEn": "How can you help a new person at work?",
+     "qZh": "你怎么帮助职场新人？",
+     "sample": "I can show them around, answer questions, and take them to lunch.",
+     "keywords": [
+      "show",
+      "questions",
+      "lunch"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "intern",
+     "mark",
+     "laptop",
+     "password",
+     "lunch",
+     "arrives"
+    ],
+    "sample": "A new intern starts today, and Mark asks Lin to look after her. Lin is still new herself, but Mark says that is a good thing. Raj has the laptop ready and tells Lin to remind the intern about a long password. Emma says Lin should take her to lunch. Soon the intern arrives, and Lin looks nervous. Emma laughs, because Lin looked the same on her first day.",
+    "sampleZh": "新实习生今天报到，Mark 请 Lin 照顾她。Lin 自己还是新人，但 Mark 说这是好事。Raj 把电脑准备好了，并让 Lin 提醒实习生设长密码。Emma 说 Lin 应该带她去吃午饭。很快实习生到了，Lin 看起来很紧张。Emma 笑了，因为 Lin 第一天也是这个样子。"
+   }
+  },
+  {
+   "n": 14,
+   "patterns": [
+    {
+     "frame": [
+      "ask",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "你住的酒店房间很吵，你到前台要求换房间。",
+       "en": "Your hotel room is very noisy. Go to the front desk and request another one.",
+       "sample": "I'd like to ask for another room, please."
+      },
+      {
+       "zh": "你们一家人来餐厅，座位太小，你想要大一点的桌子。",
+       "en": "You come to a restaurant with your family, but the table is too small. Speak to the waiter.",
+       "sample": "I'd like to ask for a bigger table."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "how",
+      "many",
+      "do",
+      "you",
+      "need"
+     ],
+     "situations": [
+      {
+       "zh": "你在帮朋友筹备聚会，想知道要准备多少椅子。",
+       "en": "You are helping a friend plan a party. Ask about the number of chairs.",
+       "sample": "How many chairs do you need for the party?"
+      },
+      {
+       "zh": "老板让你做一份新报告，你想问同事需要多长时间。",
+       "en": "Your colleague must finish a long report. Ask how much time he wants.",
+       "sample": "How many hours do you need to finish?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "used",
+      "to",
+      "be"
+     ],
+     "situations": [
+      {
+       "zh": "朋友惊讶地看你游泳，你说你以前怕水。",
+       "en": "A friend is surprised to see you swimming. Tell him about your fear in the past.",
+       "sample": "I used to be afraid of water."
+      },
+      {
+       "zh": "朋友夸你现在敢在课堂上发言，你说以前很害羞。",
+       "en": "A friend says you speak well in class now. Say how you were before.",
+       "sample": "I used to be very shy in class."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "When does Lin want to take time off?",
+     "qZh": "Lin 想什么时候休假？",
+     "sample": "She wants ten days in early January, to visit her family for the New Year.",
+     "keywords": [
+      "ten",
+      "january",
+      "family"
+     ]
+    },
+    {
+     "qEn": "What has Lin learned in two months?",
+     "qZh": "Lin 这两个月学到了什么？",
+     "sample": "She learned that mistakes are fine, and asking for help is normal.",
+     "keywords": [
+      "mistakes",
+      "asking",
+      "help"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "days",
+     "january",
+     "tests",
+     "gifts",
+     "stronger",
+     "cake"
+    ],
+    "sample": "Lin asks Mark for ten days off in January to visit her family. She will finish the payment tests first, and Mark tells her to put the dates in the calendar. Emma asks about gifts, and Lin plans to bring tea and photos of the team. Mark asks how she feels after two months. Lin says she is stronger now and she has learned that mistakes are fine. Raj reminds her about the cake.",
+    "sampleZh": "Lin 向 Mark 申请一月份休十天假回家看家人。她会先完成付款测试，Mark 让她把日期填进日历。Emma 问起礼物，Lin 打算带茶叶和团队的照片。Mark 问她两个月后的感受。Lin 说她现在强多了，也学到了犯错没关系。Raj 提醒她别忘了蛋糕。"
    }
   }
  ],
@@ -787,7 +1403,13 @@
       "Raj 请 Lin 去吃午饭"
      ],
      "answer": 0,
-     "whyZh": "Lin 说 \"Raj, the printer is not working.\"，之后 Raj 帮她检查并教她换墨水。"
+     "whyZh": "Lin 说 \"Raj, the printer is not working.\"，之后 Raj 帮她检查并教她换墨水。",
+     "promptEn": "What is this talk mostly about?",
+     "optionsEn": [
+      "The printer is broken and Raj helps Lin",
+      "Lin wants to borrow Raj's computer",
+      "Raj asks Lin to lunch"
+     ]
     },
     {
      "promptZh": "打印机出了什么问题？",
@@ -797,7 +1419,13 @@
       "门打不开了"
      ],
      "answer": 0,
-     "whyZh": "Raj 说 \"Oh, it has no ink.\"，所以是没有墨水。"
+     "whyZh": "Raj 说 \"Oh, it has no ink.\"，所以是没有墨水。",
+     "promptEn": "What is wrong with the printer?",
+     "optionsEn": [
+      "It has no ink",
+      "It has no paper",
+      "The door will not open"
+     ]
     },
     {
      "promptZh": "墨水放在哪里？",
@@ -807,7 +1435,13 @@
       "前台"
      ],
      "answer": 0,
-     "whyZh": "Raj 说 \"In the small room, next to the kitchen.\"。"
+     "whyZh": "Raj 说 \"In the small room, next to the kitchen.\"。",
+     "promptEn": "Where is the ink kept?",
+     "optionsEn": [
+      "In the small room by the kitchen",
+      "In Raj's desk",
+      "At the front desk"
+     ]
     },
     {
      "promptZh": "Lin 今天要打印多少页？",
@@ -817,9 +1451,16 @@
       "两页"
      ],
      "answer": 0,
-     "whyZh": "Lin 说 \"I need to print ten pages today.\"。"
+     "whyZh": "Lin 说 \"I need to print ten pages today.\"。",
+     "promptEn": "How many pages does Lin need to print today?",
+     "optionsEn": [
+      "Ten pages",
+      "Twenty pages",
+      "Two pages"
+     ]
     }
-   ]
+   ],
+   "sceneEn": "Lin finds the office printer is not working and asks Raj for help."
   },
   {
    "after": 8,
@@ -897,7 +1538,13 @@
       "租一套房子"
      ],
      "answer": 0,
-     "whyZh": "Lin 说 \"I want to open a bank account, but I don't know where to start.\""
+     "whyZh": "Lin 说 \"I want to open a bank account, but I don't know where to start.\"",
+     "promptEn": "What does Lin want to do?",
+     "optionsEn": [
+      "Open a bank account",
+      "Buy a new computer",
+      "Rent a house"
+     ]
     },
     {
      "promptZh": "Emma 说去银行要带什么？",
@@ -907,7 +1554,13 @@
       "工资单和身份证"
      ],
      "answer": 0,
-     "whyZh": "Emma 说 \"Bring your passport and your work contract to any branch.\""
+     "whyZh": "Emma 说 \"Bring your passport and your work contract to any branch.\"",
+     "promptEn": "What does Emma say to bring to the bank?",
+     "optionsEn": [
+      "Passport and work contract",
+      "Passport and two photos",
+      "Pay slip and ID card"
+     ]
     },
     {
      "promptZh": "Mark 让 Lin 周四早走有什么条件？",
@@ -917,7 +1570,13 @@
       "先开完会"
      ],
      "answer": 0,
-     "whyZh": "Mark 说 \"Just finish the report first, then go.\""
+     "whyZh": "Mark 说 \"Just finish the report first, then go.\"",
+     "promptEn": "What must Lin do before leaving early on Thursday?",
+     "optionsEn": [
+      "Finish the report first",
+      "Buy Emma coffee first",
+      "Finish a meeting first"
+     ]
     },
     {
      "promptZh": "Mark 建议 Lin 向银行问什么？",
@@ -927,7 +1586,159 @@
       "哪里可以换钱"
      ],
      "answer": 0,
-     "whyZh": "Mark 说 \"And ask them about a card with no monthly fee.\""
+     "whyZh": "Mark 说 \"And ask them about a card with no monthly fee.\"",
+     "promptEn": "What does Mark suggest Lin ask the bank about?",
+     "optionsEn": [
+      "A card with no monthly fee",
+      "Whether she can borrow money",
+      "Where to change money"
+     ]
+    }
+   ],
+   "sceneEn": "Lin asks Emma how to open a bank account, and Mark walks by."
+  },
+  {
+   "after": 14,
+   "level": "L2",
+   "titleZh": "水龙头漏水",
+   "sceneZh": "周末早上，Lin 家厨房的水龙头漏水了，她先找 Emma 求助，又打电话给 Raj。",
+   "sceneEn": "On Saturday morning, a tap in Lin's flat is leaking, and she asks her friends for help.",
+   "lines": [
+    {
+     "who": "lin",
+     "en": "Emma, sorry to call so early. There's water all over my kitchen floor!",
+     "zh": "Emma，抱歉这么早打电话。我家厨房地上全是水！"
+    },
+    {
+     "who": "emma",
+     "en": "Oh no! Where is it coming from?",
+     "zh": "天哪！水从哪儿来的？"
+    },
+    {
+     "who": "lin",
+     "en": "The tap under the sink. It started leaking in the night.",
+     "zh": "水槽下面的水龙头。昨晚开始漏的。"
+    },
+    {
+     "who": "emma",
+     "en": "Turn off the water first. There should be a small switch under the sink.",
+     "zh": "先把水关掉。水槽下面应该有个小开关。"
+    },
+    {
+     "who": "lin",
+     "en": "Found it. The water has stopped. Now what?",
+     "zh": "找到了。水停了。现在怎么办？"
+    },
+    {
+     "who": "emma",
+     "en": "Call your landlord. Is his number on your contract?",
+     "zh": "打给你的房东。他的电话在合同上吗？"
+    },
+    {
+     "who": "lin",
+     "en": "Yes, but he doesn't answer. I left a message.",
+     "zh": "在，但他不接。我留了言。"
+    },
+    {
+     "who": "emma",
+     "en": "Raj lives near you, and he's good with tools. Ask him.",
+     "zh": "Raj 住得离你近，而且他很会用工具。问问他。"
+    },
+    {
+     "who": "lin",
+     "en": "Raj, are you free? My tap is leaking, and the landlord isn't answering.",
+     "zh": "Raj，你有空吗？我的水龙头漏水，房东又不接电话。"
+    },
+    {
+     "who": "raj",
+     "en": "I'm ten minutes away. Put a bucket under it, and I'll bring a new part.",
+     "zh": "我十分钟后到。在下面放个桶，我带个新零件过来。"
+    },
+    {
+     "who": "lin",
+     "en": "You're a lifesaver! I'll make you some coffee.",
+     "zh": "你真是救星！我给你煮点咖啡。"
+    },
+    {
+     "who": "raj",
+     "en": "Please don't. Just have the cake ready.",
+     "zh": "还是别了。把蛋糕准备好就行。"
+    },
+    {
+     "who": "emma",
+     "en": "Send me a photo when it's fixed. Don't flood the building!",
+     "zh": "修好后给我发张照片。别把整栋楼淹了！"
+    },
+    {
+     "who": "lin",
+     "en": "I won't. Thanks, both of you.",
+     "zh": "不会的。谢谢你们两位。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Lin 遇到了什么问题？",
+     "promptEn": "What is Lin's problem?",
+     "options": [
+      "厨房的水龙头漏水",
+      "房东要涨房租",
+      "她把钥匙丢了"
+     ],
+     "optionsEn": [
+      "A tap in her kitchen is leaking",
+      "The landlord wants more rent",
+      "She lost her keys"
+     ],
+     "answer": 0,
+     "whyZh": "Lin 说：\"The tap under the sink. It started leaking in the night.\""
+    },
+    {
+     "promptZh": "Emma 让 Lin 先做什么？",
+     "promptEn": "What does Emma tell Lin to do first?",
+     "options": [
+      "把水关掉",
+      "给 Raj 打电话",
+      "给房东发邮件"
+     ],
+     "optionsEn": [
+      "Turn off the water",
+      "Call Raj",
+      "Email the landlord"
+     ],
+     "answer": 0,
+     "whyZh": "Emma 说：\"Turn off the water first.\""
+    },
+    {
+     "promptZh": "Lin 为什么找 Raj 帮忙？",
+     "promptEn": "Why does Lin ask Raj for help?",
+     "options": [
+      "他住得近，而且会用工具",
+      "他是她的房东",
+      "他刚好在 Emma 家"
+     ],
+     "optionsEn": [
+      "He lives near her and is good with tools",
+      "He is her landlord",
+      "He is at Emma's house"
+     ],
+     "answer": 0,
+     "whyZh": "Emma 说：\"Raj lives near you, and he's good with tools.\""
+    },
+    {
+     "promptZh": "Raj 让 Lin 在漏水处放什么？",
+     "promptEn": "What does Raj ask Lin to put under the tap?",
+     "options": [
+      "一个桶",
+      "一条毛巾",
+      "一个杯子"
+     ],
+     "optionsEn": [
+      "A bucket",
+      "A towel",
+      "A cup"
+     ],
+     "answer": 0,
+     "whyZh": "Raj 说：\"Put a bucket under it, and I'll bring a new part.\""
     }
    ]
   }

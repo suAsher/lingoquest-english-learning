@@ -20,10 +20,17 @@ const zhOf = (word: string) => words.find((item) => item[0] === word)![2];
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 
 let latest: Progress;
-function Harness({ vocab }: { vocab?: VocabState }) {
+function Harness({
+  vocab,
+  prefs,
+}: {
+  vocab?: VocabState;
+  prefs?: Progress["prefs"];
+}) {
   const [progress, setProgress] = useState<Progress>(() => ({
     ...createInitialProgress(),
     ...(vocab ? { vocab } : {}),
+    ...(prefs ? { prefs } : {}),
   }));
   latest = progress;
   return (
@@ -183,6 +190,25 @@ describe("VocabStudio", () => {
       d: addDays(today, 30),
       l: 0,
     });
+  });
+
+  it("uses English definitions instead of Chinese glosses in English-first mode", async () => {
+    const the = words[0];
+    render(<Harness vocab={placed} prefs={{ support: "en" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "5 分钟" }));
+    fireEvent.click(screen.getByRole("button", { name: "开始（5 项）" }));
+    // Intro: the definition is shown; Chinese only after asking for it.
+    expect(screen.getByText(the[6])).toBeTruthy();
+    expect(screen.queryByText(the[2])).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "看中文" }));
+    expect(screen.getByText(the[2])).toBeTruthy();
+    for (let i = 0; i < 5; i++)
+      fireEvent.click(screen.getByRole("button", { name: "学这个词" }));
+    // The first check offers English definitions as options.
+    expect(screen.getByRole("button", { name: the[6] })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: the[2] })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: the[6] }));
+    expect(latest.vocab!.cards[1].s).toBe(1);
   });
 
   it("browses and stars words", async () => {

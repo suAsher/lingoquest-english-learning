@@ -14,11 +14,13 @@
      "situations": [
       {
        "zh": "在朋友的婚礼上，朋友把他的姐姐介绍给你，你想礼貌地打招呼。",
-       "sample": "Nice to meet you. I've heard a lot about you."
+       "sample": "Nice to meet you. I've heard a lot about you.",
+       "en": "At a friend's wedding, he introduces his sister to you. You want to say hello politely."
       },
       {
        "zh": "第一天去新公司上班，经理走过来和你握手，你想打个招呼。",
-       "sample": "Nice to meet you. I start work here today."
+       "sample": "Nice to meet you. I start work here today.",
+       "en": "On your first day at a new company, the boss walks over and shakes your hand. You want to greet him."
       }
      ]
     },
@@ -29,11 +31,13 @@
      "situations": [
       {
        "zh": "旅行时住在青年旅舍，同屋的外国人问你来自哪里，你想回答。",
-       "sample": "I'm from the south of China."
+       "sample": "I'm from the south of China.",
+       "en": "You stay at a hostel while traveling. A foreign roommate asks where you are from. You want to answer."
       },
       {
        "zh": "在学校的英语角，新同学问你的家乡，你想说那是个很小的地方。",
-       "sample": "My parents are from a very small town."
+       "sample": "My parents are from a very small town.",
+       "en": "At school, a new classmate asks about your hometown. You want to say it is a very small place."
       }
      ]
     },
@@ -47,11 +51,13 @@
      "situations": [
       {
        "zh": "朋友来你家做客，你想问他要不要再吃一点。",
-       "sample": "Do you want some more? There's a lot."
+       "sample": "Do you want some more? There's a lot.",
+       "en": "A friend is visiting your home. You want to ask if he would like to eat a little more."
       },
       {
        "zh": "同事加班到很晚，你想问他要不要一起吃点东西。",
-       "sample": "Do you want some food? I'm going out now."
+       "sample": "Do you want some food? I'm going out now.",
+       "en": "Your coworker is working very late. You want to ask if he would like to eat something."
       }
      ]
     }
@@ -102,11 +108,13 @@
      "situations": [
       {
        "zh": "在飞机上和邻座的人聊天，你想问他周末一般做什么。",
-       "sample": "What do you do on weekends? Do you travel a lot?"
+       "sample": "What do you do on weekends? Do you travel a lot?",
+       "en": "You are on a plane, talking to the person next to you. You want to ask what he usually does on weekends."
       },
       {
        "zh": "新室友刚搬来，你想知道下雨天他在家都做些什么。",
-       "sample": "What do you do at home when it rains?"
+       "sample": "What do you do at home when it rains?",
+       "en": "Your new roommate just moved in. You want to know what he does at home when it rains."
       }
      ]
     },
@@ -117,11 +125,13 @@
      "situations": [
       {
        "zh": "面试时，面试官问你的兴趣，你想说你喜欢画画和跑步。",
-       "sample": "I like drawing and running in the park."
+       "sample": "I like drawing and running in the park.",
+       "en": "In a job interview, you are asked about your interests. You want to say you like drawing and running."
       },
       {
        "zh": "在交友网站上写自我介绍，你想说你喜欢看书和旅行。",
-       "sample": "I like reading books and traveling to new places."
+       "sample": "I like reading books and traveling to new places.",
+       "en": "You are writing about yourself on a friend-making website. You want to say you like books and travel."
       }
      ]
     },
@@ -133,11 +143,13 @@
      "situations": [
       {
        "zh": "你在考虑买车，想对朋友说你今年想学开车。",
-       "sample": "I want to learn to drive this year."
+       "sample": "I want to learn to drive this year.",
+       "en": "You are thinking about buying a car. You want to tell a friend you wish to learn driving this year."
       },
       {
        "zh": "在聚会上遇到外国朋友，你想说你想多了解他的国家。",
-       "sample": "I want to learn more about your country."
+       "sample": "I want to learn more about your country.",
+       "en": "You meet a foreign friend at a party. You want to say you wish to know more about his country."
       }
      ]
     }
@@ -187,11 +199,13 @@
      "situations": [
       {
        "zh": "在陌生的城市里迷路了，你想问路人接下来该怎么办。",
-       "sample": "What should I do now? I'm lost."
+       "sample": "What should I do now? I'm lost.",
+       "en": "You are lost in a strange city. You want to ask a stranger what to do next."
       },
       {
        "zh": "朋友周末要搬家，你想问他你该带点什么去帮忙。",
-       "sample": "What should I bring to help you?"
+       "sample": "What should I bring to help you?",
+       "en": "Your friend is moving house this weekend. You want to ask what you should take to help him."
       }
      ]
     },
@@ -202,11 +216,13 @@
      "situations": [
       {
        "zh": "朋友马上要出门，你想提醒他别忘了手机。",
-       "sample": "Don't forget your phone!"
+       "sample": "Don't forget your phone!",
+       "en": "Your friend is leaving the house soon. You want to remind him not to forget his phone."
       },
       {
        "zh": "小孩在厨房里玩，你想提醒他别碰很烫的东西。",
-       "sample": "Don't touch that. It's very hot."
+       "sample": "Don't touch that. It's very hot.",
+       "en": "A child is playing in the kitchen. You want to tell him not to touch something very hot."
       }
      ]
     },
@@ -218,11 +234,13 @@
      "situations": [
       {
        "zh": "同事们要一起聚餐，你想主动说你来带点吃的。",
-       "sample": "I'll bring some food for everyone."
+       "sample": "I'll bring some food for everyone.",
+       "en": "Your coworkers plan to eat together. You offer to take some food for everyone."
       },
       {
        "zh": "朋友家有聚会，你想说你带一些游戏给孩子们玩。",
-       "sample": "I'll bring some games for the kids."
+       "sample": "I'll bring some games for the kids.",
+       "en": "A friend has a party at home. You offer to take some games for the children to play."
       }
      ]
     }
@@ -271,11 +289,13 @@
      "situations": [
       {
        "zh": "在博物馆里，你想让朋友看看墙上一幅很漂亮的画。",
-       "sample": "Look at this picture. It's really beautiful."
+       "sample": "Look at this picture. It's really beautiful.",
+       "en": "You are in a museum. You want your friend to see a very beautiful picture on the wall."
       },
       {
        "zh": "走在街上，你看到一只很可爱的小狗，想让朋友也看看。",
-       "sample": "Look at that little dog. It's so cute!"
+       "sample": "Look at that little dog. It's so cute!",
+       "en": "You see a very cute little dog on the street. You want your friend to see it too."
       }
      ]
     },
@@ -289,11 +309,13 @@
      "situations": [
       {
        "zh": "看到天上有很多乌云，你想说明天早上可能会下雨。",
-       "sample": "I think it will rain tomorrow morning."
+       "sample": "I think it will rain tomorrow morning.",
+       "en": "You see many dark clouds in the sky. You want to say that it may rain tomorrow morning."
       },
       {
        "zh": "朋友的球队今晚比赛，你想说你觉得会是一场势均力敌的比赛。",
-       "sample": "I think it will be a close game."
+       "sample": "I think it will be a close game.",
+       "en": "Your friend's team plays tonight. You want to say that you believe it will be an even game."
       }
      ]
     },
@@ -305,11 +327,13 @@
      "situations": [
       {
        "zh": "电影快开始了，你想催朋友一起快点出发。",
-       "sample": "Let's go now. The movie starts soon."
+       "sample": "Let's go now. The movie starts soon.",
+       "en": "The movie will start soon. You want to ask your friend to leave with you now."
       },
       {
        "zh": "逛街逛累了，你想提议去那家店里随便看看。",
-       "sample": "Let's go to the shop and look around."
+       "sample": "Let's go to the shop and look around.",
+       "en": "You are tired from walking around town. You suggest going into that shop to look around."
       }
      ]
     }
@@ -360,11 +384,13 @@
      "situations": [
       {
        "zh": "老师让你读完一篇文章后讲讲内容，你想问能不能用自己的话讲。",
-       "sample": "Can I explain the story in my own words?"
+       "sample": "Can I explain the story in my own words?",
+       "en": "After reading an article, your teacher asks you to tell it. You ask if you may say it in your own way."
       },
       {
        "zh": "面试官问你对公司的了解，你想问能不能用自己的话回答。",
-       "sample": "Can I answer in my own words?"
+       "sample": "Can I answer in my own words?",
+       "en": "An interviewer asks what you know about the company. You ask if you may answer in your own way."
       }
      ]
     },
@@ -376,11 +402,13 @@
      "situations": [
       {
        "zh": "你在教朋友玩扑克，想解释一条简单的规则。",
-       "sample": "If you have two pairs, you win."
+       "sample": "If you have two pairs, you win.",
+       "en": "You are teaching a friend to play cards. You want to explain one simple rule."
       },
       {
        "zh": "公司办抽奖活动，你要向同事解释怎么才能拿奖。",
-       "sample": "If you guess the right number, you win a prize."
+       "sample": "If you guess the right number, you win a prize.",
+       "en": "Your company has a prize game. You must explain to coworkers how to get a prize."
       }
      ]
     },
@@ -393,11 +421,13 @@
      "situations": [
       {
        "zh": "你发现同事今天特别开心，才知道他刚刚升职了。",
-       "sample": "That explains why he looks so happy today."
+       "sample": "That explains why he looks so happy today.",
+       "en": "You find out your coworker just got a better job. Now you understand why he is so happy today."
       },
       {
        "zh": "路上堵得厉害，后来你发现前面在修路，终于明白了原因。",
-       "sample": "That explains why the road is so busy."
+       "sample": "That explains why the road is so busy.",
+       "en": "The traffic is terrible. Then you see road work ahead and finally understand the reason."
       }
      ]
     }
@@ -448,11 +478,13 @@
      "situations": [
       {
        "zh": "在超市结账后，你觉得手机好像落在收银台了，想告诉朋友。",
-       "sample": "I think I just left my phone at the counter."
+       "sample": "I think I just left my phone at the counter.",
+       "en": "After paying at the supermarket, you feel your phone is still at the counter. You want to tell your friend."
       },
       {
        "zh": "你在朋友家不小心碰掉了东西，想说好像把他最爱的杯子打碎了。",
-       "sample": "I think I just broke your favorite cup."
+       "sample": "I think I just broke your favorite cup.",
+       "en": "At a friend's home, you knocked something over. You want to say you have just broken his favorite cup."
       }
      ]
     },
@@ -466,11 +498,13 @@
      "situations": [
       {
        "zh": "你在车站上了一辆车，才发现上错了，想解释你以为是另一路车。",
-       "sample": "I thought it was the number ten bus."
+       "sample": "I thought it was the number ten bus.",
+       "en": "You got on a bus at the station and then found it was wrong. You want to explain which bus you believed it was."
       },
       {
        "zh": "你不小心喝了同事的水，想道歉说你以为那是自己的杯子。",
-       "sample": "I thought it was my cup, sorry."
+       "sample": "I thought it was my cup, sorry.",
+       "en": "You drank a coworker's water by mistake. You want to say sorry and say you believed it was your cup."
       }
      ]
     },
@@ -483,11 +517,13 @@
      "situations": [
       {
        "zh": "朋友提议今晚去吃火锅，你特别爱吃，想爽快答应。",
-       "sample": "I never say no to hot pot."
+       "sample": "I never say no to hot pot.",
+       "en": "A friend suggests hot pot tonight, and you love it. You want to happily agree."
       },
       {
        "zh": "同事问你要不要一起喝杯咖啡，你想说你从不拒绝。",
-       "sample": "I never say no to a good cup of coffee."
+       "sample": "I never say no to a good cup of coffee.",
+       "en": "A coworker asks if you want to have coffee together. You want to say you always accept."
       }
      ]
     }
@@ -538,11 +574,13 @@
      "situations": [
       {
        "zh": "朋友邀你去国外玩，你不想坐飞机，想说你怕飞行所以坐火车。",
-       "sample": "I'm afraid of flying, so I take the train."
+       "sample": "I'm afraid of flying, so I take the train.",
+       "en": "A friend asks you to travel abroad, but you do not want to fly. You want to say you are scared of flying, so you go by train."
       },
       {
        "zh": "朋友劝你一起去参加比赛，你想说你怕在很多人面前表现不好。",
-       "sample": "I'm afraid of failing in front of everyone."
+       "sample": "I'm afraid of failing in front of everyone.",
+       "en": "A friend asks you to join a contest. You want to say you fear doing badly in front of many people."
       }
      ]
     },
@@ -553,11 +591,13 @@
      "situations": [
       {
        "zh": "同事把工作搞砸了很自责，你想安慰他说别担心。",
-       "sample": "Don't worry. Everyone forgets things sometimes."
+       "sample": "Don't worry. Everyone forgets things sometimes.",
+       "en": "Your coworker feels bad about a work mistake. You want to comfort him and tell him not to worry."
       },
       {
        "zh": "学生考试没考好很难过，你想鼓励他说可以再试一次。",
-       "sample": "Everyone fails a test sometimes. You can try again."
+       "sample": "Everyone fails a test sometimes. You can try again.",
+       "en": "A student is sad about a bad test. You want to encourage him to try again."
       }
      ]
     },
@@ -570,11 +610,13 @@
      "situations": [
       {
        "zh": "你难过时朋友发来一条鼓励的信息，你想告诉他你好多了。",
-       "sample": "Your message makes me feel so much better."
+       "sample": "Your message makes me feel so much better.",
+       "en": "You were sad, and a friend sent you a kind message. You want to tell him you feel much better now."
       },
       {
        "zh": "你搬进了一间安静的小房间，想说这里让你觉得很放松。",
-       "sample": "This quiet little room makes me feel relaxed."
+       "sample": "This quiet little room makes me feel relaxed.",
+       "en": "You moved into a quiet little room. You want to say that this place helps you feel calm."
       }
      ]
     }
@@ -625,11 +667,13 @@
      "situations": [
       {
        "zh": "朋友邀你周末去海边玩，你很想去，想礼貌地答应。",
-       "sample": "I'd love to go to the beach with you."
+       "sample": "I'd love to go to the beach with you.",
+       "en": "A friend asks you to go to the beach this weekend. You really want to go and want to say yes politely."
       },
       {
        "zh": "同事下个月结婚并邀请你参加，你想说你很乐意去。",
-       "sample": "I'd love to come to your wedding next month."
+       "sample": "I'd love to come to your wedding next month.",
+       "en": "A coworker is getting married next month and asks you to come. You want to say you would be happy to go."
       }
      ]
     },
@@ -643,11 +687,13 @@
      "situations": [
       {
        "zh": "招待外国客人时，你想问他要不要尝尝中国茶。",
-       "sample": "Would you like to try some Chinese tea?"
+       "sample": "Would you like to try some Chinese tea?",
+       "en": "You are with a foreign guest. You want to ask if he would like to try Chinese tea."
       },
       {
        "zh": "在公司食堂，你想邀请新同事和你们一起吃午饭。",
-       "sample": "Would you like to join our table for lunch?"
+       "sample": "Would you like to join our table for lunch?",
+       "en": "In the company restaurant, you want to ask a new coworker to eat lunch with your group."
       }
      ]
     },
@@ -660,11 +706,13 @@
      "situations": [
       {
        "zh": "你要去车站，想问出租车司机路上要花多长时间。",
-       "sample": "How long is the ride to the station?"
+       "sample": "How long is the ride to the station?",
+       "en": "You need to go to the station. You want to ask the taxi driver how much time the trip takes."
       },
       {
        "zh": "在电影院里，你想问朋友这部电影有多长，因为你很快就要走。",
-       "sample": "How long is this movie? I have to leave soon."
+       "sample": "How long is this movie? I have to leave soon.",
+       "en": "You are at the cinema. You want to ask a friend how much time this movie takes, because you must leave soon."
       }
      ]
     }
@@ -700,6 +748,571 @@
     ],
     "sample": "The friends sit in a cafe and plan a trip. Nora wants to see the lake and stay in a small cabin. The drive takes about three hours, and Nora says she can drive. Mia asks Yan to book the cabin because it's good English practice. Yan is nervous, but her friends will help her write the email tonight. Ben wants to ask if breakfast is included.",
     "sampleZh": "朋友们坐在咖啡馆里计划旅行。Nora 想去看湖，还想住小木屋。车程大约三个小时，Nora 说她可以开车。Mia 请 Yan 订小木屋，因为这是很好的英语练习。Yan 有点紧张，但朋友们今晚会帮她写邮件。Ben 想问问包不包早餐。"
+   }
+  },
+  {
+   "n": 9,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "can't",
+      "believe"
+     ],
+     "situations": [
+      {
+       "zh": "朋友告诉你他在抽奖里得了一个小奖，你很吃惊。",
+       "en": "Your friend tells you he won a small prize in a draw. You are very surprised.",
+       "sample": "I can't believe you won! That's amazing."
+      },
+      {
+       "zh": "一年没见邻居家的小女孩，她长高了很多，你对她妈妈表示惊讶。",
+       "en": "You see your neighbor's little girl after one year. She is much taller now. You tell her mother how surprised you are.",
+       "sample": "I can't believe how tall she is now."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "you",
+      "should",
+      "be",
+      "proud",
+      "of"
+     ],
+     "situations": [
+      {
+       "zh": "朋友刚跑完人生第一次长跑，却说自己跑得太慢，你想鼓励他。",
+       "en": "Your friend just ran his first long race. He says he was too slow. You want to cheer him up.",
+       "sample": "You should be proud of finishing the race."
+      },
+      {
+       "zh": "同事第一次做完大报告，却觉得自己做得不好，你想安慰她。",
+       "en": "Your coworker finished her first big report, but she feels it was not good. You want to make her feel better.",
+       "sample": "You should be proud of that report. It was clear."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "which",
+      "one"
+     ],
+     "situations": [
+      {
+       "zh": "在商店里试了两件外套，你想问朋友哪一件更适合你。",
+       "en": "You try on two coats in a shop. You want your friend to say which looks better on you.",
+       "sample": "Which one looks better on me?"
+      },
+      {
+       "zh": "在餐厅里，你想问服务员两道菜里哪一道更辣。",
+       "en": "In a restaurant, you cannot decide between two dishes. You ask the waiter about the hot taste.",
+       "sample": "Which one is more spicy?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why is Nora nervous?",
+     "qZh": "Nora 为什么紧张？",
+     "sample": "It's her first art show, and it opens in ten minutes.",
+     "keywords": [
+      "first",
+      "show"
+     ]
+    },
+    {
+     "qEn": "What does Ben mistake the tree for?",
+     "qZh": "Ben 把那棵树错当成了什么？",
+     "sample": "He thinks the tree is a cat, or maybe a lamp.",
+     "keywords": [
+      "cat",
+      "lamp"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "nervous",
+     "paintings",
+     "tree",
+     "proud",
+     "buys",
+     "sale"
+    ],
+    "sample": "Nora is nervous because her first art show opens soon. She has five paintings on the wall. Ben cannot tell a tree from a cat, and everyone laughs. Mia tells Nora to be proud of herself. Then a woman looks at the blue painting and buys it. Nora is very happy about her first sale.",
+    "sampleZh": "Nora 很紧张，因为她的第一次画展马上开幕。墙上挂着她的五幅画。Ben 分不清树和猫，大家都笑了。Mia 说 Nora 应该为自己骄傲。后来一位女士看了那幅蓝色的画，并买下了它。Nora 对自己的第一笔生意非常开心。"
+   }
+  },
+  {
+   "n": 10,
+   "patterns": [
+    {
+     "frame": [
+      "forgot",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你出门后发现门没关好，打电话告诉室友原因。",
+       "en": "You left home in a hurry. You call your roommate and explain about the window.",
+       "sample": "I forgot to close the window. Can you check?"
+      },
+      {
+       "zh": "同事问你为什么没回他的邮件，你想解释你忘记了。",
+       "en": "Your coworker asks why you did not answer his email. You say it slipped your mind.",
+       "sample": "Sorry, I forgot to reply to your email."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "not",
+      "as"
+     ],
+     "situations": [
+      {
+       "zh": "朋友担心去山里会很累，你想告诉他这条路没有他想的那么长。",
+       "en": "Your friend worries that the walk will be very long. You know the road well and want to calm him.",
+       "sample": "It's not as far as you think."
+      },
+      {
+       "zh": "你第一次吃辣的菜，发现比想象中好很多。",
+       "en": "You try a very hot dish for the first time. It tastes better than you expected, and you tell the cook.",
+       "sample": "It's not as hot as I thought."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "why",
+      "don't",
+      "we"
+     ],
+     "situations": [
+      {
+       "zh": "你和朋友饿了，但外面下大雨，你想建议在家煮面。",
+       "en": "You and your friend are hungry. It rains hard outside. You suggest making noodles at home.",
+       "sample": "Why don't we cook some noodles at home?"
+      },
+      {
+       "zh": "会议开得太久，大家都很累，你想建议休息十分钟。",
+       "en": "A meeting is very long and everyone looks tired. You suggest a short break.",
+       "sample": "Why don't we take a break for ten minutes?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Ben forget to do?",
+     "qZh": "Ben 忘了做什么？",
+     "sample": "He forgets to turn down the heat, so the rice burns.",
+     "keywords": [
+      "heat",
+      "rice"
+     ]
+    },
+    {
+     "qEn": "What mistake does Yan make with the soup?",
+     "qZh": "Yan 做汤时犯了什么错？",
+     "sample": "She adds sugar instead of salt, so the soup is very sweet.",
+     "keywords": [
+      "sugar",
+      "soup"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "dinner",
+     "rice",
+     "sugar",
+     "pizza",
+     "perfect",
+     "dishes"
+    ],
+    "sample": "Yan cooks dinner for her friends, but it goes wrong. Ben forgets about the rice, and it burns. Yan puts sugar in the soup by mistake. Mia orders pizza, and everyone feels better. Nora says the evening is perfect because they are together. Yan says Ben will only wash the dishes next time.",
+    "sampleZh": "Yan 给朋友们做晚饭，但出了岔子。Ben 忘了看米饭，结果烧焦了。Yan 不小心把糖放进了汤里。Mia 点了披萨，大家心情都好起来。Nora 说这个晚上很完美，因为大家在一起。Yan 说下次 Ben 只负责洗碗。"
+   }
+  },
+  {
+   "n": 11,
+   "patterns": [
+    {
+     "frame": [
+      "i'm",
+      "really",
+      "sorry"
+     ],
+     "situations": [
+      {
+       "zh": "你不小心踩到了别人的脚，想真诚地道歉。",
+       "en": "You step on a stranger's foot on a crowded bus. You want to say sorry in a kind way.",
+       "sample": "I'm really sorry. Are you okay?"
+      },
+      {
+       "zh": "你忘了回朋友的消息，他有点生气，你想道歉。",
+       "en": "You forgot to answer your friend's message for two days. He is a bit angry now. You want to apologize.",
+       "sample": "I'm really sorry I didn't write back."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "think",
+      "you",
+      "should"
+     ],
+     "situations": [
+      {
+       "zh": "朋友总是熬夜，白天很累，你想建议他早点睡觉。",
+       "en": "Your friend stays up very late and looks tired every day. You give him some advice about sleep.",
+       "sample": "I think you should go to bed earlier."
+      },
+      {
+       "zh": "朋友和家人吵架了，你想建议她主动和家人谈谈。",
+       "en": "Your friend had a fight with her family. You advise her to speak with them first.",
+       "sample": "I think you should talk to them today."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "thought",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "朋友在餐厅点了咖啡，可你记得他从来不喝咖啡。",
+       "en": "Your friend orders coffee at a cafe. You remember that he never drinks it, and you are surprised.",
+       "sample": "I thought you didn't drink coffee."
+      },
+      {
+       "zh": "同事突然用很流利的法语和客人说话，你很惊讶。",
+       "en": "Your coworker suddenly talks with a guest in smooth French. You never knew she could.",
+       "sample": "I thought you didn't speak French."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Ben write in the group chat?",
+     "qZh": "Ben 在群里写了什么？",
+     "sample": "He writes that Mia always decides everything. He means it as a joke.",
+     "keywords": [
+      "mia",
+      "joke"
+     ]
+    },
+    {
+     "qEn": "What does Ben do after he learns that Mia is hurt?",
+     "qZh": "Ben 知道 Mia 受伤后做了什么？",
+     "sample": "He says he's really sorry, and he agrees to plan the next hike.",
+     "keywords": [
+      "sorry",
+      "hike"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "quiet",
+     "message",
+     "chat",
+     "sorry",
+     "share",
+     "hike"
+    ],
+    "sample": "Mia is quiet all day because of a message from Ben. In the group chat, he joked that she always decides everything. Yan tells Ben to talk to her, and he says he is really sorry. Mia accepts, and she says she thought he did not care. Nora says they can share the planning, so Ben will plan the next hike.",
+    "sampleZh": "Mia 一整天都很安静，因为 Ben 发的一条消息。他在群里开玩笑说她总是什么都自己定。Yan 让 Ben 去和她谈谈，Ben 说他真的很抱歉。Mia 接受了道歉，并说她还以为他不在乎。Nora 说大家可以分担计划，于是 Ben 来安排下次徒步。"
+   }
+  },
+  {
+   "n": 12,
+   "patterns": [
+    {
+     "frame": [
+      "can",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "你手里拿着很多东西，想请旁边的人帮你开门。",
+       "en": "Your hands are full of bags. You ask the person next to you for help with the door.",
+       "sample": "Can you open the door for me, please?"
+      },
+      {
+       "zh": "你在会议室里听不清，想请同事把声音放大一点。",
+       "en": "You cannot hear well in a meeting room. You ask your coworker to turn the sound up.",
+       "sample": "Can you turn it up a little?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "know",
+      "how",
+      "it",
+      "feels"
+     ],
+     "situations": [
+      {
+       "zh": "朋友刚搬到新城市，觉得很孤单，你自己以前也有过这样的经历。",
+       "en": "Your friend moved to a new city and feels alone. You once lived far from home too, and you want to show you understand.",
+       "sample": "Don't worry. I know how it feels."
+      },
+      {
+       "zh": "同事考试没通过很沮丧，你曾经也失败过，想安慰他。",
+       "en": "Your coworker failed an important test and feels sad. You failed once too and want to comfort him.",
+       "sample": "I know how it feels. It will get better."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "having",
+      "fun"
+     ],
+     "situations": [
+      {
+       "zh": "朋友打电话问你在海边怎么样，你想说你们玩得很开心。",
+       "en": "Your friend calls you at the beach and asks about your trip. You tell her it is going well.",
+       "sample": "We're having fun. The water is warm."
+      },
+      {
+       "zh": "你在聚会上看到你的小弟弟一直在跳舞，想告诉妈妈。",
+       "en": "At a party, you see your little brother dancing all night. You tell your mother how he feels.",
+       "sample": "Look, he's having fun with his friends."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Yan sit with Leo?",
+     "qZh": "Yan 为什么陪 Leo 坐在一起？",
+     "sample": "Leo is new and very quiet, and Yan knows how it feels on the first day.",
+     "keywords": [
+      "leo",
+      "quiet"
+     ]
+    },
+    {
+     "qEn": "What does Leo say at the end?",
+     "qZh": "Leo 最后说了什么？",
+     "sample": "He says thank you to the group for being kind to him.",
+     "keywords": [
+      "thank",
+      "kind"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "leo",
+     "quiet",
+     "yan",
+     "rules",
+     "smile",
+     "kind"
+    ],
+    "sample": "Leo comes to the group for the first time. He is very quiet, so Yan sits with him. She remembers her own first day. Yan explains the rules of the board game, and Leo starts to smile. Mia says Yan was the new girl a few months ago. At the end, Leo says that the group is kind.",
+    "sampleZh": "Leo 第一次来到小组。他声音很小，所以 Yan 坐在他身边。她想起自己的第一天。Yan 给他讲桌游的规则，Leo 开始微笑。Mia 说几个月前 Yan 还是新来的女孩。最后 Leo 说大家很友善。"
+   }
+  },
+  {
+   "n": 13,
+   "patterns": [
+    {
+     "frame": [
+      "ago",
+      "i",
+      "was"
+     ],
+     "situations": [
+      {
+       "zh": "朋友问你为什么这么会做饭，你想说一年前你还是个新手。",
+       "en": "Your friend says you cook very well. You tell him you were a beginner not long ago.",
+       "sample": "A year ago, I was a very bad cook."
+      },
+      {
+       "zh": "你在新公司参加聚会，同事问你以前的工作，你想说一个月前你还在上学。",
+       "en": "At a party in your new company, a coworker asks about your past. You say you were still at school a short time ago.",
+       "sample": "A month ago, I was still at school."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "thank",
+      "you",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "朋友在你生病时每天来看你，你想表示感谢。",
+       "en": "Your friend visits you every day when you are sick. You want to thank him.",
+       "sample": "Thank you for coming to see me every day."
+      },
+      {
+       "zh": "你的老师额外花了时间帮你改文章，你想感谢她。",
+       "en": "Your teacher spent extra time on your writing. You thank her before class ends.",
+       "sample": "Thank you for your time and your help."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "here's",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "朋友刚找到新工作，大家举杯庆祝。",
+       "en": "Your friend just got a new job, and everyone lifts a glass. You make a short toast.",
+       "sample": "Here's to your new job!"
+      },
+      {
+       "zh": "婚礼上你要为新人说一句简短的祝福并举杯。",
+       "en": "At a wedding, you stand up and lift your glass for the new couple.",
+       "sample": "Here's to a long and happy life together!"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "How old is the group today?",
+     "qZh": "这个小组今天多大了？",
+     "sample": "The group is one year old today, and the friends are having a party.",
+     "keywords": [
+      "year",
+      "party"
+     ]
+    },
+    {
+     "qEn": "What does Yan say in her toast?",
+     "qZh": "Yan 的祝酒词里说了什么？",
+     "sample": "She thanks her friends for waiting for her and never laughing at her mistakes.",
+     "keywords": [
+      "thanks",
+      "mistakes"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "year",
+     "toast",
+     "afraid",
+     "mistakes",
+     "cheers",
+     "minute"
+    ],
+    "sample": "The group is one year old, so the friends have a party. Mia asks Yan to give a short toast. Yan says that a year ago she was afraid to speak. She thanks her friends because they never laughed at her mistakes. Everyone says cheers, and Nora almost cries. Yan is happy because she spoke for a whole minute.",
+    "sampleZh": "小组满一岁了，所以朋友们开了个聚会。Mia 请 Yan 说几句祝酒词。Yan 说一年前她不敢开口说话。她感谢朋友们从不笑话她的错误。大家一起干杯，Nora 差点哭了。Yan 很开心，因为她整整说了一分钟。"
+   }
+  },
+  {
+   "n": 14,
+   "patterns": [
+    {
+     "frame": [
+      "what",
+      "are",
+      "your",
+      "plans",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "周五下午，你想问同事周末准备做什么。",
+       "en": "It is Friday afternoon. You ask your coworker what he will do on the weekend.",
+       "sample": "What are your plans for the weekend?"
+      },
+      {
+       "zh": "朋友快要毕业了，你想问她毕业以后有什么打算。",
+       "en": "Your friend will finish school soon. You ask her about her life after that.",
+       "sample": "What are your plans for after school?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "next",
+      "year",
+      "going",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "新年前夕，朋友们互相说愿望，你想说你要学做面包。",
+       "en": "On New Year's Eve, friends share their wishes. You say you will learn to make bread.",
+       "sample": "Next year, I'm going to learn to bake bread."
+      },
+      {
+       "zh": "你想对父母说，明年你打算存钱去旅行。",
+       "en": "You tell your parents about your money plan. You want to save money for a trip.",
+       "sample": "Next year, I'm going to save money for a trip."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "promise"
+     ],
+     "situations": [
+      {
+       "zh": "你借了朋友的书，朋友担心你弄坏，你想让他放心。",
+       "en": "Your friend lends you his favorite book. He worries about it, and you want him to feel safe.",
+       "sample": "I promise I'll take good care of it."
+      },
+      {
+       "zh": "孩子问你周末能不能去公园，你想郑重答应他。",
+       "en": "Your little son asks if you can go to the park this weekend. You say yes in a serious way.",
+       "sample": "I promise we'll go to the park on Saturday."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What will Yan do on the camping trip?",
+     "qZh": "Yan 在露营旅行中要做什么？",
+     "sample": "She will book the tents in English, all by herself.",
+     "keywords": [
+      "book",
+      "tents"
+     ]
+    },
+    {
+     "qEn": "What is Nora going to do next year?",
+     "qZh": "Nora 明年打算做什么？",
+     "sample": "She is going to have another art show in the spring.",
+     "keywords": [
+      "art",
+      "spring"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "party",
+     "plans",
+     "camping",
+     "tents",
+     "spring",
+     "promises"
+    ],
+    "sample": "The friends have a year-end party at Mia's house. They talk about their plans for next year. Mia wants to plan a camping trip, and Yan will book the tents in English. Nora will have another art show in the spring. Ben promises to get up before ten on Saturdays. At the end, everyone drinks to next year.",
+    "sampleZh": "朋友们在 Mia 家开年终聚会。他们聊起明年的计划。Mia 想策划一次露营旅行，Yan 会用英语订帐篷。Nora 春天会再办一次画展。Ben 保证周六十点前起床。最后大家一起为明年干杯。"
    }
   }
  ],
@@ -765,7 +1378,13 @@
       "Yan"
      ],
      "answer": 0,
-     "whyZh": "Mia 说 \"A bag for Ben.\"，礼物是给 Ben 的。"
+     "whyZh": "Mia 说 \"A bag for Ben.\"，礼物是给 Ben 的。",
+     "promptEn": "Who are they choosing a gift for?",
+     "optionsEn": [
+      "Ben",
+      "Nora",
+      "Yan"
+     ]
     },
     {
      "promptZh": "Yan 说 Ben 喜欢什么样的包？",
@@ -775,7 +1394,13 @@
       "红色的包"
      ],
      "answer": 0,
-     "whyZh": "Yan 说 \"Ben likes small bags.\"。"
+     "whyZh": "Yan 说 \"Ben likes small bags.\"。",
+     "promptEn": "What kind of bag does Yan say Ben likes?",
+     "optionsEn": [
+      "A small bag",
+      "A big bag",
+      "A red bag"
+     ]
     },
     {
      "promptZh": "蓝色的包多少钱？",
@@ -785,7 +1410,13 @@
       "10 美元"
      ],
      "answer": 0,
-     "whyZh": "Mia 说 \"It's $20.\"。"
+     "whyZh": "Mia 说 \"It's $20.\"。",
+     "promptEn": "How much is the blue bag?",
+     "optionsEn": [
+      "Twenty dollars",
+      "Twelve dollars",
+      "Ten dollars"
+     ]
     },
     {
      "promptZh": "她们最后决定买哪个包？",
@@ -795,9 +1426,16 @@
       "最大的"
      ],
      "answer": 0,
-     "whyZh": "Mia 说 \"Red is nice too. Let's buy it.\"。"
+     "whyZh": "Mia 说 \"Red is nice too. Let's buy it.\"。",
+     "promptEn": "Which bag do they decide to buy?",
+     "optionsEn": [
+      "The red one",
+      "The blue one",
+      "The biggest one"
+     ]
     }
-   ]
+   ],
+   "sceneEn": "In a shop, Mia and Yan choose a gift for Ben, and Nora walks over."
   },
   {
    "after": 8,
@@ -880,7 +1518,13 @@
       "朋友们在计划周末旅行"
      ],
      "answer": 0,
-     "whyZh": "Ben 说 \"I'm moving to a new apartment next Saturday.\"，其他人都在商量帮忙。"
+     "whyZh": "Ben 说 \"I'm moving to a new apartment next Saturday.\"，其他人都在商量帮忙。",
+     "promptEn": "What is this talk mostly about?",
+     "optionsEn": [
+      "Ben moves next Saturday and friends plan to help",
+      "Ben wants to buy a new car",
+      "Friends are planning a weekend trip"
+     ]
     },
     {
      "promptZh": "Nora 提出了什么帮助？",
@@ -890,7 +1534,13 @@
       "她带很多披萨来"
      ],
      "answer": 0,
-     "whyZh": "Nora 说 \"My cousin has a small truck, and he's free that day.\"。"
+     "whyZh": "Nora 说 \"My cousin has a small truck, and he's free that day.\"。",
+     "promptEn": "What help does Nora offer?",
+     "optionsEn": [
+      "Her cousin has a small truck",
+      "She can borrow a bus",
+      "She will bring lots of pizza"
+     ]
     },
     {
      "promptZh": "Yan 打算什么时候带什么？",
@@ -900,7 +1550,13 @@
       "星期四带披萨"
      ],
      "answer": 0,
-     "whyZh": "Yan 说 \"I can bring some on Thursday.\"，指学校的空箱子。"
+     "whyZh": "Yan 说 \"I can bring some on Thursday.\"，指学校的空箱子。",
+     "promptEn": "What will Yan bring, and when?",
+     "optionsEn": [
+      "Some empty boxes on Thursday",
+      "Lunch on Saturday",
+      "Pizza on Thursday"
+     ]
     },
     {
      "promptZh": "他们约好几点碰面？",
@@ -910,7 +1566,154 @@
       "十点"
      ],
      "answer": 0,
-     "whyZh": "Ben 说 \"let's meet at half past eight.\"。"
+     "whyZh": "Ben 说 \"let's meet at half past eight.\"。",
+     "promptEn": "What time do they agree to meet?",
+     "optionsEn": [
+      "Half past eight",
+      "Nine o'clock",
+      "Ten o'clock"
+     ]
+    }
+   ],
+   "sceneEn": "Ben moves into a new apartment next Saturday, and his friends plan how to help."
+  },
+  {
+   "after": 14,
+   "level": "L2",
+   "titleZh": "火车晚点了",
+   "sceneZh": "Yan、Nora 和 Mia 在车站赶去听音乐会，却发现火车晚点了。",
+   "sceneEn": "Yan, Nora and Mia are at the station on the way to a concert, but their train is late.",
+   "lines": [
+    {
+     "who": "nora",
+     "en": "Yan, look at the board. Our train is an hour late.",
+     "zh": "Yan，看那块板子。我们的火车晚点一个小时。"
+    },
+    {
+     "who": "yan",
+     "en": "An hour? The concert starts at seven. We'll miss the beginning.",
+     "zh": "一个小时？音乐会七点开始。我们会错过开头。"
+    },
+    {
+     "who": "mia",
+     "en": "Let me check something. There's a bus at five thirty.",
+     "zh": "我来查一下。五点半有一班大巴。"
+    },
+    {
+     "who": "nora",
+     "en": "How long is the bus ride?",
+     "zh": "大巴要坐多久？"
+    },
+    {
+     "who": "mia",
+     "en": "About fifty minutes. It's a little slower, but it leaves soon.",
+     "zh": "大约五十分钟。稍微慢一点，不过很快就发车。"
+    },
+    {
+     "who": "yan",
+     "en": "What about our train tickets? Can we still use them?",
+     "zh": "那我们的火车票呢？还能用吗？"
+    },
+    {
+     "who": "mia",
+     "en": "I'll ask the woman at the desk. Wait here with the bags.",
+     "zh": "我去问问柜台的女士。你们带着包在这儿等。"
+    },
+    {
+     "who": "nora",
+     "en": "Okay. Yan, do you have your phone? Mine is almost dead.",
+     "zh": "好。Yan，你带手机了吗？我的快没电了。"
+    },
+    {
+     "who": "yan",
+     "en": "Yes, here. Call the concert hall and say we'll be late.",
+     "zh": "带了，给你。给音乐厅打个电话，说我们会晚到。"
+    },
+    {
+     "who": "mia",
+     "en": "Good news! She says we can use our tickets on the bus.",
+     "zh": "好消息！她说我们可以用火车票坐大巴。"
+    },
+    {
+     "who": "nora",
+     "en": "Perfect! Let's run. The bus leaves from gate four.",
+     "zh": "太好了！快跑。大巴从四号口发车。"
+    },
+    {
+     "who": "yan",
+     "en": "Wait, I think I left my scarf on the bench!",
+     "zh": "等等，我好像把围巾落在长椅上了！"
+    },
+    {
+     "who": "mia",
+     "en": "I've got it. I'm holding it. Come on, run!",
+     "zh": "我拿着呢。快，跑！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "这段对话的主要问题是什么？",
+     "promptEn": "What is the main problem in this conversation?",
+     "options": [
+      "火车晚点，她们可能赶不上音乐会",
+      "她们的火车票丢了",
+      "音乐会被取消了"
+     ],
+     "optionsEn": [
+      "The train is late, and they may miss the concert",
+      "They lost their train tickets",
+      "The concert is cancelled"
+     ],
+     "answer": 0,
+     "whyZh": "Nora 说：Our train is an hour late。Yan 说：We'll miss the beginning."
+    },
+    {
+     "promptZh": "Mia 找到了什么办法？",
+     "promptEn": "What solution does Mia find?",
+     "options": [
+      "坐五点半的大巴",
+      "改天再去",
+      "打车去"
+     ],
+     "optionsEn": [
+      "Take the bus at five thirty",
+      "Go on another day",
+      "Take a taxi"
+     ],
+     "answer": 0,
+     "whyZh": "Mia 说：There's a bus at five thirty."
+    },
+    {
+     "promptZh": "柜台的女士怎么说火车票？",
+     "promptEn": "What does the woman at the desk say about the tickets?",
+     "options": [
+      "可以用火车票坐大巴",
+      "要重新买票",
+      "票已经过期了"
+     ],
+     "optionsEn": [
+      "They can use the train tickets on the bus",
+      "They must buy new tickets",
+      "The tickets are too old"
+     ],
+     "answer": 0,
+     "whyZh": "Mia 说：She says we can use our tickets on the bus."
+    },
+    {
+     "promptZh": "谁把东西落在了长椅上，现在是谁拿着？",
+     "promptEn": "Who left something on the bench, and who has it now?",
+     "options": [
+      "Yan 落下了围巾，Mia 拿着",
+      "Nora 落下了手机，Yan 拿着",
+      "Mia 落下了包，Nora 拿着"
+     ],
+     "optionsEn": [
+      "Yan left a scarf, and Mia has it",
+      "Nora left a phone, and Yan has it",
+      "Mia left a bag, and Nora has it"
+     ],
+     "answer": 0,
+     "whyZh": "Yan 说：I left my scarf on the bench! Mia 说：I've got it. I'm holding it."
     }
    ]
   }

@@ -858,7 +858,7 @@ test("cache-access failure reports a refused update rather than activating", asy
   assert.equal(env.activations, 0);
 });
 
-test("vocabulary narration is left out of the precache but other media stays in", async () => {
+test("vocabulary and listening narration are left out of the precache but other media stays in", async () => {
   const folder = await fixture();
   await mkdir(join(folder, "media/vocab/w"), { recursive: true });
   await mkdir(join(folder, "media/reader"), { recursive: true });
@@ -867,4 +867,8 @@ test("vocabulary narration is left out of the precache but other media stays in"
   const { assets } = await buildServiceWorker(folder);
   assert.ok(assets.includes("/media/reader/a.m4a"));
   assert.ok(!assets.some((path) => path.startsWith("/media/vocab/")));
+  await mkdir(join(folder, "media/listen/work"), { recursive: true });
+  await writeFile(join(folder, "media/listen/work/1-0.m4a"), "line");
+  const again = await buildServiceWorker(folder);
+  assert.ok(!again.assets.some((path) => path.startsWith("/media/listen/")));
 });

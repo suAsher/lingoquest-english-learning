@@ -8,10 +8,11 @@ async function listAssets(folder, root = folder) {
   const nested = await Promise.all(
     entries.map(async (entry) => {
       const path = join(folder, entry.name);
-      // Vocabulary narration (5,600+ files) is fetched on demand, not precached.
+      // Vocabulary and listening narration (8,000+ files) is fetched on demand: precaching
+      // it would make installing and updating slow and fragile on phones.
       if (
         entry.isDirectory() &&
-        entry.name === "vocab" &&
+        (entry.name === "vocab" || entry.name === "listen") &&
         folder.endsWith("media")
       )
         return [];

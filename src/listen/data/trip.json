@@ -102,7 +102,13 @@
       "她和朋友一起出发"
      ],
      "answer": 0,
-     "whyZh": "梅说 “This is my first trip alone.”，是第一次独自旅行。"
+     "whyZh": "梅说 “This is my first trip alone.”，是第一次独自旅行。",
+     "promptEn": "What is special about this trip for Mei?",
+     "optionsEn": [
+      "It is her first trip alone",
+      "It is her first time on a plane",
+      "She is going with friends"
+     ]
     },
     {
      "promptZh": "梅该怎么去登机口？",
@@ -112,7 +118,13 @@
       "一直走，然后右转"
      ],
      "answer": 0,
-     "whyZh": "工作人员说 “Go straight, then turn left.”。"
+     "whyZh": "工作人员说 “Go straight, then turn left.”。",
+     "promptEn": "How does Mei get to the gate?",
+     "optionsEn": [
+      "Go straight, then turn left",
+      "Turn right, then go upstairs",
+      "Go straight, then turn right"
+     ]
     }
    ],
    "dictation": [
@@ -223,7 +235,8 @@
      "term": "Got it",
      "zh": "明白了"
     }
-   ]
+   ],
+   "sceneEn": "Mei is travelling abroad alone for the first time and checks in at the airport desk."
   },
   {
    "n": 2,
@@ -302,7 +315,13 @@
       "附近有吃饭的地方吗；出门左转，很近"
      ],
      "answer": 2,
-     "whyZh": "梅问 “Is there a good place to eat near here?”，前台答 “Go out and turn left. It's very close.”。"
+     "whyZh": "梅问 “Is there a good place to eat near here?”，前台答 “Go out and turn left. It's very close.”。",
+     "promptEn": "What does Mei ask, and what does the desk say?",
+     "optionsEn": [
+      "Is there a bank near; turn right, far",
+      "When does breakfast start; seven o'clock",
+      "Is there food near; turn left, close"
+     ]
     },
     {
      "promptZh": "梅明天想去哪里？",
@@ -312,7 +331,13 @@
       "海边"
      ],
      "answer": 0,
-     "whyZh": "梅说 “Tomorrow I want to see the old town.”。"
+     "whyZh": "梅说 “Tomorrow I want to see the old town.”。",
+     "promptEn": "Where does Mei want to go tomorrow?",
+     "optionsEn": [
+      "The old town",
+      "The airport",
+      "The beach"
+     ]
     }
    ],
    "dictation": [
@@ -424,7 +449,8 @@
      "term": "Go up",
      "zh": "上楼"
     }
-   ]
+   ],
+   "sceneEn": "Mei arrives at the hotel in the evening and checks in at the front desk."
   },
   {
    "n": 3,
@@ -503,7 +529,13 @@
       "她们想找银行"
      ],
      "answer": 0,
-     "whyZh": "梅说 “I want to find the old town.”，莉娜说 “Me too!”。"
+     "whyZh": "梅说 “I want to find the old town.”，莉娜说 “Me too!”。",
+     "promptEn": "Why do Mei and Lena ask someone for the way?",
+     "optionsEn": [
+      "Both are lost and want the old town",
+      "They want to find the train station",
+      "They want to find a bank"
+     ]
     },
     {
      "promptZh": "路人是怎么指路的？",
@@ -513,7 +545,13 @@
       "一直往前走就到"
      ],
      "answer": 1,
-     "whyZh": "路人说 “Go back, then turn right at the bank.”。"
+     "whyZh": "路人说 “Go back, then turn right at the bank.”。",
+     "promptEn": "How does the person show the way?",
+     "optionsEn": [
+      "Turn left, then cross the river",
+      "Go back and turn right at the bank",
+      "Go straight and you will see it"
+     ]
     }
    ],
    "dictation": [
@@ -620,7 +658,8 @@
      "term": "by the way",
      "zh": "顺便说一下"
     }
-   ]
+   ],
+   "sceneEn": "Mei looks for the old town with a map but gets more and more lost, and meets another visitor."
   },
   {
    "n": 4,
@@ -699,7 +738,13 @@
       "只要了米饭和水"
      ],
      "answer": 0,
-     "whyZh": "梅说 “I'll have that” 指鱼和鸡蛋做的汤，还要了 “some rice” 和 “tea”。"
+     "whyZh": "梅说 “I'll have that” 指鱼和鸡蛋做的汤，还要了 “some rice” 和 “tea”。",
+     "promptEn": "What did Mei order for her meal at the small restaurant with Lena?",
+     "optionsEn": [
+      "Fish and egg soup, rice and tea",
+      "Chicken soup and a cup of coffee",
+      "Only some rice and a little water"
+     ]
     },
     {
      "promptZh": "莉娜明天打算做什么？",
@@ -709,7 +754,13 @@
       "回家"
      ],
      "answer": 0,
-     "whyZh": "莉娜说 “Tomorrow I'm taking the train to the coast.”。"
+     "whyZh": "莉娜说 “Tomorrow I'm taking the train to the coast.”。",
+     "promptEn": "What does Lena plan to do tomorrow?",
+     "optionsEn": [
+      "Take a train to the beach by the sea",
+      "Go to see the old market in town",
+      "Go back to her home in the city"
+     ]
     }
    ],
    "dictation": [
@@ -820,7 +871,8 @@
      "term": "No problem",
      "zh": "没问题"
     }
-   ]
+   ],
+   "sceneEn": "Mei and Lena go into a local restaurant, but they cannot read the menu."
   },
   {
    "n": 5,
@@ -914,7 +966,13 @@
       "被人偷走，再也找不回来"
      ],
      "answer": 1,
-     "whyZh": "工作人员说 “Someone gave us a blue bag ten minutes ago.”，并确认 “That's the one!”。"
+     "whyZh": "工作人员说 “Someone gave us a blue bag ten minutes ago.”，并确认 “That's the one!”。",
+     "promptEn": "What happened to Mei's bag in the end?",
+     "optionsEn": [
+      "She found it by the ticket machine",
+      "Someone found it and gave it to information",
+      "It was stolen and never found"
+     ]
     },
     {
      "promptZh": "梅的包里有什么？",
@@ -924,7 +982,13 @@
       "手机、钱和火车票"
      ],
      "answer": 0,
-     "whyZh": "梅说 “A passport, some money, and a lot of chocolate.”。"
+     "whyZh": "梅说 “A passport, some money, and a lot of chocolate.”。",
+     "promptEn": "What is in Mei's bag?",
+     "optionsEn": [
+      "Passport, some money and lots of chocolate",
+      "Passport, a map and tea",
+      "Phone, money and a train ticket"
+     ]
     }
    ],
    "dictation": [
@@ -1036,7 +1100,8 @@
      "term": "found",
      "zh": "找到（过去式）"
     }
-   ]
+   ],
+   "sceneEn": "At the train station, Mei turns around and her small bag is gone."
   },
   {
    "n": 6,
@@ -1125,7 +1190,13 @@
       "班次被取消了"
      ],
      "answer": 1,
-     "whyZh": "售票员说 “the four o'clock train is an hour late”。"
+     "whyZh": "售票员说 “the four o'clock train is an hour late”。",
+     "promptEn": "What is wrong with the train?",
+     "optionsEn": [
+      "The tickets are sold out",
+      "It is one hour late",
+      "The train was cancelled"
+     ]
     },
     {
      "promptZh": "最后莉娜向梅提议做什么？",
@@ -1135,7 +1206,13 @@
       "改坐慢车"
      ],
      "answer": 0,
-     "whyZh": "莉娜说 “I'm doing a day tour tomorrow. Why don't you join me?”。"
+     "whyZh": "莉娜说 “I'm doing a day tour tomorrow. Why don't you join me?”。",
+     "promptEn": "What does Lena suggest at the end?",
+     "optionsEn": [
+      "Join a day tour tomorrow",
+      "Have lunch at a coffee shop",
+      "Take the slow train"
+     ]
     }
    ],
    "dictation": [
@@ -1250,7 +1327,8 @@
      "term": "tour",
      "zh": "旅游团"
     }
-   ]
+   ],
+   "sceneEn": "Mei and Lena buy tickets to the beach at the ticket window, but hear that the train is late."
   },
   {
    "n": 7,
@@ -1339,7 +1417,13 @@
       "她的包丢了"
      ],
      "answer": 0,
-     "whyZh": "梅说 “I almost missed the bus. I woke up late.”。"
+     "whyZh": "梅说 “I almost missed the bus. I woke up late.”。",
+     "promptEn": "Why did Mei almost miss the bus?",
+     "optionsEn": [
+      "She got up late in the morning",
+      "She got lost again",
+      "She lost her bag"
+     ]
     },
     {
      "promptZh": "关于旅行，莉娜说了什么？",
@@ -1349,7 +1433,13 @@
       "她觉得一个人旅行最好"
      ],
      "answer": 0,
-     "whyZh": "莉娜说 “I travel alone a lot, but it's more fun with a friend.”。"
+     "whyZh": "莉娜说 “I travel alone a lot, but it's more fun with a friend.”。",
+     "promptEn": "What does Lena say about travel?",
+     "optionsEn": [
+      "She often travels alone, but friends are more fun",
+      "It is her first long trip",
+      "She thinks travelling alone is best"
+     ]
     }
    ],
    "dictation": [
@@ -1466,7 +1556,8 @@
      "term": "missed",
      "zh": "错过（过去式）"
     }
-   ]
+   ],
+   "sceneEn": "Mei and Lena join a day tour and visit an old castle on the mountain."
   },
   {
    "n": 8,
@@ -1555,7 +1646,13 @@
       "太贵了"
      ],
      "answer": 1,
-     "whyZh": "梅说 “I'm afraid they'll break in my bag.”。"
+     "whyZh": "梅说 “I'm afraid they'll break in my bag.”。",
+     "promptEn": "Why didn't Mei buy a cup as a gift?",
+     "optionsEn": [
+      "It was too heavy",
+      "She feared it would break in her bag",
+      "It was too expensive"
+     ]
     },
     {
      "promptZh": "莉娜临别时对梅说了什么？",
@@ -1565,7 +1662,13 @@
       "下周去看梅"
      ],
      "answer": 0,
-     "whyZh": "莉娜说 “Send me a message when you get home. Next time, we travel together!”。"
+     "whyZh": "莉娜说 “Send me a message when you get home. Next time, we travel together!”。",
+     "promptEn": "What does Lena say to Mei at the end?",
+     "optionsEn": [
+      "Message when home, travel together next time",
+      "Please stay here tomorrow",
+      "I will visit you next week"
+     ]
     }
    ],
    "dictation": [
@@ -1680,6 +1783,1365 @@
     {
      "term": "scared",
      "zh": "害怕的"
+    }
+   ],
+   "sceneEn": "On the last night of the trip, Mei buys gifts for her family and says goodbye to Lena."
+  },
+  {
+   "n": 9,
+   "titleZh": "视频里的计划",
+   "titleEn": "Planning on a Video Call",
+   "level": "L2",
+   "sceneZh": "几个月后，梅和莉娜通过视频通话计划第二次旅行。",
+   "sceneEn": "Months later, Mei and Lena plan a second trip together on a video call.",
+   "lines": [
+    {
+     "who": "lena",
+     "en": "Can you hear me? I think my sound is bad.",
+     "zh": "你能听到我吗？我觉得我这边声音不好。"
+    },
+    {
+     "who": "mei",
+     "en": "Yes, I can hear you now. Hi, Lena! Long time no see!",
+     "zh": "能听到了。嗨，莉娜！好久不见！"
+    },
+    {
+     "who": "lena",
+     "en": "It's been six months! You look great.",
+     "zh": "已经六个月了！你看起来真棒。"
+    },
+    {
+     "who": "mei",
+     "en": "Thanks! So, are we really doing this? A second trip?",
+     "zh": "谢谢！所以我们真的要去吗？第二次旅行？"
+    },
+    {
+     "who": "lena",
+     "en": "Of course! I found a nice lake in the north.",
+     "zh": "当然！我在北边找到一个漂亮的湖。"
+    },
+    {
+     "who": "mei",
+     "en": "A lake? Is it far from the airport?",
+     "zh": "湖？离机场远吗？"
+    },
+    {
+     "who": "lena",
+     "en": "About two hours by car. We'll need to rent one.",
+     "zh": "开车大约两小时。我们得租一辆车。"
+    },
+    {
+     "who": "mei",
+     "en": "I can drive, but I haven't driven abroad before.",
+     "zh": "我会开车，但我以前没在国外开过。"
+    },
+    {
+     "who": "lena",
+     "en": "Don't worry. I'll drive, and you can read the map.",
+     "zh": "别担心。我来开，你来看地图。"
+    },
+    {
+     "who": "mei",
+     "en": "Oh no. You remember what happened last time with maps.",
+     "zh": "天哪。你还记得上次地图的事吧。"
+    },
+    {
+     "who": "lena",
+     "en": "Ha! This time we'll use the phone. Which week is good for you?",
+     "zh": "哈！这次我们用手机。你哪个星期方便？"
+    },
+    {
+     "who": "mei",
+     "en": "How about the first week of May? I can ask for time off.",
+     "zh": "五月第一周怎么样？我可以请假。"
+    },
+    {
+     "who": "lena",
+     "en": "Perfect. I'll book the flights tonight. Wait, you froze!",
+     "zh": "太好了。我今晚订机票。等等，你画面卡住了！"
+    },
+    {
+     "who": "mei",
+     "en": "Sorry! Can you hear me? The internet is slow today.",
+     "zh": "抱歉！你能听到我吗？今天网很慢。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "莉娜想去哪里旅行？",
+     "promptEn": "Where does Lena want to go?",
+     "options": [
+      "北边的一个湖",
+      "海边的小城",
+      "山上的城堡"
+     ],
+     "optionsEn": [
+      "To a lake in the north",
+      "To a town by the sea",
+      "To a castle in the hills"
+     ],
+     "answer": 0,
+     "whyZh": "莉娜说 “I found a nice lake in the north.”。"
+    },
+    {
+     "promptZh": "她们打算怎么从机场去那里？",
+     "promptEn": "How will they get there from the airport?",
+     "options": [
+      "租车，莉娜开",
+      "坐火车",
+      "梅开车，莉娜看地图"
+     ],
+     "optionsEn": [
+      "Rent a car, and Lena drives",
+      "Take a train",
+      "Mei drives, and Lena reads the map"
+     ],
+     "answer": 0,
+     "whyZh": "莉娜说 “We'll need to rent one.” 和 “I'll drive, and you can read the map.”。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 6,
+     "blanks": [
+      "hours",
+      "rent"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "phone",
+      "week"
+     ]
+    },
+    {
+     "line": 11,
+     "blanks": [
+      "first",
+      "May"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "How about …?",
+     "zh": "提出建议：……怎么样？",
+     "examples": [
+      {
+       "en": "How about Friday night?",
+       "zh": "周五晚上怎么样？"
+      },
+      {
+       "en": "How about a walk after lunch?",
+       "zh": "午饭后去散散步怎么样？"
+      },
+      {
+       "en": "How about we meet at six?",
+       "zh": "我们六点见怎么样？"
+      }
+     ]
+    },
+    {
+     "en": "We'll need to …",
+     "zh": "说明接下来必须做的事：我们得……",
+     "examples": [
+      {
+       "en": "We'll need to leave early.",
+       "zh": "我们得早点出发。"
+      },
+      {
+       "en": "You'll need to bring a coat.",
+       "zh": "你得带件外套。"
+      },
+      {
+       "en": "I need to call my mother first.",
+       "zh": "我得先给妈妈打个电话。"
+      }
+     ]
+    },
+    {
+     "en": "It's been …",
+     "zh": "表示已经过了一段时间：已经……了",
+     "examples": [
+      {
+       "en": "It's been a long week.",
+       "zh": "这一周真漫长。"
+      },
+      {
+       "en": "It's been two years since school.",
+       "zh": "毕业已经两年了。"
+      },
+      {
+       "en": "It's been so hot today.",
+       "zh": "今天一直很热。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "lake",
+     "zh": "湖"
+    },
+    {
+     "term": "rent",
+     "zh": "租"
+    },
+    {
+     "term": "drive",
+     "zh": "开车"
+    },
+    {
+     "term": "abroad",
+     "zh": "在国外"
+    },
+    {
+     "term": "book",
+     "zh": "预订"
+    },
+    {
+     "term": "froze",
+     "zh": "卡住了"
+    },
+    {
+     "term": "time off",
+     "zh": "请假"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titleZh": "在租车柜台",
+   "titleEn": "The Rental Desk",
+   "level": "L2",
+   "sceneZh": "梅和莉娜到了机场，在租车柜台取车。",
+   "sceneEn": "Mei and Lena arrive at the airport and pick up their rental car at the desk.",
+   "lines": [
+    {
+     "who": "tom",
+     "en": "Good afternoon! Are you here to pick up a car?",
+     "zh": "下午好！你们是来取车的吗？"
+    },
+    {
+     "who": "lena",
+     "en": "Yes. I booked a small one under the name Lena.",
+     "zh": "是的。我用莉娜的名字订了一辆小车。"
+    },
+    {
+     "who": "tom",
+     "en": "Found it. I'll need your licence and a card, please.",
+     "zh": "找到了。请给我你的驾照和一张卡。"
+    },
+    {
+     "who": "lena",
+     "en": "Here you are. Can we add a second driver?",
+     "zh": "给你。我们能再加一位司机吗？"
+    },
+    {
+     "who": "tom",
+     "en": "Sure. It's ten dollars extra each day. Is the other driver here?",
+     "zh": "可以。每天加十美元。另一位司机在吗？"
+    },
+    {
+     "who": "mei",
+     "en": "That's me! Here's my licence. I'm a bit nervous about driving here.",
+     "zh": "是我！这是我的驾照。我有点担心在这里开车。"
+    },
+    {
+     "who": "tom",
+     "en": "Don't worry. The roads are quiet. Just keep to the right.",
+     "zh": "别担心。路上车很少。靠右开就行。"
+    },
+    {
+     "who": "lena",
+     "en": "What about the fuel? Do we bring the car back full?",
+     "zh": "油呢？还车时要加满吗？"
+    },
+    {
+     "who": "tom",
+     "en": "Yes, please bring it back with a full tank, or we'll charge you.",
+     "zh": "是的，请加满油再还，否则我们会收费。"
+    },
+    {
+     "who": "mei",
+     "en": "Got it. And what if something goes wrong on the road?",
+     "zh": "明白了。那路上要是出了问题怎么办？"
+    },
+    {
+     "who": "tom",
+     "en": "Call the number on the key. Someone will come and help you.",
+     "zh": "打钥匙上的电话。会有人来帮你们。"
+    },
+    {
+     "who": "lena",
+     "en": "Great. Is there anything else we should know?",
+     "zh": "太好了。还有什么我们该知道的吗？"
+    },
+    {
+     "who": "tom",
+     "en": "Check the car for marks before you leave. Take some photos.",
+     "zh": "离开前检查一下车身有没有划痕，拍几张照片。"
+    },
+    {
+     "who": "mei",
+     "en": "Good idea. Lena, you take the front, and I'll take the back.",
+     "zh": "好主意。莉娜，你拍前面，我拍后面。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "梅为什么也要交驾照？",
+     "promptEn": "Why does Mei give her licence too?",
+     "options": [
+      "她是第二位司机",
+      "她要自己租一辆车",
+      "莉娜忘了带驾照"
+     ],
+     "optionsEn": [
+      "She is the second driver",
+      "She wants to rent her own car",
+      "Lena forgot hers"
+     ],
+     "answer": 0,
+     "whyZh": "莉娜问 “Can we add a second driver?”，梅说 “That's me! Here's my licence.”。"
+    },
+    {
+     "promptZh": "还车时汤姆提醒她们要做什么？",
+     "promptEn": "What does Tom tell them to do when they return the car?",
+     "options": [
+      "把油加满",
+      "把车洗干净",
+      "给他拍照片"
+     ],
+     "optionsEn": [
+      "Fill the tank",
+      "Wash the car",
+      "Send him photos"
+     ],
+     "answer": 0,
+     "whyZh": "汤姆说 “bring it back with a full tank, or we'll charge you.”。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "licence",
+      "card"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "extra",
+      "driver"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "Check",
+      "marks"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can we …?",
+     "zh": "礼貌地征求同意：我们可以……吗？",
+     "examples": [
+      {
+       "en": "Can we sit by the window?",
+       "zh": "我们可以坐窗边吗？"
+      },
+      {
+       "en": "Can we pay by card?",
+       "zh": "我们可以刷卡吗？"
+      },
+      {
+       "en": "Can we leave our bags here?",
+       "zh": "我们可以把包放这儿吗？"
+      }
+     ]
+    },
+    {
+     "en": "What if …?",
+     "zh": "担心某种情况：要是……怎么办？",
+     "examples": [
+      {
+       "en": "What if it rains tomorrow?",
+       "zh": "要是明天下雨怎么办？"
+      },
+      {
+       "en": "What if the train is late?",
+       "zh": "要是火车晚点怎么办？"
+      },
+      {
+       "en": "What if we can't find the hotel?",
+       "zh": "要是我们找不到酒店怎么办？"
+      }
+     ]
+    },
+    {
+     "en": "Before you …",
+     "zh": "提醒对方在做某事之前先……",
+     "examples": [
+      {
+       "en": "Before you go, take an umbrella.",
+       "zh": "走之前带把伞。"
+      },
+      {
+       "en": "Call me before you leave.",
+       "zh": "你出门前给我打电话。"
+      },
+      {
+       "en": "Read the sign before you park.",
+       "zh": "停车前先看看标志。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "licence",
+     "zh": "驾照"
+    },
+    {
+     "term": "card",
+     "zh": "卡"
+    },
+    {
+     "term": "extra",
+     "zh": "额外的"
+    },
+    {
+     "term": "driver",
+     "zh": "司机"
+    },
+    {
+     "term": "fuel",
+     "zh": "油"
+    },
+    {
+     "term": "tank",
+     "zh": "油箱"
+    },
+    {
+     "term": "charge",
+     "zh": "收费"
+    },
+    {
+     "term": "marks",
+     "zh": "划痕"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "titleZh": "乡间公路上的爆胎",
+   "titleEn": "A Flat Tyre",
+   "level": "L2",
+   "sceneZh": "在乡间公路上，车胎突然爆了，两个人向路过的陌生人求助。",
+   "sceneEn": "On a quiet country road, the car gets a flat tyre, and a stranger stops to help.",
+   "lines": [
+    {
+     "who": "lena",
+     "en": "Did you hear that noise? Something is wrong with the car.",
+     "zh": "你听到那个声音了吗？车好像出问题了。"
+    },
+    {
+     "who": "mei",
+     "en": "The car is pulling to the left. I think it's a flat tyre.",
+     "zh": "车一直往左偏。我觉得是爆胎了。"
+    },
+    {
+     "who": "lena",
+     "en": "Great. We're on an empty road, and there's no signal.",
+     "zh": "太好了。我们在一条没人的路上，还没有信号。"
+    },
+    {
+     "who": "mei",
+     "en": "Look, someone is coming on a tractor! Let's wave.",
+     "zh": "看，有人开着拖拉机来了！我们挥手吧。"
+    },
+    {
+     "who": "tom",
+     "en": "Hello there! Is everything all right?",
+     "zh": "你们好！一切都还好吗？"
+    },
+    {
+     "who": "lena",
+     "en": "Not really. We have a flat tyre, and we don't know how to change it.",
+     "zh": "不太好。我们爆胎了，而且不会换。"
+    },
+    {
+     "who": "tom",
+     "en": "No problem. I've done it a thousand times. Do you have a spare?",
+     "zh": "没问题。我换过上千次了。你们有备胎吗？"
+    },
+    {
+     "who": "mei",
+     "en": "I think so. It should be in the back, under the floor.",
+     "zh": "应该有。应该在后面，地板下面。"
+    },
+    {
+     "who": "tom",
+     "en": "Found it. Could you hold the light while I work?",
+     "zh": "找到了。我干活的时候你能帮我拿着灯吗？"
+    },
+    {
+     "who": "mei",
+     "en": "Of course. Wow, you're really quick!",
+     "zh": "当然。哇，你真快！"
+    },
+    {
+     "who": "tom",
+     "en": "Thirty years of practice. There, all done. Drive slowly for now.",
+     "zh": "三十年的经验。好了，弄完了。现在先慢点开。"
+    },
+    {
+     "who": "lena",
+     "en": "Thank you so much! How can we thank you?",
+     "zh": "太感谢了！我们该怎么谢你呢？"
+    },
+    {
+     "who": "tom",
+     "en": "Just enjoy my country. And get that tyre fixed in town.",
+     "zh": "好好享受我的国家吧。还有，到镇上把那个轮胎修好。"
+    },
+    {
+     "who": "mei",
+     "en": "We will. Lena, next time I'll learn how to do it myself.",
+     "zh": "我们会的。莉娜，下次我要学会自己换。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "车出了什么问题？",
+     "promptEn": "What is wrong with the car?",
+     "options": [
+      "轮胎爆了",
+      "没油了",
+      "发动机坏了"
+     ],
+     "optionsEn": [
+      "It has a flat tyre",
+      "It has no fuel",
+      "The engine is broken"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 “I think it's a flat tyre.”。"
+    },
+    {
+     "promptZh": "汤姆最后让她们做什么？",
+     "promptEn": "What does Tom tell them to do at the end?",
+     "options": [
+      "到镇上把轮胎修好",
+      "请他吃晚饭",
+      "在路边等一个小时"
+     ],
+     "optionsEn": [
+      "Get the tyre fixed in town",
+      "Buy him dinner",
+      "Wait by the road for an hour"
+     ],
+     "answer": 0,
+     "whyZh": "汤姆说 “get that tyre fixed in town.”，并让她们先慢点开。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "pulling",
+      "flat"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "tyre",
+      "change"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "practice",
+      "slowly"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I think …",
+     "zh": "表达自己的看法或猜测：我想/我觉得……",
+     "examples": [
+      {
+       "en": "I think it's too late.",
+       "zh": "我觉得太晚了。"
+      },
+      {
+       "en": "I think she is at home.",
+       "zh": "我想她在家。"
+      },
+      {
+       "en": "I think we should go now.",
+       "zh": "我觉得我们该走了。"
+      }
+     ]
+    },
+    {
+     "en": "Could you …?",
+     "zh": "礼貌地请别人帮忙：你能……吗？",
+     "examples": [
+      {
+       "en": "Could you open the door?",
+       "zh": "你能帮我开一下门吗？"
+      },
+      {
+       "en": "Could you say that again?",
+       "zh": "你能再说一遍吗？"
+      },
+      {
+       "en": "Could you take our photo?",
+       "zh": "你能帮我们拍张照吗？"
+      }
+     ]
+    },
+    {
+     "en": "know how to …",
+     "zh": "表示会做某事：知道怎么……",
+     "examples": [
+      {
+       "en": "I know how to cook rice.",
+       "zh": "我会煮米饭。"
+      },
+      {
+       "en": "Do you know how to swim?",
+       "zh": "你会游泳吗？"
+      },
+      {
+       "en": "She doesn't know how to use it.",
+       "zh": "她不知道怎么用它。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "flat tyre",
+     "zh": "爆胎"
+    },
+    {
+     "term": "signal",
+     "zh": "信号"
+    },
+    {
+     "term": "tractor",
+     "zh": "拖拉机"
+    },
+    {
+     "term": "wave",
+     "zh": "挥手"
+    },
+    {
+     "term": "spare",
+     "zh": "备用的"
+    },
+    {
+     "term": "change",
+     "zh": "更换"
+    },
+    {
+     "term": "hold",
+     "zh": "拿着"
+    },
+    {
+     "term": "fixed",
+     "zh": "修好的"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "titleZh": "寄宿家庭的晚餐",
+   "titleEn": "Dinner with a Host Family",
+   "level": "L2",
+   "sceneZh": "梅和莉娜受邀到当地一户人家吃晚饭。",
+   "sceneEn": "Mei and Lena are invited to dinner at the home of a local family.",
+   "lines": [
+    {
+     "who": "ana",
+     "en": "Welcome, welcome! Please come in. You must be tired.",
+     "zh": "欢迎，欢迎！请进。你们一定累了。"
+    },
+    {
+     "who": "lena",
+     "en": "Thank you for having us. Your house is lovely!",
+     "zh": "谢谢你们邀请我们。你们的家真漂亮！"
+    },
+    {
+     "who": "mei",
+     "en": "We brought some tea from my country. It's a small gift.",
+     "zh": "我们带了一些我家乡的茶。是一点小礼物。"
+    },
+    {
+     "who": "ana",
+     "en": "How kind! Tom, come and meet our guests.",
+     "zh": "真贴心！汤姆，过来见见我们的客人。"
+    },
+    {
+     "who": "tom",
+     "en": "Hello! Dinner is almost ready. Please sit down.",
+     "zh": "你们好！晚饭快好了。请坐。"
+    },
+    {
+     "who": "mei",
+     "en": "It smells wonderful. What are we having?",
+     "zh": "好香啊。我们吃什么？"
+    },
+    {
+     "who": "ana",
+     "en": "Lamb soup, bread, and my special apple cake.",
+     "zh": "羊肉汤、面包，还有我拿手的苹果蛋糕。"
+    },
+    {
+     "who": "lena",
+     "en": "Mmm. I could eat the whole cake myself.",
+     "zh": "嗯。我一个人就能吃完整个蛋糕。"
+    },
+    {
+     "who": "tom",
+     "en": "Please help yourself. Mei, would you like some more soup?",
+     "zh": "别客气，自己拿。梅，你要再来点汤吗？"
+    },
+    {
+     "who": "mei",
+     "en": "Yes, please. It's the best soup I've ever had.",
+     "zh": "好的，谢谢。这是我喝过最好喝的汤。"
+    },
+    {
+     "who": "ana",
+     "en": "You're too kind. Is there any food you can't eat?",
+     "zh": "你太客气了。有什么东西你们不能吃吗？"
+    },
+    {
+     "who": "mei",
+     "en": "Not really, but I can't eat very spicy food.",
+     "zh": "没有，不过我不能吃太辣的。"
+    },
+    {
+     "who": "ana",
+     "en": "Don't worry, nothing here is spicy. Tom hates it too.",
+     "zh": "别担心，这里没有辣的。汤姆也不喜欢辣。"
+    },
+    {
+     "who": "tom",
+     "en": "It's true. My mouth is not strong. Now, who wants cake?",
+     "zh": "是真的。我的嘴不耐辣。好了，谁要蛋糕？"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "梅和莉娜给主人带了什么礼物？",
+     "promptEn": "What gift do Mei and Lena bring?",
+     "options": [
+      "一些茶",
+      "一个蛋糕",
+      "一些面包"
+     ],
+     "optionsEn": [
+      "Some tea",
+      "A cake",
+      "Some bread"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 “We brought some tea from my country.”。"
+    },
+    {
+     "promptZh": "梅对食物有什么要求？",
+     "promptEn": "What does Mei say about food?",
+     "options": [
+      "她不能吃太辣的",
+      "她什么都不能吃",
+      "她不喜欢汤"
+     ],
+     "optionsEn": [
+      "She can't eat very spicy food",
+      "She can't eat anything",
+      "She does not like soup"
+     ],
+     "answer": 0,
+     "whyZh": "梅说 “I can't eat very spicy food.”，安娜说这里没有辣的。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "brought",
+      "gift"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "help",
+      "soup"
+     ]
+    },
+    {
+     "line": 11,
+     "blanks": [
+      "spicy",
+      "food"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Thank you for …",
+     "zh": "感谢对方做的事：谢谢你……",
+     "examples": [
+      {
+       "en": "Thank you for your help.",
+       "zh": "谢谢你的帮助。"
+      },
+      {
+       "en": "Thank you for coming today.",
+       "zh": "谢谢你今天来。"
+      },
+      {
+       "en": "Thank you for the lovely dinner.",
+       "zh": "谢谢你们美好的晚餐。"
+      }
+     ]
+    },
+    {
+     "en": "Would you like …?",
+     "zh": "礼貌地问对方要不要：你想要……吗？",
+     "examples": [
+      {
+       "en": "Would you like some tea?",
+       "zh": "你想喝点茶吗？"
+      },
+      {
+       "en": "Would you like to sit here?",
+       "zh": "你想坐这里吗？"
+      },
+      {
+       "en": "Would you like another cup?",
+       "zh": "你想再来一杯吗？"
+      }
+     ]
+    },
+    {
+     "en": "the best … I've ever had",
+     "zh": "夸奖：这是我……最好的一次",
+     "examples": [
+      {
+       "en": "This is the best cake I've ever had.",
+       "zh": "这是我吃过最好吃的蛋糕。"
+      },
+      {
+       "en": "It's the best trip I've ever had.",
+       "zh": "这是我最棒的一次旅行。"
+      },
+      {
+       "en": "She is the best teacher I have ever had.",
+       "zh": "她是我遇到过最好的老师。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "guests",
+     "zh": "客人"
+    },
+    {
+     "term": "lovely",
+     "zh": "可爱的"
+    },
+    {
+     "term": "gift",
+     "zh": "礼物"
+    },
+    {
+     "term": "lamb",
+     "zh": "羊肉"
+    },
+    {
+     "term": "help yourself",
+     "zh": "请自便"
+    },
+    {
+     "term": "spicy",
+     "zh": "辣的"
+    },
+    {
+     "term": "kind",
+     "zh": "好心的"
+    },
+    {
+     "term": "tired",
+     "zh": "累的"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "titleZh": "博物馆门票的误会",
+   "titleEn": "The Ticket Mix-up",
+   "level": "L2",
+   "sceneZh": "在博物馆门口，梅和莉娜发现网上订的票日期不对。",
+   "sceneEn": "At the museum door, Mei and Lena find that their online tickets are for the wrong day.",
+   "lines": [
+    {
+     "who": "mei",
+     "en": "Excuse me, we booked two tickets online for ten o'clock.",
+     "zh": "打扰一下，我们在网上订了两张十点的票。"
+    },
+    {
+     "who": "ana",
+     "en": "Let me check. I only see tickets for tomorrow.",
+     "zh": "我查一下。我只看到明天的票。"
+    },
+    {
+     "who": "lena",
+     "en": "Tomorrow? That can't be right. Mei, show her the email.",
+     "zh": "明天？不可能。梅，给她看邮件。"
+    },
+    {
+     "who": "mei",
+     "en": "Here. Oh no. It says Friday, not Thursday.",
+     "zh": "给。天哪。上面写的是周五，不是周四。"
+    },
+    {
+     "who": "lena",
+     "en": "Mei! You picked the wrong day?",
+     "zh": "梅！你选错日子了？"
+    },
+    {
+     "who": "mei",
+     "en": "I'm so sorry. I clicked too fast. It's my mistake.",
+     "zh": "对不起。我点得太快了。是我的错。"
+    },
+    {
+     "who": "ana",
+     "en": "Don't worry. It happens a lot. Let me see what I can do.",
+     "zh": "别担心。这种事常有。我看看能怎么办。"
+    },
+    {
+     "who": "lena",
+     "en": "We only have today. Our flight is on Friday morning.",
+     "zh": "我们只有今天。我们周五早上的飞机。"
+    },
+    {
+     "who": "ana",
+     "en": "Hmm. The ten o'clock tour is full, but there are places at noon.",
+     "zh": "嗯。十点那场满了，不过中午还有位子。"
+    },
+    {
+     "who": "mei",
+     "en": "We can wait. Can we change the tickets without paying more?",
+     "zh": "我们可以等。能不多付钱改票吗？"
+    },
+    {
+     "who": "ana",
+     "en": "Yes, this time it's free. But next time, please check the date.",
+     "zh": "可以，这次免费。不过下次请核对日期。"
+    },
+    {
+     "who": "lena",
+     "en": "Thank you! Mei, you're buying lunch while we wait.",
+     "zh": "谢谢你！梅，我们等的时候你请吃午饭。"
+    },
+    {
+     "who": "mei",
+     "en": "Deal. It's the least I can do.",
+     "zh": "一言为定。这是我至少该做的。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "票出了什么问题？",
+     "promptEn": "What is wrong with the tickets?",
+     "options": [
+      "日期订错了，订成了明天",
+      "订成了别的博物馆",
+      "只订了一张"
+     ],
+     "optionsEn": [
+      "They are for the wrong day",
+      "They are for another museum",
+      "Only one ticket was booked"
+     ],
+     "answer": 0,
+     "whyZh": "安娜说 “I only see tickets for tomorrow.”，梅发现 “It says Friday, not Thursday.”。"
+    },
+    {
+     "promptZh": "最后安娜怎么解决问题？",
+     "promptEn": "How does Ana solve the problem?",
+     "options": [
+      "免费改成中午的票",
+      "让她们明天再来",
+      "让她们补差价"
+     ],
+     "optionsEn": [
+      "She changes them to noon tickets for free",
+      "She asks them to come back tomorrow",
+      "She asks them to pay more"
+     ],
+     "answer": 0,
+     "whyZh": "安娜说 “there are places at noon” 和 “this time it's free.”。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "booked",
+      "tickets"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "tour",
+      "noon"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "change",
+      "paying"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Let me …",
+     "zh": "主动说自己来做：让我……",
+     "examples": [
+      {
+       "en": "Let me help you with that.",
+       "zh": "让我来帮你。"
+      },
+      {
+       "en": "Let me think for a minute.",
+       "zh": "让我想一想。"
+      },
+      {
+       "en": "Let me know when you arrive.",
+       "zh": "你到了告诉我一声。"
+      }
+     ]
+    },
+    {
+     "en": "without …ing",
+     "zh": "表示不做某事就做另一件事：不……就……",
+     "examples": [
+      {
+       "en": "He left without saying goodbye.",
+       "zh": "他没说再见就走了。"
+      },
+      {
+       "en": "You can enter without paying.",
+       "zh": "你可以不付钱就进去。"
+      },
+      {
+       "en": "Don't go out without wearing a coat.",
+       "zh": "别不穿外套就出门。"
+      }
+     ]
+    },
+    {
+     "en": "It says …",
+     "zh": "说明文字或标志上写着什么：上面写着……",
+     "examples": [
+      {
+       "en": "It says the shop opens at nine.",
+       "zh": "上面写着商店九点开门。"
+      },
+      {
+       "en": "It says no parking here.",
+       "zh": "标志上写着禁止停车。"
+      },
+      {
+       "en": "It says here that dinner is free.",
+       "zh": "这里写着晚餐免费。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "booked",
+     "zh": "预订了"
+    },
+    {
+     "term": "online",
+     "zh": "在网上"
+    },
+    {
+     "term": "email",
+     "zh": "电子邮件"
+    },
+    {
+     "term": "mistake",
+     "zh": "错误"
+    },
+    {
+     "term": "tour",
+     "zh": "参观团"
+    },
+    {
+     "term": "noon",
+     "zh": "中午"
+    },
+    {
+     "term": "date",
+     "zh": "日期"
+    },
+    {
+     "term": "free",
+     "zh": "免费的"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "titleZh": "错过的航班",
+   "titleEn": "Missing the Flight",
+   "level": "L2",
+   "sceneZh": "她们在机场错过了回家的航班，只好改签。",
+   "sceneEn": "Mei and Lena miss their flight home and ask the airline desk for help.",
+   "lines": [
+    {
+     "who": "mei",
+     "en": "Lena, look at the board. Our flight says closed!",
+     "zh": "莉娜，看看屏幕。我们的航班显示已关闭！"
+    },
+    {
+     "who": "lena",
+     "en": "No way! That bus was twenty minutes late.",
+     "zh": "不会吧！那班公交晚了二十分钟。"
+    },
+    {
+     "who": "mei",
+     "en": "And I stopped to buy chocolate. This is partly my fault.",
+     "zh": "我还停下来买了巧克力。这有一部分是我的错。"
+    },
+    {
+     "who": "lena",
+     "en": "Partly? Never mind. Let's ask at the desk.",
+     "zh": "一部分？算了。我们去柜台问问。"
+    },
+    {
+     "who": "tom",
+     "en": "Good morning. How can I help you?",
+     "zh": "早上好。有什么能帮你们的吗？"
+    },
+    {
+     "who": "lena",
+     "en": "We missed our flight home. Is there another one today?",
+     "zh": "我们错过了回家的航班。今天还有别的吗？"
+    },
+    {
+     "who": "tom",
+     "en": "Let me look. There's one tomorrow morning at eight.",
+     "zh": "我看看。明天早上八点有一班。"
+    },
+    {
+     "who": "mei",
+     "en": "Is there any extra cost for changing it?",
+     "zh": "改签要额外付钱吗？"
+    },
+    {
+     "who": "tom",
+     "en": "Since the bus was late, I can change it for free.",
+     "zh": "因为公交晚点，我可以免费给你们改。"
+    },
+    {
+     "who": "mei",
+     "en": "Really? That's wonderful news!",
+     "zh": "真的吗？这真是个好消息！"
+    },
+    {
+     "who": "tom",
+     "en": "Here are your new tickets. Please come early this time.",
+     "zh": "这是你们的新票。这次请早点来。"
+    },
+    {
+     "who": "lena",
+     "en": "We will. Mei, tonight we're staying at the airport hotel.",
+     "zh": "我们会的。梅，今晚我们住机场旅馆。"
+    },
+    {
+     "who": "mei",
+     "en": "Fine, but this time I'm setting three alarms.",
+     "zh": "好的，不过这次我要设三个闹钟。"
+    },
+    {
+     "who": "lena",
+     "en": "Honestly, it was a great trip, even with the flat tyre and wrong tickets.",
+     "zh": "说真的，这趟旅行很棒，即使有爆胎和订错票。"
+    },
+    {
+     "who": "mei",
+     "en": "And the missed flight! Next time, we're leaving a day early.",
+     "zh": "还有错过航班！下次我们提前一天出发。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "她们为什么错过了航班？",
+     "promptEn": "Why did they miss the flight?",
+     "options": [
+      "公交晚点，梅还停下来买巧克力",
+      "她们走错了机场",
+      "她们的票订错了日期"
+     ],
+     "optionsEn": [
+      "The bus was late, and Mei stopped for chocolate",
+      "They went to the wrong airport",
+      "Their tickets had the wrong date"
+     ],
+     "answer": 0,
+     "whyZh": "莉娜说 “That bus was twenty minutes late.”，梅说 “I stopped to buy chocolate.”。"
+    },
+    {
+     "promptZh": "汤姆怎么帮助她们？",
+     "promptEn": "How does Tom help them?",
+     "options": [
+      "免费改成明天早上的航班",
+      "让她们今晚再飞",
+      "他让她们自己付改签费"
+     ],
+     "optionsEn": [
+      "He changes it to tomorrow morning for free",
+      "He puts them on a flight tonight",
+      "He asks them to pay for the change"
+     ],
+     "answer": 0,
+     "whyZh": "汤姆说 “There's one tomorrow morning at eight.” 和 “I can change it for free.”。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "stopped",
+      "chocolate"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "extra",
+      "changing"
+     ]
+    },
+    {
+     "line": 13,
+     "blanks": [
+      "great",
+      "tickets"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Is there any …?",
+     "zh": "询问有没有某物：有……吗？",
+     "examples": [
+      {
+       "en": "Is there any water left?",
+       "zh": "还有水吗？"
+      },
+      {
+       "en": "Is there any milk in the fridge?",
+       "zh": "冰箱里有牛奶吗？"
+      },
+      {
+       "en": "Is there any room for me?",
+       "zh": "还有我的位子吗？"
+      }
+     ]
+    },
+    {
+     "en": "this time",
+     "zh": "强调这一次与以前不同：这次",
+     "examples": [
+      {
+       "en": "This time I'll be on time.",
+       "zh": "这次我会准时。"
+      },
+      {
+       "en": "Please call me this time.",
+       "zh": "这次请给我打电话。"
+      },
+      {
+       "en": "It's my turn this time.",
+       "zh": "这次轮到我了。"
+      }
+     ]
+    },
+    {
+     "en": "for free",
+     "zh": "表示免费：不收钱",
+     "examples": [
+      {
+       "en": "The tea is for free.",
+       "zh": "茶是免费的。"
+      },
+      {
+       "en": "Kids can come in for free.",
+       "zh": "小孩可以免费进去。"
+      },
+      {
+       "en": "She fixed my phone for free.",
+       "zh": "她免费帮我修了手机。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "board",
+     "zh": "航班显示屏"
+    },
+    {
+     "term": "fault",
+     "zh": "过错"
+    },
+    {
+     "term": "desk",
+     "zh": "柜台"
+    },
+    {
+     "term": "missed",
+     "zh": "错过了"
+    },
+    {
+     "term": "cost",
+     "zh": "费用"
+    },
+    {
+     "term": "for free",
+     "zh": "免费"
+    },
+    {
+     "term": "alarms",
+     "zh": "闹钟"
+    },
+    {
+     "term": "honestly",
+     "zh": "说实话"
     }
    ]
   }

@@ -30,6 +30,9 @@ import {
   type ReaderStep,
   type WordMark,
 } from "./types";
+import { getSupport } from "../study/support";
+import { loadLookup } from "../vocab/lookup";
+import type { VocabWord } from "../vocab/types";
 import "./reader.css";
 
 const narrationEntries = narration.entries as { text: string; url: string }[];
@@ -200,6 +203,7 @@ function PassageView({
   );
   const [submitted, setSubmitted] = useState(false);
   const playToken = useRef(0);
+  const english = getSupport(progress) === "en";
 
   const setStep = (next: ReaderStep) => {
     stop();
@@ -456,6 +460,7 @@ function PassageView({
           {pick && (
             <WordCard
               pick={pick}
+              english={english}
               onListen={listen}
               onClose={() => setPick(null)}
             />
@@ -608,6 +613,7 @@ function PassageView({
                 {pick && (
                   <WordCard
                     pick={pick}
+                    english={english}
                     onListen={listen}
                     onClose={() => setPick(null)}
                   />
@@ -639,19 +645,48 @@ function PassageView({
 
 function WordCard({
   pick,
+  english,
   onListen,
   onClose,
 }: {
   pick: WordPick;
+  /** English-first: show the simple English definition, Chinese on request. */
+  english: boolean;
   onListen: (text: string, slow: boolean) => void;
   onClose: () => void;
 }) {
   const term = pick.gloss?.term ?? pick.word;
+  // Words outside the passage glossary fall back to the 2,809-word core list.
+  const [entry, setEntry] = useState<VocabWord | null>(null);
+  const [showZh, setShowZh] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setEntry(null);
+    setShowZh(false);
+    void loadLookup().then((find) => alive && setEntry(find(pick.word)));
+    return () => {
+      alive = false;
+    };
+  }, [pick.word, pick.sentence, pick.token]);
+  const zh = pick.gloss?.zh ?? entry?.zh ?? "本文和核心词表都没有收录这个词";
   return (
     <aside className="reader-word-card" aria-live="polite" aria-label="释义">
       <div>
         <strong lang="en">{term}</strong>
-        <span>{pick.gloss ? pick.gloss.zh : "本文未收录这个词的释义"}</span>
+        {english && entry?.def && !pick.gloss && !showZh ? (
+          <>
+            <span lang="en">{entry.def}</span>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setShowZh(true)}
+            >
+              看中文
+            </button>
+          </>
+        ) : (
+          <span>{zh}</span>
+        )}
         {pick.mark && markLabel[pick.mark] && (
           <small className={`reader-mark-tag mark-${pick.mark}`}>
             {markLabel[pick.mark]}

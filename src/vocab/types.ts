@@ -13,10 +13,20 @@ export interface VocabWord {
   /** The exact token of the word inside `example`. */
   form: string;
   exampleZh: string;
+  /** Simple English definition that never uses the word itself. */
+  def: string;
 }
 
-/** [word, ipa, zh, example, form, exampleZh]; index = rank - 1. */
-export type VocabTuple = [string, string, string, string, string, string];
+/** [word, ipa, zh, example, form, exampleZh, def]; index = rank - 1. */
+export type VocabTuple = [
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+];
 
 export type VocabBandId = "L0" | "L1" | "L2" | "L3";
 export interface VocabBand {

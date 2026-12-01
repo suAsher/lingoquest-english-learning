@@ -13,6 +13,9 @@ export interface ListenLine {
 export interface ListenQuestion {
   promptZh: string;
   options: string[];
+  /** English versions for English-first study; options keep the same order. */
+  promptEn?: string;
+  optionsEn?: string[];
   answer: number;
   whyZh: string;
 }
@@ -27,6 +30,7 @@ export interface ListenEpisode {
   titleEn: string;
   level: "L1" | "L2";
   sceneZh: string;
+  sceneEn?: string;
   lines: ListenLine[];
   questions: ListenQuestion[];
   /** Lines to write down; `blanks` are exact words of that line. */
@@ -37,7 +41,7 @@ export interface ListenEpisode {
 /** Speaking drill for one pattern: the fixed words and two situations to use it in. */
 export interface ListenDrill {
   frame: string[];
-  situations: { zh: string; sample: string }[];
+  situations: { zh: string; en?: string; sample: string }[];
 }
 export interface ListenSpeak {
   qEn: string;
@@ -62,6 +66,7 @@ export interface ListenCheck {
   level: "L1" | "L2";
   titleZh: string;
   sceneZh: string;
+  sceneEn?: string;
   lines: ListenLine[];
   questions: ListenQuestion[];
 }

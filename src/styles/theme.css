@@ -613,3 +613,12 @@ body .account-guest-entry {
   border-radius: 12px;
   min-height: 40px;
 }
+
+.lq-support {
+  display: grid;
+  gap: 8px;
+}
+.lq-support small {
+  color: var(--lq-muted);
+  font-size: 13px;
+}

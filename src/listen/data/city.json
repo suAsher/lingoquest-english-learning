@@ -107,7 +107,13 @@
       "每周九十"
      ],
      "answer": 0,
-     "whyZh": "Hall 说 “The rent is nine hundred a month.”"
+     "whyZh": "Hall 说 “The rent is nine hundred a month.”",
+     "promptEn": "How much is the rent?",
+     "optionsEn": [
+      "900 a month",
+      "1,900 a month",
+      "90 a week"
+     ]
     },
     {
      "promptZh": "Wei 想什么时候搬进来？",
@@ -117,7 +123,13 @@
       "周五"
      ],
      "answer": 2,
-     "whyZh": "Wei 问 “Can I move in on Friday?”，房东答 “Yes, of course.”"
+     "whyZh": "Wei 问 “Can I move in on Friday?”，房东答 “Yes, of course.”",
+     "promptEn": "When does Wei want to move in?",
+     "optionsEn": [
+      "Today",
+      "Next month",
+      "On Friday"
+     ]
     }
    ],
    "dictation": [
@@ -228,7 +240,8 @@
      "term": "of course",
      "zh": "当然"
     }
-   ]
+   ],
+   "sceneEn": "Wei visits a flat for rent, and the owner, Mr Hall, shows him around."
   },
   {
    "n": 2,
@@ -307,7 +320,13 @@
       "他来晚了"
      ],
      "answer": 0,
-     "whyZh": "Wei 说 “Sorry about the noise.”，是因为搬东西有噪音。"
+     "whyZh": "Wei 说 “Sorry about the noise.”，是因为搬东西有噪音。",
+     "promptEn": "Why does Wei say sorry?",
+     "optionsEn": [
+      "His moving made noise",
+      "He knocked on the wrong door",
+      "He was late"
+     ]
     },
     {
      "promptZh": "Anna 告诉了 Wei 什么？",
@@ -317,7 +336,13 @@
       "附近有一家医院"
      ],
      "answer": 0,
-     "whyZh": "Anna 说 “There's a good supermarket near here.”"
+     "whyZh": "Anna 说 “There's a good supermarket near here.”",
+     "promptEn": "What does Anna tell Wei?",
+     "optionsEn": [
+      "There is a good supermarket near here",
+      "There is a bank near here",
+      "There is a hospital near here"
+     ]
     }
    ],
    "dictation": [
@@ -429,7 +454,8 @@
      "term": "supermarket",
      "zh": "超市"
     }
-   ]
+   ],
+   "sceneEn": "Wei is moving boxes, and his neighbour Anna comes to say hello."
   },
   {
    "n": 3,
@@ -508,7 +534,13 @@
       "收银台旁边"
      ],
      "answer": 1,
-     "whyZh": "店员说 “Go to number two, next to the fruit.”"
+     "whyZh": "店员说 “Go to number two, next to the fruit.”",
+     "promptEn": "Where can Wei find the rice?",
+     "optionsEn": [
+      "In the cold part at the back",
+      "Aisle two, next to the fruit",
+      "Next to the checkout"
+     ]
     },
     {
      "promptZh": "Wei 为什么用现金付款？",
@@ -518,7 +550,13 @@
       "他还没有银行卡"
      ],
      "answer": 2,
-     "whyZh": "Wei 说 “I don't have a card yet.”"
+     "whyZh": "Wei 说 “I don't have a card yet.”",
+     "promptEn": "Why does Wei pay with cash?",
+     "optionsEn": [
+      "He forgot his bank card",
+      "He does not like cards",
+      "He does not have a bank card yet"
+     ]
     }
    ],
    "dictation": [
@@ -626,7 +664,8 @@
      "term": "Have a nice day",
      "zh": "祝你今天愉快"
     }
-   ]
+   ],
+   "sceneEn": "Wei goes shopping at a supermarket for the first time and asks a worker for help and pays."
   },
   {
    "n": 4,
@@ -705,7 +744,13 @@
       "支付房租"
      ],
      "answer": 0,
-     "whyZh": "职员要 “a letter with your address”，Wei 拿出 “my flat papers”。"
+     "whyZh": "职员要 “a letter with your address”，Wei 拿出 “my flat papers”。",
+     "promptEn": "Why does Wei show the bank his rent papers?",
+     "optionsEn": [
+      "To show where he lives",
+      "Instead of his passport",
+      "To pay his rent"
+     ]
     },
     {
      "promptZh": "银行卡会怎样到 Wei 手里？",
@@ -715,7 +760,13 @@
       "他要去邮局取"
      ],
      "answer": 1,
-     "whyZh": "Jo 说 “It will come by post in five days.”，Wei 确认寄到 “my flat”。"
+     "whyZh": "Jo 说 “It will come by post in five days.”，Wei 确认寄到 “my flat”。",
+     "promptEn": "How will Wei get his bank card?",
+     "optionsEn": [
+      "He can take it today",
+      "It comes to his home in five days",
+      "He must get it at the post office"
+     ]
     }
    ],
    "dictation": [
@@ -827,7 +878,8 @@
      "term": "Perfect",
      "zh": "太好了，完全可以"
     }
-   ]
+   ],
+   "sceneEn": "Wei opens a bank account, and the bank worker Jo helps him with the forms."
   },
   {
    "n": 5,
@@ -921,7 +973,13 @@
       "Hall 先生不接电话"
      ],
      "answer": 1,
-     "whyZh": "Hall 说 “I'm out of town this week, so please call Jo.”"
+     "whyZh": "Hall 说 “I'm out of town this week, so please call Jo.”",
+     "promptEn": "Why does Wei call Jo and not Mr Hall?",
+     "optionsEn": [
+      "Mr Hall cannot fix pipes",
+      "Mr Hall is out of town this week",
+      "Mr Hall does not answer his phone"
+     ]
     },
     {
      "promptZh": "Jo 到达之前，让 Wei 做什么？",
@@ -931,7 +989,13 @@
       "把厨房打扫干净"
      ],
      "answer": 0,
-     "whyZh": "Jo 说 “keep the water off, and put a bucket under the tap.”"
+     "whyZh": "Jo 说 “keep the water off, and put a bucket under the tap.”",
+     "promptEn": "What does Jo ask Wei to do before arriving?",
+     "optionsEn": [
+      "Keep the water off and put a bucket under the tap",
+      "Buy a new part first",
+      "Clean the kitchen"
+     ]
     }
    ],
    "dictation": [
@@ -1042,7 +1106,8 @@
      "term": "works too",
      "zh": "也行得通"
     }
-   ]
+   ],
+   "sceneEn": "The kitchen tap is leaking, so Wei calls his landlord first and then the repair worker Jo."
   },
   {
    "n": 6,
@@ -1126,7 +1191,13 @@
       "腿疼、发烧"
      ],
      "answer": 1,
-     "whyZh": "Wei 说 “I've had a sore throat and a cough for three days.”"
+     "whyZh": "Wei 说 “I've had a sore throat and a cough for three days.”",
+     "promptEn": "What problems does Wei have?",
+     "optionsEn": [
+      "Pain in his head and stomach",
+      "Pain in his throat, and a cough",
+      "Pain in his leg, and a high temperature"
+     ]
     },
     {
      "promptZh": "医生建议 Wei 怎么做？",
@@ -1136,7 +1207,13 @@
       "在家休息两天"
      ],
      "answer": 2,
-     "whyZh": "医生说 “stay home for two days.”"
+     "whyZh": "医生说 “stay home for two days.”",
+     "promptEn": "What does the doctor tell Wei to do?",
+     "optionsEn": [
+      "Go to work as usual tomorrow",
+      "Go to the hospital right now",
+      "Rest at home for two days"
+     ]
     }
    ],
    "dictation": [
@@ -1248,7 +1325,8 @@
      "term": "worse",
      "zh": "更糟"
     }
-   ]
+   ],
+   "sceneEn": "Wei has had a cold for several days, so he goes to see a doctor at the clinic."
   },
   {
    "n": 7,
@@ -1342,7 +1420,13 @@
       "Wei 不在家"
      ],
      "answer": 1,
-     "whyZh": "Wei 说 “The numbers are the wrong way round.”，包裹上写的是十二号。"
+     "whyZh": "Wei 说 “The numbers are the wrong way round.”，包裹上写的是十二号。",
+     "promptEn": "Why did the package not reach Wei?",
+     "optionsEn": [
+      "The driver did not deliver it",
+      "The house numbers were mixed up",
+      "Wei was not at home"
+     ]
     },
     {
      "promptZh": "Anna 是怎么帮上忙的？",
@@ -1352,7 +1436,13 @@
       "她给快递员打了电话"
      ],
      "answer": 0,
-     "whyZh": "Anna 说 “my friend Tom. I'll text him now.”"
+     "whyZh": "Anna 说 “my friend Tom. I'll text him now.”",
+     "promptEn": "How does Anna help?",
+     "optionsEn": [
+      "She knows the person at number twelve and sends a text",
+      "She goes and gets the package herself",
+      "She phones the driver"
+     ]
     }
    ],
    "dictation": [
@@ -1463,7 +1553,8 @@
      "term": "I owe you one",
      "zh": "我欠你一次"
     }
-   ]
+   ],
+   "sceneEn": "Wei waits for his bank card. The delivery driver phones, and his neighbour Anna helps."
   },
   {
    "n": 8,
@@ -1557,7 +1648,13 @@
       "不能吃肉"
      ],
      "answer": 0,
-     "whyZh": "Anna 说 “Only nuts. I can't eat them.”"
+     "whyZh": "Anna 说 “Only nuts. I can't eat them.”",
+     "promptEn": "What food can Anna not eat?",
+     "optionsEn": [
+      "Nuts",
+      "Noodles",
+      "Meat"
+     ]
     },
     {
      "promptZh": "最后，聚餐的人有谁？",
@@ -1567,7 +1664,13 @@
       "Wei、Anna 和修水管的 Jo"
      ],
      "answer": 1,
-     "whyZh": "Wei 对 Hall 说 “Would you like to come too”，Hall 答 “I'd love to!”"
+     "whyZh": "Wei 对 Hall 说 “Would you like to come too”，Hall 答 “I'd love to!”",
+     "promptEn": "Who will come to dinner in the end?",
+     "optionsEn": [
+      "Only Wei and Anna",
+      "Wei, Anna and Mr Hall",
+      "Wei, Anna and Jo, the pipe worker"
+     ]
     }
    ],
    "dictation": [
@@ -1678,6 +1781,1359 @@
     {
      "term": "I'd love to",
      "zh": "我很乐意"
+    }
+   ],
+   "sceneEn": "Wei wants Anna to come to dinner, and his landlord Mr Hall walks by."
+  },
+  {
+   "n": 9,
+   "titleZh": "加入健身房",
+   "titleEn": "Joining the Gym",
+   "level": "L2",
+   "sceneZh": "Wei 想加入健身房，前台 Jo 介绍价格，Anna 恰好也在。",
+   "sceneEn": "Wei visits a gym to join, and the staff member Jo explains the prices.",
+   "lines": [
+    {
+     "who": "jo",
+     "en": "Hi there! Are you here for a tour?",
+     "zh": "你好！你是来参观的吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Yes. I'd like to join the gym, but I've never done it before.",
+     "zh": "是的。我想加入健身房，但我以前从没健过身。"
+    },
+    {
+     "who": "jo",
+     "en": "No problem. We have classes for beginners too.",
+     "zh": "没问题。我们也有给新手的课。"
+    },
+    {
+     "who": "wei",
+     "en": "How much is it to join?",
+     "zh": "加入要多少钱？"
+    },
+    {
+     "who": "jo",
+     "en": "It's thirty dollars a month, or three hundred for the year.",
+     "zh": "一个月三十美元，或者一年三百。"
+    },
+    {
+     "who": "wei",
+     "en": "Is there a cheaper plan? I'm still new in the city.",
+     "zh": "有更便宜的方案吗？我在这座城市还是新人。"
+    },
+    {
+     "who": "jo",
+     "en": "Well, you can pay by the month and stop whenever you want.",
+     "zh": "嗯，你可以按月付费，想停就随时停。"
+    },
+    {
+     "who": "wei",
+     "en": "That sounds better. Can I try it first?",
+     "zh": "这个好些。我能先试试吗？"
+    },
+    {
+     "who": "jo",
+     "en": "Of course. Here's a free pass for one week.",
+     "zh": "当然。这是一张一周的免费体验券。"
+    },
+    {
+     "who": "anna",
+     "en": "Wei? I didn't know you came here!",
+     "zh": "Wei？我不知道你也来这儿！"
+    },
+    {
+     "who": "wei",
+     "en": "Anna! I'm thinking of joining. Is it any good?",
+     "zh": "Anna！我在考虑加入。这里好吗？"
+    },
+    {
+     "who": "anna",
+     "en": "I love it. Come with me on Tuesday, and I'll show you the machines.",
+     "zh": "我很喜欢。周二跟我来，我带你认识器械。"
+    },
+    {
+     "who": "wei",
+     "en": "Deal! Maybe I'll finally get strong enough to carry my books.",
+     "zh": "一言为定！也许我终于能强壮到搬得动我的书了。"
+    },
+    {
+     "who": "jo",
+     "en": "Ha! Just sign here, and your week starts today.",
+     "zh": "哈！在这里签个字，你的一周今天就开始。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Wei 为什么想要更便宜的方案？",
+     "promptEn": "Why does Wei ask for a cheaper plan?",
+     "options": [
+      "他刚到这座城市，还不确定。",
+      "他觉得健身房太远。",
+      "他已经有会员卡了。"
+     ],
+     "optionsEn": [
+      "He is still new in the city.",
+      "He thinks the gym is too far.",
+      "He already has a membership card."
+     ],
+     "answer": 0,
+     "whyZh": "Wei 说 “I'm still new in the city.”，所以想要灵活、便宜的方案。"
+    },
+    {
+     "promptZh": "最后 Jo 给了 Wei 什么？",
+     "promptEn": "What does Jo give Wei at the end?",
+     "options": [
+      "一周免费体验券",
+      "一张年卡",
+      "一节私人课"
+     ],
+     "optionsEn": [
+      "A free pass for one week",
+      "A year card",
+      "A private class"
+     ],
+     "answer": 0,
+     "whyZh": "Jo 说 “Here's a free pass for one week.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 5,
+     "blanks": [
+      "cheaper",
+      "plan"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "month",
+      "whenever"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "finally",
+      "strong",
+      "carry"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I've never + past participle",
+     "zh": "表示“我从来没做过某事”。",
+     "examples": [
+      {
+       "en": "I've never tried Indian food before.",
+       "zh": "我以前从没吃过印度菜。"
+      },
+      {
+       "en": "I've never driven a car in the snow.",
+       "zh": "我从没在雪地开过车。"
+      },
+      {
+       "en": "I've never seen a movie in English.",
+       "zh": "我从没看过英语电影。"
+      }
+     ]
+    },
+    {
+     "en": "How much is it to + verb?",
+     "zh": "询问做某事要花多少钱。",
+     "examples": [
+      {
+       "en": "How much is it to join the club?",
+       "zh": "加入俱乐部要多少钱？"
+      },
+      {
+       "en": "How much is it to park here all day?",
+       "zh": "在这里停一整天要多少钱？"
+      },
+      {
+       "en": "How much is it to send this box to China?",
+       "zh": "把这个箱子寄到中国要多少钱？"
+      }
+     ]
+    },
+    {
+     "en": "You can … whenever you want.",
+     "zh": "你想什么时候做都可以。",
+     "examples": [
+      {
+       "en": "Come and see me whenever you want.",
+       "zh": "你想来看我就随时来。"
+      },
+      {
+       "en": "You can borrow my bike whenever you want.",
+       "zh": "我的自行车你想借就随时借。"
+      },
+      {
+       "en": "Call me whenever you want. I'm always up late.",
+       "zh": "想打就随时打给我，我总是睡得晚。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "join",
+     "zh": "加入"
+    },
+    {
+     "term": "beginners",
+     "zh": "初学者"
+    },
+    {
+     "term": "plan",
+     "zh": "方案；计划"
+    },
+    {
+     "term": "whenever you want",
+     "zh": "你想什么时候都行"
+    },
+    {
+     "term": "free pass",
+     "zh": "免费体验券"
+    },
+    {
+     "term": "machines",
+     "zh": "器械"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titleZh": "楼上太吵了",
+   "titleEn": "Noise from Upstairs",
+   "level": "L2",
+   "sceneZh": "楼上夜里太吵，Wei 先问 Anna 怎么说，再去敲楼上邻居的门。",
+   "sceneEn": "Wei cannot sleep because of noise, so he asks Anna for advice and then visits the neighbour upstairs.",
+   "lines": [
+    {
+     "who": "anna",
+     "en": "You look tired, Wei. Didn't you sleep well?",
+     "zh": "你看起来很累，Wei。没睡好吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Not really. Someone upstairs plays loud music after midnight.",
+     "zh": "不太好。楼上有人半夜还放大音量的音乐。"
+    },
+    {
+     "who": "anna",
+     "en": "Oh dear. Have you talked to them yet?",
+     "zh": "哎呀。你跟他们谈过了吗？"
+    },
+    {
+     "who": "wei",
+     "en": "No. I don't want to sound rude. What should I say?",
+     "zh": "没有。我不想显得没礼貌。我该怎么说？"
+    },
+    {
+     "who": "anna",
+     "en": "Just be kind. Most people don't know it's a problem.",
+     "zh": "客气点就好。大多数人不知道这是个问题。"
+    },
+    {
+     "who": "wei",
+     "en": "Good idea. I'll go up now before I change my mind.",
+     "zh": "好主意。我趁没改主意之前现在就上去。"
+    },
+    {
+     "who": "jo",
+     "en": "Hello? Oh, you're from downstairs, aren't you?",
+     "zh": "你好？哦，你是楼下的，对吧？"
+    },
+    {
+     "who": "wei",
+     "en": "Yes, I'm Wei. Sorry to bother you, but could you turn the music down at night?",
+     "zh": "对，我是 Wei。抱歉打扰你，但晚上能把音乐调小声点吗？"
+    },
+    {
+     "who": "jo",
+     "en": "Oh no! Was it too loud? I'm so sorry. My headphones broke last week.",
+     "zh": "哦不！太吵了吗？真对不起。我的耳机上周坏了。"
+    },
+    {
+     "who": "wei",
+     "en": "It's fine. I just can't sleep when it's loud after eleven.",
+     "zh": "没关系。只是十一点以后一吵，我就睡不着。"
+    },
+    {
+     "who": "jo",
+     "en": "Of course. I'll keep it quiet after ten, I promise.",
+     "zh": "当然。我保证十点以后安静。"
+    },
+    {
+     "who": "wei",
+     "en": "Thank you. That's so kind of you.",
+     "zh": "谢谢你。你人真好。"
+    },
+    {
+     "who": "jo",
+     "en": "No, thank you for telling me nicely. Some people just shout!",
+     "zh": "不，谢谢你好好地跟我说。有些人直接大吼！"
+    },
+    {
+     "who": "wei",
+     "en": "Ha! What do you play, by the way?",
+     "zh": "哈！顺便问一下，你弹什么？"
+    },
+    {
+     "who": "jo",
+     "en": "The guitar. Come and listen on Saturday afternoon. I need an audience!",
+     "zh": "吉他。周六下午来听吧。我需要观众！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Anna 建议 Wei 怎么跟楼上的人说？",
+     "promptEn": "What does Anna advise Wei to do?",
+     "options": [
+      "客气地说，别生气。",
+      "直接给房东打电话。",
+      "写一张很严厉的纸条。"
+     ],
+     "optionsEn": [
+      "Be kind when he speaks to them.",
+      "Call the landlord directly.",
+      "Write a very strong note."
+     ],
+     "answer": 0,
+     "whyZh": "Anna 说 “Just be kind. Most people don't know it's a problem.”"
+    },
+    {
+     "promptZh": "楼上邻居为什么那么吵？",
+     "promptEn": "Why was the music so loud upstairs?",
+     "options": [
+      "她的耳机上周坏了。",
+      "她在开派对。",
+      "她不知道有人住楼下。"
+     ],
+     "optionsEn": [
+      "Her headphones broke last week.",
+      "She was having a party.",
+      "She did not know anyone lived below."
+     ],
+     "answer": 0,
+     "whyZh": "Jo 说 “My headphones broke last week.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "upstairs",
+      "midnight"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "bother",
+      "music",
+      "night"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "sleep",
+      "loud",
+      "eleven"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Could you + verb, please?",
+     "zh": "礼貌地请求别人做某事。",
+     "examples": [
+      {
+       "en": "Could you open the window, please?",
+       "zh": "能请你把窗户打开吗？"
+      },
+      {
+       "en": "Could you send me the address later?",
+       "zh": "你能晚点把地址发给我吗？"
+      },
+      {
+       "en": "Could you speak a little more slowly?",
+       "zh": "你能说慢一点吗？"
+      }
+     ]
+    },
+    {
+     "en": "I can't + verb + when …",
+     "zh": "说明在什么情况下你做不了某事。",
+     "examples": [
+      {
+       "en": "I can't read when the room is dark.",
+       "zh": "房间暗的时候我没法看书。"
+      },
+      {
+       "en": "I can't work when people are talking.",
+       "zh": "别人说话的时候我没法工作。"
+      },
+      {
+       "en": "I can't think when I'm so hungry.",
+       "zh": "饿成这样我没法思考。"
+      }
+     ]
+    },
+    {
+     "en": "Have you + past participle + yet?",
+     "zh": "问某事到现在做了没有。",
+     "examples": [
+      {
+       "en": "Have you eaten yet?",
+       "zh": "你吃过了吗？"
+      },
+      {
+       "en": "Have you called the doctor yet?",
+       "zh": "你给医生打电话了吗？"
+      },
+      {
+       "en": "Have you finished your homework yet?",
+       "zh": "你作业写完了吗？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "upstairs",
+     "zh": "楼上"
+    },
+    {
+     "term": "midnight",
+     "zh": "半夜十二点"
+    },
+    {
+     "term": "rude",
+     "zh": "没礼貌的"
+    },
+    {
+     "term": "bother",
+     "zh": "打扰"
+    },
+    {
+     "term": "turn the music down",
+     "zh": "把音乐调小"
+    },
+    {
+     "term": "headphones",
+     "zh": "耳机"
+    },
+    {
+     "term": "audience",
+     "zh": "观众"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "titleZh": "电话里修网络",
+   "titleEn": "Fixing the Internet",
+   "level": "L2",
+   "sceneZh": "Wei 家里的网络断了，他打电话给网络公司的 Jo。",
+   "sceneEn": "Wei's internet has stopped working, so he calls the support line and talks to Jo.",
+   "lines": [
+    {
+     "who": "jo",
+     "en": "Thank you for calling Net Home. This is Jo. How can I help?",
+     "zh": "谢谢来电 Net Home。我是 Jo。有什么可以帮你？"
+    },
+    {
+     "who": "wei",
+     "en": "Hi, Jo. My internet stopped working this morning, and I work from home.",
+     "zh": "你好，Jo。我的网络今天早上断了，而我在家上班。"
+    },
+    {
+     "who": "jo",
+     "en": "I'm sorry to hear that. Can I have your name and address?",
+     "zh": "很抱歉。能告诉我你的姓名和地址吗？"
+    },
+    {
+     "who": "wei",
+     "en": "It's Wei, flat twenty-one, Park Road.",
+     "zh": "我是 Wei，公园路二十一号。"
+    },
+    {
+     "who": "jo",
+     "en": "Thanks. Have you tried turning the box off and on again?",
+     "zh": "谢谢。你试过把盒子关掉再打开吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Yes, twice. The little light is still red.",
+     "zh": "试过，两次了。小灯还是红的。"
+    },
+    {
+     "who": "jo",
+     "en": "Hmm. Let me check your line. Please hold for a minute.",
+     "zh": "嗯。我来查一下你的线路。请稍等一分钟。"
+    },
+    {
+     "who": "wei",
+     "en": "Sure, no problem.",
+     "zh": "好的，没问题。"
+    },
+    {
+     "who": "jo",
+     "en": "Thanks for waiting. There's a problem in your street. A worker can visit tomorrow.",
+     "zh": "谢谢等待。你们那条街有故障。明天可以派人上门。"
+    },
+    {
+     "who": "wei",
+     "en": "Tomorrow? I have a meeting at nine. Is there anything faster?",
+     "zh": "明天？我九点有个会。有更快的办法吗？"
+    },
+    {
+     "who": "jo",
+     "en": "I can send someone between eight and ten. Will you be at home?",
+     "zh": "我可以安排人在八点到十点之间过去。你在家吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Yes, but I'll be on a video call. Can he be quiet?",
+     "zh": "在，但我会在开视频会议。他能小声点吗？"
+    },
+    {
+     "who": "jo",
+     "en": "Ha! I'll write a note. He can fix it while you talk.",
+     "zh": "哈！我会写个备注。你说话的时候他可以修。"
+    },
+    {
+     "who": "wei",
+     "en": "Wonderful. Thank you for your help, Jo.",
+     "zh": "太好了。谢谢你的帮助，Jo。"
+    },
+    {
+     "who": "jo",
+     "en": "My pleasure. Is there anything else I can do for you?",
+     "zh": "不客气。还有别的我能帮你的吗？"
+    },
+    {
+     "who": "wei",
+     "en": "No, that's all. Have a good day!",
+     "zh": "没有了，就这些。祝你愉快！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Jo 先让 Wei 做了什么检查？",
+     "promptEn": "What does Jo ask Wei to try first?",
+     "options": [
+      "把盒子关掉再打开",
+      "换一根新线",
+      "去楼下找邻居"
+     ],
+     "optionsEn": [
+      "Turn the box off and on again",
+      "Change to a new wire",
+      "Go and ask the neighbour downstairs"
+     ],
+     "answer": 0,
+     "whyZh": "Jo 问 “Have you tried turning the box off and on again?”"
+    },
+    {
+     "promptZh": "最后怎么解决？",
+     "promptEn": "How will the problem be solved?",
+     "options": [
+      "明天早上会有人上门修。",
+      "Jo 在电话里就修好了。",
+      "Wei 要去店里换设备。"
+     ],
+     "optionsEn": [
+      "Someone will visit tomorrow morning.",
+      "Jo fixes it on the phone.",
+      "Wei must go to a shop for a new box."
+     ],
+     "answer": 0,
+     "whyZh": "Jo 说 “I can send someone between eight and ten.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "internet",
+      "stopped",
+      "morning"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "tried",
+      "turning"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "problem",
+      "street",
+      "visit"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Have you tried + -ing?",
+     "zh": "问对方有没有试过某种办法。",
+     "examples": [
+      {
+       "en": "Have you tried asking the teacher?",
+       "zh": "你试过问问老师吗？"
+      },
+      {
+       "en": "Have you tried restarting your phone?",
+       "zh": "你试过重启手机吗？"
+      },
+      {
+       "en": "Have you tried walking to work?",
+       "zh": "你试过走路上班吗？"
+      }
+     ]
+    },
+    {
+     "en": "Is there anything + adjective?",
+     "zh": "问有没有更……的东西或办法。",
+     "examples": [
+      {
+       "en": "Is there anything cheaper on the menu?",
+       "zh": "菜单上有更便宜的吗？"
+      },
+      {
+       "en": "Is there anything easier for beginners?",
+       "zh": "有没有对新手更容易的？"
+      },
+      {
+       "en": "Is there anything better than this one?",
+       "zh": "有比这个更好的吗？"
+      }
+     ]
+    },
+    {
+     "en": "Thanks for + -ing.",
+     "zh": "为对方做的事道谢。",
+     "examples": [
+      {
+       "en": "Thanks for waiting.",
+       "zh": "谢谢你的等待。"
+      },
+      {
+       "en": "Thanks for helping me with the bags.",
+       "zh": "谢谢你帮我拿包。"
+      },
+      {
+       "en": "Thanks for coming to see me today.",
+       "zh": "谢谢你今天来看我。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "internet",
+     "zh": "互联网；网络"
+    },
+    {
+     "term": "stopped working",
+     "zh": "停止工作了"
+    },
+    {
+     "term": "hold",
+     "zh": "（电话）稍等"
+    },
+    {
+     "term": "line",
+     "zh": "线路"
+    },
+    {
+     "term": "fix",
+     "zh": "修理"
+    },
+    {
+     "term": "video call",
+     "zh": "视频通话"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "titleZh": "退换坏水壶",
+   "titleEn": "Returning the Kettle",
+   "level": "L2",
+   "sceneZh": "Wei 上周买的水壶不能烧水，他拿回商店找店员 Jo。",
+   "sceneEn": "Wei takes a faulty kettle back to the shop, where Jo is working.",
+   "lines": [
+    {
+     "who": "wei",
+     "en": "Excuse me. I bought this kettle here last week, but it doesn't work.",
+     "zh": "打扰一下。我上周在这里买了这个水壶，但它不能用。"
+    },
+    {
+     "who": "jo",
+     "en": "Oh, I'm sorry. What's wrong with it?",
+     "zh": "哦，抱歉。它怎么了？"
+    },
+    {
+     "who": "wei",
+     "en": "The light comes on, but the water stays cold.",
+     "zh": "灯会亮，但水还是凉的。"
+    },
+    {
+     "who": "jo",
+     "en": "Hmm, that's strange. Do you have the receipt?",
+     "zh": "嗯，真奇怪。你有收据吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Yes, here you are. I kept it in my wallet.",
+     "zh": "有，给你。我放在钱包里了。"
+    },
+    {
+     "who": "jo",
+     "en": "Great. Would you like a new one, or your money back?",
+     "zh": "好。你想换个新的，还是退钱？"
+    },
+    {
+     "who": "wei",
+     "en": "A new one is fine. Is it the same kind?",
+     "zh": "换新的就好。是同一种吗？"
+    },
+    {
+     "who": "jo",
+     "en": "Yes. But let me test it first. We always check before we sell.",
+     "zh": "是的。不过我先试一下。我们卖之前总会检查。"
+    },
+    {
+     "who": "wei",
+     "en": "Good idea. I don't want to come back again!",
+     "zh": "好主意。我可不想再回来了！"
+    },
+    {
+     "who": "jo",
+     "en": "Ha! There. It's boiling in thirty seconds. Perfect.",
+     "zh": "哈！看。三十秒就烧开了。很好。"
+    },
+    {
+     "who": "wei",
+     "en": "Wonderful. Do I need to pay anything?",
+     "zh": "太好了。我需要付什么钱吗？"
+    },
+    {
+     "who": "jo",
+     "en": "No, it's free. Sorry again for the trouble.",
+     "zh": "不用，免费的。再次为麻烦道歉。"
+    },
+    {
+     "who": "wei",
+     "en": "No problem. Now I can finally make tea again!",
+     "zh": "没关系。现在我终于又能泡茶了！"
+    },
+    {
+     "who": "jo",
+     "en": "Enjoy it. Come back if there's any other problem.",
+     "zh": "好好享用。如果还有别的问题就再来。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "水壶出了什么问题？",
+     "promptEn": "What is wrong with the kettle?",
+     "options": [
+      "灯亮了，但水不热。",
+      "它漏水。",
+      "它根本不亮。"
+     ],
+     "optionsEn": [
+      "The light comes on, but the water stays cold.",
+      "It leaks water.",
+      "The light never comes on."
+     ],
+     "answer": 0,
+     "whyZh": "Wei 说 “The light comes on, but the water stays cold.”"
+    },
+    {
+     "promptZh": "Jo 为什么先试一下新水壶？",
+     "promptEn": "Why does Jo test the new kettle?",
+     "options": [
+      "商店卖之前总会检查。",
+      "她怀疑 Wei 在说谎。",
+      "Wei 要求付更少的钱。"
+     ],
+     "optionsEn": [
+      "The shop always checks before selling.",
+      "She thinks Wei is lying.",
+      "Wei wants to pay less."
+     ],
+     "answer": 0,
+     "whyZh": "Jo 说 “We always check before we sell.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "bought",
+      "kettle",
+      "week"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "Would",
+      "money"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "finally",
+      "tea"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I bought …, but it doesn't + verb.",
+     "zh": "买了东西，但它有问题。",
+     "examples": [
+      {
+       "en": "I bought shoes yesterday, but one doesn't fit.",
+       "zh": "我昨天买了鞋，但不合脚。"
+      },
+      {
+       "en": "I bought this phone last month, but it doesn't charge.",
+       "zh": "我上个月买的这部手机充不了电。"
+      },
+      {
+       "en": "I bought a coat here, but it doesn't keep me warm.",
+       "zh": "我在这儿买了件外套，但不保暖。"
+      }
+     ]
+    },
+    {
+     "en": "Would you like A, or B?",
+     "zh": "礼貌地让对方二选一。",
+     "examples": [
+      {
+       "en": "Would you like tea, or coffee?",
+       "zh": "你想喝茶还是咖啡？"
+      },
+      {
+       "en": "Would you like the window seat, or the aisle?",
+       "zh": "你想要靠窗还是靠过道的座位？"
+      },
+      {
+       "en": "Would you like to eat here, or take it away?",
+       "zh": "你想在这儿吃还是带走？"
+      }
+     ]
+    },
+    {
+     "en": "Come back if there's any problem.",
+     "zh": "如果有任何问题，再来找我。",
+     "examples": [
+      {
+       "en": "Call me if there's any trouble.",
+       "zh": "有任何麻烦就打给我。"
+      },
+      {
+       "en": "Tell me if there's any news.",
+       "zh": "有任何消息就告诉我。"
+      },
+      {
+       "en": "Come and see me if there's any problem.",
+       "zh": "有任何问题就来找我。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "kettle",
+     "zh": "水壶"
+    },
+    {
+     "term": "receipt",
+     "zh": "收据"
+    },
+    {
+     "term": "wallet",
+     "zh": "钱包"
+    },
+    {
+     "term": "money back",
+     "zh": "退款"
+    },
+    {
+     "term": "boiling",
+     "zh": "在沸腾；烧开"
+    },
+    {
+     "term": "trouble",
+     "zh": "麻烦"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "titleZh": "社区烹饪之夜",
+   "titleEn": "Community Cooking Night",
+   "level": "L2",
+   "sceneZh": "小区活动室里办烹饪之夜，大家带自己的菜来分享。",
+   "sceneEn": "At a community cooking evening, neighbours bring dishes to share, and Wei brings his dumplings.",
+   "lines": [
+    {
+     "who": "anna",
+     "en": "Wei, over here! Put your dumplings next to my cake.",
+     "zh": "Wei，这边！把你的饺子放在我的蛋糕旁边。"
+    },
+    {
+     "who": "wei",
+     "en": "They're still hot. Is there a plate I can use?",
+     "zh": "还热着呢。有盘子可以用吗？"
+    },
+    {
+     "who": "jo",
+     "en": "Here you are. Wow, what are those? They smell amazing.",
+     "zh": "给你。哇，那是什么？闻起来太香了。"
+    },
+    {
+     "who": "wei",
+     "en": "Chinese dumplings. Please try one. Careful, there's soup inside!",
+     "zh": "中国饺子。请尝一个。小心，里面有汤！"
+    },
+    {
+     "who": "jo",
+     "en": "Mmm! That's so good. Can you show me how to make them?",
+     "zh": "嗯！太好吃了。你能教我怎么做吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Of course. It's easy once you know the trick.",
+     "zh": "当然。一旦知道窍门就很容易。"
+    },
+    {
+     "who": "anna",
+     "en": "He's teasing. I tried last week and made a mess!",
+     "zh": "他在逗你。我上周试过，弄得一团糟！"
+    },
+    {
+     "who": "wei",
+     "en": "Your dumplings looked like little hats, Anna.",
+     "zh": "你的饺子看起来像小帽子，Anna。"
+    },
+    {
+     "who": "anna",
+     "en": "They tasted good, though!",
+     "zh": "不过它们味道不错！"
+    },
+    {
+     "who": "hall",
+     "en": "Excuse me, is anyone going to eat my sandwiches? Nobody has touched them.",
+     "zh": "打扰一下，有人要吃我的三明治吗？没人碰过。"
+    },
+    {
+     "who": "wei",
+     "en": "Sorry, Mr Hall! The dumplings are too popular.",
+     "zh": "抱歉，Hall 先生！饺子太受欢迎了。"
+    },
+    {
+     "who": "hall",
+     "en": "Ha! Then I'll have one too. And then I'll try to look happy.",
+     "zh": "哈！那我也来一个。然后我会努力显得开心。"
+    },
+    {
+     "who": "jo",
+     "en": "Wei, let's cook together next month. I'll bring the sauce.",
+     "zh": "Wei，下个月我们一起做饭吧。我带酱料。"
+    },
+    {
+     "who": "wei",
+     "en": "Deal! I'm so glad I moved here.",
+     "zh": "一言为定！我真高兴搬来这里。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Jo 请 Wei 做什么？",
+     "promptEn": "What does Jo ask Wei to do?",
+     "options": [
+      "教她做饺子",
+      "借她一个盘子",
+      "和她一起去超市"
+     ],
+     "optionsEn": [
+      "Show her how to make dumplings",
+      "Lend her a plate",
+      "Go to the supermarket with her"
+     ],
+     "answer": 0,
+     "whyZh": "Jo 说 “Can you show me how to make them?”"
+    },
+    {
+     "promptZh": "Hall 先生的三明治为什么没人吃？",
+     "promptEn": "Why has nobody eaten Mr Hall's sandwiches?",
+     "options": [
+      "大家更喜欢 Wei 的饺子。",
+      "三明治已经坏了。",
+      "他忘了带来。"
+     ],
+     "optionsEn": [
+      "Everyone likes Wei's dumplings more.",
+      "The sandwiches have gone bad.",
+      "He forgot to bring them."
+     ],
+     "answer": 0,
+     "whyZh": "Wei 说 “The dumplings are too popular.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "Put",
+      "dumplings",
+      "cake"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "show",
+      "make"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "cook",
+      "together",
+      "sauce"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can you show me how to + verb?",
+     "zh": "请别人教你怎么做某事。",
+     "examples": [
+      {
+       "en": "Can you show me how to use this machine?",
+       "zh": "你能教我怎么用这台机器吗？"
+      },
+      {
+       "en": "Can you show me how to get to the station?",
+       "zh": "你能告诉我怎么去车站吗？"
+      },
+      {
+       "en": "Can you show me how to cook rice?",
+       "zh": "你能教我怎么煮米饭吗？"
+      }
+     ]
+    },
+    {
+     "en": "It's easy once you know …",
+     "zh": "一旦知道了……就很容易。",
+     "examples": [
+      {
+       "en": "It's easy once you know the way.",
+       "zh": "一旦你知道路就很容易。"
+      },
+      {
+       "en": "It's easy once you know a few words.",
+       "zh": "会了几个词以后就容易了。"
+      },
+      {
+       "en": "It's easy once you know how it works.",
+       "zh": "一旦知道它怎么用就容易了。"
+      }
+     ]
+    },
+    {
+     "en": "Let's + verb together …",
+     "zh": "提议大家一起做某事。",
+     "examples": [
+      {
+       "en": "Let's study together on Sunday.",
+       "zh": "我们周日一起学习吧。"
+      },
+      {
+       "en": "Let's walk to the park together after work.",
+       "zh": "我们下班后一起走去公园吧。"
+      },
+      {
+       "en": "Let's cook together tonight.",
+       "zh": "我们今晚一起做饭吧。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "dumplings",
+     "zh": "饺子"
+    },
+    {
+     "term": "plate",
+     "zh": "盘子"
+    },
+    {
+     "term": "careful",
+     "zh": "小心的"
+    },
+    {
+     "term": "trick",
+     "zh": "窍门"
+    },
+    {
+     "term": "sandwiches",
+     "zh": "三明治"
+    },
+    {
+     "term": "sauce",
+     "zh": "酱"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "titleZh": "续租谈房租",
+   "titleEn": "Renewing the Lease",
+   "level": "L2",
+   "sceneZh": "租约快到期，Hall 先生请 Wei 来谈续租和房租。",
+   "sceneEn": "Mr Hall invites Wei to talk about renewing the lease and the new rent.",
+   "lines": [
+    {
+     "who": "hall",
+     "en": "Come in, Wei. Thanks for coming. Would you like some tea?",
+     "zh": "进来，Wei。谢谢你过来。要喝点茶吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Yes, please. You wanted to talk about the lease, Mr Hall?",
+     "zh": "好的，谢谢。Hall 先生，您想谈谈租约的事？"
+    },
+    {
+     "who": "hall",
+     "en": "That's right. It ends next month. Would you like to stay?",
+     "zh": "对。下个月到期。你想继续住吗？"
+    },
+    {
+     "who": "wei",
+     "en": "Yes, I would. I like the flat, and I really like my neighbours.",
+     "zh": "想。我喜欢这套房子，也很喜欢我的邻居们。"
+    },
+    {
+     "who": "hall",
+     "en": "Good. I'm glad. The rent will go up a little, to nine hundred and fifty.",
+     "zh": "好，听了很高兴。房租会涨一点，涨到九百五十。"
+    },
+    {
+     "who": "wei",
+     "en": "Oh. That's fifty more every month. Is that normal?",
+     "zh": "哦。每个月多五十。这正常吗？"
+    },
+    {
+     "who": "hall",
+     "en": "Prices are going up everywhere. But you've been a very good neighbour.",
+     "zh": "到处都在涨价。不过你一直是个很好的邻居。"
+    },
+    {
+     "who": "wei",
+     "en": "Thank you. Could we say nine hundred and twenty-five?",
+     "zh": "谢谢。我们能定九百二十五吗？"
+    },
+    {
+     "who": "hall",
+     "en": "Ha! You're clever. Let's say nine hundred and thirty, and I'll paint the bedroom.",
+     "zh": "哈！你真聪明。就定九百三十，我再把卧室刷一下。"
+    },
+    {
+     "who": "wei",
+     "en": "That's fair. Can I choose the colour?",
+     "zh": "公平。我能选颜色吗？"
+    },
+    {
+     "who": "hall",
+     "en": "Of course. Just no pink, please!",
+     "zh": "当然。只要别是粉色就行！"
+    },
+    {
+     "who": "wei",
+     "en": "Deal! How long is the new lease?",
+     "zh": "一言为定！新租约多长？"
+    },
+    {
+     "who": "hall",
+     "en": "One year. Sign here, and I'll bring you a copy tomorrow.",
+     "zh": "一年。在这里签字，明天我给你送一份复印件。"
+    },
+    {
+     "who": "wei",
+     "en": "Great. This flat really feels like home now.",
+     "zh": "太好了。这套房子现在真的像家了。"
+    },
+    {
+     "who": "hall",
+     "en": "Then that's the best news of my week. Welcome to another year!",
+     "zh": "那这就是我这周最好的消息。欢迎开始新的一年！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "他们最后谈定了什么？",
+     "promptEn": "What do they agree on in the end?",
+     "options": [
+      "房租九百三十，Hall 刷卧室。",
+      "房租不变，租约半年。",
+      "房租九百五十，Wei 自己刷墙。"
+     ],
+     "optionsEn": [
+      "Rent of nine hundred and thirty, and Mr Hall paints the bedroom.",
+      "The same rent, with a six month lease.",
+      "Rent of nine hundred and fifty, and Wei paints the wall."
+     ],
+     "answer": 0,
+     "whyZh": "Hall 说 “Let's say nine hundred and thirty, and I'll paint the bedroom.”"
+    },
+    {
+     "promptZh": "Hall 先生为什么愿意让 Wei 少涨一点？",
+     "promptEn": "Why does Mr Hall lower the new rent a little?",
+     "options": [
+      "Wei 一直是很好的邻居。",
+      "Wei 说他没有钱。",
+      "别的房客也在讨价还价。"
+     ],
+     "optionsEn": [
+      "Wei has been a very good neighbour.",
+      "Wei says he has no money.",
+      "Other people are also asking for less."
+     ],
+     "answer": 0,
+     "whyZh": "Hall 说 “you've been a very good neighbour.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "talk",
+      "lease"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "rent",
+      "little",
+      "fifty"
+     ]
+    },
+    {
+     "line": 13,
+     "blanks": [
+      "flat",
+      "really",
+      "home"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Could we say + number/time?",
+     "zh": "礼貌地提出另一个价格或时间。",
+     "examples": [
+      {
+       "en": "Could we say six o'clock instead?",
+       "zh": "我们能改成六点吗？"
+      },
+      {
+       "en": "Could we say twenty dollars for both?",
+       "zh": "两个一起算二十美元可以吗？"
+      },
+      {
+       "en": "Could we say Friday at noon?",
+       "zh": "我们能定在周五中午吗？"
+      }
+     ]
+    },
+    {
+     "en": "You've been + adjective + noun.",
+     "zh": "称赞对方一直以来的表现。",
+     "examples": [
+      {
+       "en": "You've been a great help to me.",
+       "zh": "你一直对我帮助很大。"
+      },
+      {
+       "en": "You've been very kind to my family.",
+       "zh": "你一直对我的家人很好。"
+      },
+      {
+       "en": "You've been a good friend all year.",
+       "zh": "这一年你一直是个好朋友。"
+      }
+     ]
+    },
+    {
+     "en": "How long is + noun?",
+     "zh": "问某事持续多久或有多长。",
+     "examples": [
+      {
+       "en": "How long is the film?",
+       "zh": "这部电影有多长？"
+      },
+      {
+       "en": "How long is the trip to the airport?",
+       "zh": "去机场的路程有多久？"
+      },
+      {
+       "en": "How long is your holiday this year?",
+       "zh": "你今年的假期有多长？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "lease",
+     "zh": "租约"
+    },
+    {
+     "term": "rent",
+     "zh": "房租"
+    },
+    {
+     "term": "go up",
+     "zh": "上涨"
+    },
+    {
+     "term": "fair",
+     "zh": "公平的"
+    },
+    {
+     "term": "paint",
+     "zh": "粉刷"
+    },
+    {
+     "term": "copy",
+     "zh": "复印件；一份"
+    },
+    {
+     "term": "sign",
+     "zh": "签字"
     }
    ]
   }

@@ -102,8 +102,14 @@ export function checkExtras(story, extras) {
     )
       fail(`${tag} retell`);
   });
-  if (extras.checks.map((check) => check.after).join() !== "4,8")
-    fail("checks");
+  const afters = extras.checks.map((check) => check.after);
+  if (
+    afters.some((after, index) => index > 0 && after <= afters[index - 1]) ||
+    afters.some(
+      (after) => !story.episodes.some((episode) => episode.n === after),
+    )
+  )
+    fail("checks must follow existing episodes in ascending order");
   for (const check of extras.checks) {
     if (check.questions.length !== 4) fail("check questions");
     for (const question of check.questions)
@@ -183,7 +189,7 @@ if (
         "Listening catalog is stale. Run node scripts/build-listen-data.mjs.",
       );
     console.log(
-      `Verified ${stories.length} storylines, ${episodes} episodes, ${stories.length * 2} stage checks.`,
+      `Verified ${stories.length} storylines, ${episodes} episodes, ${Object.values(extras).reduce((sum, item) => sum + item.checks.length, 0)} stage checks.`,
     );
   } else {
     await writeFile(target, serialized);

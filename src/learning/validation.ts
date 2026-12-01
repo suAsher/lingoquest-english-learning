@@ -24,6 +24,7 @@ import { parseHarborState } from "../harbor/state";
 import { parseReaderState } from "../reader/state";
 import { parseVocabState } from "../vocab/state";
 import { parseListenState } from "../listen/state";
+import { parseStudyPrefs } from "../study/support";
 
 const INVALID = "学习存档格式无效，请选择从本应用导出的 JSON 文件。";
 const lessonIds = lessons.map((lesson) => lesson.id);
@@ -365,5 +366,8 @@ export function parseProgressData(data: unknown): Progress {
     ...(data.listen === undefined
       ? {}
       : { listen: parseListenState(data.listen) }),
+    ...(data.prefs === undefined
+      ? {}
+      : { prefs: parseStudyPrefs(data.prefs) }),
   };
 }

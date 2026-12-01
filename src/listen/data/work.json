@@ -107,7 +107,13 @@
       "很生气"
      ],
      "answer": 0,
-     "whyZh": "Lin 说 “I'm a little nervous.”，意思是有点紧张。"
+     "whyZh": "Lin 说 “I'm a little nervous.”，意思是有点紧张。",
+     "promptEn": "How does Lin feel on her first day?",
+     "optionsEn": [
+      "A little nervous",
+      "Very excited",
+      "Very angry"
+     ]
     },
     {
      "promptZh": "Mark 让 Lin 做什么？",
@@ -117,7 +123,13 @@
       "去买咖啡"
      ],
      "answer": 1,
-     "whyZh": "Mark 说 “See me at ten.”，就是十点去找他。"
+     "whyZh": "Mark 说 “See me at ten.”，就是十点去找他。",
+     "promptEn": "What does Mark ask Lin to do?",
+     "optionsEn": [
+      "Go home now",
+      "See him at ten",
+      "Go buy coffee"
+     ]
     }
    ],
    "dictation": [
@@ -225,7 +237,8 @@
      "term": "manager",
      "zh": "经理"
     }
-   ]
+   ],
+   "sceneEn": "Lin meets her coworker Emma at the front desk on her first day at the overseas office."
   },
   {
    "n": 2,
@@ -304,7 +317,13 @@
       "在门边一刷"
      ],
      "answer": 2,
-     "whyZh": "Raj 说 “Touch it here to open the door.”，就是刷一下。"
+     "whyZh": "Raj 说 “Touch it here to open the door.”，就是刷一下。",
+     "promptEn": "How does Lin open the door with her badge?",
+     "optionsEn": [
+      "Type a password",
+      "Ring the bell",
+      "Touch it by the door"
+     ]
     },
     {
      "promptZh": "Raj 为什么不让 Lin 用名字当密码？",
@@ -314,7 +333,13 @@
       "别人已经用了"
      ],
      "answer": 0,
-     "whyZh": "Raj 说 “That's too easy!”，意思是太容易猜。"
+     "whyZh": "Raj 说 “That's too easy!”，意思是太容易猜。",
+     "promptEn": "Why does Raj not want Lin to use her name as a password?",
+     "optionsEn": [
+      "It is too easy to guess",
+      "Her name is too long",
+      "Others already use it"
+     ]
     }
    ],
    "dictation": [
@@ -422,7 +447,8 @@
      "term": "next to",
      "zh": "在……旁边"
     }
-   ]
+   ],
+   "sceneEn": "Raj gives Lin her badge and laptop, and Emma takes her to her desk."
   },
   {
    "n": 3,
@@ -501,7 +527,13 @@
       "买电脑"
      ],
      "answer": 1,
-     "whyZh": "Mark 问 “can you help with the tests?”，Lin 答应明天开始。"
+     "whyZh": "Mark 问 “can you help with the tests?”，Lin 答应明天开始。",
+     "promptEn": "What work does Mark ask Lin to do?",
+     "optionsEn": [
+      "Write a new app",
+      "Help with testing",
+      "Buy computers"
+     ]
     },
     {
      "promptZh": "Lin 最后问了什么问题？",
@@ -511,7 +543,13 @@
       "午饭几点"
      ],
      "answer": 2,
-     "whyZh": "Lin 问 “What time is lunch?”。"
+     "whyZh": "Lin 问 “What time is lunch?”。",
+     "promptEn": "What question does Lin ask last?",
+     "optionsEn": [
+      "Is there a day off on the weekend?",
+      "When does the meeting end?",
+      "What time is lunch?"
+     ]
     }
    ],
    "dictation": [
@@ -622,7 +660,8 @@
      "term": "Of course",
      "zh": "当然"
     }
-   ]
+   ],
+   "sceneEn": "At the Monday morning team meeting, Mark introduces Lin to everyone."
   },
   {
    "n": 4,
@@ -701,7 +740,13 @@
       "家乡的天气"
      ],
      "answer": 0,
-     "whyZh": "Lin 说 “I miss the food most.”。"
+     "whyZh": "Lin 说 “I miss the food most.”。",
+     "promptEn": "What does Lin miss about home?",
+     "optionsEn": [
+      "The food from home",
+      "Her friends at home",
+      "The weather at home"
+     ]
     },
     {
      "promptZh": "Emma 邀请 Lin 做什么？",
@@ -711,7 +756,13 @@
       "周末去爬山"
      ],
      "answer": 1,
-     "whyZh": "Emma 说 “come to my house this weekend. I'll cook.”。"
+     "whyZh": "Emma 说 “come to my house this weekend. I'll cook.”。",
+     "promptEn": "What does Emma ask Lin to do?",
+     "optionsEn": [
+      "See a movie together this weekend",
+      "Eat at her house this weekend",
+      "Go up a mountain this weekend"
+     ]
     }
    ],
    "dictation": [
@@ -823,7 +874,8 @@
      "term": "I'll cook",
      "zh": "我来做饭"
     }
-   ]
+   ],
+   "sceneEn": "Emma takes Lin downstairs to the coffee shop for lunch, and they talk about the taste of home."
   },
   {
    "n": 5,
@@ -922,7 +974,13 @@
       "文件夹改了名字，找不到文件"
      ],
      "answer": 2,
-     "whyZh": "Emma 看错误提示说 “the file can't be found”，因为 “Someone changed the folder name last week.”。"
+     "whyZh": "Emma 看错误提示说 “the file can't be found”，因为 “Someone changed the folder name last week.”。",
+     "promptEn": "Why does the program keep stopping?",
+     "optionsEn": [
+      "The computer is broken",
+      "Lin's password is wrong",
+      "A folder was renamed, so the file is lost"
+     ]
     },
     {
      "promptZh": "Emma 对 Lin 多提问是什么态度？",
@@ -932,7 +990,13 @@
       "希望她只问经理"
      ],
      "answer": 0,
-     "whyZh": "Emma 说 “I'd rather you ask than wait for hours.”。"
+     "whyZh": "Emma 说 “I'd rather you ask than wait for hours.”。",
+     "promptEn": "How does Emma feel about Lin asking more questions?",
+     "optionsEn": [
+      "Welcome, she prefers more questions",
+      "A little annoying",
+      "She wants Lin to ask only the manager"
+     ]
     }
    ],
    "dictation": [
@@ -1048,7 +1112,8 @@
      "term": "I'd rather",
      "zh": "我宁愿"
     }
-   ]
+   ],
+   "sceneEn": "Lin's program keeps stopping during testing, so she asks Emma for help."
   },
   {
    "n": 6,
@@ -1137,7 +1202,13 @@
       "垃圾桶里还在"
      ],
      "answer": 1,
-     "whyZh": "Raj 说 “We keep a backup every night.”。"
+     "whyZh": "Raj 说 “We keep a backup every night.”。",
+     "promptEn": "Why is there hope of getting the deleted data back?",
+     "optionsEn": [
+      "Lin has a paper copy",
+      "There is a backup every night",
+      "It is still in the trash"
+     ]
     },
     {
      "promptZh": "Mark 对这个错误的态度是什么？",
@@ -1147,7 +1218,13 @@
       "不责怪，要求下次小心并补救"
      ],
      "answer": 2,
-     "whyZh": "Mark 说 “Everyone makes mistakes. What matters is how you fix them.”。"
+     "whyZh": "Mark 说 “Everyone makes mistakes. What matters is how you fix them.”。",
+     "promptEn": "How does Mark feel about the mistake?",
+     "optionsEn": [
+      "Very angry, will cut her pay",
+      "Pretends nothing happened",
+      "No blame, but be careful next time and fix it"
+     ]
     }
    ],
    "dictation": [
@@ -1264,7 +1341,8 @@
      "term": "Deal",
      "zh": "成交"
     }
-   ]
+   ],
+   "sceneEn": "Lin deletes an important folder by mistake and quickly asks Raj and Mark to fix it."
   },
   {
    "n": 7,
@@ -1358,7 +1436,13 @@
       "同事不帮忙"
      ],
      "answer": 0,
-     "whyZh": "Lin 说 “the old test tool. It takes almost an hour to run.”。"
+     "whyZh": "Lin 说 “the old test tool. It takes almost an hour to run.”。",
+     "promptEn": "Which thing slows Lin's work the most?",
+     "optionsEn": [
+      "The old test tool takes too long",
+      "She has no computer",
+      "Coworkers do not help"
+     ]
     },
     {
      "promptZh": "Lin 下周打算做什么？",
@@ -1368,7 +1452,13 @@
       "换一个新团队"
      ],
      "answer": 1,
-     "whyZh": "Lin 说 “I want to write more tests, and learn the payment part.”。"
+     "whyZh": "Lin 说 “I want to write more tests, and learn the payment part.”。",
+     "promptEn": "What does Lin plan to do next week?",
+     "optionsEn": [
+      "Take a holiday and go to China",
+      "Write more tests and learn the payment part",
+      "Move to a new team"
+     ]
     }
    ],
    "dictation": [
@@ -1479,7 +1569,8 @@
      "term": "nearly",
      "zh": "几乎"
     }
-   ]
+   ],
+   "sceneEn": "Mark asks Lin to give a short report, and he also mentions the team dinner."
   },
   {
    "n": 8,
@@ -1578,7 +1669,13 @@
       "很紧张，手在发抖"
      ],
      "answer": 2,
-     "whyZh": "Emma 说 “You looked so nervous.”，Lin 说 “My hands were shaking”。"
+     "whyZh": "Emma 说 “You looked so nervous.”，Lin 说 “My hands were shaking”。",
+     "promptEn": "How does Lin remember her first day?",
+     "optionsEn": [
+      "Very boring",
+      "Very happy and relaxed",
+      "Very nervous, her hands shaking"
+     ]
     },
     {
      "promptZh": "这顿晚餐谁来付钱？",
@@ -1588,7 +1685,13 @@
       "Raj"
      ],
      "answer": 0,
-     "whyZh": "Mark 说 “The company is.”。"
+     "whyZh": "Mark 说 “The company is.”。",
+     "promptEn": "Who pays for this dinner?",
+     "optionsEn": [
+      "The company",
+      "Lin",
+      "Raj"
+     ]
     }
    ],
    "dictation": [
@@ -1704,6 +1807,1361 @@
     {
      "term": "Cheers",
      "zh": "干杯"
+    }
+   ],
+   "sceneEn": "After one month at work, the team has dinner at a restaurant and looks back at Lin's first month."
+  },
+  {
+   "n": 9,
+   "titleZh": "第一次客户电话",
+   "titleEn": "My First Customer Call",
+   "level": "L2",
+   "sceneZh": "Lin 第一次要参加客户电话会议，开会前 Mark 和 Emma 给她打气。",
+   "sceneEn": "Lin is nervous before her first call with a customer, so Mark and Emma give her advice.",
+   "lines": [
+    {
+     "who": "mark",
+     "en": "Lin, the customer call is in ten minutes. Are you ready?",
+     "zh": "Lin，十分钟后有客户电话。你准备好了吗？"
+    },
+    {
+     "who": "lin",
+     "en": "Not really. My hands are cold, and I keep reading my notes.",
+     "zh": "不太好。我手都凉了，还一直在看笔记。"
+    },
+    {
+     "who": "emma",
+     "en": "That's normal. Just remember to speak slowly and smile. They can hear it.",
+     "zh": "这很正常。记得说慢一点，还要微笑。对方听得出来的。"
+    },
+    {
+     "who": "lin",
+     "en": "Smile on the phone? Does that really help?",
+     "zh": "打电话还要笑？这真的有用吗？"
+    },
+    {
+     "who": "emma",
+     "en": "It does. Your voice sounds warmer. Trust me.",
+     "zh": "有用。你的声音会更温暖。相信我。"
+    },
+    {
+     "who": "mark",
+     "en": "Today you only listen and take notes. I'll do the talking.",
+     "zh": "今天你只要听和记笔记。我来负责说。"
+    },
+    {
+     "who": "lin",
+     "en": "What if she asks me a question?",
+     "zh": "万一她问我问题怎么办？"
+    },
+    {
+     "who": "mark",
+     "en": "Then say, \"Let me check and get back to you.\"",
+     "zh": "那就说：“我查一下，稍后回复您。”"
+    },
+    {
+     "who": "lin",
+     "en": "That's a good one. I'll write it down.",
+     "zh": "这句不错。我记下来。"
+    },
+    {
+     "who": "mark",
+     "en": "Well done. You took good notes, and you didn't panic.",
+     "zh": "做得好。你笔记记得不错，也没有慌。"
+    },
+    {
+     "who": "lin",
+     "en": "She talked so fast at first. I asked her to repeat once.",
+     "zh": "她一开始说得好快。我请她重复了一次。"
+    },
+    {
+     "who": "emma",
+     "en": "Perfect. Asking is better than guessing. What did she want?",
+     "zh": "太好了。问清楚总比猜好。她想要什么？"
+    },
+    {
+     "who": "lin",
+     "en": "She wants the login page fixed by Friday. Can we do that?",
+     "zh": "她想让登录页面周五前修好。我们能做到吗？"
+    },
+    {
+     "who": "mark",
+     "en": "We'll try. Send her a short email today, and I'll check it.",
+     "zh": "我们试试。今天给她发封简短的邮件，我来看一下。"
+    },
+    {
+     "who": "lin",
+     "en": "Sure. Should I say sorry for the delay?",
+     "zh": "好的。我要为延迟道歉吗？"
+    },
+    {
+     "who": "mark",
+     "en": "Yes, but keep it short. Thank them for being patient.",
+     "zh": "要，但要简短。感谢他们的耐心。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "开会前 Mark 要 Lin 在电话里做什么？",
+     "promptEn": "What will Lin do during the call?",
+     "options": [
+      "只听并记笔记",
+      "负责介绍产品",
+      "回答所有问题"
+     ],
+     "optionsEn": [
+      "Listen and take notes",
+      "Explain the product",
+      "Answer every question"
+     ],
+     "answer": 0,
+     "whyZh": "Mark 说：\"Today you only listen and take notes.\""
+    },
+    {
+     "promptZh": "客户想要什么？",
+     "promptEn": "What does the customer want?",
+     "options": [
+      "周五前修好登录页面",
+      "给她一个更低的价格",
+      "下个月加一个新功能"
+     ],
+     "optionsEn": [
+      "The login page fixed by Friday",
+      "A lower price",
+      "A new feature next month"
+     ],
+     "answer": 0,
+     "whyZh": "Lin 说：\"She wants the login page fixed by Friday.\""
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "remember",
+      "slowly"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "listen",
+      "notes"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "login",
+      "fixed"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "What if she asks me a question?",
+     "zh": "\"What if ...?\" 用来问“万一……怎么办”，表达担心或做预案。",
+     "examples": [
+      {
+       "en": "What if the train is late?",
+       "zh": "万一火车晚点怎么办？"
+      },
+      {
+       "en": "What if it rains on Saturday?",
+       "zh": "万一周六下雨怎么办？"
+      },
+      {
+       "en": "What if he doesn't like the gift?",
+       "zh": "万一他不喜欢这份礼物怎么办？"
+      }
+     ]
+    },
+    {
+     "en": "Let me check and get back to you.",
+     "zh": "\"get back to you\" 表示“稍后回复你”，不能马上回答时很好用。",
+     "examples": [
+      {
+       "en": "I'll ask my boss and get back to you.",
+       "zh": "我问一下老板，再回复你。"
+      },
+      {
+       "en": "Give me a day, and I'll get back to you.",
+       "zh": "给我一天，我再回复你。"
+      },
+      {
+       "en": "Let me think and get back to you.",
+       "zh": "让我想想，再回复你。"
+      }
+     ]
+    },
+    {
+     "en": "Asking is better than guessing.",
+     "zh": "\"A is better than B\" 用来比较两件事，说明哪个更好。",
+     "examples": [
+      {
+       "en": "Walking is better than sitting all day.",
+       "zh": "走路比整天坐着好。"
+      },
+      {
+       "en": "Being early is better than being late.",
+       "zh": "早到比迟到好。"
+      },
+      {
+       "en": "Tea is better than coffee at night.",
+       "zh": "晚上喝茶比喝咖啡好。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "take notes",
+     "zh": "记笔记"
+    },
+    {
+     "term": "get back to you",
+     "zh": "稍后回复你"
+    },
+    {
+     "term": "panic",
+     "zh": "惊慌"
+    },
+    {
+     "term": "repeat",
+     "zh": "重复"
+    },
+    {
+     "term": "delay",
+     "zh": "延迟"
+    },
+    {
+     "term": "patient",
+     "zh": "耐心的"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titleZh": "演示出状况",
+   "titleEn": "The Demo Breaks",
+   "level": "L2",
+   "sceneZh": "团队给客户演示新的登录页面，演示到一半页面卡住了。",
+   "sceneEn": "The team shows the new login page to a customer, but the page stops working in the middle.",
+   "lines": [
+    {
+     "who": "mark",
+     "en": "Okay, team, the demo starts in five minutes. Is everything ready?",
+     "zh": "好了，各位，演示五分钟后开始。都准备好了吗？"
+    },
+    {
+     "who": "raj",
+     "en": "The screen is on, and the internet looks fine. Fingers crossed.",
+     "zh": "屏幕开着，网络看起来也没问题。祈祷顺利吧。"
+    },
+    {
+     "who": "lin",
+     "en": "I'll click through the login page. It worked well this morning.",
+     "zh": "我来点一遍登录页面。今天早上还很正常。"
+    },
+    {
+     "who": "emma",
+     "en": "Remember, if something goes wrong, stay calm and keep talking.",
+     "zh": "记住，如果出了问题，保持冷静，继续讲。"
+    },
+    {
+     "who": "mark",
+     "en": "Good afternoon, everyone. Today Lin will show you how the new login works.",
+     "zh": "大家下午好。今天 Lin 会给你们演示新的登录是怎么用的。"
+    },
+    {
+     "who": "lin",
+     "en": "Thanks, Mark. First, I type my name here, and then I press enter.",
+     "zh": "谢谢 Mark。首先，我在这里输入名字，然后按回车。"
+    },
+    {
+     "who": "lin",
+     "en": "Oh no. It's just spinning. Nothing's happening.",
+     "zh": "哎呀。它一直在转圈。什么都没发生。"
+    },
+    {
+     "who": "raj",
+     "en": "Hmm, the server might be slow. Give it a moment.",
+     "zh": "嗯，服务器可能有点慢。等一下。"
+    },
+    {
+     "who": "mark",
+     "en": "Let's look at the slides while we wait.",
+     "zh": "我们趁等待的时候先看看幻灯片。"
+    },
+    {
+     "who": "lin",
+     "en": "Sorry about that, everyone. We'll sort it out right away.",
+     "zh": "非常抱歉，各位。我们马上解决。"
+    },
+    {
+     "who": "raj",
+     "en": "Found it! Someone turned off the test server during lunch.",
+     "zh": "找到了！有人在午饭时把测试服务器关了。"
+    },
+    {
+     "who": "emma",
+     "en": "Don't look at me! I was busy with my sandwich.",
+     "zh": "别看我！我当时忙着吃三明治。"
+    },
+    {
+     "who": "raj",
+     "en": "It's back on now. Try again, Lin.",
+     "zh": "现在开了。再试一次，Lin。"
+    },
+    {
+     "who": "lin",
+     "en": "Okay... and it works! Thank you for waiting.",
+     "zh": "好……成功了！谢谢大家的等待。"
+    },
+    {
+     "who": "mark",
+     "en": "Great recovery, everyone. Next time, we'll check the server before we start.",
+     "zh": "恢复得很棒，各位。下次开始前我们先检查服务器。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "演示中出了什么问题？",
+     "promptEn": "What went wrong in the demo?",
+     "options": [
+      "登录页面一直在转圈",
+      "Lin 忘记了密码",
+      "幻灯片打不开"
+     ],
+     "optionsEn": [
+      "The login page kept spinning",
+      "Lin forgot her password",
+      "The slides would not open"
+     ],
+     "answer": 0,
+     "whyZh": "Lin 说：\"It's just spinning. Nothing's happening.\""
+    },
+    {
+     "promptZh": "问题的原因是什么？",
+     "promptEn": "What was the cause of the problem?",
+     "options": [
+      "有人关掉了测试服务器",
+      "客户的网络断了",
+      "Lin 输错了名字"
+     ],
+     "optionsEn": [
+      "Someone turned off the test server",
+      "The customer's internet was down",
+      "Lin typed the wrong name"
+     ],
+     "answer": 0,
+     "whyZh": "Raj 说：\"Someone turned off the test server during lunch.\""
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "wrong",
+      "calm"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "afternoon",
+      "login"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "turned",
+      "server"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "If something goes wrong, ...",
+     "zh": "\"If ... goes wrong, ...\" 用来说“如果出了问题，就……”。",
+     "examples": [
+      {
+       "en": "If the plan goes wrong, call me.",
+       "zh": "如果计划出了问题，就给我打电话。"
+      },
+      {
+       "en": "If anything goes wrong, tell the teacher.",
+       "zh": "如果有任何问题，告诉老师。"
+      },
+      {
+       "en": "If it goes wrong again, we'll stop.",
+       "zh": "如果又出问题，我们就停下。"
+      }
+     ]
+    },
+    {
+     "en": "Thank you for waiting.",
+     "zh": "\"Thank you for + 名词/动词-ing\" 用来感谢别人做的事。",
+     "examples": [
+      {
+       "en": "Thank you for helping me today.",
+       "zh": "谢谢你今天帮我。"
+      },
+      {
+       "en": "Thank you for coming so early.",
+       "zh": "谢谢你这么早来。"
+      },
+      {
+       "en": "Thank you for your time.",
+       "zh": "谢谢你抽出时间。"
+      }
+     ]
+    },
+    {
+     "en": "We'll sort it out right away.",
+     "zh": "\"sort ... out\" 表示“解决、处理好”，出问题时很常用。",
+     "examples": [
+      {
+       "en": "Don't worry, I'll sort it out.",
+       "zh": "别担心，我来解决。"
+      },
+      {
+       "en": "We can sort out the bill later.",
+       "zh": "我们可以晚点再把账单理清楚。"
+      },
+      {
+       "en": "Let's sort this out together.",
+       "zh": "我们一起把这事解决吧。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "fingers crossed",
+     "zh": "祈祷顺利"
+    },
+    {
+     "term": "calm",
+     "zh": "冷静"
+    },
+    {
+     "term": "spinning",
+     "zh": "一直转圈"
+    },
+    {
+     "term": "Give it a moment",
+     "zh": "等一下"
+    },
+    {
+     "term": "sort it out",
+     "zh": "解决问题"
+    },
+    {
+     "term": "recovery",
+     "zh": "恢复"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "titleZh": "在家办公",
+   "titleEn": "Working from Home",
+   "level": "L2",
+   "sceneZh": "Lin 在家办公，视频会议时网络很差，画面一直卡住。",
+   "sceneEn": "Lin works from home today, and her slow internet makes the video call hard.",
+   "lines": [
+    {
+     "who": "mark",
+     "en": "Morning, Lin. Can you hear me? Your picture is frozen.",
+     "zh": "早上好，Lin。你能听到我吗？你的画面卡住了。"
+    },
+    {
+     "who": "lin",
+     "en": "Sorry, Mark. My internet is very slow today. Can you hear me now?",
+     "zh": "抱歉，Mark。我今天网速很慢。你现在听得到我吗？"
+    },
+    {
+     "who": "mark",
+     "en": "You sound like a robot. Try turning your camera off.",
+     "zh": "你的声音像机器人。试试把摄像头关掉。"
+    },
+    {
+     "who": "lin",
+     "en": "Okay, it's off. Is that better?",
+     "zh": "好了，关了。好一点吗？"
+    },
+    {
+     "who": "mark",
+     "en": "Much better. Now, did you finish the payment tests?",
+     "zh": "好多了。那么，付款测试你做完了吗？"
+    },
+    {
+     "who": "lin",
+     "en": "Almost. I have two left, but the page keeps loading forever.",
+     "zh": "快了。还剩两个，但页面一直在加载。"
+    },
+    {
+     "who": "emma",
+     "en": "Lin, it's Emma. Are you on the home Wi-Fi or the cable?",
+     "zh": "Lin，我是 Emma。你用的是家里的无线网还是网线？"
+    },
+    {
+     "who": "lin",
+     "en": "Wi-Fi. My router is in the kitchen, and my desk is in the bedroom.",
+     "zh": "无线网。我的路由器在厨房，书桌却在卧室。"
+    },
+    {
+     "who": "emma",
+     "en": "Ha! Move your laptop closer, or use your phone's internet.",
+     "zh": "哈！把电脑挪近一点，或者用手机的网络。"
+    },
+    {
+     "who": "lin",
+     "en": "Good idea. Give me one minute. Don't go anywhere.",
+     "zh": "好主意。给我一分钟。别走开。"
+    },
+    {
+     "who": "mark",
+     "en": "Take your time. We'll start with Emma's update.",
+     "zh": "别急。我们先听 Emma 汇报。"
+    },
+    {
+     "who": "lin",
+     "en": "I'm back! I'm sitting in the kitchen now. How's the sound?",
+     "zh": "我回来了！我现在坐在厨房里。声音怎么样？"
+    },
+    {
+     "who": "mark",
+     "en": "Clear as a bell. Is the kitchen a good place to work?",
+     "zh": "非常清楚。厨房是个好的工作地方吗？"
+    },
+    {
+     "who": "lin",
+     "en": "Not really. The fridge is very loud, and I keep getting hungry.",
+     "zh": "不太好。冰箱声音很大，而且我总是觉得饿。"
+    },
+    {
+     "who": "emma",
+     "en": "That's the real danger of working from home!",
+     "zh": "这才是在家办公真正的危险！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Lin 为什么关掉摄像头？",
+     "promptEn": "Why does Lin turn off her camera?",
+     "options": [
+      "网速慢，画面卡住",
+      "她还没有换好衣服",
+      "摄像头坏了"
+     ],
+     "optionsEn": [
+      "Her internet is slow and the picture freezes",
+      "She is not dressed yet",
+      "The camera is broken"
+     ],
+     "answer": 0,
+     "whyZh": "Mark 说：\"Your picture is frozen.\" 并建议 \"Try turning your camera off.\""
+    },
+    {
+     "promptZh": "Lin 最后怎么解决声音问题？",
+     "promptEn": "How does Lin fix the problem?",
+     "options": [
+      "把电脑搬到厨房，靠近路由器",
+      "换了一台新电脑",
+      "打电话给 Raj"
+     ],
+     "optionsEn": [
+      "She moves her laptop to the kitchen near the router",
+      "She gets a new laptop",
+      "She calls Raj"
+     ],
+     "answer": 0,
+     "whyZh": "Lin 说：\"I'm sitting in the kitchen now.\" 路由器就在厨房里。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 5,
+     "blanks": [
+      "left",
+      "loading"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "router",
+      "kitchen"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "laptop",
+      "closer"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Try turning ... off.",
+     "zh": "\"Try + 动词-ing\" 用来建议别人试一试某个办法。",
+     "examples": [
+      {
+       "en": "Try turning it off and on again.",
+       "zh": "试试把它关掉再打开。"
+      },
+      {
+       "en": "Try turning the light off.",
+       "zh": "试试把灯关掉。"
+      },
+      {
+       "en": "Try turning your phone off for an hour.",
+       "zh": "试试把手机关一个小时。"
+      }
+     ]
+    },
+    {
+     "en": "Give me one minute.",
+     "zh": "\"Give me + 时间\" 请对方稍等一会儿。",
+     "examples": [
+      {
+       "en": "Give me a second, please.",
+       "zh": "请等我一秒钟。"
+      },
+      {
+       "en": "Give me your phone number.",
+       "zh": "把你的电话号码给我。"
+      },
+      {
+       "en": "Give me ten minutes to finish.",
+       "zh": "给我十分钟做完。"
+      }
+     ]
+    },
+    {
+     "en": "I keep getting hungry.",
+     "zh": "\"I keep + 动词-ing\" 表示一直重复做某事，常带点抱怨。",
+     "examples": [
+      {
+       "en": "I keep forgetting his name.",
+       "zh": "我老是忘记他的名字。"
+      },
+      {
+       "en": "I keep losing my keys.",
+       "zh": "我总是丢钥匙。"
+      },
+      {
+       "en": "I keep making the same mistake.",
+       "zh": "我总是犯同样的错。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "frozen",
+     "zh": "卡住的"
+    },
+    {
+     "term": "router",
+     "zh": "路由器"
+    },
+    {
+     "term": "closer",
+     "zh": "更近"
+    },
+    {
+     "term": "Take your time",
+     "zh": "别着急"
+    },
+    {
+     "term": "Clear as a bell",
+     "zh": "非常清楚"
+    },
+    {
+     "term": "loud",
+     "zh": "声音大的"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "titleZh": "经理的反馈",
+   "titleEn": "Honest Feedback",
+   "level": "L2",
+   "sceneZh": "入职两个月了，Mark 把 Lin 叫进办公室，给她做工作反馈。",
+   "sceneEn": "After two months, Mark invites Lin into his office to talk about how she is doing.",
+   "lines": [
+    {
+     "who": "mark",
+     "en": "Come in, Lin. I'd like to talk about your first two months.",
+     "zh": "进来吧，Lin。我想聊聊你头两个月的表现。"
+    },
+    {
+     "who": "lin",
+     "en": "Of course. Should I be worried?",
+     "zh": "当然。我需要担心吗？"
+    },
+    {
+     "who": "mark",
+     "en": "Not at all. Let's start with what you do well.",
+     "zh": "完全不用。我们先从你做得好的地方说起。"
+    },
+    {
+     "who": "mark",
+     "en": "Your tests are careful, and the customer liked your email.",
+     "zh": "你的测试很细致，客户也喜欢你的邮件。"
+    },
+    {
+     "who": "lin",
+     "en": "Thank you. That's good to hear.",
+     "zh": "谢谢。听到这个真高兴。"
+    },
+    {
+     "who": "mark",
+     "en": "One thing to improve, though. In meetings, you wait too long before you speak.",
+     "zh": "不过有一点要改进。开会时，你等太久才发言。"
+    },
+    {
+     "who": "lin",
+     "en": "You're right. I'm afraid my English isn't good enough.",
+     "zh": "你说得对。我怕自己的英语不够好。"
+    },
+    {
+     "who": "mark",
+     "en": "Your English is fine. Your ideas matter more than perfect grammar.",
+     "zh": "你的英语很好。你的想法比完美的语法更重要。"
+    },
+    {
+     "who": "lin",
+     "en": "I never thought of it that way.",
+     "zh": "我从没这样想过。"
+    },
+    {
+     "who": "mark",
+     "en": "Try to say one thing in every meeting. Even a small question counts.",
+     "zh": "试着每次会议都说一件事。哪怕是个小问题也算。"
+    },
+    {
+     "who": "lin",
+     "en": "That sounds possible. Can I start with tomorrow's meeting?",
+     "zh": "这听起来可以做到。我能从明天的会开始吗？"
+    },
+    {
+     "who": "mark",
+     "en": "Perfect. And what would you like from me?",
+     "zh": "太好了。那你希望我做些什么？"
+    },
+    {
+     "who": "lin",
+     "en": "Maybe more time to learn the payment part. I find it hard.",
+     "zh": "也许多给我些时间学付款部分。我觉得它很难。"
+    },
+    {
+     "who": "mark",
+     "en": "Fair. I'll ask Emma to work with you every Thursday.",
+     "zh": "合理。我会请 Emma 每周四和你一起做。"
+    },
+    {
+     "who": "lin",
+     "en": "That would be great. Thanks for being so honest, Mark.",
+     "zh": "那太好了。谢谢你这么坦诚，Mark。"
+    },
+    {
+     "who": "mark",
+     "en": "Always. Honest feedback is how a team grows.",
+     "zh": "应该的。坦诚的反馈才能让团队成长。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Mark 希望 Lin 改进什么？",
+     "promptEn": "What does Mark want Lin to improve?",
+     "options": [
+      "开会时更早发言",
+      "把测试做得更快",
+      "写更长的邮件"
+     ],
+     "optionsEn": [
+      "Speak up sooner in meetings",
+      "Finish tests faster",
+      "Write longer emails"
+     ],
+     "answer": 0,
+     "whyZh": "Mark 说：\"In meetings, you wait too long before you speak.\""
+    },
+    {
+     "promptZh": "Mark 打算怎样帮助 Lin 学习付款部分？",
+     "promptEn": "How will Mark help Lin with the payment part?",
+     "options": [
+      "请 Emma 每周四和她一起工作",
+      "让 Raj 给她上课",
+      "给她一周的假"
+     ],
+     "optionsEn": [
+      "Ask Emma to work with her every Thursday",
+      "Ask Raj to teach her",
+      "Give her a week off"
+     ],
+     "answer": 0,
+     "whyZh": "Mark 说：\"I'll ask Emma to work with you every Thursday.\""
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "careful",
+      "customer"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "improve",
+      "meetings"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "every",
+      "question"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'd like to talk about ...",
+     "zh": "\"I'd like to talk about ...\" 礼貌地提出想谈某件事。",
+     "examples": [
+      {
+       "en": "Can we talk about the schedule?",
+       "zh": "我们能谈谈日程吗？"
+      },
+      {
+       "en": "I want to talk about my idea.",
+       "zh": "我想谈谈我的想法。"
+      },
+      {
+       "en": "Let's talk about dinner later.",
+       "zh": "我们晚点再聊晚饭吧。"
+      }
+     ]
+    },
+    {
+     "en": "Your ideas matter more than ...",
+     "zh": "\"A matters more than B\" 表示 A 比 B 更重要。",
+     "examples": [
+      {
+       "en": "Sleep matters more than homework tonight.",
+       "zh": "今晚睡觉比作业更重要。"
+      },
+      {
+       "en": "She cares more about people than money.",
+       "zh": "她更在乎人，而不是钱。"
+      },
+      {
+       "en": "Honesty matters more than a nice gift.",
+       "zh": "诚实比一份好礼物更重要。"
+      }
+     ]
+    },
+    {
+     "en": "I find it hard.",
+     "zh": "\"I find it + 形容词\" 说出自己的感受或看法。",
+     "examples": [
+      {
+       "en": "I find it hard to wake up early.",
+       "zh": "我觉得早起很难。"
+      },
+      {
+       "en": "I find it easy to talk to her.",
+       "zh": "我觉得跟她说话很容易。"
+      },
+      {
+       "en": "I find it strange to eat alone.",
+       "zh": "我觉得一个人吃饭很奇怪。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "improve",
+     "zh": "改进"
+    },
+    {
+     "term": "grammar",
+     "zh": "语法"
+    },
+    {
+     "term": "counts",
+     "zh": "算数"
+    },
+    {
+     "term": "honest",
+     "zh": "坦诚的"
+    },
+    {
+     "term": "feedback",
+     "zh": "反馈"
+    },
+    {
+     "term": "Fair",
+     "zh": "有道理"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "titleZh": "实习生的第一天",
+   "titleEn": "The New Intern",
+   "level": "L2",
+   "sceneZh": "新实习生今天报到，Mark 让 Lin 负责照顾她，大家一起帮忙准备。",
+   "sceneEn": "A new intern starts today, and Mark asks Lin to look after her.",
+   "lines": [
+    {
+     "who": "mark",
+     "en": "Lin, a new intern starts today. Can you look after her?",
+     "zh": "Lin，今天有位新实习生报到。你能照顾她吗？"
+    },
+    {
+     "who": "lin",
+     "en": "Me? I'm still new myself!",
+     "zh": "我吗？我自己还是新人呢！"
+    },
+    {
+     "who": "mark",
+     "en": "Exactly. You remember how it feels. Show her around and answer questions.",
+     "zh": "正因如此。你记得那是什么感觉。带她转转，回答她的问题。"
+    },
+    {
+     "who": "lin",
+     "en": "Okay. What time does she arrive?",
+     "zh": "好的。她几点到？"
+    },
+    {
+     "who": "mark",
+     "en": "At nine. Raj has her laptop, and Emma has her desk ready.",
+     "zh": "九点。Raj 有她的电脑，Emma 把她的座位准备好了。"
+    },
+    {
+     "who": "raj",
+     "en": "Laptop's ready, badge too. Remind her to make a long password.",
+     "zh": "电脑好了，工牌也是。提醒她设一个长密码。"
+    },
+    {
+     "who": "lin",
+     "en": "And not to use her name! I'll tell her.",
+     "zh": "还不能用她的名字！我会告诉她的。"
+    },
+    {
+     "who": "emma",
+     "en": "Take her to lunch, too. The first day is easier with a friend.",
+     "zh": "也带她去吃午饭。第一天有朋友在会轻松些。"
+    },
+    {
+     "who": "lin",
+     "en": "Good idea. Should I take her to the fish place?",
+     "zh": "好主意。我要带她去那家鱼店吗？"
+    },
+    {
+     "who": "emma",
+     "en": "Sure. But warn her about the coffee. It's strong!",
+     "zh": "好啊。不过要提醒她那里的咖啡。很浓的！"
+    },
+    {
+     "who": "raj",
+     "en": "Here she comes! Smile, Lin. You look nervous.",
+     "zh": "她来了！笑一笑，Lin。你看起来很紧张。"
+    },
+    {
+     "who": "lin",
+     "en": "I'm not nervous. I'm just practicing my welcome face.",
+     "zh": "我没紧张。我只是在练习我的欢迎表情。"
+    },
+    {
+     "who": "emma",
+     "en": "Ha! You looked the same on your first day.",
+     "zh": "哈！你第一天也是这个样子。"
+    },
+    {
+     "who": "lin",
+     "en": "Maybe, but now I know where everything is. Let's go and meet her.",
+     "zh": "也许吧，但现在我知道每样东西在哪了。我们去见她吧。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Mark 为什么让 Lin 来照顾实习生？",
+     "promptEn": "Why does Mark ask Lin to look after the intern?",
+     "options": [
+      "因为她记得新人的感受",
+      "因为她是团队里最老的人",
+      "因为 Emma 今天休假"
+     ],
+     "optionsEn": [
+      "Because she remembers how it feels to be new",
+      "Because she is the oldest person on the team",
+      "Because Emma is away today"
+     ],
+     "answer": 0,
+     "whyZh": "Mark 说：\"You remember how it feels.\""
+    },
+    {
+     "promptZh": "Raj 让 Lin 提醒实习生做什么？",
+     "promptEn": "What does Raj want Lin to remind the intern about?",
+     "options": [
+      "设一个长密码",
+      "带午饭来",
+      "准时参加会议"
+     ],
+     "optionsEn": [
+      "Making a long password",
+      "Bringing her lunch",
+      "Coming to meetings on time"
+     ],
+     "answer": 0,
+     "whyZh": "Raj 说：\"Remind her to make a long password.\""
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "remember",
+      "answer"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "laptop",
+      "desk"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "easier",
+      "friend"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can you look after ...?",
+     "zh": "\"look after\" 表示“照顾、照看”，可以请别人帮忙看管人或东西。",
+     "examples": [
+      {
+       "en": "Can you look after my cat this weekend?",
+       "zh": "这个周末你能帮我照顾猫吗？"
+      },
+      {
+       "en": "Please look after my bag for a minute.",
+       "zh": "请帮我看一下包。"
+      },
+      {
+       "en": "I'll look after the kids tonight.",
+       "zh": "今晚我来照看孩子们。"
+      }
+     ]
+    },
+    {
+     "en": "Remind her to ...",
+     "zh": "\"remind + 人 + to + 动词\" 表示提醒某人做某事。",
+     "examples": [
+      {
+       "en": "Remind him to bring his passport.",
+       "zh": "提醒他带护照。"
+      },
+      {
+       "en": "Please remind me to call my mother.",
+       "zh": "请提醒我给妈妈打电话。"
+      },
+      {
+       "en": "Remind them to lock the door.",
+       "zh": "提醒他们锁门。"
+      }
+     ]
+    },
+    {
+     "en": "I'm just ...",
+     "zh": "\"I'm just + 动词-ing/形容词\" 表示“我只是……而已”，轻松地回应别人。",
+     "examples": [
+      {
+       "en": "I'm just looking, thanks.",
+       "zh": "我只是看看，谢谢。"
+      },
+      {
+       "en": "I'm just waiting for a friend.",
+       "zh": "我只是在等朋友。"
+      },
+      {
+       "en": "I'm just tired, that's all.",
+       "zh": "我只是累了，仅此而已。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "intern",
+     "zh": "实习生"
+    },
+    {
+     "term": "look after",
+     "zh": "照顾"
+    },
+    {
+     "term": "show her around",
+     "zh": "带她参观"
+    },
+    {
+     "term": "remind",
+     "zh": "提醒"
+    },
+    {
+     "term": "password",
+     "zh": "密码"
+    },
+    {
+     "term": "warn",
+     "zh": "警告，提醒"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "titleZh": "休假与收获",
+   "titleEn": "Time Off and Lessons",
+   "level": "L2",
+   "sceneZh": "Lin 向 Mark 申请休假回国，大家聊起她这几个月的变化。",
+   "sceneEn": "Lin asks Mark for time off to visit home, and the team talks about how she has changed.",
+   "lines": [
+    {
+     "who": "lin",
+     "en": "Mark, is this a good time? I'd like to ask for some time off.",
+     "zh": "Mark，现在方便吗？我想请一段假。"
+    },
+    {
+     "who": "mark",
+     "en": "Sure. When are you thinking of going?",
+     "zh": "当然。你打算什么时候走？"
+    },
+    {
+     "who": "lin",
+     "en": "Early January. My parents want me home for the New Year.",
+     "zh": "一月初。我父母想让我回家过新年。"
+    },
+    {
+     "who": "mark",
+     "en": "That's a big holiday. How many days do you need?",
+     "zh": "那是个大节日。你需要几天？"
+    },
+    {
+     "who": "lin",
+     "en": "Ten days, with the weekends. I'll finish the payment tests first.",
+     "zh": "十天，包括周末。我会先把付款测试做完。"
+    },
+    {
+     "who": "mark",
+     "en": "Sounds fair. Just put the dates in the calendar, and I'll approve them.",
+     "zh": "听起来合理。把日期填在日历里，我来批准。"
+    },
+    {
+     "who": "emma",
+     "en": "Are you taking a suitcase full of gifts?",
+     "zh": "你要带满满一箱礼物吗？"
+    },
+    {
+     "who": "lin",
+     "en": "Yes! Tea for my family, and photos of this team.",
+     "zh": "要！给家人带茶叶，还有咱们团队的照片。"
+    },
+    {
+     "who": "raj",
+     "en": "Photos of us? Then I need a haircut.",
+     "zh": "我们的照片？那我得去剪头发了。"
+    },
+    {
+     "who": "mark",
+     "en": "Lin, before you go, how do you feel about these two months?",
+     "zh": "Lin，你走之前，说说你对这两个月的感受吧。"
+    },
+    {
+     "who": "lin",
+     "en": "Honestly, much stronger. I used to be afraid of phone calls.",
+     "zh": "说实话，强多了。我以前很怕打电话。"
+    },
+    {
+     "who": "emma",
+     "en": "And now you're helping the new intern!",
+     "zh": "现在你还在帮新实习生呢！"
+    },
+    {
+     "who": "lin",
+     "en": "I learned that mistakes are fine, and asking for help is normal.",
+     "zh": "我学到了，犯错没关系，求助也很正常。"
+    },
+    {
+     "who": "mark",
+     "en": "That's the best lesson of all. We'll miss you, but come back soon.",
+     "zh": "这是最好的一课。我们会想你，但要早点回来。"
+    },
+    {
+     "who": "raj",
+     "en": "And bring that cake you still owe me!",
+     "zh": "还有，把你欠我的蛋糕带来！"
+    },
+    {
+     "who": "lin",
+     "en": "Ha! I promise. A big chocolate cake, just for you.",
+     "zh": "哈！我保证。一个大巧克力蛋糕，专门给你。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Lin 打算什么时候、做什么？",
+     "promptEn": "What is Lin planning to do?",
+     "options": [
+      "一月初回家十天",
+      "二月去旅行两周",
+      "下周搬家"
+     ],
+     "optionsEn": [
+      "Go home for ten days in early January",
+      "Travel for two weeks in February",
+      "Move to a new flat next week"
+     ],
+     "answer": 0,
+     "whyZh": "Lin 说：\"Early January.\" 又说：\"Ten days, with the weekends.\""
+    },
+    {
+     "promptZh": "Lin 说她这几个月学到了什么？",
+     "promptEn": "What does Lin say she has learned?",
+     "options": [
+      "犯错没关系，求助很正常",
+      "要比别人工作得更晚",
+      "不要接客户电话"
+     ],
+     "optionsEn": [
+      "Mistakes are fine, and asking for help is normal",
+      "To work later than everyone",
+      "Not to answer customer calls"
+     ],
+     "answer": 0,
+     "whyZh": "Lin 说：\"I learned that mistakes are fine, and asking for help is normal.\""
+    }
+   ],
+   "dictation": [
+    {
+     "line": 4,
+     "blanks": [
+      "weekends",
+      "payment"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "calendar",
+      "approve"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "mistakes",
+      "normal"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'd like to ask for ...",
+     "zh": "\"ask for + 名词\" 表示“请求、要求得到某物”。",
+     "examples": [
+      {
+       "en": "Can I ask for a glass of water?",
+       "zh": "我可以要一杯水吗？"
+      },
+      {
+       "en": "She went to ask for help.",
+       "zh": "她去求助了。"
+      },
+      {
+       "en": "I want to ask for your phone number.",
+       "zh": "我想要你的电话号码。"
+      }
+     ]
+    },
+    {
+     "en": "How many days do you need?",
+     "zh": "\"How many ... do you need?\" 用来问对方需要多少数量。",
+     "examples": [
+      {
+       "en": "How many chairs do you need?",
+       "zh": "你需要多少把椅子？"
+      },
+      {
+       "en": "How many people do you need for the job?",
+       "zh": "这份工作你需要多少人？"
+      },
+      {
+       "en": "How many hours do you need to finish?",
+       "zh": "你需要几个小时完成？"
+      }
+     ]
+    },
+    {
+     "en": "I used to be afraid of ...",
+     "zh": "\"used to be\" 表示“过去是……，现在不是了”。",
+     "examples": [
+      {
+       "en": "I used to be shy at school.",
+       "zh": "我以前在学校很害羞。"
+      },
+      {
+       "en": "He used to be a teacher.",
+       "zh": "他以前是老师。"
+      },
+      {
+       "en": "We used to be neighbours.",
+       "zh": "我们以前是邻居。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "time off",
+     "zh": "休假"
+    },
+    {
+     "term": "approve",
+     "zh": "批准"
+    },
+    {
+     "term": "calendar",
+     "zh": "日历"
+    },
+    {
+     "term": "gifts",
+     "zh": "礼物"
+    },
+    {
+     "term": "mistakes",
+     "zh": "错误"
+    },
+    {
+     "term": "owe",
+     "zh": "欠"
     }
    ]
   }

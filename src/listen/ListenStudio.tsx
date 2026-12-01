@@ -44,6 +44,13 @@ import {
   type ListenStep,
   type ListenStory,
 } from "./types";
+import {
+  SupportContext,
+  SupportSwitch,
+  getSupport,
+  setSupport,
+  useSupport,
+} from "../study/support";
 import "./listen.css";
 
 const stepLabel: Record<ListenStep, string> = {
@@ -64,7 +71,15 @@ interface Props {
   suspended?: boolean;
 }
 
-export default function ListenStudio({
+export default function ListenStudio(props: Props) {
+  return (
+    <SupportContext.Provider value={getSupport(props.progress)}>
+      <ListenPages {...props} />
+    </SupportContext.Provider>
+  );
+}
+
+function ListenPages({
   progress,
   update,
   api,
@@ -154,9 +169,17 @@ export default function ListenStudio({
             (sum, story) => sum + story.episodes.length,
             0,
           )}{" "}
-          集连续对话。每集先不看字听，再逐句精听、听写、跟读。
+          集连续对话。每集先不看字听，再逐句精听、听写，然后练句型和开口。
         </p>
       </header>
+      <section className="lq-card" aria-label="题目和提示用什么语言">
+        <SupportSwitch
+          progress={progress}
+          onChange={(value) =>
+            void update((latest) => setSupport(latest, value))
+          }
+        />
+      </section>
 
       {next && nextStory && nextEpisode && (
         <button type="button" className="lq-hero" onClick={() => open(next)}>
@@ -439,6 +462,7 @@ function EpisodeView({
       rate: slow ? 0.8 : 1,
       notify,
     });
+  const english = useSupport() === "en";
   const extra = story.extras?.episodes.find((item) => item.n === episode.n);
   const [speakDone, setSpeakDone] = useState(false);
   const stepsNav = useRef<HTMLElement | null>(null);
@@ -495,8 +519,12 @@ function EpisodeView({
         <span className="lq-eyebrow">
           {story.titleZh} · 第 {episode.n} 集
         </span>
-        <h1>{episode.titleZh}</h1>
-        <p>{episode.sceneZh}</p>
+        <h1 lang={english ? "en" : undefined}>
+          {english ? episode.titleEn : episode.titleZh}
+        </h1>
+        <p lang={english && episode.sceneEn ? "en" : undefined}>
+          {(english && episode.sceneEn) || episode.sceneZh}
+        </p>
       </header>
       <nav className="lq-steps" aria-label="学习步骤" ref={stepsNav}>
         {LISTEN_STEPS.map((item, index) => (
@@ -744,6 +772,7 @@ function BlindStep({
     episode.questions.map(() => null),
   );
   const [submitted, setSubmitted] = useState(false);
+  const english = useSupport() === "en";
   // Shuffle once per visit so the position of the right answer carries no information.
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const orders = useMemo(
@@ -800,10 +829,14 @@ function BlindStep({
             disabled={submitted || plays === 0}
           >
             <legend>
-              {qi + 1}. {question.promptZh}
+              {qi + 1}. {(english && question.promptEn) || question.promptZh}
             </legend>
             {[...orders[qi], -1].map((oi) => {
-              const option = oi < 0 ? "没听懂" : question.options[oi];
+              const option =
+                oi < 0
+                  ? "没听懂"
+                  : (english && question.optionsEn?.[oi]) ||
+                    question.options[oi];
               return (
                 <label
                   key={oi}
@@ -897,6 +930,8 @@ function StudyStep({
     gloss: string | null;
     word: VocabWord | null;
   } | null>(null);
+  const english = useSupport() === "en";
+  const [sheetZh, setSheetZh] = useState(false);
   const lookup = useRef<((text: string) => VocabWord | null) | null>(null);
   useEffect(() => {
     void loadLookup().then((find) => (lookup.current = find));
@@ -959,6 +994,7 @@ function StudyStep({
                   className={`listen-word${span ? " has-gloss" : ""}`}
                   onClick={() => {
                     onAid("lookup");
+                    setSheetZh(false);
                     setPick({
                       text: span ? span.entry.term : token.text,
                       gloss: span ? span.entry.zh : null,
@@ -1033,11 +1069,24 @@ function StudyStep({
               pick.word.word.toLowerCase() !== pick.text.toLowerCase() && (
                 <small lang="en">原形 {pick.word.word}</small>
               )}
-            <span>
-              {pick.gloss ??
-                pick.word?.zh ??
-                "不在最常用的 2,809 词里，本集词表也没有收录。"}
-            </span>
+            {english && pick.word?.def && !sheetZh ? (
+              <>
+                <span lang="en">{pick.word.def}</span>
+                <button
+                  type="button"
+                  className="lq-back"
+                  onClick={() => setSheetZh(true)}
+                >
+                  看中文
+                </button>
+              </>
+            ) : (
+              <span>
+                {pick.gloss ??
+                  pick.word?.zh ??
+                  "不在最常用的 2,809 词里，本集词表也没有收录。"}
+              </span>
+            )}
           </div>
           <div className="lq-sheet-actions">
             {pick.word && (

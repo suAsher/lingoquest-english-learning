@@ -18,7 +18,7 @@ export function buildVocabData(source) {
   return source.map((entry, index) => {
     const tag = `#${index + 1} ${entry.w}`;
     if (entry.r !== index + 1) throw new Error(`${tag}: rank out of order`);
-    for (const key of ["w", "ipa", "zh", "ex", "form", "exZh"])
+    for (const key of ["w", "ipa", "zh", "ex", "form", "exZh", "def"])
       if (
         typeof entry[key] !== "string" ||
         !entry[key] ||
@@ -35,7 +35,17 @@ export function buildVocabData(source) {
     if (sentences.has(entry.ex.toLowerCase()))
       throw new Error(`${tag}: duplicate example`);
     sentences.add(entry.ex.toLowerCase());
-    return [entry.w, entry.ipa, entry.zh, entry.ex, entry.form, entry.exZh];
+    if (entry.def.length > 90 || /[^\x20-\x7e]/.test(entry.def))
+      throw new Error(`${tag}: definition must be short plain ASCII`);
+    return [
+      entry.w,
+      entry.ipa,
+      entry.zh,
+      entry.ex,
+      entry.form,
+      entry.exZh,
+      entry.def,
+    ];
   });
 }
 

@@ -19,6 +19,12 @@ import type { MinutesChoice, VocabState, VocabWord } from "./types";
 import VocabSession from "./VocabSession";
 import { loadWords } from "./words";
 import "./vocab.css";
+import {
+  SupportSwitch,
+  getSupport,
+  setSupport,
+  type Support,
+} from "../study/support";
 
 type View =
   | { kind: "home" }
@@ -40,6 +46,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
   const [view, setView] = useState<View>({ kind: "home" });
   const [minutes, setMinutes] = useState<MinutesChoice>(readMinutes);
   const state = progress.vocab ?? createVocabState();
+  const support = getSupport(progress);
   const today = localDate();
 
   useEffect(() => {
@@ -122,6 +129,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
           plan={view.plan}
           today={today}
           seed={view.seed}
+          support={support}
           change={change}
           notify={notify}
           onDone={(summary) => setView({ kind: "done", ...summary })}
@@ -251,6 +259,16 @@ export default function VocabStudio({ progress, update, notify }: Props) {
         )}
       </section>
 
+      <section className="vocab-card" aria-labelledby="vocab-support">
+        <h2 id="vocab-support">释义和提示用什么语言</h2>
+        <SupportSwitch
+          progress={progress}
+          onChange={(value) =>
+            void update((latest) => setSupport(latest, value))
+          }
+        />
+      </section>
+
       <section className="vocab-card" aria-labelledby="vocab-bands">
         <h2 id="vocab-bands">四个阶段</h2>
         <ul className="vocab-bands">
@@ -315,6 +333,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
         words={words}
         state={state}
         notify={notify}
+        support={support}
         onStar={(rank) => change((current) => toggleBook(current, rank))}
       />
 
@@ -331,11 +350,13 @@ function WordBrowser({
   words,
   state,
   notify,
+  support,
   onStar,
 }: {
   words: VocabWord[];
   state: VocabState;
   notify: (message: string) => void;
+  support: Support;
   onStar: (rank: number) => void;
 }) {
   const [filter, setFilter] = useState<string>("L0");
@@ -419,7 +440,13 @@ function WordBrowser({
                 <strong lang="en">{word.word}</strong>
                 <small lang="en">/{word.ipa}/</small>
               </span>
-              <span className="vocab-list-zh">{word.zh}</span>
+              <span className="vocab-list-zh">
+                {support === "en" && word.def ? (
+                  <span lang="en">{word.def}</span>
+                ) : (
+                  word.zh
+                )}
+              </span>
               <small className="vocab-list-status">{status(word.rank)}</small>
               <button
                 type="button"
