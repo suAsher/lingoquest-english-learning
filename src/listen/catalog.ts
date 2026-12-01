@@ -1,5 +1,6 @@
 /** Pure catalog helpers: also bundled into the API's progress validator, so no Vite-only APIs here. */
-import catalog from "./catalog.json";
+// The attribute lets plain Node (Playwright specs import app modules) load this file too.
+import catalog from "./catalog.json" with { type: "json" };
 import type { ListenCatalogStory } from "./types";
 
 export const listenCatalog = catalog as ListenCatalogStory[];

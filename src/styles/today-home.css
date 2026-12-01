@@ -16,9 +16,9 @@
   justify-content: space-between;
   gap: 30px;
   padding: 30px;
-  border: 1px solid #d7e5cc;
+  border: 1px solid #c6ceeb;
   border-radius: 19px;
-  background: linear-gradient(135deg, #f0f6e7, #fbfcf6);
+  background: linear-gradient(135deg, #e9ecf4, #f7f8fb);
   margin: 0 0 20px;
 }
 .today-continue-copy {
@@ -28,20 +28,20 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #79936b;
+  color: #61719d;
   font-size: 8px;
   letter-spacing: 1.8px;
 }
 .today-continue h2 {
   font-size: 27px;
   line-height: 1.5;
-  color: #3a5b44;
+  color: #344061;
   margin: 12px 0;
 }
 .today-continue p {
   font-size: 12px;
   line-height: 1.9;
-  color: #84967a;
+  color: #707da0;
   margin: 0 0 20px;
 }
 .today-continue .primary-button {
@@ -55,14 +55,14 @@
 }
 .today-route-count > strong {
   display: block;
-  color: #557b55;
+  color: #4d5b83;
   font-family: var(--font-heading);
   font-size: 34px;
   letter-spacing: 2px;
 }
 .today-route-count > span {
   font-size: 10px;
-  color: #8c9e7d;
+  color: #7482a7;
   display: block;
   margin: 10px 0 14px;
 }
@@ -71,7 +71,7 @@
 }
 .today-route-count > small {
   display: block;
-  color: #9ca88e;
+  color: #828cb4;
   font-size: 9px;
   margin-top: 12px;
 }
@@ -91,8 +91,8 @@
 }
 .today-expedition-card {
   background:
-    radial-gradient(ellipse at 100% 0, #38636a, transparent 70%), #102b3a;
-  color: #ecf8f1;
+    radial-gradient(ellipse at 100% 0, #223cd1, transparent 70%), #102b3a;
+  color: #edf0f6;
   border: 1px solid #325765;
 }
 .today-planet {
@@ -106,7 +106,7 @@
 .today-expedition-card .small-label {
   font-size: 8px;
   letter-spacing: 1.8px;
-  color: #9ad9cc;
+  color: #8ea0e5;
 }
 .today-expedition-card h3 {
   font-size: 23px;
@@ -118,7 +118,7 @@
   font-size: 11px;
   line-height: 1.9;
   max-width: 270px;
-  color: #abc7cb;
+  color: #a2acd4;
 }
 .today-expedition-card button {
   display: flex;
@@ -127,7 +127,7 @@
   border: 1px solid #d8bf73;
   background: #e8cb83;
   border-radius: 9px;
-  color: #293e3f;
+  color: #252d43;
   padding: 11px 14px;
   min-height: 42px;
   font-size: 11px;
@@ -140,7 +140,7 @@
 }
 .today-encounter-card {
   border: 1px solid #e5dfc9;
-  background: #f8f4e9;
+  background: #edeff4;
 }
 .today-card-symbol {
   display: flex;
@@ -184,11 +184,11 @@
   align-items: center;
   gap: 15px;
   padding: 16px 19px;
-  border: 1px solid #e0e8d8;
+  border: 1px solid #d4d9ec;
   background: #fffef9;
   border-radius: 12px;
   text-align: left;
-  color: #8a9d7e;
+  color: #7582a6;
   cursor: pointer;
 }
 .today-small-actions > button > span {
@@ -197,13 +197,13 @@
 }
 .today-small-actions strong {
   display: block;
-  color: #56714f;
+  color: #475479;
   font-size: 12px;
   font-weight: 600;
 }
 .today-small-actions small {
   display: block;
-  color: #9aa78d;
+  color: #818bb3;
   font-size: 10px;
   line-height: 1.7;
   margin-top: 5px;
@@ -217,7 +217,7 @@
   gap: 7px;
   font-size: 10px;
   line-height: 1.9;
-  color: #98a48a;
+  color: #828dac;
   margin: 20px 2px;
 }
 .today-product-note > svg {
@@ -225,9 +225,9 @@
   margin-top: 2px;
 }
 .adventure-journal {
-  border: 1px solid #e0e7d6;
+  border: 1px solid #d1d7ec;
   border-radius: 13px;
-  background: #f7f9ef;
+  background: #f0f2f8;
   margin-top: 19px;
 }
 .adventure-journal > summary {
@@ -235,7 +235,7 @@
   align-items: center;
   gap: 9px;
   padding: 17px 18px;
-  color: #6d855f;
+  color: #56658e;
   font-size: 12px;
   cursor: pointer;
   list-style: none;
@@ -243,7 +243,7 @@
 .adventure-journal > summary:before {
   content: "▸";
   font-size: 12px;
-  color: #9bac8e;
+  color: #828db8;
 }
 .adventure-journal[open] > summary:before {
   content: "▾";
@@ -251,7 +251,7 @@
 .adventure-journal > summary > span {
   margin-left: auto;
   font-size: 9px;
-  color: #a0ac91;
+  color: #858fb8;
 }
 .adventure-journal > div {
   padding: 0 18px 18px;
@@ -264,20 +264,20 @@
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: #627b57;
+  color: #4f5d83;
   margin: 7px 0 14px;
 }
 .adventure-journal section > p {
   font-size: 11px;
   line-height: 1.9;
-  color: #9aa68d;
+  color: #818bb2;
 }
 .adventure-journal .text-button {
   font-size: 10px;
   margin-top: 10px;
 }
 .adventure-journal-entry {
-  border-top: 1px solid #e1e8d8;
+  border-top: 1px solid #d4d9ec;
   padding: 13px 0;
 }
 .adventure-journal-entry > header {
@@ -288,16 +288,16 @@
 }
 .adventure-journal-entry strong {
   font-size: 11px;
-  color: #738867;
+  color: #5d6b92;
 }
 .adventure-journal-entry small {
   font-size: 8px;
-  color: #a0ac93;
+  color: #8891b7;
   line-height: 1.9;
 }
 .adventure-journal-entry p {
   font-family: var(--font-heading);
-  color: #4d6e4d;
+  color: #465275;
   font-size: 15px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -309,27 +309,27 @@
   justify-content: space-between;
   gap: 12px;
   padding: 15px 0;
-  border-top: 1px solid #e1e8d8;
+  border-top: 1px solid #d4d9ec;
 }
 .adventure-battle-report strong {
   display: block;
   font-size: 11px;
-  color: #738867;
+  color: #5d6b92;
 }
 .adventure-battle-report small {
   display: block;
   font-size: 8px;
-  color: #a0ac93;
+  color: #8891b7;
   line-height: 1.9;
   margin-top: 5px;
 }
 .adventure-battle-report > span {
   font-size: 10px;
-  color: #718860;
+  color: #576691;
   text-align: right;
 }
 .today-product-home button:focus-visible {
-  outline: 3px solid #a0be8f;
+  outline: 3px solid #8391ca;
   outline-offset: 3px;
 }
 .today-product-home button:disabled {

@@ -14,21 +14,21 @@
   justify-content: space-between;
   align-items: center;
   padding: 28px 30px;
-  background: #edf3e7;
-  border: 1px solid #dde7d2;
+  background: #e9ebf2;
+  border: 1px solid #cdd3ec;
   border-radius: 16px;
   margin-bottom: 23px;
 }
 .path-overview h2 {
   font-size: 20px;
-  color: #355441;
+  color: #303b59;
   margin: 10px 0;
   line-height: 1.65;
 }
 .path-overview p {
   font-size: 11px;
   line-height: 1.9;
-  color: #7b8d73;
+  color: #697597;
   max-width: 540px;
   margin: 0;
 }
@@ -40,19 +40,19 @@
 }
 .path-overview-stats > strong {
   font-size: 23px;
-  color: #496c4c;
+  color: #424f73;
   font-family: var(--font-heading);
 }
 .path-overview-stats > span {
   font-size: 10px;
-  color: #809475;
+  color: #6b799e;
 }
 .path-overview .progress-track {
   height: 5px;
-  background: #dfe7d7;
+  background: #d3d8eb;
 }
 .path-overview .progress-track i {
-  background: #719875;
+  background: #6777a2;
 }
 .path-unit-selector {
   display: grid;
@@ -66,22 +66,22 @@
   flex-direction: column;
   gap: 9px;
   text-align: left;
-  border: 1px solid #e2e9dc;
+  border: 1px solid #dee1e7;
   background: #fff;
   border-radius: 11px;
   min-width: 0;
-  color: #667b5d;
+  color: #546184;
   transition:
     background 0.15s,
     border-color 0.15s;
 }
 .path-unit-selector > button:hover {
-  background: #f4f7ef;
-  border-color: #b3c7a5;
+  background: #f0f2f6;
+  border-color: #9ba6d1;
 }
 .path-unit-selector > button.selected {
-  background: #315e4c;
-  border-color: #315e4c;
+  background: #243fdb;
+  border-color: #243fdb;
   color: #fff;
 }
 .path-unit-day {
@@ -114,7 +114,7 @@
 .path-selected-unit {
   padding: 30px;
   background: #fff;
-  border: 1px solid #e2e8dc;
+  border: 1px solid #dee0e6;
   border-radius: 16px;
 }
 .path-unit-identity {
@@ -126,13 +126,13 @@
 }
 .path-unit-identity h2 {
   font-size: 29px;
-  color: #344e3d;
+  color: #2f3953;
   line-height: 1.5;
   margin: 9px 0;
 }
 .path-unit-identity p {
   font-size: 12px;
-  color: #7d8c74;
+  color: #6a7696;
   line-height: 1.9;
   margin: 0;
 }
@@ -141,11 +141,11 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  background: #f2f5ed;
-  border: 1px solid #e7ecdf;
+  background: #eef0f4;
+  border: 1px solid #e1e4ea;
   border-radius: 20px;
   padding: 8px 12px;
-  color: #809573;
+  color: #69779f;
   font-size: 9px;
 }
 .path-task-grid {
@@ -157,19 +157,19 @@
   display: flex;
   align-items: flex-start;
   gap: 15px;
-  border: 1px solid #e2e8d9;
-  background: #fafcf6;
+  border: 1px solid #dbdee6;
+  background: #f7f8fb;
   border-radius: 12px;
   padding: 23px 21px;
 }
 .path-task.done {
-  border-color: #c9d9bd;
+  border-color: #b6bee0;
 }
 .path-task-icon {
   display: grid;
   place-items: center;
-  color: #789566;
-  background: #edf3e5;
+  color: #5c6e9f;
+  background: #e7eaf1;
   border-radius: 11px;
   width: 45px;
   height: 45px;
@@ -177,21 +177,21 @@
 }
 .path-task h3 {
   font-size: 16px;
-  color: #3c5744;
+  color: #36405d;
   line-height: 1.6;
   margin: 9px 0;
 }
 .path-task p {
   font-size: 11px;
   line-height: 1.9;
-  color: #7e8e73;
+  color: #697598;
   margin: 0;
 }
 .path-task-status {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #91a080;
+  color: #7784a9;
   font-size: 9px;
   line-height: 1.8;
   margin: 13px 0;
@@ -210,7 +210,7 @@
 .path-section-heading h2,
 .path-section-heading h3 {
   font-size: 21px;
-  color: #3c5542;
+  color: #36405b;
   line-height: 1.6;
   margin: 9px 0 0;
 }
@@ -221,7 +221,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #8b9c7d;
+  color: #7481a5;
   font-size: 9px;
   line-height: 1.8;
 }
@@ -232,7 +232,7 @@
 }
 .path-vocabulary > article {
   background: #fff;
-  border: 1px solid #e6ebdf;
+  border: 1px solid #e0e3e9;
   border-radius: 11px;
   padding: 17px 18px;
   min-width: 0;
@@ -246,10 +246,10 @@
 .path-word-top > span {
   font-size: 8px;
   letter-spacing: 1px;
-  color: #9caa8a;
+  color: #7e89b6;
 }
 .path-word-top .icon-button {
-  color: #90a47e;
+  color: #7584ad;
   width: 27px;
   height: 27px;
 }
@@ -257,38 +257,38 @@
   font-size: 19px;
   font-weight: 500;
   line-height: 1.6;
-  color: #48664c;
+  color: #414d6d;
   overflow-wrap: anywhere;
   margin: 4px 0 5px;
 }
 .path-word-phonetic {
   font-size: 10px;
-  color: #a0ac92;
+  color: #8690b8;
   line-height: 1.8;
 }
 .path-vocabulary p {
   font-size: 11px;
-  color: #768c6b;
+  color: #616f96;
   margin: 11px 0 10px;
   line-height: 1.8;
 }
 .path-vocabulary blockquote {
   font-size: 11px;
-  color: #637b5e;
-  border-left: 2px solid #dfe8d4;
+  color: #556284;
+  border-left: 2px solid #cfd5ed;
   padding-left: 9px;
   margin: 0 0 7px;
   line-height: 1.9;
 }
 .path-vocabulary small {
   font-size: 9px;
-  color: #9aaa8d;
+  color: #818cb6;
   line-height: 1.9;
   display: block;
 }
 .path-speaking {
-  background: #f7f9f2;
-  border: 1px solid #e1e8d8;
+  background: #f3f4f8;
+  border: 1px solid #d4d9ec;
   border-radius: 16px;
   margin-top: 24px;
   padding: 30px;
@@ -296,7 +296,7 @@
 .path-speaking-intro {
   font-size: 11px;
   line-height: 1.9;
-  color: #89997b;
+  color: #727fa2;
   margin: 15px 0 20px;
 }
 .path-model-area {
@@ -309,23 +309,23 @@
   padding: 19px 21px;
   margin-top: 14px;
   background: #fff;
-  border: 1px solid #e3eadd;
+  border: 1px solid #dfe2e8;
   border-radius: 10px;
 }
 .path-model > span {
   font-size: 9px;
-  color: #9aaa8d;
+  color: #818cb6;
 }
 .path-model > p {
   font-size: 17px;
-  color: #45614a;
+  color: #3e4968;
   line-height: 1.9;
   margin: 13px 0;
 }
 .path-model > small {
   font-size: 11px;
   line-height: 1.9;
-  color: #819373;
+  color: #69779d;
   display: block;
 }
 .path-model .secondary-button {
@@ -343,7 +343,7 @@
 }
 .path-self-check legend {
   font-size: 11px;
-  color: #667c5a;
+  color: #515f85;
   padding: 0;
   margin-bottom: 14px;
 }
@@ -353,7 +353,7 @@
   align-items: center;
   gap: 9px;
   font-size: 11px;
-  color: #7a8e6d;
+  color: #637198;
   line-height: 1.8;
   cursor: pointer;
 }
@@ -367,7 +367,7 @@
   cursor: pointer;
 }
 .path-self-check input:focus-visible + .path-check-number {
-  outline: 2px solid #7c9d6c;
+  outline: 2px solid #6274a7;
   outline-offset: 3px;
 }
 .path-check-number {
@@ -377,18 +377,18 @@
   place-items: center;
   border-radius: 50%;
   background: #fff;
-  border: 1px solid #dce6d1;
+  border: 1px solid #ccd2eb;
   font-size: 9px;
-  color: #95a580;
+  color: #7786ae;
   flex-shrink: 0;
 }
 .path-self-check input:checked + .path-check-number {
-  background: #72926b;
-  border-color: #72926b;
+  background: #61719c;
+  border-color: #61719c;
   color: #fff;
 }
 .path-evidence-note {
-  color: #98a68b;
+  color: #838eae;
   font-size: 10px;
   line-height: 1.9;
   margin: 17px 0 0;
@@ -400,12 +400,12 @@
   gap: 20px;
   width: 100%;
   padding: 21px 25px;
-  border: 1px solid #dfe7d5;
+  border: 1px solid #d0d6ec;
   border-radius: 13px;
-  background: #edf3e6;
+  background: #e8ebf1;
   margin: 24px 0 35px;
   text-align: left;
-  color: #5f7c56;
+  color: #4e5c84;
 }
 .path-review-entry > span {
   display: flex;
@@ -424,14 +424,14 @@
 .path-review-entry small {
   font-size: 10px;
   line-height: 1.8;
-  color: #94a484;
+  color: #7b89ad;
 }
 .path-review-entry > span:last-child {
   font-size: 11px;
   white-space: nowrap;
 }
 .learning-roadmap {
-  border-top: 1px solid #e5ebdf;
+  border-top: 1px solid #e0e3e9;
   padding-top: 25px;
   margin-bottom: 30px;
 }
@@ -443,21 +443,21 @@
 }
 .roadmap-stage {
   padding: 20px;
-  border: 1px solid #e3e9dd;
+  border: 1px solid #dee1e7;
   border-radius: 12px;
-  background: #fafbf7;
+  background: #f7f8fb;
 }
 .roadmap-stage.available {
-  background: #f0f5e8;
-  border-color: #ceddc0;
+  background: #eaedf3;
+  border-color: #b9c2e4;
 }
 .roadmap-stage-icon {
   display: grid;
   place-items: center;
   height: 35px;
   width: 35px;
-  color: #90a47f;
-  background: #f0f4e9;
+  color: #7685ad;
+  background: #eaedf3;
   border-radius: 10px;
   margin-bottom: 15px;
 }
@@ -470,21 +470,21 @@
 }
 .roadmap-stage h3 {
   font-size: 13px;
-  color: #627a56;
+  color: #4e5c82;
   font-weight: 500;
   margin: 0;
 }
 .roadmap-stage-top > span {
   font-size: 8px;
-  color: #9baa8c;
+  color: #808bb6;
 }
 .roadmap-stage.available .roadmap-stage-top > span {
-  color: #718e5c;
+  color: #536597;
 }
 .roadmap-stage p {
   font-size: 10px;
   line-height: 2;
-  color: #8b9b7c;
+  color: #7380a4;
   margin: 13px 0 0;
 }
 @media (max-width: 1100px) and (min-width: 701px) {
@@ -729,8 +729,8 @@
   font-size: 10px;
 }
 .path-speaking-prompt {
-  color: #526e4d;
-  border-left: 3px solid #bdd0ac;
+  color: #465275;
+  border-left: 3px solid #a3aed9;
   padding: 4px 0 4px 15px;
   margin: 0 0 20px;
   font-size: 14px;

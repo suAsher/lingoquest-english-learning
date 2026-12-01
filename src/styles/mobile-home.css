@@ -8,9 +8,9 @@
     top: auto;
     bottom: 0;
     border-right: 0;
-    border-top: 1px solid #e6ebde;
+    border-top: 1px solid #e0e3e9;
     padding: 6px 7px calc(7px + env(safe-area-inset-bottom));
-    background: #fcfdf9f5;
+    background: #fafafcf5;
     backdrop-filter: blur(14px);
   }
   .sidebar > .brand,
@@ -32,7 +32,7 @@
     flex-direction: column;
     flex: 1;
     text-align: center;
-    color: #a5b095;
+    color: #8a94bb;
   }
   .nav-item > svg {
     height: 20px;
@@ -48,10 +48,10 @@
   }
   .nav-item.active {
     background: none;
-    color: #4d7c4a;
+    color: #435483;
   }
   .nav-item.active > svg {
-    fill: #e5edda;
+    fill: #dce1eb;
   }
   .nav-count {
     position: absolute;
@@ -82,7 +82,7 @@
   .breadcrumb > svg:first-child {
     width: 20px;
     height: 20px;
-    color: #4b7652;
+    color: #43537e;
   }
   .topbar-right {
     gap: 14px;

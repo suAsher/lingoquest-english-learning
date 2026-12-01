@@ -1,6 +1,6 @@
 .conversation-home,
 .conversation-week {
-  border: 1px solid #dce6d8;
+  border: 1px solid #d4d8ea;
   background: #fff;
   border-radius: 22px;
   padding: 28px;
@@ -8,7 +8,7 @@
 }
 .conversation-home h2,
 .conversation-week h2 {
-  color: #254f3e;
+  color: #243050;
   font-size: clamp(24px, 4vw, 32px);
   margin: 12px 0;
   line-height: 1.4;
@@ -16,11 +16,11 @@
 .conversation-home > p,
 .conversation-week > p {
   line-height: 1.75;
-  color: #5e7468;
+  color: #56607c;
 }
 .conversation-home .primary-button,
 .conversation-week .primary-button {
-  background: #34634e;
+  background: #243fdb;
   color: white;
   min-height: 48px;
   font-size: 15px;
@@ -44,14 +44,14 @@
   padding: 18px;
   text-align: left;
   min-height: 92px;
-  border: 1px solid #dce5d9;
+  border: 1px solid #d5d9e9;
   border-radius: 16px;
-  color: #264e3d;
-  background: #f7faf4;
+  color: #243050;
+  background: #f5f6f9;
 }
 .conversation-scene-list > button:hover:not(:disabled) {
-  background: #edf4e7;
-  border-color: #9db49a;
+  background: #e9ecf2;
+  border-color: #8f99bf;
 }
 .conversation-scene-list > button:disabled {
   opacity: 0.6;
@@ -59,7 +59,7 @@
 .conversation-scene-number {
   font-size: 12px;
   font-weight: 700;
-  color: #6b8869;
+  color: #5f6d92;
 }
 .conversation-scene-list > button > div {
   flex: 1;
@@ -72,7 +72,7 @@
 }
 .conversation-scene-list small {
   display: block;
-  color: #677c6e;
+  color: #5e6885;
   line-height: 1.6;
   font-size: 13px;
   margin-top: 6px;
@@ -80,14 +80,14 @@
 .conversation-resume {
   display: grid;
   gap: 12px;
-  background: #eef4e8;
+  background: #eaecf3;
   padding: 20px;
   border-radius: 16px;
   margin-top: 20px;
 }
 .conversation-resume > span {
   font-size: 13px;
-  color: #63796b;
+  color: #5a6582;
 }
 .conversation-week label {
   display: block;
@@ -99,10 +99,10 @@
   max-width: 100%;
   width: 100%;
   min-height: 48px;
-  background: #f9fbf7;
-  border: 1px solid #c8d8c4;
+  background: #f7f8fb;
+  border: 1px solid #bec4de;
   border-radius: 12px;
-  color: #2b523f;
+  color: #273356;
   padding: 10px;
   font: inherit;
   margin-bottom: 12px;
@@ -110,7 +110,7 @@
 .conversation-week-wait {
   display: grid;
   gap: 8px;
-  background: #f2f6ed;
+  background: #eef0f5;
   border-radius: 14px;
   padding: 20px;
   line-height: 1.65;
@@ -125,7 +125,7 @@
   margin-top: 20px;
 }
 .conversation-evidence {
-  border: 1px solid #dbe5d6;
+  border: 1px solid #d2d6e9;
   border-radius: 16px;
   padding: 18px;
   min-width: 0;
@@ -136,7 +136,7 @@
 }
 .conversation-evidence time {
   font-size: 13px;
-  color: #6a7f70;
+  color: #616b88;
 }
 .conversation-evidence dl {
   display: grid;
@@ -145,7 +145,7 @@
 }
 .conversation-evidence dt {
   font-size: 12px;
-  color: #657b6b;
+  color: #5c6784;
 }
 .conversation-evidence dd {
   margin: 6px 0 0;
@@ -181,7 +181,7 @@
 }
 .conversation-help > div > span {
   font-size: 12px;
-  color: #687561;
+  color: #58627e;
 }
 .conversation-help p[lang="en"] {
   font-size: 18px;
@@ -205,18 +205,18 @@
   margin-top: 6px;
 }
 .conversation-transcription {
-  border-top: 1px solid #dde5d7;
+  border-top: 1px solid #d3d7e9;
   margin: 16px 0;
 }
 .conversation-transcription > p[lang="en"] {
-  background: #eef4e9;
+  background: #eaedf3;
   border-radius: 12px;
   padding: 16px;
   overflow-wrap: anywhere;
 }
 .conversation-focus {
   padding: 16px;
-  background: #f2f6ec;
+  background: #edf0f5;
   border-radius: 14px;
   line-height: 1.7;
 }
@@ -230,7 +230,7 @@
 }
 .conversation-reference {
   margin: 20px 0;
-  border-block: 1px solid #dce4d6;
+  border-block: 1px solid #d2d6e8;
 }
 .conversation-reference > div {
   padding: 4px 0 16px;
@@ -241,11 +241,11 @@
 }
 .conversation-transcript {
   margin-top: 28px;
-  border-top: 1px solid #dce4d6;
+  border-top: 1px solid #d2d6e8;
 }
 .conversation-trace-turn {
   padding: 16px 0;
-  border-bottom: 1px solid #e0e6db;
+  border-bottom: 1px solid #dcdfe5;
   overflow-wrap: anywhere;
 }
 .conversation-trace-turn > span,
@@ -267,7 +267,7 @@
 .conversation-complete-stats > span {
   padding: 10px 14px;
   border-radius: 12px;
-  background: #edf3e6;
+  background: #e8ebf1;
 }
 .conversation-recordings > div {
   display: flex;
@@ -285,7 +285,7 @@
   color: #9a4730;
 }
 .conversation-week-done {
-  background: #edf4e8;
+  background: #eaecf3;
   border-radius: 12px;
   padding: 16px;
 }
@@ -320,7 +320,7 @@
 .conversation-alternatives summary {
   cursor: pointer;
   font-size: 13px;
-  color: #65775e;
+  color: #556180;
   padding: 6px 0;
 }
 
@@ -329,7 +329,7 @@
   padding: 12px 0;
   font-size: 16px;
   font-weight: 650;
-  color: #315a42;
+  color: #2b3960;
   line-height: 1.6;
 }
 .conversation-catalog[open] > summary {

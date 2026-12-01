@@ -1,5 +1,5 @@
 .coach-home {
-  border: 1px solid #d5e3ce;
+  border: 1px solid #c9cfe8;
   background: #fff;
   border-radius: 24px;
   padding: 28px;
@@ -9,11 +9,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #637e69;
+  color: #5a6687;
   font-size: 13px;
 }
 .coach-home h2 {
-  color: #254f3e;
+  color: #243050;
   font-size: clamp(25px, 4vw, 34px);
   line-height: 1.4;
   margin: 14px 0 20px;
@@ -23,30 +23,30 @@
   gap: 8px;
 }
 .coach-minutes button {
-  border: 1px solid #d8e3d0;
+  border: 1px solid #cbd1e8;
   border-radius: 12px;
   padding: 11px 16px;
   min-height: 44px;
-  background: #f7faf4;
-  color: #526e5c;
+  background: #f5f6f9;
+  color: #4a5676;
   font: inherit;
   font-size: 14px;
 }
 .coach-minutes button[aria-pressed="true"] {
-  background: #315e48;
-  border-color: #315e48;
+  background: #243fdb;
+  border-color: #243fdb;
   color: #fff;
 }
 .coach-work-count {
-  color: #697d6c;
+  color: #606a86;
   font-size: 13px;
   margin: 18px 0 14px;
 }
 .coach-next {
-  background: #f0f5e9;
+  background: #eaedf4;
   padding: 20px;
   border-radius: 17px;
-  color: #355b43;
+  color: #313d5f;
 }
 .coach-next p {
   margin: 0 0 18px;
@@ -55,7 +55,7 @@
 .coach-next .primary-button {
   width: 100%;
   min-height: 50px;
-  background: #34634e;
+  background: #243fdb;
   color: #fff;
   border-radius: 12px;
   font-size: 15px;
@@ -73,12 +73,12 @@
   color: #9b4c35;
 }
 .expression-library > h1 {
-  color: #254f3e;
+  color: #243050;
   font-size: clamp(27px, 4vw, 36px);
   margin: 12px 0;
 }
 .expression-library > p {
-  color: #647b6b;
+  color: #5b6684;
   line-height: 1.8;
   max-width: 680px;
 }
@@ -92,7 +92,7 @@
   margin: 24px 0;
 }
 .expression-card {
-  border: 1px solid #dce5d6;
+  border: 1px solid #d2d6e9;
   border-radius: 18px;
   padding: 22px;
   background: #fff;
@@ -100,7 +100,7 @@
 }
 .expression-card h2 {
   font-size: 19px;
-  color: #305940;
+  color: #2a385f;
   line-height: 1.5;
   margin: 14px 0 8px;
 }
@@ -108,7 +108,7 @@
   line-height: 1.65;
 }
 .expression-pattern {
-  color: #355a44;
+  color: #313d5e;
   font-size: 21px;
   overflow-wrap: anywhere;
 }
@@ -116,20 +116,20 @@
   display: inline-block;
   font-size: 12px;
   color: #67776b;
-  background: #f0f4eb;
+  background: #eceef3;
   border-radius: 8px;
   padding: 6px 9px;
 }
 .stage-helped {
-  background: #faf1dc;
+  background: #e6e9f0;
   color: #8a6d36;
 }
 .stage-independent {
-  background: #e6f0e0;
-  color: #46663b;
+  background: #e2e6ee;
+  color: #37446a;
 }
 .expression-date {
-  color: #677c68;
+  color: #5e6885;
   font-size: 13px;
 }
 .expression-card .practice-soft-button {
@@ -177,7 +177,7 @@
 .expression-feedback blockquote {
   margin: 20px 0;
   padding: 16px;
-  background: #eef3e7;
+  background: #e9ebf2;
   border-radius: 12px;
   overflow-wrap: anywhere;
   line-height: 1.7;

@@ -441,7 +441,7 @@
     },
     {
      "term": "desk",
-     "zh": "书桌"
+     "zh": "办公桌"
     },
     {
      "term": "next to",
@@ -917,7 +917,7 @@
     {
      "who": "lin",
      "en": "Thanks. Could you also show me how to read the error message?",
-     "zh": "谢谢。你能也教我怎么看错误提示吗？"
+     "zh": "谢谢。你也能教我怎么看错误提示吗？"
     },
     {
      "who": "emma",
@@ -979,7 +979,7 @@
      "optionsEn": [
       "The computer is broken",
       "Lin's password is wrong",
-      "A folder was renamed, so the file is lost"
+      "A folder was renamed, so the file can't be found"
      ]
     },
     {
@@ -993,8 +993,8 @@
      "whyZh": "Emma 说 “I'd rather you ask than wait for hours.”。",
      "promptEn": "How does Emma feel about Lin asking more questions?",
      "optionsEn": [
-      "Welcome, she prefers more questions",
-      "A little annoying",
+      "She welcomes them; she'd rather Lin ask",
+      "She finds it a little annoying",
       "She wants Lin to ask only the manager"
      ]
     }
@@ -1642,12 +1642,12 @@
     {
      "who": "emma",
      "en": "A toast, then! To Lin, and to many more good months.",
-     "zh": "那就干杯！祝 Lin，也祝我们还有许多美好的月份。"
+     "zh": "那就干杯！敬 Lin，也祝我们以后还有更多美好的时光。"
     },
     {
      "who": "lin",
      "en": "And to the best team I could ask for. Cheers!",
-     "zh": "也祝我能遇到的最好的团队。干杯！"
+     "zh": "也敬这个再好不过的团队。干杯！"
     },
     {
      "who": "raj",
@@ -1827,7 +1827,7 @@
     {
      "who": "lin",
      "en": "Not really. My hands are cold, and I keep reading my notes.",
-     "zh": "不太好。我手都凉了，还一直在看笔记。"
+     "zh": "还没有。我手都凉了，一直在翻笔记。"
     },
     {
      "who": "emma",
@@ -2335,12 +2335,12 @@
     {
      "who": "mark",
      "en": "Clear as a bell. Is the kitchen a good place to work?",
-     "zh": "非常清楚。厨房是个好的工作地方吗？"
+     "zh": "非常清楚。厨房适合办公吗？"
     },
     {
      "who": "lin",
      "en": "Not really. The fridge is very loud, and I keep getting hungry.",
-     "zh": "不太好。冰箱声音很大，而且我总是觉得饿。"
+     "zh": "不太适合。冰箱声音很大，而且我总是觉得饿。"
     },
     {
      "who": "emma",
@@ -2367,7 +2367,7 @@
     },
     {
      "promptZh": "Lin 最后怎么解决声音问题？",
-     "promptEn": "How does Lin fix the problem?",
+     "promptEn": "How does Lin fix the sound problem in the end?",
      "options": [
       "把电脑搬到厨房，靠近路由器",
       "换了一台新电脑",
@@ -2433,8 +2433,8 @@
        "zh": "请等我一秒钟。"
       },
       {
-       "en": "Give me your phone number.",
-       "zh": "把你的电话号码给我。"
+       "en": "Give me five minutes, please.",
+       "zh": "请给我五分钟。"
       },
       {
        "en": "Give me ten minutes to finish.",
@@ -2534,7 +2534,7 @@
     {
      "who": "mark",
      "en": "Your English is fine. Your ideas matter more than perfect grammar.",
-     "zh": "你的英语很好。你的想法比完美的语法更重要。"
+     "zh": "你的英语没问题。你的想法比完美的语法更重要。"
     },
     {
      "who": "lin",
@@ -2640,16 +2640,16 @@
      "zh": "\"I'd like to talk about ...\" 礼貌地提出想谈某件事。",
      "examples": [
       {
-       "en": "Can we talk about the schedule?",
-       "zh": "我们能谈谈日程吗？"
+       "en": "I'd like to talk about the schedule.",
+       "zh": "我想谈谈日程安排。"
       },
       {
-       "en": "I want to talk about my idea.",
+       "en": "I'd like to talk about my idea.",
        "zh": "我想谈谈我的想法。"
       },
       {
-       "en": "Let's talk about dinner later.",
-       "zh": "我们晚点再聊晚饭吧。"
+       "en": "I'd like to talk about the trip.",
+       "zh": "我想聊聊这次旅行。"
       }
      ]
     },
@@ -2662,8 +2662,8 @@
        "zh": "今晚睡觉比作业更重要。"
       },
       {
-       "en": "She cares more about people than money.",
-       "zh": "她更在乎人，而不是钱。"
+       "en": "Family matters more than work.",
+       "zh": "家人比工作更重要。"
       },
       {
        "en": "Honesty matters more than a nice gift.",
@@ -2748,7 +2748,7 @@
     {
      "who": "mark",
      "en": "At nine. Raj has her laptop, and Emma has her desk ready.",
-     "zh": "九点。Raj 有她的电脑，Emma 把她的座位准备好了。"
+     "zh": "九点。Raj 那边有她的电脑，Emma 把她的座位准备好了。"
     },
     {
      "who": "raj",
@@ -2768,7 +2768,7 @@
     {
      "who": "lin",
      "en": "Good idea. Should I take her to the fish place?",
-     "zh": "好主意。我要带她去那家鱼店吗？"
+     "zh": "好主意。要不要带她去那家吃鱼的店？"
     },
     {
      "who": "emma",

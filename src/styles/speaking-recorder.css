@@ -1,7 +1,7 @@
 .speaking-recorder {
-  border: 1px solid #dce6d3;
+  border: 1px solid #ced4eb;
   border-radius: 15px;
-  background: #f9fbf5;
+  background: #f6f7fa;
   padding: 22px;
   margin-top: 22px;
 }
@@ -9,18 +9,18 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  color: #46684f;
+  color: #3f4c6f;
   font-size: 14px;
 }
 .recorder-description,
 .recorder-message {
-  color: #7c8d72;
+  color: #687497;
   font-size: 11px;
   line-height: 1.9;
   margin: 10px 0;
 }
 .recorder-state {
-  color: #526d55;
+  color: #4a5675;
   font-size: 12px;
   line-height: 1.8;
   margin: 17px 0 12px;
@@ -43,7 +43,7 @@
 .recorder-playback {
   margin-top: 18px;
   padding-top: 17px;
-  border-top: 1px solid #e1e9da;
+  border-top: 1px solid #dcdfe7;
 }
 .recorder-playback audio {
   width: 100%;

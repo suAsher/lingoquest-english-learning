@@ -1,6 +1,6 @@
 import { type Page } from "@playwright/test";
 
-/** Navigate through the product's visible four tabs and retained learning tools. */
+/** Navigate through the main tabs, the home page's extra practice tiles, and retained learning tools. */
 export async function historicalSettings(page: Page) {
   const details = page
     .locator("details")
@@ -57,9 +57,23 @@ export async function navigate(page: Page, name: string) {
       .click();
     return;
   }
+  const target = direct[name] ?? name;
+  // Since 0.20 the short-video feed and expression review open from "今天 → 更多练习".
+  const tiles: Record<string, RegExp> = {
+    发现: /^短视频/,
+    复习: /^表达复习/,
+  };
+  if (tiles[target]) {
+    await page
+      .getByRole("navigation", { name: "主导航" })
+      .getByRole("button", { name: /^今天/ })
+      .click();
+    await page.getByRole("button", { name: tiles[target] }).click();
+    return;
+  }
   await page
     .getByRole("navigation", { name: "主导航" })
-    .getByRole("button", { name: new RegExp(`^${direct[name] ?? name}`) })
+    .getByRole("button", { name: new RegExp(`^${target}`) })
     .click();
   if (name === "我的成长") await historicalSettings(page);
 }
@@ -90,8 +104,12 @@ export async function discoveryControls(page: Page) {
 
 /** The single-turn catalog remains available beneath the continuous-conversation entry. */
 export async function basicPractice(page: Page) {
+  // The catalog now sits inside the home page's collapsible legacy section: match the
+  // details element whose own summary carries the label, not its ancestor.
   const details = page.locator("details").filter({
-    has: page.locator("summary", { hasText: "单句练习与12个基础单元" }),
+    has: page.locator(":scope > summary", {
+      hasText: "单句练习与12个基础单元",
+    }),
   });
   if ((await details.count()) && (await details.getAttribute("open")) === null)
     await details.locator(":scope > summary").click();
@@ -103,11 +121,9 @@ export async function conversationCatalog(page: Page) {
     await details.locator(":scope > summary").click();
 }
 export async function basicReview(page: Page) {
-  const details = page
-    .locator("details")
-    .filter({
-      has: page.locator("summary", { hasText: "基础单元的到期复习" }),
-    });
+  const details = page.locator("details").filter({
+    has: page.locator("summary", { hasText: "基础单元的到期复习" }),
+  });
   if ((await details.count()) && (await details.getAttribute("open")) === null)
     await details.locator(":scope > summary").click();
 }

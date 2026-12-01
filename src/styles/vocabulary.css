@@ -3,9 +3,9 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   padding: 24px;
-  border: 1px solid #e0e7d8;
+  border: 1px solid #d4d8eb;
   border-radius: 14px;
-  background: #f5f8ef;
+  background: #f0f2f7;
   margin-bottom: 20px;
 }
 .vocabulary-evidence > div {
@@ -16,18 +16,18 @@
 .vocabulary-evidence strong {
   font-size: 25px;
   font-family: var(--font-heading);
-  color: #426a50;
+  color: #3b4971;
 }
 .vocabulary-evidence span {
   font-size: 11px;
-  color: #74866a;
+  color: #606d90;
 }
 .vocabulary-evidence p {
   grid-column: 1/-1;
   margin: 0;
   font-size: 11px;
   line-height: 1.9;
-  color: #849177;
+  color: #6d799b;
 }
 .vocabulary-tools {
   display: flex;
@@ -41,10 +41,10 @@
   align-items: center;
   gap: 9px;
   padding: 0 14px;
-  border: 1px solid #dce5d4;
+  border: 1px solid #cfd5ea;
   border-radius: 10px;
   background: white;
-  color: #849177;
+  color: #6d799b;
   flex: 1;
   min-width: 180px;
 }
@@ -55,11 +55,11 @@
   background: transparent;
   padding: 12px 0;
   font-size: 12px;
-  color: #405c48;
+  color: #3a4562;
   outline: none;
 }
 .vocabulary-search:focus-within {
-  outline: 2px solid #78936a;
+  outline: 2px solid #60709d;
   outline-offset: 2px;
 }
 .vocabulary-filters {
@@ -69,21 +69,21 @@
 }
 .vocabulary-filters button {
   padding: 10px 14px;
-  border: 1px solid #dce5d4;
+  border: 1px solid #cfd5ea;
   border-radius: 8px;
   background: #fff;
   font-size: 11px;
-  color: #718668;
+  color: #5e6c90;
 }
 .vocabulary-filters button[aria-pressed="true"] {
-  background: #eaf1e1;
-  color: #315f47;
-  border-color: #b3c5a1;
+  background: #e3e7ef;
+  color: #2d3b63;
+  border-color: #97a2cf;
 }
 .vocabulary-empty {
   padding: 30px;
   text-align: center;
-  color: #7a8b70;
+  color: #667395;
   font-size: 13px;
 }
 @media (max-width: 700px) {

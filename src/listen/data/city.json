@@ -288,7 +288,7 @@
     {
      "who": "wei",
      "en": "No, I work with computers. I'm from China.",
-     "zh": "不是，我做电脑工作。我来自中国。"
+     "zh": "不是，我做跟电脑有关的工作。我来自中国。"
     },
     {
      "who": "anna",
@@ -476,8 +476,8 @@
     },
     {
      "who": "jo",
-     "en": "Go to number two, next to the fruit.",
-     "zh": "去二号，水果的旁边。"
+     "en": "Go to aisle two, next to the fruit.",
+     "zh": "去二号通道，就在水果旁边。"
     },
     {
      "who": "wei",
@@ -486,7 +486,7 @@
     },
     {
      "who": "jo",
-     "en": "At the back, in the cold part.",
+     "en": "At the back, in the cold section.",
      "zh": "在最里面，冷藏的那一块。"
     },
     {
@@ -507,7 +507,7 @@
     {
      "who": "jo",
      "en": "It's ten cents. Your total is twenty dollars.",
-     "zh": "十分钱。一共二十块。"
+     "zh": "一毛钱。一共二十块。"
     },
     {
      "who": "wei",
@@ -534,10 +534,10 @@
       "收银台旁边"
      ],
      "answer": 1,
-     "whyZh": "店员说 “Go to number two, next to the fruit.”",
+     "whyZh": "店员说 “Go to aisle two, next to the fruit.”",
      "promptEn": "Where can Wei find the rice?",
      "optionsEn": [
-      "In the cold part at the back",
+      "In the cold section at the back",
       "Aisle two, next to the fruit",
       "Next to the checkout"
      ]
@@ -563,7 +563,7 @@
     {
      "line": 2,
      "blanks": [
-      "number",
+      "aisle",
       "fruit"
      ]
     },
@@ -701,8 +701,8 @@
     },
     {
      "who": "wei",
-     "en": "I have my flat papers. Is that okay?",
-     "zh": "我有租房的文件。可以吗？"
+     "en": "I have my rental agreement. Is that okay?",
+     "zh": "我有租房合同。可以吗？"
     },
     {
      "who": "jo",
@@ -737,15 +737,15 @@
    ],
    "questions": [
     {
-     "promptZh": "Wei 为什么给银行看租房文件？",
+     "promptZh": "Wei 为什么给银行看租房合同？",
      "options": [
       "证明他的住址",
       "代替护照",
       "支付房租"
      ],
      "answer": 0,
-     "whyZh": "职员要 “a letter with your address”，Wei 拿出 “my flat papers”。",
-     "promptEn": "Why does Wei show the bank his rent papers?",
+     "whyZh": "职员要 “a letter with your address”，Wei 拿出 “my rental agreement”。",
+     "promptEn": "Why does Wei show the bank his rental agreement?",
      "optionsEn": [
       "To show where he lives",
       "Instead of his passport",
@@ -843,8 +843,8 @@
        "zh": "公共汽车十分钟后到。"
       },
       {
-       "en": "It will be ready in three days.",
-       "zh": "三天后就好了。"
+       "en": "My new phone will come in three days.",
+       "zh": "我的新手机三天后到。"
       }
      ]
     }
@@ -1424,7 +1424,7 @@
      "promptEn": "Why did the package not reach Wei?",
      "optionsEn": [
       "The driver did not deliver it",
-      "The house numbers were mixed up",
+      "The flat number was the wrong way round",
       "Wei was not at home"
      ]
     },
@@ -1551,7 +1551,7 @@
     },
     {
      "term": "I owe you one",
-     "zh": "我欠你一次"
+     "zh": "我欠你一个人情"
     }
    ],
    "sceneEn": "Wei waits for his bank card. The delivery driver phones, and his neighbour Anna helps."
@@ -1748,7 +1748,7 @@
       },
       {
        "en": "Is there anything I should wear?",
-       "zh": "我有什么该穿的要求吗？"
+       "zh": "我需要穿什么特别的衣服吗？"
       }
      ]
     }
@@ -1791,7 +1791,7 @@
    "titleEn": "Joining the Gym",
    "level": "L2",
    "sceneZh": "Wei 想加入健身房，前台 Jo 介绍价格，Anna 恰好也在。",
-   "sceneEn": "Wei visits a gym to join, and the staff member Jo explains the prices.",
+   "sceneEn": "Wei visits a gym to join. Jo, who works there, explains the prices, and Anna is there too.",
    "lines": [
     {
      "who": "jo",
@@ -1821,7 +1821,7 @@
     {
      "who": "wei",
      "en": "Is there a cheaper plan? I'm still new in the city.",
-     "zh": "有更便宜的方案吗？我在这座城市还是新人。"
+     "zh": "有更便宜的方案吗？我刚来这座城市不久。"
     },
     {
      "who": "jo",
@@ -1869,7 +1869,7 @@
      "promptZh": "Wei 为什么想要更便宜的方案？",
      "promptEn": "Why does Wei ask for a cheaper plan?",
      "options": [
-      "他刚到这座城市，还不确定。",
+      "他刚来这座城市不久。",
       "他觉得健身房太远。",
       "他已经有会员卡了。"
      ],
@@ -1891,7 +1891,7 @@
      ],
      "optionsEn": [
       "A free pass for one week",
-      "A year card",
+      "A one-year membership",
       "A private class"
      ],
      "answer": 0,
@@ -2021,7 +2021,7 @@
     {
      "who": "wei",
      "en": "Not really. Someone upstairs plays loud music after midnight.",
-     "zh": "不太好。楼上有人半夜还放大音量的音乐。"
+     "zh": "不太好。楼上有人半夜以后还把音乐放得很大声。"
     },
     {
      "who": "anna",
@@ -2094,7 +2094,7 @@
      "promptZh": "Anna 建议 Wei 怎么跟楼上的人说？",
      "promptEn": "What does Anna advise Wei to do?",
      "options": [
-      "客气地说，别生气。",
+      "客气地跟他们说。",
       "直接给房东打电话。",
       "写一张很严厉的纸条。"
      ],
@@ -2261,7 +2261,7 @@
     {
      "who": "wei",
      "en": "It's Wei, flat twenty-one, Park Road.",
-     "zh": "我是 Wei，公园路二十一号。"
+     "zh": "我是 Wei，公园路二十一号房。"
     },
     {
      "who": "jo",
@@ -2446,7 +2446,7 @@
     },
     {
      "term": "stopped working",
-     "zh": "停止工作了"
+     "zh": "（机器）坏了，不能用了"
     },
     {
      "term": "hold",
@@ -2521,7 +2521,7 @@
     },
     {
      "who": "jo",
-     "en": "Ha! There. It's boiling in thirty seconds. Perfect.",
+     "en": "Ha! There. Boiling in thirty seconds. Perfect.",
      "zh": "哈！看。三十秒就烧开了。很好。"
     },
     {
@@ -2532,7 +2532,7 @@
     {
      "who": "jo",
      "en": "No, it's free. Sorry again for the trouble.",
-     "zh": "不用，免费的。再次为麻烦道歉。"
+     "zh": "不用，免费的。再次抱歉给你添麻烦了。"
     },
     {
      "who": "wei",
@@ -2988,7 +2988,7 @@
     {
      "who": "hall",
      "en": "Then that's the best news of my week. Welcome to another year!",
-     "zh": "那这就是我这周最好的消息。欢迎开始新的一年！"
+     "zh": "那这就是我这周最好的消息。欢迎再住一年！"
     }
    ],
    "questions": [
@@ -3002,7 +3002,7 @@
      ],
      "optionsEn": [
       "Rent of nine hundred and thirty, and Mr Hall paints the bedroom.",
-      "The same rent, with a six month lease.",
+      "The same rent, with a six-month lease",
       "Rent of nine hundred and fifty, and Wei paints the wall."
      ],
      "answer": 0,

@@ -35,7 +35,7 @@
       {
        "zh": "朋友帮你照看家，你把备用钥匙交给他。",
        "sample": "Here are the keys to my house.",
-       "en": "Your friend will look after your home. You give him your extra keys and tell him what they are."
+       "en": "Your friend will look after your home. You give him your spare keys."
       }
      ]
     },
@@ -48,9 +48,9 @@
      ],
      "situations": [
       {
-       "zh": "朋友问你新买的旧自行车怎么样，它有点旧，但你满意。",
+       "zh": "朋友问你买的二手自行车怎么样，它骑起来有点慢，但你很满意。",
        "sample": "It's a bit slow, but I like it.",
-       "en": "Your friend asks about your new old bike. It is a little slow, but you are happy with it."
+       "en": "Your friend asks about your second-hand bike. It is a little slow, but you are happy with it."
       },
       {
        "zh": "你在小饭馆吃了一道很辣的菜，不太容易吃，但很喜欢。",
@@ -62,9 +62,9 @@
    ],
    "speak": [
     {
-     "qEn": "Where does Wei look at the flat?",
-     "qZh": "Wei 在哪里看房？",
-     "sample": "He looks at a flat with Mr Hall, the owner.",
+     "qEn": "Who shows Wei the flat?",
+     "qZh": "谁带 Wei 看房？",
+     "sample": "Mr Hall, the owner, shows him the flat.",
      "keywords": [
       "flat",
       "hall"
@@ -185,7 +185,7 @@
      "supermarket"
     ],
     "sample": "Wei is moving boxes into his new flat. Anna, his neighbour, says hello and asks if he needs help. Wei says no thanks. He tells her he is from China and works with computers. Anna says there is a good supermarket five minutes away. Wei will go there tomorrow.",
-    "sampleZh": "Wei 正在把箱子搬进新公寓。邻居 Anna 来打招呼，问他要不要帮忙。Wei 说不用，谢谢。他告诉她自己来自中国，从事电脑工作。Anna 说五分钟远的地方有一家不错的超市。Wei 打算明天去。"
+    "sampleZh": "Wei 正在把箱子搬进新公寓。邻居 Anna 来打招呼，问他要不要帮忙。Wei 说不用，谢谢。他告诉她自己来自中国，做跟电脑有关的工作。Anna 说走五分钟就有一家不错的超市。Wei 打算明天去。"
    }
   },
   {
@@ -226,7 +226,7 @@
       },
       {
        "zh": "你在饭馆想问能不能用信用卡付账。",
-       "sample": "Can I pay with my bank card?",
+       "sample": "Can I pay with my credit card?",
        "en": "At a restaurant, you want to ask if you can pay the bill by credit card."
       }
      ]
@@ -253,8 +253,8 @@
    ],
    "speak": [
     {
-     "qEn": "What does Wei want to buy first?",
-     "qZh": "Wei 先想买什么？",
+     "qEn": "Why does Wei go to the supermarket?",
+     "qZh": "Wei 为什么去超市？",
      "sample": "He wants to buy some food for his new home.",
      "keywords": [
       "food",
@@ -264,9 +264,9 @@
     {
      "qEn": "How does Wei pay?",
      "qZh": "Wei 怎么付钱？",
-     "sample": "He pays with money because he has no card.",
+     "sample": "He pays with cash because he has no card.",
      "keywords": [
-      "money",
+      "cash",
       "card"
      ]
     }
@@ -277,11 +277,11 @@
      "woman",
      "food",
      "bag",
-     "money",
+     "cash",
      "bank"
     ],
-    "sample": "Wei goes to the shop for the first time. A woman helps him find his food. He asks for a bag and pays for it. He has no card, so he pays with money. He says he needs a bank account next.",
-    "sampleZh": "Wei 第一次去商店。一位女店员帮他找到要买的食物。他要了一个袋子并付了钱。他没有卡，所以付现金。他说接下来要开一个银行账户。"
+    "sample": "Wei goes to the shop for the first time. A woman helps him find his food. He takes a bag and pays for it. He has no card, so he pays with cash. He says he needs a bank account next.",
+    "sampleZh": "Wei 第一次去商店。一位女店员帮他找到要买的食物。他要了一个袋子，也付了袋子的钱。他没有卡，所以付现金。他说接下来要开一个银行账户。"
    }
   },
   {
@@ -319,9 +319,9 @@
        "en": "You are in a stationery shop and want glue. You ask the worker if the shop has any."
       },
       {
-       "zh": "你想知道新同学有没有手机，好加他的号码。",
-       "sample": "Do you have a phone number?",
-       "en": "You want to call a new classmate. You ask whether he has a phone number."
+       "zh": "你想加新同学的联系方式，问他有没有微信。",
+       "sample": "Do you have WeChat?",
+       "en": "You want to keep in touch with a new classmate. You ask if he has WeChat."
       }
      ]
     },
@@ -371,12 +371,12 @@
      "bank",
      "account",
      "passport",
-     "papers",
+     "agreement",
      "signs",
      "card"
     ],
-    "sample": "Wei goes to a bank to open an account. The worker asks for his passport and a letter with his address. Wei shows her his flat papers, and she says they are perfect. He signs his name. His card will come by post in five days. She tells him not to use his birthday.",
-    "sampleZh": "Wei 去银行开户。职员要他的护照和一封写有地址的信。Wei 给她看了房子的文件，她说很好。他签了名。他的卡五天后会寄来。她让他别用生日当密码。"
+    "sample": "Wei goes to a bank to open an account. The worker asks for his passport and a letter with his address. Wei shows her his rental agreement, and she says it is perfect. He signs his name. His card will come by post in five days. She tells him not to use his birthday.",
+    "sampleZh": "Wei 去银行开户。职员要他的护照和一封写有地址的信。Wei 给她看了租房合同，她说完全可以。他签了名。他的卡五天后会寄来。她让他别用生日当密码。"
    }
   },
   {
@@ -434,7 +434,7 @@
        "en": "Your coworker is waiting for your report. You promise to let him see it before you give it to the boss."
       },
       {
-       "zh": "你和室友合租，你想保证出门前先通知她。",
+       "zh": "你和室友合租，你保证回家前先发消息告诉她。",
        "sample": "I'll text you before I come home.",
        "en": "You share a flat with a roommate. You promise to let her know before you come home."
       }
@@ -531,9 +531,9 @@
        "en": "Your friend is travelling alone to another city. You ask him to contact you if he has trouble."
       },
       {
-       "zh": "室友今晚要晚归，你让他到楼下时打电话给你开门。",
-       "sample": "Call me if you are at the door.",
-       "en": "Your roommate will be home late tonight. You ask him to phone you when he is at the door."
+       "zh": "室友今晚要晚归，没带钥匙。你让他需要开门就给你打电话。",
+       "sample": "Call me if you need me to open the door.",
+       "en": "Your roommate will be home late tonight without his key. You ask him to phone you if he needs you to open the door."
       }
      ]
     }
@@ -647,7 +647,7 @@
     {
      "qEn": "How does Anna help Wei with the parcel?",
      "qZh": "Anna 怎么帮 Wei 找包裹？",
-     "sample": "She knows her friend in the other flat, so she texts him.",
+     "sample": "Her friend Tom lives in that flat, so she texts him.",
      "keywords": [
       "friend",
       "texts",
@@ -743,7 +743,7 @@
      ]
     },
     {
-     "qEn": "Why can't Anna eat some foods, and who else joins dinner?",
+     "qEn": "What can't Anna eat, and who else joins dinner?",
      "qZh": "Anna 不能吃什么？还有谁来吃饭？",
      "sample": "She can't eat nuts. Mr Hall joins dinner too.",
      "keywords": [
@@ -855,8 +855,8 @@
      "free",
      "tuesday"
     ],
-    "sample": "Wei goes to a gym to join, but he has never done it before. The price is thirty dollars, so he asks for a cheaper plan. Jo says he can pay by the month and stop whenever he wants. Then Anna appears and says she loves the gym. Wei gets a free pass for one week and plans to go with Anna on Tuesday.",
-    "sampleZh": "Wei 去健身房想加入，但他以前从没健过身。价格是三十美元，所以他问有没有更便宜的方案。Jo 说他可以按月付费，想停就停。然后 Anna 出现了，说她很喜欢这个健身房。Wei 拿到一周免费体验券，打算周二和 Anna 一起去。"
+    "sample": "Wei goes to a gym to join, but he has never done it before. The price is thirty dollars a month, so he asks for a cheaper plan. Jo says he can pay by the month and stop whenever he wants. Then Anna appears and says she loves the gym. Wei gets a free pass for one week and plans to go with Anna on Tuesday.",
+    "sampleZh": "Wei 去健身房想加入，但他以前从没健过身。价格是每月三十美元，所以他问有没有更便宜的方案。Jo 说他可以按月付费，想停就停。然后 Anna 出现了，说她很喜欢这个健身房。Wei 拿到一周免费体验券，打算周二和 Anna 一起去。"
    }
   },
   {
@@ -911,7 +911,7 @@
        "sample": "Have you finished getting ready yet?"
       },
       {
-       "zh": "你们要订餐厅，你想问同伴选好菜了没有。",
+       "zh": "你和朋友在餐厅，你想问她点好菜了没有。",
        "en": "You and your friend are at a restaurant. You want to know if she has picked her food.",
        "sample": "Have you chosen yet?"
       }
@@ -1138,7 +1138,7 @@
      "boiling",
      "tea"
     ],
-    "sample": "Wei takes a kettle back to the shop because the water stays cold. Jo asks for the receipt, and he has it in his wallet. She offers a new one and tests it first. The water is boiling in thirty seconds, so it works. Wei pays nothing, and he is happy because he can make tea again.",
+    "sample": "Wei takes a kettle back to the shop because the water stays cold. Jo asks for the receipt, and he has it in his wallet. She offers a new one and tests it first. After thirty seconds the water is boiling, so it works. Wei pays nothing, and he is happy because he can make tea again.",
     "sampleZh": "Wei 把水壶拿回商店，因为水一直是凉的。Jo 要收据，他钱包里正好有。她提出换个新的，并先测试。三十秒水就烧开了，所以能用。Wei 不用付钱，很高兴，因为他又可以泡茶了。"
    }
   },
@@ -1326,8 +1326,8 @@
      "paint",
      "home"
     ],
-    "sample": "Mr Hall asks Wei to talk about the lease. Wei wants to stay because he likes his neighbours. The rent will go up to nine hundred and fifty, which Wei thinks is too much. Mr Hall says nine hundred and thirty is fair, and he will paint the bedroom. Wei signs for one more year, and the flat feels like home.",
-    "sampleZh": "Hall 先生请 Wei 来谈租约。Wei 想继续住，因为他喜欢他的邻居们。房租会涨到九百五十，Wei 觉得太多。Hall 先生说九百三十比较合理，并且会刷卧室。Wei 又签了一年，这套房子像家一样。"
+    "sample": "Mr Hall asks Wei to talk about the lease. Wei wants to stay because he likes his neighbours. The rent will go up to nine hundred and fifty, which Wei thinks is too much. Mr Hall offers nine hundred and thirty and says he will paint the bedroom. Wei thinks that is fair. He signs for one more year, and the flat feels like home.",
+    "sampleZh": "Hall 先生请 Wei 来谈租约。Wei 想继续住，因为他喜欢他的邻居们。房租会涨到九百五十，Wei 觉得太多。Hall 先生提出九百三十，还会把卧室刷一下。Wei 觉得这很公平。他又签了一年，这套房子像家一样。"
    }
   }
  ],
@@ -1535,7 +1535,7 @@
      ],
      "answer": 0,
      "whyZh": "Wei 说 \"I have to work in the morning.\"。",
-     "promptEn": "Why can Wei not go on Saturday morning?",
+     "promptEn": "Why can't Wei go on Saturday morning?",
      "optionsEn": [
       "He has to work in the morning",
       "He has to see a doctor",
@@ -1706,7 +1706,7 @@
     },
     {
      "promptZh": "Jo 怎么让 Wei 放心？",
-     "promptEn": "How does Jo make Wei feel safe?",
+     "promptEn": "How does Jo make Wei feel better?",
      "options": [
       "她会慢慢剪，并用镜子给他看。",
       "她给他打折。",

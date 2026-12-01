@@ -30,7 +30,7 @@ test("harbor connects corrected delivery, a real tactical battle, saved resume a
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60000));
   await expect(
     page.getByRole("navigation", { name: "主导航" }).getByRole("button"),
-  ).toHaveCount(4);
+  ).toHaveCount(5);
   await expect(page.locator("video")).toHaveCount(0);
   await page.screenshot({
     path: `test-results/${info.project.name}-harbor-home.png`,

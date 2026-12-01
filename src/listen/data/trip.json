@@ -268,7 +268,7 @@
     {
      "who": "ana",
      "en": "Yes, here it is. It's on the first floor.",
-     "zh": "对，找到了。在一楼。"
+     "zh": "对，找到了。在二楼。"
     },
     {
      "who": "mei",
@@ -427,7 +427,7 @@
     },
     {
      "term": "first floor",
-     "zh": "一楼"
+     "zh": "二楼（英式说法）"
     },
     {
      "term": "place to eat",
@@ -532,7 +532,7 @@
      "whyZh": "梅说 “I want to find the old town.”，莉娜说 “Me too!”。",
      "promptEn": "Why do Mei and Lena ask someone for the way?",
      "optionsEn": [
-      "Both are lost and want the old town",
+      "Both are lost and want to find the old town",
       "They want to find the train station",
       "They want to find a bank"
      ]
@@ -739,7 +739,7 @@
      ],
      "answer": 0,
      "whyZh": "梅说 “I'll have that” 指鱼和鸡蛋做的汤，还要了 “some rice” 和 “tea”。",
-     "promptEn": "What did Mei order for her meal at the small restaurant with Lena?",
+     "promptEn": "What did Mei order?",
      "optionsEn": [
       "Fish and egg soup, rice and tea",
       "Chicken soup and a cup of coffee",
@@ -970,7 +970,7 @@
      "promptEn": "What happened to Mei's bag in the end?",
      "optionsEn": [
       "She found it by the ticket machine",
-      "Someone found it and gave it to information",
+      "Someone found it and gave it to the information desk",
       "It was stolen and never found"
      ]
     },
@@ -1133,7 +1133,7 @@
     {
      "who": "tom",
      "en": "There's a slow one at four thirty. But it takes much longer.",
-     "zh": "四点半有一班慢车。但要花长得多的时间。"
+     "zh": "四点半有一班慢车，但路上要久得多。"
     },
     {
      "who": "lena",
@@ -1267,7 +1267,7 @@
       },
       {
        "en": "Why don't you stay for dinner?",
-       "zh": "你为什么不留下来吃晚饭？"
+       "zh": "要不你留下来吃晚饭吧？"
       },
       {
        "en": "Why don't you call her tonight?",
@@ -1325,7 +1325,7 @@
     },
     {
      "term": "tour",
-     "zh": "旅游团"
+     "zh": "游览；观光"
     }
    ],
    "sceneEn": "Mei and Lena buy tickets to the beach at the ticket window, but hear that the train is late."
@@ -1542,7 +1542,7 @@
     },
     {
      "term": "amazing",
-     "zh": "太棒的"
+     "zh": "令人惊叹的；极好的"
     },
     {
      "term": "nervous",
@@ -1955,7 +1955,7 @@
        "zh": "你得带件外套。"
       },
       {
-       "en": "I need to call my mother first.",
+       "en": "I'll need to call my mother first.",
        "zh": "我得先给妈妈打个电话。"
       }
      ]
@@ -2031,7 +2031,7 @@
     {
      "who": "tom",
      "en": "Found it. I'll need your licence and a card, please.",
-     "zh": "找到了。请给我你的驾照和一张卡。"
+     "zh": "找到了。请给我您的驾照和一张信用卡。"
     },
     {
      "who": "lena",
@@ -2258,7 +2258,7 @@
     {
      "who": "lena",
      "en": "Great. We're on an empty road, and there's no signal.",
-     "zh": "太好了。我们在一条没人的路上，还没有信号。"
+     "zh": "这下好了。我们在一条没人的路上，还没有信号。"
     },
     {
      "who": "mei",
@@ -2283,7 +2283,7 @@
     {
      "who": "mei",
      "en": "I think so. It should be in the back, under the floor.",
-     "zh": "应该有。应该在后面，地板下面。"
+     "zh": "应该有。在后面，地板下面。"
     },
     {
      "who": "tom",
@@ -2448,7 +2448,7 @@
     },
     {
      "term": "spare",
-     "zh": "备用的"
+     "zh": "备胎"
     },
     {
      "term": "change",
@@ -2539,8 +2539,8 @@
     },
     {
      "who": "tom",
-     "en": "It's true. My mouth is not strong. Now, who wants cake?",
-     "zh": "是真的。我的嘴不耐辣。好了，谁要蛋糕？"
+     "en": "It's true. Spicy food hurts my mouth. Now, who wants cake?",
+     "zh": "是真的。辣的东西让我嘴疼。好了，谁要蛋糕？"
     }
    ],
    "questions": [
@@ -2615,7 +2615,7 @@
       },
       {
        "en": "Thank you for the lovely dinner.",
-       "zh": "谢谢你们美好的晚餐。"
+       "zh": "谢谢你们丰盛的晚餐。"
       }
      ]
     },
@@ -2639,7 +2639,7 @@
     },
     {
      "en": "the best … I've ever had",
-     "zh": "夸奖：这是我……最好的一次",
+     "zh": "夸奖：这是我……过的最好的……",
      "examples": [
       {
        "en": "This is the best cake I've ever had.",
@@ -2663,7 +2663,7 @@
     },
     {
      "term": "lovely",
-     "zh": "可爱的"
+     "zh": "漂亮的；可爱的"
     },
     {
      "term": "gift",
@@ -2762,7 +2762,7 @@
     {
      "who": "mei",
      "en": "Deal. It's the least I can do.",
-     "zh": "一言为定。这是我至少该做的。"
+     "zh": "一言为定。这是我起码该做的。"
     }
    ],
    "questions": [
@@ -3096,8 +3096,8 @@
      "zh": "表示免费：不收钱",
      "examples": [
       {
-       "en": "The tea is for free.",
-       "zh": "茶是免费的。"
+       "en": "You can have the tea for free.",
+       "zh": "茶可以免费喝。"
       },
       {
        "en": "Kids can come in for free.",

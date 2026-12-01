@@ -225,7 +225,7 @@
       {
        "zh": "在车站，广播报站名时你没听到下一站是哪里。",
        "sample": "I didn't catch the name of the next stop.",
-       "en": "At the station, the voice told the next stop, but you did not hear where it is."
+       "en": "At the station, you did not hear the name of the next stop."
       }
      ]
     },
@@ -413,9 +413,9 @@
        "en": "Your family wants to go to the sea, but weekend tickets cost too much. You suggest another day."
       },
       {
-       "zh": "你和同事的会议时间冲突，想提议改成线上开会。",
+       "zh": "你和同事在不同的城市，想提议改成线上开会。",
        "sample": "What if we have the meeting online?",
-       "en": "You and a co-worker have meetings at the same time. You suggest having the meeting online."
+       "en": "You and a co-worker are in different cities. You suggest having the meeting online."
       }
      ]
     },
@@ -468,7 +468,7 @@
      "practise"
     ],
     "sample": "The group talks about its student life project. Ben wants a survey because it is fast and numbers look strong. Anna prefers interviews because they can hear real stories. Chen suggests doing both, ten interviews and a short survey. Ben writes the survey questions, and Chen and Anna do the interviews. Chen will practise his questions on Ben tonight.",
-    "sampleZh": "小组在讨论关于学生生活的项目。本想做问卷，因为快，而且数字很有说服力。安娜更喜欢访谈，因为能听到真实的故事。陈提议两个都做：十个访谈加一份简短问卷。本写问卷问题，陈和安娜做访谈。陈今晚要在本身上练习他的问题。"
+    "sampleZh": "小组在讨论关于学生生活的项目。本想做问卷，因为快，而且数字很有说服力。安娜更喜欢访谈，因为能听到真实的故事。陈提议两个都做：十个访谈加一份简短问卷。本写问卷问题，陈和安娜做访谈。陈今晚要找本来练习他的问题。"
    }
   },
   {
@@ -658,7 +658,7 @@
      "disaster"
     ],
     "sample": "Chen is nervous about his presentation, so Anna helps him practise. His topic is how tea makes friends, and Anna loves it. She says he speaks too fast, so he should take a breath between sentences. She also tells him to put just three words on each card. Then he will look up more. Anna even tells him about her own disaster, and Chen feels better.",
-    "sampleZh": "陈对演讲很紧张，所以安娜帮他练习。他的主题是茶如何交到朋友，安娜很喜欢。她说他说得太快，句子之间应该喘口气。她还让他每张卡片只写三个词，这样他就会多抬头。安娜甚至讲了自己的一次惨败，陈感觉好多了。"
+    "sampleZh": "陈对演讲很紧张，所以安娜帮他练习。他的主题是茶怎样让人交上朋友，安娜很喜欢。她说他说得太快，句子之间应该喘口气。她还让他每张卡片只写三个词，这样他就会多抬头。安娜甚至讲了自己的一次惨败，陈感觉好多了。"
    }
   },
   {
@@ -676,7 +676,7 @@
       {
        "zh": "假期快到了，你想问同事这个长周末有没有出远门。",
        "sample": "Are you going away for the long weekend?",
-       "en": "The holiday is near. You want to ask a co-worker if they will travel away this long weekend."
+       "en": "The holiday is near. You want to ask a co-worker if they are going away this long weekend."
       },
       {
        "zh": "春节快到了，你想问朋友有没有打算出去玩。",
@@ -854,7 +854,7 @@
      "morning"
     ],
     "sample": "Chen visits Professor Hill to choose his courses for next term. He wants a writing class because his papers are still weak. The speaking class is on Friday evening, which is tea night at his flat. Professor Hill tells him to take both classes. She will email the teacher and ask about the morning group, but it is full.",
-    "sampleZh": "陈去找希尔教授，商量下学期的课程。他想上写作课，因为他的论文还很弱。口语课在周五晚上，那是他们宿舍的茶会之夜。希尔教授让他两门都选。她会给老师发邮件问上午班的事，不过上午班已经满了。"
+    "sampleZh": "陈去找希尔教授，商量下学期的课程。他想上写作课，因为他的论文写得还不够好。口语课在周五晚上，那是他们宿舍的茶会之夜。希尔教授让他两门都选。她会给老师发邮件问上午班的事，不过上午班已经满了。"
    }
   },
   {
@@ -888,7 +888,7 @@
      ],
      "situations": [
       {
-       "zh": "你在招聘会上听说一份工作，想请负责人多介绍一下。",
+       "zh": "在招聘会上，有人给你一份暑期工作的简介，你想请她多介绍一下。",
        "en": "At a job fair, a woman gives you a short note about a summer job. You want her to explain more details to you.",
        "sample": "Could you tell me more about the summer job?"
       },
@@ -1110,8 +1110,8 @@
        "sample": "I'll send it by email this evening."
       },
       {
-       "zh": "朋友问你什么时候能收到生日礼物，你想说会寄快递。",
-       "en": "Your friend lives far away. You bought her a gift and want to say it will go with the post office this week.",
+       "zh": "朋友住得很远，问你生日礼物什么时候能到，你想说会邮寄过去。",
+       "en": "Your friend lives far away and asks when her birthday gift will come. You want to say you will send it by post.",
        "sample": "I'll send it by post, so it arrives on Friday."
       }
      ]
@@ -1167,7 +1167,7 @@
       {
        "zh": "你要第一次去很冷的国家旅行，想请有经验的朋友给点建议。",
        "en": "Your friend has often visited cold countries in winter. You will go to one soon, and you want her tips about it.",
-       "sample": "Do you have any advice for a cold trip?"
+       "sample": "Do you have any advice for my trip to a cold country?"
       },
       {
        "zh": "你要参加一场重要的面试，想请老师给点建议。",
@@ -1247,8 +1247,8 @@
      "letter",
      "early"
     ],
-    "sample": "Chen finds an internship at a small travel office. He needs a teacher to say good things about him, but he is afraid to ask Professor Hill. Anna sees the professor and calls her over. Professor Hill gives advice about the letter. She says it should explain clearly why he wants the job. She will also write a few words for him, and he should send the letter early.",
-    "sampleZh": "陈找到了一家小旅行社的实习工作。他需要一位老师为他说几句好话，但他不敢问希尔教授。安娜看到教授，就把她叫了过来。希尔教授给了他关于申请信的建议。她说信里应该清楚地说明他为什么想要这份工作。她还会为他写几句话，他应该早点把信寄出去。"
+    "sample": "Chen finds an internship at a small travel office. He needs a teacher to say good things about him, but he is afraid to ask Professor Hill. Then Professor Hill walks by and hears her name. Professor Hill gives advice about the letter. She says it should explain clearly why he wants the job. She will also write a few words for him, and he should send the letter early.",
+    "sampleZh": "陈找到了一家小旅行社的实习工作。他需要一位老师为他说几句好话，但他不敢问希尔教授。这时希尔教授正好走过来，听到了自己的名字。希尔教授给了他关于申请信的建议。她说信里应该清楚地说明他为什么想要这份工作。她还会为他写几句话，他应该早点把信寄出去。"
    }
   },
   {
@@ -1416,7 +1416,7 @@
      "optionsEn": [
       "He cannot find his room key",
       "He lost his phone",
-      "He forgot his homework"
+      "He forgot to hand in his homework"
      ]
     },
     {
@@ -1685,7 +1685,7 @@
      "optionsEn": [
       "The gifts must arrive for his parents' birthdays next week",
       "Air is cheaper than sea",
-      "The box is too heavy for the sea"
+      "The box is too heavy to send by sea"
      ],
      "answer": 0,
      "whyZh": "陈说 \"The gifts are for their birthdays next week.\"，李女士说 \"it arrives in time\"。"

@@ -2,7 +2,7 @@
   margin: 24px 0;
   padding: 24px;
   background: var(--paper, #fff);
-  border: 1px solid var(--border, #dce4d8);
+  border: 1px solid var(--border, #d4d8e8);
   border-radius: 20px;
 }
 .recording-library-heading {
@@ -20,12 +20,12 @@
 }
 .recording-library-heading p {
   margin: 0;
-  color: var(--text-secondary, #52685b);
+  color: var(--text-secondary, #4b546f);
 }
 .recording-privacy,
 .recording-usage {
   font-size: 13px;
-  color: var(--text-secondary, #52685b);
+  color: var(--text-secondary, #4b546f);
 }
 .recording-group {
   margin-top: 24px;
@@ -39,11 +39,11 @@
 .recording-group h3 span {
   font-size: 12px;
   font-weight: 400;
-  color: #52685b;
+  color: #4b546f;
 }
 .recording-item {
   padding: 16px 0;
-  border-top: 1px solid #e1e7de;
+  border-top: 1px solid #dfe1e6;
 }
 .recording-item p {
   overflow-wrap: anywhere;
@@ -54,7 +54,7 @@
   flex-wrap: wrap;
   gap: 8px 16px;
   font-size: 12px;
-  color: #52685b;
+  color: #4b546f;
 }
 .recording-item audio {
   display: block;
@@ -85,7 +85,7 @@
 }
 .recording-empty {
   padding: 16px 0;
-  color: #52685b;
+  color: #4b546f;
 }
 @media (max-width: 600px) {
   .recording-library {

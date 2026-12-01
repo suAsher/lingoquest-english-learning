@@ -17,6 +17,7 @@ import type { ApiCall } from "../account/api";
 import RoleplayEntry from "../roleplay/RoleplayEntry";
 import ReaderEntry from "../reader/ReaderEntry";
 import HomeToday from "../home/HomeToday";
+import LegacyDetails from "../home/LegacyDetails";
 
 const RoleplayStudio = lazy(() => import("../roleplay/RoleplayStudio"));
 const ReaderStudio = lazy(() => import("../reader/ReaderStudio"));
@@ -67,7 +68,11 @@ export default function StudyPages({
   if (page === "roleplay")
     return (
       <Suspense fallback={<p className="script-note">正在打开职场对练…</p>}>
-        <RoleplayStudio api={scriptsApi} notify={notify} suspended={suspended} />
+        <RoleplayStudio
+          api={scriptsApi}
+          notify={notify}
+          suspended={suspended}
+        />
       </Suspense>
     );
   if (page === "reader")
@@ -116,8 +121,7 @@ export default function StudyPages({
           <>
             <ScriptEntry onOpen={() => navigate("scripts")} />
             <RoleplayEntry onOpen={() => navigate("roleplay")} />
-            <details className="home-legacy">
-              <summary>生活口语单元与每日对话</summary>
+            <LegacyDetails>
               <PracticeHome
                 progress={progress}
                 leading={
@@ -146,7 +150,7 @@ export default function StudyPages({
                 onResume={practice.resume}
                 onReview={() => navigate("practice")}
               />
-            </details>
+            </LegacyDetails>
           </>
         }
       />

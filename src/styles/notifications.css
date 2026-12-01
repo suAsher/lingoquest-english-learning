@@ -11,11 +11,11 @@
   gap: 12px;
   padding: 16px 18px;
   background: #fffef6;
-  border: 1px solid #d9e2cb;
+  border: 1px solid #c5cce8;
   border-radius: 11px;
-  box-shadow: 0 10px 30px #34482d20;
+  box-shadow: 0 10px 30px #28324d20;
   font-size: 11px;
-  color: #8a9b71;
+  color: #6778a5;
   animation: fade-in 0.2s;
 }
 .toast > span {
@@ -28,12 +28,12 @@
 .toast > button {
   padding: 5px;
   background: none;
-  color: #a8b594;
+  color: #8894c1;
   display: flex;
   margin-left: 12px;
 }
 .save-error {
-  background: #fbf0dc;
+  background: #e7eaf0;
   border-bottom: 1px solid #e5d2a7;
   color: #aa8b53;
   font-size: 11px;

@@ -879,7 +879,7 @@
      ],
      "situations": [
       {
-       "zh": "朋友第一次做饭请客，有点担心，你安慰他还有备用办法。",
+       "zh": "朋友第一次做饭请客，有点担心，你安慰他万一蛋糕做砸了还有备用办法。",
        "en": "Your friend is cooking dinner for guests for the first time and feels worried. Say what you will do if the cake fails.",
        "sample": "If the cake goes wrong, we'll order pizza."
       },
@@ -974,7 +974,7 @@
      "situations": [
       {
        "zh": "朋友的电脑突然不动了，你给他一个常见的建议。",
-       "en": "Your friend's computer has stopped moving. Give him a simple idea to try.",
+       "en": "Your friend's computer is frozen. Give him a simple idea to try.",
        "sample": "Try turning it off and on again."
       },
       {
@@ -1091,7 +1091,7 @@
       {
        "zh": "朋友担心送的礼物不够贵，你安慰他。",
        "en": "Your friend worries that his gift is not expensive enough. Make him feel better.",
-       "sample": "Your time means more than an expensive gift."
+       "sample": "The thought matters more than the price."
       }
      ]
     },
@@ -1279,7 +1279,7 @@
        "sample": "How many chairs do you need for the party?"
       },
       {
-       "zh": "老板让你做一份新报告，你想问同事需要多长时间。",
+       "zh": "同事要完成一份很长的报告，你想问他需要几个小时。",
        "en": "Your colleague must finish a long report. Ask how much time he wants.",
        "sample": "How many hours do you need to finish?"
       }
@@ -1337,7 +1337,7 @@
      "cake"
     ],
     "sample": "Lin asks Mark for ten days off in January to visit her family. She will finish the payment tests first, and Mark tells her to put the dates in the calendar. Emma asks about gifts, and Lin plans to bring tea and photos of the team. Mark asks how she feels after two months. Lin says she is stronger now and she has learned that mistakes are fine. Raj reminds her about the cake.",
-    "sampleZh": "Lin 向 Mark 申请一月份休十天假回家看家人。她会先完成付款测试，Mark 让她把日期填进日历。Emma 问起礼物，Lin 打算带茶叶和团队的照片。Mark 问她两个月后的感受。Lin 说她现在强多了，也学到了犯错没关系。Raj 提醒她别忘了蛋糕。"
+    "sampleZh": "Lin 向 Mark 申请一月份休十天假回家看家人。她会先完成付款测试，Mark 让她把日期填进日历。Emma 问起礼物，Lin 打算带茶叶和团队的照片。Mark 问她这两个月感觉如何。Lin 说她现在强多了，也学到了犯错没关系。Raj 提醒她别忘了蛋糕。"
    }
   }
  ],
@@ -1516,7 +1516,7 @@
     {
      "who": "mark",
      "en": "Good. And ask them about a card with no monthly fee.",
-     "zh": "好。还要问问他们有没有没有月费的卡。"
+     "zh": "好。还要问问他们有没有不收月费的卡。"
     },
     {
      "who": "emma",
@@ -1581,7 +1581,7 @@
     {
      "promptZh": "Mark 建议 Lin 向银行问什么？",
      "options": [
-      "有没有没有月费的卡",
+      "有没有不收月费的卡",
       "能不能借钱",
       "哪里可以换钱"
      ],
@@ -1602,7 +1602,7 @@
    "level": "L2",
    "titleZh": "水龙头漏水",
    "sceneZh": "周末早上，Lin 家厨房的水龙头漏水了，她先找 Emma 求助，又打电话给 Raj。",
-   "sceneEn": "On Saturday morning, a tap in Lin's flat is leaking, and she asks her friends for help.",
+   "sceneEn": "On a weekend morning, the kitchen tap in Lin's flat is leaking. She calls Emma first, and then Raj.",
    "lines": [
     {
      "who": "lin",

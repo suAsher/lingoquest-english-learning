@@ -1,9 +1,9 @@
 .account-cloud-panel {
   margin-left: 246px;
   padding: 14px 30px;
-  background: #edf5ef;
-  border-bottom: 1px solid #d7e5da;
-  color: #254b39;
+  background: #eef0f4;
+  border-bottom: 1px solid #d3d7e9;
+  color: #232e4d;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -18,28 +18,28 @@
 .account-cloud-panel button {
   padding: 7px 11px;
   border-radius: 9px;
-  border: 1px solid #c5d8cc;
+  border: 1px solid #bfc5de;
   background: #fff;
-  color: #2b5b43;
+  color: #2a375c;
   cursor: pointer;
   font: inherit;
   min-height: 36px;
 }
 .account-cloud-panel button:hover:not(:disabled) {
-  background: #dcecdf;
+  background: #dee2ea;
 }
 .account-cloud-panel button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 .account-cloud-panel button:focus-visible {
-  outline: 3px solid #69a98a;
+  outline: 3px solid #6377af;
   outline-offset: 2px;
 }
 .account-cloud-panel section {
   flex-basis: 100%;
   padding: 14px 0;
-  border-top: 1px solid #c8dccf;
+  border-top: 1px solid #c2c8e2;
 }
 .account-cloud-panel section button {
   margin: 4px 6px 4px 0;

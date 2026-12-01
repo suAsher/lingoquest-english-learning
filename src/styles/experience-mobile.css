@@ -228,10 +228,10 @@
   }
   .quick-challenge {
     margin-top: 25px;
-    border: 1px solid #e2e9d7;
+    border: 1px solid #d3d8ed;
     border-radius: 12px;
     padding: 20px;
-    background: #fdfef9;
+    background: #fafbfd;
   }
   .quick-challenge .content-label {
     font-size: 8px;

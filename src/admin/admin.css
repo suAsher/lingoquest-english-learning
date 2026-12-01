@@ -1,9 +1,9 @@
 .admin-console {
-  --admin-ink: #263b31;
-  --admin-muted: #596e61;
-  --admin-line: #dbe6dd;
+  --admin-ink: #222a3f;
+  --admin-muted: #515b76;
+  --admin-line: #dcdfe5;
   color: var(--admin-ink);
-  background: #f6f8f4;
+  background: #f4f5f8;
   min-height: 100dvh;
   padding: 28px max(20px, calc((100vw - 1140px) / 2));
   font-family: inherit;
@@ -42,8 +42,8 @@
   cursor: pointer;
 }
 .admin-console button:hover {
-  border-color: #8ba995;
-  background: #f0f7f0;
+  border-color: #7f8ab5;
+  background: #f1f2f6;
 }
 .admin-console button:disabled {
   cursor: not-allowed;
@@ -54,9 +54,9 @@
   outline-offset: 3px;
 }
 .admin-console .admin-primary {
-  background: #285941;
+  background: #243fdb;
   color: white;
-  border-color: #285941;
+  border-color: #243fdb;
 }
 .admin-console .admin-danger {
   color: #9b3333;
@@ -92,9 +92,9 @@
   background: transparent;
 }
 .admin-tabs button[aria-selected="true"] {
-  background: #e0ecdf;
-  color: #214e35;
-  border-color: #c7d9c7;
+  background: #e1e4ea;
+  color: #222e4d;
+  border-color: #c1c7df;
   font-weight: 700;
 }
 .admin-card-grid {
@@ -119,7 +119,7 @@
   font-size: 12px;
 }
 .admin-badge {
-  background: #eaf0e7;
+  background: #e8eaef;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -171,7 +171,7 @@
   font: inherit;
   width: 100%;
   min-width: 0;
-  border: 1px solid #c9d7cc;
+  border: 1px solid #c3c8dd;
   border-radius: 9px;
   background: white;
   color: var(--admin-ink);
@@ -179,7 +179,7 @@
   min-height: 44px;
 }
 .admin-console input[type="checkbox"] {
-  accent-color: #285941;
+  accent-color: #243fdb;
   width: 20px;
   height: 20px;
 }
@@ -234,7 +234,7 @@
 .admin-note,
 .admin-message {
   border-radius: 12px;
-  background: #e9f0e4;
+  background: #e6e8ef;
   padding: 16px;
   margin-top: 20px;
 }
@@ -254,7 +254,7 @@
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: #182b2580;
+  background: #243fdb80;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -266,11 +266,11 @@
   max-width: 540px;
   max-height: calc(100dvh - 36px);
   overflow-y: auto;
-  background: #fafcf8;
-  border: 1px solid #d0ddcf;
+  background: #f9f9fb;
+  border: 1px solid #cacfe2;
   border-radius: 18px;
   padding: 26px;
-  box-shadow: 0 20px 80px #152e2933;
+  box-shadow: 0 20px 80px #243fdb33;
 }
 .admin-dialog > button {
   margin: 8px 8px 0 0;

@@ -6,14 +6,14 @@
     "PingFang SC",
     "Microsoft YaHei",
     sans-serif;
-  color: #2d3932;
-  background: #f7f8f5;
+  color: #292e3d;
+  background: #f5f6f8;
   font-synthesis: none;
   font-weight: 400;
-  --green: #276351;
-  --green-dark: #214d40;
+  --green: #243fdb;
+  --green-dark: #243fdb;
   --muted: #92988f;
-  --border: #e9ece5;
+  --border: #e6e7eb;
   --font-heading: "Manrope", -apple-system, "PingFang SC", sans-serif;
 }
 * {
@@ -45,7 +45,7 @@ button {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 3px solid #96b9a6;
+  outline: 3px solid #8b96c4;
   outline-offset: 4px;
 }
 button:active:not(:disabled) {
@@ -92,7 +92,7 @@ a {
   top: 0;
   left: 0;
   height: 100dvh;
-  background: #fcfcfa;
+  background: #fafbfc;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -111,7 +111,7 @@ a {
   width: 40px;
   height: 40px;
   background: var(--green);
-  color: #f4f6dc;
+  color: #e0e5f2;
   border-radius: 13px;
   display: grid;
   place-items: center;
@@ -121,7 +121,7 @@ a {
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.9px;
-  color: #254e3f;
+  color: #242f4f;
   white-space: nowrap;
 }
 .brand strong span {
@@ -178,14 +178,14 @@ a {
   letter-spacing: 0.2px;
 }
 .nav-item:hover {
-  background: #f0f4ed;
+  background: #eeeff3;
 }
 .nav-item.active {
-  background: #e9efe4;
-  color: #37644b;
+  background: #e5e8ee;
+  color: #213bcb;
 }
 .nav-item.active small {
-  color: #8a9c82;
+  color: #7985a5;
 }
 .nav-item.active strong {
   font-weight: 650;
@@ -193,7 +193,7 @@ a {
 .nav-active-dot {
   height: 5px;
   width: 5px;
-  background: #587e51;
+  background: #495986;
   border-radius: 50%;
   margin-left: auto;
 }
@@ -214,7 +214,7 @@ a {
 }
 .mini-quote {
   margin: 0 16px 28px;
-  color: #91a187;
+  color: #7e8aaa;
 }
 .mini-quote svg {
   margin-bottom: 9px;
@@ -225,7 +225,7 @@ a {
   font-size: 18px;
   line-height: 1.5;
   letter-spacing: -0.2px;
-  color: #74876d;
+  color: #636f91;
 }
 .mini-quote em {
   font-weight: 400;
@@ -243,11 +243,11 @@ a {
   gap: 12px;
   align-items: center;
   padding: 15px 10px;
-  border: 1px solid #e6eadf;
+  border: 1px solid #e0e3e9;
   border-radius: 10px;
   text-align: left;
-  background: #f5f6ef;
-  color: #66785d;
+  background: #f0f1f5;
+  color: #546081;
 }
 .install-button span {
   font-size: 11px;
@@ -256,7 +256,7 @@ a {
 .install-button small {
   display: block;
   font-size: 9px;
-  color: #a1a895;
+  color: #8a92b3;
   margin-top: 5px;
 }
 .sidebar-version {
@@ -264,7 +264,7 @@ a {
   align-items: center;
   gap: 4px;
   font-size: 8px;
-  color: #aab09f;
+  color: #959cba;
   margin: 17px 5px 0;
   letter-spacing: 0.1px;
 }
@@ -276,7 +276,7 @@ a {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #72976b;
+  background: #6172a1;
 }
 .workspace {
   margin-left: 246px;

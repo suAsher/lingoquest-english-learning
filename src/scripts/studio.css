@@ -1,12 +1,12 @@
 .script-studio {
   max-width: 1060px;
   margin: 0 auto;
-  color: #253c34;
+  color: #212940;
 }
 .script-storage-note {
   font-size: 13px;
   line-height: 1.7;
-  color: #5b6c63;
+  color: #535c74;
   margin: 0 0 24px;
 }
 .script-actions {
@@ -34,10 +34,10 @@
   outline-offset: 3px;
 }
 .script-studio button:not([class]) {
-  border: 1px solid #d7e2d8;
+  border: 1px solid #d3d7e6;
   border-radius: 9px;
   background: #fff;
-  color: #285342;
+  color: #263355;
   padding: 8px 12px;
   font: inherit;
   font-size: 13px;
@@ -47,9 +47,9 @@
   gap: 5px;
 }
 .script-studio button[aria-pressed="true"] {
-  background: #e5f1e9;
-  border-color: #43866a;
-  color: #214c3a;
+  background: #e6e9f0;
+  border-color: #3b54df;
+  color: #222d4b;
 }
 .script-error {
   background: #fff0e9;
@@ -76,7 +76,7 @@
 .script-empty,
 .script-drafts {
   background: #fff;
-  border: 1px solid #e1e8dd;
+  border: 1px solid #dee1e7;
   border-radius: 20px;
   padding: 26px;
   margin-bottom: 20px;
@@ -102,12 +102,12 @@
 .script-editor > textarea {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid #cbd8cb;
-  background: #fcfdfa;
+  border: 1px solid #c5cade;
+  background: #fafbfd;
   border-radius: 10px;
   padding: 12px 14px;
   font: inherit;
-  color: #273d32;
+  color: #232b41;
 }
 .script-editor > textarea {
   min-height: 310px;
@@ -122,7 +122,7 @@
   margin: 22px 0;
 }
 .script-library-item {
-  border: 1px solid #dce7da;
+  border: 1px solid #dcdfe5;
   border-radius: 18px;
   background: #fff;
   padding: 22px;
@@ -134,11 +134,11 @@
   transition: border-color 0.15s;
 }
 .script-library-item:hover {
-  border-color: #8ca78f;
+  border-color: #808ab3;
 }
 .script-library-item > svg {
   flex-shrink: 0;
-  color: #47795c;
+  color: #41527f;
   margin-top: 4px;
 }
 .script-library-item h2 {
@@ -154,15 +154,15 @@
 }
 .script-library-item span {
   font-size: 12px;
-  color: #52705a;
+  color: #4a5678;
 }
 .script-empty {
   padding: 42px;
   text-align: center;
-  background: linear-gradient(140deg, #f7faf1, #fff);
+  background: linear-gradient(140deg, #f2f4f9, #fff);
 }
 .script-empty > svg {
-  color: #62876b;
+  color: #596890;
 }
 .script-empty h2 {
   font-size: 23px;
@@ -214,7 +214,7 @@
 .script-title p,
 .script-title > span {
   font-size: 13px;
-  color: #637764;
+  color: #5a6480;
 }
 .script-tabs {
   display: flex;
@@ -230,11 +230,11 @@
   justify-content: space-between;
   gap: 15px;
   font-size: 13px;
-  color: #657a66;
+  color: #5c6683;
 }
 .script-voice-control {
   margin-bottom: 18px;
-  color: #49634f;
+  color: #424d6a;
   font-size: 13px;
 }
 .script-voice-control label {
@@ -249,10 +249,10 @@
   max-width: 100%;
   flex: 1 1 180px;
   padding: 9px 10px;
-  border: 1px solid #bccdbd;
+  border: 1px solid #b5bbd4;
   border-radius: 9px;
   background: #fff;
-  color: #213d2f;
+  color: #1d2741;
   font: inherit;
 }
 .script-voice-control p {
@@ -270,7 +270,7 @@
   font-size: clamp(23px, 3vw, 34px);
   line-height: 1.7;
   margin: 25px 0;
-  color: #213d2f;
+  color: #1d2741;
   overflow-wrap: anywhere;
 }
 .script-current .script-word-button {
@@ -278,7 +278,7 @@
   min-height: 0;
   padding: 2px 1px;
   border: 0;
-  border-bottom: 1px dotted #708c76;
+  border-bottom: 1px dotted #667396;
   border-radius: 4px;
   background: transparent;
   color: inherit;
@@ -289,19 +289,19 @@
   cursor: pointer;
 }
 .script-current .script-word-button[aria-pressed="true"] {
-  background: #d9ebd9;
-  border-bottom-color: #315b3b;
+  background: #dbdfe9;
+  border-bottom-color: #243fdb;
 }
 .script-current .script-word-button:focus-visible {
-  outline: 2px solid #315b3b;
+  outline: 2px solid #243fdb;
   outline-offset: 2px;
 }
 .script-word-practice {
   margin: 16px 0;
   padding: 18px;
-  border: 1px solid #bfd6bf;
+  border: 1px solid #b8bfdd;
   border-radius: 16px;
-  background: #f1f7ee;
+  background: #eff1f6;
   overflow-wrap: anywhere;
 }
 .script-word-practice p {
@@ -320,14 +320,14 @@
   font-size: 24px;
 }
 .script-word-practice a {
-  color: #285438;
+  color: #263356;
   text-decoration: underline;
 }
 .script-full-text {
   max-height: 390px;
   overflow: auto;
   margin: 22px 0;
-  border-left: 3px solid #d9e7d6;
+  border-left: 3px solid #d1d7ec;
   padding-left: 18px;
 }
 .script-full-text p {
@@ -337,7 +337,7 @@
   overflow-wrap: anywhere;
 }
 .script-full-text .is-playing {
-  background: #e4f1d9;
+  background: #dce1ee;
   border-radius: 7px;
 }
 .script-sentence-nav {
@@ -351,11 +351,11 @@
   min-width: 0;
   width: 0;
   background: #fff;
-  border: 1px solid #d6e0d0;
+  border: 1px solid #cbd0e5;
   border-radius: 8px;
   padding: 10px;
   font-size: 13px;
-  color: #415947;
+  color: #3b455f;
 }
 .script-sentence-nav button {
   flex-shrink: 0;
@@ -384,7 +384,7 @@
 .script-completion {
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid #e0e7d8;
+  border-top: 1px solid #d4d8eb;
 }
 .script-completion label {
   font-size: 14px;
@@ -399,7 +399,7 @@
   overflow: auto;
 }
 .script-history li {
-  border-bottom: 1px solid #ecf0e7;
+  border-bottom: 1px solid #e8eaef;
   padding: 13px 0;
   display: flex;
   flex-direction: column;
@@ -407,7 +407,7 @@
   font-size: 13px;
 }
 .script-history li span {
-  color: #5c7061;
+  color: #545e78;
 }
 .script-history time {
   font-size: 11px;
@@ -442,7 +442,7 @@
   font-weight: 600;
 }
 .script-token-extra {
-  background: #eff0ec;
+  background: #ecedf0;
   color: #657064;
   text-decoration: line-through;
 }
@@ -461,7 +461,7 @@
   box-sizing: border-box;
 }
 .script-studio input[type="checkbox"] {
-  accent-color: #3b6f50;
+  accent-color: #233ed8;
   width: 17px;
   height: 17px;
   flex-shrink: 0;

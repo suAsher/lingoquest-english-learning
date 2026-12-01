@@ -181,8 +181,8 @@
      ]
     },
     {
-     "en": "Please fill in …",
-     "zh": "请对方填写或完成某事，语气礼貌。",
+     "en": "Please …",
+     "zh": "礼貌地请对方做某事。",
      "examples": [
       {
        "en": "Please fill in your name here.",
@@ -589,8 +589,8 @@
        "zh": "您能再说一遍吗？"
       },
       {
-       "en": "Can you speak more slowly?",
-       "zh": "你能说慢一点吗？"
+       "en": "Sorry, can you say that again?",
+       "zh": "抱歉，你能再说一遍吗？"
       },
       {
        "en": "Can you say it again?",
@@ -707,11 +707,11 @@
     {
      "who": "chen",
      "en": "Oh no. Can I wait for it?",
-     "zh": "糟了。我能等它吗？"
+     "zh": "糟了。那我能等它还回来吗？"
     },
     {
      "who": "lee",
-     "en": "You can ask for it. Then we call you.",
+     "en": "You can ask for it. Then we'll call you.",
      "zh": "你可以预约，到时我们打电话给你。"
     },
     {
@@ -956,7 +956,7 @@
     {
      "who": "chen",
      "en": "Don't worry. I'll practise on Ben tonight, in the kitchen.",
-     "zh": "放心。我今晚在厨房拿本练习。"
+     "zh": "放心。我今晚在厨房找本来练习。"
     },
     {
      "who": "ben",
@@ -1366,7 +1366,7 @@
     {
      "who": "chen",
      "en": "My topic is how tea makes friends. It's a bit silly, I know.",
-     "zh": "我的主题是茶如何交朋友。有点傻，我知道。"
+     "zh": "我的主题是茶怎样让人交上朋友。有点傻，我知道。"
     },
     {
      "who": "anna",
@@ -1421,7 +1421,7 @@
     {
      "who": "anna",
      "en": "From my first presentation last year. It was a disaster!",
-     "zh": "来自我去年的第一次演讲，那简直是场灾难！"
+     "zh": "是从我去年第一次演讲学到的，那次简直是场灾难！"
     },
     {
      "who": "chen",
@@ -1641,7 +1641,7 @@
     {
      "who": "ben",
      "en": "Then come with me! My parents live two hours away by train.",
-     "zh": "那跟我走吧！我父母住在坐火车两小时的地方。"
+     "zh": "那跟我走吧！我父母家坐火车两小时就到。"
     },
     {
      "who": "chen",
@@ -1684,7 +1684,7 @@
      ],
      "answer": 2,
      "whyZh": "本邀请他去父母家，陈说 \"Let me check the train times.\"。",
-     "promptEn": "How will Chen spend the end of his holiday?",
+     "promptEn": "In the end, how will Chen spend his holiday?",
      "optionsEn": [
       "Go home to see his family",
       "Stay in his room and write a paper",
@@ -1831,8 +1831,8 @@
    "titleZh": "选课",
    "titleEn": "Choosing Courses",
    "level": "L2",
-   "sceneZh": "陈和教授希尔商量下学期的选课。",
-   "sceneEn": "Professor Hill, who is also his adviser, helps Chen choose his courses for next term.",
+   "sceneZh": "陈和希尔教授商量下学期的选课。",
+   "sceneEn": "Chen talks with Professor Hill about choosing his courses for next term.",
    "lines": [
     {
      "who": "hill",
@@ -1862,7 +1862,7 @@
     {
      "who": "chen",
      "en": "I'm thinking about a class on writing. My papers are still weak.",
-     "zh": "我在考虑一门写作课。我的论文还很弱。"
+     "zh": "我在考虑上一门写作课。我的论文写得还不够好。"
     },
     {
      "who": "hill",
@@ -2000,7 +2000,7 @@
       },
       {
        "en": "Which one would you buy, the red or the blue bag?",
-       "zh": "你会买哪个，红包还是蓝包？"
+       "zh": "你会买哪个，红色的包还是蓝色的包？"
       }
      ]
     },
@@ -2708,8 +2708,8 @@
        "zh": "我会用短信发给你。"
       },
       {
-       "en": "I'll send it by noon tomorrow.",
-       "zh": "我明天中午前发给你。"
+       "en": "I'll send it by email tonight.",
+       "zh": "我今晚用电子邮件发给你。"
       }
      ]
     }
@@ -2741,7 +2741,7 @@
     },
     {
      "term": "note",
-     "zh": "证明条"
+     "zh": "（医生开的）证明"
     }
    ]
   },
@@ -3151,7 +3151,7 @@
       },
       {
        "en": "I want to keep in touch with my old teacher.",
-       "zh": "我想和我的老师保持联系。"
+       "zh": "我想和以前的老师保持联系。"
       },
       {
        "en": "Please keep in touch while you are away.",

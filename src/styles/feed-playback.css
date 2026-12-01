@@ -9,29 +9,29 @@
   margin: 0 0 12px;
 }
 .discovery-stage-filter > button {
-  border: 1px solid #dbe4d2;
+  border: 1px solid #cdd3e9;
   border-radius: 7px;
   padding: 6px 10px;
-  background: #fbfcf7;
-  color: #7b8f6c;
+  background: #f8f9fb;
+  color: #627199;
   font-size: 10px;
   min-height: 30px;
 }
 .discovery-stage-filter > button[aria-pressed="true"] {
-  background: #e8efdf;
-  border-color: #a8bd92;
-  color: #315f48;
+  background: #e1e5ed;
+  border-color: #8693c9;
+  color: #2d3b63;
   font-weight: 650;
 }
 .discovery-catalog-count {
   margin: 0 0 18px;
-  color: #73876a;
+  color: #606d91;
   font-size: 11px;
 }
 .hub-curriculum-banner {
-  border: 1px solid #d8e4ce;
+  border: 1px solid #c9cfe9;
   border-radius: 9px;
-  background: #f0f5e8;
+  background: #eaedf3;
   padding: 10px 15px;
   margin: 0 0 17px;
   display: flex;
@@ -42,12 +42,12 @@
 .hub-curriculum-banner strong {
   display: block;
   font-size: 13px;
-  color: #365d45;
+  color: #323f61;
 }
 .hub-curriculum-banner small {
   display: block;
   font-size: 10px;
-  color: #7b8f6c;
+  color: #627199;
   margin-top: 3px;
 }
 .hub-curriculum-banner > div:first-child {
@@ -69,22 +69,22 @@
   font-size: 11px;
 }
 .hub-curriculum-actions .hub-daily-entry {
-  color: #315d44;
+  color: #2c3a62;
   font-weight: 650;
 }
 .discovery-checkpoints {
   margin-top: 22px;
-  border: 1px solid #dfe6d6;
+  border: 1px solid #d2d6eb;
   border-radius: 10px;
   padding: 17px;
 }
 .discovery-checkpoints h3 {
   font-size: 15px;
-  color: #365d45;
+  color: #323f61;
   margin: 0 0 7px;
 }
 .discovery-checkpoints p {
-  color: #7b8f6c;
+  color: #627199;
   font-size: 11px;
   line-height: 1.7;
 }
@@ -111,21 +111,21 @@
   align-items: center;
   gap: 9px 14px;
   flex-wrap: wrap;
-  color: #7f9275;
+  color: #6b789c;
   font-size: 10px;
   margin: -5px 0 14px;
 }
 .feed-library-summary > button {
-  border: 1px solid #d7e2ce;
+  border: 1px solid #c9cfe7;
   border-radius: 20px;
-  background: #f9fbf4;
-  color: #6a825e;
+  background: #f5f6fa;
+  color: #55638b;
   padding: 6px 10px;
   font-size: 10px;
 }
 .feed-library-summary > button[aria-pressed="true"] {
-  color: #315f48;
-  background: #edf3e5;
+  color: #2d3b63;
+  background: #e7eaf1;
 }
 .autoplay-sound-gate {
   position: absolute;
@@ -136,7 +136,7 @@
   border: 1px solid #ffffff80;
   border-radius: 22px;
   padding: 12px 20px;
-  background: #183c32e8;
+  background: #243fdbe8;
   color: white;
   font-size: 14px;
   white-space: nowrap;

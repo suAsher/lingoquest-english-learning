@@ -13,6 +13,19 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: deployedURL || "http://localhost:4173",
+    // The older practice units sit in a collapsed section on the home page since 0.20;
+    // these specs were written against them, so start with that section expanded.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: deployedURL
+            ? new URL(deployedURL).origin
+            : "http://localhost:4173",
+          localStorage: [{ name: "lingoquest.home.legacy", value: "open" }],
+        },
+      ],
+    },
     channel: "chrome",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",

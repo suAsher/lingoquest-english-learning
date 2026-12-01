@@ -12,20 +12,20 @@
 .practice-shortcuts > button {
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid #dbe3d6;
+  border: 1px solid #d2d6e7;
   border-radius: 12px;
   background: #fff;
-  color: var(--text-muted, #63786f);
+  color: var(--text-muted, #5a6581);
   font-size: 13px;
   line-height: 1.4;
 }
 .practice-shortcuts > button:hover {
-  background: #edf2e8;
-  color: #294d40;
+  background: #e9ecf1;
+  color: #253151;
 }
 .practice-foundation {
   margin-top: 28px;
-  border-top: 1px solid #dbe3d6;
+  border-top: 1px solid #d2d6e7;
   padding-top: 16px;
 }
 .practice-foundation > summary {
@@ -36,12 +36,12 @@
 }
 .practice-foundation[open] > summary { margin-bottom: 18px; }
 .discovery-page > p {
-  color: var(--text-muted, #63786f);
+  color: var(--text-muted, #5a6581);
   margin: 0 0 20px;
   line-height: 1.6;
 }
 .discovery-filters {
-  border: 1px solid #dbe3d6;
+  border: 1px solid #d2d6e7;
   border-radius: 14px;
   padding: 12px 16px;
   margin-bottom: 16px;
@@ -57,7 +57,7 @@
 }
 .legacy-progress-details {
   margin: 24px 0;
-  border-top: 1px solid #dbe3d6;
+  border-top: 1px solid #d2d6e7;
   padding-top: 18px;
 }
 .legacy-progress-details > summary {

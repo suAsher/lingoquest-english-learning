@@ -825,7 +825,7 @@
        "zh": "我们去公园吧。"
       },
       {
-       "en": "Let's go inside, it's cold.",
+       "en": "Let's go inside. It's cold.",
        "zh": "我们进屋吧，外面冷。"
       }
      ]
@@ -1179,7 +1179,7 @@
      "promptZh": "最后大家决定怎么做？",
      "options": [
       "把蛋糕扔掉",
-      "改天再也不庆祝",
+      "以后再也不庆祝",
       "现在吃蛋糕，下周再办派对"
      ],
      "answer": 2,
@@ -1339,7 +1339,7 @@
     {
      "who": "ben",
      "en": "It's true. Yesterday I told my boss I was \"boring\" instead of \"bored.\"",
-     "zh": "没错。昨天我告诉老板我很“无聊”，而不是“感到无聊”。"
+     "zh": "没错。昨天我跟老板说我很“无趣”（boring），而不是“觉得无聊”（bored）。"
     },
     {
      "who": "yan",
@@ -1369,7 +1369,7 @@
     {
      "who": "ben",
      "en": "And if you make a mistake, I'll make a bigger one.",
-     "zh": "如果你说错了，我会犯个更大的错。"
+     "zh": "如果你说错了，我就犯个更大的错。"
     },
     {
      "who": "yan",
@@ -1387,7 +1387,7 @@
      ],
      "answer": 1,
      "whyZh": "Yan 说：I'm afraid of making mistakes.",
-     "promptEn": "Why does Yan not talk much usually?",
+     "promptEn": "Why doesn't Yan usually talk much?",
      "optionsEn": [
       "She does not like this group",
       "She is afraid of making mistakes",
@@ -1628,7 +1628,7 @@
      ],
      "answer": 0,
      "whyZh": "Mia 对 Yan 说：would you like to book the cabin?",
-     "promptEn": "Who must book the wooden house?",
+     "promptEn": "Who is asked to book the cabin?",
      "optionsEn": [
       "Yan",
       "Ben",
@@ -1756,7 +1756,7 @@
    "titleEn": "Nora's First Art Show",
    "level": "L2",
    "sceneZh": "周六下午，Nora 的第一次小型画展马上开幕，朋友们都来支持她。",
-   "sceneEn": "On Saturday afternoon, Nora's first small art show is about to open, and her friends come to help.",
+   "sceneEn": "On Saturday afternoon, Nora's first small art show is about to open, and her friends come to support her.",
    "lines": [
     {
      "who": "nora",
@@ -1821,7 +1821,7 @@
     {
      "who": "nora",
      "en": "She bought it! My very first sale!",
-     "zh": "她买下了！我的第一笔生意！"
+     "zh": "她买下了！我卖出的第一幅画！"
     },
     {
      "who": "yan",
@@ -2067,7 +2067,7 @@
      "promptZh": "Yan 的晚餐出了哪两个问题？",
      "promptEn": "What two things go wrong with the dinner?",
      "options": [
-      "米饭烧焦了，汤放成了糖",
+      "米饭烧焦了，汤里把盐放成了糖",
       "菜不够吃，大家来晚了",
       "锅坏了，汤洒了"
      ],
@@ -2248,7 +2248,7 @@
     {
      "who": "yan",
      "en": "Ben, I think you should talk to Mia. Honestly, she's hurt.",
-     "zh": "Ben，我觉得你该和 Mia 谈谈。说真的，她受伤了。"
+     "zh": "Ben，我觉得你该和 Mia 谈谈。说真的，她心里很受伤。"
     },
     {
      "who": "ben",
@@ -2463,7 +2463,7 @@
     {
      "who": "yan",
      "en": "He says the map was confusing, but he found it.",
-     "zh": "他说地图有点乱，不过他找到了。"
+     "zh": "他说地图不太好懂，不过他找到了。"
     },
     {
      "who": "ben",
@@ -2831,7 +2831,7 @@
      ]
     },
     {
-     "en": "Thank you for being …",
+     "en": "Thank you for …",
      "zh": "感谢别人一直以来的陪伴或做法，后面接名词或 -ing 形式。",
      "examples": [
       {

@@ -36,7 +36,7 @@
       },
       {
        "zh": "在学校的英语角，新同学问你的家乡，你想说那是个很小的地方。",
-       "sample": "My parents are from a very small town.",
+       "sample": "I'm from a very small town.",
        "en": "At school, a new classmate asks about your hometown. You want to say it is a very small place."
       }
      ]
@@ -384,7 +384,7 @@
      "situations": [
       {
        "zh": "老师让你读完一篇文章后讲讲内容，你想问能不能用自己的话讲。",
-       "sample": "Can I explain the story in my own words?",
+       "sample": "Can I explain the article in my own words?",
        "en": "After reading an article, your teacher asks you to tell it. You ask if you may say it in your own way."
       },
       {
@@ -422,7 +422,7 @@
       {
        "zh": "你发现同事今天特别开心，才知道他刚刚升职了。",
        "sample": "That explains why he looks so happy today.",
-       "en": "You find out your coworker just got a better job. Now you understand why he is so happy today."
+       "en": "You find out your coworker just got a promotion. Now you understand why he is so happy today."
       },
       {
        "zh": "路上堵得厉害，后来你发现前面在修路，终于明白了原因。",
@@ -693,7 +693,7 @@
       {
        "zh": "在公司食堂，你想邀请新同事和你们一起吃午饭。",
        "sample": "Would you like to join our table for lunch?",
-       "en": "In the company restaurant, you want to ask a new coworker to eat lunch with your group."
+       "en": "In the company canteen, you want to ask a new coworker to eat lunch with your group."
       }
      ]
     },
@@ -806,8 +806,8 @@
       },
       {
        "zh": "在餐厅里，你想问服务员两道菜里哪一道更辣。",
-       "en": "In a restaurant, you cannot decide between two dishes. You ask the waiter about the hot taste.",
-       "sample": "Which one is more spicy?"
+       "en": "In a restaurant, you want to ask the waiter which of two dishes is spicier.",
+       "sample": "Which one is spicier?"
       }
      ]
     }
@@ -842,7 +842,7 @@
      "sale"
     ],
     "sample": "Nora is nervous because her first art show opens soon. She has five paintings on the wall. Ben cannot tell a tree from a cat, and everyone laughs. Mia tells Nora to be proud of herself. Then a woman looks at the blue painting and buys it. Nora is very happy about her first sale.",
-    "sampleZh": "Nora 很紧张，因为她的第一次画展马上开幕。墙上挂着她的五幅画。Ben 分不清树和猫，大家都笑了。Mia 说 Nora 应该为自己骄傲。后来一位女士看了那幅蓝色的画，并买下了它。Nora 对自己的第一笔生意非常开心。"
+    "sampleZh": "Nora 很紧张，因为她的第一次画展马上开幕。墙上挂着她的五幅画。Ben 分不清树和猫，大家都笑了。Mia 说 Nora 应该为自己骄傲。后来一位女士看了那幅蓝色的画，并买下了它。Nora 卖出了第一幅画，非常开心。"
    }
   },
   {
@@ -855,7 +855,7 @@
      ],
      "situations": [
       {
-       "zh": "你出门后发现门没关好，打电话告诉室友原因。",
+       "zh": "你匆忙出门后想起窗户没关，打电话告诉室友。",
        "en": "You left home in a hurry. You call your roommate and explain about the window.",
        "sample": "I forgot to close the window. Can you check?"
       },
@@ -878,8 +878,8 @@
        "sample": "It's not as far as you think."
       },
       {
-       "zh": "你第一次吃辣的菜，发现比想象中好很多。",
-       "en": "You try a very hot dish for the first time. It tastes better than you expected, and you tell the cook.",
+       "zh": "你第一次吃一道很辣的菜，发现没有想象中那么辣，想告诉厨师。",
+       "en": "You try a spicy dish for the first time. It is less hot than you expected, and you tell the cook.",
        "sample": "It's not as hot as I thought."
       }
      ]
@@ -1011,7 +1011,7 @@
     },
     {
      "qEn": "What does Ben do after he learns that Mia is hurt?",
-     "qZh": "Ben 知道 Mia 受伤后做了什么？",
+     "qZh": "Ben 知道 Mia 很伤心后做了什么？",
      "sample": "He says he's really sorry, and he agrees to plan the next hike.",
      "keywords": [
       "sorry",
@@ -1028,7 +1028,7 @@
      "share",
      "hike"
     ],
-    "sample": "Mia is quiet all day because of a message from Ben. In the group chat, he joked that she always decides everything. Yan tells Ben to talk to her, and he says he is really sorry. Mia accepts, and she says she thought he did not care. Nora says they can share the planning, so Ben will plan the next hike.",
+    "sample": "Mia is quiet all day because of a message from Ben. In the group chat, he joked that she always decides everything. Yan tells Ben to talk to her, and he says he is really sorry. Mia accepts his apology, and she says she thought he did not care. Nora says they can share the planning, so Ben will plan the next hike.",
     "sampleZh": "Mia 一整天都很安静，因为 Ben 发的一条消息。他在群里开玩笑说她总是什么都自己定。Yan 让 Ben 去和她谈谈，Ben 说他真的很抱歉。Mia 接受了道歉，并说她还以为他不在乎。Nora 说大家可以分担计划，于是 Ben 来安排下次徒步。"
    }
   },
@@ -1215,8 +1215,8 @@
      "cheers",
      "minute"
     ],
-    "sample": "The group is one year old, so the friends have a party. Mia asks Yan to give a short toast. Yan says that a year ago she was afraid to speak. She thanks her friends because they never laughed at her mistakes. Everyone says cheers, and Nora almost cries. Yan is happy because she spoke for a whole minute.",
-    "sampleZh": "小组满一岁了，所以朋友们开了个聚会。Mia 请 Yan 说几句祝酒词。Yan 说一年前她不敢开口说话。她感谢朋友们从不笑话她的错误。大家一起干杯，Nora 差点哭了。Yan 很开心，因为她整整说了一分钟。"
+    "sample": "The group is one year old, so the friends have a party. Mia asks Yan to give a short toast. Yan says that a year ago she was afraid to speak. She thanks her friends because they never laughed at her mistakes. Everyone says cheers, and Nora cries a little. Yan is happy because she spoke for a whole minute.",
+    "sampleZh": "小组满一岁了，所以朋友们开了个聚会。Mia 请 Yan 说几句祝酒词。Yan 说一年前她不敢开口说话。她感谢朋友们从不笑话她的错误。大家一起干杯，Nora 还哭了一点。Yan 很开心，因为她整整说了一分钟。"
    }
   },
   {
@@ -1239,7 +1239,7 @@
       {
        "zh": "朋友快要毕业了，你想问她毕业以后有什么打算。",
        "en": "Your friend will finish school soon. You ask her about her life after that.",
-       "sample": "What are your plans for after school?"
+       "sample": "What are your plans for after graduation?"
       }
      ]
     },
@@ -1587,7 +1587,7 @@
     {
      "who": "nora",
      "en": "Yan, look at the board. Our train is an hour late.",
-     "zh": "Yan，看那块板子。我们的火车晚点一个小时。"
+     "zh": "Yan，看信息屏。我们的火车晚点一个小时。"
     },
     {
      "who": "yan",
@@ -1694,7 +1694,7 @@
      "optionsEn": [
       "They can use the train tickets on the bus",
       "They must buy new tickets",
-      "The tickets are too old"
+      "The tickets have expired"
      ],
      "answer": 0,
      "whyZh": "Mia 说：She says we can use our tickets on the bus."

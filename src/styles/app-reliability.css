@@ -4,17 +4,17 @@
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(ellipse at 10% 0%, #e7f0e0, transparent 60%), #f8faf4;
-  color: #2f5140;
+    radial-gradient(ellipse at 10% 0%, #e2e6ee, transparent 60%), #f5f6f9;
+  color: #2c3654;
   font-family: inherit;
 }
 .app-recovery-card {
   width: min(100%, 580px);
-  border: 1px solid #d7e3cc;
+  border: 1px solid #c6cde9;
   background: #fffef9;
   border-radius: 24px;
   padding: 38px;
-  box-shadow: 0 16px 60px #304d3410;
+  box-shadow: 0 16px 60px #2b355210;
 }
 .app-recovery-icon {
   width: 60px;
@@ -22,13 +22,13 @@
   display: grid;
   place-items: center;
   border-radius: 18px;
-  background: #edf4e7;
+  background: #e9ecf2;
   margin-bottom: 22px;
 }
 .app-recovery-eyebrow {
   font-size: 9px;
   letter-spacing: 2px;
-  color: #758b68;
+  color: #5e6d95;
 }
 .app-recovery h1 {
   font-size: 28px;
@@ -38,7 +38,7 @@
 .app-recovery p {
   font-size: 13px;
   line-height: 1.9;
-  color: #65785c;
+  color: #546080;
 }
 .app-recovery-actions {
   display: flex;
@@ -52,9 +52,9 @@
   justify-content: center;
   gap: 7px;
   min-height: 44px;
-  background: #f0f5e9;
-  border: 1px solid #cedec5;
-  color: #315640;
+  background: #eaedf4;
+  border: 1px solid #bfc6e4;
+  color: #2e3959;
   font: inherit;
   font-size: 12px;
   padding: 11px 14px;
@@ -62,18 +62,18 @@
   cursor: pointer;
 }
 .app-recovery-actions button:first-child {
-  background: #285f48;
+  background: #243fdb;
   color: #fff;
-  border-color: #285f48;
+  border-color: #243fdb;
 }
 .app-recovery .app-recovery-note {
   font-size: 11px;
 }
 .app-recovery-feedback {
   padding: 13px;
-  border: 1px solid #dbe7ce;
+  border: 1px solid #c8d0ed;
   border-radius: 10px;
-  background: #f4f8ef;
+  background: #f0f2f7;
 }
 .app-update-notice {
   position: fixed;
@@ -84,11 +84,11 @@
   max-width: calc(100vw - 32px);
   width: 610px;
   padding: 18px 20px;
-  border: 1px solid #bcd7c8;
+  border: 1px solid #b5bdde;
   border-radius: 16px;
-  background: #fbfff8;
-  color: #2b533f;
-  box-shadow: 0 12px 50px #153d2a33;
+  background: #fafbfd;
+  color: #273457;
+  box-shadow: 0 12px 50px #243fdb33;
   display: flex;
   align-items: center;
   gap: 15px;
@@ -104,13 +104,13 @@
   font-size: 11px;
   line-height: 1.7;
   margin: 5px 0 0;
-  color: #617d66;
+  color: #586486;
 }
 .app-update-notice button {
   min-height: 44px;
-  border: 1px solid #c8dbc5;
-  background: #eaf2e4;
-  color: #315943;
+  border: 1px solid #bfc6e1;
+  background: #e6e9f0;
+  color: #2b395f;
   border-radius: 9px;
   padding: 10px 12px;
   font: inherit;
@@ -118,9 +118,9 @@
   cursor: pointer;
 }
 .app-update-notice .app-update-apply {
-  background: #285e47;
+  background: #243fdb;
   color: white;
-  border-color: #285e47;
+  border-color: #243fdb;
   font-weight: 650;
 }
 .app-update-notice button:disabled {
@@ -130,7 +130,7 @@
 .app-update-check {
   border: 0;
   background: transparent;
-  color: #5c785b;
+  color: #535f80;
   font: inherit;
   font-size: 10px;
   cursor: pointer;
@@ -140,7 +140,7 @@
 .app-update-notice button:focus-visible,
 .app-recovery-actions button:focus-visible,
 .app-update-check:focus-visible {
-  outline: 3px solid #8dbca2;
+  outline: 3px solid #808fc9;
   outline-offset: 3px;
 }
 .app-update-issue {
@@ -200,21 +200,21 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: #f7faf1e8;
-  border: 1px solid #dbe7d2;
+  background: #f2f4f9e8;
+  border: 1px solid #cdd3ec;
   border-radius: 999px;
   min-height: 38px;
   padding: 8px 12px;
-  box-shadow: 0 3px 12px #28492f0a;
+  box-shadow: 0 3px 12px #243fdb0a;
 }
 .app-update-check-shell p {
   max-width: 290px;
   font-size: 11px;
   line-height: 1.6;
-  color: #526e54;
+  color: #4a5676;
   padding: 10px;
-  background: #fafff5;
-  border: 1px solid #d9e7ce;
+  background: #f8f9fc;
+  border: 1px solid #c8d0ed;
   border-radius: 8px;
   margin: 7px 0 0;
 }

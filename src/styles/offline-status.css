@@ -1,9 +1,9 @@
 .offline-readiness {
   margin: 22px 0 0;
   padding: 17px 19px;
-  border: 1px solid #dce5d7;
+  border: 1px solid #d3d7e9;
   border-radius: 13px;
-  background: #f7f9f3;
+  background: #f4f5f8;
   text-align: left;
 }
 .offline-readiness-title {
@@ -11,17 +11,17 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #65725f;
+  color: #57607a;
 }
 .offline-readiness.is-ready .offline-readiness-title {
-  color: #2f624f;
+  color: #2d3c64;
 }
 .offline-readiness > p,
 .offline-update-hint > p {
   margin: 9px 0 0;
   font-size: 11px;
   line-height: 1.9;
-  color: #73806c;
+  color: #636d89;
 }
 .offline-check-button {
   display: inline-flex;
@@ -30,10 +30,10 @@
   margin-top: 12px;
   padding: 8px 10px;
   min-height: 36px;
-  border: 1px solid #dce5d7;
+  border: 1px solid #d3d7e9;
   border-radius: 8px;
   background: #fff;
-  color: #3e6752;
+  color: #38466d;
   font-size: 11px;
   cursor: pointer;
 }
@@ -47,9 +47,9 @@
 .offline-update-hint {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #dce5d7;
+  border-top: 1px solid #d3d7e9;
   font-size: 12px;
-  color: #3e6752;
+  color: #38466d;
 }
 @media (max-width: 700px) {
   .offline-readiness {

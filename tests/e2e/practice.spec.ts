@@ -83,7 +83,7 @@ test("daily practice hides challenge answers, preserves drafts and records hints
   await page.goto("/");
   await expect(
     page.getByRole("navigation", { name: "主导航" }).getByRole("button"),
-  ).toHaveCount(4);
+  ).toHaveCount(5);
   await expect(
     page.getByRole("button", { name: "开始海港灯塔", exact: true }),
   ).toHaveCount(0);

@@ -20,7 +20,7 @@
   border: 1px solid transparent;
   border-radius: 12px;
   padding: 11px 17px;
-  background: #176955;
+  background: #243fdb;
   color: white;
   font: inherit;
   font-weight: 650;
@@ -34,7 +34,7 @@
 }
 .account-page button:hover:not(:disabled),
 .account-overlay button:hover:not(:disabled) {
-  background: #105642;
+  background: #243fdb;
   color: #fff;
 }
 .account-page .account-secondary,
@@ -55,7 +55,7 @@
   margin-bottom: 28px;
 }
 .account-topbar a {
-  color: #174c40;
+  color: #1f2944;
   font-size: 23px;
   font-weight: 800;
   text-decoration: none;
@@ -93,7 +93,7 @@
   font-size: 11px;
   letter-spacing: 2px;
   font-weight: 800;
-  color: #518172;
+  color: #495a89;
 }
 .account-muted {
   color: #667a86;
@@ -129,8 +129,8 @@
   color: #172b3a;
 }
 .account-field input:focus {
-  outline: 3px solid #b9ddd2;
-  border-color: #3d9075;
+  outline: 3px solid #b1bbe5;
+  border-color: #3f57e0;
 }
 .account-primary {
   width: 100%;
@@ -144,7 +144,7 @@
 }
 .account-auth-links button {
   background: transparent !important;
-  color: #226c59 !important;
+  color: #2c3a62 !important;
   padding: 2px;
   font-size: 13px;
 }
@@ -158,8 +158,8 @@
 .account-notice {
   border-radius: 12px;
   padding: 12px 16px;
-  background: #edf7f2;
-  color: #235a44;
+  background: #eef0f6;
+  color: #273356;
 }
 .account-secret {
   display: block;
@@ -196,8 +196,8 @@
   border-radius: 22px;
   display: grid;
   place-items: center;
-  background: #dceee7;
-  color: #296d56;
+  background: #dee2ec;
+  color: #2f3e68;
   font-size: 28px;
   font-weight: 800;
   flex-shrink: 0;
@@ -215,12 +215,12 @@
 }
 .account-tabs button,
 .account-term button {
-  background: #e8eeef;
+  background: #e9eaee;
   color: #47636d;
 }
 .account-tabs [aria-selected="true"],
 .account-term [aria-pressed="true"] {
-  background: #176955;
+  background: #243fdb;
   color: white;
 }
 .account-section-title {
@@ -246,7 +246,7 @@
 .account-price {
   font-size: 32px;
   font-weight: 800;
-  color: #174e40;
+  color: #1f2a46;
 }
 .account-price small {
   font-size: 13px;
@@ -263,8 +263,8 @@
 .account-tag {
   display: inline-block;
   border-radius: 8px;
-  background: #e8f1ed;
-  color: #2c6a52;
+  background: #e9ebf0;
+  color: #2f3e68;
   padding: 3px 10px;
   font-size: 13px;
 }
@@ -278,7 +278,7 @@
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: #16362966;
+  background: #243fdb66;
   display: grid;
   place-items: center;
   padding: 20px;
@@ -312,9 +312,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: #eef5f0;
-  border-bottom: 1px solid #dbe7de;
-  color: #466354;
+  background: #eff0f4;
+  border-bottom: 1px solid #dcdfe6;
+  color: #3f4b6a;
 }
 .account-guest-banner p {
   margin: 0;
@@ -327,9 +327,9 @@
 }
 .account-guest-entry {
   flex-shrink: 0;
-  border: 1px solid #b3d1c6;
-  background: #f7fcfa;
-  color: #215a48;
+  border: 1px solid #abb4d9;
+  background: #f8f9fb;
+  color: #263355;
   padding: 7px 14px;
   border-radius: 10px;
   font: inherit;
@@ -360,7 +360,7 @@
 }
 .account-page button:focus-visible,
 .account-guest-entry:focus-visible {
-  outline: 3px solid #59ab92;
+  outline: 3px solid #5066e2;
   outline-offset: 3px;
 }
 @media (max-width: 600px) {

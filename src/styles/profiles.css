@@ -7,25 +7,25 @@
   width: 54px;
   height: 54px;
   border-radius: 17px;
-  color: #618460;
-  background: #edf2e6;
-  border: 1px solid #dee7d3;
+  color: #57658d;
+  background: #e8eaf0;
+  border: 1px solid #ced4ec;
   margin-bottom: 20px;
 }
 .profile-manager-eyebrow {
-  color: #8c9b7c;
+  color: #7380a4;
   font-size: 8px;
   letter-spacing: 1.7px;
   margin-bottom: 9px;
 }
 .profile-manager h2 {
-  color: #354b3e;
+  color: #303850;
   font-size: 24px;
   line-height: 1.6;
   margin: 0 0 10px;
 }
 .profile-manager-intro {
-  color: #7e8e75;
+  color: #6b7798;
   font-size: 12px;
   line-height: 1.9;
   margin: 0;
@@ -42,13 +42,13 @@
   align-items: center;
   gap: 15px;
   font-size: 10px;
-  color: #7d8c70;
+  color: #667396;
   margin-bottom: 4px;
 }
 .profile-manager-list-heading > span:last-child {
   font-family: var(--font-heading);
   font-size: 12px;
-  color: #9aa58f;
+  color: #838cb1;
 }
 .profile-manager-card {
   width: 100%;
@@ -56,9 +56,9 @@
   align-items: center;
   gap: 13px;
   padding: 16px;
-  border: 1px solid #e2e8d9;
+  border: 1px solid #dbdee6;
   border-radius: 12px;
-  color: #4a604b;
+  color: #434d67;
   background: #fff;
   text-align: left;
   transition:
@@ -66,12 +66,12 @@
     background 0.15s;
 }
 .profile-manager-card:not(:disabled):hover {
-  border-color: #a2b48e;
-  background: #f9fbf5;
+  border-color: #828ec0;
+  background: #f6f7fa;
 }
 .profile-manager-card.is-current {
-  border-color: #b7c8a1;
-  background: #f0f5e9;
+  border-color: #97a3d2;
+  background: #eaedf4;
 }
 .profile-manager-card:disabled {
   cursor: default;
@@ -83,16 +83,16 @@
   width: 39px;
   height: 39px;
   flex-shrink: 0;
-  border: 1px solid #e2e7d7;
+  border: 1px solid #d3d8eb;
   border-radius: 50%;
-  background: #f2f4e9;
-  color: #7b9269;
+  background: #eaedf3;
+  color: #5f6f9c;
   font-size: 17px;
 }
 .is-current .profile-manager-avatar {
-  color: #f9fbf4;
-  background: #789368;
-  border-color: #789368;
+  color: #f5f6fa;
+  background: #5e6f9d;
+  border-color: #5e6f9d;
 }
 .profile-manager-person {
   display: flex;
@@ -108,7 +108,7 @@
 }
 .profile-manager-person > small {
   font-size: 10px;
-  color: #8b987a;
+  color: #717ea1;
   line-height: 1.6;
 }
 .profile-manager-card-action {
@@ -117,7 +117,7 @@
   gap: 4px;
   flex-shrink: 0;
   font-size: 9px;
-  color: #789364;
+  color: #5a6c9d;
 }
 .profile-manager-record-error {
   margin: 7px 8px 3px;
@@ -126,7 +126,7 @@
   line-height: 1.8;
 }
 .profile-manager-create {
-  border-top: 1px solid #e5eadc;
+  border-top: 1px solid #dee1e8;
   padding-top: 24px;
   margin-top: 24px;
 }
@@ -134,14 +134,14 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #637956;
+  color: #4e5b81;
   font-size: 12px;
   font-weight: 600;
 }
 .profile-manager-create > p {
   font-size: 10px;
   line-height: 1.8;
-  color: #8b987f;
+  color: #7681a1;
   margin: 9px 0 13px;
 }
 .profile-manager-form-row {
@@ -155,18 +155,18 @@
   min-width: 0;
   min-height: 45px;
   background: #fff;
-  border: 1px solid #dce4d1;
+  border: 1px solid #ccd2e9;
   border-radius: 8px;
   padding: 11px 12px;
-  color: #456149;
+  color: #3e4968;
   font: inherit;
   font-size: 12px;
 }
 .profile-manager-form-row input::placeholder {
-  color: #a4af98;
+  color: #8d96ba;
 }
 .profile-manager-form-row input:disabled {
-  background: #f1f3eb;
+  background: #eceef2;
 }
 .profile-manager-form-row .primary-button {
   min-height: 45px;
@@ -182,7 +182,7 @@
   padding: 12px 14px;
   border: 1px solid #e7d8b9;
   border-radius: 8px;
-  background: #faf5e9;
+  background: #eef0f5;
   color: #8b6e40;
   font-size: 11px;
   line-height: 1.8;
@@ -190,7 +190,7 @@
   overflow-wrap: anywhere;
 }
 .profile-manager-working {
-  color: #6a8559;
+  color: #50618e;
   font-size: 11px;
   line-height: 1.8;
   margin: 15px 0 0;
@@ -199,10 +199,10 @@
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  background: #f2f4eb;
+  background: #eceef3;
   padding: 14px;
   border-radius: 9px;
-  color: #8a997b;
+  color: #727fa2;
   margin-top: 23px;
 }
 .profile-manager-local-note > svg {

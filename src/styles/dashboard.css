@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fcfcfa;
+  background: #fafbfc;
 }
 .breadcrumb {
   display: flex;
@@ -15,11 +15,11 @@
   font-size: 11px;
 }
 .breadcrumb > svg:first-child {
-  color: #81927c;
+  color: #727d9c;
 }
 .breadcrumb strong {
   font-weight: 500;
-  color: #596752;
+  color: #4b546e;
 }
 .topbar-right {
   display: flex;
@@ -37,7 +37,7 @@
   font-size: 14px;
 }
 .top-stat > span {
-  color: #a1a391;
+  color: #868eae;
   font-size: 10px;
 }
 .top-stat.streak {
@@ -56,15 +56,15 @@
   height: 33px;
   border-radius: 50%;
   border: 4px solid #fff;
-  background: #e9e9da;
-  box-shadow: 0 0 0 1px #e5e8dc;
-  color: #75805f;
+  background: #dcdfe7;
+  box-shadow: 0 0 0 1px #dee0e6;
+  color: #566489;
   font-size: 11px;
 }
 .offline-indicator {
   font-size: 10px;
   color: #87764a;
-  background: #f7efd9;
+  background: #e2e6ee;
   padding: 5px 8px;
   border-radius: 5px;
 }
@@ -88,7 +88,7 @@
   gap: 7px;
   font-size: 9px;
   letter-spacing: 1.7px;
-  color: #82927d;
+  color: #737e9c;
   font-weight: 650;
 }
 .page-heading h1 {
@@ -107,13 +107,13 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  border: 1px solid #e4e9dd;
+  border: 1px solid #dee1e7;
   border-radius: 20px;
   font-size: 10px;
   white-space: nowrap;
-  color: #8b987d;
+  color: #7480a1;
   padding: 8px 12px;
-  background: #fafbf6;
+  background: #f7f8fa;
 }
 .dashboard-grid {
   display: grid;
@@ -130,10 +130,10 @@
   min-height: 312px;
   position: relative;
   border-radius: 17px;
-  background: #e6eddf;
+  background: #e1e4eb;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid #dfe7d5;
+  border: 1px solid #d0d6ec;
 }
 .hero-copy {
   position: relative;
@@ -145,18 +145,18 @@
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  background: #f5f7ed;
-  color: #839273;
+  background: #eef0f6;
+  color: #69779c;
   font-size: 9px;
   letter-spacing: 1px;
   padding: 6px 10px;
   border-radius: 20px;
-  border: 1px solid #dce5d2;
+  border: 1px solid #cdd3ea;
 }
 .hero-copy h2 {
   font-size: 29px;
   line-height: 1.6;
-  color: #354f3b;
+  color: #303954;
   letter-spacing: 1px;
   margin-top: 14px;
   white-space: nowrap;
@@ -170,7 +170,7 @@
 .hero-copy p {
   font-size: 10px;
   line-height: 2;
-  color: #89947c;
+  color: #727e9e;
   margin: 10px 0 19px;
   letter-spacing: 0.2px;
   white-space: nowrap;
@@ -188,10 +188,10 @@
   font-size: 11px;
   font-weight: 550;
   line-height: 1.4;
-  box-shadow: 0 3px 0 #173f3510;
+  box-shadow: 0 3px 0 #243fdb10;
 }
 .primary-button:hover:not(:disabled) {
-  background: #1d5141;
+  background: #243fdb;
 }
 .hero-copy .primary-button {
   min-width: 169px;
@@ -202,7 +202,7 @@
   gap: 6px;
   margin-top: 12px;
   font-size: 8px;
-  color: #9ba48c;
+  color: #848fac;
 }
 .hero-foot > span {
   margin: 0 3px;
@@ -223,7 +223,7 @@
   font-family: Georgia, serif;
   font-style: italic;
   font-size: 14px;
-  color: #7c936d;
+  color: #63729d;
   z-index: 2;
 }
 .floating-note span {
@@ -236,7 +236,7 @@
   bottom: 18px;
   right: 24px;
   font-size: 9px;
-  color: #a0ad90;
+  color: #848fb9;
   letter-spacing: 2px;
 }
 .stats-strip {
@@ -269,8 +269,8 @@
   color: #ca8a50;
 }
 .sage {
-  background: #eef2e8;
-  color: #7e9562;
+  background: #e9ecf1;
+  color: #586b9f;
 }
 .lavender {
   background: #f0eef7;
@@ -287,13 +287,13 @@
   font-size: 9px;
   margin-left: 5px;
   font-family: inherit;
-  color: #a6aa9b;
+  color: #9198b4;
   font-weight: 400;
 }
 .stats-strip label {
   display: block;
   font-size: 9px;
-  color: #939c8a;
+  color: #818ba5;
   letter-spacing: 0.4px;
   margin-top: 5px;
 }
@@ -320,7 +320,7 @@
   gap: 6px;
   background: none;
   padding: 0;
-  color: #789066;
+  color: #5c6d9a;
   font-size: 10px;
   line-height: 1.5;
   white-space: nowrap;
@@ -329,7 +329,7 @@
   color: var(--green);
 }
 .text-button.muted {
-  color: #a1a994;
+  color: #8991b4;
 }
 .next-lesson {
   display: flex;
@@ -343,15 +343,15 @@
   width: 100%;
 }
 .next-lesson:hover {
-  border-color: #b8c8ab;
-  background: #fffffc;
+  border-color: #a2abd1;
+  background: #fdfdfe;
 }
 .lesson-stamp {
   height: 90px;
   width: 83px;
   flex-shrink: 0;
   border-radius: 9px;
-  background: #f7efdf;
+  background: #e6e9f0;
   display: grid;
   place-items: center;
   font-size: 36px;
@@ -369,7 +369,7 @@
 }
 .small-label {
   font-size: 8px;
-  color: #a0a693;
+  color: #8890b1;
   font-weight: 500;
   letter-spacing: 1px;
   line-height: 1.6;
@@ -380,18 +380,18 @@
 .next-lesson h3 {
   font-size: 17px;
   margin: 6px 0;
-  color: #495640;
+  color: #3a435c;
   font-weight: 600;
 }
 .next-lesson p {
   font-size: 10px;
-  color: #9aa08e;
+  color: #868fa8;
 }
 .lesson-meta {
   display: flex;
   gap: 15px;
   font-size: 8px;
-  color: #a5ab9a;
+  color: #8f97b6;
   margin-top: 13px;
 }
 .lesson-meta span {
@@ -405,8 +405,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #eff3e9;
-  color: #7e956c;
+  background: #eaecf2;
+  color: #62729f;
   flex-shrink: 0;
 }
 .discovery-grid {
@@ -433,12 +433,12 @@
   color: #8b80a6;
 }
 .pale-green {
-  background: #edf2e8;
-  color: #7b9169;
+  background: #e9ecf1;
+  color: #5f6f9b;
 }
 .discovery-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 6px 10px #384d3e07;
+  box-shadow: 0 6px 10px #333b5207;
 }
 .discovery-icon {
   margin-bottom: 17px;
@@ -489,7 +489,7 @@
   border-radius: 50%;
 }
 .companion-card {
-  background: #f8f1e7;
+  background: #eceef3;
   border: 1px solid #eee6d8;
   position: relative;
   border-radius: 15px;
@@ -510,7 +510,7 @@
 .online-dot {
   height: 5px;
   width: 5px;
-  background: #a5b284;
+  background: #7785bf;
   border-radius: 50%;
 }
 .companion-card > svg {
@@ -596,7 +596,7 @@
 }
 .progress-ring small {
   font-size: 8px;
-  color: #a4ad97;
+  color: #8c95b8;
   margin-top: 2px;
 }
 .goal-content h3 {
@@ -606,7 +606,7 @@
 }
 .goal-content p {
   font-size: 8px;
-  color: #a6ad9a;
+  color: #8f97b8;
   white-space: nowrap;
 }
 .goal-content .text-button {
@@ -614,7 +614,7 @@
   margin-top: 8px;
 }
 .daily-tasks {
-  border-top: 1px solid #f0f2eb;
+  border-top: 1px solid #ecedf1;
 }
 .daily-tasks > button {
   display: flex;
@@ -624,7 +624,7 @@
   background: none;
   width: 100%;
   text-align: left;
-  border-bottom: 1px solid #f2f4ed;
+  border-bottom: 1px solid #eeeff3;
 }
 .daily-tasks > button:last-child {
   border: 0;
@@ -632,35 +632,35 @@
 .task-check {
   width: 26px;
   height: 26px;
-  border: 1px solid #e7ebdf;
+  border: 1px solid #e0e3e9;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #a3ac94;
+  color: #8992b7;
 }
 .task-check.done {
-  background: #e7efdf;
-  color: #5c7f4f;
+  background: #e1e5ed;
+  color: #475887;
 }
 .daily-tasks strong {
   display: block;
   font-size: 10px;
   font-weight: 500;
-  color: #6c795f;
+  color: #566282;
 }
 .daily-tasks small {
   font-size: 8px;
-  color: #b2b6a7;
+  color: #9ea4bf;
   display: block;
   margin-top: 5px;
 }
 .daily-tasks > button > svg {
   margin-left: auto;
-  color: #b5bca9;
+  color: #a0a7c5;
 }
 .phrase-card {
-  background: #f1f3e9;
-  border: 1px solid #e7ecdc;
+  background: #eaecf2;
+  border: 1px solid #dee2ea;
   border-radius: 13px;
   padding: 19px 20px 18px;
 }
@@ -680,15 +680,15 @@
   padding: 6px;
   background: none;
   border-radius: 7px;
-  color: #8c9b7f;
+  color: #7682a4;
 }
 .icon-button:hover:not(:disabled) {
   background: #00000006;
 }
 .phrase-title .icon-button {
-  background: #e5ebd9;
+  background: #dbdfe9;
   padding: 7px;
-  color: #94a181;
+  color: #7885aa;
   border-radius: 50%;
 }
 .phrase-card blockquote {
@@ -696,7 +696,7 @@
   font-size: 29px;
   line-height: 1.35;
   font-style: italic;
-  color: #6e8060;
+  color: #576489;
   margin: 15px 0 11px;
   letter-spacing: -0.4px;
 }
@@ -704,18 +704,18 @@
   color: #c3a567;
 }
 .phrase-card > p {
-  color: #a4ac95;
+  color: #8a93b7;
   font-size: 10px;
 }
 .phrase-line {
   height: 1px;
   width: 25px;
-  background: #cdd7be;
+  background: #b7bfde;
   margin: 19px 0 11px;
 }
 .phrase-note {
   font-size: 8px;
-  color: #b5bca6;
+  color: #9da5c5;
   letter-spacing: 0.6px;
 }
 .page-footer {
@@ -723,8 +723,8 @@
   gap: 7px;
   align-items: center;
   font-size: 8px;
-  color: #b1b8a5;
-  border-top: 1px solid #e9ede2;
+  color: #9ca3c1;
+  border-top: 1px solid #e3e6ec;
   margin-top: 28px;
   padding-top: 20px;
   letter-spacing: 0.3px;
@@ -737,12 +737,12 @@
 .progress-track {
   height: 6px;
   border-radius: 9px;
-  background: #e8ecdf;
+  background: #e1e4ea;
   overflow: hidden;
 }
 .progress-track > i {
   display: block;
-  background: #6d9277;
+  background: #63729c;
   height: 100%;
   border-radius: 9px;
   transition: width 0.4s;

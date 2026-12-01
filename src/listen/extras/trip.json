@@ -150,9 +150,9 @@
        "en": "You cannot find your room at the university. You ask another student for the way."
       },
       {
-       "zh": "你刚下火车，想去车站，但不知道往哪边走。",
+       "zh": "你刚下公交车，想去火车站，但不知道往哪边走。",
        "sample": "Which way is the station, please?",
-       "en": "You just got off the train and want to go to the station, but you do not know which way."
+       "en": "You just got off the bus and want to go to the train station, but you do not know which way."
       }
      ]
     }
@@ -187,7 +187,7 @@
      "town"
     ],
     "sample": "Mei arrives at the hotel in the evening. She has a room for a week. Ana finds her name and gives her a room on the first floor. Mei asks about a place to eat, and Ana says there is one close by. Tomorrow Mei wants to see the old town.",
-    "sampleZh": "梅傍晚到了酒店，她订了一个星期的房间。安娜找到她的名字，给了她一楼的房间。梅问哪里可以吃饭，安娜说就在附近。明天梅想去看老城。"
+    "sampleZh": "梅傍晚到了酒店，她订了一个星期的房间。安娜找到她的名字，给了她二楼的房间。梅问哪里可以吃饭，安娜说就在附近。明天梅想去看老城。"
    }
   },
   {
@@ -201,7 +201,7 @@
       {
        "zh": "你在大城市里和朋友走散了，打电话告诉他你的情况。",
        "sample": "I'm lost in the city. Where are you?",
-       "en": "You lost your friend in a big city. You call him and tell him where you are."
+       "en": "You lost your friend in a big city. You call him and tell him what happened."
       },
       {
        "zh": "你在陌生城市出了地铁站，找不到方向，向路人求助。",
@@ -348,7 +348,7 @@
     {
      "qEn": "What does Mei eat?",
      "qZh": "梅吃了什么？",
-     "sample": "She eats fish and some rice.",
+     "sample": "She eats fish soup and some rice.",
      "keywords": [
       "fish",
       "rice"
@@ -373,8 +373,8 @@
      "drink",
      "train"
     ],
-    "sample": "Mei and Lena go to a restaurant. Mei can't read the words, so Ana tells her about the fish. Both girls take it with some rice, and Mei has a hot drink. Lena says she will take a train to the sea tomorrow.",
-    "sampleZh": "梅和莉娜去了一家餐馆。梅看不懂菜单，安娜给她介绍了鱼。两个女孩都点了它配米饭，梅还要了一杯热饮。莉娜说她明天要坐火车去海边。"
+    "sample": "Mei and Lena go to a restaurant. Mei can't read the menu, so Ana tells her about the fish soup. Both girls have it with some rice, and Mei has a hot drink. Lena says she will take a train to the sea tomorrow.",
+    "sampleZh": "梅和莉娜去了一家餐馆。梅看不懂菜单，安娜就给她介绍了鱼汤。两个女孩都点了鱼汤配米饭，梅还要了一杯热饮。莉娜说她明天要坐火车去海边。"
    }
   },
   {
@@ -529,7 +529,7 @@
      "situations": [
       {
        "zh": "路上堵车了，你想问司机还有没有别的路可以走。",
-       "sample": "Is there another way we can take?",
+       "sample": "Is there another road we can take?",
        "en": "There is a traffic jam. You want to ask the driver if you can go another way."
       },
       {
@@ -877,7 +877,7 @@
       {
        "zh": "你在店里买东西，想问能不能用手机付款。",
        "en": "You are at the shop counter with your phone in your hand. You ask if you may pay with it.",
-       "sample": "Can we pay with my phone?"
+       "sample": "Can we pay by phone?"
       }
      ]
     },
@@ -947,7 +947,7 @@
      "road",
      "photos"
     ],
-    "sample": "At the rental desk, Lena has a small car booked. Tom asks for her licence and adds Mei as a second driver. He says to keep to the right and bring the car back with full fuel. If something goes wrong on the road, they can call the number on the key. Before leaving, they take photos of the car.",
+    "sample": "At the rental desk, Lena has a small car booked. Tom asks for her licence and adds Mei as a second driver. He says to keep to the right and bring the car back full of fuel. If something goes wrong on the road, they can call the number on the key. Before leaving, they take photos of the car.",
     "sampleZh": "在租车柜台，莉娜订了一辆小车。汤姆要她的驾照，并把梅加为第二位司机。他说要靠右行驶，还车时要加满油。如果路上出问题，可以打钥匙上的电话。离开前，她们给车拍了照片。"
    }
   },
@@ -962,7 +962,7 @@
      "situations": [
       {
        "zh": "朋友问你为什么还没到，你觉得是路上堵车了。",
-       "en": "A friend asks why the bus is not here yet. You guess that the road is full of cars.",
+       "en": "A friend asks why you are not there yet. You guess that the road is full of cars.",
        "sample": "I think there is a lot of traffic."
       },
       {
@@ -1003,7 +1003,7 @@
        "sample": "I know how to cook a few easy dishes."
       },
       {
-       "zh": "你的朋友想学游泳，你问他会不会。",
+       "zh": "朋友想和你一起去游泳池，你不确定他会不会游泳，就问问他。",
        "en": "Your friend wants to join you at the pool. You are not sure if he can swim. You ask him.",
        "sample": "Do you know how to swim?"
       }
@@ -1093,7 +1093,7 @@
       {
        "zh": "你吃了朋友做的面条，觉得非常好吃，想夸他。",
        "en": "Your friend made noodles for you. They taste wonderful. You want to praise his cooking.",
-       "sample": "This is the best soup I have ever had."
+       "sample": "These are the best noodles I have ever had."
       },
       {
        "zh": "你刚结束一次很难忘的旅行，向同事描述它。",
@@ -1222,8 +1222,8 @@
      "free",
      "lunch"
     ],
-    "sample": "Mei and Lena arrive at the museum with their tickets. Ana sees that the tickets are for the wrong day. Mei says sorry because she clicked too fast. Ana can change them to the noon tour, and it is free this time. To say thanks, Mei will buy lunch while they wait.",
-    "sampleZh": "梅和莉娜带着票来到博物馆。安娜看出票的日期不对。梅说对不起，因为她点得太快了。安娜可以把票改成中午的那一场，这次免费。为了表示感谢，梅会在她们等的时候请吃午饭。"
+    "sample": "Mei and Lena arrive at the museum with their tickets. Ana sees that the tickets are for the wrong day. Mei says sorry because she clicked too fast. Ana can change them to the noon tour, and it is free this time. To say sorry, Mei will buy lunch while they wait.",
+    "sampleZh": "梅和莉娜带着票来到博物馆。安娜看出票的日期不对。梅说对不起，因为她点得太快了。安娜可以把票改成中午的那一场，这次免费。为了表示歉意，梅会在她们等的时候请吃午饭。"
    }
   },
   {
@@ -1237,9 +1237,9 @@
      ],
      "situations": [
       {
-       "zh": "你在朋友家做饭，想问冰箱里还有没有鸡蛋。",
-       "en": "You are cooking at a friend's house. You open the fridge and want to know about eggs.",
-       "sample": "Is there any egg in the fridge?"
+       "zh": "你在朋友家做饭，想问冰箱里还有没有牛奶。",
+       "en": "You are cooking at a friend's house. You open the fridge and want to know about milk.",
+       "sample": "Is there any milk in the fridge?"
       },
       {
        "zh": "你在酒店前台，想问今晚还有没有空房间。",
@@ -1256,7 +1256,7 @@
      "situations": [
       {
        "zh": "你上次考试迟到了，现在向老师保证下次会早到。",
-       "en": "You were late for class last week. Now you promise your teacher about the future.",
+       "en": "You were late for your last exam. Now you promise your teacher you will be early.",
        "sample": "This time I will come early."
       },
       {
@@ -1402,7 +1402,7 @@
       "十八美元"
      ],
      "answer": 0,
-     "whyZh": "安娜说 \"The red one is ten dollars.\"",
+     "whyZh": "安娜说 \"The red one is 10 dollars.\"",
      "promptEn": "How much is the red hat?",
      "optionsEn": [
       "Ten dollars",
