@@ -1,0 +1,136 @@
+import {
+  MAX_BOOK,
+  MAX_LOG_DAYS,
+  MAX_PLACEMENTS,
+  STABLE_STAGE,
+  VOCAB_SIZE,
+} from "./engine";
+import type {
+  PlacementResult,
+  VocabCard,
+  VocabDayLog,
+  VocabState,
+} from "./types";
+
+const INVALID = "词汇记录格式无效，请保留备份后重试。";
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function fail(): never {
+  throw new Error(INVALID);
+}
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail();
+  return value as Record<string, unknown>;
+}
+function count(value: unknown, max: number): number {
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < 0 ||
+    value > max
+  )
+    fail();
+  return value;
+}
+function day(value: unknown): string {
+  if (
+    typeof value !== "string" ||
+    !DAY.test(value) ||
+    Number.isNaN(Date.parse(value))
+  )
+    fail();
+  return value;
+}
+function rank(value: unknown): number {
+  const number = typeof value === "string" ? Number(value) : value;
+  if (
+    typeof number !== "number" ||
+    !Number.isSafeInteger(number) ||
+    number < 1 ||
+    number > VOCAB_SIZE
+  )
+    fail();
+  return number;
+}
+
+function parseCard(value: unknown): VocabCard {
+  const raw = object(value);
+  return { s: count(raw.s, STABLE_STAGE), d: day(raw.d), l: count(raw.l, 999) };
+}
+function parseLog(value: unknown): VocabDayLog {
+  const raw = object(value);
+  const entry = {
+    n: count(raw.n, 5000),
+    r: count(raw.r, 100_000),
+    c: count(raw.c, 100_000),
+  };
+  if (entry.c > entry.r) fail();
+  return entry;
+}
+function parsePlacement(value: unknown): PlacementResult {
+  const raw = object(value);
+  const pair = (input: unknown, max: number) => {
+    const item = object(input);
+    const result = {
+      answered: count(item.answered, max),
+      correct: count(item.correct, max),
+    };
+    if (result.correct > result.answered) fail();
+    return result;
+  };
+  if (
+    typeof raw.at !== "string" ||
+    raw.at.length > 40 ||
+    Number.isNaN(Date.parse(raw.at))
+  )
+    fail();
+  return {
+    at: raw.at,
+    heard: count(raw.heard, VOCAB_SIZE),
+    seen: count(raw.seen, VOCAB_SIZE),
+    listening: pair(raw.listening, 20),
+    sentences: pair(raw.sentences, 20),
+    startRank: rank(raw.startRank),
+  };
+}
+
+export function parseVocabState(value: unknown): VocabState {
+  const raw = object(value);
+  if (raw.list !== "ngsl-1.2") fail();
+  const cards = Object.entries(object(raw.cards));
+  const log = Object.entries(object(raw.log));
+  if (
+    cards.length > VOCAB_SIZE ||
+    log.length > MAX_LOG_DAYS ||
+    !Array.isArray(raw.book) ||
+    raw.book.length > MAX_BOOK ||
+    !Array.isArray(raw.placements) ||
+    raw.placements.length > MAX_PLACEMENTS
+  )
+    fail();
+  const book = raw.book.map(rank);
+  if (new Set(book).size !== book.length) fail();
+  return {
+    list: "ngsl-1.2",
+    startRank: rank(raw.startRank),
+    cards: Object.fromEntries(
+      cards.map(([key, card]) => [String(rank(key)), parseCard(card)]),
+    ),
+    log: Object.fromEntries(
+      log.map(([key, entry]) => [day(key), parseLog(entry)]),
+    ),
+    book,
+    placements: raw.placements.map(parsePlacement),
+  };
+}
+
+export function recordPlacement(
+  state: VocabState,
+  result: PlacementResult,
+): VocabState {
+  return {
+    ...state,
+    startRank: result.startRank,
+    placements: [...state.placements, result].slice(-MAX_PLACEMENTS),
+  };
+}

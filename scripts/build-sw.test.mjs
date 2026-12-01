@@ -143,7 +143,9 @@ test("API navigation and fetch always bypass the offline application cache", asy
       let intercepted = false;
       env.handlers.fetch({
         request: { method: "GET", url: `https://app.test${path}`, mode },
-        respondWith: () => { intercepted = true; },
+        respondWith: () => {
+          intercepted = true;
+        },
       });
       assert.equal(intercepted, false, `${path} ${mode}`);
     }
@@ -854,4 +856,15 @@ test("cache-access failure reports a refused update rather than activating", asy
   assert.equal(reply.ready, false);
   assert.equal(reply.error, true);
   assert.equal(env.activations, 0);
+});
+
+test("vocabulary narration is left out of the precache but other media stays in", async () => {
+  const folder = await fixture();
+  await mkdir(join(folder, "media/vocab/w"), { recursive: true });
+  await mkdir(join(folder, "media/reader"), { recursive: true });
+  await writeFile(join(folder, "media/vocab/w/1.m4a"), "word");
+  await writeFile(join(folder, "media/reader/a.m4a"), "line");
+  const { assets } = await buildServiceWorker(folder);
+  assert.ok(assets.includes("/media/reader/a.m4a"));
+  assert.ok(!assets.some((path) => path.startsWith("/media/vocab/")));
 });

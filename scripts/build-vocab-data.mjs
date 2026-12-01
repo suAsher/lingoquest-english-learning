@@ -1,0 +1,64 @@
+/**
+ * Build the app's word file from the authored source.
+ * Word list and order: New General Service List 1.2 (Browne, Culligan & Phillips),
+ * CC BY-SA 4.0, https://www.newgeneralservicelist.com. Glosses, IPA and example
+ * sentences are original to this project and shared under the same licence.
+ */
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const WORD = /[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g;
+
+export function buildVocabData(source) {
+  if (!Array.isArray(source) || source.length !== 2809)
+    throw new Error("Expected the 2,809 NGSL entries.");
+  const sentences = new Set();
+  return source.map((entry, index) => {
+    const tag = `#${index + 1} ${entry.w}`;
+    if (entry.r !== index + 1) throw new Error(`${tag}: rank out of order`);
+    for (const key of ["w", "ipa", "zh", "ex", "form", "exZh"])
+      if (
+        typeof entry[key] !== "string" ||
+        !entry[key] ||
+        entry[key] !== entry[key].trim()
+      )
+        throw new Error(`${tag}: bad ${key}`);
+    const tokens = entry.ex.match(WORD) ?? [];
+    if (tokens.length < 4 || tokens.length > 12)
+      throw new Error(`${tag}: example must have 4–12 words`);
+    if (tokens.filter((token) => token === entry.form).length !== 1)
+      throw new Error(`${tag}: form must appear exactly once`);
+    if (entry.zh.length > 14 || entry.exZh.length > 40 || entry.ipa.length > 40)
+      throw new Error(`${tag}: field too long`);
+    if (sentences.has(entry.ex.toLowerCase()))
+      throw new Error(`${tag}: duplicate example`);
+    sentences.add(entry.ex.toLowerCase());
+    return [entry.w, entry.ipa, entry.zh, entry.ex, entry.form, entry.exZh];
+  });
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const source = JSON.parse(
+    await readFile(
+      resolve(root, "scripts/vocab-content/words-source.json"),
+      "utf8",
+    ),
+  );
+  const serialized = JSON.stringify(buildVocabData(source)) + "\n";
+  const target = resolve(root, "src/vocab/data/words.json");
+  if (process.argv.includes("--check")) {
+    if ((await readFile(target, "utf8")) !== serialized)
+      throw new Error(
+        "Vocabulary data is stale. Run node scripts/build-vocab-data.mjs.",
+      );
+    console.log(`Verified ${source.length} vocabulary entries.`);
+  } else {
+    await writeFile(target, serialized);
+    console.log(`Wrote ${source.length} vocabulary entries.`);
+  }
+}

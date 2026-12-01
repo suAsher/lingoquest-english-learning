@@ -16,9 +16,11 @@ import ScriptEntry from "./ScriptEntry";
 import type { ApiCall } from "../account/api";
 import RoleplayEntry from "../roleplay/RoleplayEntry";
 import ReaderEntry from "../reader/ReaderEntry";
+import TodayPlan from "../vocab/TodayPlan";
 
 const RoleplayStudio = lazy(() => import("../roleplay/RoleplayStudio"));
 const ReaderStudio = lazy(() => import("../reader/ReaderStudio"));
+const VocabStudio = lazy(() => import("../vocab/VocabStudio"));
 
 export default function StudyPages({
   page,
@@ -80,15 +82,27 @@ export default function StudyPages({
         />
       </Suspense>
     );
+  if (page === "vocab")
+    return (
+      <Suspense fallback={<p className="script-note">正在打开核心词汇…</p>}>
+        <VocabStudio
+          key={profileId}
+          progress={progress}
+          update={updateProgress}
+          notify={notify}
+        />
+      </Suspense>
+    );
   if (page === "today")
     return (
       <PracticeHome
         progress={progress}
         leading={
           <>
-            <ReaderEntry
-              state={progress.reader}
-              onOpen={() => navigate("reader")}
+            <TodayPlan
+              progress={progress}
+              onVocab={() => navigate("vocab")}
+              onReader={() => navigate("reader")}
             />
             <ScriptEntry onOpen={() => navigate("scripts")} />
             <RoleplayEntry onOpen={() => navigate("roleplay")} />

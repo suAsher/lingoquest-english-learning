@@ -173,6 +173,8 @@ export function LearningApp({
         ? "roleplay"
         : window.location.hash === "#/reader"
         ? "reader"
+        : window.location.hash === "#/vocab"
+        ? "vocab"
         : new URLSearchParams(window.location.search).get("view") === "feed"
         ? "feed"
         : "today",
@@ -291,7 +293,10 @@ export function LearningApp({
     if (!canLeaveScripts()) return;
     setPage(next);
     const hashed = (value: string) =>
-      value === "scripts" || value === "roleplay" || value === "reader";
+      value === "scripts" ||
+      value === "roleplay" ||
+      value === "reader" ||
+      value === "vocab";
     if (hashed(next) || hashed(window.location.hash.slice(2)))
       window.history.replaceState(
         null,

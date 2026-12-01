@@ -24,7 +24,10 @@ export function registerNarration(
   entries: readonly { text: string; url: string }[],
 ): void {
   for (const entry of entries)
-    if (/^\/media\/[a-z]+\/[a-f0-9]{24}\.m4a$/.test(entry.url))
+    if (
+      /^\/media\/[a-z]+\/[a-f0-9]{24}\.m4a$/.test(entry.url) ||
+      /^\/media\/vocab\/[wsp]\/\d{1,4}\.m4a$/.test(entry.url)
+    )
       sources.set(normalized(entry.text), entry.url);
 }
 
