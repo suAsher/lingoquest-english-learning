@@ -227,7 +227,9 @@ export function initializeProgress(app, ctx) {
     });
   });
   app.get("/api/admin/users/:id/progress", (req) => {
-    const admin = ctx.auth.requireAdmin(req);
+    const admin = ctx.auth.requireAdmin(req, {
+      permission: "users.progress",
+    });
     const data = representation(row(req.params.id));
     ctx.audit(admin.id, "progress.read", req.params.id, {
       revision: data.revision,

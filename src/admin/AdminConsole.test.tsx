@@ -13,6 +13,8 @@ afterEach(cleanup);
 const user = {
   id: "admin",
   email: "owner@example.com",
+  username: null,
+  resetCodeSet: false,
   name: "站点管理员",
   role: "superadmin" as const,
   status: "active" as const,
@@ -109,6 +111,7 @@ function setup(
     <AdminConsole
       api={api}
       user={{ ...user, role: role as typeof user.role }}
+      permissions={PERMISSIONS[role] ?? []}
       onReauthenticate={onReauthenticate}
       onBack={onBack}
     />,
@@ -122,7 +125,78 @@ function field(name: string, value: string) {
   fireEvent.change(screen.getByLabelText(name), { target: { value } });
 }
 
+const SUPPORT = [
+  "admin.access",
+  "users.read",
+  "users.progress",
+  "users.reset",
+  "orders.read",
+  "plans.read",
+];
+const ADMIN = [
+  ...SUPPORT,
+  "overview.read",
+  "users.manage",
+  "orders.manage",
+  "audit.read",
+  "settings.read",
+];
+// Mirrors server/permissions.mjs, which is the source of truth.
+const PERMISSIONS: Record<string, string[]> = {
+  support: SUPPORT,
+  admin: ADMIN,
+  superadmin: [
+    ...ADMIN,
+    "users.delete",
+    "roles.assign",
+    "plans.manage",
+    "settings.manage",
+  ],
+};
+
 describe("global administration", () => {
+  it("support staff see users and orders read-only, plus the reset they are allowed", async () => {
+    setup(undefined, "support");
+    expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual([
+      "用户",
+      "订单",
+    ]);
+    expect(screen.getByText(/· 客服$/)).toBeTruthy();
+    await screen.findByText("learner@example.com");
+    for (const name of ["学习记录", "撤销登录会话", "重置登录邀请"])
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+    for (const name of [
+      "创建邀请",
+      "管理会员",
+      "修改姓名",
+      "禁用账号",
+      "更改角色",
+      "删除账号",
+    ])
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    await tab("订单");
+    await screen.findByText("¥9.90");
+    expect(screen.queryByRole("button", { name: "核对到账" })).toBeNull();
+  });
+  it("admins manage users and orders but leave roles, deletion, plans and settings to the owner", async () => {
+    setup(undefined, "admin");
+    expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual([
+      "概览",
+      "用户",
+      "订单",
+      "收款设置",
+      "审计",
+    ]);
+    await tab("用户");
+    await screen.findByText("learner@example.com");
+    for (const name of ["创建邀请", "管理会员", "禁用账号"])
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+    for (const name of ["更改角色", "删除账号"])
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    await tab("收款设置");
+    await screen.findByText("只有所有者可以修改收款设置。");
+    expect(screen.queryByRole("button", { name: "保存收款设置" })).toBeNull();
+  });
   it("shows real overview and lets the administrator return", async () => {
     const { onBack } = setup();
     expect(await screen.findByText("¥9.90")).toBeTruthy();
@@ -133,7 +207,7 @@ describe("global administration", () => {
     const { api } = setup();
     await tab("用户");
     await screen.findByText("learner@example.com");
-    field("搜索邮箱或姓名", "小林");
+    field("搜索账号名、昵称或邮箱", "小林");
     fireEvent.click(screen.getByRole("button", { name: "搜索" }));
     await waitFor(() =>
       expect(api).toHaveBeenCalledWith(
@@ -149,8 +223,8 @@ describe("global administration", () => {
       ),
     );
     fireEvent.click(screen.getByRole("button", { name: "创建邀请" }));
-    field("邮箱", "new@example.com");
-    field("姓名", "新用户");
+    field("账号名", "New_User");
+    field("昵称", "新用户");
     fireEvent.click(screen.getByRole("button", { name: "确认创建邀请" }));
     expect(await screen.findByDisplayValue("once-only-token")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));

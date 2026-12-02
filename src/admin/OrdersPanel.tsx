@@ -7,10 +7,13 @@ export default function OrdersPanel({
   api,
   revision,
   open,
+  canManage = true,
 }: {
   api: AdminApi;
   revision: number;
   open: OpenAction;
+  /** Support staff can read orders but not settle or refund them. */
+  canManage?: boolean;
 }) {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
@@ -108,7 +111,7 @@ export default function OrdersPanel({
                     </div>
                   )}
                 </dl>
-                <div className="admin-actions">
+                <div className="admin-actions" hidden={!canManage}>
                   {order.status === "submitted" && (
                     <>
                       <button onClick={() => approve(order)}>核对到账</button>

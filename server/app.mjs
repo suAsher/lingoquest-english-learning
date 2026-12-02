@@ -83,7 +83,7 @@ export async function createApp({
     initializeRoleplay(app, ctx);
     app.get("/api/health", () => {
       db.prepare("SELECT 1").get();
-      return { success: true, data: { status: "ok", version: "0.23.0" } };
+      return { success: true, data: { status: "ok", version: "0.24.0" } };
     });
     app.get("/api/config", () => {
       const payments = db
@@ -97,6 +97,7 @@ export async function createApp({
           registrationEnabled: config.registrationEnabled,
           emailOtpEnabled: ctx.auth.emailEnabled,
           smsEnabled: false,
+          usernameLogin: true,
           manualPaymentsEnabled: Boolean(payments?.enabled),
           supportText: payments?.support_text || "请联系站点管理员。",
         },

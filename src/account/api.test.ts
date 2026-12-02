@@ -110,17 +110,15 @@ it("credential verification errors do not invalidate an otherwise valid session"
   const invalid = vi.fn();
   vi.stubGlobal(
     "fetch",
-    vi
-      .fn()
-      .mockResolvedValue(
-        response(
-          {
-            success: false,
-            error: { code: "INVALID_CREDENTIALS", message: "incorrect" },
-          },
-          401,
-        ),
+    vi.fn().mockResolvedValue(
+      response(
+        {
+          success: false,
+          error: { code: "INVALID_CREDENTIALS", message: "incorrect" },
+        },
+        401,
       ),
+    ),
   );
   await expect(
     createApiCall(() => identity, invalid)("/api/auth/reauth", {

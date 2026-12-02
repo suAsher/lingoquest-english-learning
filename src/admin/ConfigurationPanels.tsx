@@ -100,10 +100,13 @@ export function SettingsPanel({
   api,
   revision,
   open,
+  canManage = true,
 }: {
   api: AdminApi;
   revision: number;
   open: OpenAction;
+  /** Admins can read the payment settings; only the owner changes them. */
+  canManage?: boolean;
 }) {
   const result = useAdminData<Payments>(
     api,
@@ -117,7 +120,12 @@ export function SettingsPanel({
       {!result.data ? (
         <LoadingError error={result.error} retry={result.reload} />
       ) : (
-        <PaymentForm key={revision} initial={result.data} open={open} />
+        <PaymentForm
+          key={revision}
+          initial={result.data}
+          open={open}
+          canManage={canManage}
+        />
       )}
     </section>
   );
@@ -125,9 +133,11 @@ export function SettingsPanel({
 function PaymentForm({
   initial,
   open,
+  canManage,
 }: {
   initial: Payments;
   open: OpenAction;
+  canManage: boolean;
 }) {
   const [value, setValue] = useState(initial);
   const [error, setError] = useState("");
@@ -163,6 +173,7 @@ function PaymentForm({
         <input
           type="checkbox"
           checked={value.enabled}
+          disabled={!canManage}
           onChange={(event) =>
             setValue((current) => ({
               ...current,
@@ -176,6 +187,7 @@ function PaymentForm({
         实际收款说明
         <textarea
           maxLength={4000}
+          readOnly={!canManage}
           value={value.instructions}
           onChange={(event) =>
             setValue((current) => ({
@@ -189,6 +201,7 @@ function PaymentForm({
         联系渠道
         <textarea
           maxLength={1000}
+          readOnly={!canManage}
           value={value.supportText}
           onChange={(event) =>
             setValue((current) => ({
@@ -204,9 +217,13 @@ function PaymentForm({
           {error}
         </p>
       )}
-      <button type="submit" className="admin-primary">
-        保存收款设置
-      </button>
+      {canManage ? (
+        <button type="submit" className="admin-primary">
+          保存收款设置
+        </button>
+      ) : (
+        <p className="admin-message">只有所有者可以修改收款设置。</p>
+      )}
     </form>
   );
 }

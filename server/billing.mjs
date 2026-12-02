@@ -53,7 +53,7 @@ function initializeCatalog(app, ctx) {
   };
   app.get('/api/plans', async (req) => {
     const includeInactive = req.query.includeInactive === 'true';
-    if (includeInactive) auth.requireAdmin(req);
+    if (includeInactive) auth.requireAdmin(req, { permission: 'plans.read' });
     return ok({ items: db.prepare(`SELECT * FROM billing_plans ${includeInactive ? '' : 'WHERE active=1'} ORDER BY snapshot_limit`).all().map(planDto) });
   });
   app.get('/api/me/membership', async (req) => ok(ctx.memberships.get(auth.requireUser(req))));
@@ -61,9 +61,9 @@ function initializeCatalog(app, ctx) {
     const value = settings();
     return ok(value.enabled ? value : { ...value, instructions: '' });
   });
-  app.get('/api/admin/settings/payments', async (req) => { auth.requireAdmin(req); return ok(settings()); });
+  app.get('/api/admin/settings/payments', async (req) => { auth.requireAdmin(req, { permission: 'settings.read' }); return ok(settings()); });
   app.put('/api/admin/settings/payments', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'settings.manage' });
     const body = bodyOf(req, ['enabled', 'instructions', 'supportText', 'reason']);
     const reason = textValue(body.reason, '原因');
     const enabled = booleanValue(body.enabled, '启用状态');
@@ -76,7 +76,7 @@ function initializeCatalog(app, ctx) {
     return ok(settings());
   });
   app.patch('/api/admin/plans/:id', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'plans.manage' });
     const body = bodyOf(req, ['name', 'monthlyPriceCents', 'yearlyPriceCents', 'active', 'reason']);
     const reason = textValue(body.reason, '原因');
     const plan = db.prepare('SELECT * FROM billing_plans WHERE id=?').get(req.params.id);
@@ -167,17 +167,17 @@ function initializeOrders(app, ctx) {
 function initializeOrderReview(app, ctx) {
   const { db, auth, now, audit, memberships } = ctx;
   app.get('/api/admin/orders', async (req) => {
-    auth.requireAdmin(req);
+    auth.requireAdmin(req, { permission: 'orders.read' });
     const { page, limit, offset } = pagination(req.query);
     const status = req.query.status ? enumValue(req.query.status, orderStatuses, '状态') : null;
     const where = status ? 'WHERE o.status=?' : '';
     const params = status ? [status] : [];
-    const items = db.prepare(`SELECT o.*,u.email AS user_email FROM billing_orders o JOIN users u ON u.id=o.user_id ${where}
+    const items = db.prepare(`SELECT o.*,COALESCE(u.username,u.email) AS user_email FROM billing_orders o JOIN users u ON u.id=o.user_id ${where}
       ORDER BY o.created_at DESC,o.rowid DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
     return ok({ items: items.map((o) => orderDto(o, true)), total: db.prepare(`SELECT count(*) AS n FROM billing_orders o ${where}`).get(...params).n, page, limit });
   });
   app.post('/api/admin/orders/:id/approve', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'orders.manage' });
     const body = bodyOf(req, ['amountCents', 'receiptReference', 'reason']);
     const amount = integerValue(body.amountCents, '实际到账金额', 1, 10000000);
     const receipt = textValue(body.receiptReference, '收款流水号', 150);
@@ -201,7 +201,7 @@ function initializeOrderReview(app, ctx) {
     })());
   });
   app.post('/api/admin/orders/:id/reject', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'orders.manage' });
     const reason = textValue(bodyOf(req, ['reason']).reason, '拒绝原因');
     return ok(db.transaction(() => {
       const order = lookupOrder(db, req.params.id);
@@ -212,7 +212,7 @@ function initializeOrderReview(app, ctx) {
     })());
   });
   app.post('/api/admin/orders/:id/refund', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'orders.manage' });
     const body = bodyOf(req, ['reason', 'refundReference']);
     const reason = textValue(body.reason, '退款原因');
     const reference = textValue(body.refundReference, '已完成线下退款流水', 150);

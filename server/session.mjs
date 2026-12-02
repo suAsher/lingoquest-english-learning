@@ -1,19 +1,65 @@
 import { randomUUID } from "node:crypto";
 import { token, digest, safeEqual } from "./security.mjs";
 import { HttpError } from "./errors.mjs";
+import { can, permissionsOf } from "./permissions.mjs";
 
-export function initializeAuthTables(db) {
-  db.exec(`CREATE TABLE IF NOT EXISTS users (
-    id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','admin','superadmin')),
+// Learners stay signed in on their own devices; staff sessions stay short.
+const USER_IDLE = 30 * 86400000;
+const USER_ABSOLUTE = 90 * 86400000;
+
+const USER_COLUMNS = `id TEXT PRIMARY KEY, email TEXT UNIQUE COLLATE NOCASE, username TEXT UNIQUE COLLATE NOCASE,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','support','admin','superadmin')),
     status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','active','disabled','deleted')),
     password_hash TEXT, email_verified INTEGER NOT NULL DEFAULT 0, mfa_secret TEXT,
     mfa_counter INTEGER NOT NULL DEFAULT -1, mfa_pending TEXT, mfa_pending_expires TEXT,
-    recovery_hashes TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-  );
+    recovery_hashes TEXT NOT NULL DEFAULT '[]', reset_code_hash TEXT,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    CHECK(email IS NOT NULL OR username IS NOT NULL)`;
+
+const columnsOf = (db, table) =>
+  db
+    .prepare(`PRAGMA table_info(${table})`)
+    .all()
+    .map((column) => column.name);
+
+/**
+ * Before 0.24 an account was an e-mail address. SQLite cannot relax NOT NULL or a CHECK in
+ * place, so the table is rebuilt once: same rows, same ids, e-mail optional, username added.
+ */
+export function migrateUsers(db) {
+  const existing = columnsOf(db, "users");
+  if (!existing.length || existing.includes("username")) return false;
+  const foreignKeys = db.pragma("foreign_keys", { simple: true });
+  db.pragma("foreign_keys = OFF");
+  try {
+    db.transaction(() => {
+      db.exec(`CREATE TABLE users_next (${USER_COLUMNS})`);
+      const shared = columnsOf(db, "users_next").filter((name) =>
+        existing.includes(name),
+      );
+      const before = db.prepare("SELECT count(*) AS n FROM users").get().n;
+      db.exec(
+        `INSERT INTO users_next(${shared.join(",")}) SELECT ${shared.join(",")} FROM users`,
+      );
+      if (db.prepare("SELECT count(*) AS n FROM users_next").get().n !== before)
+        throw new Error("Account migration lost rows.");
+      db.exec("DROP TABLE users; ALTER TABLE users_next RENAME TO users");
+      if (db.pragma("foreign_key_check").length)
+        throw new Error("Account migration broke a reference.");
+    })();
+  } finally {
+    db.pragma(`foreign_keys = ${foreignKeys ? "ON" : "OFF"}`);
+  }
+  return true;
+}
+
+export function initializeAuthTables(db) {
+  migrateUsers(db);
+  db.exec(`CREATE TABLE IF NOT EXISTS users (${USER_COLUMNS});
   CREATE TABLE IF NOT EXISTS sessions (
     id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES users(id),
-    created_at TEXT NOT NULL, expires_at TEXT NOT NULL, last_seen_at TEXT, reauth_until TEXT
+    created_at TEXT NOT NULL, expires_at TEXT NOT NULL, last_seen_at TEXT, reauth_until TEXT, device TEXT
   );
   CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
   CREATE TABLE IF NOT EXISTS activation_tokens (
@@ -29,26 +75,58 @@ export function initializeAuthTables(db) {
   CREATE TABLE IF NOT EXISTS rate_limits (
     key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at TEXT NOT NULL
   );`);
-  if (
-    !db
-      .prepare("PRAGMA table_info(sessions)")
-      .all()
-      .some((column) => column.name === "last_seen_at")
-  )
+  const sessionColumns = columnsOf(db, "sessions");
+  if (!sessionColumns.includes("last_seen_at"))
     db.exec("ALTER TABLE sessions ADD COLUMN last_seen_at TEXT");
+  if (!sessionColumns.includes("device"))
+    db.exec("ALTER TABLE sessions ADD COLUMN device TEXT");
   db.prepare(
     "UPDATE sessions SET last_seen_at=created_at WHERE last_seen_at IS NULL",
   ).run();
 }
 
+/** A short, non-identifying label such as "iPhone · Safari" for the device list. */
+export function deviceLabel(agent) {
+  const ua = typeof agent === "string" ? agent.slice(0, 400) : "";
+  const system = /iPhone/.test(ua)
+    ? "iPhone"
+    : /iPad/.test(ua)
+      ? "iPad"
+      : /HarmonyOS/i.test(ua)
+        ? "鸿蒙设备"
+        : /Android/.test(ua)
+          ? "安卓设备"
+          : /Windows/.test(ua)
+            ? "Windows 电脑"
+            : /Macintosh|Mac OS X/.test(ua)
+              ? "Mac"
+              : /Linux/.test(ua)
+                ? "Linux 电脑"
+                : "未知设备";
+  const browser = /MicroMessenger/i.test(ua)
+    ? "微信"
+    : /Edg(e|A|iOS)?\//.test(ua)
+      ? "Edge"
+      : /Firefox|FxiOS/.test(ua)
+        ? "Firefox"
+        : /Chrome|CriOS/.test(ua)
+          ? "Chrome"
+          : /Safari/.test(ua)
+            ? "Safari"
+            : "";
+  return browser ? `${system} · ${browser}` : system;
+}
+
 export const publicUser = (row) => ({
   id: row.id,
-  email: row.email,
+  email: row.email ?? null,
+  username: row.username ?? null,
   name: row.name,
   role: row.role,
   status: row.status,
   emailVerified: Boolean(row.email_verified),
   mfaEnabled: Boolean(row.mfa_secret),
+  resetCodeSet: Boolean(row.reset_code_hash),
   createdAt: row.created_at,
 });
 
@@ -86,8 +164,8 @@ export function createSessionService(ctx) {
       .get(session.user_id);
     if (!user || user.status !== "active") return null;
     const admin = user.role !== "user",
-      idle = admin ? 30 * 60000 : 12 * 3600000,
-      absolute = admin ? 12 * 3600000 : 7 * 86400000;
+      idle = admin ? 30 * 60000 : USER_IDLE,
+      absolute = admin ? 12 * 3600000 : USER_ABSOLUTE;
     if (
       +now() - Date.parse(session.last_seen_at ?? session.created_at) >= idle ||
       +now() - Date.parse(session.created_at) >= absolute
@@ -115,10 +193,16 @@ export function createSessionService(ctx) {
     request.authSession = auth.session;
     return auth.user;
   }
-  function requireAdmin(request, { superOnly = false, recent = false } = {}) {
+  /** With `permission` the role table decides; without it the caller must be an admin. */
+  function requireAdmin(
+    request,
+    { superOnly = false, recent = false, permission } = {},
+  ) {
     const user = requireUser(request);
     if (
-      !["admin", "superadmin"].includes(user.role) ||
+      (permission
+        ? !can(user.role, permission)
+        : !["admin", "superadmin"].includes(user.role)) ||
       (superOnly && user.role !== "superadmin")
     )
       throw new HttpError(403, "FORBIDDEN", "没有管理权限。");
@@ -137,6 +221,7 @@ export function createSessionService(ctx) {
       csrfToken: csrf(raw),
       reauthUntil: reauthUntil ?? null,
       membership: ctx.memberships?.get(user) ?? null,
+      permissions: permissionsOf(user.role),
     };
   }
   function issue(user, reply, { recent = false } = {}) {
@@ -146,12 +231,12 @@ export function createSessionService(ctx) {
     db.prepare("DELETE FROM sessions WHERE expires_at<=?").run(
       stamp.toISOString(),
     );
-    const maxAge = user.role === "user" ? 7 * 86400 : 12 * 3600;
+    const maxAge = user.role === "user" ? USER_ABSOLUTE / 1000 : 12 * 3600;
     db.prepare(
       "DELETE FROM sessions WHERE user_id=? AND id IN (SELECT id FROM sessions WHERE user_id=? ORDER BY created_at DESC,rowid DESC LIMIT -1 OFFSET 9)",
     ).run(user.id, user.id);
     db.prepare(
-      "INSERT INTO sessions(id,token_hash,user_id,created_at,expires_at,last_seen_at,reauth_until) VALUES(?,?,?,?,?,?,?)",
+      "INSERT INTO sessions(id,token_hash,user_id,created_at,expires_at,last_seen_at,reauth_until,device) VALUES(?,?,?,?,?,?,?,?)",
     ).run(
       randomUUID(),
       digest(raw),
@@ -160,6 +245,7 @@ export function createSessionService(ctx) {
       new Date(+stamp + maxAge * 1000).toISOString(),
       stamp.toISOString(),
       reauthUntil,
+      deviceLabel(reply.request?.headers?.["user-agent"]),
     );
     reply.setCookie(config.cookieName, raw, { ...cookieOptions, maxAge });
     return data(user, raw, reauthUntil);
@@ -174,7 +260,13 @@ export function createSessionService(ctx) {
     const auth = resolve(request);
     return auth
       ? data(auth.user, auth.raw, auth.session.reauth_until)
-      : { user: null, csrfToken: null, reauthUntil: null, membership: null };
+      : {
+          user: null,
+          csrfToken: null,
+          reauthUntil: null,
+          membership: null,
+          permissions: [],
+        };
   }
   return {
     requireUser,

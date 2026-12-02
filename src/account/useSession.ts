@@ -6,6 +6,7 @@ const empty: SessionData = {
   csrfToken: null,
   membership: null,
   reauthUntil: null,
+  permissions: [],
 };
 const unavailable: AccountConfig = {
   registrationEnabled: false,

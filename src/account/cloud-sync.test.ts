@@ -15,14 +15,12 @@ beforeEach(() => {
 });
 
 it("does not remount a protected script when replacing learning progress", async () => {
-  const api = vi.fn(
-    async (_path: string, options?: { body?: unknown }) => {
-      const body = options?.body as { progress?: unknown } | undefined;
-      return body?.progress
-        ? { revision: 2, progress: body.progress, updatedAt: null }
-        : remote();
-    },
-  );
+  const api = vi.fn(async (_path: string, options?: { body?: unknown }) => {
+    const body = options?.body as { progress?: unknown } | undefined;
+    return body?.progress
+      ? { revision: 2, progress: body.progress, updatedAt: null }
+      : remote();
+  });
   const sync = new CloudSync(id, api, vi.fn());
   await sync.initialize();
   const protect = (event: Event) => event.preventDefault();

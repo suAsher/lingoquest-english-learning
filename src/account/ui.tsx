@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 export function useAction() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -96,3 +97,89 @@ export function RecoveryCodes({
 export const money = (cents: number) => `¥${(cents / 100).toFixed(2)}`;
 export const date = (value: string | null) =>
   value ? new Date(value).toLocaleString("zh-CN") : "长期有效";
+
+/** A password box with a show/hide switch, so a phone keyboard typo is easy to catch. */
+export function PasswordField({
+  label,
+  ...props
+}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const [shown, setShown] = useState(false);
+  const id = useId();
+  // Not a wrapping <label>: the eye button must not become part of the field's label.
+  return (
+    <div className="account-field account-password">
+      <label htmlFor={id}>{label}</label>
+      <span className="account-password-box">
+        <input {...props} id={id} type={shown ? "text" : "password"} />
+        <button
+          type="button"
+          className="account-eye"
+          aria-label={shown ? `隐藏${label}` : `显示${label}`}
+          aria-pressed={shown}
+          onClick={() => setShown((value) => !value)}
+        >
+          {shown ? (
+            <EyeOff size={18} aria-hidden="true" />
+          ) : (
+            <Eye size={18} aria-hidden="true" />
+          )}
+        </button>
+      </span>
+    </div>
+  );
+}
+/**
+ * The recovery code is the only way back in without an administrator, and it is shown once.
+ * The learner must confirm they kept it before moving on.
+ */
+export function ResetCodeCard({
+  code,
+  onDone,
+  doneLabel = "进入学习",
+}: {
+  code: string;
+  onDone: () => void;
+  doneLabel?: string;
+}) {
+  const [kept, setKept] = useState(false),
+    [copied, setCopied] = useState("");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied("已复制，请粘贴到备忘录或密码管理器里保存");
+    } catch {
+      setCopied("无法自动复制，请手动抄写或截图保存");
+    }
+  };
+  return (
+    <section className="account-card account-reset-code">
+      <h2>请保存你的找回码</h2>
+      <p>
+        忘记密码时，用<strong>账号名 + 找回码</strong>
+        就能自己重设密码。它只显示这一次；本站不绑定手机和邮箱，丢失后只能联系管理员协助。
+      </p>
+      <code className="account-secret" aria-label="找回码">
+        {code}
+      </code>
+      <button type="button" className="account-secondary" onClick={copy}>
+        复制找回码
+      </button>
+      {copied && (
+        <p className="account-notice" role="status">
+          {copied}
+        </p>
+      )}
+      <label className="account-check">
+        <input
+          type="checkbox"
+          checked={kept}
+          onChange={(event) => setKept(event.target.checked)}
+        />
+        我已保存找回码（截图、抄写或存入密码管理器）
+      </label>
+      <button type="button" disabled={!kept} onClick={onDone}>
+        {doneLabel}
+      </button>
+    </section>
+  );
+}

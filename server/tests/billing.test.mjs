@@ -6,7 +6,7 @@ import { initializeBilling } from '../billing.mjs';
 
 async function fixture(t) {
   const db = new Database(':memory:');
-  db.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, role TEXT, status TEXT,
+  db.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT UNIQUE, username TEXT UNIQUE, reset_code_hash TEXT, name TEXT, role TEXT, status TEXT,
     password_hash TEXT,email_verified INTEGER DEFAULT 0,mfa_secret TEXT,mfa_counter INTEGER DEFAULT -1,
     mfa_pending TEXT,mfa_pending_expires TEXT,recovery_hashes TEXT DEFAULT '[]',created_at TEXT,updated_at TEXT);
     CREATE TABLE audit_events(id TEXT PRIMARY KEY,actor_id TEXT,action TEXT,target_id TEXT,details TEXT,created_at TEXT);

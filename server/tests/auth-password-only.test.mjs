@@ -69,6 +69,7 @@ test("invitations activate with password only and discard legacy prepared MFA", 
       assert.equal(prep.statusCode, 200, prep.body);
       assert.deepEqual(prep.json().data, {
         email: "owner@example.com",
+        username: null,
         name: "Owner",
         role,
       });
@@ -77,7 +78,7 @@ test("invitations activate with password only and discard legacy prepared MFA", 
         (
           await h.request("POST", "/api/auth/activate", {
             ...body,
-            password: "ninechars",
+            password: "1234567890",
           })
         ).statusCode,
         400,

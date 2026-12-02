@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { ROLES as roles } from './permissions.mjs';
 import { bodyOf, enumValue, fail, ok, pagination, textValue, userTarget } from './billing-validation.mjs';
 
-const roles = ['user', 'admin', 'superadmin'];
 
 function cancelChallenges(db, userId) {
   if (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='mail_outbox'").get()) {
@@ -31,17 +31,17 @@ export function initializeAdmin(app, ctx) {
 function registerUserReads(app, ctx) {
   const { db, auth, memberships } = ctx;
   app.get('/api/admin/users', async (req) => {
-    auth.requireAdmin(req);
+    auth.requireAdmin(req, { permission: 'users.read' });
     const { page, limit, offset } = pagination(req.query);
     const query = req.query.q === undefined ? '' : textValue(req.query.q, '搜索', 200, 0);
     const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
-    const where = `WHERE email LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\'`;
-    const rows = db.prepare(`SELECT * FROM users ${where} ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?`).all(pattern, pattern, limit, offset);
+    const where = `WHERE email LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\'`;
+    const rows = db.prepare(`SELECT * FROM users ${where} ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?`).all(pattern, pattern, pattern, limit, offset);
     return ok({ items: rows.map((user) => ({ ...auth.publicUser(user), membership: memberships.get(user) })),
-      total: db.prepare(`SELECT count(*) AS n FROM users ${where}`).get(pattern, pattern).n, page, limit });
+      total: db.prepare(`SELECT count(*) AS n FROM users ${where}`).get(pattern, pattern, pattern).n, page, limit });
   });
   app.get('/api/admin/overview', async (req) => {
-    auth.requireAdmin(req);
+    auth.requireAdmin(req, { permission: 'overview.read' });
     const users = Object.fromEntries(db.prepare('SELECT status,count(*) n FROM users GROUP BY status').all().map((row) => [row.status, row.n]));
     const orders = Object.fromEntries(db.prepare('SELECT status,count(*) n FROM billing_orders GROUP BY status').all().map((row) => [row.status, row.n]));
     const activeMemberships = db.prepare('SELECT count(DISTINCT user_id) AS n FROM membership_grants WHERE revoked_at IS NULL AND starts_at<=? AND expires_at>?')
@@ -51,7 +51,7 @@ function registerUserReads(app, ctx) {
       revenueCents: db.prepare(`SELECT COALESCE(sum(amount_cents),0) AS n FROM billing_orders WHERE status='paid'`).get().n });
   });
   app.get('/api/admin/audit', async (req) => {
-    auth.requireAdmin(req);
+    auth.requireAdmin(req, { permission: 'audit.read' });
     const { page, limit, offset } = pagination(req.query);
     const rows = db.prepare('SELECT * FROM audit_events ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?').all(limit, offset);
     return ok({ items: rows.map((row) => ({ id: row.id, actorId: row.actor_id, action: row.action,
@@ -63,19 +63,23 @@ function registerUserReads(app, ctx) {
 function registerUserCreation(app, ctx) {
   const { db, auth, now, audit } = ctx;
   app.post('/api/admin/users', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
-    const body = bodyOf(req, ['email', 'name', 'role']);
-    const email = textValue(body.email, '邮箱', 254).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'invalid_email', '邮箱格式无效');
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'users.manage' });
+    const body = bodyOf(req, ['username', 'email', 'name', 'role']);
+    if (body.username === undefined && body.email === undefined) fail(400, 'invalid_input', '请填写账号名');
+    const username = body.username === undefined ? null : textValue(body.username, '账号名', 20, 3).toLowerCase();
+    if (username !== null && !/^[a-z][a-z0-9_]{2,19}$/.test(username)) fail(400, 'invalid_username', '账号名需为 3–20 位字母、数字或下划线，并以字母开头');
+    const email = body.email === undefined ? null : textValue(body.email, '邮箱', 254).toLowerCase();
+    if (email !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'invalid_email', '邮箱格式无效');
     const name = textValue(body.name, '姓名', 80);
     const role = enumValue(body.role, roles, '角色');
-    if (actor.role !== 'superadmin' && role !== 'user') fail(403, 'role_forbidden', '仅超级管理员可创建管理员');
+    if (actor.role !== 'superadmin' && role !== 'user') fail(403, 'role_forbidden', '仅所有者可创建管理角色');
     return ok(db.transaction(() => {
-      if (db.prepare('SELECT id FROM users WHERE email=?').get(email)) fail(409, 'email_exists', '此邮箱已存在');
+      if (email !== null && db.prepare('SELECT id FROM users WHERE email=?').get(email)) fail(409, 'email_exists', '此邮箱已存在');
+      if (username !== null && db.prepare('SELECT id FROM users WHERE username=?').get(username)) fail(409, 'username_exists', '此账号名已存在');
       const id = randomUUID();
       const timestamp = now().toISOString();
-      db.prepare(`INSERT INTO users(id,email,name,role,status,email_verified,created_at,updated_at)
-        VALUES(?,?,?,?,'pending',0,?,?)`).run(id, email, name, role, timestamp, timestamp);
+      db.prepare(`INSERT INTO users(id,email,username,name,role,status,email_verified,created_at,updated_at)
+        VALUES(?,?,?,?,?,'pending',0,?,?)`).run(id, email, username, name, role, timestamp, timestamp);
       const activation = auth.issueActivation(id);
       audit(actor.id, 'user.invite', id, { role });
       return { user: auth.publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(id)), ...activation };
@@ -86,7 +90,7 @@ function registerUserCreation(app, ctx) {
 function registerUserChanges(app, ctx) {
   const { db, auth, now, audit } = ctx;
   app.patch('/api/admin/users/:id', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'users.manage' });
     const body = bodyOf(req, ['name', 'status', 'role', 'reason']);
     const reason = textValue(body.reason, '原因');
     return ok(db.transaction(() => {
@@ -104,14 +108,14 @@ function registerUserChanges(app, ctx) {
     })());
   });
   app.delete('/api/admin/users/:id', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'users.delete' });
     const reason = textValue(bodyOf(req, ['reason']).reason, '删除原因');
     return ok(db.transaction(() => {
       const target = userTarget(ctx, actor, req.params.id);
       protectUser(ctx, actor, target, 'user', 'deleted');
       auth.revokeSessions(target.id);
       const timestamp = now().toISOString();
-      db.prepare(`UPDATE users SET email=?,name='已删除用户',role='user',status='deleted',password_hash=NULL,email_verified=0,mfa_secret=NULL,
+      db.prepare(`UPDATE users SET email=?,username=NULL,reset_code_hash=NULL,name='已删除用户',role='user',status='deleted',password_hash=NULL,email_verified=0,mfa_secret=NULL,
         mfa_pending=NULL,mfa_pending_expires=NULL,mfa_counter=-1,recovery_hashes='[]',updated_at=? WHERE id=?`)
         .run(`deleted-${target.id}@invalid.example`, timestamp, target.id);
       cancelChallenges(db, target.id);
@@ -130,7 +134,7 @@ function registerUserChanges(app, ctx) {
 function registerUserActions(app, ctx) {
   const { db, auth, audit } = ctx;
   app.post('/api/admin/users/:id/revoke-sessions', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'users.reset' });
     const reason = textValue(bodyOf(req, ['reason']).reason, '原因');
     const target = userTarget(ctx, actor, req.params.id);
     db.transaction(() => {
@@ -140,7 +144,7 @@ function registerUserActions(app, ctx) {
     return ok({ revoked: true });
   });
   app.post('/api/admin/users/:id/activation', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'users.reset' });
     const reason = textValue(bodyOf(req, ['reason']).reason, '原因');
     const target = userTarget(ctx, actor, req.params.id);
     if (target.id === actor.id) fail(409, 'self_protected', '不能通过后台重置自己的激活信息');
@@ -149,7 +153,7 @@ function registerUserActions(app, ctx) {
       protectUser(ctx, actor, target, target.role, 'pending');
       auth.revokeSessions(target.id);
       db.prepare(`UPDATE users SET status='pending',password_hash=NULL,mfa_secret=NULL,mfa_pending=NULL,
-        mfa_pending_expires=NULL,mfa_counter=-1,recovery_hashes='[]',updated_at=? WHERE id=?`).run(ctx.now().toISOString(), target.id);
+        mfa_pending_expires=NULL,mfa_counter=-1,recovery_hashes='[]',reset_code_hash=NULL,updated_at=? WHERE id=?`).run(ctx.now().toISOString(), target.id);
       cancelChallenges(db, target.id);
       const activation = auth.issueActivation(target.id);
       audit(actor.id, 'user.activation_reset', target.id, { reason });
@@ -157,7 +161,7 @@ function registerUserActions(app, ctx) {
     })());
   });
   app.post('/api/admin/users/:id/membership', async (req) => {
-    const actor = auth.requireAdmin(req, { recent: true });
+    const actor = auth.requireAdmin(req, { recent: true, permission: 'users.manage' });
     const body = bodyOf(req, ['planId', 'days', 'reason']);
     const reason = textValue(body.reason, '原因');
     const target = userTarget(ctx, actor, req.params.id);

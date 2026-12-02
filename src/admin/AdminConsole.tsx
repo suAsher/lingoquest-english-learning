@@ -6,29 +6,35 @@ import UsersPanel from "./UsersPanel";
 import OrdersPanel from "./OrdersPanel";
 import { PlansPanel, SettingsPanel } from "./ConfigurationPanels";
 import { AuditPanel, OverviewPanel } from "./ReportingPanels";
+import { roleNames } from "./helpers";
 import "./admin.css";
 
+// Each tab names the permission that lets a role open it; the server enforces the same table.
 const tabs = [
-  ["overview", "概览"],
-  ["users", "用户"],
-  ["orders", "订单"],
-  ["plans", "套餐"],
-  ["settings", "收款设置"],
-  ["audit", "审计"],
+  ["overview", "概览", "overview.read"],
+  ["users", "用户", "users.read"],
+  ["orders", "订单", "orders.read"],
+  ["plans", "套餐", "plans.manage"],
+  ["settings", "收款设置", "settings.read"],
+  ["audit", "审计", "audit.read"],
 ] as const;
 type Tab = (typeof tabs)[number][0];
 export default function AdminConsole({
   api,
   user,
+  permissions,
   onBack,
   onReauthenticate,
 }: {
   api: AdminApi;
   user: PublicUser;
+  permissions: string[];
   onBack: () => void;
   onReauthenticate: () => Promise<boolean>;
 }) {
-  const [tab, setTab] = useState<Tab>("overview");
+  const can = (permission: string) => permissions.includes(permission);
+  const visible = tabs.filter(([, , permission]) => can(permission));
+  const [tab, setTab] = useState<Tab>(visible[0]?.[0] ?? "users");
   const [revision, setRevision] = useState(0);
   const [action, setAction] = useState<Action | null>(null);
   const [notice, setNotice] = useState("");
@@ -40,7 +46,7 @@ export default function AdminConsole({
       setAction(next);
     },
   };
-  if (user.role !== "admin" && user.role !== "superadmin")
+  if (!can("admin.access") || !visible.length)
     return (
       <main className="admin-console">
         <p role="alert">当前账号没有管理权限。</p>
@@ -54,13 +60,13 @@ export default function AdminConsole({
           <p className="admin-eyebrow">English OS</p>
           <h1>全局管理</h1>
           <p>
-            {user.name} · {user.role === "superadmin" ? "超级管理员" : "管理员"}
+            {user.name} · {roleNames[user.role]}
           </p>
         </div>
         <button onClick={onBack}>返回学习</button>
       </header>
       <nav className="admin-tabs" role="tablist" aria-label="管理功能">
-        {tabs.map(([id, label]) => (
+        {visible.map(([id, label]) => (
           <button
             key={id}
             id={`admin-tab-${id}`}
@@ -88,15 +94,15 @@ export default function AdminConsole({
       >
         {tab === "overview" && <OverviewPanel api={api} revision={revision} />}
         {tab === "users" && (
-          <UsersPanel
-            {...panelProps}
-            superadmin={user.role === "superadmin"}
-            currentUserId={user.id}
-          />
+          <UsersPanel {...panelProps} can={can} currentUserId={user.id} />
         )}
-        {tab === "orders" && <OrdersPanel {...panelProps} />}
+        {tab === "orders" && (
+          <OrdersPanel {...panelProps} canManage={can("orders.manage")} />
+        )}
         {tab === "plans" && <PlansPanel {...panelProps} />}
-        {tab === "settings" && <SettingsPanel {...panelProps} />}
+        {tab === "settings" && (
+          <SettingsPanel {...panelProps} canManage={can("settings.manage")} />
+        )}
         {tab === "audit" && <AuditPanel api={api} revision={revision} />}
       </div>
       {action && (

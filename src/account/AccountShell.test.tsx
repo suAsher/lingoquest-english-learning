@@ -201,8 +201,8 @@ it("login verifies fresh session and opens membership and logout-all flows", asy
   );
   fireEvent.click(screen.getByRole("button", { name: "登录 / 注册" }));
   await screen.findByText("欢迎回来");
-  fireEvent.change(screen.getByLabelText("邮箱"), {
-    target: { value: "a@example.com" },
+  fireEvent.change(screen.getByLabelText("账号"), {
+    target: { value: "asher" },
   });
   fireEvent.change(screen.getByLabelText("密码"), {
     target: { value: "password123456789" },
@@ -218,7 +218,7 @@ it("login verifies fresh session and opens membership and logout-all flows", asy
       fetch.mock.calls.filter(([p]) => p === "/api/session").length,
     ).toBeGreaterThan(2),
   );
-  fireEvent.click(screen.getByRole("tab", { name: "账号安全" }));
+  fireEvent.click(screen.getByRole("tab", { name: "账号与安全" }));
   fireEvent.click(screen.getByRole("button", { name: "退出全部设备" }));
   await screen.findByText("游客学习");
 });
@@ -294,6 +294,6 @@ it("hash route can open invitation while guest, and pending logout can be cancel
   await screen.findByText("私密学习 小树");
   window.history.replaceState(null, "", "/#/activate?token=next");
   fireEvent(window, new Event("hashchange"));
-  await screen.findByRole("tab", { name: "账号安全" });
+  await screen.findByRole("tab", { name: "账号与安全" });
   expect(window.location.hash).toBe("");
 });

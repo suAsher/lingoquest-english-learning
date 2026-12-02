@@ -116,7 +116,7 @@ export function registerEmailRoutes(app, ctx, helpers) {
     mailer.requireEnabled();
     const user = sessions.requireUser(req),
       input = parse(z.object({ code: codeSchema }), req.body);
-    authRate(req, user.email, "verify");
+    authRate(req, user.id, "verify");
     const challenge = checkChallenge(user, "verify", input.code);
     db.transaction(() => {
       consume(challenge);

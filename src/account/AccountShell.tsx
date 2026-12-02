@@ -10,6 +10,7 @@ import {
 } from "./cloud-learning";
 import { useSession } from "./useSession";
 import { Feedback, useAction } from "./ui";
+import { accountLabel } from "./types";
 import "./account.css";
 import { AccountDialog } from "./AccountDialog";
 import { canLeaveScripts } from "../learning/leave-scripts";
@@ -78,6 +79,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
     }
   }, [user?.id]);
   const back = () => {
+    // Leaving the recovery-code screen early still leaves the person signed in: show that.
+    if (!user) void session.authenticate();
     setPage("learning");
     setActivationToken(undefined);
     if (window.location.hash.startsWith("#/admin"))
@@ -177,12 +180,18 @@ export function AccountShell({ children }: { children: ReactNode }) {
       )}
     </>
   );
-  if (user && page === "admin" && user.role !== "user")
+  // An API from before 0.24 sends no list; fall back to the role it does send.
+  const permissions =
+    session.session.permissions ??
+    (user && user.role !== "user" ? ["admin.access"] : []);
+  const staff = permissions.includes("admin.access");
+  if (user && page === "admin" && staff)
     return (
       <>
         <AdminConsole
           api={session.api}
           user={user}
+          permissions={permissions}
           onBack={back}
           onReauthenticate={requestReauth}
         />
@@ -225,8 +234,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
               <div>
                 <h1>{user.name}</h1>
                 <p>
-                  {user.email} ·{" "}
-                  {user.emailVerified ? "邮箱已验证" : "邮箱未验证"}
+                  账号：{accountLabel(user)}
+                  {session.session.membership &&
+                    ` · ${session.session.membership.planName}`}
                 </p>
               </div>
             </div>
@@ -236,7 +246,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
                 aria-selected={tab === "security"}
                 onClick={() => setTab("security")}
               >
-                账号安全
+                账号与安全
               </button>
               <button
                 role="tab"
@@ -245,7 +255,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
               >
                 会员与订单
               </button>
-              {user.role !== "user" && (
+              {staff && (
                 <button
                   onClick={() => {
                     if (canLeaveScripts()) setPage("admin");

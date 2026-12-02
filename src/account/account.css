@@ -401,3 +401,122 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 0.24 — username sign-in, recovery code, device list */
+.account-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 16px 0 8px;
+  border-radius: 14px;
+  background: #eef1f6;
+}
+.account-page .account-switch button {
+  background: transparent;
+  color: #51626e;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.account-page .account-switch button:hover:not(:disabled) {
+  background: #e2e7f0;
+  color: #1f2944;
+}
+.account-page .account-switch [aria-selected="true"],
+.account-page .account-switch [aria-selected="true"]:hover:not(:disabled) {
+  background: white;
+  color: #243fdb;
+  box-shadow: 0 1px 4px #172b3a1f;
+}
+.account-password-box {
+  position: relative;
+  display: block;
+}
+.account-password-box input {
+  padding-right: 52px;
+}
+.account-page .account-eye,
+.account-overlay .account-eye {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 46px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #51626e;
+}
+.account-page .account-eye:hover:not(:disabled),
+.account-overlay .account-eye:hover:not(:disabled) {
+  background: #eef1f6;
+  color: #1f2944;
+}
+.account-reset-code {
+  max-width: 480px;
+  margin: 35px auto;
+}
+.account-reset-code .account-secret {
+  margin: 16px 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-align: center;
+  user-select: all;
+  border: 1px dashed #b1bbe5;
+}
+.account-reset-code button {
+  width: 100%;
+  margin-top: 8px;
+}
+.account-devices {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 20px;
+}
+.account-devices li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e6ecf1;
+}
+.account-devices li:first-child {
+  border-top: 0;
+}
+.account-devices strong {
+  margin-right: 8px;
+}
+.account-devices small {
+  display: block;
+  color: #647985;
+}
+.account-page .account-devices button {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .account-auth,
+  .account-reset-code {
+    margin: 12px auto;
+    padding: 22px 18px;
+  }
+  .account-page h1 {
+    font-size: 25px;
+  }
+  .account-card {
+    padding: 18px;
+  }
+  /* 16px inputs stop iOS from zooming the page when a field gains focus. */
+  .account-field input {
+    font-size: 16px;
+  }
+  .account-page .account-card form button[type="submit"] {
+    width: 100%;
+  }
+}

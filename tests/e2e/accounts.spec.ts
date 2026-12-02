@@ -7,7 +7,7 @@ import { navigate } from "./helpers/navigation";
 const require = createRequire(import.meta.url);
 const Database = require("../../server/node_modules/better-sqlite3");
 const PASSWORD = "River2026!";
-const AUDIT = "docs/design-audits/2026-11-07-accounts-release";
+const AUDIT = "docs/design-audits/2026-12-02-account-redesign";
 
 type Session = { user: { id: string } | null; csrfToken: string | null };
 const sessions = new WeakMap<Page, Session>();
@@ -55,22 +55,40 @@ async function screenshot(page: Page, name: string, mobile = false) {
     animations: "disabled",
   });
 }
-async function register(page: Page, email: string, name: string) {
+/** Test learners sign in with the part of their fixture address before the "@". */
+const handle = (identity: string) =>
+  identity.startsWith("owner@") ? identity : identity.split("@")[0];
+/** Every new sign-up or activation shows the recovery code once and waits for a confirmation. */
+async function keepCode(page: Page) {
+  await expect(
+    page.getByRole("heading", { name: "请保存你的找回码" }),
+  ).toBeVisible();
+  const code = (await page.locator("code.account-secret").textContent()) ?? "";
+  expect(code).toMatch(/^([A-Z2-9]{5}-){3}[A-Z2-9]{5}$/);
+  const enter = page.getByRole("button", { name: "进入学习", exact: true });
+  await expect(enter).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await enter.click();
+  return code;
+}
+async function register(page: Page, identity: string, name: string) {
   sessions.delete(page);
   await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
-  await page.getByRole("button", { name: "注册新账号" }).click();
-  await page.getByLabel("邮箱", { exact: true }).fill(email);
-  await page.getByLabel("称呼", { exact: true }).fill(name);
-  await page.getByLabel("密码", { exact: true }).fill(PASSWORD);
+  await page.getByRole("tab", { name: "注册", exact: true }).click();
+  await page.getByLabel("账号名", { exact: true }).fill(handle(identity));
+  await page.getByLabel("昵称（可不填）", { exact: true }).fill(name);
+  await page.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "创建账号", exact: true }).click();
+  const code = await keepCode(page);
   await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
+  return code;
 }
-async function login(page: Page, email: string) {
+async function login(page: Page, identity: string, password = PASSWORD) {
   sessions.delete(page);
   await page.goto("/");
   await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
-  await page.getByLabel("邮箱", { exact: true }).fill(email);
-  await page.getByLabel("密码", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("账号", { exact: true }).fill(handle(identity));
+  await page.getByLabel("密码", { exact: true }).fill(password);
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
 }
@@ -209,9 +227,10 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await page.getByRole("button", { name: "验证激活邀请" }).click();
   await expect(page.locator(".account-secret code")).toHaveCount(0);
   await expect(page.getByLabel("动态验证码")).toHaveCount(0);
-  await page.getByLabel("称呼", { exact: true }).fill("Release owner");
-  await page.getByLabel("设置密码").fill(PASSWORD);
+  await page.getByLabel("昵称", { exact: true }).fill("Release owner");
+  await page.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "激活账号", exact: true }).click();
+  await keepCode(page);
   await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "请保存恢复码" })).toHaveCount(
     0,
@@ -246,10 +265,8 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await page.getByRole("tab", { name: "用户", exact: true }).click();
   await page.getByRole("button", { name: "创建邀请", exact: true }).click();
   const invite = page.getByRole("dialog", { name: "创建邀请" });
-  await invite
-    .getByLabel("邮箱", { exact: true })
-    .fill("invited@accounts.example.test");
-  await invite.getByLabel("姓名", { exact: true }).fill("Invited learner");
+  await invite.getByLabel("账号名", { exact: true }).fill("invited");
+  await invite.getByLabel("昵称", { exact: true }).fill("Invited learner");
   await screenshot(page, "admin-invitation", true);
   // Expire only this isolated fixture's recent-password proof, not the login session.
   const directory = process.env.LINGOQUEST_E2E_DIR!;
@@ -291,13 +308,14 @@ test("password-only owner activation and reauthentication, admin protections, ma
   const invited = await invitedContext.newPage();
   await invited.goto(`/#/activate?token=${encodeURIComponent(invitedToken)}`);
   await invited.getByRole("button", { name: "验证激活邀请" }).click();
-  await invited.getByLabel("设置密码").fill(PASSWORD);
+  await invited.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
   await invited.getByRole("button", { name: "激活账号", exact: true }).click();
+  await keepCode(invited);
   await expect(invited.getByText("云端已同步", { exact: true })).toBeVisible();
   const invitedUser = (await api(invited, "/api/session")).data.user;
   const card = page
     .locator("article.admin-card")
-    .filter({ hasText: "invited@accounts.example.test" });
+    .filter({ has: page.locator(".admin-email", { hasText: /^invited$/ }) });
   await card.getByRole("button", { name: "撤销登录会话" }).click();
   await confirmation(page, "撤销登录会话");
   expect((await api(invited, "/api/me/progress")).status).toBe(401);
@@ -422,8 +440,9 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await admin.getByRole("button", { name: "验证激活邀请" }).click();
   await expect(admin.locator(".account-secret code")).toHaveCount(0);
   await expect(admin.getByLabel("动态验证码")).toHaveCount(0);
-  await admin.getByLabel("设置密码").fill(PASSWORD);
+  await admin.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
   await admin.getByRole("button", { name: "激活账号", exact: true }).click();
+  await keepCode(admin);
   await expect(admin.getByText("云端已同步", { exact: true })).toBeVisible();
   await expect(
     admin.getByRole("heading", { name: "请保存恢复码" }),
@@ -500,29 +519,34 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await learnerContext.close();
 });
 
-test("mobile guest entry remains usable and unavailable email/SMS is explicit", async ({
+test("mobile sign-in needs no e-mail or phone; recovery code, login name change and device list work end to end", async ({
   page,
+  browser,
 }) => {
+  // The earlier tests share this address; start with fresh rate-limit budgets in the isolated database.
+  const directory = process.env.LINGOQUEST_E2E_DIR!;
+  expect(directory).toContain("lingoquest-accounts-e2e-");
+  const limits = new Database(join(directory, "accounts.sqlite"));
+  try {
+    limits.prepare("DELETE FROM rate_limits").run();
+  } finally {
+    limits.close();
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await screenshot(page, "guest-entry", true);
   await page.getByRole("button", { name: "切换学习档案" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await screenshot(page, "guest-profiles", true);
   await page.getByRole("button", { name: "关闭档案管理" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
+  await expect(page.getByLabel("邮箱")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "邮箱验证码登录" }),
-  ).toBeDisabled();
-  await expect(page.getByText("手机验证码尚未接入。")).toBeVisible();
-  await page.getByRole("button", { name: "忘记密码", exact: true }).click();
-  await expect(
-    page.getByText("邮件服务尚未配置，请联系管理员协助重置密码。"),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "发送邮箱验证码" }),
-  ).not.toBeVisible();
+  ).toHaveCount(0);
+  await expect(page.getByText(/手机验证码/)).toHaveCount(0);
+  await screenshot(page, "login", true);
+  // No mail service is configured, so the e-mail routes stay closed.
   expect(
     (
       await api(page, "/api/auth/email/code", "POST", {
@@ -531,20 +555,89 @@ test("mobile guest entry remains usable and unavailable email/SMS is explicit", 
       })
     ).status,
   ).toBe(503);
-  await screenshot(page, "email-unavailable", true);
-  await page.getByRole("button", { name: "返回密码登录" }).click();
-  await screenshot(page, "login", true);
-  const back = page.getByRole("button", { name: "返回学习", exact: true });
-  await back.hover();
-  await expect(back).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(back).toHaveCSS("background-color", "rgb(16, 86, 66)");
-  const colors = await back.evaluate((button) => {
-    const style = getComputedStyle(button);
-    return { color: style.color, backgroundColor: style.backgroundColor };
+
+  // Registration refuses weak choices in the browser's own words, then shows the code once.
+  await page.getByRole("tab", { name: "注册", exact: true }).click();
+  await screenshot(page, "register", true);
+  await page.getByLabel("账号名", { exact: true }).fill("carol_01");
+  await page.getByLabel("设置密码", { exact: true }).fill("12345678");
+  await page.getByRole("button", { name: "创建账号", exact: true }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "创建账号", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "请保存你的找回码" }),
+  ).toBeVisible();
+  await screenshot(page, "recovery-code", true);
+  const code = await keepCode(page);
+  await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
+  sessions.delete(page);
+  const me = (await api(page, "/api/session")).data;
+  expect(me.user.username).toBe("carol_01");
+  expect(me.user.email).toBeNull();
+  expect(me.permissions).toEqual([]);
+  expect((await api(page, "/api/admin/users")).status).toBe(403);
+
+  // A second device signs in; the first sees it and signs it out.
+  const otherContext = await browser.newContext({
+    baseURL: "http://localhost:4175",
   });
-  writeFileSync(
-    `${AUDIT}/login-hover-colors.json`,
-    JSON.stringify(colors, null, 2) + "\n",
-  );
-  await screenshot(page, "login-hover", true);
+  const other = await otherContext.newPage();
+  await login(other, "carol_01");
+  await page.getByRole("button", { name: "账号与会员", exact: true }).click();
+  const devices = page.locator(".account-devices li");
+  await expect(devices).toHaveCount(2);
+  await expect(devices.filter({ hasText: "当前设备" })).toHaveCount(1);
+  await screenshot(page, "account-security", true);
+  await devices.filter({ hasNotText: "当前设备" }).getByRole("button").click();
+  await expect(devices).toHaveCount(1);
+  await other.reload();
+  await expect(
+    other.getByRole("button", { name: "登录 / 注册", exact: true }),
+  ).toBeVisible();
+
+  // Forgotten password: account name + recovery code, no administrator involved.
+  sessions.delete(page);
+  await page.getByRole("button", { name: "退出登录", exact: true }).click();
+  await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
+  await page.getByRole("button", { name: "忘记密码", exact: true }).click();
+  await page.getByLabel("账号", { exact: true }).fill("Carol_01");
+  await page
+    .getByLabel("找回码", { exact: true })
+    .fill("AAAAA-AAAAA-AAAAA-AAAAA");
+  await page.getByLabel("新密码", { exact: true }).fill("Harbor2027?");
+  await page
+    .getByRole("button", { name: "重设密码并登录", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await screenshot(page, "recover", true);
+  await page.getByLabel("找回码", { exact: true }).fill(code.toLowerCase());
+  await page
+    .getByRole("button", { name: "重设密码并登录", exact: true })
+    .click();
+  const replacement = await keepCode(page);
+  expect(replacement).not.toBe(code);
+  await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
+  sessions.delete(page);
+  await logout(page);
+  // The old password and the spent code are both dead.
+  expect(
+    (
+      await api(page, "/api/auth/login", "POST", {
+        account: "carol_01",
+        password: PASSWORD,
+      })
+    ).status,
+  ).toBe(401);
+  expect(
+    (
+      await api(page, "/api/auth/recover", "POST", {
+        account: "carol_01",
+        resetCode: code,
+        password: PASSWORD,
+      })
+    ).status,
+  ).toBe(401);
+  await login(other, "carol_01", "Harbor2027?");
+  await otherContext.close();
 });

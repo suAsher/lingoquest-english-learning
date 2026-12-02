@@ -409,7 +409,7 @@ test("expired enrollment, expired activation, invalid fields, production adapter
   assert.equal(
     (
       await h2.request("POST", "/api/auth/login", {
-        email: "invalid",
+        email: "x",
         password: "x",
       })
     ).statusCode,
@@ -471,7 +471,7 @@ test("session idle and absolute expiry follow current role and at most ten activ
     ...login.json().data,
     cookie: login.headers["set-cookie"].split(";")[0],
   };
-  h.advance(12 * 3600000 + 1);
+  h.advance(30 * 86400000 + 1);
   assert.equal(
     (await h.request("GET", "/protected", undefined, current)).statusCode,
     401,

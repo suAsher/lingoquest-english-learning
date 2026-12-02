@@ -4,6 +4,7 @@ export type AdminApi = (
   path: string,
   options?: { method?: string; body?: unknown; signal?: AbortSignal },
 ) => Promise<any>;
+export type Can = (permission: string) => boolean;
 export type AdminUser = PublicUser & {
   membership?: { planName: string; expiresAt?: string | null };
 };

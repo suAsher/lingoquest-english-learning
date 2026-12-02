@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { HttpError } from "./errors.mjs";
 import {
@@ -18,13 +18,72 @@ import {
   publicUser,
 } from "./session.mjs";
 import { registerEmailRoutes } from "./auth-email.mjs";
+import { registerAccountRoutes } from "./account.mjs";
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(254);
+const WEAK_PASSWORDS = new Set([
+  "password",
+  "password1",
+  "password123",
+  "passw0rd",
+  "qwertyuiop",
+  "qwerty123",
+  "1q2w3e4r",
+  "1qaz2wsx",
+  "abc12345",
+  "abcd1234",
+  "a1234567",
+  "a12345678",
+  "iloveyou",
+  "woaini1314",
+  "lingoquest",
+]);
+/** Long enough to resist guessing without the old 10-character hurdle; obvious choices are refused. */
 export const passwordSchema = z
   .string()
-  .min(10, "密码至少需要10个字符。")
-  .max(128);
-const nameSchema = z.string().trim().min(1).max(60);
+  .min(8)
+  .max(128)
+  .refine(
+    (value) =>
+      !/^\d+$/.test(value) &&
+      new Set(value).size >= 4 &&
+      !WEAK_PASSWORDS.has(value.toLowerCase()),
+  );
+const RESERVED_USERNAMES = new Set([
+  "admin",
+  "administrator",
+  "root",
+  "system",
+  "support",
+  "owner",
+  "superadmin",
+  "lingoquest",
+  "official",
+  "guest",
+  "null",
+  "undefined",
+]);
+/** The login name: 3–20 letters, digits or underscores, starting with a letter; case does not matter. */
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z][a-z0-9_]{2,19}$/)
+  .refine((value) => !RESERVED_USERNAMES.has(value));
+/** What a person types to sign in: their username, or the e-mail of an older account. */
+export const accountSchema = z.string().trim().toLowerCase().min(3).max(254);
+export const nameSchema = z.string().trim().min(1).max(60);
+const RESET_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+/** 20 characters without look-alikes (about 99 bits), shown once and stored only as a keyed hash. */
+export function newResetCode() {
+  const chars = Array.from(
+    { length: 20 },
+    () => RESET_ALPHABET[randomInt(RESET_ALPHABET.length)],
+  ).join("");
+  return chars.match(/.{5}/g).join("-");
+}
+export const normalizeResetCode = (value) =>
+  value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 export function parse(schema, value) {
   const result = schema.safeParse(value);
   if (!result.success)
@@ -55,10 +114,32 @@ export function initializeAuth(app, ctx) {
   const userById = (id) => db.prepare("SELECT * FROM users WHERE id=?").get(id);
   const userByEmail = (email) =>
     db.prepare("SELECT * FROM users WHERE email=?").get(email);
-  function authRate(req, email, kind = "login") {
+  const userByAccount = (account) =>
+    account.includes("@")
+      ? userByEmail(account)
+      : db.prepare("SELECT * FROM users WHERE username=?").get(account);
+  /** `subject` is whatever identifies the target: the typed account, or a signed-in user's id. */
+  function authRate(req, subject, kind = "login") {
     rate(`${kind}:ip:${req.ip}`, 40);
-    rate(`${kind}:email:${email}`, 10);
+    rate(`${kind}:email:${subject}`, 10);
   }
+  const resetHash = (code) =>
+    digest(`reset-code:${normalizeResetCode(code)}`, config.sessionSecret);
+  /** Replace the account's recovery code and hand back the only readable copy. */
+  function rotateResetCode(userId) {
+    const code = newResetCode();
+    db.prepare("UPDATE users SET reset_code_hash=? WHERE id=?").run(
+      resetHash(code),
+      userId,
+    );
+    return code;
+  }
+  const unavailable = () =>
+    new HttpError(
+      400,
+      "REGISTRATION_UNAVAILABLE",
+      "这个账号名不可用，请换一个；已有账号请直接登录。",
+    );
   async function checkPassword(user, password) {
     // The same expensive password operation runs for unknown emails to reduce account enumeration.
     const valid = await passwords.verify(
@@ -138,53 +219,70 @@ export function initializeAuth(app, ctx) {
     if (!config.registrationEnabled)
       throw new HttpError(403, "REGISTRATION_DISABLED", "暂未开放注册。");
     const input = parse(
-      z.object({
-        email: emailSchema,
-        name: nameSchema,
-        password: passwordSchema,
-      }),
+      z
+        .object({
+          username: usernameSchema.optional(),
+          // Clients cached before 0.24 register with an e-mail instead; the app no longer asks for one.
+          email: emailSchema.optional(),
+          name: nameSchema.optional(),
+          password: passwordSchema,
+        })
+        .refine((value) => value.username || (value.email && value.name)),
       req.body,
     );
-    authRate(req, input.email, "register");
+    // A separate hourly budget per address, on top of the short-window limits below.
+    rate(`signup:ip:${req.ip}`, 20, 3600000);
+    authRate(req, input.username ?? input.email, "register");
+    if (input.username && input.password.toLowerCase().includes(input.username))
+      throw new HttpError(400, "WEAK_PASSWORD", "密码不能包含账号名。");
     if (
-      input.email === config.ownerEmail?.toLowerCase() ||
-      userByEmail(input.email)
+      (input.email &&
+        (input.email === config.ownerEmail?.toLowerCase() ||
+          userByEmail(input.email))) ||
+      (input.username && userByAccount(input.username))
     )
-      throw new HttpError(
-        400,
-        "REGISTRATION_UNAVAILABLE",
-        "无法使用该注册信息，请登录或联系管理员。",
-      );
+      throw unavailable();
     const hash = await passwords.hash(input.password),
       id = randomUUID(),
       stamp = now().toISOString();
-    try {
-      db.prepare(
-        "INSERT INTO users(id,email,name,role,status,password_hash,created_at,updated_at) VALUES(?,?,?,'user','active',?,?,?)",
-      ).run(id, input.email, input.name, hash, stamp, stamp);
-    } catch (error) {
-      if (error.code?.startsWith("SQLITE_CONSTRAINT"))
-        throw new HttpError(
-          400,
-          "REGISTRATION_UNAVAILABLE",
-          "无法使用该注册信息，请登录或联系管理员。",
+    return db.transaction(() => {
+      try {
+        db.prepare(
+          "INSERT INTO users(id,email,username,name,role,status,password_hash,created_at,updated_at) VALUES(?,?,?,?,'user','active',?,?,?)",
+        ).run(
+          id,
+          input.email ?? null,
+          input.username ?? null,
+          input.name ?? input.username,
+          hash,
+          stamp,
+          stamp,
         );
-      throw error;
-    }
-    ctx.audit?.(id, "auth.register", id, {});
-    return ok(sessions.issue(userById(id), reply));
+      } catch (error) {
+        if (error.code?.startsWith("SQLITE_CONSTRAINT")) throw unavailable();
+        throw error;
+      }
+      const resetCode = rotateResetCode(id);
+      ctx.audit?.(id, "auth.register", id, {});
+      return ok({ ...sessions.issue(userById(id), reply), resetCode });
+    })();
   });
   app.post("/api/auth/login", async (req, reply) => {
     const input = parse(
-      z.object({
-        email: emailSchema,
-        password: z.string().max(128),
-        ...secondFactor,
-      }),
+      z
+        .object({
+          account: accountSchema.optional(),
+          // Clients cached before 0.24 still send "email".
+          email: accountSchema.optional(),
+          password: z.string().max(128),
+          ...secondFactor,
+        })
+        .refine((value) => value.account || value.email),
       req.body,
     );
-    authRate(req, input.email);
-    const user = userByEmail(input.email);
+    const account = input.account ?? input.email;
+    authRate(req, account);
+    const user = userByAccount(account);
     await checkPassword(user, input.password);
     return db.transaction(() => {
       const fresh = userById(user.id);
@@ -220,7 +318,7 @@ export function initializeAuth(app, ctx) {
         z.object({ password: z.string().max(128), ...secondFactor }),
         req.body,
       );
-    authRate(req, user.email, "reauth");
+    authRate(req, user.id, "reauth");
     await checkPassword(user, input.password);
     sessions.requireUser(req);
     checkMfa(userById(user.id), input);
@@ -241,7 +339,7 @@ export function initializeAuth(app, ctx) {
         }),
         req.body,
       );
-    authRate(req, user.email, "password");
+    authRate(req, user.id, "password");
     await checkPassword(user, input.currentPassword);
     const hashed = await passwords.hash(input.newPassword);
     return db.transaction(() => {
@@ -265,7 +363,12 @@ export function initializeAuth(app, ctx) {
       req.body,
     );
     const { user } = activation(input.token);
-    return ok({ email: user.email, name: user.name, role: user.role });
+    return ok({
+      email: user.email ?? null,
+      username: user.username ?? null,
+      name: user.name,
+      role: user.role,
+    });
   });
   app.post("/api/auth/activate", async (req, reply) => {
     rate(`activate:ip:${req.ip}`, 10);
@@ -289,23 +392,25 @@ export function initializeAuth(app, ctx) {
       db.prepare(
         "UPDATE activation_tokens SET used=1,mfa_secret=NULL WHERE token_hash=?",
       ).run(row.token_hash);
+      const resetCode = rotateResetCode(user.id);
       ctx.audit?.(user.id, "auth.activated", user.id, {});
       return ok({
         session: sessions.issue(userById(user.id), reply, {
           recent: user.role !== "user",
         }),
+        resetCode,
       });
     })();
   });
   app.post("/api/auth/mfa/prepare", async (req) => {
     const user = sessions.requireUser(req),
       input = parse(z.object({ password: z.string().max(128) }), req.body);
-    authRate(req, user.email, "mfa");
+    authRate(req, user.id, "mfa");
     await checkPassword(user, input.password);
     const fresh = sessions.requireUser(req);
     if (fresh.mfa_secret)
       throw new HttpError(409, "MFA_ALREADY_ENABLED", "双重验证已启用。");
-    const setup = newTotp(user.email);
+    const setup = newTotp(user.username ?? user.email);
     db.prepare(
       "UPDATE users SET mfa_pending=?,mfa_pending_expires=? WHERE id=?",
     ).run(
@@ -318,7 +423,7 @@ export function initializeAuth(app, ctx) {
   app.post("/api/auth/mfa/enable", (req) => {
     const user = sessions.requireUser(req),
       input = parse(z.object({ code: z.string().max(16) }), req.body);
-    authRate(req, user.email, "mfa-enable");
+    authRate(req, user.id, "mfa-enable");
     if (
       user.mfa_secret ||
       !user.mfa_pending ||
@@ -353,6 +458,19 @@ export function initializeAuth(app, ctx) {
     })();
     ctx.audit?.(user.id, "auth.mfa_enabled", user.id, {});
     return ok({ recoveryCodes: codes });
+  });
+  registerAccountRoutes(app, ctx, {
+    sessions,
+    rate,
+    authRate,
+    passwords,
+    checkPassword,
+    checkMfa,
+    userById,
+    userByAccount,
+    resetHash,
+    rotateResetCode,
+    ok,
   });
   registerEmailRoutes(app, ctx, {
     sessions,

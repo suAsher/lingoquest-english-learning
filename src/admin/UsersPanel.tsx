@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { AdminApi, AdminUser, OpenAction, Page, Plan } from "./types";
+import type { AdminApi, AdminUser, Can, OpenAction, Page, Plan } from "./types";
+import { accountLabel } from "../account/types";
 import {
   dateText,
   downloadJson,
   roleNames,
+  roleNotes,
   statusNames,
   summarizeProgress,
 } from "./helpers";
@@ -11,21 +13,24 @@ import { LoadingError, Pagination, useAdminData } from "./shared";
 
 const roleOptions = Object.entries(roleNames).map(([value, label]) => ({
   value,
-  label,
+  label: `${label} · ${roleNotes[value]}`,
 }));
+const USERNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
 export default function UsersPanel({
   api,
   revision,
-  superadmin,
+  can,
   currentUserId,
   open,
 }: {
   api: AdminApi;
   revision: number;
-  superadmin: boolean;
+  /** Asks the role table; the server enforces the same answers. */
+  can: Can;
   currentUserId: string;
   open: OpenAction;
 }) {
+  const manage = can("users.manage");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -44,15 +49,15 @@ export default function UsersPanel({
     open({
       title: "创建邀请",
       description:
-        "创建待激活账号，由本人使用一次性令牌设置密码。管理员不会获得用户密码。",
+        "创建待激活账号，由本人使用一次性令牌设置密码。管理员不会获得用户密码。账号名为 3–20 位字母、数字或下划线，以字母开头。",
       path: "/api/admin/users",
       method: "POST",
       reason: false,
       activation: true,
       fields: [
-        { key: "email", label: "邮箱", type: "email" },
-        { key: "name", label: "姓名" },
-        ...(superadmin
+        { key: "username", label: "账号名" },
+        { key: "name", label: "昵称" },
+        ...(can("roles.assign")
           ? [
               {
                 key: "role",
@@ -64,13 +69,20 @@ export default function UsersPanel({
             ]
           : []),
       ],
-      transform: (values) => ({ ...values, role: values.role ?? "user" }),
+      transform: (values) => {
+        const username = String(values.username ?? "").trim();
+        if (!USERNAME.test(username))
+          throw new Error(
+            "账号名需为 3–20 位字母、数字或下划线，并以字母开头。",
+          );
+        return { ...values, username, role: values.role ?? "user" };
+      },
     });
   }
   function membership(person: AdminUser) {
     open({
       title: "管理会员",
-      description: `为 ${person.email} 赠送或撤销会员。同档赠送会续期；跨档调整请先撤销现有会员。选择免费将移除剩余权益。赠送不会计入收款收入。`,
+      description: `为 ${accountLabel(person)} 赠送或撤销会员。同档赠送会续期；跨档调整请先撤销现有会员。选择免费将移除剩余权益。赠送不会计入收款收入。`,
       path: `/api/admin/users/${person.id}/membership`,
       method: "POST",
       fields: [
@@ -115,7 +127,7 @@ export default function UsersPanel({
   ) {
     open({
       title,
-      description: `${person.email}：${description}`,
+      description: `${accountLabel(person)}：${description}`,
       path: `/api/admin/users/${person.id}${suffix}`,
       method,
       body,
@@ -128,11 +140,17 @@ export default function UsersPanel({
       <div className="admin-section-heading">
         <div>
           <h2>用户管理</h2>
-          <p>管理账号、会员以及用户已经上传的学习记录。</p>
+          <p>
+            {manage
+              ? "管理账号、会员以及用户已经上传的学习记录。"
+              : "你可以查看用户资料和学习记录，并在确认本人身份后协助重置登录。"}
+          </p>
         </div>
-        <button className="admin-primary" onClick={invite}>
-          创建邀请
-        </button>
+        {manage && (
+          <button className="admin-primary" onClick={invite}>
+            创建邀请
+          </button>
+        )}
       </div>
       <form
         className="admin-search"
@@ -143,7 +161,7 @@ export default function UsersPanel({
         }}
       >
         <label>
-          搜索邮箱或姓名
+          搜索账号名、昵称或邮箱
           <input
             value={search}
             maxLength={200}
@@ -167,7 +185,7 @@ export default function UsersPanel({
                       : (statusNames[person.status] ?? person.status)}
                   </span>
                 </div>
-                <p className="admin-email">{person.email}</p>
+                <p className="admin-email">{accountLabel(person)}</p>
                 <dl>
                   <div>
                     <dt>角色</dt>
@@ -177,9 +195,15 @@ export default function UsersPanel({
                     <dt>会员</dt>
                     <dd>{person.membership?.planName ?? "免费"}</dd>
                   </div>
+                  {person.username && person.email && (
+                    <div>
+                      <dt>邮箱</dt>
+                      <dd>{person.email}</dd>
+                    </div>
+                  )}
                   <div>
-                    <dt>邮箱验证</dt>
-                    <dd>{person.emailVerified ? "已验证" : "未验证"}</dd>
+                    <dt>找回码</dt>
+                    <dd>{person.resetCodeSet ? "已设置" : "未设置"}</dd>
                   </div>
                   <div>
                     <dt>双重验证</dt>
@@ -196,16 +220,18 @@ export default function UsersPanel({
                       学习记录
                     </button>
                     <button
+                      hidden={!manage}
                       disabled={!plans.data}
                       onClick={() => membership(person)}
                     >
                       管理会员
                     </button>
                     <button
+                      hidden={!manage}
                       onClick={() =>
                         open({
                           title: "修改姓名",
-                          description: `修改 ${person.email} 的显示姓名。`,
+                          description: `修改 ${accountLabel(person)} 的显示姓名。`,
                           path: `/api/admin/users/${person.id}`,
                           method: "PATCH",
                           fields: [
@@ -216,7 +242,7 @@ export default function UsersPanel({
                     >
                       修改姓名
                     </button>
-                    {person.status === "disabled" ? (
+                    {!manage ? null : person.status === "disabled" ? (
                       <button
                         onClick={() =>
                           simple(
@@ -302,12 +328,12 @@ export default function UsersPanel({
                           重置登录邀请
                         </button>
                       )}
-                    {superadmin && (
+                    {can("roles.assign") && (
                       <button
                         onClick={() =>
                           open({
                             title: "更改角色",
-                            description: `${person.email}：角色变更会终止已有登录会话，敏感管理操作需要重新验证账号密码。`,
+                            description: `${accountLabel(person)}：角色变更会终止已有登录会话，敏感管理操作需要重新验证账号密码。`,
                             path: `/api/admin/users/${person.id}`,
                             method: "PATCH",
                             fields: [
@@ -327,11 +353,12 @@ export default function UsersPanel({
                     )}
                     <button
                       className="admin-danger"
+                      hidden={!can("users.delete")}
                       onClick={() =>
                         simple(
                           person,
                           "删除账号",
-                          "账号身份将被删除，服务器学习记录将清除，此操作无法撤销。请确认目标邮箱。",
+                          "账号身份将被删除，服务器学习记录将清除，此操作无法撤销。请确认目标账号。",
                           "DELETE",
                           "",
                           undefined,
