@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HttpError } from "./errors.mjs";
+import { randomInt, randomUUID } from "node:crypto";
 import { digest, token } from "./security.mjs";
 import {
   accountSchema,
@@ -184,16 +185,19 @@ export function registerWechatRoutes(app, ctx, tools) {
     if (!config.registrationEnabled)
       throw new HttpError(403, "REGISTRATION_DISABLED", "暂未开放注册。");
     const input = parse(
-      z.object({
-        ticket: z.string().min(20).max(128),
-        username: usernameSchema,
-        name: nameSchema.optional(),
-        password: passwordSchema,
-      }),
+      z
+        .object({
+          ticket: z.string().min(20).max(128),
+          username: usernameSchema.optional(),
+          name: nameSchema.optional(),
+          password: passwordSchema.optional(),
+        })
+        .refine((value) => Boolean(value.username) === Boolean(value.password)),
       req.body,
     );
     // Fail early on a stale ticket before the expensive password hash.
     const { openid } = spendTicket(input.ticket);
+    if (!input.username) return ok(quickAccount(req, reply, input, openid));
     const { id, resetCode } = await createAccount(req, input, (userId) => {
       const ticket = spendTicket(input.ticket);
       if (ticket.openid !== openid) throw invalidAuth();
@@ -205,6 +209,37 @@ export function registerWechatRoutes(app, ctx, tools) {
       resetCode,
     });
   });
+
+  /**
+   * One tap: an account with a generated name and no password, so WeChat is its only way in
+   * until the learner sets a web password on the "我的" page.
+   */
+  function quickAccount(req, reply, input, openid) {
+    rate(`signup:ip:${req.ip}`, 20, 3600000);
+    const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+    return db.transaction(() => {
+      const ticket = spendTicket(input.ticket);
+      if (ticket.openid !== openid) throw invalidAuth();
+      let username;
+      for (let attempt = 0; attempt < 5 && !username; attempt += 1) {
+        const candidate = `wx_${Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join("")}`;
+        if (!userByAccount(candidate)) username = candidate;
+      }
+      if (!username) throw new HttpError(503, "USERNAME_BUSY", "请稍后重试。");
+      const id = randomUUID(),
+        stamp = now().toISOString();
+      db.prepare(
+        "INSERT INTO users(id,username,name,role,status,created_at,updated_at) VALUES(?,?,?,'user','active',?,?)",
+      ).run(id, username, input.name ?? "微信学习者", stamp, stamp);
+      link(openid, id, ticket.ticket_hash);
+      ctx.audit?.(id, "auth.register_wechat", id, {});
+      return {
+        linked: true,
+        created: true,
+        ...sessions.issue(userById(id), reply),
+      };
+    })();
+  }
 
   app.get("/api/me/wechat", (req) => {
     const user = sessions.requireUser(req);
@@ -221,6 +256,12 @@ export function registerWechatRoutes(app, ctx, tools) {
   app.delete("/api/me/wechat", (req) => {
     const user = sessions.requireUser(req);
     rate(`wechat:unbind:${user.id}`, 10, 3600000);
+    if (!user.password_hash)
+      throw new HttpError(
+        409,
+        "PASSWORD_REQUIRED",
+        "这个账号只能用微信登录，请先设置网页登录密码再解除绑定。",
+      );
     db.prepare("DELETE FROM wechat_identities WHERE user_id=?").run(user.id);
     ctx.audit?.(user.id, "auth.wechat_unbound", user.id, {});
     return ok({ bound: false });

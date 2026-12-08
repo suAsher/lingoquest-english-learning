@@ -120,7 +120,10 @@ test("the web accepts every configured origin and nothing else", async (t) => {
         await call(
           "POST",
           "/api/auth/register",
-          { username: `u${origin.replace(/\W/g, "")}`.slice(0, 20), password: PASSWORD },
+          {
+            username: `u${origin.replace(/\W/g, "")}`.slice(0, 20),
+            password: PASSWORD,
+          },
           { origin, "x-lingoquest-request": "1" },
         )
       ).statusCode,
@@ -304,4 +307,81 @@ test("AI role-play is hidden from the mini program unless the owner turns it on"
     ).json().data;
     assert.equal(caps.enabled, expected);
   }
+});
+
+test("one-tap WeChat sign-in creates an account at once; a web password can be added later", async (t) => {
+  const { call } = await fixture(
+    t,
+    { LINGOQUEST_WECHAT_APPID: APPID, LINGOQUEST_WECHAT_SECRET: SECRET },
+    { "code-quick": "openid-quick", "code-quick-2": "openid-quick" },
+  );
+  const first = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-quick" })
+  ).json().data;
+  assert.equal(first.linked, false);
+  // Half a choice is refused: a password without a name, or the reverse.
+  assert.equal(
+    (
+      await call("POST", "/api/auth/wechat/register", {
+        ticket: first.ticket,
+        password: PASSWORD,
+      })
+    ).statusCode,
+    400,
+  );
+  const quick = await call("POST", "/api/auth/wechat/register", {
+    ticket: first.ticket,
+  });
+  assert.equal(quick.statusCode, 200, quick.body);
+  const session = quick.json().data;
+  assert.equal(session.created, true);
+  assert.match(session.user.username, /^wx_[a-z2-9]{8}$/);
+  assert.equal(session.user.passwordSet, false);
+  assert.equal(session.resetCode, undefined);
+  // Later visits sign straight in.
+  const again = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-quick-2" })
+  ).json().data;
+  assert.equal(again.user.id, session.user.id);
+  // Without a password the WeChat link cannot be removed (it would lock the learner out).
+  assert.equal(
+    (await call("DELETE", "/api/me/wechat", undefined, mini, session))
+      .statusCode,
+    409,
+  );
+  // Choose a web name and password once; the recovery code comes with it.
+  const set = await call(
+    "POST",
+    "/api/me/password/set",
+    { username: "Quick_One", password: PASSWORD },
+    mini,
+    session,
+  );
+  assert.equal(set.statusCode, 200, set.body);
+  assert.equal(set.json().data.user.username, "quick_one");
+  assert.equal(set.json().data.user.passwordSet, true);
+  assert.ok(set.json().data.resetCode);
+  assert.equal(
+    (
+      await call(
+        "POST",
+        "/api/me/password/set",
+        { password: "Another2027?" },
+        mini,
+        session,
+      )
+    ).statusCode,
+    409,
+  );
+  assert.equal(
+    (
+      await call(
+        "POST",
+        "/api/auth/login",
+        { account: "quick_one", password: PASSWORD },
+        web,
+      )
+    ).statusCode,
+    200,
+  );
 });

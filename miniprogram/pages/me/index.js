@@ -3,15 +3,34 @@ const progress = require("../../lib/progress");
 const config = require("../../config");
 
 Page({
-  data: { user: null, wechat: null, version: config.version, webUrl: config.webUrl, error: "" },
+  data: { user: null, wechat: null, version: config.version, webUrl: config.webUrl, error: "", username: "", password: "", busy: false },
   async onShow() {
     const user = await api.currentUser();
-    this.setData({ user });
+    this.setData({ user, username: user && user.passwordSet === false ? user.username : "" });
     if (user)
       api
         .request("/api/me/wechat")
         .then((wechat) => this.setData({ wechat }))
         .catch(() => this.setData({ wechat: null }));
+  },
+  input(event) {
+    this.setData({ [event.currentTarget.dataset.field]: event.detail.value, error: "" });
+  },
+  setPassword() {
+    if (this.data.busy) return;
+    this.setData({ busy: true, error: "" });
+    api
+      .request("/api/me/password/set", {
+        method: "POST",
+        data: { username: this.data.username.trim(), password: this.data.password },
+      })
+      .then((result) => {
+        wx.setStorageSync("lq.user", result.user);
+        this.setData({ user: { ...this.data.user, ...result.user }, password: "" });
+        wx.navigateTo({ url: `/pages/code/index?code=${encodeURIComponent(result.resetCode)}` });
+      })
+      .catch((error) => this.setData({ error: error.message }))
+      .then(() => this.setData({ busy: false }));
   },
   login() {
     wx.navigateTo({ url: "/pages/login/index" });

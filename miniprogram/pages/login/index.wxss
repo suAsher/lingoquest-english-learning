@@ -5,3 +5,5 @@
 .pw .input { padding-right: 110rpx; }
 .eye { position: absolute; right: 24rpx; top: 34rpx; color: var(--primary); font-size: 26rpx; }
 .links { display: flex; gap: 40rpx; margin-top: 28rpx; color: #2c3a62; font-size: 26rpx; }
+.quick .h1 { margin-top: 0; }
+.btn.wechat { background: #07c160; }

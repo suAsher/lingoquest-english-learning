@@ -27,3 +27,4 @@ venv/
 *.log
 *.coverage
 miniprogram/.react-stub.js
+miniprogram-preview.png

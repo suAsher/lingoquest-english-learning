@@ -82,6 +82,49 @@ export function registerAccountRoutes(app, ctx, tools) {
     return ok({ resetCode });
   });
 
+  // A one-tap WeChat account chooses its web password (and optionally a nicer name) once.
+  app.post("/api/me/password/set", async (req) => {
+    const user = sessions.requireUser(req);
+    const input = parse(
+      z.object({
+        password: passwordSchema,
+        username: usernameSchema.optional(),
+      }),
+      req.body,
+    );
+    rate(`password-set:${user.id}`, 10, 3600000);
+    if (user.password_hash)
+      throw new HttpError(
+        409,
+        "PASSWORD_ALREADY_SET",
+        "已经设置过密码，请在网页版“账号与安全”里修改。",
+      );
+    const username = input.username ?? user.username;
+    if (input.password.toLowerCase().includes(username))
+      throw new HttpError(400, "WEAK_PASSWORD", "密码不能包含账号名。");
+    const holder = userByAccount(username);
+    if (holder && holder.id !== user.id)
+      throw new HttpError(409, "USERNAME_TAKEN", "这个账号名已被使用。");
+    const hash = await passwords.hash(input.password);
+    return db.transaction(() => {
+      const fresh = sessions.requireUser(req);
+      if (fresh.password_hash)
+        throw new HttpError(409, "PASSWORD_ALREADY_SET", "已经设置过密码。");
+      try {
+        db.prepare(
+          "UPDATE users SET username=?,password_hash=?,updated_at=? WHERE id=?",
+        ).run(username, hash, now().toISOString(), user.id);
+      } catch (error) {
+        if (error.code?.startsWith("SQLITE_CONSTRAINT"))
+          throw new HttpError(409, "USERNAME_TAKEN", "这个账号名已被使用。");
+        throw error;
+      }
+      const resetCode = rotateResetCode(user.id);
+      ctx.audit?.(user.id, "auth.password_set", user.id, {});
+      return ok({ user: publicUser(userById(user.id)), resetCode });
+    })();
+  });
+
   app.post("/api/me/profile", (req) => {
     const user = sessions.requireUser(req),
       input = parse(z.object({ name: nameSchema }), req.body);

@@ -5,7 +5,7 @@ const TITLES = {
   login: "欢迎回来",
   register: "创建账号",
   recover: "用找回码重设密码",
-  wechatNew: "这个微信还没有账号",
+  wechatNew: "绑定网页账号",
 };
 
 Page({
@@ -14,7 +14,8 @@ Page({
     title: TITLES.login,
     wechat: false,
     ticket: "",
-    wechatChoice: "register",
+    wechatChoice: "bind",
+    firstVisit: false,
     account: "",
     password: "",
     name: "",
@@ -94,6 +95,16 @@ Page({
       );
     });
   },
+  quickStart() {
+    this.run(async () =>
+      this.signedIn(
+        await api.request("/api/auth/wechat/register", { method: "POST", data: { ticket: this.data.ticket } }),
+      ),
+    );
+  },
+  bindExisting() {
+    this.setData({ firstVisit: false, mode: "wechatNew", wechatChoice: "bind", title: TITLES.wechatNew, account: "", password: "" });
+  },
   wechatLogin() {
     this.run(async () => {
       const { code } = await new Promise((resolve, reject) =>
@@ -101,7 +112,8 @@ Page({
       );
       const result = await api.request("/api/auth/wechat/login", { method: "POST", data: { code } });
       if (result.linked) return this.signedIn(result);
-      this.setData({ mode: "wechatNew", title: TITLES.wechatNew, ticket: result.ticket, account: "", password: "" });
+      // First visit: one more tap starts learning; binding a web account stays one choice away.
+      this.setData({ firstVisit: true, ticket: result.ticket });
     });
   },
 });

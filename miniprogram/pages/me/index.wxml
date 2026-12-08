@@ -9,11 +9,21 @@
     <view class="h2">还没有登录</view>
     <button class="btn" bindtap="login">登录 / 注册</button>
   </view>
+  <view wx:if="{{user && user.passwordSet === false}}" class="card">
+    <view class="h2">在电脑上也能学</view>
+    <view class="muted">你用微信一键登录。设一个账号名和密码，就能在网页版登录同一个账号，学习记录同步。</view>
+    <view class="label">账号名</view>
+    <input class="input" value="{{username}}" data-field="username" bindinput="input" maxlength="20" />
+    <view class="label">网页登录密码</view>
+    <input class="input" password value="{{password}}" data-field="password" bindinput="input" maxlength="128" />
+    <view class="note">至少 8 个字符，不能是纯数字或常见密码。</view>
+    <button class="btn secondary" disabled="{{busy || !password}}" bindtap="setPassword">{{busy ? '正在保存…' : '保存'}}</button>
+  </view>
   <view wx:if="{{user && wechat && wechat.available}}" class="card">
     <view class="row"><view class="h2">微信登录</view><text class="tag">{{wechat.bound ? '已绑定' : '未绑定'}}</text></view>
     <view class="muted" wx:if="{{wechat.bound}}">这个账号可以直接用微信登录小程序。</view>
-    <view class="muted" wx:else>退出后用“微信登录”，选“绑定已有账号”即可绑定。</view>
-    <button wx:if="{{wechat.bound}}" class="btn ghost" bindtap="unbind">解除绑定</button>
+    <view class="muted" wx:else>退出后点“微信一键登录”，选“我已有网页账号，绑定它”即可绑定。</view>
+    <button wx:if="{{wechat.bound && user.passwordSet}}" class="btn ghost" bindtap="unbind">解除绑定</button>
   </view>
   <view class="card">
     <view class="h2">网页版</view>

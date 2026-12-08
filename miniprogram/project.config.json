@@ -26,7 +26,7 @@
     "enhance": true,
     "postcss": true,
     "minified": true,
-    "urlCheck": true,
+    "urlCheck": false,
     "ignoreUploadUnusedFiles": true
   },
   "condition": {},

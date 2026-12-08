@@ -128,6 +128,8 @@ export const publicUser = (row) => ({
   emailVerified: Boolean(row.email_verified),
   mfaEnabled: Boolean(row.mfa_secret),
   resetCodeSet: Boolean(row.reset_code_hash),
+  // A one-tap WeChat account has no password until the learner sets one for the web.
+  passwordSet: Boolean(row.password_hash),
   createdAt: row.created_at,
 });
 

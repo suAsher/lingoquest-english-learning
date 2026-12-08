@@ -1,11 +1,25 @@
 /**
- * Where the mini program finds the LingoQuest server. It must be an HTTPS domain that is
- * filed (ICP) and listed under 开发管理 → 服务器域名 → request 合法域名 in the mini program console.
- * While the domain is not ready, the WeChat developer tool can use the IP with
- * "不校验合法域名" ticked (development only; real phones need the domain).
+ * Where the mini program finds the LingoQuest server.
+ * - The released version uses the filed domain, which must be listed under 开发管理 → 服务器域名
+ *   (request / downloadFile 合法域名).
+ * - Development and trial builds use the server's IP address (trusted certificate), so testing
+ *   works before the filing is approved: in the developer tool tick 「不校验合法域名」, and on a
+ *   phone open 「开发调试」 from the preview's ··· menu.
  */
+const DOMAIN = "https://ashersucloud.xyz";
+const IP = "https://123.57.212.113";
+
+let env = "release";
+try {
+  env = wx.getAccountInfoSync().miniProgram.envVersion || "release";
+} catch (error) {
+  /* Outside WeChat (tests): treat as release. */
+}
+const base = env === "release" ? DOMAIN : IP;
+
 module.exports = {
-  apiBase: "https://ashersucloud.xyz",
-  webUrl: "https://ashersucloud.xyz/",
+  apiBase: base,
+  webUrl: `${base}/`,
   version: "0.25.0",
+  env,
 };

@@ -224,7 +224,7 @@ test("listening: a blind listen, the transcript and a finished episode are saved
   assert.equal(list.data.next, "work-2");
 });
 
-test("WeChat first visit creates an account; the AI entry stays hidden until the owner allows it", async (t) => {
+test("WeChat one-tap creates an account, a web password can follow; the AI entry stays hidden until the owner allows it", async (t) => {
   const env = {
     LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",
     LINGOQUEST_WECHAT_SECRET: "0123456789abcdef0123456789abcdef",
@@ -240,20 +240,13 @@ test("WeChat first visit creates an account; the AI entry stays hidden until the
   assert.equal(login.data.wechat, true);
   login.wechatLogin();
   await settle();
-  assert.equal(login.data.mode, "wechatNew");
-  login.input({
-    currentTarget: { dataset: { field: "account" } },
-    detail: { value: "wx_friend" },
-  });
-  login.input({
-    currentTarget: { dataset: { field: "password" } },
-    detail: { value: "River2026!" },
-  });
-  login.submit();
+  assert.equal(login.data.firstVisit, true);
+  login.quickStart();
   await settle();
   assert.equal(login.data.error, "");
-  assert.match(navigations.at(-1), /code=/);
-  assert.equal(storage.get("lq.user").username, "wx_friend");
+  assert.equal(navigations.at(-1), "/pages/today/index");
+  assert.match(storage.get("lq.user").username, /^wx_/);
+  assert.equal(storage.get("lq.user").passwordSet, false);
 
   const today = loadPage("today");
   await today.refresh();
@@ -265,4 +258,12 @@ test("WeChat first visit creates an account; the AI entry stays hidden until the
   await me.onShow();
   await settle();
   assert.deepEqual(me.data.wechat, { available: true, bound: true });
+  // Add a web password from "我的"; the recovery code page follows.
+  me.input({ currentTarget: { dataset: { field: "username" } }, detail: { value: "wx_friend" } });
+  me.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  me.setPassword();
+  await settle();
+  assert.equal(me.data.error, "");
+  assert.equal(me.data.user.passwordSet, true);
+  assert.match(navigations.at(-1), /code=/);
 });
