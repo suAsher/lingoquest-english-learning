@@ -22,7 +22,8 @@ systemctl daemon-reload
 systemctl enable --now lingoquest-backup.timer lingoquest-cert-renew.timer >/dev/null
 sed -i "s/^API_TAG=.*/API_TAG=$version/" "$compose/.env"
 cd "$compose"
-docker compose up -d
+# The speech checker starts only once its models are in place.
+if [ -f /opt/lingoquest/speech-models/.complete ]; then docker compose up -d; else docker compose up -d api web; fi
 docker compose exec -T web nginx -s reload
 sleep 5
 curl -fsS http://127.0.0.1:8787/api/health
