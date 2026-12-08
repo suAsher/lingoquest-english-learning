@@ -167,7 +167,8 @@ describe("RoleplayStudio", () => {
       startButtons.every((button) => (button as HTMLButtonElement).disabled),
     ).toBe(true);
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(startButtons[2]);
+    // Eight everyday scenes come first; the third workplace scene is the incident update.
+    fireEvent.click(startButtons[10]);
     await screen.findByText("What is going on?");
     expect(
       server.calls.find((call) => call.options.method === "POST")?.options.body,

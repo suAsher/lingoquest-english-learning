@@ -82,9 +82,46 @@ export function readConfig(env = process.env) {
       from: env.SMTP_FROM,
     };
   }
+  // During the move to a domain the site answers on more than one address (IP and domain).
+  const extraOrigins = (env.LINGOQUEST_EXTRA_ORIGINS ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  for (const item of extraOrigins) {
+    let extra;
+    try {
+      extra = new URL(item);
+    } catch {
+      throw new Error("LINGOQUEST_EXTRA_ORIGINS must list exact origins.");
+    }
+    if (extra.origin !== item || (production && extra.protocol !== "https:"))
+      throw new Error(
+        "Extra origins must be exact HTTP origins; production requires HTTPS.",
+      );
+  }
+  let wechat;
+  if (env.LINGOQUEST_WECHAT_APPID || env.LINGOQUEST_WECHAT_SECRET) {
+    if (
+      !/^wx[0-9a-f]{16}$/.test(env.LINGOQUEST_WECHAT_APPID ?? "") ||
+      !/^[0-9a-f]{32}$/.test(env.LINGOQUEST_WECHAT_SECRET ?? "")
+    )
+      throw new Error("WeChat mini program AppID or AppSecret is malformed.");
+    wechat = {
+      appId: env.LINGOQUEST_WECHAT_APPID,
+      secret: env.LINGOQUEST_WECHAT_SECRET,
+    };
+  }
+  const icp = (env.LINGOQUEST_ICP ?? "").trim();
+  if (icp.length > 60 || /[<>\u0000-\u001f]/.test(icp))
+    throw new Error("LINGOQUEST_ICP is not a plain filing number.");
   return {
     production,
     origin,
+    origins: [origin, ...extraOrigins],
+    wechat,
+    icp,
+    // AI in the mini program stays off until the platform's review allows it.
+    miniProgramAi: env.LINGOQUEST_LLM_MINIPROGRAM === "true",
     host,
     database,
     ownerEmail,

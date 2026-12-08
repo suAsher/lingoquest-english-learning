@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <block wx:if="{{session && !debrief}}">
+    <view class="card">
+      <view class="muted">{{scenario.goal}}</view>
+      <view class="goals"><text wx:for="{{objectives}}" wx:key="zh" class="goal {{item.met ? 'met' : ''}}">{{item.met ? '✓ ' : ''}}{{item.zh}}</text></view>
+    </view>
+    <view wx:for="{{session.turns}}" wx:key="id" id="t{{index}}" class="bubble {{item.role === 'user' ? 'me' : 'them'}}">
+      <view class="who">{{item.role === 'user' ? '我' : scenario.partner}}</view>
+      <view>{{item.text}}</view>
+    </view>
+    <view class="card" wx:if="{{session.status === 'active'}}">
+      <textarea class="input area" value="{{text}}" bindinput="input" maxlength="{{maxChars}}" placeholder="用英文回复，说不出来也可以先写半句" auto-height />
+      <button class="btn" disabled="{{busy || !text}}" bindtap="send">{{busy ? '对方正在回复…' : '发送'}}</button>
+      <button class="btn ghost" disabled="{{busy}}" bindtap="finish">结束并看建议</button>
+      <view class="note">可以用的说法：<text wx:for="{{scenario.expressions}}" wx:key="*this">{{item}}  </text></view>
+    </view>
+  </block>
+  <block wx:if="{{debrief}}">
+    <view class="card">
+      <view class="h2">这次的建议</view>
+      <view>{{debrief.summaryZh}}</view>
+    </view>
+    <view class="card" wx:if="{{debrief.suggestions.length}}">
+      <view class="h2">可以说得更好</view>
+      <view wx:for="{{debrief.suggestions}}" wx:key="original" class="tip">
+        <view class="muted">你说：{{item.original}}</view>
+        <view class="better">更自然：{{item.better}}</view>
+        <view class="note">{{item.whyZh}}</view>
+      </view>
+    </view>
+    <view class="card">
+      <view class="h2">值得记住的表达</view>
+      <view wx:for="{{debrief.expressions}}" wx:key="en" class="tip">
+        <view class="better">{{item.en}}</view>
+        <view class="muted">{{item.zh}} · {{item.example}}</view>
+      </view>
+    </view>
+  </block>
+</view>

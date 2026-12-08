@@ -68,7 +68,7 @@ export function AppSidebar({
         </button>
         <div className="sidebar-version">
           <span className="status-dot" />
-          LingoQuest v0.24.0
+          LingoQuest v0.25.0
         </div>
       </div>
     </aside>
@@ -98,7 +98,7 @@ export function AppTopbar({
       speak: "口语角",
       legacy: "课程与游戏",
       scripts: "我的讲稿",
-      roleplay: "职场对练",
+      roleplay: "AI 口语对话",
       reader: "分级朗读",
       vocab: "核心词汇",
       listen: "听力剧集",

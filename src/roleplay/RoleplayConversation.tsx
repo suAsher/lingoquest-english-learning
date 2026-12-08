@@ -129,7 +129,7 @@ export default function RoleplayConversation({
   return (
     <div className="roleplay-live">
       <header className="roleplay-brief">
-        <span className="eyebrow">职场对练</span>
+        <span className="eyebrow">AI 口语对话</span>
         <h1>{scenario.titleZh}</h1>
         <p>
           对方：<strong>{scenario.partner.name}</strong>，

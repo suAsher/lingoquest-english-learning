@@ -17,11 +17,14 @@ export async function createApp({
   now = () => new Date(),
   pronunciationFetch,
   roleplayFetch,
+  wechatFetch,
 } = {}) {
   if (config.production && pronunciationFetch)
     throw new Error("Test speech transports are disabled in production.");
   if (config.production && roleplayFetch)
     throw new Error("Test model transports are disabled in production.");
+  if (config.production && wechatFetch)
+    throw new Error("Test WeChat transports are disabled in production.");
   const db = suppliedDb ?? openDatabase(config.database);
   const app = Fastify({
     logger: false,
@@ -38,6 +41,7 @@ export async function createApp({
     audit: createAudit(db, now),
     pronunciationFetch,
     roleplayFetch,
+    wechatFetch,
   };
   const rate = createRateLimiter(ctx);
   app.decorate("context", ctx);
@@ -57,10 +61,19 @@ export async function createApp({
     reply.header("Pragma", "no-cache");
     reply.header("X-Content-Type-Options", "nosniff");
     rate(`api:${request.ip}`, 240, 60_000);
+    // The mini program has no cookies and no Origin; it signs in with a bearer token instead,
+    // and its requests never use the browser session (see session.mjs), so they cannot be forged
+    // by another site.
+    request.lingoquestClient =
+      request.headers["x-lingoquest-client"] === "miniprogram"
+        ? "miniprogram"
+        : "web";
+    const origins = config.origins ?? [config.origin];
     if (!["GET", "HEAD"].includes(request.method)) {
       if (
-        request.headers.origin !== config.origin ||
-        request.headers["x-lingoquest-request"] !== "1"
+        request.headers["x-lingoquest-request"] !== "1" ||
+        (request.lingoquestClient === "web" &&
+          !origins.includes(request.headers.origin))
       ) {
         throw new HttpError(
           403,
@@ -83,7 +96,7 @@ export async function createApp({
     initializeRoleplay(app, ctx);
     app.get("/api/health", () => {
       db.prepare("SELECT 1").get();
-      return { success: true, data: { status: "ok", version: "0.24.0" } };
+      return { success: true, data: { status: "ok", version: "0.25.0" } };
     });
     app.get("/api/config", () => {
       const payments = db
@@ -98,6 +111,8 @@ export async function createApp({
           emailOtpEnabled: ctx.auth.emailEnabled,
           smsEnabled: false,
           usernameLogin: true,
+          wechatLogin: Boolean(config.wechat),
+          icp: config.icp ?? "",
           manualPaymentsEnabled: Boolean(payments?.enabled),
           supportText: payments?.support_text || "请联系站点管理员。",
         },

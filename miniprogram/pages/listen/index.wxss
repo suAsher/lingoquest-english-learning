@@ -1,0 +1,8 @@
+.continue { background: var(--primary); color: #fff; }
+.continue .muted { color: rgba(255, 255, 255, 0.85); }
+.episodes { margin-top: 12rpx; }
+.ep { display: flex; align-items: center; gap: 18rpx; padding: 18rpx 0; border-top: 2rpx solid var(--line); }
+.ep .n { width: 48rpx; text-align: center; color: var(--muted); }
+.ep .t { flex: 1; }
+.ep .l { font-size: 22rpx; color: var(--muted); }
+.ep.done .l { color: var(--ok); font-size: 30rpx; }

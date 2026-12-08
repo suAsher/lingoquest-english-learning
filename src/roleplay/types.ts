@@ -1,5 +1,13 @@
-/** Workplace role-play. AI output is advice with quoted evidence, never a score or level. */
+/** AI role-play. AI output is advice with quoted evidence, never a score or level. */
 export type RoleplayScenarioId =
+  | "coffee-order"
+  | "ask-directions"
+  | "hotel-checkin"
+  | "new-neighbor"
+  | "doctor-visit"
+  | "return-item"
+  | "restaurant-booking"
+  | "job-interview"
   | "onboarding-call"
   | "gpu-options"
   | "incident-update"
@@ -33,6 +41,10 @@ export interface RoleplayScenario {
   starterEn: string;
   keyExpressions: string[];
   level: "A2" | "B1" | "B2";
+  /** Everyday life or the learner's workplace; decides the group and the learner's part. */
+  category: "daily" | "work";
+  /** Who the learner plays, in English, e.g. "a customer ordering coffee". */
+  learnerRoleEn: string;
 }
 
 export interface RoleplayTurn {

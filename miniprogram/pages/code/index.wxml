@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="card">
+    <view class="h1">请保存你的找回码</view>
+    <view>忘记密码时，用<text style="font-weight:700">账号名 + 找回码</text>就能自己重设密码。它只显示这一次；本站不绑定手机和邮箱，丢失后只能联系管理员协助。</view>
+    <view class="code" user-select>{{code}}</view>
+    <button class="btn secondary" bindtap="copy">复制找回码</button>
+    <checkbox-group bindchange="toggle">
+      <label class="kept"><checkbox value="kept" />我已保存找回码（截图、抄写或存入备忘录）</label>
+    </checkbox-group>
+    <button class="btn" disabled="{{!kept}}" bindtap="done">进入学习</button>
+  </view>
+</view>

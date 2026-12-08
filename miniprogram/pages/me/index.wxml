@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{user}}" class="card">
+    <view class="h1">{{user.name}}</view>
+    <view class="muted">账号：{{user.username || user.email}}</view>
+    <view class="muted" wx:if="{{user.membership}}">会员：{{user.membership.planName}}</view>
+  </view>
+  <view wx:else class="card">
+    <view class="h2">还没有登录</view>
+    <button class="btn" bindtap="login">登录 / 注册</button>
+  </view>
+  <view wx:if="{{user && wechat && wechat.available}}" class="card">
+    <view class="row"><view class="h2">微信登录</view><text class="tag">{{wechat.bound ? '已绑定' : '未绑定'}}</text></view>
+    <view class="muted" wx:if="{{wechat.bound}}">这个账号可以直接用微信登录小程序。</view>
+    <view class="muted" wx:else>退出后用“微信登录”，选“绑定已有账号”即可绑定。</view>
+    <button wx:if="{{wechat.bound}}" class="btn ghost" bindtap="unbind">解除绑定</button>
+  </view>
+  <view class="card">
+    <view class="h2">网页版</view>
+    <view class="muted">朗读校验、听写、句型和更多练习在网页版，用同一个账号登录，记录同步。改密码、找回码和设备管理也在网页版的“账号与安全”。</view>
+    <button class="btn secondary" bindtap="copyWeb">复制网页版地址</button>
+  </view>
+  <button wx:if="{{user}}" class="btn ghost" bindtap="logout">退出登录</button>
+  <view class="note center">LingoQuest 小程序 {{version}}</view>
+</view>

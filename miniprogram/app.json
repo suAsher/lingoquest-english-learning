@@ -1,0 +1,34 @@
+{
+  "pages": [
+    "pages/today/index",
+    "pages/vocab/index",
+    "pages/listen/index",
+    "pages/me/index",
+    "pages/login/index",
+    "pages/code/index",
+    "pages/episode/index",
+    "pages/ai/index",
+    "pages/chat/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f5f7fb",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "LingoQuest",
+    "backgroundColor": "#f5f7fb"
+  },
+  "tabBar": {
+    "color": "#6b7690",
+    "selectedColor": "#3f5efb",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/today/index", "text": "今天" },
+      { "pagePath": "pages/vocab/index", "text": "词汇" },
+      { "pagePath": "pages/listen/index", "text": "听力" },
+      { "pagePath": "pages/me/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

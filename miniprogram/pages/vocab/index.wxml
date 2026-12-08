@@ -1,0 +1,44 @@
+<view class="page">
+  <view wx:if="{{!signedIn && !loading}}" class="card">
+    <view class="h2">登录后开始背词</view>
+    <view class="muted">2,809 个最常用英文词，按记忆曲线安排复习，和网页版同步。</view>
+    <button class="btn" bindtap="login">登录 / 注册</button>
+  </view>
+  <view wx:elif="{{loading}}" class="muted">正在准备今天的词…</view>
+  <block wx:else>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="row minutes">
+      <text class="muted">每天</text>
+      <view wx:for="{{minuteChoices}}" wx:key="*this" class="chip {{item === minutes ? 'on' : ''}}" data-value="{{item}}" bindtap="setMinutes">{{item}} 分钟</view>
+    </view>
+    <view wx:if="{{current && current.type === 'intro'}}" class="card">
+      <view class="eyebrow">新词 · 第 {{index + 1}} / {{queue.length}} 项</view>
+      <view class="word" bindtap="playWord">{{current.word.word}}</view>
+      <view class="muted">{{current.word.ipa}} · 点单词再听一遍</view>
+      <view class="zh">{{current.word.zh}}</view>
+      <view class="example" bindtap="playExample">{{current.word.example}}</view>
+      <view class="muted">{{current.word.exampleZh}}</view>
+      <button class="btn" data-known="0" bindtap="learn">记住了，下一个</button>
+      <button class="btn ghost" data-known="1" bindtap="learn">这个词我早就会</button>
+    </view>
+    <view wx:elif="{{current}}" class="card">
+      <view class="eyebrow">第 {{index + 1}} / {{queue.length}} 项 · {{current.prompt}}</view>
+      <view wx:if="{{current.showWord}}" class="word" bindtap="playWord">{{current.word.word}}</view>
+      <view wx:if="{{current.kind === 'sound'}}" class="listen" bindtap="playWord">▶ 再听一遍</view>
+      <view wx:if="{{current.sentence}}" class="example">{{current.sentence}}</view>
+      <view wx:if="{{current.kind === 'recall' || current.kind === 'build'}}" class="zh">{{current.word.zh}}</view>
+      <view wx:for="{{current.options}}" wx:key="rank" class="option {{item.state}}" data-rank="{{item.rank}}" bindtap="pick">{{item.text}}</view>
+      <block wx:if="{{answered}}">
+        <view class="answer">{{current.word.word}} {{current.word.ipa}} · {{current.word.zh}}</view>
+        <view class="muted">{{current.word.example}}</view>
+        <button class="btn" bindtap="next">下一个</button>
+      </block>
+    </view>
+    <view wx:elif="{{done}}" class="card">
+      <view class="h2">今天的词练完了</view>
+      <view wx:if="{{summary && summary.answered}}" class="muted">答了 {{summary.answered}} 题，答对 {{summary.correct}} 题。</view>
+      <view wx:else class="muted">现在没有到期的词。明天再来，或把每天时长调大一点。</view>
+      <view class="note">{{saving ? '正在保存…' : '已同步到你的账号'}}</view>
+    </view>
+  </block>
+</view>

@@ -23,7 +23,7 @@ type View =
   | { kind: "cards" };
 
 const reasonText = {
-  not_configured: "职场对练还没有在服务器上开通，目前可以继续使用其他练习。",
+  not_configured: "AI 口语对话还没有在服务器上开通，目前可以继续使用其他练习。",
   quota_reached:
     "今天的对练次数已用完，明天再来吧。已有的复盘和表达卡仍可查看。",
 };
@@ -83,7 +83,8 @@ export default function RoleplayStudio({
       <div className="script-studio roleplay-studio">
         <Heading />
         <p className="script-note">
-          职场对练需要登录账号：对话由服务器上的模型生成。登录后即可使用；其他练习不受影响。
+          AI
+          口语对话需要登录账号：对话由服务器上的模型生成。登录后即可使用；其他练习不受影响。
         </p>
       </div>
     );
@@ -225,29 +226,41 @@ export default function RoleplayStudio({
         />
         <span>
           我知道对话文字会发送到本站服务器和模型服务处理，保存 30
-          天后自动删除。我不会输入真实客户名、合同、密钥或公司内部数据。
+          天后自动删除。我不会输入真实姓名、电话、密码、合同或公司内部数据。
         </span>
       </label>
 
-      <ul className="roleplay-scenarios">
-        {roleplayScenarios.map((scenario) => (
-          <li key={scenario.id}>
-            <h2>{scenario.titleZh}</h2>
-            <p>{scenario.goalZh}</p>
-            <small>
-              对方：{scenario.partner.name} · 难度 {scenario.level}
-            </small>
-            <button
-              type="button"
-              className="primary-button"
-              disabled={!available || !consent || starting !== null}
-              onClick={() => void start(scenario.id)}
-            >
-              {starting === scenario.id ? "正在开始…" : "开始对练"}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {(
+        [
+          ["daily", "生活场景"],
+          ["work", "职场场景"],
+        ] as const
+      ).map(([category, heading]) => (
+        <section key={category} aria-label={heading}>
+          <h2 className="roleplay-group">{heading}</h2>
+          <ul className="roleplay-scenarios">
+            {roleplayScenarios
+              .filter((scenario) => scenario.category === category)
+              .map((scenario) => (
+                <li key={scenario.id}>
+                  <h2>{scenario.titleZh}</h2>
+                  <p>{scenario.goalZh}</p>
+                  <small>
+                    对方：{scenario.partner.name} · 难度 {scenario.level}
+                  </small>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    disabled={!available || !consent || starting !== null}
+                    onClick={() => void start(scenario.id)}
+                  >
+                    {starting === scenario.id ? "正在开始…" : "开始对练"}
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
 
       {recent.length > 0 && (
         <section aria-labelledby="roleplay-recent-title">
@@ -283,7 +296,7 @@ function Heading() {
         <span className="eyebrow">
           <Briefcase size={14} aria-hidden="true" /> Workplace role-play
         </span>
-        <h1>职场对练</h1>
+        <h1>AI 口语对话</h1>
         <p>和 AI 扮演的客户或同事用英文沟通，结束后看有原话依据的建议。</p>
       </div>
     </div>

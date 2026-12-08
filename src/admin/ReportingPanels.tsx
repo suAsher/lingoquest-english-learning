@@ -8,6 +8,7 @@ type Overview = {
   orders: Record<string, number>;
   revenueCents: number;
   activeMemberships: number;
+  aiTokensThisMonth?: number;
 };
 export function OverviewPanel({
   api,
@@ -32,6 +33,10 @@ export function OverviewPanel({
               ["有效会员", result.data.activeMemberships],
               ["待核款订单", result.data.orders.submitted],
               ["已确认收款", money(result.data.revenueCents)],
+              [
+                "本月 AI 用量（tokens）",
+                (result.data.aiTokensThisMonth ?? 0).toLocaleString("zh-CN"),
+              ],
             ].map(([label, value]) => (
               <article className="admin-stat" key={label}>
                 <p>{label}</p>

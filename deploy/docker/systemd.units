@@ -1,0 +1,32 @@
+# Installed by release.sh into /etc/systemd/system. Containers restart themselves; these are
+# the two scheduled jobs around them.
+--- lingoquest-backup.service
+[Unit]
+Description=LingoQuest database backup (inside the API container)
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/lingoquest/compose/backup.sh
+--- lingoquest-backup.timer
+[Unit]
+Description=Daily LingoQuest database backup
+[Timer]
+OnCalendar=*-*-* 03:20:00
+RandomizedDelaySec=15m
+Persistent=true
+[Install]
+WantedBy=timers.target
+--- lingoquest-cert-renew.service
+[Unit]
+Description=Renew LingoQuest TLS certificates
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/lingoquest/compose/renew-certificates.sh
+--- lingoquest-cert-renew.timer
+[Unit]
+Description=Check LingoQuest certificates twice daily
+[Timer]
+OnCalendar=*-*-* 03,15:00:00
+RandomizedDelaySec=1800
+Persistent=true
+[Install]
+WantedBy=timers.target

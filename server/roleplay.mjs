@@ -34,7 +34,7 @@ const notConfigured = () =>
   new HttpError(
     503,
     "ROLEPLAY_NOT_CONFIGURED",
-    "职场对练尚未开通，目前可以继续使用其他练习。",
+    "AI 对话尚未开通，目前可以继续使用其他练习。",
   );
 const busy = () =>
   new HttpError(409, "ROLEPLAY_BUSY", "上一条回复还在处理中，请稍候。");
@@ -431,7 +431,7 @@ export function createRoleplayStore(ctx) {
           },
         };
       },
-      { ...options, timeoutMs: limits.turnTimeoutMs ?? 20000, maxTokens: 300 },
+      { ...options, timeoutMs: limits.turnTimeoutMs ?? 20000, maxTokens: 180 },
     );
   }
 
@@ -466,7 +466,7 @@ export function createRoleplayStore(ctx) {
       {
         ...options,
         timeoutMs: limits.debriefTimeoutMs ?? 45000,
-        maxTokens: 1200,
+        maxTokens: 800,
       },
     );
   }
@@ -540,8 +540,12 @@ export function initializeRoleplay(app, ctx) {
       );
     return current;
   };
-  const enabled = () => {
-    if (!ctx.config.roleplay?.enabled) throw notConfigured();
+  // The mini program only gets AI when the owner switches it on (platform review rules differ).
+  const blockedHere = (req) =>
+    req?.lingoquestClient === "miniprogram" && !ctx.config.miniProgramAi;
+  const enabled = (req) => {
+    if (!ctx.config.roleplay?.enabled || blockedHere(req))
+      throw notConfigured();
   };
   // A closed browser tab cancels the upstream call instead of spending tokens.
   async function cancellable(req, reply, run) {
@@ -563,9 +567,19 @@ export function initializeRoleplay(app, ctx) {
     }
   }
 
-  app.get("/api/me/roleplay/capabilities", (req) =>
-    ok(store.capabilities(user(req).id)),
-  );
+  app.get("/api/me/roleplay/capabilities", (req) => {
+    const caps = store.capabilities(user(req).id);
+    return ok(
+      blockedHere(req)
+        ? {
+            ...caps,
+            enabled: false,
+            reason: "not_configured",
+            remainingTurns: 0,
+          }
+        : caps,
+    );
+  });
   app.get("/api/me/roleplay/sessions", (req) =>
     ok({ items: store.list(user(req).id) }),
   );
@@ -574,7 +588,7 @@ export function initializeRoleplay(app, ctx) {
   );
   app.post("/api/me/roleplay/sessions", (req) => {
     const owner = user(req);
-    enabled();
+    enabled(req);
     const input = body(req.body, ["requestId", "scenarioId", "consentVersion"]);
     if (input.consentVersion !== ROLEPLAY_CONSENT_VERSION)
       throw new HttpError(
@@ -587,7 +601,7 @@ export function initializeRoleplay(app, ctx) {
   });
   app.post("/api/me/roleplay/sessions/:id/turns", async (req, reply) => {
     const owner = user(req);
-    enabled();
+    enabled(req);
     const input = body(req.body, [
       "requestId",
       "expectedRevision",
@@ -613,7 +627,7 @@ export function initializeRoleplay(app, ctx) {
   });
   app.post("/api/me/roleplay/sessions/:id/finish", async (req, reply) => {
     const owner = user(req);
-    enabled();
+    enabled(req);
     const input = body(req.body, ["requestId", "expectedRevision"]);
     rate(`roleplay:model:${owner.id}`, 20, 60_000);
     return ok(

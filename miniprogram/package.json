@@ -1,0 +1,5 @@
+{
+  "//": "Only tells Node (tests) that these files are CommonJS, as WeChat runs them. Not uploaded.",
+  "private": true,
+  "type": "commonjs"
+}

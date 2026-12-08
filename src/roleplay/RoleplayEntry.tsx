@@ -1,17 +1,18 @@
-import { ArrowRight, Briefcase } from "lucide-react";
+import { ArrowRight, MessagesSquare } from "lucide-react";
 
 export default function RoleplayEntry({ onOpen }: { onOpen: () => void }) {
   return (
     <button
       className="practice-review-preview"
-      aria-label="职场对练"
+      aria-label="AI 口语对话"
       onClick={onOpen}
     >
-      <Briefcase size={25} aria-hidden="true" />
+      <MessagesSquare size={25} aria-hidden="true" />
       <span>
-        <strong>职场对练</strong>
+        <strong>AI 口语对话</strong>
         <small>
-          和 AI 扮演的客户或同事用英文沟通，结束后看有原话依据的建议。
+          和 AI
+          扮演的店员、邻居、医生或同事用英文聊几句，结束后看有原话依据的建议。
         </small>
       </span>
       <ArrowRight size={19} aria-hidden="true" />

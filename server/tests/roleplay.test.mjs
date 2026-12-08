@@ -604,7 +604,8 @@ test("configuration requires complete, safe settings", () => {
   };
   const parsed = readRoleplayConfig(env, true);
   assert.equal(parsed.baseUrl, "https://api.example.test/v1");
-  assert.equal(parsed.userDailyTurns, 80);
+  assert.equal(parsed.userDailyTurns, 30);
+  assert.equal(parsed.monthlyTokens, 2_000_000);
   assert.throws(() =>
     readRoleplayConfig(
       { ...env, LINGOQUEST_LLM_BASE_URL: "http://api.example.test/v1" },
@@ -669,4 +670,21 @@ test("prompt helpers keep learner text out of the system prompt and accept plain
   );
   assert.throws(() => parseTurnResult('{"reply": ""}'));
   assert.throws(() => parseTurnResult("{not json"));
+});
+
+test("only recent turns reach the model and the system prompt stays the same across turns", async () => {
+  const { buildTurnMessages: build, HISTORY_TURNS } = await import(
+    "../roleplay-llm.mjs"
+  );
+  const scenario = findScenario("coffee-order");
+  const turns = Array.from({ length: 20 }, (_, index) => ({
+    role: index % 2 ? "partner" : "user",
+    text: `line ${index}`,
+  }));
+  const messages = build(scenario, turns);
+  assert.equal(messages.length, HISTORY_TURNS + 1);
+  assert.equal(messages.at(-1).content, "line 19");
+  assert.equal(build(scenario, turns.slice(0, 3))[0].content, messages[0].content);
+  assert.match(messages[0].content, /a customer ordering at a coffee shop/);
+  assert.doesNotMatch(messages[0].content, /account manager/);
 });

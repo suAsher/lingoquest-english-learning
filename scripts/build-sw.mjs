@@ -16,6 +16,9 @@ async function listAssets(folder, root = folder) {
         folder.endsWith("media")
       )
         return [];
+      // /content/ is the mini program's download copy of data the web app already bundles.
+      if (entry.isDirectory() && entry.name === "content" && path === join(root, "content"))
+        return [];
       if (entry.isDirectory()) return listAssets(path, root);
       if (
         !entry.isFile() ||

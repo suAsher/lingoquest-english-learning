@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="card">
+    <view class="eyebrow">LINGOQUEST · 我的账号</view>
+    <view class="h1">{{title}}</view>
+    <view wx:if="{{mode === 'login' || mode === 'register'}}" class="switch">
+      <view class="{{mode === 'login' ? 'on' : ''}}" data-mode="login" bindtap="go">登录</view>
+      <view class="{{mode === 'register' ? 'on' : ''}}" data-mode="register" bindtap="go">注册</view>
+    </view>
+    <view class="muted" wx:if="{{mode === 'register'}}">只需要账号名和密码，网页版和小程序通用。</view>
+    <view class="muted" wx:if="{{mode === 'recover'}}">输入注册时保存的找回码，直接设置新密码。</view>
+    <view class="muted" wx:if="{{mode === 'login'}}">登录后，学习记录在手机、电脑和小程序之间同步。</view>
+    <block wx:if="{{mode === 'wechatNew'}}">
+      <view class="muted">可以新建一个账号，或绑定你在网页版注册的账号。以后点“微信登录”就能直接进入。</view>
+      <view class="switch">
+        <view class="{{wechatChoice === 'register' ? 'on' : ''}}" data-choice="register" bindtap="choose">新建账号</view>
+        <view class="{{wechatChoice === 'bind' ? 'on' : ''}}" data-choice="bind" bindtap="choose">绑定已有账号</view>
+      </view>
+    </block>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+
+    <view class="label">{{mode === 'register' || (mode === 'wechatNew' && wechatChoice === 'register') ? '账号名' : '账号'}}</view>
+    <input class="input" value="{{account}}" data-field="account" bindinput="input" maxlength="254"
+      placeholder="{{mode === 'login' ? '账号名（老用户可填邮箱）' : '3–20 位字母、数字或下划线'}}" />
+    <block wx:if="{{mode === 'register' || (mode === 'wechatNew' && wechatChoice === 'register')}}">
+      <view class="label">昵称（可不填）</view>
+      <input class="input" value="{{name}}" data-field="name" bindinput="input" maxlength="60" />
+    </block>
+    <block wx:if="{{mode === 'recover'}}">
+      <view class="label">找回码</view>
+      <input class="input" value="{{resetCode}}" data-field="resetCode" bindinput="input" maxlength="64" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" />
+    </block>
+    <view class="label">{{mode === 'login' || (mode === 'wechatNew' && wechatChoice === 'bind') ? '密码' : (mode === 'recover' ? '新密码' : '设置密码')}}</view>
+    <view class="pw">
+      <input class="input" password="{{!showPassword}}" value="{{password}}" data-field="password" bindinput="input" maxlength="128" />
+      <text class="eye" bindtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</text>
+    </view>
+    <view class="note" wx:if="{{mode !== 'login' && !(mode === 'wechatNew' && wechatChoice === 'bind')}}">至少 8 个字符，不能是纯数字或常见密码，也不要包含账号名。</view>
+    <button class="btn" disabled="{{busy}}" bindtap="submit">{{busy ? '正在处理…' : (mode === 'login' ? '登录' : (mode === 'recover' ? '重设密码并登录' : (mode === 'wechatNew' && wechatChoice === 'bind' ? '绑定并登录' : '创建账号')))}}</button>
+
+    <button wx:if="{{wechat && (mode === 'login' || mode === 'register')}}" class="btn secondary" disabled="{{busy}}" bindtap="wechatLogin">微信登录</button>
+    <view class="links">
+      <text wx:if="{{mode === 'login'}}" data-mode="recover" bindtap="go">忘记密码</text>
+      <text wx:if="{{mode !== 'login' && mode !== 'register'}}" data-mode="login" bindtap="go">返回登录</text>
+    </view>
+    <view class="note" wx:if="{{mode === 'register'}}">注册后，账号信息和上传的学习进度保存在本站服务器，获授权的管理员可为提供服务查看已上传的学习记录。</view>
+  </view>
+</view>

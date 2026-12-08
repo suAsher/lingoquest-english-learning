@@ -1,0 +1,2 @@
+.agree { display: flex; gap: 12rpx; align-items: flex-start; margin-top: 20rpx; font-size: 24rpx; color: var(--muted); }
+.group { margin: 32rpx 0 16rpx; }

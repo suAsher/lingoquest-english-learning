@@ -26,3 +26,4 @@ __pycache__/
 venv/
 *.log
 *.coverage
+miniprogram/.react-stub.js

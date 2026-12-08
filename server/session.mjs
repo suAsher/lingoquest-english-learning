@@ -88,6 +88,7 @@ export function initializeAuthTables(db) {
 /** A short, non-identifying label such as "iPhone · Safari" for the device list. */
 export function deviceLabel(agent) {
   const ua = typeof agent === "string" ? agent.slice(0, 400) : "";
+  if (/miniProgram/i.test(ua)) return "微信小程序";
   const system = /iPhone/.test(ua)
     ? "iPhone"
     : /iPad/.test(ua)
@@ -153,7 +154,12 @@ export function createSessionService(ctx) {
       );
       lastCleanup = +now();
     }
-    const raw = request.cookies?.[config.cookieName];
+    const raw =
+      request.lingoquestClient === "miniprogram"
+        ? /^Bearer ([A-Za-z0-9_-]{20,128})$/.exec(
+            request.headers.authorization ?? "",
+          )?.[1]
+        : request.cookies?.[config.cookieName];
     if (typeof raw !== "string" || raw.length > 128) return null;
     const session = db
       .prepare("SELECT * FROM sessions WHERE token_hash=? AND expires_at>?")
@@ -185,6 +191,8 @@ export function createSessionService(ctx) {
     if (request.headers["x-account-id"] !== auth.user.id)
       throw new HttpError(409, "ACCOUNT_CHANGED", "账号已切换，请刷新页面。");
     if (
+      // A bearer token is never sent automatically, so it needs no CSRF token.
+      request.lingoquestClient !== "miniprogram" &&
       !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
       !safeEqual(request.headers["x-csrf-token"] ?? "", csrf(auth.raw))
     ) {
@@ -245,8 +253,14 @@ export function createSessionService(ctx) {
       new Date(+stamp + maxAge * 1000).toISOString(),
       stamp.toISOString(),
       reauthUntil,
-      deviceLabel(reply.request?.headers?.["user-agent"]),
+      deviceLabel(
+        reply.request?.lingoquestClient === "miniprogram"
+          ? "miniProgram"
+          : reply.request?.headers?.["user-agent"],
+      ),
     );
+    if (reply.request?.lingoquestClient === "miniprogram")
+      return { ...data(user, raw, reauthUntil), sessionToken: raw };
     reply.setCookie(config.cookieName, raw, { ...cookieOptions, maxAge });
     return data(user, raw, reauthUntil);
   }

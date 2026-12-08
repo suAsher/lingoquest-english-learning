@@ -1,0 +1,19 @@
+<view class="page">
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{next}}" class="card continue" data-id="{{next}}" bindtap="open">
+    <view class="h2">继续听</view>
+    <view class="muted">从你上次停下的地方接着来</view>
+  </view>
+  <view wx:if="{{!signedIn}}" class="notice">登录后可以记录听过的剧集，并和网页版同步。</view>
+  <view wx:for="{{stories}}" wx:for-item="story" wx:key="id" class="card">
+    <view class="row"><view class="h2">{{story.titleZh}}</view><text class="tag">{{story.done}}/{{story.total}}</text></view>
+    <view class="muted">{{story.titleEn}} · {{story.introZh}}</view>
+    <view class="episodes">
+      <view wx:for="{{story.episodes}}" wx:key="id" class="ep {{item.done ? 'done' : ''}}" data-id="{{item.id}}" bindtap="open">
+        <text class="n">{{item.n}}</text>
+        <text class="t">{{item.titleZh}}</text>
+        <text class="l">{{item.done ? '✓' : item.level}}</text>
+      </view>
+    </view>
+  </view>
+</view>

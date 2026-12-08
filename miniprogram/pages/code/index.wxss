@@ -1,0 +1,2 @@
+.code { margin: 32rpx 0 8rpx; padding: 28rpx; text-align: center; font-family: Menlo, monospace; font-size: 36rpx; font-weight: 700; letter-spacing: 2rpx; background: #f2f7fa; border: 2rpx dashed #b1bbe5; border-radius: 20rpx; }
+.kept { display: flex; gap: 12rpx; align-items: flex-start; margin-top: 28rpx; font-size: 26rpx; }

@@ -1,0 +1,18 @@
+<view class="page">
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{caps && !caps.enabled}}" class="notice">{{caps.reason === 'quota_reached' ? '今天的对话次数已用完，明天再来。' : 'AI 对话暂未在小程序开放，可以在网页版使用。'}}</view>
+  <view wx:if="{{caps && caps.enabled}}" class="card">
+    <view class="muted">今天还可以发送 {{caps.remainingTurns}} 次回复，每次对话最多 {{caps.maxUserTurns}} 轮。对话由 AI 生成，仅供练习参考。</view>
+    <checkbox-group bindchange="agree">
+      <label class="agree"><checkbox value="ok" />我知道对话文字会发送到本站服务器和模型服务处理，保存 30 天后自动删除；我不会输入真实姓名、电话、密码等个人信息。</label>
+    </checkbox-group>
+  </view>
+  <block wx:for="{{groups}}" wx:for-item="group" wx:key="title">
+    <view class="h2 group">{{group.title}}</view>
+    <view wx:for="{{group.items}}" wx:key="id" class="card">
+      <view class="row"><view class="h2">{{item.title}}</view><text class="tag">{{item.level}}</text></view>
+      <view class="muted">{{item.goal}}</view>
+      <button class="btn secondary" disabled="{{!caps || !caps.enabled || !consent || busy}}" data-id="{{item.id}}" bindtap="start">{{busy === item.id ? '正在开始…' : '和 ' + item.partner + ' 对话'}}</button>
+    </view>
+  </block>
+</view>

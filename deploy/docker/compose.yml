@@ -1,0 +1,47 @@
+# LingoQuest production stack. All services use the host network so the API and the speech
+# checker stay on 127.0.0.1 (never exposed); only nginx listens publicly on 80/443.
+# Images are built on the server by deploy/docker/release.sh; data lives outside containers.
+name: lingoquest
+services:
+  api:
+    image: lingoquest-api:${API_TAG:?set API_TAG}
+    network_mode: host
+    env_file: /etc/lingoquest/api.env
+    volumes:
+      - /var/lib/lingoquest:/var/lib/lingoquest
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  speech:
+    image: lingoquest-speech:${SPEECH_TAG:?set SPEECH_TAG}
+    network_mode: host
+    volumes:
+      - /opt/lingoquest/speech-models:/models:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # The models need about 1.1 GB; swap absorbs peaks on this 2 GB machine.
+    mem_limit: 1400m
+    memswap_limit: 2400m
+    cpus: 1.6
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  web:
+    image: nginx:1.28-alpine
+    network_mode: host
+    volumes:
+      - /opt/lingoquest/compose/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /opt/lingoquest/compose/sites:/etc/nginx/lingoquest:ro
+      - /var/www/lingoquest:/var/www/lingoquest:ro
+      - /var/www/lingoquest-acme:/var/www/lingoquest-acme:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/log/lingoquest-nginx:/var/log/nginx
+    restart: unless-stopped
+    depends_on: [api]

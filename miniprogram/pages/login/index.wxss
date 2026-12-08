@@ -1,0 +1,7 @@
+.switch { display: flex; background: #eef1f6; border-radius: 18rpx; padding: 6rpx; margin: 20rpx 0 12rpx; }
+.switch view { flex: 1; text-align: center; padding: 16rpx 0; border-radius: 14rpx; color: #51626e; }
+.switch .on { background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 2rpx 8rpx rgba(23, 43, 58, 0.12); }
+.pw { position: relative; }
+.pw .input { padding-right: 110rpx; }
+.eye { position: absolute; right: 24rpx; top: 34rpx; color: var(--primary); font-size: 26rpx; }
+.links { display: flex; gap: 40rpx; margin-top: 28rpx; color: #2c3a62; font-size: 26rpx; }

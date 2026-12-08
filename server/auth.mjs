@@ -19,6 +19,7 @@ import {
 } from "./session.mjs";
 import { registerEmailRoutes } from "./auth-email.mjs";
 import { registerAccountRoutes } from "./account.mjs";
+import { registerWechatRoutes } from "./wechat.mjs";
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(254);
 const WEAK_PASSWORDS = new Set([
@@ -206,30 +207,11 @@ export function initializeAuth(app, ctx) {
     if (!row || user?.status !== "pending") throw invalidActivation();
     return { row, user };
   }
-  const ok = (data) => ({ success: true, data });
-  ctx.auth = {
-    requireUser: sessions.requireUser,
-    requireAdmin: sessions.requireAdmin,
-    publicUser,
-    issueActivation,
-    revokeSessions: sessions.revokeSessions,
-  };
-  app.get("/api/session", (req) => ok(sessions.discover(req)));
-  app.post("/api/auth/register", async (req, reply) => {
-    if (!config.registrationEnabled)
-      throw new HttpError(403, "REGISTRATION_DISABLED", "暂未开放注册。");
-    const input = parse(
-      z
-        .object({
-          username: usernameSchema.optional(),
-          // Clients cached before 0.24 register with an e-mail instead; the app no longer asks for one.
-          email: emailSchema.optional(),
-          name: nameSchema.optional(),
-          password: passwordSchema,
-        })
-        .refine((value) => value.username || (value.email && value.name)),
-      req.body,
-    );
+  /**
+   * Checks, hashes and inserts a learner account; `extra` runs inside the same transaction
+   * (for example to link a WeChat identity). Returns the new id and its one-time recovery code.
+   */
+  async function createAccount(req, input, extra = () => {}) {
     // A separate hourly budget per address, on top of the short-window limits below.
     rate(`signup:ip:${req.ip}`, 20, 3600000);
     authRate(req, input.username ?? input.email, "register");
@@ -262,10 +244,38 @@ export function initializeAuth(app, ctx) {
         if (error.code?.startsWith("SQLITE_CONSTRAINT")) throw unavailable();
         throw error;
       }
+      extra(id);
       const resetCode = rotateResetCode(id);
       ctx.audit?.(id, "auth.register", id, {});
-      return ok({ ...sessions.issue(userById(id), reply), resetCode });
+      return { id, resetCode };
     })();
+  }
+  const ok = (data) => ({ success: true, data });
+  ctx.auth = {
+    requireUser: sessions.requireUser,
+    requireAdmin: sessions.requireAdmin,
+    publicUser,
+    issueActivation,
+    revokeSessions: sessions.revokeSessions,
+  };
+  app.get("/api/session", (req) => ok(sessions.discover(req)));
+  app.post("/api/auth/register", async (req, reply) => {
+    if (!config.registrationEnabled)
+      throw new HttpError(403, "REGISTRATION_DISABLED", "暂未开放注册。");
+    const input = parse(
+      z
+        .object({
+          username: usernameSchema.optional(),
+          // Clients cached before 0.24 register with an e-mail instead; the app no longer asks for one.
+          email: emailSchema.optional(),
+          name: nameSchema.optional(),
+          password: passwordSchema,
+        })
+        .refine((value) => value.username || (value.email && value.name)),
+      req.body,
+    );
+    const { id, resetCode } = await createAccount(req, input);
+    return ok({ ...sessions.issue(userById(id), reply), resetCode });
   });
   app.post("/api/auth/login", async (req, reply) => {
     const input = parse(
@@ -458,6 +468,17 @@ export function initializeAuth(app, ctx) {
     })();
     ctx.audit?.(user.id, "auth.mfa_enabled", user.id, {});
     return ok({ recoveryCodes: codes });
+  });
+  registerWechatRoutes(app, ctx, {
+    sessions,
+    rate,
+    authRate,
+    checkPassword,
+    checkMfa,
+    userById,
+    userByAccount,
+    createAccount,
+    ok,
   });
   registerAccountRoutes(app, ctx, {
     sessions,

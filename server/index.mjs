@@ -14,5 +14,5 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 await app.listen({ host: config.host, port: config.port });
 process.stdout.write(
-  `LingoQuest API 0.14.0 listening on ${config.host}:${config.port}\n`,
+  `LingoQuest API listening on ${config.host}:${config.port}\n`,
 );

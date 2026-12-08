@@ -10,10 +10,10 @@ export function readRoleplayConfig(env, production) {
   if (![undefined, "false", "true"].includes(env.LINGOQUEST_LLM_ENABLED))
     throw new Error("Invalid role-play enable setting.");
   const enabled = env.LINGOQUEST_LLM_ENABLED === "true";
-  const userDailyTurns = limit(env.LINGOQUEST_LLM_USER_DAILY_TURNS, 80, 1000);
+  const userDailyTurns = limit(env.LINGOQUEST_LLM_USER_DAILY_TURNS, 30, 1000);
   const monthlyTokens = limit(
     env.LINGOQUEST_LLM_MONTHLY_TOKENS,
-    3_000_000,
+    2_000_000,
     1_000_000_000,
   );
   if (![undefined, "false", "true"].includes(env.LINGOQUEST_LLM_JSON_MODE))

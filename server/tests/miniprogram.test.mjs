@@ -1,0 +1,307 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createApp } from "../app.mjs";
+import { readConfig } from "../config.mjs";
+
+const PASSWORD = "River2026!";
+const APPID = "wx0123456789abcdef";
+const SECRET = "0123456789abcdef0123456789abcdef";
+const mini = {
+  "x-lingoquest-client": "miniprogram",
+  "x-lingoquest-request": "1",
+};
+const web = { origin: "http://localhost:4173", "x-lingoquest-request": "1" };
+
+async function fixture(t, env = {}, openids = {}) {
+  const calls = [];
+  const app = await createApp({
+    config: {
+      ...readConfig({
+        LINGOQUEST_DATABASE: ":memory:",
+        LINGOQUEST_EXTRA_ORIGINS: "http://localhost:5173",
+        ...env,
+      }),
+      testPasswordHasher: {
+        hash: async (value) => `test:${value}`,
+        verify: async (value, hash) => hash === `test:${value}`,
+      },
+    },
+    wechatFetch: async (url) => {
+      const parsed = new URL(url);
+      calls.push(parsed);
+      const openid = openids[parsed.searchParams.get("js_code")];
+      return new Response(
+        JSON.stringify(
+          openid ? { openid, session_key: "k" } : { errcode: 40029 },
+        ),
+      );
+    },
+  });
+  t.after(() => app.close());
+  const call = (method, url, payload, headers = mini, session) =>
+    app.inject({
+      method,
+      url,
+      payload,
+      headers: {
+        ...headers,
+        ...(session
+          ? {
+              authorization: `Bearer ${session.sessionToken}`,
+              "x-account-id": session.user.id,
+            }
+          : {}),
+      },
+    });
+  return { app, call, calls };
+}
+
+test("the mini program signs in with a bearer token and never touches browser cookies", async (t) => {
+  const { call } = await fixture(t);
+  const registered = await call("POST", "/api/auth/register", {
+    username: "asher",
+    password: PASSWORD,
+  });
+  assert.equal(registered.statusCode, 200, registered.body);
+  assert.equal(registered.headers["set-cookie"], undefined);
+  const session = registered.json().data;
+  assert.match(session.sessionToken, /^[\w-]{40,}$/);
+  const me = await call("GET", "/api/session", undefined, mini, session);
+  assert.equal(me.json().data.user.username, "asher");
+  // Writes need no CSRF token with a bearer token, but still need the account header.
+  const write = await call(
+    "POST",
+    "/api/me/profile",
+    { name: "小苏" },
+    mini,
+    session,
+  );
+  assert.equal(write.statusCode, 200, write.body);
+  const devices = (
+    await call("GET", "/api/me/sessions", undefined, mini, session)
+  ).json().data.items;
+  assert.equal(devices[0].device, "微信小程序");
+  // A web request carrying the token as a cookie-less header is not a session.
+  const asWeb = await call("GET", "/api/session", undefined, {}, session);
+  assert.equal(asWeb.json().data.user, null);
+  // A mini program request is never authenticated by a cookie.
+  const login = await call(
+    "POST",
+    "/api/auth/login",
+    { account: "asher", password: PASSWORD },
+    web,
+  );
+  const cookie = login.headers["set-cookie"].split(";")[0];
+  const sneaky = await call("GET", "/api/session", undefined, {
+    ...mini,
+    cookie,
+  });
+  assert.equal(sneaky.json().data.user, null);
+  assert.equal(
+    (await call("POST", "/api/auth/logout", {}, mini, session)).statusCode,
+    200,
+  );
+  assert.equal(
+    (await call("GET", "/api/session", undefined, mini, session)).json().data
+      .user,
+    null,
+  );
+});
+
+test("the web accepts every configured origin and nothing else", async (t) => {
+  const { call } = await fixture(t);
+  for (const [origin, status] of [
+    ["http://localhost:4173", 200],
+    ["http://localhost:5173", 200],
+    ["https://evil.test", 403],
+  ])
+    assert.equal(
+      (
+        await call(
+          "POST",
+          "/api/auth/register",
+          { username: `u${origin.replace(/\W/g, "")}`.slice(0, 20), password: PASSWORD },
+          { origin, "x-lingoquest-request": "1" },
+        )
+      ).statusCode,
+      status,
+      origin,
+    );
+  assert.throws(() =>
+    readConfig({
+      LINGOQUEST_DATABASE: ":memory:",
+      LINGOQUEST_EXTRA_ORIGINS: "http://a.test/path",
+    }),
+  );
+});
+
+test("WeChat sign-in stays closed until the AppID and secret are configured", async (t) => {
+  const { call, app } = await fixture(t);
+  assert.equal(
+    (await call("POST", "/api/auth/wechat/login", { code: "code-0001" }))
+      .statusCode,
+    503,
+  );
+  assert.equal(
+    (await app.inject("/api/config")).json().data.wechatLogin,
+    false,
+  );
+  assert.throws(() =>
+    readConfig({
+      LINGOQUEST_DATABASE: ":memory:",
+      LINGOQUEST_WECHAT_APPID: "wx123",
+      LINGOQUEST_WECHAT_SECRET: SECRET,
+    }),
+  );
+});
+
+test("first WeChat visit gets a ticket to create or bind an account; later visits sign straight in", async (t) => {
+  const { call, calls, app } = await fixture(
+    t,
+    { LINGOQUEST_WECHAT_APPID: APPID, LINGOQUEST_WECHAT_SECRET: SECRET },
+    {
+      "code-new": "openid-new",
+      "code-old": "openid-old",
+      "code-new-2": "openid-new",
+    },
+  );
+  assert.equal((await app.inject("/api/config")).json().data.wechatLogin, true);
+  assert.equal(
+    (await call("POST", "/api/auth/wechat/login", { code: "code-new" }, web))
+      .statusCode,
+    400,
+  );
+  assert.equal(
+    (await call("POST", "/api/auth/wechat/login", { code: "code-bad1" }))
+      .statusCode,
+    401,
+  );
+  const first = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-new" })
+  ).json().data;
+  assert.equal(first.linked, false);
+  assert.equal(calls[0].searchParams.get("appid"), APPID);
+  const created = await call("POST", "/api/auth/wechat/register", {
+    ticket: first.ticket,
+    username: "wx_learner",
+    password: PASSWORD,
+  });
+  assert.equal(created.statusCode, 200, created.body);
+  assert.ok(created.json().data.resetCode);
+  assert.equal(created.json().data.user.username, "wx_learner");
+  // The ticket is spent.
+  assert.equal(
+    (
+      await call("POST", "/api/auth/wechat/register", {
+        ticket: first.ticket,
+        username: "other1",
+        password: PASSWORD,
+      })
+    ).statusCode,
+    400,
+  );
+  const again = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-new-2" })
+  ).json().data;
+  assert.equal(again.linked, true);
+  assert.equal(again.user.username, "wx_learner");
+  assert.ok(again.sessionToken);
+  // The same account also signs in on the web with its password.
+  assert.equal(
+    (
+      await call(
+        "POST",
+        "/api/auth/login",
+        { account: "wx_learner", password: PASSWORD },
+        web,
+      )
+    ).statusCode,
+    200,
+  );
+
+  // Another WeChat binds to an existing web account after proving the password.
+  await call(
+    "POST",
+    "/api/auth/register",
+    { username: "webby", password: PASSWORD },
+    web,
+  );
+  const ticket = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-old" })
+  ).json().data.ticket;
+  assert.equal(
+    (
+      await call("POST", "/api/auth/wechat/bind", {
+        ticket,
+        account: "webby",
+        password: "wrong-pass-1",
+      })
+    ).statusCode,
+    401,
+  );
+  assert.equal(
+    (
+      await call("POST", "/api/auth/wechat/bind", {
+        ticket,
+        account: "wx_learner",
+        password: PASSWORD,
+      })
+    ).statusCode,
+    409,
+  );
+  const bound = await call("POST", "/api/auth/wechat/bind", {
+    ticket,
+    account: "webby",
+    password: PASSWORD,
+  });
+  assert.equal(bound.statusCode, 200, bound.body);
+  const session = bound.json().data;
+  assert.deepEqual(
+    (await call("GET", "/api/me/wechat", undefined, mini, session)).json().data,
+    { available: true, bound: true },
+  );
+  assert.equal(
+    (await call("DELETE", "/api/me/wechat", undefined, mini, session))
+      .statusCode,
+    200,
+  );
+  assert.equal(
+    (await call("POST", "/api/auth/wechat/login", { code: "code-old" })).json()
+      .data.linked,
+    false,
+  );
+});
+
+test("AI role-play is hidden from the mini program unless the owner turns it on", async (t) => {
+  const env = {
+    LINGOQUEST_LLM_ENABLED: "true",
+    LINGOQUEST_LLM_BASE_URL: "http://llm.test/v1",
+    LINGOQUEST_LLM_API_KEY: "secret-key-123",
+    LINGOQUEST_LLM_MODEL: "deepseek-chat",
+  };
+  for (const [flag, expected] of [
+    [undefined, false],
+    ["true", true],
+  ]) {
+    const { call } = await fixture(
+      t,
+      flag ? { ...env, LINGOQUEST_LLM_MINIPROGRAM: flag } : env,
+    );
+    const session = (
+      await call("POST", "/api/auth/register", {
+        username: "talker",
+        password: PASSWORD,
+      })
+    ).json().data;
+    const caps = (
+      await call(
+        "GET",
+        "/api/me/roleplay/capabilities",
+        undefined,
+        mini,
+        session,
+      )
+    ).json().data;
+    assert.equal(caps.enabled, expected);
+  }
+});

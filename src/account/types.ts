@@ -46,6 +46,9 @@ export interface AccountConfig {
   smsEnabled: false;
   manualPaymentsEnabled: boolean;
   supportText: string;
+  /** Mainland ICP filing number, shown in the footer once the domain is filed. */
+  icp?: string;
+  wechatLogin?: boolean;
 }
 export interface Plan {
   id: string;

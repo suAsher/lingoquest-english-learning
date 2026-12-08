@@ -1,0 +1,35 @@
+<view class="page">
+  <block wx:if="{{!user && !loading}}">
+    <view class="card hero">
+      <view class="eyebrow">LINGOQUEST</view>
+      <view class="h1">每天一点，听懂、会说</view>
+      <view class="muted">核心词汇、剧集听力，和网页版共用一个账号与学习记录。</view>
+      <button class="btn" bindtap="login">登录 / 注册</button>
+    </view>
+  </block>
+  <block wx:elif="{{user}}">
+    <view class="eyebrow">你好，{{user.name}}</view>
+    <view class="h1">今天的练习</view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="card" bindtap="vocab" wx:if="{{vocab}}">
+      <view class="row"><view class="h2">核心词汇</view><text class="tag">{{vocab.known}} 词已学</text></view>
+      <view class="stats">
+        <view class="stat"><text class="n">{{vocab.reviews}}</text><text class="t">待复习</text></view>
+        <view class="stat"><text class="n">{{vocab.fresh}}</text><text class="t">新词</text></view>
+      </view>
+      <button class="btn">{{vocab.reviews + vocab.fresh > 0 ? '开始背词' : '今天的词练完了'}}</button>
+    </view>
+    <view class="card" bindtap="listen">
+      <view class="row"><view class="h2">剧集听力</view><text class="tag" wx:if="{{listen}}">已完成 {{listen.done}} 集</text></view>
+      <view wx:if="{{listen}}"><view class="muted">{{listen.story}}</view><view>{{listen.title}}</view></view>
+      <view wx:else class="muted">所有剧集都听完了，可以回头重听。</view>
+      <button class="btn secondary">继续听</button>
+    </view>
+    <view class="card" wx:if="{{ai}}" bindtap="ai">
+      <view class="h2">AI 口语对话</view>
+      <view class="muted">和 AI 扮演的店员、邻居或同事聊几句，结束后看建议。今天还能发 {{aiLeft}} 次。</view>
+      <button class="btn secondary">开始对话</button>
+    </view>
+  </block>
+  <view wx:else class="muted">正在加载…</view>
+</view>
