@@ -2,6 +2,10 @@
 FROM python:3.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 \
     LINGOQUEST_SPEECH_MODELS=/models
+# espeak-ng gives the expected pronunciation of the reference text.
+RUN sed -i 's#deb.debian.org#mirrors.aliyun.com#g' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update -qq && apt-get install -y -qq --no-install-recommends espeak-ng >/dev/null \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY speech-worker/requirements.lock.txt ./
 RUN pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple/ -r requirements.lock.txt
