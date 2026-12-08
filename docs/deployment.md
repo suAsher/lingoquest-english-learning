@@ -10,9 +10,10 @@
 
 **2026-12-08。** 站点 `b701d99ac2af1610`，API `lingoquest-api:0.26.2-84989fe2`。全部测试通过。
 
-- 《用户协议》《隐私政策》：`src/legal/content.ts` 一处维护，网页 `/legal/terms.html`、`/legal/privacy.html`，小程序“我的”可查看。网页注册须勾选同意；小程序首次微信登录弹窗同意、账号注册须勾选。运营者联系方式由 `LINGOQUEST_CONTACT` 提供（待填）。文本需运营者审阅，不构成法律意见。
+- 《用户协议》《隐私政策》：`src/legal/content.ts` 一处维护，网页 `/legal/terms.html`、`/legal/privacy.html`，小程序“我的”可查看。网页注册须勾选同意；小程序首次微信登录弹窗同意、账号注册须勾选。运营者联系方式由 `LINGOQUEST_CONTACT` 提供，目前不公开（页面显示“暂未公开”）。文本需运营者审阅，不构成法律意见。
 - 系统自检（每 5 分钟）：容器、公网 HTTPS、证书剩余天数、磁盘、内存、本地/异地备份是否新鲜、AI 月度额度 80%。结果写入 `/var/lib/lingoquest/health-status.json`，管理后台概览显示“系统自检”；配置 `/etc/lingoquest/alert.env` 的 `LINGOQUEST_ALERT_WEBHOOK`（Server酱/企业微信/钉钉/飞书）后，出问题、持续 6 小时、恢复时推送。已验证能发现故障并在恢复后清除。
-- 异地加密备份：每天 03:50 把最新备份用 AES-256 加密后上传到 OSS `oss://ashersu-lingoquest-backup/lingoquest`（北京，私有，阻止公共访问，本地冗余），保留 30 天。服务器已装 ossutil 1.7.19、已生成加密密钥 `/etc/lingoquest/backup.key`。**待运营者创建只限该 Bucket 的 RAM 子账号 AccessKey 并写入 `/etc/lingoquest/backup.env` 后生效。**
+- 异地加密备份：每天 03:50 把最新备份用 AES-256 加密后上传到 OSS `oss://ashersu-lingoquest-backup/lingoquest`（北京，私有，阻止公共访问，本地冗余），保留 30 天。服务器已装 ossutil 1.7.19、已生成加密密钥 `/etc/lingoquest/backup.key`。已生效：服务器通过实例 RAM 角色 `LingoQuestBackupRole`（只挂了策略 `LingoQuestBackupOSS`，仅限该 Bucket 的读写列删）上传，走北京内网，服务器上不存任何 AccessKey。首次上传成功，并下载、解密、校验通过（完整性 ok，3 个账号）。
+- 告警渠道：Server酱推送到微信，测试消息已送达。
 - 外部拨测（服务器整机宕机时提醒）：阿里云“站点监控”已并入单独计费的云拨测，未开通。
 
 ## v0.26.1 小程序测试版开放 AI、AI 内容标识

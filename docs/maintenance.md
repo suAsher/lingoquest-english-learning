@@ -56,8 +56,8 @@
 - [ ] 上传小程序正式版本，你在后台提交审核。
 
 **你来做（随时可以）**
-- [ ] 异地备份：创建只限 `ashersu-lingoquest-backup` 的 RAM 子账号 AccessKey，用命令写入服务器；把 `/etc/lingoquest/backup.key` 抄一份到密码管理器。
-- [ ] 审阅《用户协议》《隐私政策》，提供联系方式（填 `LINGOQUEST_CONTACT`）。
+- [ ] 把异地备份的加密密钥 `/etc/lingoquest/backup.key` 抄一份到密码管理器（服务器整体丢失时恢复要用）。
+- [ ] 审阅《用户协议》《隐私政策》；正式上线前补一个联系方式（填服务器 `LINGOQUEST_CONTACT`，目前显示“暂未公开”）。
 - [ ] 小程序备案（小程序后台单独提交，个人主体也需要）。
 - [ ] 隐私保护指引：补上 `docs/miniprogram-privacy.md` 里的联系方式，核对后填到小程序后台。
 - [ ] 换掉聊天里出现过的密钥：DeepSeek key、小程序 AppSecret（自己写进服务器，命令见 `.claude/skills/lingoquest-server`），并在 DeepSeek 控制台设消费上限。
