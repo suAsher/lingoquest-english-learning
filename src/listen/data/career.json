@@ -1,0 +1,2270 @@
+{
+ "id": "career",
+ "titleZh": "职场进阶",
+ "titleEn": "Moving Up at Work",
+ "introZh": "Chen Yu 刚被提拔为一家跨国公司的项目负责人。从启动会、和客户谈截止日期，到面对预算削减、客户投诉和绩效面谈，跟着她学会在职场上得体又自信地说英语。",
+ "characters": [
+  {
+   "id": "chenyu",
+   "name": "Chen Yu",
+   "roleZh": "刚升职的中国项目负责人",
+   "voice": "Samantha"
+  },
+  {
+   "id": "helen",
+   "name": "Helen",
+   "roleZh": "要求严格但公正的总监",
+   "voice": "Karen"
+  },
+  {
+   "id": "fiona",
+   "name": "Fiona",
+   "roleZh": "客户方的项目经理",
+   "voice": "Moira"
+  },
+  {
+   "id": "arjun",
+   "name": "Arjun",
+   "roleZh": "年轻的团队成员",
+   "voice": "Rishi"
+  }
+ ],
+ "episodes": [
+  {
+   "n": 1,
+   "titleZh": "项目启动会",
+   "titleEn": "The Kick-off Meeting",
+   "level": "L3",
+   "sceneZh": "Chen Yu 刚升任项目负责人，第一次主持新项目的启动会。总监 Helen 和同事 Arjun 都在场。",
+   "sceneEn": "Chen Yu, newly promoted to project lead, runs her first kick-off meeting for a new project with her director Helen and teammate Arjun.",
+   "lines": [
+    {
+     "who": "helen",
+     "en": "Right, let's get started. As you all know, Chen Yu is now leading the Harbour Lane project. Chen Yu, over to you.",
+     "zh": "好，我们开始吧。大家都知道，Chen Yu 现在负责 Harbour Lane 项目。Chen Yu，交给你了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Thanks, Helen. First of all, I'm really excited to be working with all of you on this.",
+     "zh": "谢谢你，Helen。首先，能和大家一起做这个项目，我真的很兴奋。"
+    },
+    {
+     "who": "chenyu",
+     "en": "The client wants a new booking app for their hotels, and they're hoping to launch it in March.",
+     "zh": "客户想为他们的酒店做一个新的订房应用，希望在三月上线。"
+    },
+    {
+     "who": "arjun",
+     "en": "March? That sounds pretty tight. Have we agreed on the scope yet?",
+     "zh": "三月？听起来时间挺紧的。我们确定项目范围了吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Not yet. That's one of the things I'd like us to sort out this week.",
+     "zh": "还没有。这正是我希望我们这周解决的事情之一。"
+    },
+    {
+     "who": "helen",
+     "en": "Good. From my point of view, the scope is the biggest risk. Don't let it grow without a fight.",
+     "zh": "很好。在我看来，项目范围是最大的风险。别轻易让它不断扩大。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Understood. I'll set up a call with Fiona, their project manager, to go through the details.",
+     "zh": "明白。我会和他们的项目经理 Fiona 约个电话，把细节过一遍。"
+    },
+    {
+     "who": "arjun",
+     "en": "Who's going to take care of the payment part? Last time it held everything up.",
+     "zh": "支付那部分谁来负责？上次就是它拖慢了所有进度。"
+    },
+    {
+     "who": "chenyu",
+     "en": "I was wondering if you could look into that, Arjun. You know the old system better than anyone.",
+     "zh": "Arjun，我在想你能不能研究一下这块。你比谁都了解旧系统。"
+    },
+    {
+     "who": "arjun",
+     "en": "Sure, I can do that. I'll put together a list of the main problems by Friday.",
+     "zh": "当然，没问题。我周五前整理一份主要问题的清单。"
+    },
+    {
+     "who": "helen",
+     "en": "And Chen Yu, I'd like a short update from you every Monday. Nothing fancy, just the key points.",
+     "zh": "还有，Chen Yu，我希望你每周一给我一份简短的进度汇报。不用太花哨，讲重点就行。"
+    },
+    {
+     "who": "chenyu",
+     "en": "No problem. I'll send it round before the weekly meeting.",
+     "zh": "没问题。我会在周会前发给大家。"
+    },
+    {
+     "who": "helen",
+     "en": "Great. Any other questions? No? Then let's get to work.",
+     "zh": "很好。还有别的问题吗？没有？那我们开工吧。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "这个新项目是做什么的？",
+     "promptEn": "What is the new project?",
+     "options": [
+      "为酒店做一个新的订房应用",
+      "为公司设计新的办公室",
+      "给酒店员工做培训"
+     ],
+     "optionsEn": [
+      "A new booking app for hotels",
+      "A new office design for the company",
+      "Training for hotel staff"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “The client wants a new booking app for their hotels”，客户要的是酒店订房应用。"
+    },
+    {
+     "promptZh": "Chen Yu 请 Arjun 做什么？",
+     "promptEn": "What does Chen Yu ask Arjun to do?",
+     "options": [
+      "研究支付部分的问题",
+      "给客户打电话",
+      "每周一写进度汇报"
+     ],
+     "optionsEn": [
+      "Look into the payment part",
+      "Call the client",
+      "Write an update every Monday"
+     ],
+     "answer": 0,
+     "whyZh": "Arjun 问支付部分谁负责，Chen Yu 说 “I was wondering if you could look into that, Arjun.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "booking",
+      "launch"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "scope",
+      "risk"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "wondering",
+      "system"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I was wondering if you could ...",
+     "zh": "非常礼貌的请求方式，比 Can you ... 更委婉，适合对同事、上级或客户提要求。",
+     "examples": [
+      {
+       "en": "I was wondering if you could send me the slides before lunch.",
+       "zh": "不知道你能不能在午饭前把幻灯片发给我。"
+      },
+      {
+       "en": "I was wondering if you could join the call on Thursday.",
+       "zh": "不知道你周四能不能参加电话会议。"
+      },
+      {
+       "en": "I was wondering if you could check these numbers for me.",
+       "zh": "不知道你能不能帮我核对一下这些数字。"
+      }
+     ]
+    },
+    {
+     "en": "From my point of view, ...",
+     "zh": "“在我看来……”，用来表达个人观点，语气客观、不强硬。",
+     "examples": [
+      {
+       "en": "From my point of view, the timeline is the main problem.",
+       "zh": "在我看来，时间安排是主要问题。"
+      },
+      {
+       "en": "From my point of view, we need one more tester.",
+       "zh": "在我看来，我们还需要一名测试人员。"
+      },
+      {
+       "en": "From my point of view, the client is being reasonable.",
+       "zh": "在我看来，客户的要求是合理的。"
+      }
+     ]
+    },
+    {
+     "en": "I'll put together ...",
+     "zh": "put together 表示“整理、汇总、准备（一份材料）”，职场中很常用。",
+     "examples": [
+      {
+       "en": "I'll put together a short report for the team.",
+       "zh": "我会给团队整理一份简短的报告。"
+      },
+      {
+       "en": "Can you put together a plan for next month?",
+       "zh": "你能做一份下个月的计划吗？"
+      },
+      {
+       "en": "We put together a list of questions for the client.",
+       "zh": "我们整理了一份要问客户的问题清单。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "kick-off meeting",
+     "zh": "项目启动会"
+    },
+    {
+     "term": "scope",
+     "zh": "（项目）范围"
+    },
+    {
+     "term": "tight",
+     "zh": "（时间）紧的"
+    },
+    {
+     "term": "sort out",
+     "zh": "解决，理清"
+    },
+    {
+     "term": "look into",
+     "zh": "调查，研究"
+    },
+    {
+     "term": "hold up",
+     "zh": "拖延，耽误"
+    },
+    {
+     "term": "put together",
+     "zh": "整理，汇总"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titleZh": "和客户谈截止日期",
+   "titleEn": "Negotiating the Deadline",
+   "level": "L3",
+   "sceneZh": "客户项目经理 Fiona 打来电话，说董事会想加一个会员积分功能，但上线日期不变。Chen Yu 需要和她谈判。",
+   "sceneEn": "Fiona, the client's project manager, calls to say her board wants a loyalty points feature without moving the launch date. Chen Yu has to negotiate.",
+   "lines": [
+    {
+     "who": "fiona",
+     "en": "Thanks for making time, Chen Yu. I'll get straight to the point: our board wants a loyalty points feature as well.",
+     "zh": "谢谢你抽时间，Chen Yu。我直说吧：我们董事会还想加一个会员积分功能。"
+    },
+    {
+     "who": "chenyu",
+     "en": "I see. That's a big addition. Is the March launch date still fixed?",
+     "zh": "明白了。这可是个大改动。三月的上线日期还是不能变吗？"
+    },
+    {
+     "who": "fiona",
+     "en": "Ideally, yes. March is when our spring campaign starts.",
+     "zh": "最好是不变。我们的春季推广活动三月开始。"
+    },
+    {
+     "who": "chenyu",
+     "en": "I understand why that matters. To be honest, though, we can't add loyalty points and still hit March without cutting corners.",
+     "zh": "我理解这为什么重要。不过说实话，要加积分功能还要赶上三月，我们只能偷工减料。"
+    },
+    {
+     "who": "fiona",
+     "en": "Hmm. I was afraid you'd say that. What are my options?",
+     "zh": "嗯，我就担心你会这么说。那我有哪些选择？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Well, as I see it, there are two. We launch the core app in March and add loyalty points in a second phase, around May.",
+     "zh": "嗯，在我看来有两个。三月先上线核心功能，积分功能放到第二阶段，大概五月。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Or we push the whole launch back to mid-April and deliver everything together.",
+     "zh": "或者把整个上线推迟到四月中旬，所有功能一起交付。"
+    },
+    {
+     "who": "fiona",
+     "en": "The campaign can't really move. Would you be willing to start some of the loyalty work early?",
+     "zh": "推广活动基本没法改期。你们愿意提前开始一部分积分功能的工作吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "We could do the design work in February, provided we get your final requirements by the end of this month.",
+     "zh": "我们可以二月做设计工作，前提是这个月底前拿到你们的最终需求。"
+    },
+    {
+     "who": "fiona",
+     "en": "That's doable. I'll talk to the board and get back to you on Thursday.",
+     "zh": "这个可以做到。我跟董事会谈一下，周四给你回复。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Perfect. I'll send you a short summary of what we agreed after this call.",
+     "zh": "太好了。通话结束后我会把我们商定的内容简要总结发给你。"
+    },
+    {
+     "who": "fiona",
+     "en": "Thanks. I appreciate you being so straight with me.",
+     "zh": "谢谢。我很感谢你对我这么坦诚。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Of course. It's better to raise these things now than to have surprises later.",
+     "zh": "应该的。现在把问题提出来，总比以后出意外好。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Fiona 的董事会想要什么？",
+     "promptEn": "What does Fiona's board want?",
+     "options": [
+      "增加会员积分功能",
+      "把上线推迟到五月",
+      "换一个项目经理"
+     ],
+     "optionsEn": [
+      "To add a loyalty points feature",
+      "To move the launch to May",
+      "To change the project manager"
+     ],
+     "answer": 0,
+     "whyZh": "Fiona 一开头就说 “our board wants a loyalty points feature as well.”"
+    },
+    {
+     "promptZh": "Chen Yu 提前开始设计工作的条件是什么？",
+     "promptEn": "What does Chen Yu need before starting the design work early?",
+     "options": [
+      "月底前拿到客户的最终需求",
+      "客户多付一笔钱",
+      "推广活动改到四月"
+     ],
+     "optionsEn": [
+      "The client's final requirements by the end of the month",
+      "Extra money from the client",
+      "The campaign moved to April"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “provided we get your final requirements by the end of this month.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "honest",
+      "corners"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "core",
+      "phase"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "provided",
+      "requirements"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "To be honest, ...",
+     "zh": "“说实话……”，在说出对方可能不爱听的话之前用，显得坦诚又不生硬。",
+     "examples": [
+      {
+       "en": "To be honest, I don't think we can finish by Friday.",
+       "zh": "说实话，我觉得我们周五前做不完。"
+      },
+      {
+       "en": "To be honest, the first design was better.",
+       "zh": "说实话，第一版设计更好。"
+      },
+      {
+       "en": "To be honest, we need more people on this project.",
+       "zh": "说实话，这个项目需要更多人手。"
+      }
+     ]
+    },
+    {
+     "en": "Would you be willing to ...?",
+     "zh": "“你愿意……吗？”，谈判中提出让步请求时很礼貌的问法。",
+     "examples": [
+      {
+       "en": "Would you be willing to share the costs?",
+       "zh": "你们愿意分摊费用吗？"
+      },
+      {
+       "en": "Would you be willing to move the meeting to Monday?",
+       "zh": "你愿意把会议改到周一吗？"
+      },
+      {
+       "en": "Would you be willing to sign a two-year contract?",
+       "zh": "你们愿意签两年的合同吗？"
+      }
+     ]
+    },
+    {
+     "en": "..., provided (that) ...",
+     "zh": "provided 表示“前提是、只要”，用来给承诺加上条件。",
+     "examples": [
+      {
+       "en": "We can start next week, provided the budget is approved.",
+       "zh": "只要预算批下来，我们下周就能开始。"
+      },
+      {
+       "en": "I'm happy to help, provided I get the files today.",
+       "zh": "只要今天拿到文件，我很乐意帮忙。"
+      },
+      {
+       "en": "The price stays the same, provided you order before May.",
+       "zh": "只要你们五月前下单，价格不变。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "get straight to the point",
+     "zh": "开门见山，直说"
+    },
+    {
+     "term": "loyalty points",
+     "zh": "会员积分"
+    },
+    {
+     "term": "hit a deadline",
+     "zh": "赶上截止日期"
+    },
+    {
+     "term": "cut corners",
+     "zh": "偷工减料，走捷径"
+    },
+    {
+     "term": "push back",
+     "zh": "推迟"
+    },
+    {
+     "term": "get back to someone",
+     "zh": "（稍后）回复某人"
+    },
+    {
+     "term": "doable",
+     "zh": "可行的，做得到的"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titleZh": "跨时区的电话会",
+   "titleEn": "A Call Across Time Zones",
+   "level": "L3",
+   "sceneZh": "Chen Yu 在伦敦，Fiona 在多伦多。因为夏令时调整，Chen Yu 记错了时间，电话会一开始就很不顺。",
+   "sceneEn": "Chen Yu is in London and Fiona is in Toronto. The clocks have just changed, Chen Yu gets the time wrong, and the call starts badly.",
+   "lines": [
+    {
+     "who": "fiona",
+     "en": "Hello? Chen Yu? I've been waiting for almost twenty minutes.",
+     "zh": "喂？Chen Yu？我已经等了快二十分钟了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Fiona, I'm so sorry. The clocks changed here last weekend, and I got the time wrong.",
+     "zh": "Fiona，真的很抱歉。我们这边上周末调了时间，我把时间搞错了。"
+    },
+    {
+     "who": "fiona",
+     "en": "Ah, that explains it. Well, we're here now. Let's make the most of it.",
+     "zh": "啊，原来如此。好吧，反正现在人到了，我们抓紧时间吧。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Thank you. Sorry, you're breaking up a bit. Could you say that again?",
+     "zh": "谢谢。抱歉，你的声音有点断断续续。能再说一遍吗？"
+    },
+    {
+     "who": "fiona",
+     "en": "I said, let's make the most of it. Can you hear me now?",
+     "zh": "我说，我们抓紧时间吧。现在能听到吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Yes, much better. So, I wanted to go over the test results from last week.",
+     "zh": "能，好多了。那么，我想过一下上周的测试结果。"
+    },
+    {
+     "who": "fiona",
+     "en": "Before we do, I have to say my team's a bit frustrated. They feel they're always the last to know.",
+     "zh": "在那之前，我得说我的团队有点不满。他们觉得自己总是最后一个知道消息的。"
+    },
+    {
+     "who": "chenyu",
+     "en": "That's fair, and thanks for telling me. What exactly have they missed?",
+     "zh": "这么说有道理，谢谢你告诉我。他们具体错过了什么？"
+    },
+    {
+     "who": "fiona",
+     "en": "The new login screen. They only found out about it from a screenshot.",
+     "zh": "新的登录页面。他们是从一张截图上才知道的。"
+    },
+    {
+     "who": "chenyu",
+     "en": "You're right, that shouldn't have happened. Going forward, I'll copy your team on every design change.",
+     "zh": "你说得对，这本不该发生。以后每次设计改动，我都会抄送给你的团队。"
+    },
+    {
+     "who": "fiona",
+     "en": "That would really help. And could we fix a regular time that works for both of us?",
+     "zh": "那会很有帮助。另外，我们能定一个双方都方便的固定时间吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "How about Tuesdays at three my time? That's ten in the morning for you.",
+     "zh": "每周二我这边下午三点怎么样？你那边是上午十点。"
+    },
+    {
+     "who": "fiona",
+     "en": "Tuesdays at ten work for me. Let's put it in the calendar right now.",
+     "zh": "周二十点我可以。我们现在就把它放进日历吧。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Done. And I've set two clocks on my screen, so this won't happen again.",
+     "zh": "好了。我还在屏幕上设了两个时钟，这种事不会再发生了。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Chen Yu 为什么迟到了？",
+     "promptEn": "Why was Chen Yu late for the call?",
+     "options": [
+      "当地调了时间，她记错了时间",
+      "她的电脑坏了",
+      "她在开另一个会"
+     ],
+     "optionsEn": [
+      "The clocks changed and she got the time wrong",
+      "Her computer broke",
+      "She was in another meeting"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “The clocks changed here last weekend, and I got the time wrong.”"
+    },
+    {
+     "promptZh": "Fiona 的团队为什么不满？",
+     "promptEn": "Why is Fiona's team frustrated?",
+     "options": [
+      "他们从截图才知道新的登录页面",
+      "测试结果很差",
+      "会议总是太长"
+     ],
+     "optionsEn": [
+      "They learned about the new login screen from a screenshot",
+      "The test results were bad",
+      "Meetings are always too long"
+     ],
+     "answer": 0,
+     "whyZh": "Fiona 说团队总是最后知道，“They only found out about it from a screenshot.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "clocks",
+      "wrong"
+     ]
+    },
+    {
+     "line": 3,
+     "blanks": [
+      "breaking",
+      "again"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "forward",
+      "design"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Let's make the most of ...",
+     "zh": "make the most of 表示“充分利用”，常用来把不顺的局面往好的方向带。",
+     "examples": [
+      {
+       "en": "We only have thirty minutes, so let's make the most of it.",
+       "zh": "我们只有三十分钟，好好利用吧。"
+      },
+      {
+       "en": "Let's make the most of the time we have left.",
+       "zh": "我们好好利用剩下的时间吧。"
+      },
+      {
+       "en": "Try to make the most of your week in the head office.",
+       "zh": "尽量充分利用你在总部的那一周。"
+      }
+     ]
+    },
+    {
+     "en": "That shouldn't have happened.",
+     "zh": "shouldn't have + 过去分词，表示“本不该……（但发生了）”，用来坦率承认错误。",
+     "examples": [
+      {
+       "en": "You're right, we shouldn't have changed it without asking.",
+       "zh": "你说得对，我们不该没问就改了。"
+      },
+      {
+       "en": "I shouldn't have sent the file so late.",
+       "zh": "我不该那么晚才发文件。"
+      },
+      {
+       "en": "That email shouldn't have gone to the whole team.",
+       "zh": "那封邮件本不该发给整个团队。"
+      }
+     ]
+    },
+    {
+     "en": "Going forward, I'll ...",
+     "zh": "going forward 表示“今后、从现在起”，常在道歉后承诺改进。",
+     "examples": [
+      {
+       "en": "Going forward, I'll send the agenda a day early.",
+       "zh": "以后我会提前一天发会议议程。"
+      },
+      {
+       "en": "Going forward, we'll test every change on Fridays.",
+       "zh": "今后我们每周五测试所有改动。"
+      },
+      {
+       "en": "Going forward, please copy me on these emails.",
+       "zh": "以后这些邮件请抄送给我。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "time zone",
+     "zh": "时区"
+    },
+    {
+     "term": "the clocks change",
+     "zh": "（夏令时）调整时间"
+    },
+    {
+     "term": "break up",
+     "zh": "（通话）断断续续"
+    },
+    {
+     "term": "make the most of",
+     "zh": "充分利用"
+    },
+    {
+     "term": "the last to know",
+     "zh": "最后一个知道的人"
+    },
+    {
+     "term": "going forward",
+     "zh": "今后，从现在起"
+    },
+    {
+     "term": "copy someone on",
+     "zh": "（邮件）抄送某人"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titleZh": "给新人反馈",
+   "titleEn": "Giving Feedback",
+   "level": "L3",
+   "sceneZh": "Arjun 的支付问题报告写得很好，但晚交了两天，而且没有提前说。Chen Yu 找他单独谈谈。",
+   "sceneEn": "Arjun's payment report is excellent, but it came in two days late without warning. Chen Yu has a one-to-one chat with him.",
+   "lines": [
+    {
+     "who": "chenyu",
+     "en": "Arjun, have you got ten minutes? I'd like to have a quick chat about the payment report.",
+     "zh": "Arjun，你有十分钟吗？我想简单聊聊支付报告的事。"
+    },
+    {
+     "who": "arjun",
+     "en": "Sure. Is something wrong with it?",
+     "zh": "当然。报告有什么问题吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Not at all. Actually, the report itself is excellent. The way you mapped out the old system saved us days.",
+     "zh": "完全没有。其实报告本身非常好。你把旧系统梳理得那么清楚，帮我们省了好几天。"
+    },
+    {
+     "who": "arjun",
+     "en": "Oh, thanks. That's good to hear.",
+     "zh": "哦，谢谢。听你这么说真好。"
+    },
+    {
+     "who": "chenyu",
+     "en": "There's one thing I'd like you to work on, though. It came in two days late, and I didn't know until Friday afternoon.",
+     "zh": "不过有一点我希望你改进。报告晚交了两天，而我直到周五下午才知道。"
+    },
+    {
+     "who": "arjun",
+     "en": "Yeah, sorry. I kept finding new problems, and I didn't want to send something half-finished.",
+     "zh": "嗯，抱歉。我一直在发现新问题，不想交一个半成品。"
+    },
+    {
+     "who": "chenyu",
+     "en": "I get that. But if you'd told me on Wednesday, I could have moved things around.",
+     "zh": "我理解。但如果你周三就告诉我，我本可以调整一下安排。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Next time, could you give me a heads-up as soon as you think something might slip?",
+     "zh": "下次只要你觉得什么事可能会延误，能不能尽早跟我打个招呼？"
+    },
+    {
+     "who": "arjun",
+     "en": "Okay. I guess I was worried it would look like I couldn't cope.",
+     "zh": "好的。我想我当时是担心那样会显得我应付不来。"
+    },
+    {
+     "who": "chenyu",
+     "en": "It's the opposite, really. Flagging a problem early shows you're on top of your work.",
+     "zh": "其实恰恰相反。早点提出问题，说明你对自己的工作心里有数。"
+    },
+    {
+     "who": "arjun",
+     "en": "That makes sense. Should I send you a quick message, or bring it up in the stand-up?",
+     "zh": "有道理。我应该给你发个消息，还是在站会上提出来？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Either is fine. A short message is usually quicker.",
+     "zh": "都可以。发个短消息通常更快。"
+    },
+    {
+     "who": "arjun",
+     "en": "Got it. Thanks for being so clear about it.",
+     "zh": "明白了。谢谢你说得这么清楚。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Thanks for listening. And seriously, great work on the content.",
+     "zh": "谢谢你听我说。说真的，报告内容做得很棒。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Chen Yu 认为报告的主要问题是什么？",
+     "promptEn": "What is the main problem Chen Yu talks about?",
+     "options": [
+      "报告晚交了，而且没有提前告诉她",
+      "报告里的数据有错误",
+      "报告写得太短了"
+     ],
+     "optionsEn": [
+      "It was late and Arjun didn't warn her",
+      "The data in it was wrong",
+      "It was too short"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “It came in two days late, and I didn't know until Friday afternoon.”"
+    },
+    {
+     "promptZh": "Chen Yu 希望 Arjun 下次怎么做？",
+     "promptEn": "What does Chen Yu want Arjun to do next time?",
+     "options": [
+      "一觉得可能延误就提前告诉她",
+      "每天加班完成工作",
+      "只交完全完成的工作"
+     ],
+     "optionsEn": [
+      "Tell her early if something might slip",
+      "Work late every day",
+      "Only hand in finished work"
+     ],
+     "answer": 0,
+     "whyZh": "她说 “could you give me a heads-up as soon as you think something might slip?”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "excellent",
+      "mapped"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "heads",
+      "slip"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "opposite",
+      "early"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "There's one thing I'd like you to work on.",
+     "zh": "先肯定，再用这句引出需要改进的地方，语气友好又直接。",
+     "examples": [
+      {
+       "en": "There's one thing I'd like you to work on: your emails are too long.",
+       "zh": "有一点我希望你改进：你的邮件写得太长了。"
+      },
+      {
+       "en": "There's one thing we need to change before the launch.",
+       "zh": "上线前有一件事我们需要改。"
+      },
+      {
+       "en": "Your talk was great, but there's one thing I'd add.",
+       "zh": "你的发言很棒，不过有一点我想补充。"
+      }
+     ]
+    },
+    {
+     "en": "If you'd told me ..., I could have ...",
+     "zh": "虚拟语气：“如果你当时……，我本可以……”，指出过去可以做得更好的地方，不带指责。",
+     "examples": [
+      {
+       "en": "If you'd asked me earlier, I could have helped.",
+       "zh": "如果你早点问我，我本可以帮忙的。"
+      },
+      {
+       "en": "If we'd known about the problem, we could have fixed it.",
+       "zh": "如果我们早知道这个问题，本可以把它修好。"
+      },
+      {
+       "en": "If she'd called, I could have changed the plan.",
+       "zh": "如果她打了电话，我本可以改计划。"
+      }
+     ]
+    },
+    {
+     "en": "Could you give me a heads-up ...?",
+     "zh": "heads-up 是“提前通知、提个醒”，非常口语化的职场说法。",
+     "examples": [
+      {
+       "en": "Could you give me a heads-up before the client calls?",
+       "zh": "客户打电话之前，你能先跟我说一声吗？"
+      },
+      {
+       "en": "Thanks for the heads-up about the meeting.",
+       "zh": "谢谢你提醒我开会的事。"
+      },
+      {
+       "en": "Just a heads-up: the office is closed on Monday.",
+       "zh": "提醒一下：办公室周一不开门。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "feedback",
+     "zh": "反馈，意见"
+    },
+    {
+     "term": "map out",
+     "zh": "详细规划，梳理"
+    },
+    {
+     "term": "heads-up",
+     "zh": "提前通知，提醒"
+    },
+    {
+     "term": "slip",
+     "zh": "（进度）延误"
+    },
+    {
+     "term": "cope",
+     "zh": "应付，处理"
+    },
+    {
+     "term": "flag",
+     "zh": "提出，标记（问题）"
+    },
+    {
+     "term": "on top of",
+     "zh": "掌控，对……心中有数"
+    },
+    {
+     "term": "stand-up",
+     "zh": "站会（每日简短例会）"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titleZh": "预算被砍了",
+   "titleEn": "The Budget Cut",
+   "level": "L3",
+   "sceneZh": "Helen 带来坏消息：项目预算被削减了百分之二十。她和 Chen Yu、Arjun 一起讨论哪些功能可以砍掉。",
+   "sceneEn": "Helen brings bad news: the project budget has been cut by twenty percent. She, Chen Yu and Arjun discuss what they can drop.",
+   "lines": [
+    {
+     "who": "helen",
+     "en": "Chen Yu, I'm afraid I've got some bad news. Finance has cut our budget by twenty percent.",
+     "zh": "Chen Yu，恐怕我有个坏消息。财务部把我们的预算砍了百分之二十。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Twenty percent? That's a lot. Is it final?",
+     "zh": "百分之二十？这可不少。已经定了吗？"
+    },
+    {
+     "who": "helen",
+     "en": "It is, unfortunately. So we need to decide what we can drop without upsetting the client.",
+     "zh": "很遗憾，定了。所以我们得决定砍掉哪些东西，又不惹客户不高兴。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Okay. Off the top of my head, the in-app chat feature is the obvious one. Hardly anyone used it in the old app.",
+     "zh": "好。我第一反应是应用内聊天功能，这个最明显。旧应用里几乎没人用它。"
+    },
+    {
+     "who": "helen",
+     "en": "Agreed. What else?",
+     "zh": "同意。还有呢？"
+    },
+    {
+     "who": "arjun",
+     "en": "Could I suggest something? Instead of rebuilding payments from scratch, we could keep the old module and just clean it up.",
+     "zh": "我能提个建议吗？与其从头重建支付系统，我们可以保留旧模块，只做一些整理。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Would that cause problems later on?",
+     "zh": "那以后会不会出问题？"
+    },
+    {
+     "who": "arjun",
+     "en": "There's a small risk, but it would save about six weeks of work.",
+     "zh": "有一点风险，但能省下大约六周的工作量。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Six weeks is huge. I think it's worth it, as long as we test it properly.",
+     "zh": "六周可不少。我觉得值得，只要我们好好测试。"
+    },
+    {
+     "who": "helen",
+     "en": "What about the loyalty points? The client's board pushed hard for that.",
+     "zh": "那会员积分呢？客户的董事会可是极力要求的。"
+    },
+    {
+     "who": "chenyu",
+     "en": "We have to keep it. If we drop it, we'll lose their trust. I'd rather cut the tablet version for now.",
+     "zh": "这个必须保留。砍掉的话我们会失去他们的信任。我宁愿暂时砍掉平板版本。"
+    },
+    {
+     "who": "helen",
+     "en": "That seems sensible. Can you write up the options for Fiona before we commit to anything?",
+     "zh": "这样比较合理。在我们做出任何承诺之前，你能把这些方案写下来给 Fiona 吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Sure. I'll have it ready by tomorrow, and I'll explain the reasons behind each choice.",
+     "zh": "当然。我明天准备好，并且把每个选择背后的理由讲清楚。"
+    },
+    {
+     "who": "helen",
+     "en": "Good. And well done, both of you. These decisions are never easy.",
+     "zh": "很好。你们俩都做得不错。这种决定从来都不容易。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Helen 带来了什么坏消息？",
+     "promptEn": "What bad news does Helen bring?",
+     "options": [
+      "预算被削减了百分之二十",
+      "客户要取消项目",
+      "上线时间提前了"
+     ],
+     "optionsEn": [
+      "The budget has been cut by twenty percent",
+      "The client wants to cancel the project",
+      "The launch date has moved earlier"
+     ],
+     "answer": 0,
+     "whyZh": "Helen 说 “Finance has cut our budget by twenty percent.”"
+    },
+    {
+     "promptZh": "Arjun 提了什么建议？",
+     "promptEn": "What does Arjun suggest?",
+     "options": [
+      "保留旧的支付模块，只做整理",
+      "砍掉会员积分功能",
+      "多招两个开发人员"
+     ],
+     "optionsEn": [
+      "Keep the old payment module and clean it up",
+      "Drop the loyalty points",
+      "Hire two more developers"
+     ],
+     "answer": 0,
+     "whyZh": "Arjun 说 “we could keep the old module and just clean it up.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "afraid",
+      "percent"
+     ]
+    },
+    {
+     "line": 5,
+     "blanks": [
+      "scratch",
+      "module"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "trust",
+      "tablet"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'm afraid ...",
+     "zh": "“恐怕……”，宣布坏消息或拒绝别人时的缓冲语，显得礼貌、体贴。",
+     "examples": [
+      {
+       "en": "I'm afraid the meeting has been cancelled.",
+       "zh": "恐怕会议已经取消了。"
+      },
+      {
+       "en": "I'm afraid we can't offer a discount this time.",
+       "zh": "恐怕这次我们没法打折。"
+      },
+      {
+       "en": "I'm afraid I won't be able to make it on Friday.",
+       "zh": "恐怕我周五去不了。"
+      }
+     ]
+    },
+    {
+     "en": "Instead of ..., we could ...",
+     "zh": "“与其……，我们可以……”，提出替代方案的常用句型，instead of 后接动名词。",
+     "examples": [
+      {
+       "en": "Instead of meeting in person, we could have a video call.",
+       "zh": "与其当面开会，我们可以开视频会议。"
+      },
+      {
+       "en": "Instead of hiring someone new, we could train Lucy.",
+       "zh": "与其招新人，我们可以培训 Lucy。"
+      },
+      {
+       "en": "Instead of waiting for approval, we could start the design now.",
+       "zh": "与其等审批，我们可以现在就开始设计。"
+      }
+     ]
+    },
+    {
+     "en": "I'd rather ...",
+     "zh": "I'd rather + 动词原形，表示“我宁愿、我更想”，用于在两个选择中表明倾向。",
+     "examples": [
+      {
+       "en": "I'd rather finish this today than work at the weekend.",
+       "zh": "我宁愿今天做完，也不想周末加班。"
+      },
+      {
+       "en": "I'd rather discuss it with the whole team.",
+       "zh": "我更想和整个团队一起讨论。"
+      },
+      {
+       "en": "I'd rather not change the plan now.",
+       "zh": "我宁愿现在不改计划。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "budget",
+     "zh": "预算"
+    },
+    {
+     "term": "off the top of my head",
+     "zh": "不假思索地说，凭第一反应"
+    },
+    {
+     "term": "from scratch",
+     "zh": "从零开始"
+    },
+    {
+     "term": "worth it",
+     "zh": "值得"
+    },
+    {
+     "term": "as long as",
+     "zh": "只要"
+    },
+    {
+     "term": "write up",
+     "zh": "写成（正式的）文件"
+    },
+    {
+     "term": "commit to",
+     "zh": "承诺，决定做"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titleZh": "向总监们汇报",
+   "titleEn": "Presenting the Results",
+   "level": "L3",
+   "sceneZh": "试点结束后，Chen Yu 向总监们汇报结果。数据很漂亮，但 Helen 提出了一个尖锐的问题。",
+   "sceneEn": "After the pilot, Chen Yu presents the results to the directors. The numbers look good, but Helen asks a tough question.",
+   "lines": [
+    {
+     "who": "chenyu",
+     "en": "Good morning, everyone. Today I'd like to walk you through the results of our six-week pilot.",
+     "zh": "大家早上好。今天我想带大家过一遍我们六周试点的结果。"
+    },
+    {
+     "who": "chenyu",
+     "en": "As you can see on this slide, bookings through the app went up by thirty-five percent in the three pilot hotels.",
+     "zh": "大家可以在这页幻灯片上看到，在三家试点酒店，通过应用的预订量增长了百分之三十五。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Guests also spent less time booking. On average, it now takes under two minutes.",
+     "zh": "客人订房花的时间也更少了。现在平均不到两分钟。"
+    },
+    {
+     "who": "helen",
+     "en": "Those are impressive numbers. But I couldn't help noticing that cancellations went up as well.",
+     "zh": "这些数字很亮眼。但我不由得注意到，取消量也上升了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "That's a good point. Yes, cancellations rose by about twelve percent.",
+     "zh": "问得好。是的，取消量上升了大约百分之十二。"
+    },
+    {
+     "who": "helen",
+     "en": "So should we be worried? Are we simply making it easier for people to change their minds?",
+     "zh": "那我们该担心吗？我们是不是只是让人们更容易改主意了？"
+    },
+    {
+     "who": "chenyu",
+     "en": "That's a fair question. We don't have the full picture yet, but we do have a theory.",
+     "zh": "这个问题很合理。我们还没掌握全部情况，但确实有一个推测。"
+    },
+    {
+     "who": "chenyu",
+     "en": "In the new app, the cancel button sits right next to the booking details, so it's very easy to press.",
+     "zh": "在新应用里，取消按钮就在预订详情旁边，所以很容易按到。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Many of those guests rebooked within a day, so we haven't actually lost much revenue.",
+     "zh": "很多取消的客人一天之内就重新预订了，所以我们实际上没损失多少收入。"
+    },
+    {
+     "who": "helen",
+     "en": "How confident are you about that?",
+     "zh": "你对这一点有多大把握？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Fairly confident, but I'd prefer to check the data properly before I say for sure. Can I get back to you by Friday?",
+     "zh": "相当有把握，但我想先认真核对数据再下定论。我周五前给您答复可以吗？"
+    },
+    {
+     "who": "helen",
+     "en": "Friday's fine. I'd rather have a careful answer than a fast one.",
+     "zh": "周五可以。我宁愿要一个仔细的答案，也不要一个仓促的。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Thank you. To sum up, the pilot shows strong results, and we'll look closely at cancellations before the full launch.",
+     "zh": "谢谢。总结一下，试点结果很好，全面上线之前我们会仔细研究取消的问题。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "试点期间应用的预订量有什么变化？",
+     "promptEn": "What happened to app bookings during the pilot?",
+     "options": [
+      "增长了百分之三十五",
+      "下降了百分之十二",
+      "基本没变"
+     ],
+     "optionsEn": [
+      "They went up by thirty-five percent",
+      "They fell by twelve percent",
+      "They stayed about the same"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “bookings through the app went up by thirty-five percent”。"
+    },
+    {
+     "promptZh": "面对 Helen 的尖锐问题，Chen Yu 是怎么回应的？",
+     "promptEn": "How does Chen Yu respond to Helen's tough question?",
+     "options": [
+      "说出推测，并承诺周五前核对数据后答复",
+      "说取消量不重要",
+      "请 Arjun 来回答"
+     ],
+     "optionsEn": [
+      "She gives a theory and promises to check the data by Friday",
+      "She says cancellations don't matter",
+      "She asks Arjun to answer"
+     ],
+     "answer": 0,
+     "whyZh": "她说 “we do have a theory”，又说 “I'd prefer to check the data properly... Can I get back to you by Friday?”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "walk",
+      "pilot"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "cancel",
+      "press"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "confident",
+      "properly"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I'd like to walk you through ...",
+     "zh": "walk sb through 表示“带某人一步步过一遍”，演示开场的经典说法。",
+     "examples": [
+      {
+       "en": "I'd like to walk you through the new process.",
+       "zh": "我想带大家一步步了解新流程。"
+      },
+      {
+       "en": "Can you walk me through the numbers again?",
+       "zh": "你能再带我过一遍这些数字吗？"
+      },
+      {
+       "en": "Let me walk you through the main changes.",
+       "zh": "我来带大家看看主要的变化。"
+      }
+     ]
+    },
+    {
+     "en": "We don't have the full picture yet, but ...",
+     "zh": "the full picture 指“全面的情况”，用来诚实地承认信息不全，同时给出初步判断。",
+     "examples": [
+      {
+       "en": "We don't have the full picture yet, but sales look stable.",
+       "zh": "我们还没掌握全部情况，但销售看起来很稳定。"
+      },
+      {
+       "en": "I need the full picture before I decide.",
+       "zh": "我需要了解全面情况再做决定。"
+      },
+      {
+       "en": "This report gives us the full picture of the problem.",
+       "zh": "这份报告让我们全面了解了这个问题。"
+      }
+     ]
+    },
+    {
+     "en": "To sum up, ...",
+     "zh": "“总结一下……”，演讲或会议结尾时概括要点。",
+     "examples": [
+      {
+       "en": "To sum up, the project is on time and on budget.",
+       "zh": "总结一下，项目按时进行，没有超预算。"
+      },
+      {
+       "en": "To sum up, we need two more weeks.",
+       "zh": "总结一下，我们还需要两周。"
+      },
+      {
+       "en": "So, to sum up, the new design works better for older users.",
+       "zh": "所以总结一下，新设计对年长用户更好用。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "walk someone through",
+     "zh": "带某人逐步了解"
+    },
+    {
+     "term": "pilot",
+     "zh": "试点，试运行"
+    },
+    {
+     "term": "couldn't help noticing",
+     "zh": "不由得注意到"
+    },
+    {
+     "term": "cancellation",
+     "zh": "取消（预订）"
+    },
+    {
+     "term": "the full picture",
+     "zh": "全面情况"
+    },
+    {
+     "term": "revenue",
+     "zh": "收入，营收"
+    },
+    {
+     "term": "to sum up",
+     "zh": "总结一下"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titleZh": "客户投诉",
+   "titleEn": "A Client Complaint",
+   "level": "L3",
+   "sceneZh": "应用全面上线后，周六晚上宕机了三个小时。Fiona 很生气地打来电话，Chen Yu 需要冷静地道歉并给出解决方案。",
+   "sceneEn": "After the full launch, the app went down for three hours on Saturday night. Fiona calls, angry, and Chen Yu has to apologise calmly and offer solutions.",
+   "lines": [
+    {
+     "who": "fiona",
+     "en": "Chen Yu, I'm going to be honest: I'm really not happy. The app was down for three hours on Saturday night.",
+     "zh": "Chen Yu，我就直说了：我非常不满意。应用周六晚上宕机了三个小时。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Fiona, I completely understand, and I'm very sorry. That should never have happened during a busy weekend.",
+     "zh": "Fiona，我完全理解，非常抱歉。这种事绝不该在繁忙的周末发生。"
+    },
+    {
+     "who": "fiona",
+     "en": "Our front desk staff had angry guests all evening. Some of them gave up and booked somewhere else.",
+     "zh": "我们前台员工整晚都在应付生气的客人。有些人放弃了，去别的地方订了房。"
+    },
+    {
+     "who": "chenyu",
+     "en": "I can only imagine how stressful that was for your team.",
+     "zh": "我能想象那对你的团队来说压力有多大。"
+    },
+    {
+     "who": "fiona",
+     "en": "What I don't understand is why nobody called me. I heard about it from a hotel manager.",
+     "zh": "我不明白的是为什么没人给我打电话。我是从一位酒店经理那儿听说的。"
+    },
+    {
+     "who": "chenyu",
+     "en": "You're absolutely right to be upset about that. Our alert went to the wrong person, and it took us too long to react.",
+     "zh": "你为此生气完全合理。我们的警报发给了错误的人，我们反应太慢了。"
+    },
+    {
+     "who": "fiona",
+     "en": "So what actually went wrong?",
+     "zh": "那到底是哪里出了问题？"
+    },
+    {
+     "who": "chenyu",
+     "en": "A payment update went live on Saturday afternoon, and it clashed with the old module under heavy traffic.",
+     "zh": "周六下午上线了一个支付更新，在访问量大的时候和旧模块发生了冲突。"
+    },
+    {
+     "who": "chenyu",
+     "en": "We've rolled it back, and from now on there'll be no updates on Fridays or weekends.",
+     "zh": "我们已经把它撤回了，从现在起，周五和周末不再发布任何更新。"
+    },
+    {
+     "who": "fiona",
+     "en": "And if it happens again, I want to hear about it from you, not from my staff.",
+     "zh": "如果再出事，我希望是从你这儿听说，而不是从我的员工那儿。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Of course. You'll have my personal mobile number, and I'll call you within fifteen minutes of any outage.",
+     "zh": "当然。我会给你我的私人手机号，任何故障发生后十五分钟内我都会给你打电话。"
+    },
+    {
+     "who": "fiona",
+     "en": "Okay. I appreciate you not making excuses.",
+     "zh": "好吧。谢谢你没有找借口。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Thank you. I'll also send you a full report by Wednesday, including what we're doing to win back those guests.",
+     "zh": "谢谢。我还会在周三前给你一份完整报告，包括我们打算怎么把那些客人赢回来。"
+    },
+    {
+     "who": "fiona",
+     "en": "Fine. Let's talk again once I've read it.",
+     "zh": "好的。等我看完我们再谈。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Fiona 为什么生气？",
+     "promptEn": "Why is Fiona angry?",
+     "options": [
+      "应用宕机了三小时，而且没人通知她",
+      "新应用的设计不好看",
+      "项目超了预算"
+     ],
+     "optionsEn": [
+      "The app was down for three hours and nobody told her",
+      "The new app doesn't look good",
+      "The project went over budget"
+     ],
+     "answer": 0,
+     "whyZh": "Fiona 说 “The app was down for three hours”，还说 “why nobody called me”。"
+    },
+    {
+     "promptZh": "Chen Yu 宣布了什么新规定？",
+     "promptEn": "What new rule does Chen Yu announce?",
+     "options": [
+      "周五和周末不再发布更新",
+      "每天晚上都发布更新",
+      "只在周六发布更新"
+     ],
+     "optionsEn": [
+      "No updates on Fridays or weekends",
+      "Updates every night",
+      "Updates only on Saturdays"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “from now on there'll be no updates on Fridays or weekends.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "completely",
+      "busy"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "clashed",
+      "traffic"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "mobile",
+      "outage"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I can only imagine how ...",
+     "zh": "“我能想象……有多……”，表达共情，安抚情绪激动的对方。",
+     "examples": [
+      {
+       "en": "I can only imagine how frustrating that was.",
+       "zh": "我能想象那有多让人恼火。"
+      },
+      {
+       "en": "I can only imagine how busy you've been this week.",
+       "zh": "我能想象你这周有多忙。"
+      },
+      {
+       "en": "I can only imagine how worried your customers were.",
+       "zh": "我能想象你的客户当时有多担心。"
+      }
+     ]
+    },
+    {
+     "en": "You're absolutely right to ...",
+     "zh": "先承认对方的感受或要求是合理的，再解释原因，能有效缓和冲突。",
+     "examples": [
+      {
+       "en": "You're absolutely right to ask about the cost.",
+       "zh": "你问费用的事完全合理。"
+      },
+      {
+       "en": "You're absolutely right to be concerned.",
+       "zh": "你担心是完全有道理的。"
+      },
+      {
+       "en": "She was absolutely right to complain.",
+       "zh": "她投诉完全是对的。"
+      }
+     ]
+    },
+    {
+     "en": "From now on, ...",
+     "zh": "“从现在起……”，用来宣布新的做法或承诺改变。",
+     "examples": [
+      {
+       "en": "From now on, all changes need my approval.",
+       "zh": "从现在起，所有改动都需要我批准。"
+      },
+      {
+       "en": "From now on, I'll check in with you every morning.",
+       "zh": "从现在起，我每天早上都会和你沟通一下。"
+      },
+      {
+       "en": "We'll keep a backup of every file from now on.",
+       "zh": "从现在起，我们会给每个文件留备份。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "be down",
+     "zh": "（系统）宕机，不能用"
+    },
+    {
+     "term": "give up",
+     "zh": "放弃"
+    },
+    {
+     "term": "alert",
+     "zh": "警报，提醒"
+    },
+    {
+     "term": "clash with",
+     "zh": "与……冲突"
+    },
+    {
+     "term": "roll back",
+     "zh": "回滚，撤回（更新）"
+    },
+    {
+     "term": "outage",
+     "zh": "（服务）中断，故障"
+    },
+    {
+     "term": "make excuses",
+     "zh": "找借口"
+    },
+    {
+     "term": "win back",
+     "zh": "赢回，挽回"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titleZh": "绩效面谈",
+   "titleEn": "The Performance Review",
+   "level": "L3",
+   "sceneZh": "Chen Yu 担任项目负责人快一年了。她和 Helen 进行年度绩效面谈，并主动争取发展机会。",
+   "sceneEn": "Chen Yu has been project lead for almost a year. In her annual review with Helen, she asks for chances to develop.",
+   "lines": [
+    {
+     "who": "helen",
+     "en": "So, Chen Yu, it's been almost a year since you took over the project. How do you feel it's gone?",
+     "zh": "那么，Chen Yu，你接手这个项目快一年了。你觉得进展得怎么样？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Honestly, it's been the hardest year of my career, but I've learned a huge amount.",
+     "zh": "说实话，这是我职业生涯中最难的一年，但我学到了非常多。"
+    },
+    {
+     "who": "helen",
+     "en": "I'd agree. The way you handled the outage with Fiona was particularly impressive.",
+     "zh": "我同意。你处理和 Fiona 那次故障的方式尤其让人印象深刻。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Thank you. That means a lot coming from you.",
+     "zh": "谢谢。这话从您嘴里说出来，对我意义很大。"
+    },
+    {
+     "who": "helen",
+     "en": "If I had to pick one area to work on, it would be delegating. You still take on too much yourself.",
+     "zh": "如果非要挑一个需要改进的地方，那就是分派工作。你还是自己揽了太多事。"
+    },
+    {
+     "who": "chenyu",
+     "en": "That's fair. I sometimes find it quicker to do things myself, especially when we're under pressure.",
+     "zh": "说得对。有时候我觉得自己做更快，尤其是压力大的时候。"
+    },
+    {
+     "who": "helen",
+     "en": "Quicker this week, maybe. But in the long run, your team needs room to grow. Arjun is ready for more.",
+     "zh": "这周也许更快。但从长远看，你的团队需要成长的空间。Arjun 已经可以承担更多了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Point taken. I'll give him the reporting work from next month.",
+     "zh": "明白了。从下个月开始，我把报告的工作交给他。"
+    },
+    {
+     "who": "helen",
+     "en": "Good. Now, is there anything you'd like from me?",
+     "zh": "很好。那么，你有什么需要我支持的吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Actually, yes. I was hoping to get some experience on the business side, like budgets and contracts.",
+     "zh": "其实有。我希望能积累一些业务方面的经验，比如预算和合同。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Would it be possible to join the planning meetings for next year, even just as an observer?",
+     "zh": "我能不能参加明年的规划会议，哪怕只是旁听？"
+    },
+    {
+     "who": "helen",
+     "en": "I don't see why not. I'll speak to the head of finance this week.",
+     "zh": "我看没什么不可以的。我这周去和财务主管说一下。"
+    },
+    {
+     "who": "chenyu",
+     "en": "And longer term, I'd like to lead a bigger programme. Is there a path to that here?",
+     "zh": "从更长远看，我想负责更大的项目群。在这里有这样的发展路径吗？"
+    },
+    {
+     "who": "helen",
+     "en": "There is, but I'll be honest: it probably won't open up for another two years or so.",
+     "zh": "有，但我坦白说：大概还要两年左右才会有机会。"
+    },
+    {
+     "who": "chenyu",
+     "en": "I see. Thanks for being straight with me. I'll keep that in mind.",
+     "zh": "明白了。谢谢您对我直言不讳。我会记住的。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Helen 认为 Chen Yu 最需要改进的是什么？",
+     "promptEn": "What does Helen think Chen Yu needs to work on?",
+     "options": [
+      "学会分派工作",
+      "提高演讲能力",
+      "多和客户沟通"
+     ],
+     "optionsEn": [
+      "Delegating work",
+      "Her presentation skills",
+      "Talking to clients more"
+     ],
+     "answer": 0,
+     "whyZh": "Helen 说 “If I had to pick one area to work on, it would be delegating.”"
+    },
+    {
+     "promptZh": "Chen Yu 向 Helen 提出了什么请求？",
+     "promptEn": "What does Chen Yu ask Helen for?",
+     "options": [
+      "旁听明年的规划会议，积累业务经验",
+      "马上加薪",
+      "调到另一个团队"
+     ],
+     "optionsEn": [
+      "To join next year's planning meetings and learn the business side",
+      "A pay rise right away",
+      "A move to another team"
+     ],
+     "answer": 0,
+     "whyZh": "她说 “Would it be possible to join the planning meetings for next year, even just as an observer?”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "hardest",
+      "huge"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "delegating",
+      "yourself"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "possible",
+      "observer"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "If I had to pick one ..., it would be ...",
+     "zh": "“如果非要挑一个……，那就是……”，用来委婉地指出重点，常见于反馈和面试。",
+     "examples": [
+      {
+       "en": "If I had to pick one problem, it would be the deadline.",
+       "zh": "如果非要挑一个问题，那就是截止日期。"
+      },
+      {
+       "en": "If I had to choose one person, it would be Mia.",
+       "zh": "如果只能选一个人，那就是 Mia。"
+      },
+      {
+       "en": "If I had to name one strength, it would be her patience.",
+       "zh": "如果要说一个优点，那就是她的耐心。"
+      }
+     ]
+    },
+    {
+     "en": "I was hoping to ...",
+     "zh": "比 I want to 更委婉，用来提出自己的希望或请求。",
+     "examples": [
+      {
+       "en": "I was hoping to take a few days off next month.",
+       "zh": "我希望下个月能休几天假。"
+      },
+      {
+       "en": "I was hoping to get your advice on this.",
+       "zh": "我希望能听听你在这件事上的建议。"
+      },
+      {
+       "en": "I was hoping to finish early today.",
+       "zh": "我本来希望今天早点做完。"
+      }
+     ]
+    },
+    {
+     "en": "Would it be possible to ...?",
+     "zh": "“有没有可能……？”，非常正式礼貌的请求，适合对上级或客户。",
+     "examples": [
+      {
+       "en": "Would it be possible to work from home on Fridays?",
+       "zh": "有没有可能周五在家办公？"
+      },
+      {
+       "en": "Would it be possible to see the contract first?",
+       "zh": "能不能先看一下合同？"
+      },
+      {
+       "en": "Would it be possible to move our call to the afternoon?",
+       "zh": "我们的通话能不能改到下午？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "performance review",
+     "zh": "绩效评估"
+    },
+    {
+     "term": "take over",
+     "zh": "接手，接管"
+    },
+    {
+     "term": "delegate",
+     "zh": "委派，分派（工作）"
+    },
+    {
+     "term": "under pressure",
+     "zh": "在压力下"
+    },
+    {
+     "term": "in the long run",
+     "zh": "从长远来看"
+    },
+    {
+     "term": "point taken",
+     "zh": "说得对，我明白了"
+    },
+    {
+     "term": "observer",
+     "zh": "旁听者，观察员"
+    },
+    {
+     "term": "open up",
+     "zh": "（机会）出现"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "titleZh": "一场面试",
+   "titleEn": "The Interview",
+   "level": "L3",
+   "sceneZh": "Fiona 的公司正在组建新的数字团队，邀请 Chen Yu 来面试数字产品负责人一职。这一次，两人坐在桌子的两边。",
+   "sceneEn": "Fiona's company is building a new digital team and has invited Chen Yu to interview for the role of head of digital products. This time they sit on opposite sides of the table.",
+   "lines": [
+    {
+     "who": "fiona",
+     "en": "It's a bit strange to be on this side of the table with you, isn't it?",
+     "zh": "和你坐在桌子的这一边，感觉有点奇怪，对吧？"
+    },
+    {
+     "who": "chenyu",
+     "en": "A little! But thank you for inviting me. I've really enjoyed reading about the new digital team.",
+     "zh": "有一点！不过谢谢你邀请我。我很喜欢读到关于新数字团队的介绍。"
+    },
+    {
+     "who": "fiona",
+     "en": "So, let's start with the obvious question. Why are you interested in leaving a job you're clearly good at?",
+     "zh": "那我们从最显而易见的问题开始。你明明做得很好，为什么想离开现在的工作？"
+    },
+    {
+     "who": "chenyu",
+     "en": "I've learned a lot where I am, but I'm looking for a role where I can shape a product from the start, not just deliver it.",
+     "zh": "我在现在的公司学到了很多，但我想找一个能从一开始就塑造产品的职位，而不只是交付产品。"
+    },
+    {
+     "who": "fiona",
+     "en": "Can you tell me about a time you had to deal with a difficult stakeholder?",
+     "zh": "能讲讲你曾经需要应对一位难缠的利益相关方的经历吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Well, you might remember this one. After the Saturday outage, a client was understandably furious.",
+     "zh": "嗯，这件事你可能还记得。那次周六故障之后，一位客户非常生气，这完全可以理解。"
+    },
+    {
+     "who": "chenyu",
+     "en": "I listened first, admitted our mistakes, and then agreed on clear changes so it wouldn't happen again.",
+     "zh": "我先倾听，承认了我们的错误，然后商定了明确的改进措施，确保不再发生。"
+    },
+    {
+     "who": "fiona",
+     "en": "I do remember. And what would you say is your biggest weakness?",
+     "zh": "我确实记得。那你觉得自己最大的弱点是什么？"
+    },
+    {
+     "who": "chenyu",
+     "en": "I tend to take on too much myself. I've been working on delegating, and my teammate now runs all our reporting.",
+     "zh": "我容易自己揽太多事。我一直在练习分派工作，现在团队的报告都由我的同事负责。"
+    },
+    {
+     "who": "fiona",
+     "en": "Good. One last thing: this role involves a lot of travel. Would that be a problem?",
+     "zh": "很好。最后一点：这个职位需要经常出差。这会是个问题吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Not at all. In fact, it's one of the things that attracted me to the position.",
+     "zh": "完全不会。事实上，这正是这个职位吸引我的地方之一。"
+    },
+    {
+     "who": "fiona",
+     "en": "Great. Do you have any questions for us?",
+     "zh": "很好。你有什么问题想问我们吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Yes. What would success look like for this role in the first six months?",
+     "zh": "有。这个职位在头六个月里，怎样才算成功？"
+    },
+    {
+     "who": "fiona",
+     "en": "Good question. Mainly building the team and getting the first two products off the ground. We'll be in touch next week.",
+     "zh": "好问题。主要是组建团队，让头两个产品启动起来。我们下周会联系你。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Chen Yu 为什么想换工作？",
+     "promptEn": "Why does Chen Yu want to change jobs?",
+     "options": [
+      "她想从一开始就塑造产品，而不只是交付",
+      "她和 Helen 关系不好",
+      "她想要更少的出差"
+     ],
+     "optionsEn": [
+      "She wants to shape a product from the start, not just deliver it",
+      "She doesn't get on with Helen",
+      "She wants to travel less"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “I'm looking for a role where I can shape a product from the start, not just deliver it.”"
+    },
+    {
+     "promptZh": "Chen Yu 说自己最大的弱点是什么？",
+     "promptEn": "What does Chen Yu say is her biggest weakness?",
+     "options": [
+      "容易自己揽太多事",
+      "不喜欢出差",
+      "不擅长和客户沟通"
+     ],
+     "optionsEn": [
+      "She tends to take on too much herself",
+      "She doesn't like travelling",
+      "She isn't good with clients"
+     ],
+     "answer": 0,
+     "whyZh": "她说 “I tend to take on too much myself.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "shape",
+      "deliver"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "admitted",
+      "mistakes"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "attracted",
+      "position"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Can you tell me about a time ...?",
+     "zh": "行为面试的经典问题：“能讲讲你……的一次经历吗？”回答时讲清情况、行动和结果。",
+     "examples": [
+      {
+       "en": "Can you tell me about a time you missed a deadline?",
+       "zh": "能讲讲你错过截止日期的一次经历吗？"
+      },
+      {
+       "en": "Tell me about a time you worked with a difficult team.",
+       "zh": "讲讲你和一个难相处的团队合作的经历。"
+      },
+      {
+       "en": "Can you tell me about a time you changed someone's mind?",
+       "zh": "能讲讲你改变别人想法的一次经历吗？"
+      }
+     ]
+    },
+    {
+     "en": "I tend to ...",
+     "zh": "tend to 表示“往往、容易”，谈论自己的习惯或弱点时语气比较柔和。",
+     "examples": [
+      {
+       "en": "I tend to work late when a deadline is close.",
+       "zh": "截止日期临近时，我往往会工作到很晚。"
+      },
+      {
+       "en": "I tend to speak too fast when I'm nervous.",
+       "zh": "我一紧张就容易说得太快。"
+      },
+      {
+       "en": "I tend to check my email before breakfast.",
+       "zh": "我往往在早饭前查看邮件。"
+      }
+     ]
+    },
+    {
+     "en": "What would success look like ...?",
+     "zh": "“怎样才算成功？”面试结尾反问面试官的好问题，显得目标清晰。",
+     "examples": [
+      {
+       "en": "What would success look like for this project?",
+       "zh": "这个项目怎样才算成功？"
+      },
+      {
+       "en": "What would success look like at the end of the year?",
+       "zh": "到年底怎样才算成功？"
+      },
+      {
+       "en": "For you, what would success look like in this job?",
+       "zh": "对你来说，这份工作怎样才算成功？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "stakeholder",
+     "zh": "利益相关方"
+    },
+    {
+     "term": "shape",
+     "zh": "塑造，决定……的形态"
+    },
+    {
+     "term": "understandably",
+     "zh": "可以理解地"
+    },
+    {
+     "term": "furious",
+     "zh": "非常愤怒的"
+    },
+    {
+     "term": "tend to",
+     "zh": "往往，倾向于"
+    },
+    {
+     "term": "attract",
+     "zh": "吸引"
+    },
+    {
+     "term": "get something off the ground",
+     "zh": "让某事启动、起步"
+    },
+    {
+     "term": "be in touch",
+     "zh": "保持联系，会联系"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titleZh": "交接与告别",
+   "titleEn": "Handing Over",
+   "level": "L3",
+   "sceneZh": "Chen Yu 接受了新工作。离开前的最后一天，她把项目交接给 Arjun，并和 Helen 道别。",
+   "sceneEn": "Chen Yu has accepted the new job. On her last day, she hands the project over to Arjun and says goodbye to Helen.",
+   "lines": [
+    {
+     "who": "chenyu",
+     "en": "Okay, Arjun, this is the last item on the handover list: the monthly report for Fiona's team.",
+     "zh": "好了，Arjun，这是交接清单上的最后一项：给 Fiona 团队的月度报告。"
+    },
+    {
+     "who": "arjun",
+     "en": "I've done the last two, so I think I'm fine. Where do I find the old versions?",
+     "zh": "最近两份是我做的，所以我觉得没问题。旧版本在哪儿找？"
+    },
+    {
+     "who": "chenyu",
+     "en": "They're all in the shared folder, under Reports. I've also written notes on anything that's a bit tricky.",
+     "zh": "都在共享文件夹的 Reports 里。有点棘手的地方我也写了说明。"
+    },
+    {
+     "who": "arjun",
+     "en": "You've thought of everything. I'm honestly a bit nervous about running the project without you.",
+     "zh": "你想得真周到。说实话，没有你，我负责这个项目还是有点紧张。"
+    },
+    {
+     "who": "chenyu",
+     "en": "You'll be great. You already handle half of it, and Helen trusts you completely.",
+     "zh": "你会做得很好的。你已经在负责一半的工作了，而且 Helen 完全信任你。"
+    },
+    {
+     "who": "helen",
+     "en": "She's right, Arjun. And you can always come to me if you get stuck.",
+     "zh": "她说得对，Arjun。如果遇到困难，你随时可以来找我。"
+    },
+    {
+     "who": "arjun",
+     "en": "Thanks, Helen. Chen Yu, can I still message you if I have a question about the old payment module?",
+     "zh": "谢谢，Helen。Chen Yu，如果我对旧支付模块有疑问，还能给你发消息吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Of course. Just bear in mind I'll be travelling a lot for the first month.",
+     "zh": "当然。只是要记得，头一个月我会经常出差。"
+    },
+    {
+     "who": "helen",
+     "en": "Chen Yu, before you go, I wanted to say thank you. You've made a real difference to this team.",
+     "zh": "Chen Yu，你走之前，我想说声谢谢。你给这个团队带来了真正的改变。"
+    },
+    {
+     "who": "chenyu",
+     "en": "That means a lot, Helen. I wouldn't have got this far without your support, or your tough questions.",
+     "zh": "这对我意义重大，Helen。没有您的支持，还有您那些尖锐的问题，我走不到今天。"
+    },
+    {
+     "who": "helen",
+     "en": "Ha! Well, I expect you to ask your new team some tough questions too.",
+     "zh": "哈！那我希望你也给你的新团队提一些尖锐的问题。"
+    },
+    {
+     "who": "arjun",
+     "en": "We got you a small present. It's a clock with two time zones, so you're never late for a call again.",
+     "zh": "我们给你准备了一个小礼物。是一个有两个时区的时钟，这样你开电话会就再也不会迟到了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Oh, that's perfect! Thank you both. I'm really going to miss working with you.",
+     "zh": "哦，太完美了！谢谢你们俩。我真的会怀念和你们一起工作的日子。"
+    },
+    {
+     "who": "helen",
+     "en": "We'll miss you too. Keep in touch, and good luck with everything.",
+     "zh": "我们也会想你的。保持联系，祝你一切顺利。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "这段对话主要发生了什么？",
+     "promptEn": "What is mainly happening in this conversation?",
+     "options": [
+      "Chen Yu 离职前把工作交接给 Arjun 并道别",
+      "Arjun 第一天入职",
+      "Helen 宣布项目取消"
+     ],
+     "optionsEn": [
+      "Chen Yu hands over her work to Arjun and says goodbye",
+      "It's Arjun's first day",
+      "Helen cancels the project"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “this is the last item on the handover list”，最后大家互相道别。"
+    },
+    {
+     "promptZh": "他们送给 Chen Yu 什么礼物？",
+     "promptEn": "What present do they give Chen Yu?",
+     "options": [
+      "一个有两个时区的时钟",
+      "一本关于管理的书",
+      "一个新手机"
+     ],
+     "optionsEn": [
+      "A clock with two time zones",
+      "A book about management",
+      "A new phone"
+     ],
+     "answer": 0,
+     "whyZh": "Arjun 说 “It's a clock with two time zones, so you're never late for a call again.”"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "shared",
+      "tricky"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "bear",
+      "travelling"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "support",
+      "tough"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Bear in mind (that) ...",
+     "zh": "“记住、考虑到……”，用来提醒对方注意某个情况。",
+     "examples": [
+      {
+       "en": "Bear in mind that the office closes at six.",
+       "zh": "记住办公室六点关门。"
+      },
+      {
+       "en": "Please bear in mind the client is in a different time zone.",
+       "zh": "请记住客户在另一个时区。"
+      },
+      {
+       "en": "Bear in mind we only have two testers this week.",
+       "zh": "要考虑到我们这周只有两名测试人员。"
+      }
+     ]
+    },
+    {
+     "en": "You can always ... if ...",
+     "zh": "“如果……，你随时可以……”，给对方安全感、表示支持。",
+     "examples": [
+      {
+       "en": "You can always call me if something goes wrong.",
+       "zh": "如果出了问题，你随时可以给我打电话。"
+      },
+      {
+       "en": "You can always ask Tom if you need the password.",
+       "zh": "如果需要密码，你随时可以问 Tom。"
+      },
+      {
+       "en": "You can always change the plan if it doesn't work.",
+       "zh": "如果计划行不通，你随时可以改。"
+      }
+     ]
+    },
+    {
+     "en": "I wouldn't have ... without ...",
+     "zh": "“没有……，我就不会……”，真诚地表达感谢。",
+     "examples": [
+      {
+       "en": "I wouldn't have finished on time without your help.",
+       "zh": "没有你的帮助，我不可能按时完成。"
+      },
+      {
+       "en": "We wouldn't have won the contract without Sam.",
+       "zh": "没有 Sam，我们拿不下这份合同。"
+      },
+      {
+       "en": "She wouldn't have got the job without that course.",
+       "zh": "没有那门课程，她拿不到这份工作。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "handover",
+     "zh": "工作交接"
+    },
+    {
+     "term": "shared folder",
+     "zh": "共享文件夹"
+    },
+    {
+     "term": "tricky",
+     "zh": "棘手的"
+    },
+    {
+     "term": "get stuck",
+     "zh": "卡住，遇到困难"
+    },
+    {
+     "term": "bear in mind",
+     "zh": "记住，考虑到"
+    },
+    {
+     "term": "make a difference",
+     "zh": "带来改变，产生影响"
+    },
+    {
+     "term": "keep in touch",
+     "zh": "保持联系"
+    }
+   ]
+  }
+ ]
+}

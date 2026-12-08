@@ -2,7 +2,7 @@
   <view wx:if="{{loading}}" class="muted">正在下载剧集…</view>
   <view class="error" wx:if="{{error}}">{{error}}</view>
   <block wx:if="{{episode}}">
-    <view class="eyebrow">{{storyTitle}} · {{episode.level === 'L1' ? '慢速' : '正常语速'}}</view>
+    <view class="eyebrow">{{storyTitle}} · {{episode.level === 'L1' ? '慢速' : (episode.level === 'L3' ? '自然语速' : '正常语速')}}</view>
     <view class="h1">{{episode.titleZh}}</view>
     <view class="muted">{{episode.titleEn}} · {{episode.scene}}</view>
 

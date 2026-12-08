@@ -61,7 +61,7 @@ export default function StageCheck({
       <header className="lq-heading">
         <span className="lq-eyebrow">
           {story.titleZh} · 阶段检查（
-          {check.level === "L1" ? "慢速" : "正常语速"}）
+          {check.level === "L1" ? "慢速" : check.level === "L3" ? "自然语速" : "正常语速"}）
         </span>
         <h1>{check.titleZh}</h1>
         <p>{(english && check.sceneEn) || check.sceneZh}</p>

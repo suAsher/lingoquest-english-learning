@@ -656,7 +656,7 @@ function WordCard({
   onClose: () => void;
 }) {
   const term = pick.gloss?.term ?? pick.word;
-  // Words outside the passage glossary fall back to the 2,809-word core list.
+  // Words outside the passage glossary fall back to the core and academic word lists.
   const [entry, setEntry] = useState<VocabWord | null>(null);
   const [showZh, setShowZh] = useState(false);
   useEffect(() => {

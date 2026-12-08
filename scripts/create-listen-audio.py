@@ -21,7 +21,7 @@ DATA = ROOT / "src/listen/data"
 OUT = ROOT / "public/media/listen"
 RECEIPT = ROOT / "scripts/listen-audio-receipt.json"
 VOICES = {"Samantha", "Karen", "Moira", "Tessa", "Daniel", "Rishi"}
-RATES = {"L1": 145, "L2": 170}
+RATES = {"L1": 145, "L2": 170, "L3": 185}
 
 
 def jobs():

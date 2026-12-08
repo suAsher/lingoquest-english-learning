@@ -1,5 +1,6 @@
 /**
- * Core vocabulary: the New General Service List 1.2 (2,809 words, CC BY-SA 4.0) with
+ * Vocabulary: the New General Service List 1.2 (2,809 core words) and the New Academic Word
+ * List 1.2 (957 academic words), CC BY-SA 4.0, with
  * original glosses and example sentences. Counts describe words practised in this app,
  * never a certified vocabulary size.
  */
@@ -28,7 +29,7 @@ export type VocabTuple = [
   string,
 ];
 
-export type VocabBandId = "L0" | "L1" | "L2" | "L3";
+export type VocabBandId = "L0" | "L1" | "L2" | "L3" | "L4";
 export interface VocabBand {
   id: VocabBandId;
   title: string;

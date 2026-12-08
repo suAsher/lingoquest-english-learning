@@ -1,0 +1,1199 @@
+{
+  "id": "community",
+  "episodes": [
+    {
+      "n": 1,
+      "patterns": [
+        {
+          "frame": [
+            "i'd",
+            "like",
+            "to"
+          ],
+          "situations": [
+            {
+              "zh": "你走进健身房前台，想报名参加瑜伽课。",
+              "en": "You walk up to the front desk at a gym. You want to sign up for a yoga class.",
+              "sample": "Hi, I'd like to join a yoga class, please."
+            },
+            {
+              "zh": "在银行柜台，你想开一个新账户。",
+              "en": "At the bank counter, you want to open a new account.",
+              "sample": "Good morning. I'd like to open an account."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "what",
+            "kind",
+            "of"
+          ],
+          "situations": [
+            {
+              "zh": "在咖啡馆，你想知道今天有哪些蛋糕。",
+              "en": "At a café, you want to know which cakes they have today.",
+              "sample": "What kind of cakes do you have today?"
+            },
+            {
+              "zh": "在书店，你想给侄子买书，问店员有哪些儿童书。",
+              "en": "At a bookshop, you want to buy a book for your nephew. You ask about children's books.",
+              "sample": "What kind of books do you have for children?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "do",
+            "i",
+            "need",
+            "any"
+          ],
+          "situations": [
+            {
+              "zh": "朋友约你去爬山，你想问要不要穿特别的鞋。",
+              "en": "A friend invites you on a hike. You want to ask if you need special shoes.",
+              "sample": "Do I need any special shoes for the hike?"
+            },
+            {
+              "zh": "你报了一个烹饪课，想问老师要不要自己带工具。",
+              "en": "You signed up for a cooking class. You want to ask the teacher if you should bring tools.",
+              "sample": "Do I need any tools for the cooking class?"
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why does Hao want to volunteer?",
+          "qZh": "Hao 为什么想做志愿者？",
+          "sample": "He doesn't know many people yet, so he wants to meet people.",
+          "keywords": [
+            "meet",
+            "people"
+          ]
+        },
+        {
+          "qEn": "When and where is Hao's first shift?",
+          "qZh": "Hao 第一次值班是什么时候、在哪里？",
+          "sample": "His first shift is this Saturday at ten at the animal shelter.",
+          "keywords": [
+            "saturday",
+            "animal",
+            "shelter"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "moved",
+          "volunteer",
+          "meet",
+          "animals",
+          "form",
+          "saturday"
+        ],
+        "sample": "Hao moved to the town last month, and he goes to the volunteer centre. He wants to meet people because he doesn't know many people yet. Grace tells him about the different jobs. Hao loves animals, and he can help for four hours on Saturdays. He fills in a form, and he doesn't need any experience. He will start this Saturday at the animal shelter.",
+        "sampleZh": "Hao 上个月搬到小镇，他来到志愿者中心。他还不认识几个人，所以想多认识人。Grace 向他介绍了不同的工作。Hao 喜欢动物，每周六能帮忙四个小时。他填了一张表，不需要任何经验。他这周六就会在动物收容所开始工作。"
+      }
+    },
+    {
+      "n": 2,
+      "patterns": [
+        {
+          "frame": [
+            "you",
+            "must",
+            "be"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说她妹妹会来接你，一个女孩走过来朝你挥手。",
+              "en": "Your friend said her sister would meet you. A girl walks over and waves at you.",
+              "sample": "Hi! You must be Lucy's sister."
+            },
+            {
+              "zh": "同事刚坐了十二个小时的飞机回来，你想表示关心。",
+              "en": "Your coworker just got back from a twelve-hour flight. You want to show you care.",
+              "sample": "You must be really tired. Do you want a coffee?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "for",
+            "a",
+            "while"
+          ],
+          "situations": [
+            {
+              "zh": "在公园走了很久，你想问朋友能不能在长椅上坐一会儿。",
+              "en": "You have walked in the park for a long time. You want to ask your friend to sit on a bench for a bit.",
+              "sample": "Can we sit on this bench for a while?"
+            },
+            {
+              "zh": "朋友打电话来，你在忙，想说一会儿再聊。",
+              "en": "A friend calls while you are busy. You want to say you need some time first.",
+              "sample": "I'm busy for a while. Can I call you back later?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "should",
+            "i"
+          ],
+          "situations": [
+            {
+              "zh": "第一次去朋友家吃饭，你想问要不要带点东西。",
+              "en": "You are going to a friend's home for dinner for the first time. You want to ask if you should bring something.",
+              "sample": "Should I bring a cake or some fruit?"
+            },
+            {
+              "zh": "你在新公司，不确定明天的会几点到，想问同事。",
+              "en": "You are new at a company and not sure when to arrive for tomorrow's meeting. You ask a coworker.",
+              "sample": "What time should I arrive for the meeting?"
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "How much food does a big dog get?",
+          "qZh": "大狗每次喂多少？",
+          "sample": "A big dog gets two cups of food. A small dog gets one cup.",
+          "keywords": [
+            "two",
+            "cups"
+          ]
+        },
+        {
+          "qEn": "Why is Leo surprised about Biscuit?",
+          "qZh": "Leo 为什么对 Biscuit 的表现感到惊讶？",
+          "sample": "Biscuit is usually shy and hides in the corner, but he likes Hao.",
+          "keywords": [
+            "shy",
+            "corner",
+            "likes"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "shelter",
+          "leo",
+          "feed",
+          "biscuit",
+          "shy",
+          "walk"
+        ],
+        "sample": "It's Hao's first day at the animal shelter, and Leo shows him what to do. First they feed the dogs, then they walk them. Hao meets a dog called Biscuit. Biscuit is shy with new people and usually hides in the corner, but he smells Hao's hand and seems to like him. Leo says Hao is a natural. Then Hao takes Biscuit for a walk on the lead.",
+        "sampleZh": "今天是 Hao 在动物收容所的第一天，Leo 教他该做什么。他们先喂狗，再遛狗。Hao 认识了一只叫 Biscuit 的狗。Biscuit 怕生，平时总躲在角落里，但它闻了闻 Hao 的手，好像很喜欢他。Leo 说 Hao 天生就会。然后 Hao 拴好狗绳，带 Biscuit 去散步。"
+      }
+    },
+    {
+      "n": 3,
+      "patterns": [
+        {
+          "frame": [
+            "so",
+            "do",
+            "i"
+          ],
+          "situations": [
+            {
+              "zh": "新同事说她每天骑自行车上班，你也是。",
+              "en": "A new coworker says she rides a bike to work every day. You do too.",
+              "sample": "Really? So do I! Which way do you go?"
+            },
+            {
+              "zh": "朋友说他很喜欢下雨天，你也喜欢。",
+              "en": "Your friend says he really likes rainy days. You like them too.",
+              "sample": "So do I. Rainy days are great for reading."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "have",
+            "you",
+            "ever"
+          ],
+          "situations": [
+            {
+              "zh": "你想问外国朋友有没有吃过饺子。",
+              "en": "You want to ask a foreign friend if he has eaten dumplings before.",
+              "sample": "Have you ever eaten Chinese dumplings?"
+            },
+            {
+              "zh": "朋友说想去露营，你想问她以前露营过没有。",
+              "en": "Your friend wants to go camping. You want to ask if she has camped before.",
+              "sample": "Have you ever been camping before?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "how",
+            "long",
+            "until"
+          ],
+          "situations": [
+            {
+              "zh": "坐长途车时，你想问司机还要多久到站。",
+              "en": "You are on a long bus ride. You want to ask the driver when you will arrive.",
+              "sample": "Excuse me, how long until we get to the station?"
+            },
+            {
+              "zh": "你在等烤蛋糕，想问朋友还要多久能好。",
+              "en": "You are waiting for a cake in the oven. You want to ask your friend when it will be ready.",
+              "sample": "It smells great. How long until the cake is ready?"
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What are Hao and Margaret planting today?",
+          "qZh": "Hao 和 Margaret 今天在种什么？",
+          "sample": "They are planting tomatoes in the community garden.",
+          "keywords": [
+            "planting",
+            "tomatoes"
+          ]
+        },
+        {
+          "qEn": "What does Hao promise to cook for Margaret?",
+          "qZh": "Hao 答应给 Margaret 做什么菜？",
+          "sample": "He promises to cook tomato and egg, a Chinese dish.",
+          "keywords": [
+            "tomato",
+            "egg",
+            "chinese"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "garden",
+          "margaret",
+          "neighbours",
+          "tomatoes",
+          "hole",
+          "months"
+        ],
+        "sample": "Hao helps in the community garden and meets Margaret. They both live on Elm Street, so they're neighbours. Today they're planting tomatoes. Margaret shows Hao how to dig a hole as deep as his hand and press the soil down gently. The tomatoes will be ready in about two months. Hao says he'll cook tomato and egg for her, and Margaret says it's a deal.",
+        "sampleZh": "Hao 在社区花园帮忙，认识了 Margaret。他们都住在榆树街，是邻居。今天他们在种番茄。Margaret 教 Hao 挖一个手那么深的坑，再轻轻压实土。番茄大约两个月后就能吃了。Hao 说要给她做番茄炒蛋，Margaret 说一言为定。"
+      }
+    },
+    {
+      "n": 4,
+      "patterns": [
+        {
+          "frame": [
+            "where",
+            "do",
+            "we"
+          ],
+          "situations": [
+            {
+              "zh": "你和朋友到了一个陌生的火车站，想问去哪儿换车。",
+              "en": "You and a friend arrive at a new train station. You want to ask where to change trains.",
+              "sample": "Where do we change trains? Let's ask someone."
+            },
+            {
+              "zh": "第一次参加一个读书会，你想问组织者大家在哪儿坐。",
+              "en": "You go to a book club for the first time. You want to ask the organiser where to sit.",
+              "sample": "Hi, where do we sit for the book club?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "pass",
+            "me"
+          ],
+          "situations": [
+            {
+              "zh": "大家一起吃饭，你想请旁边的人把酱油递给你。",
+              "en": "You are eating with friends. You want the person next to you to give you the soy sauce.",
+              "sample": "Could you pass me the soy sauce, please?"
+            },
+            {
+              "zh": "你在帮朋友挂画，想让她把锤子递给你。",
+              "en": "You are helping a friend hang a picture. You want her to give you the hammer.",
+              "sample": "Pass me the hammer and I'll do it."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "many",
+            "times"
+          ],
+          "situations": [
+            {
+              "zh": "朋友担心你找不到餐厅，你想说你去过很多次了。",
+              "en": "Your friend worries you can't find the restaurant. You want to say you have been there often.",
+              "sample": "Don't worry, I've been there many times."
+            },
+            {
+              "zh": "同事问你会不会做这个报告，你想说你做过很多次。",
+              "en": "A coworker asks if you can do this report. You want to say you have done it often.",
+              "sample": "Yes, I've written this report many times."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What should they do with food that is past its date?",
+          "qZh": "过期的食物该怎么处理？",
+          "sample": "They should throw it away and put it in the grey bin.",
+          "keywords": [
+            "grey",
+            "bin"
+          ]
+        },
+        {
+          "qEn": "When will families collect the food?",
+          "qZh": "家庭们什么时候来领食物？",
+          "sample": "Families will collect the food on Friday morning.",
+          "keywords": [
+            "friday",
+            "morning"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "food",
+          "bank",
+          "sort",
+          "date",
+          "shop",
+          "friday"
+        ],
+        "sample": "Hao and Leo help Grace at the food bank on Wednesday evening. They sort the donations into tins, pasta and rice, and breakfast food. Grace says they must always check the date first, and they throw away the old biscuits. Hao is very fast because his mum runs a small shop. They sort almost two hundred items, and families will collect the food on Friday morning.",
+        "sampleZh": "周三晚上，Hao 和 Leo 在食物银行帮 Grace 干活。他们把捐赠的东西分成罐头、意面和米、早餐食品三类。Grace 说一定要先看日期，他们把过期的饼干扔掉了。Hao 干得很快，因为他妈妈开了一家小店。他们分好了快两百件东西，家庭们周五上午会来领。"
+      }
+    },
+    {
+      "n": 5,
+      "patterns": [
+        {
+          "frame": [
+            "what",
+            "if"
+          ],
+          "situations": [
+            {
+              "zh": "你明天要第一次用英语做报告，跟朋友说出你的担心。",
+              "en": "Tomorrow you give your first talk in English. You tell a friend what you are worried about.",
+              "sample": "What if they ask me a question I can't answer?"
+            },
+            {
+              "zh": "朋友想周末去海边，你担心天气。",
+              "en": "Your friend wants to go to the beach at the weekend. You are worried about the weather.",
+              "sample": "Good idea, but what if it's too cold?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "how",
+            "about"
+          ],
+          "situations": [
+            {
+              "zh": "朋友不知道周末去哪儿玩，你建议去看电影。",
+              "en": "Your friend doesn't know what to do this weekend. You suggest seeing a film.",
+              "sample": "How about going to the cinema on Saturday?"
+            },
+            {
+              "zh": "同事问开会定在什么时间，你建议周四下午。",
+              "en": "A coworker asks when to have the meeting. You suggest Thursday afternoon.",
+              "sample": "How about Thursday afternoon at two?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "i'd",
+            "be",
+            "happy",
+            "to"
+          ],
+          "situations": [
+            {
+              "zh": "邻居请你帮忙照看几天她的猫，你愿意。",
+              "en": "Your neighbour asks you to look after her cat for a few days. You are glad to help.",
+              "sample": "Of course, I'd be happy to look after her."
+            },
+            {
+              "zh": "新同事问你能不能带他熟悉一下办公室。",
+              "en": "A new coworker asks if you can show him around the office.",
+              "sample": "Sure, I'd be happy to show you around."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What is the bear book about?",
+          "qZh": "小熊那本书讲的是什么？",
+          "sample": "It's about a little bear who's afraid of the dark.",
+          "keywords": [
+            "bear",
+            "afraid",
+            "dark"
+          ]
+        },
+        {
+          "qEn": "How does Hao feel after story time?",
+          "qZh": "讲完故事后 Hao 感觉怎么样？",
+          "sample": "He was nervous before, but now he feels great.",
+          "keywords": [
+            "nervous",
+            "great"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "library",
+          "accent",
+          "bear",
+          "laughing",
+          "chinese",
+          "week"
+        ],
+        "sample": "Hao reads stories to children at the library. At first he's worried about his accent, but Leo says kids don't care. Hao reads a book about a little bear who's afraid of the dark, and the kids are laughing the whole time. A girl asks him to say something in Chinese, so he teaches them \"ni hao\". Grace says he could teach a few words every week, and Hao is happy to do it.",
+        "sampleZh": "Hao 在图书馆给孩子们讲故事。一开始他担心自己的口音，但 Leo 说孩子们不在乎。Hao 读了一本关于怕黑小熊的书，孩子们一直在笑。一个小女孩让他说句中文，他就教大家说“你好”。Grace 说他可以每周教几个词，Hao 很乐意。"
+      }
+    },
+    {
+      "n": 6,
+      "patterns": [
+        {
+          "frame": [
+            "same",
+            "here"
+          ],
+          "situations": [
+            {
+              "zh": "同事说她今天特别累，你也很累。",
+              "en": "A coworker says she's really tired today. You are tired too.",
+              "sample": "Same here. I can't wait to go home."
+            },
+            {
+              "zh": "朋友说他第一次来这家餐厅，你也是第一次。",
+              "en": "A friend says it's his first time at this restaurant. It's yours too.",
+              "sample": "Same here! Let's try something new."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "should",
+            "we"
+          ],
+          "situations": [
+            {
+              "zh": "你和朋友排了很久的队，你问要不要换一家店。",
+              "en": "You and a friend have waited in a long queue. You ask if you should go somewhere else.",
+              "sample": "Should we try the café next door instead?"
+            },
+            {
+              "zh": "朋友的生日快到了，你和室友商量要不要给他办个派对。",
+              "en": "A friend's birthday is coming. You ask your roommate about having a party for him.",
+              "sample": "Should we have a small party for his birthday?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "and",
+            "i'll"
+          ],
+          "situations": [
+            {
+              "zh": "你和室友打扫房间，你想分配一下：她扫地，你洗碗。",
+              "en": "You and your roommate are cleaning. You want to split the jobs: she cleans the floor and you wash the dishes.",
+              "sample": "You do the floor, and I'll wash the dishes."
+            },
+            {
+              "zh": "你和朋友准备野餐，你让他带水果，你做三明治。",
+              "en": "You and a friend are planning a picnic. He brings the fruit and you make the sandwiches.",
+              "sample": "You bring the fruit, and I'll make the sandwiches."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Which bag do bottles and cans go in?",
+          "qZh": "瓶子和易拉罐要放进哪个袋子？",
+          "sample": "Bottles and cans go in the blue bag, and everything else goes in the black one.",
+          "keywords": [
+            "blue",
+            "bag"
+          ]
+        },
+        {
+          "qEn": "Why does Leo say the rain is worth it?",
+          "qZh": "Leo 为什么说淋雨也值了？",
+          "sample": "Because Margaret brings hot chocolate for all the volunteers.",
+          "keywords": [
+            "margaret",
+            "hot",
+            "chocolate"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "rain",
+          "eight",
+          "thirty",
+          "bottles",
+          "chocolate",
+          "bags"
+        ],
+        "sample": "It's park clean-up day, but there's heavy rain. Only eight people come, but usually there are about thirty. They decide to work for two hours. Hao cleans the path by the pond and finds lots of plastic bottles. Margaret brings hot chocolate for everyone, and it warms them up. In the end, they fill twenty-five bags.",
+        "sampleZh": "今天是公园清洁日，可是下着大雨。只来了八个人，平时一般有三十人左右。他们决定干两个小时。Hao 清理池塘边的小路，捡到了很多塑料瓶。Margaret 给大家带来了热巧克力，让大家暖和起来。最后他们装满了二十五袋垃圾。"
+      }
+    },
+    {
+      "n": 7,
+      "patterns": [
+        {
+          "frame": [
+            "i'm",
+            "afraid"
+          ],
+          "situations": [
+            {
+              "zh": "明天要考驾照，你跟朋友说你怕自己会紧张。",
+              "en": "Your driving test is tomorrow. You tell a friend you're worried you'll be nervous.",
+              "sample": "I'm afraid I'll get too nervous tomorrow."
+            },
+            {
+              "zh": "朋友请你周六去吃饭，但你那天要加班。",
+              "en": "A friend invites you to dinner on Saturday, but you have to work that day.",
+              "sample": "I'm afraid I can't make it on Saturday. I have to work."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "how",
+            "can",
+            "i"
+          ],
+          "situations": [
+            {
+              "zh": "朋友帮你搬了一整天家，你非常感激。",
+              "en": "A friend helped you move house all day. You are very thankful.",
+              "sample": "You worked so hard today. How can I ever thank you?"
+            },
+            {
+              "zh": "你在一个陌生的城市，想问路人怎么去博物馆。",
+              "en": "You are in a new city. You want to ask someone how to get to the museum.",
+              "sample": "Excuse me, how can I get to the museum?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "come",
+            "over"
+          ],
+          "situations": [
+            {
+              "zh": "你想请新同事周末来家里吃饭。",
+              "en": "You want to invite a new coworker to your home for dinner at the weekend.",
+              "sample": "Come over on Saturday, and I'll cook dinner."
+            },
+            {
+              "zh": "朋友心情不好，你请她过来一起看电影。",
+              "en": "Your friend is feeling down. You invite her to your place to watch a film.",
+              "sample": "Why don't you come over tonight? We can watch a film."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why is Margaret worried about using the tablet?",
+          "qZh": "Margaret 为什么担心用平板？",
+          "sample": "She's afraid she'll press the wrong button.",
+          "keywords": [
+            "wrong",
+            "button"
+          ]
+        },
+        {
+          "qEn": "What will Hao and Margaret do on Sunday?",
+          "qZh": "Hao 和 Margaret 周日要做什么？",
+          "sample": "They will bake an apple pie together at Margaret's house.",
+          "keywords": [
+            "apple",
+            "pie",
+            "together"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "tablet",
+          "daughter",
+          "grandson",
+          "button",
+          "waving",
+          "pie"
+        ],
+        "sample": "Hao helps Margaret with a new tablet from her daughter. She wants to make video calls with her daughter and her grandson, who live far away. Hao connects the tablet to the internet. Margaret is afraid she'll press the wrong button, but Hao says she can't break anything. She calls her daughter, and her daughter is waving on the screen. To say thank you, Margaret will teach Hao to bake apple pie on Sunday.",
+        "sampleZh": "Hao 帮 Margaret 弄女儿送她的新平板。她想和住得很远的女儿、外孙视频通话。Hao 帮平板连上网。Margaret 怕按错键，但 Hao 说她不会弄坏任何东西。她给女儿打了视频电话，女儿在屏幕里挥手。为了表示感谢，Margaret 周日要教 Hao 做苹果派。"
+      }
+    },
+    {
+      "n": 8,
+      "patterns": [
+        {
+          "frame": [
+            "we",
+            "were",
+            "wondering",
+            "if"
+          ],
+          "situations": [
+            {
+              "zh": "你和同学想借学校的礼堂办一场晚会，去问老师。",
+              "en": "You and your classmates want to use the school hall for a party. You ask a teacher politely.",
+              "sample": "We were wondering if we could use the hall next Friday."
+            },
+            {
+              "zh": "你和室友想请邻居周末来家里吃饭，礼貌地发出邀请。",
+              "en": "You and your roommate want to invite your neighbour for dinner at the weekend. You ask politely.",
+              "sample": "We were wondering if you'd like to have dinner with us on Saturday."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "leave",
+            "it",
+            "with"
+          ],
+          "situations": [
+            {
+              "zh": "朋友为订不到餐厅发愁，你说你来想办法。",
+              "en": "Your friend is stressed because she can't book a restaurant. You say you'll handle it.",
+              "sample": "Leave it with me. I know a great place nearby."
+            },
+            {
+              "zh": "经理问谁能联系一下客户，你和同事主动接下这件事。",
+              "en": "Your manager asks who can contact the client. You and a coworker offer to do it.",
+              "sample": "Leave it with us. We'll email them this afternoon."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "up",
+            "for",
+            "it"
+          ],
+          "situations": [
+            {
+              "zh": "朋友提议周六早上六点去看日出，你愿意去。",
+              "en": "A friend suggests watching the sunrise at six on Saturday morning. You'd like to go.",
+              "sample": "Six in the morning? Sure, I'm up for it."
+            },
+            {
+              "zh": "同事问你愿不愿意试试新的晨跑小组，你有点犹豫但愿意试试。",
+              "en": "A coworker asks if you'd like to try a new morning running group. You're a little unsure but willing.",
+              "sample": "I'm not very fit, but I'm up for it."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why does Leo say Hao's first try is not good?",
+          "qZh": "Leo 为什么说 Hao 第一次说得不好？",
+          "sample": "It's too direct. Hao should first explain who he is and what the money is for.",
+          "keywords": [
+            "direct",
+            "explain",
+            "money"
+          ]
+        },
+        {
+          "qEn": "What will Hao do if a shop says no?",
+          "qZh": "如果商店拒绝，Hao 会怎么做？",
+          "sample": "He will thank them anyway and ask them to put up a poster instead.",
+          "keywords": [
+            "thank",
+            "poster"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "prizes",
+          "shops",
+          "practises",
+          "direct",
+          "food",
+          "posters"
+        ],
+        "sample": "The fun run is in three weeks, but they still don't have any prizes. Leo and Hao offer to go round the shops tomorrow. Hao has never asked a stranger for something free, so he practises with Leo. His first try is too direct. The second time, he explains that the money is for the food bank and politely asks for a small prize. He also says the shop's name will be on the posters. Grace thinks they'll get lots of prizes.",
+        "sampleZh": "慈善跑还有三周，他们却还没有奖品。Leo 和 Hao 主动提出明天去各家商店问问。Hao 从没向陌生人要过免费的东西，所以他和 Leo 先练习。第一次他说得太直接了。第二次，他解释了筹的钱是给食物银行的，礼貌地请对方捐一份小奖品，还说店名会印在海报上。Grace 觉得他们一定能拿到很多奖品。"
+      }
+    },
+    {
+      "n": 9,
+      "patterns": [
+        {
+          "frame": [
+            "i",
+            "see",
+            "your",
+            "point"
+          ],
+          "situations": [
+            {
+              "zh": "朋友想坐飞机去旅行，你觉得坐火车更便宜，想礼貌地反对。",
+              "en": "Your friend wants to fly on your trip. You think the train is cheaper and want to disagree politely.",
+              "sample": "I see your point, but the train is much cheaper."
+            },
+            {
+              "zh": "同事想周五开会，你觉得周五很多人请假。",
+              "en": "A coworker wants to have the meeting on Friday. You think many people are off that day.",
+              "sample": "I see your point, but lots of people are off on Friday."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "can",
+            "i",
+            "suggest"
+          ],
+          "situations": [
+            {
+              "zh": "小组讨论陷入僵局，你想提出一个新想法。",
+              "en": "Your group discussion is stuck. You want to offer a new idea.",
+              "sample": "Can I suggest something? Let's each choose one idea and vote."
+            },
+            {
+              "zh": "朋友们在争论去哪家餐厅，你建议去一家新开的餐厅。",
+              "en": "Your friends are arguing about where to eat. You suggest a new restaurant.",
+              "sample": "Can I suggest the new noodle place on the corner?"
+            }
+          ]
+        },
+        {
+          "frame": [
+            "fair",
+            "point"
+          ],
+          "situations": [
+            {
+              "zh": "室友说如果养狗，每天要有人遛，你觉得有道理。",
+              "en": "Your roommate says if you get a dog, someone must walk it every day. You agree that's true.",
+              "sample": "That's a fair point. Who has time every morning?"
+            },
+            {
+              "zh": "同事指出你的计划太花钱，你承认她说得对。",
+              "en": "A coworker says your plan costs too much. You admit she is right.",
+              "sample": "Fair point. Let's look for a cheaper option."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why does Leo want a ten-kilometre route?",
+          "qZh": "Leo 为什么想要十公里的路线？",
+          "sample": "He thinks the river is beautiful and serious runners want a challenge.",
+          "keywords": [
+            "river",
+            "challenge"
+          ]
+        },
+        {
+          "qEn": "Why won't two routes need many more volunteers?",
+          "qZh": "为什么两条路线不需要多很多志愿者？",
+          "sample": "Both routes start and finish in the same place, so they only need extra people along the river.",
+          "keywords": [
+            "start",
+            "finish",
+            "same",
+            "place"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "route",
+          "ten",
+          "families",
+          "two",
+          "walk",
+          "compromise"
+        ],
+        "sample": "At the planning meeting, the group talks about the route for the fun run. Leo wants a ten-kilometre run along the river because people want a challenge. Margaret thinks it's too long, especially for families with small children. Hao suggests two routes: a ten-kilometre run and a two-kilometre walk round the park. They can start and finish in the same place. Everyone agrees it's a good compromise.",
+        "sampleZh": "在筹备会上，大家讨论慈善跑的路线。Leo 想沿河跑十公里，因为大家想要挑战。Margaret 觉得太长了，尤其是对带小孩的家庭。Hao 建议设两条路线：十公里跑步和绕公园两公里的步行。两条路线可以在同一个地方起点和终点。大家都同意这是个好的折中方案。"
+      }
+    },
+    {
+      "n": 10,
+      "patterns": [
+        {
+          "frame": [
+            "to",
+            "be",
+            "honest"
+          ],
+          "situations": [
+            {
+              "zh": "朋友问你喜不喜欢昨晚的电影，你其实觉得有点无聊。",
+              "en": "A friend asks if you liked last night's film. You actually found it a bit boring.",
+              "sample": "To be honest, I thought it was a bit boring."
+            },
+            {
+              "zh": "面试官问你为什么换工作，你想真诚地回答。",
+              "en": "In a job interview, you're asked why you want to change jobs. You want to answer honestly.",
+              "sample": "To be honest, I want a bigger challenge."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "best",
+            "decision"
+          ],
+          "situations": [
+            {
+              "zh": "朋友问你养猫后悔吗，你说那是最好的决定。",
+              "en": "A friend asks if you regret getting a cat. You say it was a great choice.",
+              "sample": "Not at all. Getting a cat was the best decision I've ever made."
+            },
+            {
+              "zh": "同学问你出国读书怎么样，你说这是你做过最好的决定。",
+              "en": "A classmate asks how studying abroad is going. You say it was a great choice.",
+              "sample": "It's hard sometimes, but it was the best decision for me."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "thank",
+            "you",
+            "for"
+          ],
+          "situations": [
+            {
+              "zh": "朋友在你生病时给你送来了汤，你想感谢她。",
+              "en": "A friend brought you soup when you were ill. You want to thank her.",
+              "sample": "Thank you for bringing me soup. I feel much better."
+            },
+            {
+              "zh": "你离职前想感谢经理这几年的支持。",
+              "en": "Before leaving your job, you want to thank your manager for her support.",
+              "sample": "Thank you for supporting me all these years."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What did Leo teach Hao?",
+          "qZh": "Leo 让 Hao 明白了什么？",
+          "sample": "Leo taught him that a shy dog just needs time, and people are the same.",
+          "keywords": [
+            "shy",
+            "dog",
+            "time"
+          ]
+        },
+        {
+          "qEn": "What will Hao do next year?",
+          "qZh": "Hao 明年会做什么？",
+          "sample": "He will definitely sign up to volunteer again next year.",
+          "keywords": [
+            "sign",
+            "again"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "party",
+          "award",
+          "speech",
+          "single",
+          "home",
+          "again"
+        ],
+        "sample": "At the end-of-year party, Grace says the fun run raised twice as much as last year. Then she gives the Volunteer of the Year award to Hao, and he's very surprised. In his speech, Hao says he didn't know a single person when he arrived. He thanks Leo, Margaret and Grace, and says they made the town feel like home. Margaret nearly cries, and Hao says he'll sign up again next year.",
+        "sampleZh": "在年终晚会上，Grace 说慈善跑筹到的钱是去年的两倍。然后她把年度志愿者奖颁给了 Hao，他非常惊讶。在讲话中，Hao 说他刚来时一个人都不认识。他感谢了 Leo、Margaret 和 Grace，说是他们让这个小镇有了家的感觉。Margaret 差点哭了，Hao 说明年还会再报名。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "after": 5,
+      "level": "L2",
+      "titleZh": "Biscuit 有新家了",
+      "sceneZh": "在动物收容所，Grace 告诉 Hao 和 Leo 一个好消息：有一家人想领养 Biscuit。",
+      "sceneEn": "At the animal shelter, Grace tells Hao and Leo some good news: a family wants to adopt Biscuit.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "Hao, Leo, I've got some good news. A family wants to adopt Biscuit!",
+          "zh": "Hao，Leo，我有个好消息。有一家人想领养 Biscuit！"
+        },
+        {
+          "who": "hao",
+          "en": "Really? That's amazing. Who are they?",
+          "zh": "真的吗？太好了。他们是什么人？"
+        },
+        {
+          "who": "grace",
+          "en": "A young couple with a big garden. They came on Tuesday and fell in love with him.",
+          "zh": "一对有大花园的年轻夫妇。他们周二来过，一下就爱上了它。"
+        },
+        {
+          "who": "leo",
+          "en": "Is Biscuit OK with them? He's usually so shy.",
+          "zh": "Biscuit 跟他们处得来吗？它平时那么怕生。"
+        },
+        {
+          "who": "grace",
+          "en": "He was shy at first, but then he let the woman stroke him.",
+          "zh": "一开始有点怕，但后来让那位女士摸它了。"
+        },
+        {
+          "who": "hao",
+          "en": "I'm happy for him, but I'll really miss him.",
+          "zh": "我为它高兴，可我会很想它的。"
+        },
+        {
+          "who": "grace",
+          "en": "They said you can visit him any time. They live near the library.",
+          "zh": "他们说你随时可以去看它。他们住在图书馆附近。"
+        },
+        {
+          "who": "leo",
+          "en": "When is he leaving?",
+          "zh": "它什么时候走？"
+        },
+        {
+          "who": "grace",
+          "en": "Next Sunday afternoon. Do you two want to say goodbye?",
+          "zh": "下周日下午。你们俩想去送送它吗？"
+        },
+        {
+          "who": "hao",
+          "en": "Of course. I'll bring him a new toy.",
+          "zh": "当然。我会给它带个新玩具。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Grace 带来了什么好消息？",
+          "promptEn": "What is Grace's good news?",
+          "options": [
+            "有一家人想领养 Biscuit",
+            "收容所来了一只新狗",
+            "Hao 被选为组长"
+          ],
+          "optionsEn": [
+            "A family wants to adopt Biscuit",
+            "A new dog has arrived at the shelter",
+            "Hao has been chosen as team leader"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"A family wants to adopt Biscuit!\"。"
+        },
+        {
+          "promptZh": "想领养 Biscuit 的是什么人？",
+          "promptEn": "Who wants to adopt Biscuit?",
+          "options": [
+            "一对有大花园的年轻夫妇",
+            "一位住在图书馆的老人",
+            "一个有三个孩子的家庭"
+          ],
+          "optionsEn": [
+            "A young couple with a big garden",
+            "An old man who works at the library",
+            "A family with three children"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"A young couple with a big garden.\"。"
+        },
+        {
+          "promptZh": "Biscuit 什么时候离开收容所？",
+          "promptEn": "When is Biscuit leaving the shelter?",
+          "options": [
+            "下周日下午",
+            "这周二",
+            "明天上午"
+          ],
+          "optionsEn": [
+            "Next Sunday afternoon",
+            "This Tuesday",
+            "Tomorrow morning"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"Next Sunday afternoon.\"。"
+        },
+        {
+          "promptZh": "Hao 打算给 Biscuit 带什么？",
+          "promptEn": "What will Hao bring for Biscuit?",
+          "options": [
+            "一个新玩具",
+            "一袋狗粮",
+            "一根新狗绳"
+          ],
+          "optionsEn": [
+            "A new toy",
+            "A bag of dog food",
+            "A new lead"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"I'll bring him a new toy.\"。"
+        }
+      ]
+    },
+    {
+      "after": 10,
+      "level": "L3",
+      "titleZh": "明年的新项目",
+      "sceneZh": "年终会议快结束时，大家讨论明年要做什么新项目。",
+      "sceneEn": "At the end of the last meeting of the year, the group discusses a new project for next year.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "Before we wrap up, let's talk about next year. Any ideas for a new project?",
+          "zh": "结束之前，我们聊聊明年吧。对新项目有什么想法吗？"
+        },
+        {
+          "who": "leo",
+          "en": "How about two fun runs, one in spring and one in autumn? The last one went brilliantly.",
+          "zh": "办两场慈善跑怎么样，春天一场秋天一场？上一场办得特别成功。"
+        },
+        {
+          "who": "margaret",
+          "en": "I see your point, but I doubt we'd find enough volunteers twice. Can I suggest something different?",
+          "zh": "我明白你的意思，但我怀疑我们找不到两次那么多志愿者。我能提个不一样的建议吗？"
+        },
+        {
+          "who": "grace",
+          "en": "Of course, go ahead.",
+          "zh": "当然，请说。"
+        },
+        {
+          "who": "margaret",
+          "en": "Lots of older people on my street want to video call their families, like I do now. What about a monthly tech café?",
+          "zh": "我们街上很多老人都想和家人视频，就像我现在这样。办一个每月一次的科技咖啡馆怎么样？"
+        },
+        {
+          "who": "hao",
+          "en": "I love that idea. I could show people the basics, just like I did with Margaret.",
+          "zh": "我很喜欢这个主意。我可以教大家基础操作，就像我教 Margaret 那样。"
+        },
+        {
+          "who": "leo",
+          "en": "Fair enough, one run a year is plenty. But where would the café happen?",
+          "zh": "有道理，一年一场跑步就够了。可是咖啡馆在哪儿办呢？"
+        },
+        {
+          "who": "grace",
+          "en": "The library has a free room on the first Saturday of every month. I'll book it.",
+          "zh": "图书馆每个月第一个周六有间空房间。我去订。"
+        },
+        {
+          "who": "hao",
+          "en": "Great. I'll put together some simple guides with big pictures, so nobody feels lost.",
+          "zh": "太好了。我来做一些配大图的简单指南，让谁都不会觉得一头雾水。"
+        },
+        {
+          "who": "margaret",
+          "en": "Wonderful. I'll bring the biscuits, and I'll tell all my friends.",
+          "zh": "太好了。我来带饼干，还会告诉我所有的朋友。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "大家最后决定明年做什么新项目？",
+          "promptEn": "What new project do they choose for next year?",
+          "options": [
+            "每月一次的科技咖啡馆",
+            "每年两场慈善跑",
+            "一个新的社区花园"
+          ],
+          "optionsEn": [
+            "A monthly tech café",
+            "Two fun runs a year",
+            "A new community garden"
+          ],
+          "answer": 0,
+          "whyZh": "Margaret 提议 \"What about a monthly tech café?\"，大家都表示支持。"
+        },
+        {
+          "promptZh": "Margaret 为什么不赞成办两场慈善跑？",
+          "promptEn": "Why doesn't Margaret want two fun runs?",
+          "options": [
+            "她怀疑找不到两次那么多的志愿者",
+            "她觉得跑步太危险",
+            "她秋天要出远门"
+          ],
+          "optionsEn": [
+            "She doubts they'd find enough volunteers twice",
+            "She thinks running is dangerous",
+            "She will be away in autumn"
+          ],
+          "answer": 0,
+          "whyZh": "Margaret 说 \"I doubt we'd find enough volunteers twice.\"。"
+        },
+        {
+          "promptZh": "科技咖啡馆在哪里、什么时候举办？",
+          "promptEn": "Where and when will the tech café take place?",
+          "options": [
+            "在图书馆，每月第一个周六",
+            "在志愿者中心，每周日",
+            "在 Margaret 家，每月最后一个周六"
+          ],
+          "optionsEn": [
+            "At the library, on the first Saturday of every month",
+            "At the volunteer centre, every Sunday",
+            "At Margaret's house, on the last Saturday of every month"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"The library has a free room on the first Saturday of every month.\"。"
+        },
+        {
+          "promptZh": "Hao 打算准备什么？",
+          "promptEn": "What will Hao prepare?",
+          "options": [
+            "配大图的简单指南",
+            "饼干",
+            "活动海报"
+          ],
+          "optionsEn": [
+            "Simple guides with big pictures",
+            "Biscuits",
+            "Posters for the event"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"I'll put together some simple guides with big pictures\"。"
+        }
+      ]
+    }
+  ]
+}

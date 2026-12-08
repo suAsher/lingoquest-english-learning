@@ -4,6 +4,7 @@ import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import { playWord, stopVocabAudio } from "./audio";
 import {
+  CORE_SIZE,
   VOCAB_SIZE,
   bandStats,
   buildSession,
@@ -185,8 +186,9 @@ export default function VocabStudio({ progress, update, notify }: Props) {
           </span>
           <h1>核心词汇</h1>
           <p>
-            英语里最常用的 {VOCAB_SIZE} 个词，覆盖日常英语约
-            92%。按使用频率学，先听声音再看文字，每个词都放在句子里。
+            英语里最常用的 {CORE_SIZE} 个词，覆盖日常英语约
+            92%；学完后还有 {VOCAB_SIZE - CORE_SIZE}
+            个学术词，为读文章和雅思打底。按使用频率学，先听声音再看文字，每个词都放在句子里。
           </p>
         </div>
       </div>
@@ -312,7 +314,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
           <h2 id="vocab-placement">最近一次定级</h2>
           <p>
             {placement.at.slice(0, 10)}：听得出约 {placement.heard}，看得懂约{" "}
-            {placement.seen}（最常用 {VOCAB_SIZE} 词里）；听一段话{" "}
+            {placement.seen}（最常用 {CORE_SIZE} 词里）；听一段话{" "}
             {placement.listening.correct}/{placement.listening.answered}，排句子{" "}
             {placement.sentences.correct}/{placement.sentences.answered}。
           </p>
@@ -338,8 +340,8 @@ export default function VocabStudio({ progress, update, notify }: Props) {
       />
 
       <p className="script-note">
-        词表：New General Service List 1.2（Browne, Culligan &amp;
-        Phillips），CC BY-SA
+        词表：New General Service List 1.2 与 New Academic Word List 1.2（Browne,
+        Culligan &amp; Phillips），CC BY-SA
         4.0。释义、音标和例句为本应用编写；示范音为合成配音，口音在美式、英式、澳式之间轮换。
       </p>
     </div>
@@ -422,7 +424,7 @@ function WordBrowser({
         <p className="script-note">
           {filter === "book" && !query
             ? "生词本还是空的。练习时点星标就会收到这里。"
-            : "这 2,809 个词里没有找到。"}
+            : "词库里没有找到这个词。"}
         </p>
       ) : (
         <ul className="vocab-list">

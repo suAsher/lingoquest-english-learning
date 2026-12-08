@@ -6,7 +6,10 @@ import type {
   VocabState,
 } from "./types";
 
-export const VOCAB_SIZE = 2809;
+/** The everyday core (NGSL 1.2). The level test and its estimates are about these words. */
+export const CORE_SIZE = 2809;
+/** All words: the core plus the 957-word academic list (NAWL 1.2), ranks 2810–3766. */
+export const VOCAB_SIZE = 3766;
 export const STABLE_STAGE = 7;
 /** Days until the next review after reaching each stage. */
 export const STAGE_INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60] as const;
@@ -40,10 +43,20 @@ export const vocabBands: VocabBand[] = [
     id: "L3",
     title: "独立",
     from: 2001,
-    to: VOCAB_SIZE,
+    to: CORE_SIZE,
     goal: "工作沟通，表达观点和理由",
   },
+  {
+    id: "L4",
+    title: "学术",
+    from: CORE_SIZE + 1,
+    to: VOCAB_SIZE,
+    goal: "读文章、听讲座，为雅思打底",
+  },
 ];
+
+/** The four everyday bands the level test samples. */
+export const coreBands = vocabBands.filter((band) => band.to <= CORE_SIZE);
 
 export const bandOf = (rank: number) =>
   vocabBands.find((band) => rank >= band.from && rank <= band.to) ??

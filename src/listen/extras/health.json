@@ -1,0 +1,1241 @@
+{
+  "id": "health",
+  "episodes": [
+    {
+      "n": 1,
+      "patterns": [
+        {
+          "frame": [
+            "when",
+            "did",
+            "you",
+            "last"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说眼睛不舒服，你想知道他上次检查视力是什么时候。",
+              "sample": "When did you last have an eye test?",
+              "en": "Your friend says his eyes feel bad. You want to know when he last had an eye test."
+            },
+            {
+              "zh": "同事看起来很累，你想问她上次好好休息是什么时候。",
+              "sample": "When did you last have a proper rest?",
+              "en": "Your coworker looks tired. Ask her when she last had a proper rest."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "you",
+            "should",
+            "book"
+          ],
+          "situations": [
+            {
+              "zh": "朋友牙疼了好几天，你建议他预约牙医。",
+              "sample": "You should book a dentist appointment.",
+              "en": "Your friend has had a toothache for days. Suggest he books a dentist."
+            },
+            {
+              "zh": "同事想在热门餐厅过生日，你建议她提前订位。",
+              "sample": "You should book a table this week.",
+              "en": "Your coworker wants a birthday dinner at a popular restaurant. Suggest she books early."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "i",
+            "haven't",
+            "since"
+          ],
+          "situations": [
+            {
+              "zh": "朋友问你最近有没有回国，你从春节以后就没回去过。",
+              "sample": "I haven't been home since Chinese New Year.",
+              "en": "A friend asks if you've been home recently. You haven't been back since Chinese New Year."
+            },
+            {
+              "zh": "教练问你最近有没有游泳，你从夏天以后就没游过。",
+              "sample": "I haven't been swimming since the summer.",
+              "en": "Your coach asks about swimming. You haven't swum since the summer."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why is Mei a bit nervous?",
+          "qZh": "Mei 为什么有点紧张？",
+          "sample": "She is nervous about doctors here because she hasn't seen one since she moved.",
+          "keywords": [
+            "nervous",
+            "doctors",
+            "moved"
+          ]
+        },
+        {
+          "qEn": "How does Mei book the check-up?",
+          "qZh": "Mei 是怎么预约体检的？",
+          "sample": "She books it online and chooses a morning slot next Tuesday.",
+          "keywords": [
+            "online",
+            "morning",
+            "tuesday"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "tired",
+          "doctor",
+          "check",
+          "online",
+          "tuesday",
+          "insurance"
+        ],
+        "sample": "Mei felt tired all the time, and she hadn't seen a doctor for two years. Jay told her to book a free check-up with their insurance. He said Dr Hart was great. Mei booked a morning slot online for next Tuesday at nine. Jay reminded her to bring her insurance card.",
+        "sampleZh": "Mei 一直觉得很累，而且两年没看过医生了。Jay 让她用公司的保险预约一次免费体检，还说 Hart 医生很好。Mei 在网上约了下周二早上九点。Jay 提醒她带上保险卡。"
+      }
+    },
+    {
+      "n": 2,
+      "patterns": [
+        {
+          "frame": [
+            "what",
+            "brings",
+            "you"
+          ],
+          "situations": [
+            {
+              "zh": "你是药店店员，一位顾客走进来，你想问他需要什么。",
+              "sample": "Hi there, what brings you in today?",
+              "en": "You work in a pharmacy. A customer walks in and you want to ask why they came."
+            },
+            {
+              "zh": "聚会上遇到新朋友，你想问他为什么搬到这个城市。",
+              "sample": "So what brings you to this city?",
+              "en": "At a party you meet someone new and want to know why they moved to this city."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "how",
+            "often",
+            "do",
+            "you"
+          ],
+          "situations": [
+            {
+              "zh": "你想知道新朋友多久打一次羽毛球。",
+              "sample": "How often do you play badminton?",
+              "en": "You want to know how often your new friend plays badminton."
+            },
+            {
+              "zh": "你是健身教练，想了解客人多久运动一次。",
+              "sample": "How often do you work out?",
+              "en": "You are a fitness coach. Ask a new client how often they work out."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "try",
+            "to"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说下午总是犯困，你建议她午饭少吃一点。",
+              "sample": "Try to eat a smaller lunch.",
+              "en": "Your friend always feels sleepy in the afternoon. Suggest she eats a smaller lunch."
+            },
+            {
+              "zh": "同事整天盯着屏幕，你建议他每小时站起来活动一下。",
+              "sample": "Try to stand up and stretch every hour.",
+              "en": "Your coworker looks at a screen all day. Suggest he stands up every hour."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why is Mei always tired?",
+          "qZh": "Mei 为什么总是很累？",
+          "sample": "She only sleeps five or six hours, and she hardly ever exercises.",
+          "keywords": [
+            "sleeps",
+            "hours",
+            "exercises"
+          ]
+        },
+        {
+          "qEn": "When should Mei come back to see Dr Hart?",
+          "qZh": "Mei 什么时候要再来见 Hart 医生？",
+          "sample": "She should come back in three months and tell him how she feels.",
+          "keywords": [
+            "back",
+            "three",
+            "months"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "check",
+          "blood",
+          "normal",
+          "sleep",
+          "exercise",
+          "walk"
+        ],
+        "sample": "Mei went to see Dr Hart for a check-up. He checked her blood pressure, and it was normal. Then he asked about her habits. Mei sleeps only five or six hours and hardly ever does any exercise. Dr Hart told her to sleep seven or eight hours and to take a short walk every day.",
+        "sampleZh": "Mei 去找 Hart 医生体检。医生给她量了血压，一切正常。然后医生问了她的生活习惯。Mei 每天只睡五六个小时，几乎不运动。Hart 医生让她每天睡七八个小时，并且每天散散步。"
+      }
+    },
+    {
+      "n": 3,
+      "patterns": [
+        {
+          "frame": [
+            "i've",
+            "had",
+            "since"
+          ],
+          "situations": [
+            {
+              "zh": "你去看医生，背从上周开始就疼。",
+              "sample": "I've had a sore back since last week.",
+              "en": "You are at the doctor's. Your back has hurt since last week."
+            },
+            {
+              "zh": "你跟同事说，你从昨晚开始肚子就不舒服。",
+              "sample": "I've had an upset stomach since last night.",
+              "en": "You tell a coworker your stomach has felt bad since last night."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "are",
+            "you",
+            "taking",
+            "any"
+          ],
+          "situations": [
+            {
+              "zh": "你是药剂师，想问顾客最近有没有在吃别的药。",
+              "sample": "Are you taking any other medicine right now?",
+              "en": "You are a pharmacist. Ask a customer if they're taking other medicine right now."
+            },
+            {
+              "zh": "你想知道朋友这学期有没有在上舞蹈课。",
+              "sample": "Are you taking any dance classes this term?",
+              "en": "You want to know if your friend is taking dance classes this term."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "what",
+            "if"
+          ],
+          "situations": [
+            {
+              "zh": "朋友约你周末去爬山，你担心会下雨。",
+              "sample": "What if it rains on Saturday?",
+              "en": "A friend invites you to hike this weekend. You're worried it might rain."
+            },
+            {
+              "zh": "你去面试，担心路上会迟到。",
+              "sample": "What if I'm late for the interview?",
+              "en": "You have an interview and worry you might be late."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What does Nina tell Mei to do at home?",
+          "qZh": "Nina 让 Mei 在家做什么？",
+          "sample": "She tells her to drink lots of warm water and get plenty of rest.",
+          "keywords": [
+            "warm",
+            "water",
+            "rest"
+          ]
+        },
+        {
+          "qEn": "When should Mei see her doctor?",
+          "qZh": "Mei 什么时候应该去看医生？",
+          "sample": "She should see her doctor if she still feels unwell in a week.",
+          "keywords": [
+            "doctor",
+            "unwell",
+            "week"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "sore",
+          "throat",
+          "pharmacy",
+          "label",
+          "water",
+          "doctor"
+        ],
+        "sample": "Mei had a sore throat and a little cough, so she went to the pharmacy. Nina asked if she had a fever or took other medicine. Then she gave Mei some honey throat sweets and told her to follow the label. She also said to drink warm water, rest, and see a doctor if she still felt unwell in a week.",
+        "sampleZh": "Mei 喉咙痛，还有点咳嗽，于是去了药店。Nina 问她有没有发烧、有没有在吃别的药，然后给了她蜂蜜润喉糖，叮嘱她按说明服用。她还让 Mei 多喝温水、多休息，一周后还不舒服就去看医生。"
+      }
+    },
+    {
+      "n": 4,
+      "patterns": [
+        {
+          "frame": [
+            "it",
+            "hurts",
+            "when",
+            "i"
+          ],
+          "situations": [
+            {
+              "zh": "你告诉医生，你抬胳膊的时候肩膀疼。",
+              "sample": "It hurts when I lift my arm.",
+              "en": "Tell the doctor your shoulder hurts when you lift your arm."
+            },
+            {
+              "zh": "你告诉朋友，你吞东西的时候喉咙疼。",
+              "sample": "It really hurts when I swallow.",
+              "en": "Tell a friend your throat hurts when you swallow."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "let",
+            "me",
+            "have",
+            "a",
+            "look"
+          ],
+          "situations": [
+            {
+              "zh": "同事的电脑打不开了，你主动帮他看看。",
+              "sample": "Let me have a look at your laptop.",
+              "en": "Your coworker's laptop won't start. Offer to check it."
+            },
+            {
+              "zh": "朋友说自行车的链子掉了，你想帮忙看看。",
+              "sample": "Let me have a look at the chain.",
+              "en": "Your friend's bike chain came off. Offer to help."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "do",
+            "you",
+            "think",
+            "i",
+            "should"
+          ],
+          "situations": [
+            {
+              "zh": "你不确定要不要告诉经理自己生病了，问同事的意见。",
+              "sample": "Do you think I should tell my manager?",
+              "en": "You're not sure whether to tell your manager you're ill. Ask a coworker."
+            },
+            {
+              "zh": "你在买鞋，问朋友你该不该买大一码。",
+              "sample": "Do you think I should get a bigger size?",
+              "en": "You're buying shoes. Ask your friend if you should get a bigger size."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What does Jay do to help Mei?",
+          "qZh": "Jay 做了什么来帮 Mei？",
+          "sample": "He gets ice from the front desk and helps her to a taxi.",
+          "keywords": [
+            "ice",
+            "desk",
+            "taxi"
+          ]
+        },
+        {
+          "qEn": "What should Mei do tomorrow morning?",
+          "qZh": "Mei 明天早上应该做什么？",
+          "sample": "She should call Dr Hart tomorrow morning if it doesn't get worse tonight.",
+          "keywords": [
+            "call",
+            "hart",
+            "morning"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "badminton",
+          "ankle",
+          "swell",
+          "ice",
+          "hart",
+          "taxi"
+        ],
+        "sample": "Mei played badminton with Jay. After twenty minutes, she jumped and landed badly on her ankle. It hurt and started to swell. Jay got some ice and told her to keep her foot up. He said she should go to hospital if it got worse, or call Dr Hart the next morning. Then he helped her to a taxi.",
+        "sampleZh": "Mei 和 Jay 打羽毛球。打了二十分钟，她跳起来落地时扭到了脚踝。脚踝很疼，还开始肿了。Jay 拿来冰，让她把脚抬高。他说如果更严重就去医院，不然第二天早上给 Hart 医生打电话。然后他扶她去打车。"
+      }
+    },
+    {
+      "n": 5,
+      "patterns": [
+        {
+          "frame": [
+            "how",
+            "long",
+            "will",
+            "it",
+            "take"
+          ],
+          "situations": [
+            {
+              "zh": "你在洗衣店，想知道洗好一件大衣要多久。",
+              "sample": "How long will it take to clean my coat?",
+              "en": "At the dry cleaner's, ask how long cleaning your coat will take."
+            },
+            {
+              "zh": "你在学开车，问教练多久能学会。",
+              "sample": "How long will it take to learn to drive?",
+              "en": "You're learning to drive. Ask the teacher how long it will take to learn."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "try",
+            "not",
+            "to"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说晚上睡不着，你建议她睡前别看手机。",
+              "sample": "Try not to look at your phone before bed.",
+              "en": "Your friend can't sleep. Suggest she avoids her phone before bed."
+            },
+            {
+              "zh": "同事腰疼，你建议他别搬重东西。",
+              "sample": "Try not to lift anything heavy.",
+              "en": "Your coworker has a sore back. Tell him to avoid lifting heavy things."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "not",
+            "for",
+            "at",
+            "least"
+          ],
+          "situations": [
+            {
+              "zh": "室友问你什么时候能从出差回来，你至少要去十天。",
+              "sample": "Not for at least ten days.",
+              "en": "Your flatmate asks when you'll be back from your trip. It's at least ten days."
+            },
+            {
+              "zh": "顾客问新手机什么时候到货，至少还要一周。",
+              "sample": "Not for at least a week, I'm afraid.",
+              "en": "A customer asks when the new phones will arrive. It will be at least a week."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What exercise does Dr Hart show Mei?",
+          "qZh": "Hart 医生教了 Mei 什么练习？",
+          "sample": "She has to draw the alphabet in the air with her foot twice a day.",
+          "keywords": [
+            "alphabet",
+            "foot",
+            "twice"
+          ]
+        },
+        {
+          "qEn": "What should Mei do for the first few days?",
+          "qZh": "前几天 Mei 应该怎么做？",
+          "sample": "She should rest her ankle, keep it up and work from home if she can.",
+          "keywords": [
+            "rest",
+            "ankle",
+            "home"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "ankle",
+          "broken",
+          "twisted",
+          "rest",
+          "alphabet",
+          "month"
+        ],
+        "sample": "Mei went to see Dr Hart about her ankle. He checked it and said it wasn't broken. She had just twisted it. He told her to rest it and keep it up for a few days. After that, she should draw the alphabet in the air with her foot twice a day. She can't play badminton for at least a month.",
+        "sampleZh": "Mei 因为脚踝去找 Hart 医生。医生检查后说没有骨折，只是扭伤了。他让她前几天多休息，把脚抬高。之后每天两次用脚在空中写字母表。她至少一个月内不能打羽毛球。"
+      }
+    },
+    {
+      "n": 6,
+      "patterns": [
+        {
+          "frame": [
+            "or",
+            "do",
+            "you"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说膝盖疼，你想知道是一直疼还是只在跑步时疼。",
+              "sample": "Does it hurt all the time, or do you feel it only when you run?",
+              "en": "Your friend's knee hurts. Ask if it hurts all the time or only when running."
+            },
+            {
+              "zh": "你问同事是自己做午饭，还是在外面买。",
+              "sample": "Is that homemade, or do you buy lunch outside?",
+              "en": "Ask a coworker if they make lunch or buy it."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "what",
+            "do",
+            "you",
+            "suggest"
+          ],
+          "situations": [
+            {
+              "zh": "在餐厅，你想请服务员推荐一道菜。",
+              "sample": "What do you suggest from the menu?",
+              "en": "At a restaurant, ask the waiter to recommend a dish."
+            },
+            {
+              "zh": "你想学游泳，问朋友建议从哪里开始。",
+              "sample": "What do you suggest for a beginner?",
+              "en": "You want to learn to swim. Ask a friend where to start."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "put",
+            "away"
+          ],
+          "situations": [
+            {
+              "zh": "吃饭时，你请家人把手机收起来。",
+              "sample": "Let's put our phones away while we eat.",
+              "en": "At dinner, ask your family to put their phones away."
+            },
+            {
+              "zh": "孩子玩完玩具，你让他收拾好。",
+              "sample": "Please put your toys away now.",
+              "en": "Your child has finished playing. Ask them to tidy up the toys."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What does Mei usually do before bed?",
+          "qZh": "Mei 睡前一般做什么？",
+          "sample": "She answers emails and scrolls on her phone, sometimes until midnight.",
+          "keywords": [
+            "emails",
+            "phone",
+            "midnight"
+          ]
+        },
+        {
+          "qEn": "What are two of Nina's tips for better sleep?",
+          "qZh": "Nina 给了哪两个改善睡眠的建议？",
+          "sample": "Put your phone away an hour before bed, and go to bed at the same time every night.",
+          "keywords": [
+            "phone",
+            "bed",
+            "same"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "sleep",
+          "phone",
+          "screen",
+          "book",
+          "coffee",
+          "hart"
+        ],
+        "sample": "Mei's ankle was better, but she couldn't sleep. She usually looked at her phone until midnight. Nina said the screen kept her brain awake. She told Mei to put her phone away an hour before bed and read a book. She also said to go to bed at the same time and avoid coffee after lunch. If nothing changed in two weeks, Mei should talk to Dr Hart.",
+        "sampleZh": "Mei 的脚踝好了，但她晚上睡不着。她通常会看手机到半夜。Nina 说屏幕会让大脑保持清醒，建议她睡前一小时放下手机，改看书；还要每天同一时间上床，午饭后别喝咖啡。如果两周后没有改善，就去找 Hart 医生。"
+      }
+    },
+    {
+      "n": 7,
+      "patterns": [
+        {
+          "frame": [
+            "you",
+            "might",
+            "be",
+            "right",
+            "but"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说晚上跑步不好，你觉得晚上跑步让你睡得更香。",
+              "sample": "You might be right, but running at night helps me sleep.",
+              "en": "A friend says running at night is bad. You feel it helps you sleep."
+            },
+            {
+              "zh": "同事说新办法太花时间，你觉得长期来看能省时间。",
+              "sample": "You might be right, but it saves time in the long run.",
+              "en": "A coworker says the new method takes too long. You think it saves time later."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "cut",
+            "down",
+            "on"
+          ],
+          "situations": [
+            {
+              "zh": "医生问你最近有什么改变，你说你少喝奶茶了。",
+              "sample": "I've cut down on bubble tea.",
+              "en": "The doctor asks what you've changed. You drink less bubble tea now."
+            },
+            {
+              "zh": "朋友问你怎么省钱，你说你少打车了。",
+              "sample": "I cut down on taxis and walk more.",
+              "en": "A friend asks how you save money. You take fewer taxis now."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "why",
+            "not",
+            "start",
+            "with"
+          ],
+          "situations": [
+            {
+              "zh": "朋友想学吉他，但觉得太难。你建议他先学三个和弦。",
+              "sample": "Why not start with three easy chords and see how it goes?",
+              "en": "A friend wants to learn guitar but thinks it's too hard. Suggest three chords first."
+            },
+            {
+              "zh": "同事想早起锻炼，你建议她先每周两次。",
+              "sample": "Why not start with two mornings a week?",
+              "en": "A coworker wants to exercise in the mornings. Suggest twice a week first."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why does Jay order takeaway every day?",
+          "qZh": "Jay 为什么每天点外卖？",
+          "sample": "He says he's too tired to cook after a long weekend.",
+          "keywords": [
+            "tired",
+            "cook",
+            "weekend"
+          ]
+        },
+        {
+          "qEn": "What change has Mei noticed since she started cooking?",
+          "qZh": "开始做饭以后，Mei 注意到了什么变化？",
+          "sample": "She has noticed a big difference since she cut down on fried food, and she spends less money.",
+          "keywords": [
+            "difference",
+            "fried",
+            "money"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "lunch",
+          "sunday",
+          "takeaway",
+          "fried",
+          "two",
+          "together"
+        ],
+        "sample": "Mei now cooks on Sunday nights and packs her lunch for the whole week. Jay thought it would be boring and said he was too tired to cook. Mei explained that takeaway was expensive and had too much oil and salt. She felt better since she cut down on fried food. Jay agreed to try two days a week, and they planned to cook together on Sunday.",
+        "sampleZh": "Mei 现在每周日晚上做饭，把一周的午饭都准备好。Jay 觉得这样会腻，还说自己太累不想做饭。Mei 解释说外卖又贵又油又咸，她少吃油炸食品后感觉好多了。Jay 同意先每周试两天，两人约好周日一起做饭。"
+      }
+    },
+    {
+      "n": 8,
+      "patterns": [
+        {
+          "frame": [
+            "on",
+            "my",
+            "plate"
+          ],
+          "situations": [
+            {
+              "zh": "朋友请你周末帮忙搬家，但你这周事情太多。",
+              "sample": "Sorry, I've got too much on my plate this weekend.",
+              "en": "A friend asks you to help them move this weekend, but you're too busy."
+            },
+            {
+              "zh": "经理问你还能不能接新任务，你说你现在手上事情不多。",
+              "sample": "Sure, there's not much on my plate at the moment.",
+              "en": "Your manager asks if you can take a new task. You're not very busy now."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "i",
+            "see",
+            "what",
+            "you",
+            "mean",
+            "but"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说下雨天不能跑步，你觉得小雨没关系。",
+              "sample": "I see what you mean, but a little rain won't hurt.",
+              "en": "A friend says you can't run in the rain. You think light rain is fine."
+            },
+            {
+              "zh": "同事说这个会议没必要开，你觉得开一下有好处。",
+              "sample": "I see what you mean, but I think the meeting could help.",
+              "en": "A coworker thinks the meeting is pointless. You think it could help."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "have",
+            "you",
+            "told",
+            "how",
+            "you",
+            "feel"
+          ],
+          "situations": [
+            {
+              "zh": "室友总是很晚回家吵醒你朋友，你问朋友有没有跟室友说过。",
+              "sample": "Have you told your flatmate how you feel?",
+              "en": "Your friend's flatmate keeps waking her up late at night. Ask if she's told him."
+            },
+            {
+              "zh": "朋友不想参加婚礼，你问他有没有跟家人说过。",
+              "sample": "Have you told your family how you feel?",
+              "en": "Your friend doesn't want to go to a wedding. Ask if he's told his family."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why hasn't Mei talked to her manager?",
+          "qZh": "Mei 为什么还没跟经理谈？",
+          "sample": "She doesn't want her manager to think she can't cope, because she's still fairly new.",
+          "keywords": [
+            "manager",
+            "cope",
+            "new"
+          ]
+        },
+        {
+          "qEn": "What helps Mei feel calmer?",
+          "qZh": "什么让 Mei 感觉平静一些？",
+          "sample": "The evening walks with Jay help. She always feels calmer afterwards.",
+          "keywords": [
+            "evening",
+            "walks",
+            "calmer"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "stressed",
+          "projects",
+          "late",
+          "manager",
+          "task",
+          "walks"
+        ],
+        "sample": "Mei felt stressed because her manager asked her to take on two new projects. She kept staying late and couldn't switch off at night. She didn't want to tell her manager, because she was still new. Jay disagreed politely and said good managers want to know. He suggested she explain her work and ask which task matters most. Their evening walks help her feel calmer.",
+        "sampleZh": "Mei 压力很大，因为经理让她又接了两个新项目。她一直加班，晚上也放松不下来。她不想告诉经理，因为自己还是新人。Jay 委婉地表示不同意，说好的经理是想知道的。他建议她说明手头的工作，问问哪个任务最重要。晚上一起散步让她平静了不少。"
+      }
+    },
+    {
+      "n": 9,
+      "patterns": [
+        {
+          "frame": [
+            "i",
+            "can",
+            "see",
+            "why",
+            "but"
+          ],
+          "situations": [
+            {
+              "zh": "朋友想辞职去旅行一年，你理解但觉得有风险。",
+              "sample": "I can see why you'd want to, but it's a big risk.",
+              "en": "Your friend wants to quit and travel for a year. You understand, but it's risky."
+            },
+            {
+              "zh": "同事想通宵复习考试，你理解但觉得睡觉更重要。",
+              "sample": "I can see why you'd want to, but sleep is important too.",
+              "en": "A coworker wants to study all night for an exam. You think sleep matters more."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "what",
+            "would",
+            "you",
+            "recommend"
+          ],
+          "situations": [
+            {
+              "zh": "在书店，你想请店员推荐一本适合学英语的书。",
+              "sample": "What would you recommend for an English learner?",
+              "en": "At a bookshop, ask for a good book for learning English."
+            },
+            {
+              "zh": "你想请健身教练推荐适合初学者的训练。",
+              "sample": "What would you recommend for a complete beginner?",
+              "en": "Ask a fitness coach about workouts for beginners."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "talked",
+            "into",
+            "it"
+          ],
+          "situations": [
+            {
+              "zh": "朋友劝你一起报名游泳课，你最后同意了。",
+              "sample": "Fine, you've talked me into it. I'll join the class.",
+              "en": "Your friend keeps asking you to join a swimming class. You finally agree."
+            },
+            {
+              "zh": "你本来不想去唱歌，但同事说服了你。",
+              "sample": "My coworker talked me into it, so I'm going to karaoke.",
+              "en": "You didn't want to go to karaoke, but your coworker persuaded you."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "How has Mei's life changed in the last three months?",
+          "qZh": "过去三个月 Mei 的生活有什么变化？",
+          "sample": "She sleeps seven hours most nights, work has calmed down, and her ankle is fine.",
+          "keywords": [
+            "sleeps",
+            "work",
+            "ankle"
+          ]
+        },
+        {
+          "qEn": "What does Dr Hart say about walking during a race?",
+          "qZh": "关于比赛中走路，Hart 医生怎么说？",
+          "sample": "He says lots of runners mix running and walking. The point is to finish and enjoy it.",
+          "keywords": [
+            "runners",
+            "walking",
+            "finish"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "follow",
+          "sleeping",
+          "run",
+          "every",
+          "rest",
+          "three"
+        ],
+        "sample": "Mei went back to Dr Hart for a follow-up. She was sleeping better and her ankle was fine. She told him she had signed up for a 10K fun run and wanted to run every day. Dr Hart said her body needed rest days, or she could get injured again. He suggested running three times a week and walking when she needed to. Mei agreed.",
+        "sampleZh": "Mei 回去找 Hart 医生复诊。她睡得更好了，脚踝也没事了。她说自己报名了 10 公里趣味跑，打算每天都跑。Hart 医生说身体需要休息日，否则可能再次受伤。他建议每周跑三次，需要时可以走一走。Mei 同意了。"
+      }
+    },
+    {
+      "n": 10,
+      "patterns": [
+        {
+          "frame": [
+            "how",
+            "are",
+            "you",
+            "holding",
+            "up"
+          ],
+          "situations": [
+            {
+              "zh": "朋友连续几天加班，你发消息关心他。",
+              "sample": "How are you holding up this week?",
+              "en": "Your friend has worked late for days. Send a message to check on him."
+            },
+            {
+              "zh": "同学正在准备期末考试，你问她状态怎么样。",
+              "sample": "How are you holding up with the exams?",
+              "en": "Your classmate is studying for final exams. Ask how she's doing."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "not",
+            "giving",
+            "up"
+          ],
+          "situations": [
+            {
+              "zh": "你学英语遇到瓶颈，但你告诉朋友你不会放弃。",
+              "sample": "It's hard, but I'm not giving up.",
+              "en": "Learning English feels hard, but you tell a friend you won't stop."
+            },
+            {
+              "zh": "你的球队输了好几场，你鼓励队友别放弃。",
+              "sample": "We're not giving up. Next game is ours!",
+              "en": "Your team has lost several games. Encourage your teammates."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "make",
+            "sure",
+            "you",
+            "or"
+          ],
+          "situations": [
+            {
+              "zh": "朋友第二天要去爬山，你提醒她带够水。",
+              "sample": "Make sure you take enough water, or you'll get thirsty.",
+              "en": "Your friend is hiking tomorrow. Remind her to bring enough water."
+            },
+            {
+              "zh": "同事要去面试，你提醒他提前到。",
+              "sample": "Make sure you arrive early, or you'll feel rushed.",
+              "en": "Your coworker has an interview. Remind him to arrive early."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What did Mei and Jay do when Mei's legs felt tired?",
+          "qZh": "Mei 的腿很累时，她和 Jay 怎么做的？",
+          "sample": "They slowed down and walked for a minute to save some energy for the end.",
+          "keywords": [
+            "walked",
+            "minute",
+            "energy"
+          ]
+        },
+        {
+          "qEn": "How has Mei changed in the last six months?",
+          "qZh": "过去六个月 Mei 有什么变化？",
+          "sample": "Six months ago she got tired on the stairs, but now she can finish a 10K race.",
+          "keywords": [
+            "months",
+            "stairs",
+            "race"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "race",
+          "walked",
+          "finish",
+          "nina",
+          "water",
+          "lunch"
+        ],
+        "sample": "On race day, Mei ran with Jay. With one kilometre to go, her legs were tired, so they walked for a minute, like Dr Hart said. Then they ran to the finish line, and Mei got there first. Nina was a volunteer and gave them water. She said Mei looked much healthier. Jay has to buy lunch, and Mei is already thinking about the next race.",
+        "sampleZh": "比赛当天，Mei 和 Jay 一起跑。还剩一公里时，她的腿很累，于是他们按 Hart 医生说的走了一分钟。然后他们冲向终点，Mei 先到。Nina 在做志愿者，给他们递水，还说 Mei 看起来健康多了。Jay 要请午饭，而 Mei 已经在想下一场比赛了。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "after": 5,
+      "level": "L2",
+      "titleZh": "买护踝",
+      "sceneZh": "Jay 陪 Mei 去药店，向 Nina 买护踝和冰袋。",
+      "lines": [
+        {
+          "who": "nina",
+          "en": "Hello again, Mei! Oh dear, what happened to your foot?",
+          "zh": "又见面了，Mei！哎呀，你的脚怎么了？"
+        },
+        {
+          "who": "mei",
+          "en": "I twisted my ankle at badminton. Dr Hart says it isn't broken.",
+          "zh": "我打羽毛球扭到了脚踝。Hart 医生说没有骨折。"
+        },
+        {
+          "who": "jay",
+          "en": "We're looking for something to support it. Do you have anything?",
+          "zh": "我们想找个能护住脚踝的东西。你们有吗？"
+        },
+        {
+          "who": "nina",
+          "en": "Yes, we have ankle supports over here. What size shoe do you wear?",
+          "zh": "有，护踝在这边。你穿几码的鞋？"
+        },
+        {
+          "who": "mei",
+          "en": "Size five, usually. Is it difficult to put on?",
+          "zh": "一般穿五码。这个难穿吗？"
+        },
+        {
+          "who": "nina",
+          "en": "Not at all. Just pull it over your foot like a sock.",
+          "zh": "一点也不难。像穿袜子一样套在脚上就行。"
+        },
+        {
+          "who": "jay",
+          "en": "Do you also sell ice packs? Her freezer is tiny.",
+          "zh": "你们也卖冰袋吗？她的冰箱冷冻室很小。"
+        },
+        {
+          "who": "nina",
+          "en": "We do. Keep it in the freezer and use it for fifteen minutes at a time.",
+          "zh": "有的。放在冷冻室里，每次敷十五分钟。"
+        },
+        {
+          "who": "mei",
+          "en": "Perfect. I'll take one of each, please.",
+          "zh": "太好了。两样各要一个，谢谢。"
+        },
+        {
+          "who": "nina",
+          "en": "Here you are. Take it easy, and no badminton for a while!",
+          "zh": "给你。好好休息，暂时别打羽毛球了！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 和 Jay 来药店买什么？",
+          "options": [
+            "护踝和冰袋",
+            "润喉糖和蜂蜜",
+            "羽毛球拍和袜子"
+          ],
+          "answer": 0,
+          "whyZh": "Jay 说 “We're looking for something to support it.”，又问 “Do you also sell ice packs?”，Mei 说 “I'll take one of each.”。",
+          "promptEn": "What do Mei and Jay buy at the pharmacy?",
+          "optionsEn": [
+            "An ankle support and an ice pack",
+            "Throat sweets and honey",
+            "A badminton racket and socks"
+          ]
+        },
+        {
+          "promptZh": "Nina 说护踝怎么穿？",
+          "options": [
+            "像穿袜子一样套上",
+            "需要医生帮忙穿",
+            "用胶带缠起来"
+          ],
+          "answer": 0,
+          "whyZh": "Nina 说 “Just pull it over your foot like a sock.”。",
+          "promptEn": "How does Nina say to put on the ankle support?",
+          "optionsEn": [
+            "Pull it on like a sock",
+            "Ask a doctor to put it on",
+            "Wrap it with tape"
+          ]
+        },
+        {
+          "promptZh": "冰袋每次用多久？",
+          "options": [
+            "十五分钟",
+            "五分钟",
+            "一个小时"
+          ],
+          "answer": 0,
+          "whyZh": "Nina 说 “use it for fifteen minutes at a time.”。",
+          "promptEn": "How long should Mei use the ice pack each time?",
+          "optionsEn": [
+            "Fifteen minutes",
+            "Five minutes",
+            "One hour"
+          ]
+        },
+        {
+          "promptZh": "Jay 为什么想买冰袋？",
+          "options": [
+            "Mei 的冷冻室很小",
+            "Mei 不喜欢冰块",
+            "医生说必须买"
+          ],
+          "answer": 0,
+          "whyZh": "Jay 说 “Her freezer is tiny.”。",
+          "promptEn": "Why does Jay want to buy an ice pack?",
+          "optionsEn": [
+            "Mei's freezer is tiny",
+            "Mei doesn't like ice cubes",
+            "The doctor said they must buy one"
+          ]
+        }
+      ],
+      "sceneEn": "Jay goes with Mei to the pharmacy to buy an ankle support and an ice pack from Nina."
+    },
+    {
+      "after": 10,
+      "level": "L3",
+      "titleZh": "成立跑步小组",
+      "sceneZh": "比赛结束后，Mei、Jay 和 Nina 在咖啡馆吃午饭，商量成立一个每周跑步小组。",
+      "lines": [
+        {
+          "who": "mei",
+          "en": "I've been thinking. Why don't we set up a running group? Just the three of us to start with.",
+          "zh": "我一直在想。我们为什么不成立一个跑步小组呢？先就我们三个人。"
+        },
+        {
+          "who": "nina",
+          "en": "I'm in! I usually run alone, and it's hard to stay motivated.",
+          "zh": "算我一个！我一般一个人跑，很难坚持下去。"
+        },
+        {
+          "who": "jay",
+          "en": "Count me in, too. How about Saturday mornings at seven, before it gets hot?",
+          "zh": "也算我一个。周六早上七点怎么样，趁天还没热？"
+        },
+        {
+          "who": "nina",
+          "en": "I see what you mean about the cool weather, but seven is a bit early for me. I work late on Fridays.",
+          "zh": "我明白早上天气凉快，但七点对我来说有点早。我周五要上晚班。"
+        },
+        {
+          "who": "mei",
+          "en": "What about nine, then? It's still quiet in the park at that time.",
+          "zh": "那九点怎么样？那时公园里还挺安静的。"
+        },
+        {
+          "who": "jay",
+          "en": "Nine works for me. Should we run the same route every week?",
+          "zh": "九点我可以。我们每周都跑同一条路线吗？"
+        },
+        {
+          "who": "mei",
+          "en": "I'd rather mix it up. Otherwise we'll get bored, like Jay with my lunches!",
+          "zh": "我宁愿换着跑。不然会腻的，就像 Jay 吃我做的午饭一样！"
+        },
+        {
+          "who": "jay",
+          "en": "Hey, I've come round to your lunches. I cook twice a week now.",
+          "zh": "喂，我现在已经接受你的午饭了。我现在每周做两次饭。"
+        },
+        {
+          "who": "nina",
+          "en": "Brilliant. And let's always finish with ten minutes of stretching.",
+          "zh": "太好了。还有，我们每次最后都拉伸十分钟。"
+        },
+        {
+          "who": "mei",
+          "en": "Agreed. Saturday at nine, then. I'll set up a group chat tonight.",
+          "zh": "同意。那就周六九点。我今晚就建个群聊。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 提议做什么？",
+          "options": [
+            "成立一个跑步小组",
+            "再报名一场比赛",
+            "一起去上烹饪课"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “Why don't we set up a running group?”。",
+          "promptEn": "What does Mei suggest?",
+          "optionsEn": [
+            "Setting up a running group",
+            "Signing up for another race",
+            "Taking a cooking class together"
+          ]
+        },
+        {
+          "promptZh": "Nina 为什么觉得早上七点太早？",
+          "options": [
+            "她周五要工作到很晚",
+            "她早上要送孩子",
+            "公园七点还没开门"
+          ],
+          "answer": 0,
+          "whyZh": "Nina 说 “seven is a bit early for me. I work late on Fridays.”。",
+          "promptEn": "Why is seven o'clock too early for Nina?",
+          "optionsEn": [
+            "She works late on Fridays",
+            "She takes her children to school",
+            "The park isn't open at seven"
+          ]
+        },
+        {
+          "promptZh": "他们最后定在什么时间跑步？",
+          "options": [
+            "周六早上九点",
+            "周六早上七点",
+            "周日早上九点"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “Saturday at nine, then.”。",
+          "promptEn": "When will they meet to run?",
+          "optionsEn": [
+            "Saturday at nine",
+            "Saturday at seven",
+            "Sunday at nine"
+          ]
+        },
+        {
+          "promptZh": "Jay 现在对自己做午饭是什么态度？",
+          "options": [
+            "他接受了，现在每周做两次",
+            "他还是每天点外卖",
+            "他每天都自己做饭"
+          ],
+          "answer": 0,
+          "whyZh": "Jay 说 “I've come round to your lunches. I cook twice a week now.”。",
+          "promptEn": "How does Jay feel about cooking lunch now?",
+          "optionsEn": [
+            "He's come round to it and cooks twice a week",
+            "He still orders takeaway every day",
+            "He cooks every single day"
+          ]
+        }
+      ],
+      "sceneEn": "After the race, Mei, Jay and Nina have lunch at a café and plan a weekly running group."
+    }
+  ]
+}

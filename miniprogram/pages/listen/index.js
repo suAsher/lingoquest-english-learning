@@ -26,7 +26,7 @@ Page({
           id,
           n: episode.n,
           titleZh: episode.titleZh,
-          level: episode.level === "L1" ? "慢速" : "正常",
+          level: episode.level === "L1" ? "慢速" : episode.level === "L3" ? "自然" : "正常",
           done: Boolean(episodes[id] && episodes[id].done),
         };
       }),

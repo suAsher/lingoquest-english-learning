@@ -1,0 +1,2240 @@
+{
+  "id": "community",
+  "titleZh": "社区志愿者",
+  "titleEn": "Volunteering",
+  "introZh": "Hao 刚搬到一座说英语的小镇，谁也不认识。他报名做志愿者：照顾小狗、种菜、整理捐赠、给孩子讲故事，慢慢在这里找到了朋友和家的感觉。",
+  "characters": [
+    {
+      "id": "hao",
+      "name": "Hao",
+      "roleZh": "主角，刚搬来小镇的中国小伙子，想通过做志愿者认识新朋友",
+      "voice": "Daniel"
+    },
+    {
+      "id": "grace",
+      "name": "Grace",
+      "roleZh": "志愿者中心的协调员，热情又能干",
+      "voice": "Karen"
+    },
+    {
+      "id": "leo",
+      "name": "Leo",
+      "roleZh": "老志愿者，爱开玩笑，很照顾新人",
+      "voice": "Rishi"
+    },
+    {
+      "id": "margaret",
+      "name": "Margaret",
+      "roleZh": "住在同一条街的老太太，爱种花、会烤苹果派",
+      "voice": "Moira"
+    }
+  ],
+  "episodes": [
+    {
+      "n": 1,
+      "titleZh": "报名做志愿者",
+      "titleEn": "Signing Up",
+      "level": "L2",
+      "sceneZh": "Hao 刚搬来小镇一个月，走进志愿者中心，想报名做志愿者。",
+      "sceneEn": "Hao moved to the town a month ago. He walks into the volunteer centre to sign up.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "Hi there, welcome to the volunteer centre. How can I help you today?",
+          "zh": "你好，欢迎来到志愿者中心。今天有什么可以帮你的？"
+        },
+        {
+          "who": "hao",
+          "en": "Hi, I'm Hao. I moved here last month, and I'd like to do some volunteering.",
+          "zh": "你好，我叫 Hao。我上个月搬到这里，想做点志愿工作。"
+        },
+        {
+          "who": "grace",
+          "en": "That's wonderful! I'm Grace, the coordinator. What made you want to volunteer?",
+          "zh": "太好了！我是 Grace，这里的协调员。你为什么想做志愿者呢？"
+        },
+        {
+          "who": "hao",
+          "en": "Well, I don't know many people yet. I thought it would be a good way to meet people.",
+          "zh": "嗯，我在这儿还不认识几个人。我觉得这是认识人的好办法。"
+        },
+        {
+          "who": "grace",
+          "en": "It really is. Most of our volunteers say they've made great friends here.",
+          "zh": "确实是。我们大部分志愿者都说在这里交到了好朋友。"
+        },
+        {
+          "who": "hao",
+          "en": "Great. What kind of jobs do you have?",
+          "zh": "太好了。你们有哪些工作？"
+        },
+        {
+          "who": "grace",
+          "en": "Lots! There's the animal shelter, the community garden, the food bank and the library.",
+          "zh": "很多！有动物收容所、社区花园、食物银行，还有图书馆。"
+        },
+        {
+          "who": "hao",
+          "en": "I love animals, and I'm happy to work outside too.",
+          "zh": "我很喜欢动物，在户外干活我也很乐意。"
+        },
+        {
+          "who": "grace",
+          "en": "Perfect. How many hours a week can you give?",
+          "zh": "太好了。你每周能抽出几个小时？"
+        },
+        {
+          "who": "hao",
+          "en": "I work during the week, so maybe four hours on Saturdays?",
+          "zh": "我工作日要上班，所以周六大概四个小时？"
+        },
+        {
+          "who": "grace",
+          "en": "That's fine. Could you fill in this form? Just your name, phone number and email.",
+          "zh": "没问题。能填一下这张表吗？写上名字、电话和邮箱就行。"
+        },
+        {
+          "who": "hao",
+          "en": "Sure. Do I need any experience?",
+          "zh": "好的。需要什么经验吗？"
+        },
+        {
+          "who": "grace",
+          "en": "Not at all. We'll show you everything on your first day.",
+          "zh": "完全不需要。第一天我们会把一切都教给你。"
+        },
+        {
+          "who": "hao",
+          "en": "That's a relief. When can I start?",
+          "zh": "那我就放心了。我什么时候可以开始？"
+        },
+        {
+          "who": "grace",
+          "en": "How about this Saturday at the animal shelter? Ten o'clock.",
+          "zh": "这周六去动物收容所怎么样？十点钟。"
+        },
+        {
+          "who": "hao",
+          "en": "Sounds great. See you then!",
+          "zh": "听起来很好。到时见！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Hao 为什么想做志愿者？",
+          "promptEn": "Why does Hao want to volunteer?",
+          "options": [
+            "想认识更多的人",
+            "想找一份工作",
+            "想练习做饭"
+          ],
+          "optionsEn": [
+            "To meet more people",
+            "To find a job",
+            "To practise cooking"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"I thought it would be a good way to meet people.\"。"
+        },
+        {
+          "promptZh": "Hao 第一次去做志愿者是什么时候？",
+          "promptEn": "When is Hao's first shift?",
+          "options": [
+            "这周六十点，在动物收容所",
+            "这周日十点，在图书馆",
+            "下周六四点，在社区花园"
+          ],
+          "optionsEn": [
+            "This Saturday at ten, at the animal shelter",
+            "This Sunday at ten, at the library",
+            "Next Saturday at four, in the community garden"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"How about this Saturday at the animal shelter? Ten o'clock.\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 1,
+          "blanks": [
+            "moved",
+            "volunteering"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "hours",
+            "week"
+          ]
+        },
+        {
+          "line": 12,
+          "blanks": [
+            "show",
+            "everything",
+            "first"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I'd like to …",
+          "zh": "礼貌地说出自己想做的事，比 I want to 更客气。",
+          "examples": [
+            {
+              "en": "I'd like to join the art class.",
+              "zh": "我想报名美术课。"
+            },
+            {
+              "en": "I'd like to ask a question, please.",
+              "zh": "我想问个问题。"
+            },
+            {
+              "en": "I'd like to help at the weekend.",
+              "zh": "我想周末来帮忙。"
+            }
+          ]
+        },
+        {
+          "en": "What kind of … do you have?",
+          "zh": "询问有哪些种类、哪些选择。",
+          "examples": [
+            {
+              "en": "What kind of rooms do you have?",
+              "zh": "你们有什么样的房间？"
+            },
+            {
+              "en": "What kind of music do you like?",
+              "zh": "你喜欢什么类型的音乐？"
+            },
+            {
+              "en": "What kind of work do you do?",
+              "zh": "你做什么类型的工作？"
+            }
+          ]
+        },
+        {
+          "en": "Do I need any …?",
+          "zh": "询问是否需要准备什么或具备什么条件。",
+          "examples": [
+            {
+              "en": "Do I need any special shoes?",
+              "zh": "我需要穿特别的鞋吗？"
+            },
+            {
+              "en": "Do I need any tools for this job?",
+              "zh": "做这个活需要工具吗？"
+            },
+            {
+              "en": "Do I need any money for the trip?",
+              "zh": "这次出游需要带钱吗？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "volunteer centre",
+          "zh": "志愿者中心"
+        },
+        {
+          "term": "coordinator",
+          "zh": "协调员，负责安排工作的人"
+        },
+        {
+          "term": "fill in a form",
+          "zh": "填表"
+        },
+        {
+          "term": "experience",
+          "zh": "经验"
+        },
+        {
+          "term": "That's a relief",
+          "zh": "那我就放心了"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "titleZh": "收容所的第一天",
+      "titleEn": "First Shift at the Shelter",
+      "level": "L2",
+      "sceneZh": "周六上午，Hao 第一次来到动物收容所，老志愿者 Leo 带他熟悉工作。",
+      "sceneEn": "On Saturday morning, Hao starts his first shift at the animal shelter. Leo, an experienced volunteer, shows him what to do.",
+      "lines": [
+        {
+          "who": "leo",
+          "en": "Morning! You must be Hao. I'm Leo. Grace told me you're starting today.",
+          "zh": "早上好！你一定是 Hao 吧。我是 Leo。Grace 跟我说你今天开始上班。"
+        },
+        {
+          "who": "hao",
+          "en": "Yes, that's me. Nice to meet you, Leo. I'm a bit nervous.",
+          "zh": "对，是我。很高兴认识你，Leo。我有点紧张。"
+        },
+        {
+          "who": "leo",
+          "en": "Don't worry, it's easy. First, we feed the dogs, then we take them for a walk.",
+          "zh": "别担心，很简单。我们先喂狗，然后带它们去散步。"
+        },
+        {
+          "who": "hao",
+          "en": "How much food does each dog get?",
+          "zh": "每只狗喂多少？"
+        },
+        {
+          "who": "leo",
+          "en": "It's written on each door. Big dogs get two cups, small dogs get one.",
+          "zh": "每扇门上都写着。大狗两杯，小狗一杯。"
+        },
+        {
+          "who": "hao",
+          "en": "Got it. What's this dog's name? He looks a bit sad.",
+          "zh": "明白了。这只狗叫什么名字？它看起来有点难过。"
+        },
+        {
+          "who": "leo",
+          "en": "That's Biscuit. He's been here for three months. He's shy with new people.",
+          "zh": "那是 Biscuit。它在这儿三个月了。它见到生人会害怕。"
+        },
+        {
+          "who": "hao",
+          "en": "Poor thing. Can I sit with him for a while?",
+          "zh": "可怜的小家伙。我能陪它坐一会儿吗？"
+        },
+        {
+          "who": "leo",
+          "en": "Sure. Just move slowly and let him come to you.",
+          "zh": "当然。动作慢一点，让它自己走过来。"
+        },
+        {
+          "who": "hao",
+          "en": "Look, he's smelling my hand. I think he likes me!",
+          "zh": "你看，它在闻我的手。我觉得它喜欢我！"
+        },
+        {
+          "who": "leo",
+          "en": "Wow, he usually hides in the corner. You're a natural.",
+          "zh": "哇，它平时都躲在角落里。你真是天生就会。"
+        },
+        {
+          "who": "hao",
+          "en": "Thanks. Should I take him for a walk now?",
+          "zh": "谢谢。我现在要带它去散步吗？"
+        },
+        {
+          "who": "leo",
+          "en": "Yes, but keep him on the lead and stay away from the road.",
+          "zh": "对，不过要拴好狗绳，离马路远一点。"
+        },
+        {
+          "who": "hao",
+          "en": "No problem. Come on, Biscuit, let's go!",
+          "zh": "没问题。来吧，Biscuit，我们走！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "志愿者们首先要做什么？",
+          "promptEn": "What do the volunteers do first?",
+          "options": [
+            "喂狗",
+            "遛狗",
+            "打扫笼子"
+          ],
+          "optionsEn": [
+            "Feed the dogs",
+            "Walk the dogs",
+            "Clean the cages"
+          ],
+          "answer": 0,
+          "whyZh": "Leo 说 \"First, we feed the dogs, then we take them for a walk.\"。"
+        },
+        {
+          "promptZh": "关于 Biscuit，下面哪一项是对的？",
+          "promptEn": "What is true about Biscuit?",
+          "options": [
+            "它平时怕生，但好像喜欢 Hao",
+            "它是收容所里最大的狗",
+            "它昨天才来到收容所"
+          ],
+          "optionsEn": [
+            "He is usually shy, but he seems to like Hao",
+            "He is the biggest dog at the shelter",
+            "He only arrived yesterday"
+          ],
+          "answer": 0,
+          "whyZh": "Leo 说 \"He's shy with new people.\"，后来又说 \"he usually hides in the corner\"，但 Biscuit 在闻 Hao 的手。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "feed",
+            "walk"
+          ]
+        },
+        {
+          "line": 4,
+          "blanks": [
+            "written",
+            "cups"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "slowly",
+            "come"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "You must be …",
+          "zh": "根据已知信息做出很有把握的猜测，常用于认出初次见面的人。",
+          "examples": [
+            {
+              "en": "You must be Anna's brother.",
+              "zh": "你一定是 Anna 的哥哥吧。"
+            },
+            {
+              "en": "You must be tired after the trip.",
+              "zh": "旅行回来你一定累了。"
+            },
+            {
+              "en": "You must be the new teacher.",
+              "zh": "您一定是新来的老师吧。"
+            }
+          ]
+        },
+        {
+          "en": "Can I … for a while?",
+          "zh": "for a while 表示“一会儿、一段时间”。",
+          "examples": [
+            {
+              "en": "Can I sit here for a while?",
+              "zh": "我能在这儿坐一会儿吗？"
+            },
+            {
+              "en": "Let's rest for a while.",
+              "zh": "我们休息一会儿吧。"
+            },
+            {
+              "en": "I lived in Beijing for a while.",
+              "zh": "我在北京住过一段时间。"
+            }
+          ]
+        },
+        {
+          "en": "Should I …?",
+          "zh": "询问自己该不该做某事，征求建议。",
+          "examples": [
+            {
+              "en": "Should I call him now?",
+              "zh": "我现在要给他打电话吗？"
+            },
+            {
+              "en": "Should I bring anything?",
+              "zh": "我需要带什么东西吗？"
+            },
+            {
+              "en": "What should I wear tomorrow?",
+              "zh": "我明天该穿什么？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "feed",
+          "zh": "喂（食物）"
+        },
+        {
+          "term": "shy",
+          "zh": "害羞，怕生"
+        },
+        {
+          "term": "Poor thing",
+          "zh": "可怜的小家伙"
+        },
+        {
+          "term": "You're a natural",
+          "zh": "你天生就会，你很有天赋"
+        },
+        {
+          "term": "lead",
+          "zh": "（遛狗用的）狗绳"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "titleZh": "社区花园种番茄",
+      "titleEn": "The Community Garden",
+      "level": "L2",
+      "sceneZh": "周日下午，Hao 在社区花园帮忙，遇到了住在同一条街的老太太 Margaret。",
+      "sceneEn": "On Sunday afternoon, Hao helps in the community garden and meets Margaret, an older woman who lives on his street.",
+      "lines": [
+        {
+          "who": "margaret",
+          "en": "Hello, young man. Are you the new volunteer Grace mentioned?",
+          "zh": "你好，小伙子。你就是 Grace 说的那位新志愿者吗？"
+        },
+        {
+          "who": "hao",
+          "en": "Yes, I'm Hao. I live on Elm Street, just round the corner.",
+          "zh": "是的，我叫 Hao。我住在榆树街，就在拐角那边。"
+        },
+        {
+          "who": "margaret",
+          "en": "Elm Street? So do I! I'm Margaret, at number twelve.",
+          "zh": "榆树街？我也住那儿！我是 Margaret，住十二号。"
+        },
+        {
+          "who": "hao",
+          "en": "Really? I'm at number twenty. We're neighbours!",
+          "zh": "真的吗？我住二十号。我们是邻居！"
+        },
+        {
+          "who": "margaret",
+          "en": "How lovely. Have you ever planted anything before?",
+          "zh": "太好了。你以前种过东西吗？"
+        },
+        {
+          "who": "hao",
+          "en": "Only a few herbs on my balcony back home. Not much.",
+          "zh": "以前在家时只在阳台上种过几盆香草。不多。"
+        },
+        {
+          "who": "margaret",
+          "en": "That's a good start. Today we're planting tomatoes. Could you pass me that spade?",
+          "zh": "这是个好开始。今天我们种番茄。能把那把铲子递给我吗？"
+        },
+        {
+          "who": "hao",
+          "en": "Here you are. How deep should the hole be?",
+          "zh": "给你。坑要挖多深？"
+        },
+        {
+          "who": "margaret",
+          "en": "About as deep as your hand. Then put the plant in and press the soil down gently.",
+          "zh": "大概一只手那么深。然后把苗放进去，轻轻把土压实。"
+        },
+        {
+          "who": "hao",
+          "en": "Like this? I don't want to hurt the roots.",
+          "zh": "这样吗？我不想伤到根。"
+        },
+        {
+          "who": "margaret",
+          "en": "Perfect. Now give it plenty of water, but not too much.",
+          "zh": "很好。现在多浇点水，但别太多。"
+        },
+        {
+          "who": "hao",
+          "en": "How long until we can eat them?",
+          "zh": "还要多久才能吃到？"
+        },
+        {
+          "who": "margaret",
+          "en": "About two months, if the weather's kind to us.",
+          "zh": "大概两个月，如果天气帮忙的话。"
+        },
+        {
+          "who": "hao",
+          "en": "I can't wait. Maybe I'll cook you tomato and egg. It's a Chinese dish.",
+          "zh": "我等不及了。也许我给你做个番茄炒蛋，这是一道中国菜。"
+        },
+        {
+          "who": "margaret",
+          "en": "Oh, I'd love that. It's a deal!",
+          "zh": "哦，我很乐意。一言为定！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Hao 和 Margaret 是什么关系？",
+          "promptEn": "How are Hao and Margaret connected?",
+          "options": [
+            "他们住在同一条街",
+            "他们是同事",
+            "Margaret 是 Hao 的老师"
+          ],
+          "optionsEn": [
+            "They live on the same street",
+            "They work together",
+            "Margaret is Hao's teacher"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说住在 Elm Street，Margaret 说 \"Elm Street? So do I!\"，Hao 又说 \"We're neighbours!\"。"
+        },
+        {
+          "promptZh": "种番茄的坑要挖多深？",
+          "promptEn": "How deep should the hole be?",
+          "options": [
+            "大约一只手那么深",
+            "大约一把铲子那么深",
+            "大约一个杯子那么深"
+          ],
+          "optionsEn": [
+            "About as deep as a hand",
+            "About as deep as a spade",
+            "About as deep as a cup"
+          ],
+          "answer": 0,
+          "whyZh": "Margaret 说 \"About as deep as your hand.\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 4,
+          "blanks": [
+            "planted",
+            "before"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "deep",
+            "soil",
+            "gently"
+          ]
+        },
+        {
+          "line": 12,
+          "blanks": [
+            "months",
+            "kind"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "So do I!",
+          "zh": "表示“我也是”，用来附和对方的肯定句（对方用一般现在时实义动词时）。",
+          "examples": [
+            {
+              "en": "I love cats. So do I!",
+              "zh": "我喜欢猫。我也是！"
+            },
+            {
+              "en": "So do I! Let's go together.",
+              "zh": "我也是！我们一起去吧。"
+            },
+            {
+              "en": "She lives near the park, and so do I.",
+              "zh": "她住在公园附近，我也是。"
+            }
+          ]
+        },
+        {
+          "en": "Have you ever …?",
+          "zh": "询问对方有没有某种经历，后面接动词过去分词。",
+          "examples": [
+            {
+              "en": "Have you ever tried hot pot?",
+              "zh": "你吃过火锅吗？"
+            },
+            {
+              "en": "Have you ever cooked for ten people?",
+              "zh": "你给十个人做过饭吗？"
+            },
+            {
+              "en": "Have you ever seen snow?",
+              "zh": "你见过雪吗？"
+            }
+          ]
+        },
+        {
+          "en": "How long until …?",
+          "zh": "询问还要多久某件事才会发生。",
+          "examples": [
+            {
+              "en": "How long until the bus comes?",
+              "zh": "公交车还要多久来？"
+            },
+            {
+              "en": "How long until dinner is ready?",
+              "zh": "晚饭还要多久好？"
+            },
+            {
+              "en": "How long until your holiday?",
+              "zh": "离你放假还有多久？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "round the corner",
+          "zh": "就在拐角处，离得很近"
+        },
+        {
+          "term": "spade",
+          "zh": "铁锹，铲子"
+        },
+        {
+          "term": "soil",
+          "zh": "土壤"
+        },
+        {
+          "term": "roots",
+          "zh": "（植物的）根"
+        },
+        {
+          "term": "It's a deal",
+          "zh": "一言为定"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "titleZh": "食物银行分拣捐赠",
+      "titleEn": "Sorting Donations",
+      "level": "L2",
+      "sceneZh": "周三晚上，Hao 和 Leo 在食物银行帮 Grace 整理刚送来的捐赠食品。",
+      "sceneEn": "On Wednesday evening, Hao and Leo help Grace sort a big delivery of donated food at the food bank.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "Thanks for coming on a weeknight, guys. We got a huge delivery today.",
+          "zh": "谢谢你们工作日晚上还过来。今天来了一大批东西。"
+        },
+        {
+          "who": "leo",
+          "en": "Wow, look at all these boxes. Where do we start?",
+          "zh": "哇，看这么多箱子。我们从哪儿开始？"
+        },
+        {
+          "who": "grace",
+          "en": "Please sort everything into three groups: tins, pasta and rice, and breakfast food.",
+          "zh": "请把东西分成三类：罐头、意面和米，还有早餐食品。"
+        },
+        {
+          "who": "hao",
+          "en": "What about this? It's a jar of honey.",
+          "zh": "那这个呢？是一罐蜂蜜。"
+        },
+        {
+          "who": "grace",
+          "en": "Put it with the breakfast food. And always check the date first.",
+          "zh": "放到早餐食品那里。还有，一定要先看日期。"
+        },
+        {
+          "who": "hao",
+          "en": "This packet of biscuits expired last week. Should I throw it away?",
+          "zh": "这包饼干上周就过期了。要扔掉吗？"
+        },
+        {
+          "who": "grace",
+          "en": "Yes, we can't give out anything past its date. Put it in the grey bin.",
+          "zh": "对，过期的东西我们不能发出去。放进灰色的桶里。"
+        },
+        {
+          "who": "leo",
+          "en": "Hao, can you reach that top shelf? I'm a bit short.",
+          "zh": "Hao，你够得着最上面那层架子吗？我有点矮。"
+        },
+        {
+          "who": "hao",
+          "en": "Sure. Pass me the tins and I'll put them up there.",
+          "zh": "当然。把罐头递给我，我放上去。"
+        },
+        {
+          "who": "leo",
+          "en": "Thanks. Hey, you're really fast at this.",
+          "zh": "谢谢。嘿，你干这个真快。"
+        },
+        {
+          "who": "hao",
+          "en": "My mum runs a small shop, so I've done it many times.",
+          "zh": "我妈妈开了一家小店，所以我干过很多次了。"
+        },
+        {
+          "who": "grace",
+          "en": "That explains it! We've sorted almost two hundred items already.",
+          "zh": "难怪！我们已经分好快两百件了。"
+        },
+        {
+          "who": "leo",
+          "en": "Families will collect them on Friday morning, right?",
+          "zh": "家庭们周五上午来领，对吧？"
+        },
+        {
+          "who": "grace",
+          "en": "That's right. Every box you pack today means a hot meal for someone.",
+          "zh": "没错。你们今天装的每一箱，都意味着有人能吃上一顿热饭。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Grace 提醒他们放东西之前一定要先做什么？",
+          "promptEn": "What does Grace tell them to always do first?",
+          "options": [
+            "检查日期",
+            "称重量",
+            "数数量"
+          ],
+          "optionsEn": [
+            "Check the date",
+            "Weigh the food",
+            "Count the items"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"And always check the date first.\"。"
+        },
+        {
+          "promptZh": "Hao 为什么整理得那么快？",
+          "promptEn": "Why is Hao so fast at sorting?",
+          "options": [
+            "他妈妈开小店，他做过很多次",
+            "他以前在食物银行工作过",
+            "他个子高，够得着架子"
+          ],
+          "optionsEn": [
+            "His mum runs a shop, so he has done it many times",
+            "He used to work at a food bank",
+            "He is tall and can reach the shelves"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"My mum runs a small shop, so I've done it many times.\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "sort",
+            "pasta",
+            "breakfast"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "past",
+            "grey"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "mum",
+            "shop"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "Where do we …?",
+          "zh": "和同伴一起时，询问去哪里或从哪里做某事。",
+          "examples": [
+            {
+              "en": "Where do we meet tomorrow?",
+              "zh": "我们明天在哪儿见？"
+            },
+            {
+              "en": "Where do we buy the tickets?",
+              "zh": "我们在哪儿买票？"
+            },
+            {
+              "en": "Where do we put our bags?",
+              "zh": "我们的包放哪儿？"
+            }
+          ]
+        },
+        {
+          "en": "Pass me … (and I'll …)",
+          "zh": "请对方把东西递给你，常加上自己接下来要做的事。",
+          "examples": [
+            {
+              "en": "Pass me the salt, please.",
+              "zh": "请把盐递给我。"
+            },
+            {
+              "en": "Could you pass me that box?",
+              "zh": "能把那个箱子递给我吗？"
+            },
+            {
+              "en": "Pass me your cup and I'll fill it.",
+              "zh": "把你的杯子给我，我给你倒满。"
+            }
+          ]
+        },
+        {
+          "en": "I've done it many times.",
+          "zh": "说明自己有经验，many times 表示“很多次”。",
+          "examples": [
+            {
+              "en": "I've been there many times.",
+              "zh": "我去过那儿很多次。"
+            },
+            {
+              "en": "I've told him many times.",
+              "zh": "我跟他说过很多次了。"
+            },
+            {
+              "en": "We've played this game many times.",
+              "zh": "这个游戏我们玩过很多次。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "donation",
+          "zh": "捐赠物，捐款"
+        },
+        {
+          "term": "sort",
+          "zh": "分类，整理"
+        },
+        {
+          "term": "tin",
+          "zh": "罐头"
+        },
+        {
+          "term": "expired",
+          "zh": "过期的"
+        },
+        {
+          "term": "That explains it!",
+          "zh": "难怪！原来如此"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "titleZh": "图书馆故事时间",
+      "titleEn": "Story Time at the Library",
+      "level": "L2",
+      "sceneZh": "周六上午，Hao 第一次在镇图书馆给小朋友讲故事，Leo 在旁边帮忙。",
+      "sceneEn": "On Saturday morning, Hao reads to young children at the town library for the first time, and Leo helps him.",
+      "lines": [
+        {
+          "who": "leo",
+          "en": "Ready, Hao? About fifteen kids are coming to story time today.",
+          "zh": "准备好了吗，Hao？今天大约有十五个孩子来听故事。"
+        },
+        {
+          "who": "hao",
+          "en": "Honestly, I'm worried. What if they can't understand my accent?",
+          "zh": "说实话，我很担心。要是他们听不懂我的口音怎么办？"
+        },
+        {
+          "who": "leo",
+          "en": "Kids don't care about accents. They just want a fun voice and big pictures.",
+          "zh": "小孩才不在乎口音呢。他们只想要有趣的声音和大大的图画。"
+        },
+        {
+          "who": "hao",
+          "en": "OK. Which book should I read?",
+          "zh": "好吧。我该读哪本书？"
+        },
+        {
+          "who": "leo",
+          "en": "How about this one? It's about a little bear who's afraid of the dark.",
+          "zh": "这本怎么样？讲的是一只怕黑的小熊。"
+        },
+        {
+          "who": "hao",
+          "en": "That's cute. Can I do the bear's voice really low and slow?",
+          "zh": "好可爱。我能把小熊的声音读得又低又慢吗？"
+        },
+        {
+          "who": "leo",
+          "en": "Yes! And let them shout the words they know. They love that.",
+          "zh": "可以！还可以让他们把认识的词喊出来。他们最喜欢这样了。"
+        },
+        {
+          "who": "grace",
+          "en": "Sorry I'm late! How's it going?",
+          "zh": "抱歉我来晚了！进行得怎么样？"
+        },
+        {
+          "who": "leo",
+          "en": "Great. Hao just read the bear book, and the kids were laughing the whole time.",
+          "zh": "很好。Hao 刚读完小熊那本书，孩子们一直在笑。"
+        },
+        {
+          "who": "hao",
+          "en": "One girl asked me to say something in Chinese, so I taught them \"ni hao\".",
+          "zh": "有个小女孩让我说句中文，所以我教了他们“你好”。"
+        },
+        {
+          "who": "grace",
+          "en": "That's brilliant. Maybe you could teach them a few words every week.",
+          "zh": "太棒了。也许你可以每周教他们几个词。"
+        },
+        {
+          "who": "hao",
+          "en": "I'd be happy to. I felt so nervous before, but now I feel great.",
+          "zh": "我很乐意。之前我特别紧张，但现在感觉很好。"
+        },
+        {
+          "who": "leo",
+          "en": "Told you! Next week you can choose the book.",
+          "zh": "我就说吧！下周你来选书。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "讲故事之前，Hao 担心什么？",
+          "promptEn": "What is Hao worried about before story time?",
+          "options": [
+            "孩子们听不懂他的口音",
+            "孩子们不喜欢小熊",
+            "没有孩子来"
+          ],
+          "optionsEn": [
+            "The children can't understand his accent",
+            "The children don't like bears",
+            "No children will come"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"What if they can't understand my accent?\"。"
+        },
+        {
+          "promptZh": "Hao 教了孩子们什么？",
+          "promptEn": "What did Hao teach the children?",
+          "options": [
+            "用中文说“你好”",
+            "一首中文歌",
+            "怎么画小熊"
+          ],
+          "optionsEn": [
+            "How to say \"ni hao\" in Chinese",
+            "A Chinese song",
+            "How to draw a bear"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"so I taught them \"ni hao\".\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "care",
+            "accents",
+            "pictures"
+          ]
+        },
+        {
+          "line": 4,
+          "blanks": [
+            "bear",
+            "afraid",
+            "dark"
+          ]
+        },
+        {
+          "line": 11,
+          "blanks": [
+            "nervous",
+            "before"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "What if …?",
+          "zh": "说出担心的情况：“要是……怎么办？”",
+          "examples": [
+            {
+              "en": "What if it rains tomorrow?",
+              "zh": "要是明天下雨怎么办？"
+            },
+            {
+              "en": "What if nobody comes?",
+              "zh": "要是没人来怎么办？"
+            },
+            {
+              "en": "What if I forget the words?",
+              "zh": "要是我忘词了怎么办？"
+            }
+          ]
+        },
+        {
+          "en": "How about …?",
+          "zh": "提出建议：“……怎么样？”后面接名词或动词 -ing。",
+          "examples": [
+            {
+              "en": "How about this one?",
+              "zh": "这个怎么样？"
+            },
+            {
+              "en": "How about pizza tonight?",
+              "zh": "今晚吃披萨怎么样？"
+            },
+            {
+              "en": "How about meeting at six?",
+              "zh": "六点见面怎么样？"
+            }
+          ]
+        },
+        {
+          "en": "I'd be happy to.",
+          "zh": "愉快地接受别人的请求或建议。",
+          "examples": [
+            {
+              "en": "I'd be happy to help.",
+              "zh": "我很乐意帮忙。"
+            },
+            {
+              "en": "I'd be happy to show you around.",
+              "zh": "我很乐意带你四处看看。"
+            },
+            {
+              "en": "Sure, I'd be happy to try.",
+              "zh": "当然，我很乐意试试。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "accent",
+          "zh": "口音"
+        },
+        {
+          "term": "story time",
+          "zh": "（图书馆的）故事时间"
+        },
+        {
+          "term": "afraid of the dark",
+          "zh": "怕黑"
+        },
+        {
+          "term": "brilliant",
+          "zh": "太棒了"
+        },
+        {
+          "term": "Told you!",
+          "zh": "我就说吧！"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "titleZh": "雨中清理公园",
+      "titleEn": "Clean-up in the Rain",
+      "level": "L2",
+      "sceneZh": "周六是公园清洁日，可是下起了大雨，来的人很少。",
+      "sceneEn": "It's park clean-up day on Saturday, but it's pouring with rain and only a few people have come.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "Morning, everyone! Sorry about the weather. Did you all bring raincoats?",
+          "zh": "大家早上好！天气真不好意思。你们都带雨衣了吗？"
+        },
+        {
+          "who": "hao",
+          "en": "I did, but I forgot my boots. My shoes are already wet.",
+          "zh": "带了，可是我忘了穿雨靴。鞋已经湿了。"
+        },
+        {
+          "who": "leo",
+          "en": "Same here. I don't think many people will come today.",
+          "zh": "我也是。我觉得今天不会有多少人来。"
+        },
+        {
+          "who": "grace",
+          "en": "Only eight people have signed in so far. Usually we have about thirty.",
+          "zh": "目前只有八个人签到。平时一般有三十人左右。"
+        },
+        {
+          "who": "hao",
+          "en": "Should we cancel and try again next week?",
+          "zh": "我们要不要取消，下周再来？"
+        },
+        {
+          "who": "grace",
+          "en": "Let's do two hours and see. Here are your gloves and bags.",
+          "zh": "先干两个小时看看吧。这是你们的手套和袋子。"
+        },
+        {
+          "who": "leo",
+          "en": "Hao, you take the path by the pond, and I'll do the playground.",
+          "zh": "Hao，你负责池塘边的小路，我来负责游乐场。"
+        },
+        {
+          "who": "hao",
+          "en": "OK. Wow, there are so many plastic bottles near the water.",
+          "zh": "好。哇，水边有好多塑料瓶。"
+        },
+        {
+          "who": "leo",
+          "en": "Put bottles and cans in the blue bag, and everything else in the black one.",
+          "zh": "瓶子和易拉罐放蓝袋子，其他的都放黑袋子。"
+        },
+        {
+          "who": "margaret",
+          "en": "Hello, you two! I brought hot chocolate for all the volunteers.",
+          "zh": "你们俩好！我给所有志愿者带了热巧克力。"
+        },
+        {
+          "who": "hao",
+          "en": "Margaret! You're a star. My hands are freezing.",
+          "zh": "Margaret！你太好了。我的手冻僵了。"
+        },
+        {
+          "who": "margaret",
+          "en": "Look at you, soaked to the skin. Have a cup and warm up for a minute.",
+          "zh": "看看你，浑身都湿透了。喝一杯，暖和一下。"
+        },
+        {
+          "who": "leo",
+          "en": "Thank you! This makes the rain worth it.",
+          "zh": "谢谢！有了这个，淋雨也值了。"
+        },
+        {
+          "who": "grace",
+          "en": "Good news, everyone. We've filled twenty-five bags. Well done!",
+          "zh": "好消息，大家。我们已经装满了二十五袋。干得好！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "平时公园清洁日大约有多少人来？",
+          "promptEn": "How many people usually come to the clean-up?",
+          "options": [
+            "大约三十人",
+            "大约八个人",
+            "大约二十五人"
+          ],
+          "optionsEn": [
+            "About thirty",
+            "About eight",
+            "About twenty-five"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"Only eight people have signed in so far. Usually we have about thirty.\"。"
+        },
+        {
+          "promptZh": "Margaret 给志愿者们带来了什么？",
+          "promptEn": "What did Margaret bring for the volunteers?",
+          "options": [
+            "热巧克力",
+            "雨靴",
+            "手套"
+          ],
+          "optionsEn": [
+            "Hot chocolate",
+            "Boots",
+            "Gloves"
+          ],
+          "answer": 0,
+          "whyZh": "Margaret 说 \"I brought hot chocolate for all the volunteers.\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 1,
+          "blanks": [
+            "forgot",
+            "boots"
+          ]
+        },
+        {
+          "line": 3,
+          "blanks": [
+            "eight",
+            "thirty"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "bottles",
+            "cans"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "Same here.",
+          "zh": "口语里表示“我也是／我也一样”，很随意。",
+          "examples": [
+            {
+              "en": "Same here. I'm really hungry.",
+              "zh": "我也是。我好饿。"
+            },
+            {
+              "en": "Same here, I love that film.",
+              "zh": "我也是，我很喜欢那部电影。"
+            },
+            {
+              "en": "Same here. I didn't sleep well.",
+              "zh": "我也一样，没睡好。"
+            }
+          ]
+        },
+        {
+          "en": "Should we …?",
+          "zh": "和别人商量要不要做某事。",
+          "examples": [
+            {
+              "en": "Should we take a taxi?",
+              "zh": "我们要不要打车？"
+            },
+            {
+              "en": "Should we wait for him?",
+              "zh": "我们要等他吗？"
+            },
+            {
+              "en": "What should we eat tonight?",
+              "zh": "我们今晚吃什么？"
+            }
+          ]
+        },
+        {
+          "en": "You take …, and I'll do …",
+          "zh": "分配任务：你做这个，我来做那个。",
+          "examples": [
+            {
+              "en": "You wash, and I'll dry.",
+              "zh": "你洗，我来擦干。"
+            },
+            {
+              "en": "You buy the drinks, and I'll get the snacks.",
+              "zh": "你买饮料，我去买零食。"
+            },
+            {
+              "en": "You call Mum, and I'll book the table.",
+              "zh": "你给妈妈打电话，我来订位子。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "sign in",
+          "zh": "签到"
+        },
+        {
+          "term": "gloves",
+          "zh": "手套"
+        },
+        {
+          "term": "pond",
+          "zh": "池塘"
+        },
+        {
+          "term": "soaked to the skin",
+          "zh": "浑身湿透"
+        },
+        {
+          "term": "You're a star",
+          "zh": "你真是太好了（表示感谢）"
+        },
+        {
+          "term": "worth it",
+          "zh": "值得"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "titleZh": "教邻居视频通话",
+      "titleEn": "Video Calls for Margaret",
+      "level": "L2",
+      "sceneZh": "Hao 来到邻居 Margaret 家，帮她用新平板电脑和家人视频通话。",
+      "sceneEn": "Hao visits his neighbour Margaret to help her make video calls to her family on a new tablet.",
+      "lines": [
+        {
+          "who": "margaret",
+          "en": "Come in, Hao. Thanks for helping me with this tablet. My daughter sent it to me.",
+          "zh": "进来吧，Hao。谢谢你来帮我弄这个平板。是我女儿寄给我的。"
+        },
+        {
+          "who": "hao",
+          "en": "No problem. Do you want to make video calls with her?",
+          "zh": "没问题。你想和她视频通话吗？"
+        },
+        {
+          "who": "margaret",
+          "en": "Yes, and with my grandson. They live six hundred miles away.",
+          "zh": "对，还有我外孙。他们住在六百英里外。"
+        },
+        {
+          "who": "hao",
+          "en": "OK. First, let's get online. Is the Wi-Fi code on the back of the box?",
+          "zh": "好。我们先连上网。无线网的密码在盒子背面吗？"
+        },
+        {
+          "who": "margaret",
+          "en": "I think so. Oh dear, the writing is so small.",
+          "zh": "应该是。哎呀，字太小了。"
+        },
+        {
+          "who": "hao",
+          "en": "Don't worry, I'll type it in for you. There, we're connected.",
+          "zh": "别担心，我帮你输进去。好了，连上了。"
+        },
+        {
+          "who": "margaret",
+          "en": "Now what? I'm afraid I'll press the wrong button.",
+          "zh": "然后呢？我怕我会按错键。"
+        },
+        {
+          "who": "hao",
+          "en": "You can't break anything, I promise. Tap the green camera button.",
+          "zh": "我保证，你弄不坏的。点一下那个绿色的摄像头按钮。"
+        },
+        {
+          "who": "margaret",
+          "en": "This one? Oh, now I can see myself. My hair's a mess!",
+          "zh": "这个吗？哦，我能看到自己了。我的头发好乱！"
+        },
+        {
+          "who": "hao",
+          "en": "You look great. Now find your daughter's name and tap it.",
+          "zh": "你看起来很好。现在找到你女儿的名字，点一下。"
+        },
+        {
+          "who": "margaret",
+          "en": "It's ringing! Hello, love! Can you see me?",
+          "zh": "在响了！你好，亲爱的！你能看到我吗？"
+        },
+        {
+          "who": "hao",
+          "en": "She's waving! It works.",
+          "zh": "她在挥手！成功了。"
+        },
+        {
+          "who": "margaret",
+          "en": "Hao, you've made my week. How can I ever thank you?",
+          "zh": "Hao，你让我这一周都开心。我该怎么谢你才好？"
+        },
+        {
+          "who": "hao",
+          "en": "Maybe you could teach me to bake your famous apple pie?",
+          "zh": "也许你可以教我做你那出名的苹果派？"
+        },
+        {
+          "who": "margaret",
+          "en": "Deal. Come over on Sunday, and we'll make one together.",
+          "zh": "一言为定。周日过来，我们一起做一个。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Margaret 想和谁视频通话？",
+          "promptEn": "Who does Margaret want to video call?",
+          "options": [
+            "她的女儿和外孙",
+            "她的妹妹",
+            "她以前的同事"
+          ],
+          "optionsEn": [
+            "Her daughter and grandson",
+            "Her sister",
+            "Her old coworkers"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 问是否想和女儿视频，Margaret 说 \"Yes, and with my grandson.\"。"
+        },
+        {
+          "promptZh": "Hao 希望 Margaret 怎样感谢他？",
+          "promptEn": "How would Hao like Margaret to thank him?",
+          "options": [
+            "教他做苹果派",
+            "请他吃晚饭",
+            "送他一个平板电脑"
+          ],
+          "optionsEn": [
+            "Teach him to bake apple pie",
+            "Take him out for dinner",
+            "Give him a tablet"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"Maybe you could teach me to bake your famous apple pie?\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "grandson",
+            "hundred",
+            "miles"
+          ]
+        },
+        {
+          "line": 7,
+          "blanks": [
+            "break",
+            "promise"
+          ]
+        },
+        {
+          "line": 14,
+          "blanks": [
+            "Sunday",
+            "together"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I'm afraid I'll …",
+          "zh": "I'm afraid 可以表达担心，也可以礼貌地说出坏消息。",
+          "examples": [
+            {
+              "en": "I'm afraid I'll be late.",
+              "zh": "我怕我会迟到。"
+            },
+            {
+              "en": "I'm afraid I can't come tonight.",
+              "zh": "恐怕我今晚来不了。"
+            },
+            {
+              "en": "I'm afraid it's sold out.",
+              "zh": "恐怕已经卖完了。"
+            }
+          ]
+        },
+        {
+          "en": "How can I …?",
+          "zh": "询问方法，How can I ever thank you? 是强烈表达感激。",
+          "examples": [
+            {
+              "en": "How can I ever thank you?",
+              "zh": "我该怎么感谢你才好？"
+            },
+            {
+              "en": "How can I get to the station?",
+              "zh": "我怎么去车站？"
+            },
+            {
+              "en": "How can I help?",
+              "zh": "我能帮上什么忙？"
+            }
+          ]
+        },
+        {
+          "en": "Come over on …, and we'll …",
+          "zh": "come over 指来自己家，常用来发出邀请。",
+          "examples": [
+            {
+              "en": "Come over on Friday, and we'll watch a film.",
+              "zh": "周五过来，我们一起看电影。"
+            },
+            {
+              "en": "Can you come over tonight?",
+              "zh": "你今晚能过来吗？"
+            },
+            {
+              "en": "Come over any time.",
+              "zh": "随时来玩。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "tablet",
+          "zh": "平板电脑"
+        },
+        {
+          "term": "get online",
+          "zh": "上网，联网"
+        },
+        {
+          "term": "tap",
+          "zh": "（在屏幕上）点一下"
+        },
+        {
+          "term": "My hair's a mess",
+          "zh": "我的头发好乱"
+        },
+        {
+          "term": "You've made my week",
+          "zh": "你让我这一周都很开心"
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "titleZh": "为慈善跑拉奖品",
+      "titleEn": "Asking for Prizes",
+      "level": "L3",
+      "sceneZh": "慈善跑步活动还有三周，Grace 请 Hao 和 Leo 去商店拉奖品。Hao 先和扮演店主的 Leo 练习怎么开口。",
+      "sceneEn": "The charity fun run is three weeks away. Grace asks Hao and Leo to ask local shops for prizes, so Hao practises with Leo, who pretends to be a shop owner.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "Right, the fun run's in three weeks, and we still haven't sorted out the prizes.",
+          "zh": "好了，慈善跑还有三周，我们的奖品还没搞定。"
+        },
+        {
+          "who": "leo",
+          "en": "Leave it with us. Hao and I can go round the shops on the high street tomorrow.",
+          "zh": "交给我们吧。我和 Hao 明天可以去商业街挨家店问问。"
+        },
+        {
+          "who": "hao",
+          "en": "I'm up for it, but I've never asked a stranger for something free. What do I even say?",
+          "zh": "我愿意去，可我从没向陌生人要过免费的东西。我到底该说什么？"
+        },
+        {
+          "who": "leo",
+          "en": "Let's practise. I'll be the owner of the bakery. Go on, try me.",
+          "zh": "我们来练练。我扮面包店老板。来吧，试试看。"
+        },
+        {
+          "who": "hao",
+          "en": "Er, hi. Could you give us a cake for free?",
+          "zh": "呃，你好。能免费给我们一个蛋糕吗？"
+        },
+        {
+          "who": "leo",
+          "en": "Ha! That's a bit too direct. Start by explaining who you are and what the money's for.",
+          "zh": "哈！这有点太直接了。先说清楚你是谁、筹的钱用来干什么。"
+        },
+        {
+          "who": "hao",
+          "en": "OK, take two. Hi, I'm Hao from the volunteer centre. We're putting on a fun run to raise money for the food bank.",
+          "zh": "好，重来一次。你好，我是志愿者中心的 Hao。我们正在举办一场慈善跑，为食物银行筹款。"
+        },
+        {
+          "who": "hao",
+          "en": "We were wondering if you'd be willing to donate a small prize, like a voucher or a cake.",
+          "zh": "我们想问问您是否愿意捐一份小奖品，比如一张代金券或者一个蛋糕。"
+        },
+        {
+          "who": "leo",
+          "en": "Much better. But why should I help? What's in it for my shop?",
+          "zh": "好多了。可我为什么要帮忙？对我的店有什么好处？"
+        },
+        {
+          "who": "hao",
+          "en": "Well, we'd put your shop's name on all our posters, and about three hundred runners will see it.",
+          "zh": "嗯，我们会把您店的名字印在所有海报上，大约有三百名跑者会看到。"
+        },
+        {
+          "who": "leo",
+          "en": "Now that's convincing. And what if they say no?",
+          "zh": "这就很有说服力了。那要是他们拒绝呢？"
+        },
+        {
+          "who": "hao",
+          "en": "Then I'll thank them anyway, and maybe ask if they'd put up a poster in their window instead.",
+          "zh": "那我还是会谢谢他们，也许再问问他们愿不愿意在橱窗里贴张海报。"
+        },
+        {
+          "who": "grace",
+          "en": "Listen to you two! If you talk like that tomorrow, you'll come back with loads of prizes.",
+          "zh": "听听你们俩！明天要是这么说，你们肯定能带回一大堆奖品。"
+        },
+        {
+          "who": "hao",
+          "en": "Fingers crossed. I'll jot down my main points tonight so I don't forget them.",
+          "zh": "希望如此。我今晚把要点记下来，免得忘了。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "慈善跑筹到的钱会用在哪里？",
+          "promptEn": "What is the fun run raising money for?",
+          "options": [
+            "食物银行",
+            "动物收容所",
+            "图书馆"
+          ],
+          "optionsEn": [
+            "The food bank",
+            "The animal shelter",
+            "The library"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"We're putting on a fun run to raise money for the food bank.\"。"
+        },
+        {
+          "promptZh": "Hao 说商店捐奖品能得到什么好处？",
+          "promptEn": "What does Hao say the shop will get in return?",
+          "options": [
+            "店名会出现在海报上，约三百名跑者能看到",
+            "店铺可以免费参加比赛",
+            "志愿者会去店里帮忙"
+          ],
+          "optionsEn": [
+            "Its name on the posters, seen by about 300 runners",
+            "A free place in the race",
+            "Volunteers will help in the shop"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"we'd put your shop's name on all our posters, and about three hundred runners will see it.\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 1,
+          "blanks": [
+            "round",
+            "street",
+            "tomorrow"
+          ]
+        },
+        {
+          "line": 5,
+          "blanks": [
+            "direct",
+            "explaining"
+          ]
+        },
+        {
+          "line": 9,
+          "blanks": [
+            "posters",
+            "runners"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "We were wondering if you'd be willing to …",
+          "zh": "非常礼貌、委婉地提出请求，用过去时显得更客气。",
+          "examples": [
+            {
+              "en": "We were wondering if you could help us.",
+              "zh": "我们想问问您能不能帮帮我们。"
+            },
+            {
+              "en": "We were wondering if you'd like to join us.",
+              "zh": "我们想问您愿不愿意加入我们。"
+            },
+            {
+              "en": "We were wondering if the room is free on Friday.",
+              "zh": "我们想问一下那个房间周五有没有空。"
+            }
+          ]
+        },
+        {
+          "en": "Leave it with me / us.",
+          "zh": "“交给我（们）吧”，主动承担一件事。",
+          "examples": [
+            {
+              "en": "Leave it with me. I'll call them today.",
+              "zh": "交给我吧，我今天给他们打电话。"
+            },
+            {
+              "en": "Don't worry, leave it with us.",
+              "zh": "别担心，交给我们吧。"
+            },
+            {
+              "en": "Leave it with me, and I'll find a solution.",
+              "zh": "交给我，我会想出办法的。"
+            }
+          ]
+        },
+        {
+          "en": "I'm up for it.",
+          "zh": "“我愿意／我乐意参加”，表示愿意尝试某事。",
+          "examples": [
+            {
+              "en": "A picnic on Sunday? I'm up for it.",
+              "zh": "周日野餐？我愿意去。"
+            },
+            {
+              "en": "I'm tired, but I'm up for it.",
+              "zh": "我有点累，但我愿意去。"
+            },
+            {
+              "en": "It's a long walk. Are you up for it?",
+              "zh": "要走很远。你愿意吗？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "sort out",
+          "zh": "解决，安排好"
+        },
+        {
+          "term": "go round the shops",
+          "zh": "挨家挨户去商店"
+        },
+        {
+          "term": "put on (an event)",
+          "zh": "举办（活动）"
+        },
+        {
+          "term": "raise money",
+          "zh": "筹款"
+        },
+        {
+          "term": "voucher",
+          "zh": "代金券"
+        },
+        {
+          "term": "What's in it for me?",
+          "zh": "这对我有什么好处？"
+        },
+        {
+          "term": "jot down",
+          "zh": "匆匆记下"
+        },
+        {
+          "term": "Fingers crossed",
+          "zh": "祝好运，但愿如此"
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "titleZh": "委员会里的分歧",
+      "titleEn": "Finding a Compromise",
+      "level": "L3",
+      "sceneZh": "慈善跑筹备会上，大家对跑步路线意见不一，Hao 提出了一个折中方案。",
+      "sceneEn": "At the fun run planning meeting, the committee disagrees about the route, and Hao suggests a compromise.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "OK, last item on the agenda: the route. Leo, you wanted to go first?",
+          "zh": "好，议程最后一项：路线。Leo，你想先说吗？"
+        },
+        {
+          "who": "leo",
+          "en": "Yeah. I think we should do ten kilometres along the river. It's beautiful, and serious runners will love it.",
+          "zh": "对。我觉得应该沿着河跑十公里。风景很美，认真跑步的人会很喜欢。"
+        },
+        {
+          "who": "margaret",
+          "en": "I see your point, Leo, but ten kilometres is far too long for most of us.",
+          "zh": "我明白你的意思，Leo，但十公里对我们大多数人来说太长了。"
+        },
+        {
+          "who": "leo",
+          "en": "But that's what makes it a proper race. People want a challenge.",
+          "zh": "可正是这样才算一场真正的比赛。大家想要挑战。"
+        },
+        {
+          "who": "margaret",
+          "en": "Some do, but this is meant to be a community event. What about families with small children?",
+          "zh": "有些人是，但这本来就该是社区活动。那带小孩的家庭怎么办？"
+        },
+        {
+          "who": "grace",
+          "en": "That's a fair point. We don't want to put anyone off.",
+          "zh": "这话有道理。我们不想把任何人吓跑。"
+        },
+        {
+          "who": "hao",
+          "en": "Can I suggest something? What if we had two routes instead of one?",
+          "zh": "我能提个建议吗？要是我们设两条路线，而不是一条呢？"
+        },
+        {
+          "who": "leo",
+          "en": "Go on, I'm listening.",
+          "zh": "说吧，我听着。"
+        },
+        {
+          "who": "hao",
+          "en": "A ten-kilometre run for people who want a challenge, and a two-kilometre walk round the park for everyone else.",
+          "zh": "一条十公里的跑步路线给想挑战的人，再加一条绕公园两公里的步行路线给其他人。"
+        },
+        {
+          "who": "margaret",
+          "en": "Hmm, I like that. I could do the walk with my walking group.",
+          "zh": "嗯，我喜欢这个主意。我可以和我的散步小组一起走。"
+        },
+        {
+          "who": "leo",
+          "en": "Fair enough. But won't two routes need twice as many volunteers?",
+          "zh": "有道理。可是两条路线不就需要两倍的志愿者吗？"
+        },
+        {
+          "who": "hao",
+          "en": "Not necessarily. Both routes could start and finish in the same place, so we'd only need extra people along the river.",
+          "zh": "不一定。两条路线可以在同一个地方起点和终点，这样只需要在河边多安排些人。"
+        },
+        {
+          "who": "grace",
+          "en": "Sounds like a good compromise to me. Does everyone agree?",
+          "zh": "我觉得这是个很好的折中方案。大家都同意吗？"
+        },
+        {
+          "who": "leo",
+          "en": "Yes, let's go with that. Nice one, Hao. Maybe you should chair the next meeting.",
+          "zh": "同意，就这么定了。干得漂亮，Hao。也许下次会议该由你来主持。"
+        },
+        {
+          "who": "hao",
+          "en": "Ha, no thanks! I'm just glad we found something that works for everyone.",
+          "zh": "哈，还是算了吧！我只是很高兴我们找到了大家都满意的办法。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Margaret 为什么不同意十公里的路线？",
+          "promptEn": "Why doesn't Margaret like the ten-kilometre route?",
+          "options": [
+            "对大多数人和带小孩的家庭来说太长了",
+            "河边的风景不好看",
+            "那天河边要施工"
+          ],
+          "optionsEn": [
+            "It's too long for most people and families with children",
+            "The river is not pretty",
+            "There is building work by the river that day"
+          ],
+          "answer": 0,
+          "whyZh": "Margaret 说 \"ten kilometres is far too long for most of us\"，又问 \"What about families with small children?\"。"
+        },
+        {
+          "promptZh": "Hao 提出了什么方案？",
+          "promptEn": "What does Hao suggest?",
+          "options": [
+            "设两条路线：十公里跑步和两公里步行",
+            "把比赛改成五公里",
+            "把活动推迟到明年"
+          ],
+          "optionsEn": [
+            "Two routes: a 10 km run and a 2 km walk",
+            "Make the race five kilometres",
+            "Move the event to next year"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"What if we had two routes instead of one?\"，并解释是 10 公里跑步加 2 公里步行。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 1,
+          "blanks": [
+            "kilometres",
+            "river",
+            "serious"
+          ]
+        },
+        {
+          "line": 5,
+          "blanks": [
+            "fair",
+            "off"
+          ]
+        },
+        {
+          "line": 11,
+          "blanks": [
+            "necessarily",
+            "finish"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I see your point, but …",
+          "zh": "先肯定对方，再礼貌地提出不同意见。",
+          "examples": [
+            {
+              "en": "I see your point, but it's too expensive.",
+              "zh": "我明白你的意思，但这太贵了。"
+            },
+            {
+              "en": "I see your point, but we don't have time.",
+              "zh": "我理解你的想法，但我们没时间了。"
+            },
+            {
+              "en": "I see your point. Let's think about it.",
+              "zh": "我明白你的意思。我们考虑一下吧。"
+            }
+          ]
+        },
+        {
+          "en": "Can I suggest …?",
+          "zh": "在讨论中礼貌地提出建议。",
+          "examples": [
+            {
+              "en": "Can I suggest something?",
+              "zh": "我能提个建议吗？"
+            },
+            {
+              "en": "Can I suggest a different time?",
+              "zh": "我能建议换个时间吗？"
+            },
+            {
+              "en": "Can I suggest we take a short break?",
+              "zh": "我建议我们休息一下，可以吗？"
+            }
+          ]
+        },
+        {
+          "en": "That's a fair point.",
+          "zh": "承认对方说得有道理。",
+          "examples": [
+            {
+              "en": "That's a fair point. I didn't think of that.",
+              "zh": "说得有道理，我没想到这一点。"
+            },
+            {
+              "en": "You make a fair point about the cost.",
+              "zh": "你关于费用的看法很有道理。"
+            },
+            {
+              "en": "Fair point. Let's ask her first.",
+              "zh": "有道理。我们先问问她。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "agenda",
+          "zh": "议程"
+        },
+        {
+          "term": "challenge",
+          "zh": "挑战"
+        },
+        {
+          "term": "put someone off",
+          "zh": "让人失去兴趣，把人吓跑"
+        },
+        {
+          "term": "Fair enough",
+          "zh": "有道理，行吧"
+        },
+        {
+          "term": "not necessarily",
+          "zh": "不一定"
+        },
+        {
+          "term": "compromise",
+          "zh": "折中方案，妥协"
+        },
+        {
+          "term": "chair a meeting",
+          "zh": "主持会议"
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "titleZh": "年终感谢会",
+      "titleEn": "The Thank-You Party",
+      "level": "L3",
+      "sceneZh": "年底的志愿者感谢晚会上，Grace 宣布年度志愿者奖，Hao 被请上台讲几句话。",
+      "sceneEn": "At the end-of-year thank-you party, Grace announces the Volunteer of the Year award, and Hao is asked to say a few words.",
+      "lines": [
+        {
+          "who": "grace",
+          "en": "Can I have everyone's attention, please? It's been an amazing year, and the fun run raised twice as much as last year.",
+          "zh": "请大家注意一下好吗？这是很棒的一年，慈善跑筹到的钱是去年的两倍。"
+        },
+        {
+          "who": "leo",
+          "en": "Woo! Well done, everyone!",
+          "zh": "哇哦！大家都干得好！"
+        },
+        {
+          "who": "grace",
+          "en": "And this year's Volunteer of the Year award goes to … Hao!",
+          "zh": "今年的年度志愿者奖颁给……Hao！"
+        },
+        {
+          "who": "hao",
+          "en": "Me? Seriously? I wasn't expecting that at all.",
+          "zh": "我？真的吗？我完全没想到。"
+        },
+        {
+          "who": "margaret",
+          "en": "Go on, love, get up there. You deserve it.",
+          "zh": "快去吧，孩子，上台去。这是你应得的。"
+        },
+        {
+          "who": "grace",
+          "en": "Hao, would you like to say a few words?",
+          "zh": "Hao，你想讲几句吗？"
+        },
+        {
+          "who": "hao",
+          "en": "Oh, OK. Um, when I moved here last year, I didn't know a single person.",
+          "zh": "哦，好吧。嗯，去年我刚搬来的时候，一个人都不认识。"
+        },
+        {
+          "who": "hao",
+          "en": "To be honest, I nearly stayed at home every weekend. Signing up was the best decision I've ever made.",
+          "zh": "说实话，我差点每个周末都待在家里。报名做志愿者是我做过的最好的决定。"
+        },
+        {
+          "who": "hao",
+          "en": "Leo taught me that a shy dog just needs time. I think that's true for people too.",
+          "zh": "Leo 让我明白，怕生的狗只是需要时间。我觉得人也是这样。"
+        },
+        {
+          "who": "hao",
+          "en": "Margaret, you've looked after me like family. And Grace, thank you for giving me a chance.",
+          "zh": "Margaret，你像家人一样照顾我。Grace，谢谢你给了我这个机会。"
+        },
+        {
+          "who": "hao",
+          "en": "So, thank you all for making this town feel like home.",
+          "zh": "所以，谢谢大家让这个小镇有了家的感觉。"
+        },
+        {
+          "who": "margaret",
+          "en": "Oh, I'm going to cry. That was beautiful.",
+          "zh": "哎呀，我要哭了。讲得太好了。"
+        },
+        {
+          "who": "leo",
+          "en": "Speech of the year! Next year you can give the speech at the fun run too.",
+          "zh": "年度最佳演讲！明年慈善跑也由你来讲话吧。"
+        },
+        {
+          "who": "hao",
+          "en": "Let's not get carried away! But I'm definitely signing up again next year.",
+          "zh": "别得寸进尺啦！不过明年我肯定还会报名的。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "谁获得了年度志愿者奖？",
+          "promptEn": "Who wins the Volunteer of the Year award?",
+          "options": [
+            "Hao",
+            "Leo",
+            "Margaret"
+          ],
+          "optionsEn": [
+            "Hao",
+            "Leo",
+            "Margaret"
+          ],
+          "answer": 0,
+          "whyZh": "Grace 说 \"this year's Volunteer of the Year award goes to … Hao!\"。"
+        },
+        {
+          "promptZh": "Hao 刚搬来小镇时是什么情况？",
+          "promptEn": "What was Hao's situation when he first moved to the town?",
+          "options": [
+            "他一个人都不认识",
+            "他已经有很多朋友",
+            "他住在 Margaret 家"
+          ],
+          "optionsEn": [
+            "He didn't know anyone",
+            "He already had lots of friends",
+            "He lived in Margaret's house"
+          ],
+          "answer": 0,
+          "whyZh": "Hao 说 \"when I moved here last year, I didn't know a single person.\"。"
+        }
+      ],
+      "dictation": [
+        {
+          "line": 3,
+          "blanks": [
+            "Seriously",
+            "expecting"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "moved",
+            "single"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "town",
+            "home"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "To be honest, …",
+          "zh": "说出真实想法或坦白某事，语气真诚。",
+          "examples": [
+            {
+              "en": "To be honest, I don't like coffee.",
+              "zh": "说实话，我不喜欢咖啡。"
+            },
+            {
+              "en": "To be honest, I was a bit nervous.",
+              "zh": "说实话，我当时有点紧张。"
+            },
+            {
+              "en": "I'm not sure, to be honest.",
+              "zh": "说实话，我也不确定。"
+            }
+          ]
+        },
+        {
+          "en": "… was the best decision I've ever made.",
+          "zh": "强调某个决定非常正确。",
+          "examples": [
+            {
+              "en": "Moving here was the best decision I've ever made.",
+              "zh": "搬到这里是我做过的最好的决定。"
+            },
+            {
+              "en": "Learning to swim was my best decision this year.",
+              "zh": "学游泳是我今年最好的决定。"
+            },
+            {
+              "en": "It was the best decision for our family.",
+              "zh": "这是对我们家最好的决定。"
+            }
+          ]
+        },
+        {
+          "en": "Thank you for …ing",
+          "zh": "具体说出感谢对方做的事，for 后面接名词或动词 -ing。",
+          "examples": [
+            {
+              "en": "Thank you for giving me a chance.",
+              "zh": "谢谢你给我机会。"
+            },
+            {
+              "en": "Thank you for your help.",
+              "zh": "谢谢你的帮助。"
+            },
+            {
+              "en": "Thank you for coming tonight.",
+              "zh": "谢谢你今晚过来。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "attention",
+          "zh": "注意（力）"
+        },
+        {
+          "term": "award",
+          "zh": "奖项"
+        },
+        {
+          "term": "deserve",
+          "zh": "应得，值得"
+        },
+        {
+          "term": "say a few words",
+          "zh": "讲几句话"
+        },
+        {
+          "term": "look after",
+          "zh": "照顾"
+        },
+        {
+          "term": "get carried away",
+          "zh": "得意忘形，做得过头"
+        }
+      ]
+    }
+  ]
+}

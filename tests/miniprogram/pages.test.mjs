@@ -199,7 +199,7 @@ test("listening: a blind listen, the transcript and a finished episode are saved
 
   const list = loadPage("listen");
   await list.onShow();
-  assert.equal(list.data.stories.length, 5);
+  assert.equal(list.data.stories.length, 9);
   const id = list.data.next;
   assert.equal(id, "work-1");
 

@@ -3,6 +3,7 @@ import type { Page } from "./Dashboard";
 import type { Progress } from "../learning/types";
 import { getStreak } from "../learning/engine";
 import { navigation } from "./app-navigation";
+import { version } from "../../package.json";
 
 export function AppSidebar({
   page,
@@ -68,7 +69,7 @@ export function AppSidebar({
         </button>
         <div className="sidebar-version">
           <span className="status-dot" />
-          LingoQuest v0.26.2
+          LingoQuest v{version}
         </div>
       </div>
     </aside>

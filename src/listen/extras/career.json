@@ -1,0 +1,1216 @@
+{
+ "id": "career",
+ "episodes": [
+  {
+   "n": 1,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "was",
+      "wondering",
+      "if"
+     ],
+     "situations": [
+      {
+       "zh": "你想请同事帮你代开明天上午的会，因为你要去看医生。",
+       "en": "You have a doctor's appointment tomorrow morning. You want to ask a coworker to run the meeting for you.",
+       "sample": "I was wondering if you could run tomorrow's meeting for me."
+      },
+      {
+       "zh": "你想礼貌地请经理给你多一天时间完成报告。",
+       "en": "You want to politely ask your manager for one more day to finish your report.",
+       "sample": "I was wondering if I could have one more day for the report."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "from",
+      "my",
+      "point",
+      "of",
+      "view"
+     ],
+     "situations": [
+      {
+       "zh": "团队在讨论是否再招一个设计师，你认为很有必要。",
+       "en": "The team is discussing whether to hire another designer. You think it is really necessary.",
+       "sample": "From my point of view, we really need another designer."
+      },
+      {
+       "zh": "大家在讨论会议时间，你觉得周五下午开会效果不好。",
+       "en": "Everyone is discussing meeting times. You think Friday afternoon meetings don't work well.",
+       "sample": "From my point of view, Friday afternoon is a bad time for meetings."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "put",
+      "together"
+     ],
+     "situations": [
+      {
+       "zh": "经理想了解客户的反馈，你主动说会整理一份总结。",
+       "en": "Your manager wants to know what the client said. You offer to prepare a summary.",
+       "sample": "I'll put together a summary of the client's feedback."
+      },
+      {
+       "zh": "下周有新同事入职，你打算整理一份入门指南。",
+       "en": "A new colleague is joining next week. You plan to prepare a short guide for them.",
+       "sample": "I'm going to put together a short guide for the new colleague."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Arjun think March is tight?",
+     "qZh": "Arjun 为什么觉得三月上线时间很紧？",
+     "sample": "Because the scope isn't agreed yet, and the payment part held everything up last time.",
+     "keywords": [
+      "scope",
+      "payment",
+      "last",
+      "time"
+     ]
+    },
+    {
+     "qEn": "How would you politely ask a coworker to help with a task?",
+     "qZh": "你会怎样礼貌地请同事帮忙做一件事？",
+     "sample": "I'd say, \"I was wondering if you could help me with the report. You know the data better than I do.\"",
+     "keywords": [
+      "wondering",
+      "could",
+      "help"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "meeting",
+     "booking",
+     "march",
+     "scope",
+     "payment",
+     "monday"
+    ],
+    "sample": "Chen Yu runs her first kick-off meeting as project lead. The client wants a new booking app for their hotels and hopes to launch it in March. Arjun thinks that's tight, and Helen says the scope is the biggest risk. Chen Yu will call Fiona to go through the details. She asks Arjun to look into the payment part, and Helen wants an update every Monday.",
+    "sampleZh": "Chen Yu 作为项目负责人第一次主持启动会。客户想为酒店做一个新的订房应用，希望三月上线。Arjun 觉得时间很紧，Helen 说项目范围是最大的风险。Chen Yu 会给 Fiona 打电话过一遍细节。她请 Arjun 研究支付部分，Helen 希望每周一收到进度汇报。"
+   }
+  },
+  {
+   "n": 2,
+   "patterns": [
+    {
+     "frame": [
+      "to",
+      "be",
+      "honest"
+     ],
+     "situations": [
+      {
+       "zh": "同事问你觉得新的报告模板怎么样，你觉得它太复杂了。",
+       "en": "A coworker asks what you think of the new report template. You find it too complicated.",
+       "sample": "To be honest, I think the new template is too complicated."
+      },
+      {
+       "zh": "客户问你们能否下周交付，你觉得不太可能。",
+       "en": "A client asks if you can deliver next week. You don't think it's possible.",
+       "sample": "To be honest, next week isn't realistic for us."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "would",
+      "you",
+      "be",
+      "willing",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "供应商报价太高，你想问对方能否降价百分之十。",
+       "en": "A supplier's price is too high. You want to ask if they could lower it by ten percent.",
+       "sample": "Would you be willing to lower the price by ten percent?"
+      },
+      {
+       "zh": "你想请另一个团队的同事帮你们做一次测试。",
+       "en": "You want to ask a colleague from another team to help you run one test.",
+       "sample": "Would you be willing to help us with one test this week?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "provided"
+     ],
+     "situations": [
+      {
+       "zh": "经理请你周末加班，你同意，但前提是下周一可以休息。",
+       "en": "Your manager asks you to work this weekend. You agree, but only if you can take Monday off.",
+       "sample": "I can work on Saturday, provided I can take Monday off."
+      },
+      {
+       "zh": "客户想加一个小功能，你说可以，只要不影响上线时间。",
+       "en": "A client wants a small extra feature. You say yes, as long as it doesn't change the launch date.",
+       "sample": "We can add it, provided it doesn't affect the launch date."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What two options does Chen Yu give Fiona?",
+     "qZh": "Chen Yu 给了 Fiona 哪两个选择？",
+     "sample": "Launch the core app in March and add loyalty points in May, or push the whole launch back to mid-April.",
+     "keywords": [
+      "core",
+      "march",
+      "loyalty",
+      "april"
+     ]
+    },
+    {
+     "qEn": "Do you think it's better to tell a client bad news early? Why?",
+     "qZh": "你认为早点告诉客户坏消息更好吗？为什么？",
+     "sample": "Yes. To be honest, it's better to raise problems early, because the client has time to plan and there are no surprises later.",
+     "keywords": [
+      "honest",
+      "early",
+      "surprises"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "board",
+     "loyalty",
+     "march",
+     "options",
+     "design",
+     "requirements",
+     "thursday"
+    ],
+    "sample": "Fiona tells Chen Yu that her board wants a loyalty points feature, but the March launch can't move. Chen Yu is honest and says they can't do everything by March without cutting corners. She gives two options: a core launch in March with loyalty points later, or a full launch in mid-April. In the end, she offers to start the design work in February, provided she gets the final requirements this month. Fiona will reply on Thursday.",
+    "sampleZh": "Fiona 告诉 Chen Yu，董事会想加会员积分功能，但三月上线不能变。Chen Yu 坦诚地说，要在三月前全部做完只能偷工减料。她给了两个选择：三月先上线核心功能、积分以后再加，或者四月中旬全部上线。最后她提出二月就开始设计工作，前提是这个月拿到最终需求。Fiona 会在周四回复。"
+   }
+  },
+  {
+   "n": 3,
+   "patterns": [
+    {
+     "frame": [
+      "make",
+      "the",
+      "most",
+      "of"
+     ],
+     "situations": [
+      {
+       "zh": "航班延误了两小时，你建议同事一起在机场把报告做完。",
+       "en": "Your flight is delayed by two hours. You suggest using the time at the airport to finish the report with your colleague.",
+       "sample": "Let's make the most of the delay and finish the report."
+      },
+      {
+       "zh": "外国专家只来办公室一天，你想让团队好好利用这次机会。",
+       "en": "An expert from abroad is visiting the office for only one day. You want the team to use the chance well.",
+       "sample": "She's only here for a day, so let's make the most of it."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "shouldn't",
+      "have"
+     ],
+     "situations": [
+      {
+       "zh": "你没通知客户就改了会议时间，现在向对方承认错误。",
+       "en": "You changed the meeting time without telling the client. Now you admit it was a mistake.",
+       "sample": "I'm sorry, I shouldn't have moved the meeting without telling you."
+      },
+      {
+       "zh": "你在大家面前批评了一位同事，事后觉得做得不对。",
+       "en": "You criticised a colleague in front of everyone. Later you feel it was wrong.",
+       "sample": "I shouldn't have said that in front of the whole team."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "going",
+      "forward"
+     ],
+     "situations": [
+      {
+       "zh": "报告晚交了，你向经理保证以后提前一天提交。",
+       "en": "Your report was late. You promise your manager you will send it a day early from now on.",
+       "sample": "Going forward, I'll send the report a day early."
+      },
+      {
+       "zh": "团队总是忘记更新文件，你提出新规定：每天下班前更新。",
+       "en": "The team keeps forgetting to update the shared file. You suggest a new rule: update it before leaving every day.",
+       "sample": "Going forward, let's update the file before we leave each day."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What does Chen Yu promise to do about the design changes?",
+     "qZh": "关于设计改动，Chen Yu 承诺做什么？",
+     "sample": "She promises to copy Fiona's team on every design change, so they're not the last to know.",
+     "keywords": [
+      "copy",
+      "design",
+      "change"
+     ]
+    },
+    {
+     "qEn": "Have you ever worked with someone in a different time zone? What helps?",
+     "qZh": "你和不同时区的人合作过吗？什么方法有帮助？",
+     "sample": "Yes. It helps to fix a regular time that works for both sides and to put it in the calendar right away.",
+     "keywords": [
+      "regular",
+      "time",
+      "calendar"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "clocks",
+     "waiting",
+     "frustrated",
+     "login",
+     "screenshot",
+     "tuesdays"
+    ],
+    "sample": "Chen Yu is late for a call with Fiona because the clocks changed and she got the time wrong. Fiona has been waiting for twenty minutes, but she stays calm. Then Fiona says her team is frustrated because they found out about the new login screen from a screenshot. Chen Yu admits it shouldn't have happened and promises to copy them on every change. They agree to meet on Tuesdays at three London time.",
+    "sampleZh": "Chen Yu 和 Fiona 的电话会迟到了，因为当地调了时间，她记错了。Fiona 等了二十分钟，但很冷静。接着 Fiona 说她的团队不满，因为他们是从截图上才知道新登录页面的。Chen Yu 承认这本不该发生，并承诺以后每次改动都抄送他们。她们约定每周二伦敦时间三点开会。"
+   }
+  },
+  {
+   "n": 4,
+   "patterns": [
+    {
+     "frame": [
+      "one",
+      "thing"
+     ],
+     "situations": [
+      {
+       "zh": "实习生的演示很好，但语速太快，你想指出这一点。",
+       "en": "An intern gave a good presentation but spoke too fast. You want to point this out.",
+       "sample": "Great job. There's one thing I'd like you to work on: slow down a little."
+      },
+      {
+       "zh": "同事的方案不错，但你觉得缺少预算部分。",
+       "en": "A colleague's plan is good, but you think it is missing a budget section.",
+       "sample": "I like the plan, but there's one thing missing: the budget."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "could",
+      "have"
+     ],
+     "situations": [
+      {
+       "zh": "同事一个人加班到深夜，你说如果他早告诉你，你本可以帮忙。",
+       "en": "A coworker stayed late alone to finish a task. You say you could have helped if he had told you.",
+       "sample": "If you'd told me, I could have stayed and helped."
+      },
+      {
+       "zh": "供应商晚了才说缺货，你说如果早知道就能换一家。",
+       "en": "A supplier said too late that they were out of stock. You say you could have found another one if you had known.",
+       "sample": "If we'd known sooner, we could have found another supplier."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "heads",
+      "up"
+     ],
+     "situations": [
+      {
+       "zh": "你想请同事在老板到办公室之前提醒你一下。",
+       "en": "You want a coworker to warn you before the boss arrives at the office.",
+       "sample": "Could you give me a heads-up when the boss gets here?"
+      },
+      {
+       "zh": "你想提醒团队：明天的会议提前到九点。",
+       "en": "You want to tell the team that tomorrow's meeting has moved earlier to nine.",
+       "sample": "Just a heads-up: tomorrow's meeting starts at nine."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why didn't Arjun tell Chen Yu the report would be late?",
+     "qZh": "Arjun 为什么没告诉 Chen Yu 报告会晚交？",
+     "sample": "He didn't want to send something half-finished, and he was worried it would look like he couldn't cope.",
+     "keywords": [
+      "half",
+      "finished",
+      "worried",
+      "cope"
+     ]
+    },
+    {
+     "qEn": "How do you like to receive feedback at work?",
+     "qZh": "你喜欢在工作中以什么方式接受反馈？",
+     "sample": "I like clear feedback in private. It helps when someone tells me what I did well and one thing to work on.",
+     "keywords": [
+      "clear",
+      "feedback",
+      "work"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "report",
+     "excellent",
+     "late",
+     "heads",
+     "slip",
+     "early"
+    ],
+    "sample": "Chen Yu has a quick chat with Arjun about his payment report. She says the report is excellent, but it came in two days late and he didn't warn her. Arjun explains that he didn't want to send something half-finished. Chen Yu asks him to give her a heads-up whenever something might slip. She tells him that flagging problems early shows he's on top of his work.",
+    "sampleZh": "Chen Yu 和 Arjun 简单聊了聊他的支付报告。她说报告非常好，但晚交了两天，而且他没有提前告诉她。Arjun 解释说他不想交半成品。Chen Yu 请他以后只要觉得可能延误就提前打招呼。她告诉他，早点提出问题说明他对工作心里有数。"
+   }
+  },
+  {
+   "n": 5,
+   "patterns": [
+    {
+     "frame": [
+      "i'm",
+      "afraid"
+     ],
+     "situations": [
+      {
+       "zh": "客户问能不能明天交货，你得告诉他要等到下周。",
+       "en": "A client asks if the order can arrive tomorrow. You have to tell him it will be next week.",
+       "sample": "I'm afraid it won't arrive until next week."
+      },
+      {
+       "zh": "同事邀请你参加周五的聚会，但你那天要出差。",
+       "en": "A coworker invites you to a party on Friday, but you are travelling for work that day.",
+       "sample": "I'm afraid I can't come. I'm away on Friday."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "instead",
+      "of"
+     ],
+     "situations": [
+      {
+       "zh": "团队想再买一套软件，你建议先用公司已有的工具。",
+       "en": "The team wants to buy new software. You suggest using the tools the company already has.",
+       "sample": "Instead of buying new software, we could use the tools we already have."
+      },
+      {
+       "zh": "大家想发很多封邮件沟通，你建议开一个短会。",
+       "en": "People want to keep sending emails about the problem. You suggest a short meeting.",
+       "sample": "Instead of sending more emails, we could have a quick meeting."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'd",
+      "rather"
+     ],
+     "situations": [
+      {
+       "zh": "经理问你想今天加班还是明天早点来，你更想明天早到。",
+       "en": "Your manager asks if you'd like to stay late today or come in early tomorrow. You prefer tomorrow.",
+       "sample": "I'd rather come in early tomorrow."
+      },
+      {
+       "zh": "同事建议现在就把方案发给客户，你想先再检查一遍。",
+       "en": "A coworker wants to send the plan to the client now. You want to check it once more first.",
+       "sample": "I'd rather check it again before we send it."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Chen Yu want to keep the loyalty points?",
+     "qZh": "Chen Yu 为什么要保留会员积分功能？",
+     "sample": "Because the client's board pushed hard for it, and if they drop it, they'll lose the client's trust.",
+     "keywords": [
+      "board",
+      "lose",
+      "trust"
+     ]
+    },
+    {
+     "qEn": "If your team's budget was cut, how would you decide what to drop?",
+     "qZh": "如果你们团队的预算被砍了，你会怎么决定砍掉什么？",
+     "sample": "I'd look at what people actually use. I'd rather drop a feature nobody uses than something the client really cares about.",
+     "keywords": [
+      "rather",
+      "drop",
+      "client"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "budget",
+     "twenty",
+     "chat",
+     "module",
+     "loyalty",
+     "tablet"
+    ],
+    "sample": "Helen tells Chen Yu that Finance has cut the budget by twenty percent. They need to drop something without upsetting the client. Chen Yu suggests dropping the in-app chat because hardly anyone used it. Arjun suggests keeping the old payment module, which would save six weeks. Chen Yu wants to keep the loyalty points, so she would rather cut the tablet version for now. She'll write up the options for Fiona.",
+    "sampleZh": "Helen 告诉 Chen Yu，财务部把预算砍了百分之二十。他们需要砍掉一些东西，又不能惹客户不满。Chen Yu 建议砍掉应用内聊天，因为几乎没人用。Arjun 建议保留旧的支付模块，这样能省六周。Chen Yu 想保留会员积分，所以宁愿暂时砍掉平板版本。她会把方案写好交给 Fiona。"
+   }
+  },
+  {
+   "n": 6,
+   "patterns": [
+    {
+     "frame": [
+      "walk",
+      "you",
+      "through"
+     ],
+     "situations": [
+      {
+       "zh": "你要给新同事讲解报销流程，开场时这样说。",
+       "en": "You are about to explain the expenses process to a new colleague. You start like this.",
+       "sample": "Let me walk you through how expenses work here."
+      },
+      {
+       "zh": "你在向客户演示新网站，想说明你会一步步带他们看。",
+       "en": "You are showing a client the new website. You want to say you will show them step by step.",
+       "sample": "Today I'll walk you through the new website, page by page."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "full",
+      "picture"
+     ],
+     "situations": [
+      {
+       "zh": "老板问这个月为什么投诉多了，你还在调查。",
+       "en": "Your boss asks why there are more complaints this month. You are still looking into it.",
+       "sample": "We don't have the full picture yet, but it seems to be a delivery problem."
+      },
+      {
+       "zh": "同事想马上做决定，你觉得应该先了解全部情况。",
+       "en": "A coworker wants to decide right away. You think you should get all the facts first.",
+       "sample": "Let's get the full picture before we decide anything."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "to",
+      "sum",
+      "up"
+     ],
+     "situations": [
+      {
+       "zh": "会议快结束了，你想总结：下周一前完成测试。",
+       "en": "The meeting is almost over. You want to sum up: testing will be finished by next Monday.",
+       "sample": "To sum up, we'll finish testing by next Monday."
+      },
+      {
+       "zh": "你在演讲结尾总结：新系统更快也更便宜。",
+       "en": "You are ending a talk. You want to say the new system is faster and cheaper.",
+       "sample": "To sum up, the new system is faster and cheaper."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What is Chen Yu's theory about the cancellations?",
+     "qZh": "Chen Yu 对取消量上升有什么推测？",
+     "sample": "The cancel button is right next to the booking details, so it's easy to press, and many guests rebooked within a day.",
+     "keywords": [
+      "cancel",
+      "button",
+      "rebooked"
+     ]
+    },
+    {
+     "qEn": "What would you do if someone asked you a question you couldn't answer in a meeting?",
+     "qZh": "如果开会时有人问了你答不上来的问题，你会怎么做？",
+     "sample": "I'd say it's a fair question, share what I know, and promise to check the data and get back to them.",
+     "keywords": [
+      "fair",
+      "question",
+      "check",
+      "back"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "pilot",
+     "bookings",
+     "thirty",
+     "cancellations",
+     "theory",
+     "friday"
+    ],
+    "sample": "Chen Yu presents the results of a six-week pilot to the directors. Bookings through the app went up by thirty-five percent, and booking now takes under two minutes. Helen notices that cancellations also rose by about twelve percent. Chen Yu admits they don't have the full picture, but she has a theory: the cancel button is too easy to press. She promises to check the data and get back to Helen by Friday.",
+    "sampleZh": "Chen Yu 向总监们汇报六周试点的结果。通过应用的预订量增长了百分之三十五，订房现在不到两分钟。Helen 注意到取消量也上升了约百分之十二。Chen Yu 承认还没掌握全部情况，但她有一个推测：取消按钮太容易按到了。她承诺核对数据，周五前答复 Helen。"
+   }
+  },
+  {
+   "n": 7,
+   "patterns": [
+    {
+     "frame": [
+      "i",
+      "can",
+      "only",
+      "imagine"
+     ],
+     "situations": [
+      {
+       "zh": "客户说她的包裹晚到了一周，耽误了一场活动，你想表达理解。",
+       "en": "A customer says her package arrived a week late and she missed an event. You want to show you understand.",
+       "sample": "I can only imagine how disappointing that was."
+      },
+      {
+       "zh": "同事说他昨晚为修系统忙到凌晨，你想表示体谅。",
+       "en": "A coworker says he worked until early morning fixing the system. You want to show sympathy.",
+       "sample": "I can only imagine how tired you must be."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "absolutely",
+      "right"
+     ],
+     "situations": [
+      {
+       "zh": "客户抱怨你们没按时回复邮件，你承认他说得对。",
+       "en": "A client complains that you didn't answer his email on time. You agree he has a point.",
+       "sample": "You're absolutely right to expect a faster reply."
+      },
+      {
+       "zh": "同事指出报告里的数字有问题，你承认他指出得对。",
+       "en": "A coworker points out a problem with the numbers in your report. You agree with him.",
+       "sample": "You're absolutely right to point that out. I'll fix it."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "from",
+      "now",
+      "on"
+     ],
+     "situations": [
+      {
+       "zh": "有客人投诉房间没打扫干净，你承诺以后每间房都会检查两次。",
+       "en": "A guest complains the room wasn't clean. You promise every room will be checked twice in future.",
+       "sample": "From now on, we'll check every room twice."
+      },
+      {
+       "zh": "会议总是超时，你提出以后每个会都限时三十分钟。",
+       "en": "Meetings keep running late. You suggest a thirty-minute limit for every meeting.",
+       "sample": "From now on, let's keep every meeting to thirty minutes."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What went wrong on Saturday?",
+     "qZh": "周六到底出了什么问题？",
+     "sample": "A payment update went live in the afternoon, and it clashed with the old module when traffic was heavy.",
+     "keywords": [
+      "payment",
+      "update",
+      "clashed",
+      "module"
+     ]
+    },
+    {
+     "qEn": "What is the best way to deal with an angry customer?",
+     "qZh": "应对生气的客户，最好的方法是什么？",
+     "sample": "Listen first, apologise, don't make excuses, and explain clearly what you'll do from now on.",
+     "keywords": [
+      "listen",
+      "apologise",
+      "excuses"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "down",
+     "saturday",
+     "nobody",
+     "update",
+     "rolled",
+     "report"
+    ],
+    "sample": "Fiona calls Chen Yu because the app was down for three hours on Saturday night. Her staff had angry guests, and nobody called her. Chen Yu apologises and doesn't make excuses. She explains that a payment update clashed with the old module. They've rolled it back, and there'll be no more updates on Fridays or weekends. She gives Fiona her mobile number and promises a full report by Wednesday.",
+    "sampleZh": "Fiona 给 Chen Yu 打电话，因为应用周六晚上宕机了三个小时。她的员工整晚面对生气的客人，而且没人通知她。Chen Yu 道歉，没有找借口。她解释说是一个支付更新和旧模块发生了冲突。他们已经撤回了更新，以后周五和周末不再发布更新。她把手机号给了 Fiona，并承诺周三前交一份完整报告。"
+   }
+  },
+  {
+   "n": 8,
+   "patterns": [
+    {
+     "frame": [
+      "if",
+      "i",
+      "had",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "朋友问你这家公司最好的地方是什么，你觉得是同事。",
+       "en": "A friend asks what the best thing about your company is. You think it's the people.",
+       "sample": "If I had to pick one thing, it would be my colleagues."
+      },
+      {
+       "zh": "面试官问你最大的缺点，你说是有时太追求完美。",
+       "en": "An interviewer asks about your biggest weakness. You say you sometimes try to be too perfect.",
+       "sample": "If I had to name one weakness, it would be that I'm too much of a perfectionist."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "was",
+      "hoping",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你想请经理同意你参加下个月的培训课程。",
+       "en": "You want your manager to let you go on a training course next month.",
+       "sample": "I was hoping to go on the training course next month."
+      },
+      {
+       "zh": "你想和客户约个时间当面谈谈合同。",
+       "en": "You want to meet the client in person to talk about the contract.",
+       "sample": "I was hoping to meet you in person to discuss the contract."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "would",
+      "it",
+      "be",
+      "possible",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你想问人事部能不能把年假推迟到明年用。",
+       "en": "You want to ask HR if you can carry your holiday over to next year.",
+       "sample": "Would it be possible to use my holiday next year?"
+      },
+      {
+       "zh": "你想请客户把付款期限延长两周。",
+       "en": "You want to ask a client to give you two more weeks to pay.",
+       "sample": "Would it be possible to extend the payment date by two weeks?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why does Chen Yu find it hard to delegate?",
+     "qZh": "Chen Yu 为什么觉得分派工作很难？",
+     "sample": "Because she finds it quicker to do things herself, especially when the team is under pressure.",
+     "keywords": [
+      "quicker",
+      "herself",
+      "pressure"
+     ]
+    },
+    {
+     "qEn": "What would you ask your manager for in a performance review?",
+     "qZh": "在绩效面谈中，你会向经理提出什么请求？",
+     "sample": "I was hoping to get more training. Would it be possible to join a project in another team?",
+     "keywords": [
+      "hoping",
+      "possible",
+      "project"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "review",
+     "outage",
+     "delegating",
+     "arjun",
+     "planning",
+     "years"
+    ],
+    "sample": "In her performance review, Helen praises Chen Yu for how she handled the outage with Fiona. But Helen says she needs to work on delegating, because she still takes on too much herself. Chen Yu agrees to give Arjun the reporting work. She asks to join next year's planning meetings to learn about budgets and contracts. She also asks about leading a bigger programme, but Helen says it will take about two years.",
+    "sampleZh": "在绩效面谈中，Helen 称赞 Chen Yu 处理与 Fiona 那次故障的方式。但 Helen 说她需要学会分派工作，因为她还是自己揽了太多事。Chen Yu 同意把报告工作交给 Arjun。她请求旁听明年的规划会议，了解预算和合同。她还问到负责更大项目群的机会，但 Helen 说大约还要两年。"
+   }
+  },
+  {
+   "n": 9,
+   "patterns": [
+    {
+     "frame": [
+      "tell",
+      "me",
+      "about",
+      "a",
+      "time"
+     ],
+     "situations": [
+      {
+       "zh": "你在面试一位应聘者，想了解他如何处理过工作中的冲突。",
+       "en": "You are interviewing a candidate. You want to know how he handled a conflict at work.",
+       "sample": "Can you tell me about a time you disagreed with your manager?"
+      },
+      {
+       "zh": "你在面试一位销售，想听听她成功签下大客户的经历。",
+       "en": "You are interviewing a salesperson. You want to hear how she won a big customer.",
+       "sample": "Tell me about a time you won a really big customer."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "tend",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "面试官问你的工作习惯，你说你一般早上处理最难的任务。",
+       "en": "An interviewer asks about your work habits. You say you usually do the hardest tasks in the morning.",
+       "sample": "I tend to do the hardest tasks first thing in the morning."
+      },
+      {
+       "zh": "新同事问你开会的风格，你说你往往会提前准备问题。",
+       "en": "A new colleague asks about your meeting style. You say you usually prepare questions in advance.",
+       "sample": "I tend to prepare my questions before every meeting."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "what",
+      "would",
+      "success",
+      "look",
+      "like"
+     ],
+     "situations": [
+      {
+       "zh": "你刚接手一个新项目，想问经理他期待的结果是什么。",
+       "en": "You've just taken on a new project. You want to ask your manager what result he expects.",
+       "sample": "What would success look like for this project?"
+      },
+      {
+       "zh": "面试快结束了，你想问面试官第一年的期望。",
+       "en": "Your interview is almost over. You want to ask what they expect in the first year.",
+       "sample": "What would success look like in the first year?"
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "How does Chen Yu answer the question about a difficult stakeholder?",
+     "qZh": "Chen Yu 是怎么回答关于难缠利益相关方的问题的？",
+     "sample": "She talks about the Saturday outage. She listened first, admitted the mistakes, and agreed on clear changes.",
+     "keywords": [
+      "outage",
+      "listened",
+      "admitted",
+      "changes"
+     ]
+    },
+    {
+     "qEn": "What question would you ask at the end of a job interview?",
+     "qZh": "在面试结尾，你会问面试官什么问题？",
+     "sample": "I'd ask what success would look like in the first six months, and how the team works together.",
+     "keywords": [
+      "success",
+      "months",
+      "team"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "job",
+     "digital",
+     "shape",
+     "outage",
+     "weakness",
+     "travel"
+    ],
+    "sample": "Fiona interviews Chen Yu for a job in her company's new digital team. Chen Yu says she wants to shape a product from the start, not just deliver it. For a difficult stakeholder, she talks about the Saturday outage and how she handled it. Her biggest weakness is taking on too much, but she's working on delegating. The job involves a lot of travel, and she likes that. Fiona says they'll be in touch next week.",
+    "sampleZh": "Fiona 为她公司新的数字团队面试 Chen Yu。Chen Yu 说她想从一开始就塑造产品，而不只是交付。谈到难缠的利益相关方，她讲了周六故障以及她是怎么处理的。她最大的弱点是揽太多事，但她正在学习分派工作。这份工作需要经常出差，她很喜欢这一点。Fiona 说下周会联系她。"
+   }
+  },
+  {
+   "n": 10,
+   "patterns": [
+    {
+     "frame": [
+      "bear",
+      "in",
+      "mind"
+     ],
+     "situations": [
+      {
+       "zh": "同事要去见一位新客户，你提醒他这位客户很注重准时。",
+       "en": "A coworker is going to meet a new client. You remind him that this client cares a lot about being on time.",
+       "sample": "Bear in mind that she really hates it when people are late."
+      },
+      {
+       "zh": "你在安排出差，提醒大家周五是公共假期。",
+       "en": "You are planning a business trip. You remind everyone that Friday is a public holiday.",
+       "sample": "Bear in mind that Friday is a public holiday."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "you",
+      "can",
+      "always"
+     ],
+     "situations": [
+      {
+       "zh": "新同事第一天上班，你告诉他有问题随时可以问你。",
+       "en": "It's a new colleague's first day. You tell him he can ask you anything at any time.",
+       "sample": "You can always ask me if you're not sure about something."
+      },
+      {
+       "zh": "客户担心合同条款，你说如果需要可以以后再修改。",
+       "en": "A client is worried about the contract terms. You say they can change them later if needed.",
+       "sample": "You can always change the terms if your needs change."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "wouldn't",
+      "have",
+      "without"
+     ],
+     "situations": [
+      {
+       "zh": "项目成功上线了，你想感谢测试团队。",
+       "en": "The project launched successfully. You want to thank the testing team.",
+       "sample": "We wouldn't have launched on time without the testing team."
+      },
+      {
+       "zh": "你通过了考试，想感谢帮你复习的朋友。",
+       "en": "You passed your exam. You want to thank the friend who helped you study.",
+       "sample": "I wouldn't have passed without your help."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why is Arjun nervous, and how does Chen Yu encourage him?",
+     "qZh": "Arjun 为什么紧张？Chen Yu 是怎么鼓励他的？",
+     "sample": "He's nervous about running the project alone. Chen Yu says he already handles half of it and Helen trusts him.",
+     "keywords": [
+      "nervous",
+      "half",
+      "trusts"
+     ]
+    },
+    {
+     "qEn": "How would you say goodbye to a manager who helped you a lot?",
+     "qZh": "你会怎样向一位帮了你很多的经理道别？",
+     "sample": "I'd say, \"I wouldn't have got this far without your support. I'll really miss working with you. Let's keep in touch.\"",
+     "keywords": [
+      "support",
+      "miss",
+      "touch"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "handover",
+     "arjun",
+     "folder",
+     "travelling",
+     "present",
+     "clock"
+    ],
+    "sample": "On her last day, Chen Yu goes through the handover list with Arjun. The old reports are in the shared folder, and she has written notes on the tricky parts. Arjun is nervous, but Chen Yu says he'll be great. He can still message her, but she'll be travelling a lot. Helen thanks Chen Yu for making a real difference. As a goodbye present, they give her a clock with two time zones.",
+    "sampleZh": "最后一天，Chen Yu 和 Arjun 一起过交接清单。旧报告都在共享文件夹里，她还给棘手的部分写了说明。Arjun 很紧张，但 Chen Yu 说他会做得很好。他还可以给她发消息，不过她会经常出差。Helen 感谢 Chen Yu 给团队带来了真正的改变。作为告别礼物，他们送了她一个有两个时区的时钟。"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "after": 5,
+   "level": "L3",
+   "titleZh": "Fiona 的回复",
+   "sceneZh": "Fiona 读完了预算削减后的方案，打电话给 Chen Yu 讨论。Arjun 也在线上。",
+   "sceneEn": "Fiona has read the options after the budget cut and calls Chen Yu to discuss them. Arjun is also on the call.",
+   "lines": [
+    {
+     "who": "fiona",
+     "en": "Thanks for the document, Chen Yu. It was really clear. Dropping the chat feature is absolutely fine with us.",
+     "zh": "谢谢你的文件，Chen Yu。写得非常清楚。砍掉聊天功能我们完全没问题。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Great, I'm glad to hear that. And what about the tablet version?",
+     "zh": "太好了，很高兴听你这么说。那平板版本呢？"
+    },
+    {
+     "who": "fiona",
+     "en": "That's a bit harder. Our spa hotels use tablets at reception. Could we bring it back next year?",
+     "zh": "这个有点难。我们的温泉酒店在前台用平板。明年能把它加回来吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "I think so, provided the budget comes back. I'll make sure it's on the plan for next year.",
+     "zh": "我想可以，前提是预算能恢复。我会确保把它列进明年的计划。"
+    },
+    {
+     "who": "fiona",
+     "en": "Thanks. My only real worry is the old payment module. Is it safe to keep it?",
+     "zh": "谢谢。我唯一真正担心的是旧支付模块。保留它安全吗？"
+    },
+    {
+     "who": "arjun",
+     "en": "To be honest, there's a small risk. That's why we're planning two extra weeks of testing.",
+     "zh": "说实话，有一点风险。所以我们计划多加两周测试。"
+    },
+    {
+     "who": "fiona",
+     "en": "Two weeks? Would you be willing to share the test results with my IT team?",
+     "zh": "两周？你们愿意把测试结果分享给我们的 IT 团队吗？"
+    },
+    {
+     "who": "chenyu",
+     "en": "Of course. Arjun will send them every Friday, and he'll copy your team on any changes.",
+     "zh": "当然。Arjun 每周五会发给你们，任何改动也都会抄送你的团队。"
+    },
+    {
+     "who": "fiona",
+     "en": "Perfect. Then I'm happy for you to go ahead.",
+     "zh": "太好了。那我同意你们开始推进。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Fiona 对砍掉聊天功能是什么态度？",
+     "promptEn": "How does Fiona feel about dropping the chat feature?",
+     "options": [
+      "完全同意",
+      "非常反对",
+      "要先问董事会"
+     ],
+     "optionsEn": [
+      "She's completely fine with it",
+      "She's strongly against it",
+      "She needs to ask her board first"
+     ],
+     "answer": 0,
+     "whyZh": "Fiona 说 “Dropping the chat feature is absolutely fine with us.”"
+    },
+    {
+     "promptZh": "为什么平板版本对 Fiona 有点难放弃？",
+     "promptEn": "Why is the tablet version harder for Fiona to give up?",
+     "options": [
+      "温泉酒店在前台用平板",
+      "她的董事会喜欢平板",
+      "客人只用平板订房"
+     ],
+     "optionsEn": [
+      "Her spa hotels use tablets at reception",
+      "Her board likes tablets",
+      "Guests only book on tablets"
+     ],
+     "answer": 0,
+     "whyZh": "Fiona 说 “Our spa hotels use tablets at reception.”"
+    },
+    {
+     "promptZh": "Fiona 最担心的是什么？",
+     "promptEn": "What is Fiona's main worry?",
+     "options": [
+      "保留旧支付模块的安全性",
+      "上线日期",
+      "项目团队人太少"
+     ],
+     "optionsEn": [
+      "Whether keeping the old payment module is safe",
+      "The launch date",
+      "The team being too small"
+     ],
+     "answer": 0,
+     "whyZh": "Fiona 说 “My only real worry is the old payment module. Is it safe to keep it?”"
+    },
+    {
+     "promptZh": "测试结果会怎么分享？",
+     "promptEn": "How will the test results be shared?",
+     "options": [
+      "Arjun 每周五发给 Fiona 的 IT 团队",
+      "Chen Yu 每月开一次会讲",
+      "只在上线后发一份报告"
+     ],
+     "optionsEn": [
+      "Arjun will send them to Fiona's IT team every Friday",
+      "Chen Yu will present them once a month",
+      "One report after the launch"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “Arjun will send them every Friday”。"
+    }
+   ]
+  },
+  {
+   "after": 10,
+   "level": "L3",
+   "titleZh": "坐到桌子的另一边",
+   "sceneZh": "三个月后，Chen Yu 已经在 Fiona 的公司工作，成了客户方。她和现在负责项目的 Arjun 通电话，Helen 也加入了。",
+   "sceneEn": "Three months later, Chen Yu works at Fiona's company and is now the client. She calls Arjun, who now leads the project, and Helen joins them.",
+   "lines": [
+    {
+     "who": "chenyu",
+     "en": "Hi, Arjun! It feels strange to be calling you as the client. How's everything going?",
+     "zh": "嗨，Arjun！作为客户给你打电话，感觉好奇怪。一切都还好吗？"
+    },
+    {
+     "who": "arjun",
+     "en": "Pretty well, thanks. The tablet version is finally back on the plan for spring.",
+     "zh": "挺好的，谢谢。平板版本终于重新列进春季计划了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "That's great news. I was wondering if we could also add a simple feedback form for guests.",
+     "zh": "这是好消息。我在想我们能不能再加一个简单的客人反馈表。"
+    },
+    {
+     "who": "arjun",
+     "en": "Possibly. Bear in mind, though, that the spring release is already quite full.",
+     "zh": "有可能。不过要记得，春季版本的内容已经挺满了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Understood. Would it be possible to start with a very basic version?",
+     "zh": "明白。有没有可能先做一个非常基础的版本？"
+    },
+    {
+     "who": "arjun",
+     "en": "I think so, provided we get your designs by the end of January.",
+     "zh": "我想可以，前提是一月底前拿到你们的设计。"
+    },
+    {
+     "who": "helen",
+     "en": "Sorry I'm late. Chen Yu, I hear you've been asking my team tough questions already.",
+     "zh": "抱歉我来晚了。Chen Yu，听说你已经开始给我的团队出难题了。"
+    },
+    {
+     "who": "chenyu",
+     "en": "Only fair ones, Helen! I learned from the best.",
+     "zh": "都是合理的问题，Helen！我可是跟最厉害的人学的。"
+    },
+    {
+     "who": "helen",
+     "en": "Ha! Well, Arjun has been doing a brilliant job. I think you'll be pleased.",
+     "zh": "哈！嗯，Arjun 一直做得很出色。我想你会满意的。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "Chen Yu 现在是什么身份？",
+     "promptEn": "What is Chen Yu's role in this call?",
+     "options": [
+      "她是客户",
+      "她还是项目负责人",
+      "她是 Helen 的上司"
+     ],
+     "optionsEn": [
+      "She is the client",
+      "She is still the project lead",
+      "She is Helen's boss"
+     ],
+     "answer": 0,
+     "whyZh": "Chen Yu 说 “It feels strange to be calling you as the client.”"
+    },
+    {
+     "promptZh": "Chen Yu 想增加什么功能？",
+     "promptEn": "What feature does Chen Yu want to add?",
+     "options": [
+      "一个简单的客人反馈表",
+      "应用内聊天",
+      "会员积分"
+     ],
+     "optionsEn": [
+      "A simple feedback form for guests",
+      "In-app chat",
+      "Loyalty points"
+     ],
+     "answer": 0,
+     "whyZh": "她说 “I was wondering if we could also add a simple feedback form for guests.”"
+    },
+    {
+     "promptZh": "Arjun 同意做基础版本的条件是什么？",
+     "promptEn": "What does Arjun need for the basic version?",
+     "options": [
+      "一月底前拿到设计",
+      "更多预算",
+      "把平板版本推迟"
+     ],
+     "optionsEn": [
+      "The designs by the end of January",
+      "More budget",
+      "To delay the tablet version"
+     ],
+     "answer": 0,
+     "whyZh": "Arjun 说 “provided we get your designs by the end of January.”"
+    },
+    {
+     "promptZh": "Helen 怎么评价 Arjun？",
+     "promptEn": "What does Helen say about Arjun?",
+     "options": [
+      "他一直做得很出色",
+      "他需要学会分派工作",
+      "他经常迟到"
+     ],
+     "optionsEn": [
+      "He has been doing a brilliant job",
+      "He needs to learn to delegate",
+      "He is often late"
+     ],
+     "answer": 0,
+     "whyZh": "Helen 说 “Arjun has been doing a brilliant job.”"
+    }
+   ]
+  }
+ ]
+}

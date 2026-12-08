@@ -1,0 +1,2305 @@
+{
+  "id": "health",
+  "titleZh": "健康生活",
+  "titleEn": "Healthy Living",
+  "introZh": "Mei 在一座说英语的城市工作。从预约体检、去药店，到打羽毛球扭伤脚、睡不好觉、工作压力，再到跑完人生第一个 10 公里——跟着她学会照顾自己。",
+  "characters": [
+    {
+      "id": "mei",
+      "name": "Mei",
+      "roleZh": "在海外工作的中国女生",
+      "voice": "Samantha"
+    },
+    {
+      "id": "hart",
+      "name": "Dr Hart",
+      "roleZh": "耐心友好的家庭医生",
+      "voice": "Daniel"
+    },
+    {
+      "id": "nina",
+      "name": "Nina",
+      "roleZh": "街角药店的药剂师",
+      "voice": "Moira"
+    },
+    {
+      "id": "jay",
+      "name": "Jay",
+      "roleZh": "爱运动的同事，羽毛球和跑步搭档",
+      "voice": "Rishi"
+    }
+  ],
+  "episodes": [
+    {
+      "n": 1,
+      "titleZh": "该体检了",
+      "titleEn": "Time for a Check-up",
+      "level": "L2",
+      "sceneZh": "午休时，Mei 跟同事 Jay 说自己总是很累。Jay 建议她去做个年度体检。",
+      "lines": [
+        {
+          "who": "jay",
+          "en": "You look tired, Mei. Late night again?",
+          "zh": "你看起来很累，Mei。又熬夜了？"
+        },
+        {
+          "who": "mei",
+          "en": "Not really. I feel tired all the time these days.",
+          "zh": "也不算。最近我一直觉得很累。"
+        },
+        {
+          "who": "jay",
+          "en": "When did you last see a doctor?",
+          "zh": "你上次看医生是什么时候？"
+        },
+        {
+          "who": "mei",
+          "en": "Hmm, I haven't seen one since I moved here. That was two years ago.",
+          "zh": "嗯，我搬来以后就没看过医生。那是两年前了。"
+        },
+        {
+          "who": "jay",
+          "en": "Two years? You should book a check-up. It's free once a year with our insurance.",
+          "zh": "两年？你应该预约个体检。我们的保险每年可以免费体检一次。"
+        },
+        {
+          "who": "mei",
+          "en": "Really? I didn't know that. How do I book one?",
+          "zh": "真的吗？我都不知道。怎么预约？"
+        },
+        {
+          "who": "jay",
+          "en": "You can do it online. My doctor is at the health centre on Park Road.",
+          "zh": "可以在网上约。我的医生在 Park Road 的社区诊所。"
+        },
+        {
+          "who": "mei",
+          "en": "Is your doctor nice? I'm a bit nervous about doctors here.",
+          "zh": "你的医生人好吗？我对这里的医生有点紧张。"
+        },
+        {
+          "who": "jay",
+          "en": "Dr Hart? He's great. He explains everything slowly and clearly.",
+          "zh": "Hart 医生？他很好。他什么都会慢慢讲、讲得很清楚。"
+        },
+        {
+          "who": "mei",
+          "en": "That sounds perfect for me. Let me look at the website now.",
+          "zh": "那很适合我。我现在就看看网站。"
+        },
+        {
+          "who": "jay",
+          "en": "Choose a morning slot. The afternoons are always busy.",
+          "zh": "选上午的时间段吧。下午总是很忙。"
+        },
+        {
+          "who": "mei",
+          "en": "OK, there's one next Tuesday at nine. I'll take it.",
+          "zh": "好，下周二九点有一个。我就约这个。"
+        },
+        {
+          "who": "jay",
+          "en": "Great. And don't forget to bring your insurance card.",
+          "zh": "太好了。别忘了带上你的保险卡。"
+        },
+        {
+          "who": "mei",
+          "en": "Thanks, Jay. I feel better already, and I haven't even gone yet!",
+          "zh": "谢谢你，Jay。我已经感觉好多了，虽然还没去呢！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Jay 为什么建议 Mei 去体检？",
+          "options": [
+            "Mei 一直很累，而且两年没看过医生",
+            "Mei 的脚受伤了",
+            "公司要求每个人都去体检"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “I feel tired all the time these days.”，又说 “I haven't seen one since I moved here.”。",
+          "promptEn": "Why does Jay suggest a check-up?",
+          "optionsEn": [
+            "Mei always feels tired and hasn't seen a doctor for two years",
+            "Mei hurt her foot",
+            "The company makes everyone get a check-up"
+          ]
+        },
+        {
+          "promptZh": "Mei 约了什么时候？",
+          "options": [
+            "下周二早上九点",
+            "下周二下午",
+            "明天早上九点"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “there's one next Tuesday at nine. I'll take it.”，而且 Jay 建议她选上午。",
+          "promptEn": "When is Mei's appointment?",
+          "optionsEn": [
+            "Next Tuesday at nine in the morning",
+            "Next Tuesday afternoon",
+            "Tomorrow at nine"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 3,
+          "blanks": [
+            "haven't",
+            "moved",
+            "ago"
+          ]
+        },
+        {
+          "line": 4,
+          "blanks": [
+            "book",
+            "free",
+            "insurance"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "explains",
+            "slowly",
+            "clearly"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "When did you last ...?",
+          "zh": "问对方上一次做某事是什么时候。",
+          "examples": [
+            {
+              "en": "When did you last see a dentist?",
+              "zh": "你上次看牙医是什么时候？"
+            },
+            {
+              "en": "When did you last take a day off?",
+              "zh": "你上次休假是什么时候？"
+            },
+            {
+              "en": "When did you last go for a run?",
+              "zh": "你上次跑步是什么时候？"
+            }
+          ]
+        },
+        {
+          "en": "You should book ...",
+          "zh": "用 should 给别人提建议，book 表示预约。",
+          "examples": [
+            {
+              "en": "You should book a table for Friday.",
+              "zh": "你应该订周五的桌子。"
+            },
+            {
+              "en": "You should book a check-up soon.",
+              "zh": "你应该尽快预约体检。"
+            },
+            {
+              "en": "You should book your tickets early.",
+              "zh": "你应该早点订票。"
+            }
+          ]
+        },
+        {
+          "en": "I haven't ... since ...",
+          "zh": "现在完成时 + since，表示从某时起一直没有做某事。",
+          "examples": [
+            {
+              "en": "I haven't seen a doctor since last year.",
+              "zh": "我从去年起就没看过医生。"
+            },
+            {
+              "en": "I haven't played badminton since school.",
+              "zh": "我从上学以后就没打过羽毛球。"
+            },
+            {
+              "en": "I haven't slept well since Monday.",
+              "zh": "我从周一起就没睡好。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "check-up",
+          "zh": "体检"
+        },
+        {
+          "term": "book",
+          "zh": "预约，预订"
+        },
+        {
+          "term": "insurance card",
+          "zh": "保险卡"
+        },
+        {
+          "term": "health centre",
+          "zh": "社区诊所，健康中心"
+        },
+        {
+          "term": "slot",
+          "zh": "时间段"
+        },
+        {
+          "term": "nervous",
+          "zh": "紧张的"
+        }
+      ],
+      "sceneEn": "At lunch, Mei tells her coworker Jay that she always feels tired. Jay suggests a yearly check-up."
+    },
+    {
+      "n": 2,
+      "titleZh": "年度体检",
+      "titleEn": "The Check-up",
+      "level": "L2",
+      "sceneZh": "Mei 第一次见 Hart 医生。医生问了她的生活习惯，并给了一些简单的建议。",
+      "lines": [
+        {
+          "who": "hart",
+          "en": "Good morning, Mei. I'm Dr Hart. What brings you in today?",
+          "zh": "早上好，Mei。我是 Hart 医生。今天来是有什么事？"
+        },
+        {
+          "who": "mei",
+          "en": "Just a check-up, really. I feel tired a lot, and I want to make sure everything's OK.",
+          "zh": "主要是体检。我经常觉得累，想确认一下一切都正常。"
+        },
+        {
+          "who": "hart",
+          "en": "Good idea. Let's start with your blood pressure. Please roll up your sleeve.",
+          "zh": "好主意。我们先量血压。请把袖子卷起来。"
+        },
+        {
+          "who": "mei",
+          "en": "Sure. Is this going to hurt?",
+          "zh": "好的。会疼吗？"
+        },
+        {
+          "who": "hart",
+          "en": "Not at all. It just feels a bit tight for a few seconds.",
+          "zh": "一点也不疼。只是会紧几秒钟。"
+        },
+        {
+          "who": "hart",
+          "en": "There we go. Your blood pressure is normal. That's good news.",
+          "zh": "好了。你的血压正常。这是好消息。"
+        },
+        {
+          "who": "mei",
+          "en": "Great! So why am I always so tired?",
+          "zh": "太好了！那我为什么总是这么累？"
+        },
+        {
+          "who": "hart",
+          "en": "Let me ask you a few questions. How many hours do you sleep?",
+          "zh": "我问你几个问题。你每天睡几个小时？"
+        },
+        {
+          "who": "mei",
+          "en": "About five or six. I often work late on my laptop.",
+          "zh": "大概五六个小时。我经常用电脑工作到很晚。"
+        },
+        {
+          "who": "hart",
+          "en": "And how often do you exercise?",
+          "zh": "那你多久运动一次？"
+        },
+        {
+          "who": "mei",
+          "en": "Hardly ever, to be honest. I sit at my desk all day.",
+          "zh": "说实话，几乎不运动。我整天坐在桌前。"
+        },
+        {
+          "who": "hart",
+          "en": "Well, try to get seven or eight hours of sleep, and move a bit every day.",
+          "zh": "那么，试着每天睡七到八个小时，并且每天活动一下。"
+        },
+        {
+          "who": "mei",
+          "en": "Even a short walk at lunch?",
+          "zh": "午饭时短短散个步也算吗？"
+        },
+        {
+          "who": "hart",
+          "en": "Absolutely. A twenty-minute walk is a great start. Come back in three months and tell me how you feel.",
+          "zh": "当然算。走二十分钟就是很好的开始。三个月后再来，告诉我你感觉怎么样。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 的血压怎么样？",
+          "options": [
+            "正常",
+            "有点高",
+            "需要再量一次"
+          ],
+          "answer": 0,
+          "whyZh": "Hart 医生说 “Your blood pressure is normal. That's good news.”。",
+          "promptEn": "What does Dr Hart say about Mei's blood pressure?",
+          "optionsEn": [
+            "It's normal",
+            "It's a bit high",
+            "It needs to be checked again"
+          ]
+        },
+        {
+          "promptZh": "医生给了 Mei 什么建议？",
+          "options": [
+            "多睡觉，每天活动一下",
+            "马上吃药",
+            "每天跑十公里"
+          ],
+          "answer": 0,
+          "whyZh": "Hart 医生说 “try to get seven or eight hours of sleep, and move a bit every day.”。",
+          "promptEn": "What advice does Dr Hart give Mei?",
+          "optionsEn": [
+            "Sleep more and move a bit every day",
+            "Take medicine right away",
+            "Run ten kilometres every day"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "blood",
+            "pressure",
+            "sleeve"
+          ]
+        },
+        {
+          "line": 9,
+          "blanks": [
+            "often",
+            "exercise"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "Hardly",
+            "honest",
+            "desk"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "What brings you in today?",
+          "zh": "医生、店员常用的开场白，意思是“今天来是为了什么事？”",
+          "examples": [
+            {
+              "en": "What brings you in today?",
+              "zh": "今天来是有什么事？"
+            },
+            {
+              "en": "What brings you to the city?",
+              "zh": "你为什么来这座城市？"
+            },
+            {
+              "en": "So what brings you here this morning?",
+              "zh": "那你今天早上来这儿是为了什么？"
+            }
+          ]
+        },
+        {
+          "en": "How often do you ...?",
+          "zh": "问做某事的频率。回答可以用 every day、twice a week、hardly ever 等。",
+          "examples": [
+            {
+              "en": "How often do you exercise?",
+              "zh": "你多久运动一次？"
+            },
+            {
+              "en": "How often do you eat out?",
+              "zh": "你多久在外面吃一次饭？"
+            },
+            {
+              "en": "How often do you call your parents?",
+              "zh": "你多久给父母打一次电话？"
+            }
+          ]
+        },
+        {
+          "en": "Try to ... and ...",
+          "zh": "Try to + 动词，温和地建议别人努力去做某事。",
+          "examples": [
+            {
+              "en": "Try to drink more water.",
+              "zh": "试着多喝水。"
+            },
+            {
+              "en": "Try to go to bed before eleven.",
+              "zh": "试着十一点前睡觉。"
+            },
+            {
+              "en": "Try to take a short walk every day.",
+              "zh": "试着每天短距离散散步。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "blood pressure",
+          "zh": "血压"
+        },
+        {
+          "term": "roll up your sleeve",
+          "zh": "卷起袖子"
+        },
+        {
+          "term": "tight",
+          "zh": "紧的"
+        },
+        {
+          "term": "hardly ever",
+          "zh": "几乎从不"
+        },
+        {
+          "term": "to be honest",
+          "zh": "说实话"
+        },
+        {
+          "term": "absolutely",
+          "zh": "当然，绝对"
+        }
+      ],
+      "sceneEn": "Mei meets Dr Hart for the first time. He asks about her daily habits and gives her some simple advice."
+    },
+    {
+      "n": 3,
+      "titleZh": "在药店",
+      "titleEn": "At the Pharmacy",
+      "level": "L2",
+      "sceneZh": "Mei 喉咙痛、有点咳嗽，下班后去街角的药店找药剂师 Nina 咨询。",
+      "lines": [
+        {
+          "who": "nina",
+          "en": "Hi there. Can I help you with anything?",
+          "zh": "你好。有什么可以帮你的吗？"
+        },
+        {
+          "who": "mei",
+          "en": "Yes, please. I've had a sore throat since yesterday, and a bit of a cough.",
+          "zh": "是的，麻烦了。我从昨天开始喉咙痛，还有点咳嗽。"
+        },
+        {
+          "who": "nina",
+          "en": "I'm sorry to hear that. Do you have a fever?",
+          "zh": "听到这个很遗憾。你发烧吗？"
+        },
+        {
+          "who": "mei",
+          "en": "I don't think so. I just feel a bit tired.",
+          "zh": "我觉得没有。只是有点累。"
+        },
+        {
+          "who": "nina",
+          "en": "OK. Are you taking any other medicine at the moment?",
+          "zh": "好的。你现在有在吃别的药吗？"
+        },
+        {
+          "who": "mei",
+          "en": "No, nothing at all.",
+          "zh": "没有，什么都没吃。"
+        },
+        {
+          "who": "nina",
+          "en": "Then these throat sweets might help. They're gentle, and they taste of honey.",
+          "zh": "那这些润喉糖也许有用。它们很温和，是蜂蜜味的。"
+        },
+        {
+          "who": "mei",
+          "en": "How many can I have in a day?",
+          "zh": "我一天可以吃几颗？"
+        },
+        {
+          "who": "nina",
+          "en": "Please follow the label on the box. It tells you exactly how many.",
+          "zh": "请按照盒子上的说明吃。上面写得很清楚能吃几颗。"
+        },
+        {
+          "who": "mei",
+          "en": "OK, I'll read it carefully. Is there anything else I can do?",
+          "zh": "好的，我会仔细看。我还能做些什么吗？"
+        },
+        {
+          "who": "nina",
+          "en": "Drink lots of warm water and get plenty of rest. Tea with honey is nice, too.",
+          "zh": "多喝温水，多休息。蜂蜜茶也不错。"
+        },
+        {
+          "who": "mei",
+          "en": "My mum always says that! What if it doesn't get better?",
+          "zh": "我妈妈也总这么说！如果一直不好怎么办？"
+        },
+        {
+          "who": "nina",
+          "en": "If you still feel unwell in a week, please see your doctor.",
+          "zh": "如果一周后你还是不舒服，请去看医生。"
+        },
+        {
+          "who": "mei",
+          "en": "I will. Thank you, you've been really helpful.",
+          "zh": "我会的。谢谢你，你帮了大忙。"
+        },
+        {
+          "who": "nina",
+          "en": "You're welcome. I hope you feel better soon.",
+          "zh": "不客气。希望你早日康复。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 有什么不舒服？",
+          "options": [
+            "喉咙痛，还有点咳嗽",
+            "头疼又发烧",
+            "脚踝受伤了"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “I've had a sore throat since yesterday, and a bit of a cough.”。",
+          "promptEn": "What is wrong with Mei?",
+          "optionsEn": [
+            "She has a sore throat and a little cough",
+            "She has a headache and a fever",
+            "She hurt her ankle"
+          ]
+        },
+        {
+          "promptZh": "关于一天吃几颗润喉糖，Nina 怎么说？",
+          "options": [
+            "按照盒子上的说明",
+            "想吃多少吃多少",
+            "一天只吃一颗"
+          ],
+          "answer": 0,
+          "whyZh": "Nina 说 “Please follow the label on the box. It tells you exactly how many.”。",
+          "promptEn": "What does Nina say about how many throat sweets to have?",
+          "optionsEn": [
+            "Follow the label on the box",
+            "Have as many as she likes",
+            "Have only one a day"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 1,
+          "blanks": [
+            "sore",
+            "throat",
+            "cough"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "follow",
+            "label",
+            "exactly"
+          ]
+        },
+        {
+          "line": 12,
+          "blanks": [
+            "still",
+            "unwell",
+            "week"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I've had ... since ...",
+          "zh": "现在完成时 + since，说明某个症状从什么时候开始一直持续到现在。",
+          "examples": [
+            {
+              "en": "I've had a headache since this morning.",
+              "zh": "我从早上开始就头疼。"
+            },
+            {
+              "en": "I've had this cough since Sunday.",
+              "zh": "我从周日开始就咳嗽。"
+            },
+            {
+              "en": "I've had a runny nose since the weekend.",
+              "zh": "我从周末开始就流鼻涕。"
+            }
+          ]
+        },
+        {
+          "en": "Are you taking any ... at the moment?",
+          "zh": "询问对方目前是否在用某样东西，药剂师常问。",
+          "examples": [
+            {
+              "en": "Are you taking any medicine at the moment?",
+              "zh": "你现在在吃什么药吗？"
+            },
+            {
+              "en": "Are you taking any classes this term?",
+              "zh": "你这学期有上什么课吗？"
+            },
+            {
+              "en": "Are you taking any days off this month?",
+              "zh": "你这个月有请假吗？"
+            }
+          ]
+        },
+        {
+          "en": "What if it doesn't get better?",
+          "zh": "What if ...? 询问“万一……怎么办？”，用来提前问清楚。",
+          "examples": [
+            {
+              "en": "What if it doesn't get better?",
+              "zh": "如果不见好怎么办？"
+            },
+            {
+              "en": "What if the shop is closed?",
+              "zh": "万一店关门了怎么办？"
+            },
+            {
+              "en": "What if I miss the bus?",
+              "zh": "万一我没赶上公交车怎么办？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "sore throat",
+          "zh": "喉咙痛"
+        },
+        {
+          "term": "cough",
+          "zh": "咳嗽"
+        },
+        {
+          "term": "fever",
+          "zh": "发烧"
+        },
+        {
+          "term": "throat sweets",
+          "zh": "润喉糖"
+        },
+        {
+          "term": "label",
+          "zh": "标签，说明"
+        },
+        {
+          "term": "unwell",
+          "zh": "不舒服的"
+        }
+      ],
+      "sceneEn": "Mei has a sore throat and a little cough, so she visits Nina, the pharmacist at the corner pharmacy, after work."
+    },
+    {
+      "n": 4,
+      "titleZh": "扭伤脚踝",
+      "titleEn": "A Bad Landing",
+      "level": "L2",
+      "sceneZh": "Mei 第一次跟 Jay 去打羽毛球。她跳起来接球，落地时扭到了脚踝。",
+      "lines": [
+        {
+          "who": "jay",
+          "en": "Nice shot, Mei! You're better than you said.",
+          "zh": "好球，Mei！你比你说的厉害多了。"
+        },
+        {
+          "who": "mei",
+          "en": "Thanks! I played a lot at university. Ready for the next one?",
+          "zh": "谢谢！我大学时经常打。准备好接下一个了吗？"
+        },
+        {
+          "who": "jay",
+          "en": "Go for it!",
+          "zh": "来吧！"
+        },
+        {
+          "who": "mei",
+          "en": "Ow! Oh no, I think I landed on my foot the wrong way.",
+          "zh": "哎哟！糟了，我好像落地时脚着地的姿势不对。"
+        },
+        {
+          "who": "jay",
+          "en": "Are you OK? Don't move. Let me have a look.",
+          "zh": "你没事吧？别动。我看看。"
+        },
+        {
+          "who": "mei",
+          "en": "It's my ankle. It really hurts when I try to stand.",
+          "zh": "是脚踝。我一想站起来就特别疼。"
+        },
+        {
+          "who": "jay",
+          "en": "Sit down here on the bench. Can you move your toes?",
+          "zh": "坐到这边的长椅上。你能动脚趾吗？"
+        },
+        {
+          "who": "mei",
+          "en": "Yes, I can, but the ankle is starting to swell.",
+          "zh": "能，但是脚踝开始肿了。"
+        },
+        {
+          "who": "jay",
+          "en": "I'll get some ice from the front desk. Keep your foot up on this bag.",
+          "zh": "我去前台拿点冰。把脚搭在这个包上，抬高一点。"
+        },
+        {
+          "who": "mei",
+          "en": "Thanks. I'm so annoyed. We only started twenty minutes ago!",
+          "zh": "谢谢。我好郁闷。我们才打了二十分钟！"
+        },
+        {
+          "who": "jay",
+          "en": "Don't worry about the game. Your ankle is more important.",
+          "zh": "别管比赛了。你的脚踝更重要。"
+        },
+        {
+          "who": "mei",
+          "en": "Do you think I should go to hospital?",
+          "zh": "你觉得我应该去医院吗？"
+        },
+        {
+          "who": "jay",
+          "en": "If it gets worse tonight, yes. Otherwise, call Dr Hart tomorrow morning.",
+          "zh": "如果今晚更严重了，就去。不然的话，明天早上给 Hart 医生打电话。"
+        },
+        {
+          "who": "mei",
+          "en": "OK. Could you help me get to a taxi?",
+          "zh": "好的。你能扶我去打个车吗？"
+        },
+        {
+          "who": "jay",
+          "en": "Of course. Lean on me and take it slowly.",
+          "zh": "当然。扶着我，慢慢走。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 是怎么受伤的？",
+          "options": [
+            "打羽毛球时落地姿势不对",
+            "下楼梯时摔倒了",
+            "跑步时被绊倒了"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “I think I landed on my foot the wrong way.”。",
+          "promptEn": "How did Mei get hurt?",
+          "optionsEn": [
+            "She landed badly while playing badminton",
+            "She fell down the stairs",
+            "She tripped while running"
+          ]
+        },
+        {
+          "promptZh": "Jay 建议 Mei 什么时候去医院？",
+          "options": [
+            "如果今晚变得更严重",
+            "马上就去",
+            "下周再去"
+          ],
+          "answer": 0,
+          "whyZh": "Jay 说 “If it gets worse tonight, yes. Otherwise, call Dr Hart tomorrow morning.”。",
+          "promptEn": "When does Jay say Mei should go to hospital?",
+          "optionsEn": [
+            "If it gets worse tonight",
+            "Right now",
+            "Next week"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 5,
+          "blanks": [
+            "ankle",
+            "hurts",
+            "stand"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "ice",
+            "front",
+            "desk"
+          ]
+        },
+        {
+          "line": 14,
+          "blanks": [
+            "Lean",
+            "slowly"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "It really hurts when I ...",
+          "zh": "描述在做什么动作时会疼。",
+          "examples": [
+            {
+              "en": "It hurts when I walk.",
+              "zh": "我走路的时候会疼。"
+            },
+            {
+              "en": "It really hurts when I bend my knee.",
+              "zh": "我弯膝盖的时候特别疼。"
+            },
+            {
+              "en": "It hurts when I turn my head.",
+              "zh": "我转头的时候会疼。"
+            }
+          ]
+        },
+        {
+          "en": "Let me have a look.",
+          "zh": "主动提出帮别人看看情况，语气友好。",
+          "examples": [
+            {
+              "en": "Let me have a look at your phone.",
+              "zh": "让我看看你的手机。"
+            },
+            {
+              "en": "Don't worry, let me have a look.",
+              "zh": "别担心，让我看看。"
+            },
+            {
+              "en": "Let me have a look at the map.",
+              "zh": "让我看看地图。"
+            }
+          ]
+        },
+        {
+          "en": "Do you think I should ...?",
+          "zh": "征求别人的意见：“你觉得我应该……吗？”",
+          "examples": [
+            {
+              "en": "Do you think I should go to hospital?",
+              "zh": "你觉得我应该去医院吗？"
+            },
+            {
+              "en": "Do you think I should call him?",
+              "zh": "你觉得我应该给他打电话吗？"
+            },
+            {
+              "en": "Do you think I should take a jacket?",
+              "zh": "你觉得我应该带件外套吗？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "ankle",
+          "zh": "脚踝"
+        },
+        {
+          "term": "land",
+          "zh": "落地"
+        },
+        {
+          "term": "swell",
+          "zh": "肿起来"
+        },
+        {
+          "term": "bench",
+          "zh": "长椅"
+        },
+        {
+          "term": "keep your foot up",
+          "zh": "把脚抬高"
+        },
+        {
+          "term": "lean on",
+          "zh": "靠着，倚着"
+        }
+      ],
+      "sceneEn": "Mei plays badminton with Jay for the first time. She jumps for a shot and lands badly on her ankle."
+    },
+    {
+      "n": 5,
+      "titleZh": "脚踝康复练习",
+      "titleEn": "Ankle Exercises",
+      "level": "L2",
+      "sceneZh": "第二天，Mei 一瘸一拐地去找 Hart 医生。医生检查了脚踝，教她几个简单的康复动作。",
+      "lines": [
+        {
+          "who": "hart",
+          "en": "Hello again, Mei. I hear you had a little accident.",
+          "zh": "又见面了，Mei。听说你出了点小意外。"
+        },
+        {
+          "who": "mei",
+          "en": "Yes, at badminton. I landed badly, and now my ankle is twice the size!",
+          "zh": "是的，打羽毛球时。我落地没站稳，现在脚踝肿了一倍！"
+        },
+        {
+          "who": "hart",
+          "en": "Let's see. Can you point your toes for me? Now pull them back.",
+          "zh": "我看看。你能把脚尖往下压吗？现在往回勾。"
+        },
+        {
+          "who": "mei",
+          "en": "Ouch. Pulling back is the worst part.",
+          "zh": "哎哟。往回勾最疼。"
+        },
+        {
+          "who": "hart",
+          "en": "Good news: it isn't broken. You've just twisted it.",
+          "zh": "好消息：没有骨折。你只是扭到了。"
+        },
+        {
+          "who": "mei",
+          "en": "What a relief! How long will it take to get better?",
+          "zh": "真是松了一口气！多久能好？"
+        },
+        {
+          "who": "hart",
+          "en": "Usually two to three weeks. For the first few days, rest it and keep it up.",
+          "zh": "一般两到三周。前几天要多休息，把脚抬高。"
+        },
+        {
+          "who": "mei",
+          "en": "Can I still go to work?",
+          "zh": "我还能去上班吗？"
+        },
+        {
+          "who": "hart",
+          "en": "Yes, but try not to walk too much. Work from home if you can.",
+          "zh": "可以，但尽量别走太多路。能在家办公就在家办公。"
+        },
+        {
+          "who": "hart",
+          "en": "After three days, start these exercises. First, draw the alphabet in the air with your foot.",
+          "zh": "三天以后开始做这些练习。首先，用脚在空中写字母表。"
+        },
+        {
+          "who": "mei",
+          "en": "The whole alphabet? From A to Z?",
+          "zh": "整个字母表？从 A 到 Z？"
+        },
+        {
+          "who": "hart",
+          "en": "That's right. Do it twice a day. It's slow, but it really helps.",
+          "zh": "没错。每天做两次。虽然慢，但真的有用。"
+        },
+        {
+          "who": "mei",
+          "en": "OK. And when can I play badminton again?",
+          "zh": "好的。那我什么时候能再打羽毛球？"
+        },
+        {
+          "who": "hart",
+          "en": "Not for at least a month. Walk first, then jog, then play. One step at a time!",
+          "zh": "至少一个月内不行。先走路，再慢跑，然后再打球。一步一步来！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 的脚踝怎么了？",
+          "options": [
+            "扭到了，没有骨折",
+            "骨折了",
+            "没有任何问题"
+          ],
+          "answer": 0,
+          "whyZh": "Hart 医生说 “it isn't broken. You've just twisted it.”。",
+          "promptEn": "What is wrong with Mei's ankle?",
+          "optionsEn": [
+            "She twisted it, but it isn't broken",
+            "It's broken",
+            "There's nothing wrong with it"
+          ]
+        },
+        {
+          "promptZh": "Mei 什么时候能再打羽毛球？",
+          "options": [
+            "至少一个月以后",
+            "三天以后",
+            "两周以后"
+          ],
+          "answer": 0,
+          "whyZh": "Hart 医生说 “Not for at least a month. Walk first, then jog, then play.”。",
+          "promptEn": "When can Mei play badminton again?",
+          "optionsEn": [
+            "Not for at least a month",
+            "After three days",
+            "In two weeks"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 4,
+          "blanks": [
+            "broken",
+            "twisted"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "weeks",
+            "rest",
+            "keep"
+          ]
+        },
+        {
+          "line": 11,
+          "blanks": [
+            "twice",
+            "slow",
+            "helps"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "How long will it take to ...?",
+          "zh": "问做成某事需要多长时间。",
+          "examples": [
+            {
+              "en": "How long will it take to get better?",
+              "zh": "多久能好？"
+            },
+            {
+              "en": "How long will it take to get there?",
+              "zh": "到那里要多久？"
+            },
+            {
+              "en": "How long will it take to fix my phone?",
+              "zh": "修我的手机要多久？"
+            }
+          ]
+        },
+        {
+          "en": "Try not to ...",
+          "zh": "Try not to + 动词，建议别人尽量不要做某事。",
+          "examples": [
+            {
+              "en": "Try not to walk too much.",
+              "zh": "尽量别走太多路。"
+            },
+            {
+              "en": "Try not to drink coffee after lunch.",
+              "zh": "午饭后尽量别喝咖啡。"
+            },
+            {
+              "en": "Try not to worry about it.",
+              "zh": "尽量别为这件事担心。"
+            }
+          ]
+        },
+        {
+          "en": "Not for at least ...",
+          "zh": "表示“至少……之内都不行”，简短地回答“什么时候可以”。",
+          "examples": [
+            {
+              "en": "Not for at least a month.",
+              "zh": "至少一个月内不行。"
+            },
+            {
+              "en": "Not for at least two hours, I'm afraid.",
+              "zh": "恐怕至少两个小时内都不行。"
+            },
+            {
+              "en": "Not for at least another week.",
+              "zh": "至少再过一周才行。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "twist",
+          "zh": "扭伤"
+        },
+        {
+          "term": "broken",
+          "zh": "骨折的，断了的"
+        },
+        {
+          "term": "What a relief!",
+          "zh": "真是松了口气！"
+        },
+        {
+          "term": "point your toes",
+          "zh": "脚尖往下压"
+        },
+        {
+          "term": "alphabet",
+          "zh": "字母表"
+        },
+        {
+          "term": "jog",
+          "zh": "慢跑"
+        },
+        {
+          "term": "one step at a time",
+          "zh": "一步一步来"
+        }
+      ],
+      "sceneEn": "The next day, Mei limps in to see Dr Hart. He checks her ankle and shows her some simple exercises."
+    },
+    {
+      "n": 6,
+      "titleZh": "睡不好",
+      "titleEn": "Trouble Sleeping",
+      "level": "L2",
+      "sceneZh": "Mei 的脚好多了，可最近晚上总睡不着。她去药店问 Nina 有没有好办法。",
+      "lines": [
+        {
+          "who": "nina",
+          "en": "Mei! You're walking normally again. How's the ankle?",
+          "zh": "Mei！你又能正常走路了。脚踝怎么样？"
+        },
+        {
+          "who": "mei",
+          "en": "Much better, thanks. But now I have a different problem. I can't sleep.",
+          "zh": "好多了，谢谢。但现在我有别的问题。我睡不着。"
+        },
+        {
+          "who": "nina",
+          "en": "Oh no. Is it hard to fall asleep, or do you wake up in the night?",
+          "zh": "哎呀。是难以入睡，还是半夜会醒？"
+        },
+        {
+          "who": "mei",
+          "en": "It's hard to fall asleep. I lie in bed and my mind won't stop.",
+          "zh": "是难以入睡。我躺在床上，脑子停不下来。"
+        },
+        {
+          "who": "nina",
+          "en": "What do you usually do before bed?",
+          "zh": "你睡前一般做什么？"
+        },
+        {
+          "who": "mei",
+          "en": "I answer emails and scroll on my phone. Sometimes until midnight.",
+          "zh": "我回邮件、刷手机。有时一直到半夜。"
+        },
+        {
+          "who": "nina",
+          "en": "That might be part of the problem. The screen keeps your brain awake.",
+          "zh": "这可能就是原因之一。屏幕会让你的大脑一直很清醒。"
+        },
+        {
+          "who": "mei",
+          "en": "So what do you suggest?",
+          "zh": "那你有什么建议？"
+        },
+        {
+          "who": "nina",
+          "en": "Put your phone away an hour before bed. Read a paper book instead.",
+          "zh": "睡前一小时把手机放到一边。改看纸质书。"
+        },
+        {
+          "who": "mei",
+          "en": "An hour? That's going to be hard. What else?",
+          "zh": "一个小时？那会很难。还有什么？"
+        },
+        {
+          "who": "nina",
+          "en": "Try to go to bed at the same time every night, and avoid coffee after lunch.",
+          "zh": "尽量每晚同一时间上床睡觉，午饭后别喝咖啡。"
+        },
+        {
+          "who": "mei",
+          "en": "Do you have anything that can help me sleep?",
+          "zh": "你们有什么能帮助睡眠的东西吗？"
+        },
+        {
+          "who": "nina",
+          "en": "I'd try these changes first. If you still can't sleep after two weeks, talk to Dr Hart.",
+          "zh": "我建议先试试这些改变。如果两周后还睡不着，就去跟 Hart 医生谈谈。"
+        },
+        {
+          "who": "mei",
+          "en": "That makes sense. I'll start tonight. Goodbye, phone!",
+          "zh": "有道理。我今晚就开始。再见了，手机！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 的睡眠问题是什么？",
+          "options": [
+            "很难入睡",
+            "每天早上醒得太早",
+            "白天睡得太多"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “It's hard to fall asleep. I lie in bed and my mind won't stop.”。",
+          "promptEn": "What is Mei's sleep problem?",
+          "optionsEn": [
+            "It's hard for her to fall asleep",
+            "She wakes up too early every morning",
+            "She sleeps too much in the day"
+          ]
+        },
+        {
+          "promptZh": "如果两周后还是睡不着，Nina 建议 Mei 怎么做？",
+          "options": [
+            "去跟 Hart 医生谈谈",
+            "再来药店买药",
+            "换一张床"
+          ],
+          "answer": 0,
+          "whyZh": "Nina 说 “If you still can't sleep after two weeks, talk to Dr Hart.”。",
+          "promptEn": "What should Mei do if she still can't sleep after two weeks?",
+          "optionsEn": [
+            "Talk to Dr Hart",
+            "Come back and buy medicine",
+            "Buy a new bed"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 5,
+          "blanks": [
+            "answer",
+            "scroll",
+            "midnight"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "screen",
+            "brain",
+            "awake"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "same",
+            "avoid",
+            "coffee"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "Is it ..., or do you ...?",
+          "zh": "用选择疑问句问清楚具体情况。",
+          "examples": [
+            {
+              "en": "Is it hard to fall asleep, or do you wake up in the night?",
+              "zh": "是难以入睡，还是半夜会醒？"
+            },
+            {
+              "en": "Is it far, or do you walk there?",
+              "zh": "远吗，还是你走路去？"
+            },
+            {
+              "en": "Is it a new job, or do you still work at the bank?",
+              "zh": "是新工作，还是你还在银行上班？"
+            }
+          ]
+        },
+        {
+          "en": "What do you suggest?",
+          "zh": "请对方给出建议，简单又礼貌。",
+          "examples": [
+            {
+              "en": "So what do you suggest?",
+              "zh": "那你有什么建议？"
+            },
+            {
+              "en": "What do you suggest for dinner?",
+              "zh": "晚饭你建议吃什么？"
+            },
+            {
+              "en": "What do you suggest I do first?",
+              "zh": "你建议我先做什么？"
+            }
+          ]
+        },
+        {
+          "en": "Put your phone away ...",
+          "zh": "put ... away 表示把东西收起来、放到一边。",
+          "examples": [
+            {
+              "en": "Put your phone away an hour before bed.",
+              "zh": "睡前一小时把手机收起来。"
+            },
+            {
+              "en": "Please put your books away now.",
+              "zh": "现在请把书收起来。"
+            },
+            {
+              "en": "I put my laptop away at seven every evening.",
+              "zh": "我每天晚上七点把电脑收起来。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "fall asleep",
+          "zh": "入睡"
+        },
+        {
+          "term": "wake up",
+          "zh": "醒来"
+        },
+        {
+          "term": "scroll",
+          "zh": "（在手机上）刷，滑动"
+        },
+        {
+          "term": "awake",
+          "zh": "醒着的"
+        },
+        {
+          "term": "avoid",
+          "zh": "避免"
+        },
+        {
+          "term": "That makes sense.",
+          "zh": "有道理。"
+        }
+      ],
+      "sceneEn": "Mei's ankle is much better, but she can't sleep at night. She asks Nina at the pharmacy for ideas."
+    },
+    {
+      "n": 7,
+      "titleZh": "重新安排午餐",
+      "titleEn": "Rethinking Lunch",
+      "level": "L3",
+      "sceneZh": "Mei 开始自己带午饭。Jay 每天都点外卖，两人聊起谁的方法更好。",
+      "lines": [
+        {
+          "who": "jay",
+          "en": "That smells amazing. Did you actually cook that yourself?",
+          "zh": "好香啊。那真是你自己做的？"
+        },
+        {
+          "who": "mei",
+          "en": "I did! I've been cooking on Sunday nights and packing lunches for the whole week.",
+          "zh": "是的！我最近每周日晚上做饭，把整个星期的午饭都装好。"
+        },
+        {
+          "who": "jay",
+          "en": "The whole week? Doesn't it get boring, eating the same thing five days in a row?",
+          "zh": "整个星期？连吃五天一样的东西不会腻吗？"
+        },
+        {
+          "who": "mei",
+          "en": "Not really. I make two or three different dishes and mix them up.",
+          "zh": "还好。我做两三道不同的菜，换着搭配。"
+        },
+        {
+          "who": "jay",
+          "en": "Fair enough. But honestly, I'm too tired to cook after a long weekend.",
+          "zh": "有道理。不过说实话，周末过完我累得根本不想做饭。"
+        },
+        {
+          "who": "mei",
+          "en": "I get that. I used to feel the same, but takeaway was costing me a fortune.",
+          "zh": "我懂。我以前也这么觉得，但外卖让我花了好多钱。"
+        },
+        {
+          "who": "jay",
+          "en": "True, it adds up. I probably spend about fifteen dollars a day on lunch.",
+          "zh": "确实，积少成多。我午饭大概每天花十五美元。"
+        },
+        {
+          "who": "mei",
+          "en": "And I was eating far too much oil and salt. I felt sleepy every afternoon.",
+          "zh": "而且我以前吃的油和盐都太多了。每天下午都犯困。"
+        },
+        {
+          "who": "jay",
+          "en": "Hmm, I'm not sure that's the food, though. Maybe you just needed more sleep.",
+          "zh": "嗯，不过我不确定是食物的原因。也许你只是需要多睡点。"
+        },
+        {
+          "who": "mei",
+          "en": "You might be right, but I've noticed a big difference since I cut down on fried food.",
+          "zh": "你可能说得对，但自从我少吃油炸食品以后，我确实感觉差别很大。"
+        },
+        {
+          "who": "jay",
+          "en": "OK, you've got a point. I'm not ready to give up takeaway completely, though.",
+          "zh": "好吧，你说得有道理。不过我还没准备好完全不吃外卖。"
+        },
+        {
+          "who": "mei",
+          "en": "You don't have to! Why not start with two days a week and see how it goes?",
+          "zh": "不用完全不吃！为什么不先从每周两天开始，看看效果呢？"
+        },
+        {
+          "who": "jay",
+          "en": "Two days I can probably manage. Will you share your recipes?",
+          "zh": "两天我大概做得到。你能分享一下你的食谱吗？"
+        },
+        {
+          "who": "mei",
+          "en": "Even better, come over on Sunday and we'll cook together. You can bring the vegetables.",
+          "zh": "更好的是，周日过来我们一起做饭。你负责带蔬菜。"
+        },
+        {
+          "who": "jay",
+          "en": "Deal. But if it's terrible, I'm ordering pizza.",
+          "zh": "一言为定。不过如果做得很难吃，我就点披萨。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 为什么开始自己带午饭？",
+          "options": [
+            "外卖太贵，而且油和盐太多",
+            "公司附近没有餐厅",
+            "医生让她节食"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “takeaway was costing me a fortune”，还说 “I was eating far too much oil and salt.”。",
+          "promptEn": "Why did Mei start bringing her own lunch?",
+          "optionsEn": [
+            "Takeaway was expensive and had too much oil and salt",
+            "There are no restaurants near the office",
+            "The doctor told her to diet"
+          ]
+        },
+        {
+          "promptZh": "最后 Jay 同意做什么？",
+          "options": [
+            "先每周带两天饭，周日和 Mei 一起做饭",
+            "完全不吃外卖",
+            "每天都自己做午饭"
+          ],
+          "answer": 0,
+          "whyZh": "Jay 说 “Two days I can probably manage.”，对周日一起做饭的提议说 “Deal.”。",
+          "promptEn": "What does Jay finally agree to?",
+          "optionsEn": [
+            "Try two days a week and cook with Mei on Sunday",
+            "Give up takeaway completely",
+            "Cook his own lunch every day"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 1,
+          "blanks": [
+            "cooking",
+            "packing",
+            "whole"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "adds",
+            "probably",
+            "fifteen"
+          ]
+        },
+        {
+          "line": 9,
+          "blanks": [
+            "noticed",
+            "difference",
+            "fried"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "You might be right, but ...",
+          "zh": "先承认对方可能对，再礼貌地提出不同看法。",
+          "examples": [
+            {
+              "en": "You might be right, but I still want to try.",
+              "zh": "你可能说得对，但我还是想试试。"
+            },
+            {
+              "en": "You might be right, but it worked for me.",
+              "zh": "你可能是对的，但这对我有用。"
+            },
+            {
+              "en": "You might be right, but let's check first.",
+              "zh": "你可能说得对，但我们先确认一下。"
+            }
+          ]
+        },
+        {
+          "en": "I cut down on ...",
+          "zh": "cut down on 表示“减少（某种东西的量）”，常用于饮食和习惯。",
+          "examples": [
+            {
+              "en": "I cut down on fried food.",
+              "zh": "我少吃油炸食品了。"
+            },
+            {
+              "en": "I'm trying to cut down on sugar.",
+              "zh": "我正在努力少吃糖。"
+            },
+            {
+              "en": "He cut down on coffee last month.",
+              "zh": "他上个月开始少喝咖啡了。"
+            }
+          ]
+        },
+        {
+          "en": "Why not start with ... and see how it goes?",
+          "zh": "建议对方从小处开始尝试，看看效果。",
+          "examples": [
+            {
+              "en": "Why not start with two days a week?",
+              "zh": "为什么不先从每周两天开始？"
+            },
+            {
+              "en": "Why not start with a short walk and see how it goes?",
+              "zh": "为什么不先散散步，看看效果？"
+            },
+            {
+              "en": "Why not start with the easy questions?",
+              "zh": "为什么不先从简单的题目开始？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "pack lunch",
+          "zh": "带午饭，装好午饭"
+        },
+        {
+          "term": "in a row",
+          "zh": "连续地"
+        },
+        {
+          "term": "Fair enough.",
+          "zh": "有道理，说得过去。"
+        },
+        {
+          "term": "cost a fortune",
+          "zh": "花一大笔钱"
+        },
+        {
+          "term": "add up",
+          "zh": "积少成多"
+        },
+        {
+          "term": "cut down on",
+          "zh": "减少"
+        },
+        {
+          "term": "give up",
+          "zh": "放弃，戒掉"
+        },
+        {
+          "term": "Deal.",
+          "zh": "一言为定。"
+        }
+      ],
+      "sceneEn": "Mei has started bringing her own lunch. Jay orders takeaway every day, and they talk about whose way is better."
+    },
+    {
+      "n": 8,
+      "titleZh": "工作压力大",
+      "titleEn": "Too Much on My Plate",
+      "level": "L3",
+      "sceneZh": "晚上散步时，Mei 跟 Jay 说起最近工作太多、压力很大。Jay 鼓励她跟经理谈谈。",
+      "lines": [
+        {
+          "who": "jay",
+          "en": "You've been really quiet tonight. Is everything all right?",
+          "zh": "你今晚特别安静。一切都还好吗？"
+        },
+        {
+          "who": "mei",
+          "en": "Not really. I've got way too much on my plate at work at the moment.",
+          "zh": "不太好。我最近工作上的事情实在太多了。"
+        },
+        {
+          "who": "jay",
+          "en": "What's going on? I thought the big project was finished.",
+          "zh": "怎么了？我以为那个大项目已经做完了。"
+        },
+        {
+          "who": "mei",
+          "en": "It was, but then my manager asked me to take on two new ones. I couldn't say no.",
+          "zh": "是做完了，但后来经理又让我接了两个新项目。我没法拒绝。"
+        },
+        {
+          "who": "jay",
+          "en": "Two at once? No wonder you look worn out.",
+          "zh": "一下两个？难怪你看起来这么累。"
+        },
+        {
+          "who": "mei",
+          "en": "I keep staying late to catch up, and then I can't switch off at night.",
+          "zh": "我一直加班想赶上进度，结果晚上脑子停不下来。"
+        },
+        {
+          "who": "jay",
+          "en": "Have you told your manager how you feel?",
+          "zh": "你跟经理说过你的感受吗？"
+        },
+        {
+          "who": "mei",
+          "en": "No. I don't want her to think I can't cope. I'm still fairly new.",
+          "zh": "没有。我不想让她觉得我应付不来。我还算是新人。"
+        },
+        {
+          "who": "jay",
+          "en": "I see what you mean, but I don't think she'd see it that way. Good managers want to know.",
+          "zh": "我明白你的意思，但我觉得她不会那么想。好的经理是想知道的。"
+        },
+        {
+          "who": "mei",
+          "en": "Maybe. But what would I even say?",
+          "zh": "也许吧。可是我该怎么说呢？"
+        },
+        {
+          "who": "jay",
+          "en": "Keep it simple. Explain what you're working on and ask which task matters most.",
+          "zh": "说简单点。说明你在做什么，然后问哪个任务最重要。"
+        },
+        {
+          "who": "mei",
+          "en": "That's actually a good idea. Then she can decide what to put off.",
+          "zh": "这其实是个好主意。这样她就能决定哪些可以往后推。"
+        },
+        {
+          "who": "jay",
+          "en": "Exactly. And in the meantime, these evening walks are helping, aren't they?",
+          "zh": "没错。另外，这些晚上散步还是有帮助的，对吧？"
+        },
+        {
+          "who": "mei",
+          "en": "They really are. I always feel calmer afterwards. Same time tomorrow?",
+          "zh": "确实是。散完步我总觉得平静多了。明天同一时间？"
+        },
+        {
+          "who": "jay",
+          "en": "Definitely. And let me know how the chat goes.",
+          "zh": "一定。跟经理谈得怎么样记得告诉我。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Mei 为什么压力很大？",
+          "options": [
+            "经理又让她接了两个新项目",
+            "她要搬家了",
+            "她的脚踝又受伤了"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “my manager asked me to take on two new ones. I couldn't say no.”。",
+          "promptEn": "Why is Mei feeling stressed?",
+          "optionsEn": [
+            "Her manager gave her two new projects",
+            "She has to move house",
+            "She hurt her ankle again"
+          ]
+        },
+        {
+          "promptZh": "Jay 建议 Mei 跟经理说什么？",
+          "options": [
+            "说明在做的工作，问哪个任务最重要",
+            "要求加薪",
+            "说她想换一个团队"
+          ],
+          "answer": 0,
+          "whyZh": "Jay 说 “Explain what you're working on and ask which task matters most.”。",
+          "promptEn": "What does Jay suggest Mei say to her manager?",
+          "optionsEn": [
+            "Explain her work and ask which task matters most",
+            "Ask for a pay rise",
+            "Say she wants to change teams"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 3,
+          "blanks": [
+            "manager",
+            "new",
+            "couldn't"
+          ]
+        },
+        {
+          "line": 5,
+          "blanks": [
+            "catch",
+            "switch",
+            "night"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "simple",
+            "task",
+            "matters"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I've got too much on my plate.",
+          "zh": "on my plate 比喻“要处理的事情”，too much on my plate 表示事情太多、忙不过来。",
+          "examples": [
+            {
+              "en": "I've got too much on my plate this week.",
+              "zh": "我这周事情太多了。"
+            },
+            {
+              "en": "Sorry, I have a lot on my plate right now.",
+              "zh": "抱歉，我现在手头事情很多。"
+            },
+            {
+              "en": "There's not much on my plate today.",
+              "zh": "我今天事情不多。"
+            }
+          ]
+        },
+        {
+          "en": "I see what you mean, but I don't think ...",
+          "zh": "先表示理解，再礼貌地表达不同意见。",
+          "examples": [
+            {
+              "en": "I see what you mean, but I don't think it's a problem.",
+              "zh": "我明白你的意思，但我觉得这不是问题。"
+            },
+            {
+              "en": "I see what you mean, but it's too late now.",
+              "zh": "我明白你的意思，但现在太晚了。"
+            },
+            {
+              "en": "I see what you mean, but I'd like to try anyway.",
+              "zh": "我明白你的意思，但我还是想试试。"
+            }
+          ]
+        },
+        {
+          "en": "Have you told ... how you feel?",
+          "zh": "问对方有没有把真实感受告诉某人。",
+          "examples": [
+            {
+              "en": "Have you told your manager how you feel?",
+              "zh": "你跟经理说过你的感受吗？"
+            },
+            {
+              "en": "Have you told your sister how you feel?",
+              "zh": "你告诉过你姐姐你的感受吗？"
+            },
+            {
+              "en": "Have you told him how you feel about it?",
+              "zh": "你跟他说过你对这件事的感受吗？"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "take on",
+          "zh": "承担，接下（工作）"
+        },
+        {
+          "term": "worn out",
+          "zh": "筋疲力尽的"
+        },
+        {
+          "term": "catch up",
+          "zh": "赶上进度"
+        },
+        {
+          "term": "switch off",
+          "zh": "放松下来，不再想工作"
+        },
+        {
+          "term": "cope",
+          "zh": "应付"
+        },
+        {
+          "term": "put off",
+          "zh": "推迟"
+        },
+        {
+          "term": "in the meantime",
+          "zh": "与此同时"
+        }
+      ],
+      "sceneEn": "On an evening walk, Mei tells Jay that she has too much work and feels stressed. Jay encourages her to talk to her manager."
+    },
+    {
+      "n": 9,
+      "titleZh": "为 10 公里做准备",
+      "titleEn": "Training for the 10K",
+      "level": "L3",
+      "sceneZh": "三个月后，Mei 回来复诊。她报名了一个 10 公里趣味跑，想听听 Hart 医生的建议。",
+      "lines": [
+        {
+          "who": "hart",
+          "en": "Mei, good to see you. You look a lot more relaxed than last time.",
+          "zh": "Mei，很高兴见到你。你看起来比上次放松多了。"
+        },
+        {
+          "who": "mei",
+          "en": "I feel it, too. I'm sleeping seven hours most nights, and work has calmed down a bit.",
+          "zh": "我也这么觉得。我大多数晚上能睡七个小时，工作也没那么忙了。"
+        },
+        {
+          "who": "hart",
+          "en": "That's great to hear. And how's the ankle holding up?",
+          "zh": "真好。那脚踝恢复得怎么样？"
+        },
+        {
+          "who": "mei",
+          "en": "It's fine now. Actually, that's why I'm here. I've signed up for a 10K fun run.",
+          "zh": "现在没事了。其实这就是我来的原因。我报名了一个 10 公里趣味跑。"
+        },
+        {
+          "who": "hart",
+          "en": "Good for you! When is it?",
+          "zh": "真棒！什么时候跑？"
+        },
+        {
+          "who": "mei",
+          "en": "In six weeks. My plan is to run five kilometres every day from now on.",
+          "zh": "六周以后。我的计划是从现在开始每天跑五公里。"
+        },
+        {
+          "who": "hart",
+          "en": "I can see why you'd want to, but I'd be careful. Every day is a lot for a beginner.",
+          "zh": "我理解你为什么想这样，但我建议小心点。每天跑对新手来说太多了。"
+        },
+        {
+          "who": "mei",
+          "en": "Really? I thought more practice would make me ready faster.",
+          "zh": "真的吗？我以为练得越多准备得越快。"
+        },
+        {
+          "who": "hart",
+          "en": "Your body needs rest days to get stronger. Otherwise you could end up injured again.",
+          "zh": "你的身体需要休息日才能变强。不然你可能又会受伤。"
+        },
+        {
+          "who": "mei",
+          "en": "Hmm, I'd hate to go through that again. So what would you recommend?",
+          "zh": "嗯，我可不想再经历一次。那你建议怎么做？"
+        },
+        {
+          "who": "hart",
+          "en": "Run three times a week, and add a little more distance each week. Walk if you need to.",
+          "zh": "每周跑三次，每周增加一点距离。需要的话可以走一走。"
+        },
+        {
+          "who": "mei",
+          "en": "Walking during a race? Isn't that a bit like giving up?",
+          "zh": "比赛的时候走路？那不就有点像放弃了吗？"
+        },
+        {
+          "who": "hart",
+          "en": "Not at all. Lots of runners mix running and walking. The point is to finish and enjoy it.",
+          "zh": "完全不是。很多跑者都是跑走结合。重点是跑完，并且享受它。"
+        },
+        {
+          "who": "mei",
+          "en": "OK, you've talked me into it. Three times a week it is.",
+          "zh": "好吧，你说服我了。就每周三次。"
+        },
+        {
+          "who": "hart",
+          "en": "Brilliant. And warm up properly before each run. Your ankle will thank you.",
+          "zh": "太好了。每次跑步前要好好热身。你的脚踝会感谢你的。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "Hart 医生为什么不同意 Mei 每天跑步？",
+          "options": [
+            "身体需要休息日，否则可能再受伤",
+            "比赛已经取消了",
+            "她的脚踝还没好"
+          ],
+          "answer": 0,
+          "whyZh": "Hart 医生说 “Your body needs rest days to get stronger. Otherwise you could end up injured again.”。",
+          "promptEn": "Why doesn't Dr Hart agree with Mei running every day?",
+          "optionsEn": [
+            "Her body needs rest days, or she could get injured again",
+            "The race has been cancelled",
+            "Her ankle hasn't healed yet"
+          ]
+        },
+        {
+          "promptZh": "Mei 最后决定怎么训练？",
+          "options": [
+            "每周跑三次",
+            "每天跑五公里",
+            "只在周末跑"
+          ],
+          "answer": 0,
+          "whyZh": "Mei 说 “OK, you've talked me into it. Three times a week it is.”。",
+          "promptEn": "What training plan does Mei finally choose?",
+          "optionsEn": [
+            "Run three times a week",
+            "Run five kilometres every day",
+            "Run only at weekends"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 3,
+          "blanks": [
+            "fine",
+            "signed",
+            "fun"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "rest",
+            "stronger",
+            "injured"
+          ]
+        },
+        {
+          "line": 12,
+          "blanks": [
+            "runners",
+            "mix",
+            "finish"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I can see why you'd want to, but ...",
+          "zh": "表示理解对方的想法，再委婉地提出不同意见。",
+          "examples": [
+            {
+              "en": "I can see why you'd want to, but I'd be careful.",
+              "zh": "我理解你为什么想这样，但我建议小心点。"
+            },
+            {
+              "en": "I can see why you like it, but it's very expensive.",
+              "zh": "我明白你为什么喜欢，但它太贵了。"
+            },
+            {
+              "en": "I can see why he's upset, but it wasn't your fault.",
+              "zh": "我理解他为什么不高兴，但那不是你的错。"
+            }
+          ]
+        },
+        {
+          "en": "What would you recommend?",
+          "zh": "比 What do you suggest? 更正式一些，向专业人士请教建议。",
+          "examples": [
+            {
+              "en": "So what would you recommend?",
+              "zh": "那你建议怎么做？"
+            },
+            {
+              "en": "What would you recommend for a beginner?",
+              "zh": "你会给新手推荐什么？"
+            },
+            {
+              "en": "What would you recommend for a sore back?",
+              "zh": "背疼的话你有什么建议？"
+            }
+          ]
+        },
+        {
+          "en": "You've talked me into it.",
+          "zh": "talk sb into sth 表示“说服某人做某事”。You've talked me into it = 你说服我了。",
+          "examples": [
+            {
+              "en": "OK, you've talked me into it.",
+              "zh": "好吧，你说服我了。"
+            },
+            {
+              "en": "She talked me into it in the end.",
+              "zh": "最后她还是说服了我。"
+            },
+            {
+              "en": "My sister talked me into it last year.",
+              "zh": "去年我姐姐说服了我。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "follow-up",
+          "zh": "复诊"
+        },
+        {
+          "term": "sign up for",
+          "zh": "报名参加"
+        },
+        {
+          "term": "hold up",
+          "zh": "（在压力下）保持良好状态"
+        },
+        {
+          "term": "end up",
+          "zh": "最后落得，最终"
+        },
+        {
+          "term": "go through",
+          "zh": "经历（困难的事）"
+        },
+        {
+          "term": "talk someone into",
+          "zh": "说服某人"
+        },
+        {
+          "term": "warm up",
+          "zh": "热身"
+        }
+      ],
+      "sceneEn": "Three months later, Mei returns for her follow-up. She has signed up for a 10K fun run and wants Dr Hart's advice."
+    },
+    {
+      "n": 10,
+      "titleZh": "冲过终点",
+      "titleEn": "Crossing the Finish Line",
+      "level": "L3",
+      "sceneZh": "趣味跑当天，Jay 陪 Mei 一起跑。药剂师 Nina 在终点做志愿者，给他们递水。",
+      "lines": [
+        {
+          "who": "jay",
+          "en": "Only one kilometre to go, Mei! How are you holding up?",
+          "zh": "只剩一公里了，Mei！你还撑得住吗？"
+        },
+        {
+          "who": "mei",
+          "en": "My legs feel like stone, but I'm not giving up now.",
+          "zh": "我的腿像石头一样重，但我现在不会放弃的。"
+        },
+        {
+          "who": "jay",
+          "en": "That's the spirit. Let's slow down and walk for a minute, like Dr Hart said.",
+          "zh": "这就对了。我们放慢点，走一分钟，就像 Hart 医生说的那样。"
+        },
+        {
+          "who": "mei",
+          "en": "Good idea. I want to save some energy for the end.",
+          "zh": "好主意。我想留点力气最后冲刺。"
+        },
+        {
+          "who": "jay",
+          "en": "OK, I can see the finish line. Ready to pick up the pace?",
+          "zh": "好，我看到终点线了。准备好加速了吗？"
+        },
+        {
+          "who": "mei",
+          "en": "Let's go! Last one there buys lunch!",
+          "zh": "走！最后到的请吃午饭！"
+        },
+        {
+          "who": "nina",
+          "en": "Mei! Jay! Well done, you two! Here, have some water.",
+          "zh": "Mei！Jay！你们俩太棒了！来，喝点水。"
+        },
+        {
+          "who": "mei",
+          "en": "Nina? I didn't know you'd be here! Thanks, I really need it.",
+          "zh": "Nina？我不知道你也在！谢谢，我真的很需要。"
+        },
+        {
+          "who": "nina",
+          "en": "I volunteer every year. I have to say, you're looking much healthier than the last time I saw you.",
+          "zh": "我每年都来做志愿者。说真的，你比我上次见你时健康多了。"
+        },
+        {
+          "who": "mei",
+          "en": "I feel it. Six months ago, I could barely walk up the stairs without getting tired.",
+          "zh": "我也觉得。六个月前，我爬个楼梯都会累。"
+        },
+        {
+          "who": "jay",
+          "en": "And today she beat me to the line. I'm still not over it.",
+          "zh": "今天她还比我先冲线。我到现在还不服气。"
+        },
+        {
+          "who": "mei",
+          "en": "That means you're buying lunch. Somewhere healthy, please!",
+          "zh": "那就是你请午饭了。要健康一点的地方哦！"
+        },
+        {
+          "who": "nina",
+          "en": "Make sure you stretch first, or you'll feel it tomorrow.",
+          "zh": "先拉伸一下，不然明天会很酸的。"
+        },
+        {
+          "who": "mei",
+          "en": "Will do. So, Jay, what should we sign up for next?",
+          "zh": "好的。那么 Jay，我们下次报名什么？"
+        },
+        {
+          "who": "jay",
+          "en": "Let's not get carried away. Let me get my breath back first!",
+          "zh": "别太激动了。先让我喘口气吧！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "谁先冲过终点？",
+          "options": [
+            "Mei",
+            "Jay",
+            "Nina"
+          ],
+          "answer": 0,
+          "whyZh": "Jay 说 “today she beat me to the line. I'm still not over it.”。",
+          "promptEn": "Who crossed the finish line first?",
+          "optionsEn": [
+            "Mei",
+            "Jay",
+            "Nina"
+          ]
+        },
+        {
+          "promptZh": "Nina 为什么在终点？",
+          "options": [
+            "她每年都来做志愿者",
+            "她也参加了比赛",
+            "Mei 请她来的"
+          ],
+          "answer": 0,
+          "whyZh": "Nina 说 “I volunteer every year.”。",
+          "promptEn": "Why is Nina at the finish line?",
+          "optionsEn": [
+            "She volunteers every year",
+            "She ran in the race too",
+            "Mei invited her"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 1,
+          "blanks": [
+            "legs",
+            "stone",
+            "giving"
+          ]
+        },
+        {
+          "line": 3,
+          "blanks": [
+            "save",
+            "energy",
+            "end"
+          ]
+        },
+        {
+          "line": 12,
+          "blanks": [
+            "stretch",
+            "first",
+            "tomorrow"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "How are you holding up?",
+          "zh": "关心对方在困难或辛苦时状态怎么样：“你还撑得住吗？”",
+          "examples": [
+            {
+              "en": "How are you holding up?",
+              "zh": "你还撑得住吗？"
+            },
+            {
+              "en": "How are you holding up after the move?",
+              "zh": "搬完家你还好吗？"
+            },
+            {
+              "en": "How are you holding up with all that work?",
+              "zh": "那么多工作你还撑得住吗？"
+            }
+          ]
+        },
+        {
+          "en": "I'm not giving up now.",
+          "zh": "give up 意为“放弃”，用进行时 I'm not giving up 表达决心。",
+          "examples": [
+            {
+              "en": "I'm not giving up now.",
+              "zh": "我现在不会放弃的。"
+            },
+            {
+              "en": "We're not giving up on this plan.",
+              "zh": "我们不会放弃这个计划。"
+            },
+            {
+              "en": "She's not giving up, even when it's hard.",
+              "zh": "即使很难，她也不放弃。"
+            }
+          ]
+        },
+        {
+          "en": "Make sure you ..., or ...",
+          "zh": "Make sure 提醒对方一定要做某事，or 后面说不做的后果。",
+          "examples": [
+            {
+              "en": "Make sure you stretch first, or you'll feel it tomorrow.",
+              "zh": "先拉伸，不然明天会酸。"
+            },
+            {
+              "en": "Make sure you bring a coat, or you'll be cold.",
+              "zh": "一定要带外套，不然你会冷。"
+            },
+            {
+              "en": "Make sure you leave early, or you'll miss the train.",
+              "zh": "一定要早点走，不然会错过火车。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "hold up",
+          "zh": "撑住，坚持"
+        },
+        {
+          "term": "That's the spirit.",
+          "zh": "这就对了（鼓励的话）"
+        },
+        {
+          "term": "pick up the pace",
+          "zh": "加快速度"
+        },
+        {
+          "term": "volunteer",
+          "zh": "做志愿者"
+        },
+        {
+          "term": "barely",
+          "zh": "几乎不，勉强"
+        },
+        {
+          "term": "get carried away",
+          "zh": "太激动，过头"
+        },
+        {
+          "term": "get my breath back",
+          "zh": "喘口气"
+        }
+      ],
+      "sceneEn": "On race day, Jay runs with Mei. Nina, the pharmacist, is volunteering at the finish line and hands out water."
+    }
+  ]
+}

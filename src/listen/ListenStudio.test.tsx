@@ -49,22 +49,30 @@ function Harness({ prefs }: { prefs?: Progress["prefs"] }) {
 afterEach(cleanup);
 
 describe("listening content", () => {
-  it("ships five storylines of fourteen episodes with keyed answers that match the text", async () => {
+  it("ships nine storylines with keyed answers that match the text", async () => {
     expect(listenCatalog.map((story) => story.id)).toEqual([
       "work",
       "city",
       "trip",
       "campus",
       "friends",
+      "health",
+      "community",
+      "career",
+      "ideas",
     ]);
     for (const item of listenCatalog) {
       const story = await loadStory(item.id);
-      expect(story.episodes).toHaveLength(14);
+      // The first five storylines have 14 episodes; the newer, harder ones have 10.
+      const size = story.episodes.length;
+      expect([10, 14]).toContain(size);
       expect(item.episodes.map((episode) => episode.lines)).toEqual(
         story.episodes.map((episode) => episode.lines.length),
       );
-      expect(item.checks.map((check) => check.after)).toEqual([4, 8, 14]);
-      expect(story.extras!.episodes).toHaveLength(14);
+      expect(item.checks.map((check) => check.after)).toEqual(
+        size === 14 ? [4, 8, 14] : [5, 10],
+      );
+      expect(story.extras!.episodes).toHaveLength(size);
       // Every question and situation has an English version for English-first study.
       for (const episode of story.episodes) {
         expect(episode.sceneEn).toBeTruthy();

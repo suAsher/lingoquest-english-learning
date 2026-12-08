@@ -1,0 +1,1275 @@
+{
+  "id": "ideas",
+  "episodes": [
+    {
+      "n": 1,
+      "patterns": [
+        {
+          "frame": [
+            "i'd",
+            "say",
+            "it",
+            "depends",
+            "on"
+          ],
+          "situations": [
+            {
+              "zh": "朋友问你学生住校好还是住校外好，你想说要看预算。",
+              "sample": "I'd say it depends on how much money you have.",
+              "en": "A friend asks if students should live on campus or off campus. You want to say it is about money."
+            },
+            {
+              "zh": "考官问你周末是出去玩好还是在家好，你想说要看天气。",
+              "sample": "I'd say it depends on the weather, really.",
+              "en": "The examiner asks if it is better to go out or stay in at weekends. You want to mention the weather."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "one",
+            "big",
+            "advantage",
+            "is",
+            "that"
+          ],
+          "situations": [
+            {
+              "zh": "你想说住在学校附近的主要好处是走路就能上课。",
+              "sample": "One big advantage is that you can walk to class.",
+              "en": "You want to say the main good point of living near campus is walking to class."
+            },
+            {
+              "zh": "你想说自己做饭的主要好处是省钱。",
+              "sample": "One big advantage is that cooking at home saves a lot of money.",
+              "en": "You want to say the main good point of cooking at home is saving money."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "on",
+            "the",
+            "other",
+            "hand"
+          ],
+          "situations": [
+            {
+              "zh": "你想说学生兼职能赚钱，但也会影响学习。",
+              "sample": "Part-time jobs give students money. On the other hand, they take time away from study.",
+              "en": "You want to say part-time jobs give students money, but they can hurt their studies."
+            },
+            {
+              "zh": "你想说住在家里便宜，但不够独立。",
+              "sample": "Living with your parents is cheap. On the other hand, you're less independent.",
+              "en": "You want to say living with parents is cheap, but you are less independent."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What are the main advantages of working from home?",
+          "qZh": "在家办公的主要好处是什么？",
+          "sample": "One big advantage is that people save a lot of travel time. They can also focus better without noise around them.",
+          "keywords": [
+            "advantage",
+            "travel",
+            "focus"
+          ]
+        },
+        {
+          "qEn": "Do you think most people will work from home in the future?",
+          "qZh": "你认为将来大多数人会在家办公吗？",
+          "sample": "I'd say it depends on the job. Office workers will probably have a mix of both, but nurses and builders still need to be there in person.",
+          "keywords": [
+            "depends",
+            "mix",
+            "person"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "home",
+          "travel",
+          "isolated",
+          "company",
+          "colleagues",
+          "pollution",
+          "mix",
+          "meeting"
+        ],
+        "sample": "Tom works from home and saves nearly two hours of travel, but Arjun thinks he must feel isolated. Zoe says her cousin's company tried it, but young staff wanted to learn from colleagues face to face. Arjun mentions less pollution, while Zoe points out that heating homes uses energy. They agree a mix of office and home is best. Then Tom realises his meeting starts in two minutes.",
+        "sampleZh": "汤姆在家办公，每天省下将近两小时的路程，但阿尔琼觉得他一定很孤单。佐伊说她表姐的公司试过，但年轻员工想当面向同事学习。阿尔琼提到能减少污染，佐伊则指出家里开暖气也耗能。大家都认为办公室和在家结合最好。这时汤姆发现他的会两分钟后就开始了。"
+      }
+    },
+    {
+      "n": 2,
+      "patterns": [
+        {
+          "frame": [
+            "i",
+            "see",
+            "it",
+            "differently"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说网购会让实体店消失，你不同意。",
+              "sample": "I see it differently. People still enjoy shopping in person.",
+              "en": "A friend says online shopping will kill all shops. You disagree."
+            },
+            {
+              "zh": "同学说学外语没用了，因为有翻译软件，你不同意。",
+              "sample": "I see it differently. Apps can't help you make real friends.",
+              "en": "A classmate says learning languages is pointless because of translation apps. You disagree."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "i'm",
+            "not",
+            "sure",
+            "that"
+          ],
+          "situations": [
+            {
+              "zh": "有人说多收停车费就能解决堵车，你表示怀疑。",
+              "sample": "I'm not sure that higher fees would solve the problem.",
+              "en": "Someone says higher parking fees will solve traffic jams. You have doubts."
+            },
+            {
+              "zh": "朋友说人人都喜欢在家办公，你觉得不一定。",
+              "sample": "I'm not sure that it's true for people who live alone.",
+              "en": "A friend says everyone loves working from home. You're not so sure."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "what",
+            "worries",
+            "me",
+            "is",
+            "that"
+          ],
+          "situations": [
+            {
+              "zh": "谈到外卖，你最担心的是塑料垃圾太多。",
+              "sample": "What worries me is that delivery creates so much plastic waste.",
+              "en": "Talking about food delivery, your main concern is plastic waste."
+            },
+            {
+              "zh": "谈到短视频，你最担心的是年轻人没耐心读书了。",
+              "sample": "What worries me is that young people won't have the patience to read books.",
+              "en": "Talking about short videos, you worry young people lose patience for reading."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Should students be allowed to use AI tools for their schoolwork?",
+          "qZh": "应该允许学生用 AI 工具做作业吗？",
+          "sample": "I think they should, but only in limited ways, like checking grammar. If AI writes everything, students won't learn to build their own argument.",
+          "keywords": [
+            "grammar",
+            "argument",
+            "learn"
+          ]
+        },
+        {
+          "qEn": "How might AI change the way people work in the future?",
+          "qZh": "AI 将来会如何改变人们的工作方式？",
+          "sample": "It will probably make many tasks more efficient, such as sorting data. What worries me is that people may stop checking the evidence themselves.",
+          "keywords": [
+            "efficient",
+            "data",
+            "evidence"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "essay",
+          "grammar",
+          "data",
+          "efficient",
+          "argument",
+          "evidence",
+          "teach",
+          "question"
+        ],
+        "sample": "Zoe is writing an essay, and Arjun suggests letting AI write a draft. Zoe says her university only lets students use it to check grammar. Arjun uses AI to sort data in his lab and finds it very efficient, but Zoe says that is different from building an argument. She also warns that AI sometimes invents evidence. In the end they agree schools should teach students to question AI, not just ban it.",
+        "sampleZh": "佐伊在写论文，阿尔琼建议让 AI 写个初稿。佐伊说学校只允许用它检查语法。阿尔琼在实验室用 AI 整理数据，觉得效率很高，但佐伊说这和构建论点是两回事，她还提醒 AI 有时会编造证据。最后大家认为学校应该教学生质疑 AI，而不只是禁止。"
+      }
+    },
+    {
+      "n": 3,
+      "patterns": [
+        {
+          "frame": [
+            "compared",
+            "with"
+          ],
+          "situations": [
+            {
+              "zh": "你想比较自己的家乡和现在留学的城市，说家乡更热闹。",
+              "sample": "Compared with this city, my hometown is much busier.",
+              "en": "You want to compare your hometown with the city where you study now. Your hometown is busier."
+            },
+            {
+              "zh": "你想说跟父母那一代相比，年轻人换工作更频繁。",
+              "sample": "Compared with our parents, we change jobs much more often.",
+              "en": "You want to say young people change jobs more often than their parents did."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "the",
+            "main",
+            "drawback",
+            "of",
+            "is",
+            "that"
+          ],
+          "situations": [
+            {
+              "zh": "你想说住在乡下最大的缺点是公交很少。",
+              "sample": "The main drawback of the countryside is that there are so few buses.",
+              "en": "You want to say the biggest problem with living in the countryside is the lack of buses."
+            },
+            {
+              "zh": "你想说开车上班最大的缺点是停车难。",
+              "sample": "The main drawback of driving to work is that parking is a nightmare.",
+              "en": "You want to say the biggest problem with driving to work is parking."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "when",
+            "i",
+            "was",
+            "a",
+            "child",
+            "now"
+          ],
+          "situations": [
+            {
+              "zh": "你想谈谈购物方式的变化：以前去市场，现在网上买。",
+              "sample": "When I was a child, we bought food at the market. Now I order everything online.",
+              "en": "You want to talk about how shopping has changed: from markets to online."
+            },
+            {
+              "zh": "你想谈谈家乡的变化：以前很安静，现在到处是高楼。",
+              "sample": "When I was a child, my town was quiet. Now there are tall buildings everywhere.",
+              "en": "You want to talk about how your hometown has changed: from quiet to full of tall buildings."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What are the advantages of living in the countryside compared with the city?",
+          "qZh": "跟城市相比，住在乡村有哪些好处？",
+          "sample": "Compared with the city, life in the countryside is slower and less stressful. People also tend to know their neighbours better.",
+          "keywords": [
+            "slower",
+            "stressful",
+            "neighbours"
+          ]
+        },
+        {
+          "qEn": "Why do so many young people move from villages to cities?",
+          "qZh": "为什么那么多年轻人从农村搬到城市？",
+          "sample": "Mainly because cities offer more opportunities, such as better jobs and hospitals. The main drawback of villages is that there's often little work for young people.",
+          "keywords": [
+            "opportunities",
+            "jobs",
+            "drawback"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "maeve",
+          "town",
+          "neighbours",
+          "opportunities",
+          "young",
+          "village",
+          "online",
+          "city"
+        ],
+        "sample": "Maeve visits from her small town, where life is slower and she knows her neighbours. Arjun says cities have more opportunities, and Maeve admits young people leave her town after school. Zoe remembers her grandparents' village was once full of families, but now it's mostly old people. Tom wonders if remote work could help, and Maeve says two families who work online moved there last year. Still, Arjun would choose the city for the food.",
+        "sampleZh": "梅芙从她的小镇来访，那里生活节奏慢，她认识邻居。阿尔琼说城市机会更多，梅芙也承认年轻人毕业后就离开小镇。佐伊回忆说爷爷奶奶的村子以前满是一家家人，现在大多是老人。汤姆想知道远程工作能否改变这一点，梅芙说去年有两户在网上工作的家庭搬了过去。不过阿尔琼为了美食还是会选城市。"
+      }
+    },
+    {
+      "n": 4,
+      "patterns": [
+        {
+          "frame": [
+            "i",
+            "partly",
+            "agree",
+            "but"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说城市生活很无聊，你部分同意。",
+              "sample": "I partly agree. It can be tiring, but there's always something to do.",
+              "en": "A friend says city life is boring. You agree only a little."
+            },
+            {
+              "zh": "同学说网课比面授好，你部分同意。",
+              "sample": "I partly agree. Online classes are convenient, but it's harder to ask questions.",
+              "en": "A classmate says online classes are better than face-to-face ones. You partly agree."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "i",
+            "don't",
+            "think",
+            "it",
+            "has",
+            "to",
+            "be",
+            "or"
+          ],
+          "situations": [
+            {
+              "zh": "有人说学生要么好好学习要么享受生活，你不同意二选一。",
+              "sample": "I don't think it has to be study or fun. A good balance is possible.",
+              "en": "Someone says students must choose between studying and having fun. You think both are possible."
+            },
+            {
+              "zh": "有人说旅行要么省钱要么舒服，你觉得可以兼顾。",
+              "sample": "I don't think it has to be cheap or comfortable. Good planning gives you both.",
+              "en": "Someone says travel must be either cheap or comfortable. You disagree."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "that's",
+            "a",
+            "good",
+            "way",
+            "of",
+            "looking",
+            "at",
+            "it"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说考试失败也是一次学习机会，你觉得这个角度很好。",
+              "sample": "That's a good way of looking at it. Every mistake teaches you something.",
+              "en": "A friend says failing an exam is also a chance to learn. You like this view."
+            },
+            {
+              "zh": "同事说堵车时可以听播客学东西，你表示赞同。",
+              "sample": "That's a good way of looking at it. The time isn't wasted then.",
+              "en": "A colleague says traffic jams are a chance to learn from podcasts. You agree."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Can individuals really make a difference to the environment?",
+          "qZh": "个人真的能对环境产生影响吗？",
+          "sample": "I think they can, especially when millions of people change their habits. Our choices also send a message to companies about what we want to buy.",
+          "keywords": [
+            "habits",
+            "message",
+            "companies"
+          ]
+        },
+        {
+          "qEn": "Is it the government's job or the individual's job to protect the environment?",
+          "qZh": "保护环境是政府的责任还是个人的责任？",
+          "sample": "I don't think it has to be one or the other. Governments make the biggest impact with laws, but individuals can waste less food and recycle.",
+          "keywords": [
+            "governments",
+            "impact",
+            "recycle"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "cups",
+          "plastic",
+          "difference",
+          "habits",
+          "companies",
+          "expensive",
+          "money",
+          "food",
+          "reusable"
+        ],
+        "sample": "Zoe finds Tom's takeaway cups in the recycling, but Arjun explains they have a plastic layer and can't be recycled. Tom asks if one cup makes any difference. Zoe says small habits add up and send a message to companies, while Arjun thinks governments have a bigger impact. Tom worries green products are expensive, but Zoe says many green habits save money, and Arjun adds that a third of food is wasted. Tom promises to use a reusable cup.",
+        "sampleZh": "佐伊在回收箱里发现汤姆的外卖杯，阿尔琼解释说杯子里有塑料层，无法回收。汤姆问一个杯子能有什么影响。佐伊说小习惯会累积，还能向企业传递信息，阿尔琼则认为政府的影响更大。汤姆担心环保产品太贵，佐伊说很多环保习惯反而省钱，阿尔琼补充说三分之一的食物被浪费了。汤姆承诺以后用可重复使用的杯子。"
+      }
+    },
+    {
+      "n": 5,
+      "patterns": [
+        {
+          "frame": [
+            "what",
+            "i've",
+            "noticed",
+            "is",
+            "that"
+          ],
+          "situations": [
+            {
+              "zh": "你想说身边越来越多人在网上买菜。",
+              "sample": "What I've noticed is that more of my friends buy food online.",
+              "en": "You want to say more and more people around you buy groceries online."
+            },
+            {
+              "zh": "你想说年轻人越来越少打电话，更喜欢发消息。",
+              "sample": "What I've noticed is that young people hardly ever call; they just text.",
+              "en": "You want to say young people rarely make phone calls and prefer to text."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "to",
+            "be",
+            "fair"
+          ],
+          "situations": [
+            {
+              "zh": "你批评了快餐，但想承认它又快又便宜。",
+              "sample": "To be fair, fast food is quick and cheap.",
+              "en": "You've criticised fast food, but want to admit it is quick and cheap."
+            },
+            {
+              "zh": "你抱怨了旅游团，但想承认它对老年人很方便。",
+              "sample": "To be fair, tour groups are very convenient for older travellers.",
+              "en": "You've complained about tour groups, but want to admit they are easy for older people."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "so",
+            "the",
+            "problem",
+            "isn't",
+            "it's"
+          ],
+          "situations": [
+            {
+              "zh": "讨论垃圾食品时，你想说问题不在偶尔吃，而在天天吃。",
+              "sample": "So the problem isn't junk food itself, it's eating it every day.",
+              "en": "Discussing junk food, you want to say the issue is eating it daily, not now and then."
+            },
+            {
+              "zh": "讨论游戏时，你想说问题不在游戏，而在玩到深夜。",
+              "sample": "So the problem isn't games, it's playing them until midnight.",
+              "en": "Discussing games, you want to say the issue is playing late at night, not the games."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "How has social media changed the way people communicate?",
+          "qZh": "社交媒体如何改变了人们的交流方式？",
+          "sample": "It has made it much easier to keep in touch with family far away. On the other hand, people often look at their phones instead of talking face to face.",
+          "keywords": [
+            "touch",
+            "family",
+            "phones"
+          ]
+        },
+        {
+          "qEn": "Do you think social media affects people's ability to concentrate?",
+          "qZh": "你认为社交媒体会影响人们的专注力吗？",
+          "sample": "Yes, I think so. What I've noticed is that many people can't read long articles any more because they're used to scrolling short videos.",
+          "keywords": [
+            "noticed",
+            "articles",
+            "scrolling"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "film",
+          "phones",
+          "scrolling",
+          "articles",
+          "family",
+          "customers",
+          "basket",
+          "bowl"
+        ],
+        "sample": "During film night, Maeve sees everyone on their phones. Zoe says apps are designed to keep us scrolling, and she can't read long articles any more. Arjun points out that social media helps him talk to his family every day, and Maeve says her café gets most customers through it. They decide the problem is how much they use phones. Maeve's café has a basket for phones, so they put theirs in the fruit bowl until the film ends.",
+        "sampleZh": "电影夜，梅芙发现大家都在看手机。佐伊说这些应用就是设计来让人一直刷的，她现在都读不了长文章了。阿尔琼指出社交媒体让他每天能和家人联系，梅芙说她咖啡馆的大部分顾客也是通过它来的。大家认为问题在于用得太多。梅芙的咖啡馆有个放手机的篮子，于是他们把手机放进水果碗，直到电影结束。"
+      }
+    },
+    {
+      "n": 6,
+      "patterns": [
+        {
+          "frame": [
+            "i'm",
+            "the",
+            "opposite"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说他喜欢提前做计划，而你喜欢随性。",
+              "sample": "I'm the opposite. I like to decide things at the last minute.",
+              "en": "A friend says he loves planning ahead. You prefer to be spontaneous."
+            },
+            {
+              "zh": "同学说她喜欢安静的图书馆，你喜欢在咖啡馆学习。",
+              "sample": "I'm the opposite. I focus better in a noisy café.",
+              "en": "A classmate likes studying in a quiet library. You prefer cafés."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "in",
+            "some",
+            "ways",
+            "yes"
+          ],
+          "situations": [
+            {
+              "zh": "考官问你科技是否让生活更好，你想说部分是。",
+              "sample": "In some ways, yes. We save time, but we're always busy.",
+              "en": "The examiner asks if technology has made life better. You want to say partly."
+            },
+            {
+              "zh": "朋友问你留学是否值得，你想说某些方面是。",
+              "sample": "In some ways, yes. It's expensive, but you grow a lot.",
+              "en": "A friend asks if studying abroad is worth it. You want to say partly."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "ideally",
+            "there",
+            "should",
+            "be"
+          ],
+          "situations": [
+            {
+              "zh": "你想建议大学里应该有更多安静的自习空间。",
+              "sample": "Ideally, there should be more quiet study rooms on campus.",
+              "en": "You want to suggest universities need more quiet places to study."
+            },
+            {
+              "zh": "你想建议公司应该给员工更多弹性时间。",
+              "sample": "Ideally, there should be flexible hours for all staff.",
+              "en": "You want to suggest companies give staff more flexible hours."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Do you think exams are a good way to test what students know?",
+          "qZh": "你认为考试是检测学生知识的好方法吗？",
+          "sample": "In some ways, yes. Exams are fair because everyone takes the same test, but they often reward memorising rather than creativity.",
+          "keywords": [
+            "fair",
+            "memorising",
+            "creativity"
+          ]
+        },
+        {
+          "qEn": "Should schools use more group projects instead of exams?",
+          "qZh": "学校应该用更多小组项目来代替考试吗？",
+          "sample": "I think there should be a balance. Projects are closer to real work and teach teamwork, while exams check basic knowledge.",
+          "keywords": [
+            "balance",
+            "projects",
+            "teamwork"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "exam",
+          "projects",
+          "pressure",
+          "china",
+          "entrance",
+          "india",
+          "fair",
+          "balance"
+        ],
+        "sample": "Zoe comes home tired after a three-hour exam and says she prefers group projects because they are closer to real work. Arjun prefers exams, which show what you can do under pressure, and Tom complains about lazy group members. Zoe explains that in China the university entrance exam decides your future, and Arjun says India is similar. Zoe thinks exams are fair but reward memorising. Arjun suggests a balance of exams and projects.",
+        "sampleZh": "佐伊考完三小时的试，疲惫地回家，说她更喜欢小组项目，因为更接近真实工作。阿尔琼更喜欢考试，因为能看出人在压力下的表现，汤姆则抱怨小组里有人偷懒。佐伊介绍说在中国高考决定未来，阿尔琼说印度也类似。佐伊认为考试公平，但更奖励死记硬背。阿尔琼建议考试和项目相结合。"
+      }
+    },
+    {
+      "n": 7,
+      "patterns": [
+        {
+          "frame": [
+            "the",
+            "problem",
+            "is",
+            "that"
+          ],
+          "situations": [
+            {
+              "zh": "谈到电动车，你想说问题是充电站太少。",
+              "sample": "The problem is that there aren't enough charging points.",
+              "en": "Talking about electric cars, you want to say there aren't enough charging points."
+            },
+            {
+              "zh": "谈到网课，你想说问题是学生很容易分心。",
+              "sample": "The problem is that students get distracted so easily at home.",
+              "en": "Talking about online classes, you want to say students get distracted easily."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "that's",
+            "a",
+            "fair",
+            "point"
+          ],
+          "situations": [
+            {
+              "zh": "朋友说城市夜生活丰富，你承认这一点。",
+              "sample": "That's a fair point. There's always something to do at night.",
+              "en": "A friend says cities have great nightlife. You accept this."
+            },
+            {
+              "zh": "同学说网课能省下通勤时间，你同意但想补充缺点。",
+              "sample": "That's a fair point, but you miss chatting with classmates.",
+              "en": "A classmate says online classes save travel time. You agree but want to add a problem."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "i",
+            "doubt"
+          ],
+          "situations": [
+            {
+              "zh": "有人说十年后人人都会用飞行汽车，你表示怀疑。",
+              "sample": "I doubt we'll see flying cars in ten years.",
+              "en": "Someone says everyone will use flying cars in ten years. You don't believe it."
+            },
+            {
+              "zh": "有人说禁止手机就能让学生更专心，你表示怀疑。",
+              "sample": "I doubt a ban alone would help students focus.",
+              "en": "Someone says banning phones will make students focus. You're doubtful."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What are the benefits of tourism for a local area?",
+          "qZh": "旅游业对当地有哪些好处？",
+          "sample": "The biggest benefit is that tourism creates jobs, such as tour guides and café staff. It also brings money to small towns that might otherwise struggle.",
+          "keywords": [
+            "jobs",
+            "money",
+            "towns"
+          ]
+        },
+        {
+          "qEn": "Can tourism have negative effects on a place?",
+          "qZh": "旅游业会给一个地方带来负面影响吗？",
+          "sample": "Yes, definitely. The problem is that house prices often go up, and old streets can lose their character when they fill with souvenir shops.",
+          "keywords": [
+            "prices",
+            "character",
+            "souvenir"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "show",
+          "tourists",
+          "takings",
+          "jobs",
+          "local",
+          "prices",
+          "landlord",
+          "tax"
+        ],
+        "sample": "Since a TV show was filmed in Maeve's town, tourists arrive every weekend. Her café has doubled its takings, but locals can't find a table. Arjun says tourism creates jobs, and Maeve's cousin became a tour guide. However, Zoe says much of the money doesn't stay local, and Tom adds that house prices rise. Maeve's friend had to move because her landlord wanted to rent to tourists. Zoe suggests a small tourist tax, and Maeve thinks it's worth a try.",
+        "sampleZh": "自从一部电视剧在梅芙的小镇拍摄后，每个周末都有游客涌来。她的咖啡馆营业额翻倍，但本地人找不到座位。阿尔琼说旅游业创造就业，梅芙的表妹就当上了导游。不过佐伊说很多钱没有留在当地，汤姆补充说房价会上涨。梅芙的朋友因为房东想租给游客而被迫搬走。佐伊建议收一点旅游税，梅芙觉得值得一试。"
+      }
+    },
+    {
+      "n": 8,
+      "patterns": [
+        {
+          "frame": [
+            "the",
+            "difference",
+            "is",
+            "that"
+          ],
+          "situations": [
+            {
+              "zh": "你想说中国和英国超市的区别是中国的营业到很晚。",
+              "sample": "The difference is that supermarkets in China stay open very late.",
+              "en": "You want to say supermarkets in China stay open much later than in the UK."
+            },
+            {
+              "zh": "你想说网课和面授的区别是面授能当场提问。",
+              "sample": "The difference is that in class you can ask questions straight away.",
+              "en": "You want to say in-person classes let you ask questions straight away."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "if",
+            "i",
+            "were",
+            "you",
+            "i'd"
+          ],
+          "situations": [
+            {
+              "zh": "朋友考试前很紧张，你建议他早点睡觉。",
+              "sample": "If I were you, I'd go to bed early tonight.",
+              "en": "A friend is nervous before an exam. You suggest going to bed early."
+            },
+            {
+              "zh": "同学想租离学校很远的便宜房子，你建议他住近一点。",
+              "sample": "If I were you, I'd pay a bit more and live closer.",
+              "en": "A classmate wants a cheap flat far from campus. You suggest living closer."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "in",
+            "the",
+            "long",
+            "run"
+          ],
+          "situations": [
+            {
+              "zh": "你想说太阳能板虽然贵，但长期来看能省钱。",
+              "sample": "Solar panels are expensive, but they save money in the long run.",
+              "en": "You want to say solar panels are expensive but save money over time."
+            },
+            {
+              "zh": "你想说早睡早起长远来看对健康更好。",
+              "sample": "Going to bed early is better for you in the long run.",
+              "en": "You want to say going to bed early is better for your health over time."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "What can governments do to encourage people to use public transport?",
+          "qZh": "政府可以怎样鼓励人们使用公共交通？",
+          "sample": "First, they should make it reliable and frequent, so people don't wait for ages. They could also keep tickets cheap, like the metro in many Chinese cities.",
+          "keywords": [
+            "reliable",
+            "frequent",
+            "cheap"
+          ]
+        },
+        {
+          "qEn": "Do you think cars will still be the main way people travel in the future?",
+          "qZh": "你认为将来汽车仍会是人们主要的出行方式吗？",
+          "sample": "In the countryside, probably yes. But in cities, I doubt it, because roads are jammed and driving isn't sustainable in the long run.",
+          "keywords": [
+            "countryside",
+            "jammed",
+            "sustainable"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "bus",
+          "car",
+          "parking",
+          "metro",
+          "reliable",
+          "insurance",
+          "sustainable",
+          "bike"
+        ],
+        "sample": "Tom wants to buy a car because the bus was forty minutes late again. Arjun warns him about parking, and Zoe praises the cheap, frequent metro in her home city. Arjun explains that her city invested in transport, while here bus routes have been cut. Tom says public transport must be reliable. Zoe lists the costs of insurance, fuel and repairs and says it isn't sustainable if everyone drives. Arjun suggests a bike, and Tom agrees, unless it rains every day.",
+        "sampleZh": "公交又晚了四十分钟，汤姆想买车。阿尔琼提醒他停车难，佐伊称赞家乡又便宜又频繁的地铁。阿尔琼解释说她的城市在交通上投入很大，而这里却砍了公交线路。汤姆说公共交通必须靠谱。佐伊列出保险、油费、维修等开销，并说人人开车不可持续。阿尔琼建议买辆自行车，汤姆同意了，除非天天下雨。"
+      }
+    },
+    {
+      "n": 9,
+      "patterns": [
+        {
+          "frame": [
+            "from",
+            "my",
+            "perspective"
+          ],
+          "situations": [
+            {
+              "zh": "考官问你成功意味着什么，你想说是做喜欢的事。",
+              "sample": "From my perspective, success means doing something you enjoy.",
+              "en": "The examiner asks what success means. You think it means doing what you love."
+            },
+            {
+              "zh": "朋友问你孩子该不该学乐器，你觉得要看孩子兴趣。",
+              "sample": "From my perspective, children should only learn if they're interested.",
+              "en": "A friend asks if children should learn an instrument. You think it depends on their interest."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "it's",
+            "worth",
+            "considering"
+          ],
+          "situations": [
+            {
+              "zh": "你想建议朋友考虑合租来省房租。",
+              "sample": "It's worth considering a flatshare to save money.",
+              "en": "You want to suggest a friend think about sharing a flat to save on rent."
+            },
+            {
+              "zh": "你想说公司值得考虑让员工每周在家办公一天。",
+              "sample": "It's worth considering letting staff work from home one day a week.",
+              "en": "You want to say companies should think about one work-from-home day a week."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "partly",
+            "because"
+          ],
+          "situations": [
+            {
+              "zh": "你想解释自己选择出国留学的一个原因是想提高英语。",
+              "sample": "I came here partly because I wanted to improve my English.",
+              "en": "You want to explain that one reason you studied abroad was to improve your English."
+            },
+            {
+              "zh": "你想说年轻人晚婚部分是因为房子太贵。",
+              "sample": "Young people marry later partly because houses are so expensive.",
+              "en": "You want to say young people marry later partly due to high house prices."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "Why do people in some countries work longer hours than in others?",
+          "qZh": "为什么有些国家的人比其他国家的人工作时间更长？",
+          "sample": "Partly because of culture. In some workplaces, staying late shows you're committed, especially if you're new.",
+          "keywords": [
+            "culture",
+            "committed",
+            "late"
+          ]
+        },
+        {
+          "qEn": "Do you think a four-day working week is a good idea?",
+          "qZh": "你认为四天工作制是个好主意吗？",
+          "sample": "From my perspective, it's worth considering for office jobs, because long hours don't mean high productivity. However, it wouldn't suit hospitals.",
+          "keywords": [
+            "perspective",
+            "productivity",
+            "hospitals"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "emails",
+          "manager",
+          "illegal",
+          "internship",
+          "committed",
+          "productivity",
+          "health",
+          "laptop"
+        ],
+        "sample": "Late at night, Tom is answering emails from his manager. Maeve says in some countries it's illegal for bosses to contact staff after work. Zoe explains that at her internship in Shanghai, people stayed late to show they were committed. Arjun says long hours don't mean high productivity, and Maeve mentions companies trying a four-day week. Zoe says many young people in China won't sacrifice their health for work. In the end, Tom turns off his laptop.",
+        "sampleZh": "深夜，汤姆还在回经理的邮件。梅芙说在有些国家，老板下班后联系员工是违法的。佐伊介绍说在上海实习时，大家会待到很晚来表现自己很投入。阿尔琼说工作时间长不代表效率高，梅芙提到有公司在试行四天工作制。佐伊说中国很多年轻人也不愿为工作牺牲健康。最后，汤姆关掉了电脑。"
+      }
+    },
+    {
+      "n": 10,
+      "patterns": [
+        {
+          "frame": [
+            "in",
+            "the",
+            "long",
+            "term",
+            "i'd",
+            "like",
+            "to"
+          ],
+          "situations": [
+            {
+              "zh": "考官问你的职业规划，你想说长远来看想当工程师。",
+              "sample": "In the long term, I'd like to become an engineer.",
+              "en": "The examiner asks about your career plans. You want to be an engineer one day."
+            },
+            {
+              "zh": "朋友问你以后想住哪儿，你想说长远来看想回家乡。",
+              "sample": "In the long term, I'd like to move back to my hometown.",
+              "en": "A friend asks where you'll live later. You want to go back to your hometown one day."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "i",
+            "reckon",
+            "will",
+            "probably"
+          ],
+          "situations": [
+            {
+              "zh": "你想预测将来更多人会在网上看病。",
+              "sample": "I reckon more people will probably see doctors online.",
+              "en": "You want to predict that more people will see doctors online."
+            },
+            {
+              "zh": "你想预测纸质书将来还会存在。",
+              "sample": "I reckon paper books will probably still be popular.",
+              "en": "You want to predict that paper books will still be around."
+            }
+          ]
+        },
+        {
+          "frame": [
+            "it's",
+            "hard",
+            "to",
+            "predict"
+          ],
+          "situations": [
+            {
+              "zh": "考官问你二十年后学校会是什么样，你想说很难预测。",
+              "sample": "It's hard to predict, but classes might be partly online.",
+              "en": "The examiner asks what schools will be like in twenty years. You say it's uncertain."
+            },
+            {
+              "zh": "朋友问你房价会不会跌，你想说很难说。",
+              "sample": "It's hard to predict what house prices will do.",
+              "en": "A friend asks if house prices will fall. You aren't sure."
+            }
+          ]
+        }
+      ],
+      "speak": [
+        {
+          "qEn": "How do you think technology will change people's jobs in the next ten years?",
+          "qZh": "你认为未来十年科技会如何改变人们的工作？",
+          "sample": "I reckon AI will probably do many routine tasks. It's hard to predict, but new jobs usually appear when technology changes.",
+          "keywords": [
+            "reckon",
+            "predict",
+            "technology"
+          ]
+        },
+        {
+          "qEn": "Is it important for young people to plan their future?",
+          "qZh": "年轻人规划未来重要吗？",
+          "sample": "I think it's useful to have a general plan, like what kind of work you enjoy. However, the world changes so fast that you also need to stay flexible.",
+          "keywords": [
+            "plan",
+            "work",
+            "flexible"
+          ]
+        }
+      ],
+      "retell": {
+        "keywords": [
+          "zoe",
+          "home",
+          "renewable",
+          "own",
+          "ai",
+          "printer",
+          "predict",
+          "teaching",
+          "call"
+        ],
+        "sample": "Zoe is leaving the flat soon and may go home in the long term. The friends imagine life in ten years. Arjun expects to work in renewable energy, Maeve wants her own café, and Tom thinks AI will do half his job, though his grandad's job as a printer also disappeared. Arjun says the future is hard to predict. Zoe hopes to be teaching. They promise to have one video call every year to discuss the same question.",
+        "sampleZh": "佐伊快要搬走了，长远来看可能会回国。朋友们畅想十年后的生活：阿尔琼想在可再生能源行业工作，梅芙想开自己的咖啡馆，汤姆觉得 AI 会做掉他一半的工作，不过他爷爷的印刷工作当年也消失了。阿尔琼说未来很难预测。佐伊希望当老师。他们约定每年视频通话一次，讨论同一个问题。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "after": 5,
+      "level": "L3",
+      "titleZh": "今晚吃什么",
+      "sceneZh": "周六傍晚，汤姆又想点外卖，大家讨论在家做饭和点外卖哪个更好。",
+      "lines": [
+        {
+          "who": "tom",
+          "en": "I can't be bothered to cook tonight. Shall we just order a takeaway?",
+          "zh": "我今晚懒得做饭。要不点个外卖吧？"
+        },
+        {
+          "who": "zoe",
+          "en": "Again? That's the third time this week. It's costing us a fortune.",
+          "zh": "又点？这都本周第三次了，花了我们好多钱。"
+        },
+        {
+          "who": "arjun",
+          "en": "And it isn't great for our health. Most takeaway food is full of salt and oil.",
+          "zh": "而且对健康也不好。大部分外卖都重油重盐。"
+        },
+        {
+          "who": "tom",
+          "en": "To be fair, it saves loads of time. I didn't get home until eight.",
+          "zh": "说句公道话，它能省很多时间。我八点才到家。"
+        },
+        {
+          "who": "maeve",
+          "en": "When I was a student, we took turns cooking big meals on Sundays and froze the rest for the week.",
+          "zh": "我上学的时候，我们每周日轮流做一大顿饭，剩下的冻起来吃一周。"
+        },
+        {
+          "who": "zoe",
+          "en": "That's a brilliant idea. One big advantage is that we'd barely use any plastic boxes.",
+          "zh": "好主意！一大好处是我们几乎不用塑料餐盒了。"
+        },
+        {
+          "who": "tom",
+          "en": "I partly agree, but who's going to spend their whole Sunday in the kitchen?",
+          "zh": "我部分同意，但谁愿意整个周日都待在厨房里？"
+        },
+        {
+          "who": "arjun",
+          "en": "We could share it. Two people cook, two people wash up, and we swap every week.",
+          "zh": "我们可以分工。两个人做饭，两个人洗碗，每周轮换。"
+        },
+        {
+          "who": "tom",
+          "en": "Fine. But tonight we're having pizza. The plan starts on Sunday.",
+          "zh": "行。但今晚我们吃披萨，计划从周日开始。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "佐伊为什么不想再点外卖？",
+          "options": [
+            "这周已经第三次了，花钱太多",
+            "她想自己做中餐",
+            "外卖送得太慢"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"That's the third time this week. It's costing us a fortune.\"。",
+          "promptEn": "Why doesn't Zoe want to order a takeaway again?",
+          "optionsEn": [
+            "It's the third time this week and it costs too much",
+            "She wants to cook Chinese food",
+            "Delivery is too slow"
+          ]
+        },
+        {
+          "promptZh": "阿尔琼认为外卖有什么问题？",
+          "options": [
+            "盐和油太多，对健康不好",
+            "分量太少",
+            "塑料袋太多"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"it isn't great for our health. Most takeaway food is full of salt and oil.\"。",
+          "promptEn": "What problem with takeaways does Arjun mention?",
+          "optionsEn": [
+            "Too much salt and oil, which is bad for health",
+            "The portions are too small",
+            "There are too many plastic bags"
+          ]
+        },
+        {
+          "promptZh": "梅芙上学时是怎么解决吃饭问题的？",
+          "options": [
+            "周日轮流做一大顿饭，剩下的冻起来",
+            "每天都去学校食堂吃",
+            "大家轮流请客吃外卖"
+          ],
+          "answer": 0,
+          "whyZh": "梅芙说 \"we took turns cooking big meals on Sundays and froze the rest for the week.\"。",
+          "promptEn": "How did Maeve and her friends manage meals when she was a student?",
+          "optionsEn": [
+            "They took turns cooking big Sunday meals and froze the rest",
+            "They ate in the canteen every day",
+            "They took turns paying for takeaways"
+          ]
+        },
+        {
+          "promptZh": "他们今晚吃什么？",
+          "options": [
+            "披萨",
+            "周日做好的冷冻饭菜",
+            "阿尔琼做的咖喱"
+          ],
+          "answer": 0,
+          "whyZh": "汤姆说 \"But tonight we're having pizza. The plan starts on Sunday.\"。",
+          "promptEn": "What are they eating tonight?",
+          "optionsEn": [
+            "Pizza",
+            "Frozen meals from Sunday",
+            "A curry cooked by Arjun"
+          ]
+        }
+      ],
+      "sceneEn": "On Saturday evening, Tom wants to order a takeaway again, and everyone discusses whether cooking at home or ordering food is better."
+    },
+    {
+      "after": 10,
+      "level": "L3",
+      "titleZh": "奶奶的语音消息",
+      "sceneZh": "佐伊收到了八十二岁奶奶发来的语音消息，大家聊起老年人和新技术。",
+      "lines": [
+        {
+          "who": "zoe",
+          "en": "My grandma just sent me a voice message! She's eighty-two and only learned to use her phone last year.",
+          "zh": "我奶奶刚给我发了条语音！她八十二岁了，去年才学会用手机。"
+        },
+        {
+          "who": "tom",
+          "en": "Good for her. My grandad still refuses to touch a smartphone.",
+          "zh": "她真棒。我爷爷到现在都不肯碰智能手机。"
+        },
+        {
+          "who": "arjun",
+          "en": "That's becoming a real problem, though. Banks and doctors expect everyone to do things online now.",
+          "zh": "不过这正在变成一个实际问题。现在银行和医生都默认每个人能在网上办事。"
+        },
+        {
+          "who": "maeve",
+          "en": "Exactly. At the café, some older customers couldn't pay when we stopped taking cash for a while.",
+          "zh": "没错。我们咖啡馆有一阵子不收现金，有些老顾客就没法付钱了。"
+        },
+        {
+          "who": "zoe",
+          "en": "In China, lots of services are only on apps. That's why my cousin spent a whole summer teaching Grandma.",
+          "zh": "在中国，很多服务只能在应用上办。所以我表哥花了整个暑假教奶奶。"
+        },
+        {
+          "who": "tom",
+          "en": "Should companies keep an offline option, then?",
+          "zh": "那公司应该保留线下的办理方式吗？"
+        },
+        {
+          "who": "arjun",
+          "en": "From my perspective, yes. Not everyone has the skills or the money for new technology.",
+          "zh": "在我看来，应该。不是每个人都有使用新技术的能力或钱。"
+        },
+        {
+          "who": "maeve",
+          "en": "I see it slightly differently. Companies should help, but families have a role too.",
+          "zh": "我的看法稍有不同。公司应该帮忙，但家人也有责任。"
+        },
+        {
+          "who": "zoe",
+          "en": "I don't think it has to be one or the other. Grandma learned from my cousin, but the bank also had helpful staff.",
+          "zh": "我觉得不必二选一。奶奶是跟我表哥学的，但银行也有热心的工作人员帮忙。"
+        },
+        {
+          "who": "tom",
+          "en": "Right, I'm calling my grandad this weekend. Maybe he'll be sending voice messages by Christmas.",
+          "zh": "好，我这周末就给爷爷打电话。说不定圣诞节前他也能发语音了。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "佐伊的奶奶最近做了什么？",
+          "options": [
+            "给佐伊发了一条语音消息",
+            "买了一部新手机",
+            "去银行开了户"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"My grandma just sent me a voice message!\"。",
+          "promptEn": "What has Zoe's grandmother just done?",
+          "optionsEn": [
+            "Sent Zoe a voice message",
+            "Bought a new phone",
+            "Opened a bank account"
+          ]
+        },
+        {
+          "promptZh": "梅芙的咖啡馆出现过什么问题？",
+          "options": [
+            "不收现金时，有些老顾客没法付款",
+            "老顾客不会用菜单",
+            "网络太慢，无法付款"
+          ],
+          "answer": 0,
+          "whyZh": "梅芙说 \"some older customers couldn't pay when we stopped taking cash for a while.\"。",
+          "promptEn": "What problem happened at Maeve's café?",
+          "optionsEn": [
+            "Some older customers couldn't pay when it stopped taking cash",
+            "Older customers couldn't read the menu",
+            "The internet was too slow to pay"
+          ]
+        },
+        {
+          "promptZh": "阿尔琼为什么认为公司应该保留线下方式？",
+          "options": [
+            "不是每个人都有能力或钱使用新技术",
+            "线下服务更便宜",
+            "老年人不喜欢和年轻人交流"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"Not everyone has the skills or the money for new technology.\"。",
+          "promptEn": "Why does Arjun think companies should keep an offline option?",
+          "optionsEn": [
+            "Not everyone has the skills or money for new technology",
+            "Offline services are cheaper",
+            "Older people don't like talking to young people"
+          ]
+        },
+        {
+          "promptZh": "汤姆这个周末打算做什么？",
+          "options": [
+            "给爷爷打电话",
+            "给爷爷买智能手机",
+            "去银行帮爷爷办事"
+          ],
+          "answer": 0,
+          "whyZh": "汤姆说 \"I'm calling my grandad this weekend.\"。",
+          "promptEn": "What is Tom planning to do this weekend?",
+          "optionsEn": [
+            "Call his grandad",
+            "Buy his grandad a smartphone",
+            "Go to the bank for his grandad"
+          ]
+        }
+      ],
+      "sceneEn": "Zoe gets a voice message from her 82-year-old grandmother, and the friends talk about older people and new technology."
+    }
+  ]
+}

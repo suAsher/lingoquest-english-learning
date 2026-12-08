@@ -1,8 +1,10 @@
 /**
  * Build the app's word file from the authored source.
- * Word list and order: New General Service List 1.2 (Browne, Culligan & Phillips),
- * CC BY-SA 4.0, https://www.newgeneralservicelist.com. Glosses, IPA and example
- * sentences are original to this project and shared under the same licence.
+ * Word lists and order: New General Service List 1.2 (ranks 1–2809) followed by the New
+ * Academic Word List 1.2 (ranks 2810–3766, in NAWL frequency order), both by Browne,
+ * Culligan & Phillips, CC BY-SA 4.0, https://www.newgeneralservicelist.com. NAWL entries use
+ * the list's easy-English definitions where short enough and CMUdict-derived IPA; glosses and
+ * example sentences are original to this project and shared under the same licence.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -12,8 +14,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WORD = /[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g;
 
 export function buildVocabData(source) {
-  if (!Array.isArray(source) || source.length !== 2809)
-    throw new Error("Expected the 2,809 NGSL entries.");
+  if (!Array.isArray(source) || source.length !== 3766)
+    throw new Error("Expected 2,809 NGSL + 957 NAWL entries.");
   const sentences = new Set();
   return source.map((entry, index) => {
     const tag = `#${index + 1} ${entry.w}`;

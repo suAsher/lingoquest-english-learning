@@ -53,6 +53,9 @@ import {
 } from "../study/support";
 import "./listen.css";
 
+const levelLabel = (level: string) =>
+  level === "L1" ? "慢速简单" : level === "L3" ? "自然语速" : "正常语速";
+
 const stepLabel: Record<ListenStep, string> = {
   blind: "盲听",
   study: "精听",
@@ -233,7 +236,7 @@ function ListenPages({
                     <span>
                       <strong>{episode.titleZh}</strong>
                       <small>
-                        {episode.level === "L1" ? "慢速简单" : "正常语速"} ·{" "}
+                        {levelLabel(episode.level)} ·{" "}
                         {episode.lines} 句
                         {entry?.done
                           ? " · 已完成"
@@ -1084,7 +1087,7 @@ function StudyStep({
               <span>
                 {pick.gloss ??
                   pick.word?.zh ??
-                  "不在最常用的 2,809 词里，本集词表也没有收录。"}
+                  "不在核心词汇和学术词里，本集词表也没有收录。"}
               </span>
             )}
           </div>

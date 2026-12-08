@@ -1,4 +1,4 @@
-import { VOCAB_SIZE, seeded, vocabBands } from "./engine";
+import { CORE_SIZE, coreBands as vocabBands, seeded } from "./engine";
 import type { PlacementResult, VocabBandId } from "./types";
 
 export const PLACEMENT_PER_BAND = 6;
@@ -131,7 +131,7 @@ function estimate(rates: Record<VocabBandId, number>): number {
     (sum, band) => sum + (band.to - band.from + 1) * rates[band.id],
     0,
   );
-  return Math.min(VOCAB_SIZE, Math.round(total / 50) * 50);
+  return Math.min(CORE_SIZE, Math.round(total / 50) * 50);
 }
 
 export function scorePlacement(input: {

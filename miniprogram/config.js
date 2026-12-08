@@ -20,6 +20,6 @@ const base = env === "release" ? DOMAIN : IP;
 module.exports = {
   apiBase: base,
   webUrl: `${base}/`,
-  version: "0.26.2",
+  version: "0.27.0",
   env,
 };

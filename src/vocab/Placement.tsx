@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { playPlacementLine, playWord, stopVocabAudio } from "./audio";
-import { VOCAB_SIZE, bandOf, distractors, shuffled } from "./engine";
+import { CORE_SIZE, bandOf, distractors, shuffled } from "./engine";
 import {
   placementListening,
   placementSentences,
@@ -318,11 +318,11 @@ export default function Placement({
         <ul className="vocab-result">
           <li>
             <strong>约 {result.heard}</strong>
-            <span>听得出（最常用 {VOCAB_SIZE} 词里）</span>
+            <span>听得出（最常用 {CORE_SIZE} 词里）</span>
           </li>
           <li>
             <strong>约 {result.seen}</strong>
-            <span>看得懂（最常用 {VOCAB_SIZE} 词里）</span>
+            <span>看得懂（最常用 {CORE_SIZE} 词里）</span>
           </li>
           <li>
             <strong>

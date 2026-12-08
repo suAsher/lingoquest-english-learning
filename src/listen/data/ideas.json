@@ -1,0 +1,2261 @@
+{
+  "id": "ideas",
+  "titleZh": "聊聊大话题",
+  "titleEn": "Big Questions",
+  "introZh": "佐伊在英国读硕士，和本地室友汤姆、印度室友阿尔琼合租。晚饭桌上、客厅沙发上，他们常和来串门的朋友梅芙聊起各种“大话题”——就像雅思口语第三部分那样，有观点、有理由、有例子。",
+  "characters": [
+    {
+      "id": "zoe",
+      "name": "Zoe",
+      "roleZh": "主角，来自中国的硕士生，认真又爱思考",
+      "voice": "Samantha"
+    },
+    {
+      "id": "tom",
+      "name": "Tom",
+      "roleZh": "本地室友，在一家设计公司上班，爱开玩笑",
+      "voice": "Daniel"
+    },
+    {
+      "id": "arjun",
+      "name": "Arjun",
+      "roleZh": "来自印度的室友，读工程博士，喜欢讲数据",
+      "voice": "Rishi"
+    },
+    {
+      "id": "maeve",
+      "name": "Maeve",
+      "roleZh": "常来串门的爱尔兰朋友，在一家小镇咖啡馆工作",
+      "voice": "Moira"
+    }
+  ],
+  "episodes": [
+    {
+      "n": 1,
+      "titleZh": "在家办公还是去办公室",
+      "titleEn": "Home or Office?",
+      "level": "L3",
+      "sceneZh": "早上，汤姆穿着睡衣在厨房餐桌前开电脑，佐伊和阿尔琼一边吃早餐一边和他聊起在家办公。",
+      "lines": [
+        {
+          "who": "tom",
+          "en": "Morning! Another day of commuting from my bedroom to the kitchen table.",
+          "zh": "早！又是从卧室“通勤”到厨房餐桌的一天。"
+        },
+        {
+          "who": "zoe",
+          "en": "Lucky you. Do you actually prefer working from home, or do you miss the office?",
+          "zh": "真羡慕你。你是真的更喜欢在家办公，还是会想念办公室？"
+        },
+        {
+          "who": "tom",
+          "en": "Honestly, I'd say it depends on the day. One big advantage is that I save nearly two hours of travel.",
+          "zh": "说实话，我觉得要看是哪天。一大好处是我能省下将近两个小时的路上时间。"
+        },
+        {
+          "who": "arjun",
+          "en": "That's significant. But don't you feel a bit isolated? I'd go mad without people around.",
+          "zh": "那可不少。可你不觉得有点孤单吗？身边没人我会疯掉的。"
+        },
+        {
+          "who": "tom",
+          "en": "Sometimes, yes. On the other hand, I get far more done when nobody's chatting next to my desk.",
+          "zh": "有时候会。但另一方面，旁边没人聊天的时候，我能干完多得多的活。"
+        },
+        {
+          "who": "zoe",
+          "en": "In China, my cousin's company tried it for a while, but most people went back to the office.",
+          "zh": "在中国，我表姐的公司试过一阵子，但大多数人后来又回办公室了。"
+        },
+        {
+          "who": "arjun",
+          "en": "Why was that? Was it the managers?",
+          "zh": "为什么？是因为领导吗？"
+        },
+        {
+          "who": "zoe",
+          "en": "Partly. Her boss felt he couldn't see who was working. And young staff wanted to learn from older colleagues face to face.",
+          "zh": "部分是。她老板觉得看不到谁在干活。而且年轻员工也想当面向老同事学习。"
+        },
+        {
+          "who": "tom",
+          "en": "That's a fair point. Junior people probably lose the most. You can't pick things up just by watching a screen.",
+          "zh": "有道理。资历浅的人可能损失最大。光盯着屏幕是学不会东西的。"
+        },
+        {
+          "who": "arjun",
+          "en": "There's also an environmental benefit, though. Fewer cars on the road means less pollution.",
+          "zh": "不过对环境也有好处。路上的车少了，污染就少了。"
+        },
+        {
+          "who": "zoe",
+          "en": "True, but heating every flat all day uses energy too. It's not that simple.",
+          "zh": "没错，但每家每户整天开暖气也耗能啊。没那么简单。"
+        },
+        {
+          "who": "tom",
+          "en": "So what's the answer? A mix of both?",
+          "zh": "那答案是什么？两者结合？"
+        },
+        {
+          "who": "arjun",
+          "en": "I think so. A couple of days in the office for teamwork, and the rest at home for focused work.",
+          "zh": "我觉得是。每周去办公室两天搞团队合作，其余时间在家专心干活。"
+        },
+        {
+          "who": "zoe",
+          "en": "I agree. Flexibility seems to be the key. Anyway, Tom, your meeting starts in two minutes.",
+          "zh": "同意，灵活才是关键。对了汤姆，你的会两分钟后就开始了。"
+        },
+        {
+          "who": "tom",
+          "en": "What? I'm still in my pyjamas! Where's my shirt?",
+          "zh": "什么？我还穿着睡衣呢！我的衬衫在哪儿？"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "汤姆说在家办公最大的好处是什么？",
+          "options": [
+            "每天省下将近两个小时的路上时间",
+            "可以整天穿睡衣",
+            "老板不会检查他的工作"
+          ],
+          "answer": 0,
+          "whyZh": "汤姆说 \"One big advantage is that I save nearly two hours of travel.\"。",
+          "promptEn": "What does Tom say is a big advantage of working from home?",
+          "optionsEn": [
+            "He saves nearly two hours of travel",
+            "He can wear pyjamas all day",
+            "His boss never checks his work"
+          ]
+        },
+        {
+          "promptZh": "三个人最后得出了什么结论？",
+          "options": [
+            "办公室和在家混合的方式最好",
+            "大家都应该回办公室上班",
+            "在家办公对环境最有利"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"A couple of days in the office for teamwork, and the rest at home\"，佐伊说 \"Flexibility seems to be the key.\"。",
+          "promptEn": "What do the three friends finally agree on?",
+          "optionsEn": [
+            "A mix of office and home is best",
+            "Everyone should go back to the office",
+            "Working from home is best for the environment"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "advantage",
+            "travel"
+          ]
+        },
+        {
+          "line": 9,
+          "blanks": [
+            "environmental",
+            "pollution"
+          ]
+        },
+        {
+          "line": 13,
+          "blanks": [
+            "Flexibility",
+            "key"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I'd say it depends on …",
+          "zh": "被问到“你更喜欢哪个”时，先说“要看情况”，再给出条件，显得思考全面。",
+          "examples": [
+            {
+              "en": "I'd say it depends on the kind of job you do.",
+              "zh": "我觉得要看你做的是哪种工作。"
+            },
+            {
+              "en": "I'd say it depends on how far you live from work.",
+              "zh": "我觉得要看你住得离公司有多远。"
+            },
+            {
+              "en": "I'd say it depends on the person's personality.",
+              "zh": "我觉得要看这个人的性格。"
+            }
+          ]
+        },
+        {
+          "en": "One big advantage is that …",
+          "zh": "介绍某事的主要好处，是雅思口语讲优点的经典开头。",
+          "examples": [
+            {
+              "en": "One big advantage is that you can choose your own hours.",
+              "zh": "一大好处是你可以自己安排时间。"
+            },
+            {
+              "en": "One big advantage is that online classes are cheaper.",
+              "zh": "一大好处是网课更便宜。"
+            },
+            {
+              "en": "One big advantage is that cycling keeps you fit.",
+              "zh": "一大好处是骑车能让你保持健康。"
+            }
+          ]
+        },
+        {
+          "en": "On the other hand, …",
+          "zh": "说完一方面，再转向另一方面，用来平衡观点。",
+          "examples": [
+            {
+              "en": "Big cities have lots of jobs. On the other hand, rent is very high.",
+              "zh": "大城市工作机会多。但另一方面，房租很高。"
+            },
+            {
+              "en": "Phones are useful. On the other hand, they can be a distraction.",
+              "zh": "手机很有用。但另一方面，它也会让人分心。"
+            },
+            {
+              "en": "Online shopping is quick. On the other hand, you can't try things on.",
+              "zh": "网购很快。但另一方面，你没法试穿。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "commute",
+          "zh": "通勤"
+        },
+        {
+          "term": "significant",
+          "zh": "显著的；相当大的"
+        },
+        {
+          "term": "isolated",
+          "zh": "孤立的；孤单的"
+        },
+        {
+          "term": "face to face",
+          "zh": "面对面地"
+        },
+        {
+          "term": "benefit",
+          "zh": "好处"
+        },
+        {
+          "term": "flexibility",
+          "zh": "灵活性"
+        }
+      ],
+      "sceneEn": "In the morning, Tom opens his laptop at the kitchen table in his pyjamas, and Zoe and Arjun chat with him about working from home over breakfast."
+    },
+    {
+      "n": 2,
+      "titleZh": "AI 能帮你写作业吗",
+      "titleEn": "Can AI Do Your Homework?",
+      "level": "L3",
+      "sceneZh": "晚上，佐伊在客厅写论文，阿尔琼建议她用 AI 工具，汤姆也加入了讨论。",
+      "lines": [
+        {
+          "who": "arjun",
+          "en": "Zoe, you've been staring at that essay for an hour. Why not let an AI tool write the first draft?",
+          "zh": "佐伊，你盯着那篇论文一个小时了。干嘛不让 AI 工具帮你写个初稿？"
+        },
+        {
+          "who": "zoe",
+          "en": "Because my university has strict rules. We can use it to check grammar, but not to write whole paragraphs.",
+          "zh": "因为我们学校规定很严。可以用它查语法，但不能让它写整段内容。"
+        },
+        {
+          "who": "tom",
+          "en": "Seems fair. If it writes everything, what are you actually learning?",
+          "zh": "挺合理的。要是全让它写，你到底学到了什么？"
+        },
+        {
+          "who": "arjun",
+          "en": "I see it differently. In my lab we use AI to sort data, and it's incredibly efficient. It saves us weeks.",
+          "zh": "我的看法不一样。我们实验室用 AI 整理数据，效率特别高，能帮我们省下好几周。"
+        },
+        {
+          "who": "zoe",
+          "en": "Sure, but sorting data isn't the same as forming your own argument.",
+          "zh": "是没错，但整理数据和形成自己的论点不是一回事。"
+        },
+        {
+          "who": "tom",
+          "en": "Exactly. At my design company, some people use it for ideas, and to be honest, the results all look the same.",
+          "zh": "就是。我们设计公司有些人用它找灵感，说实话，做出来的东西都长得差不多。"
+        },
+        {
+          "who": "arjun",
+          "en": "That's partly because people don't know how to use it well. It's a tool, like a calculator.",
+          "zh": "那部分是因为大家不会用。它就是个工具，跟计算器一样。"
+        },
+        {
+          "who": "zoe",
+          "en": "I'm not sure that comparison works. A calculator is always right. AI sometimes invents evidence that doesn't exist.",
+          "zh": "我不太确定这个比喻成立。计算器永远是对的，AI 有时候会编出根本不存在的证据。"
+        },
+        {
+          "who": "arjun",
+          "en": "Fair enough. You do have to check everything it says.",
+          "zh": "这倒是。它说的每句话你都得核实。"
+        },
+        {
+          "who": "tom",
+          "en": "What worries me is that young people might stop thinking for themselves.",
+          "zh": "我担心的是，年轻人可能不再自己动脑思考了。"
+        },
+        {
+          "who": "zoe",
+          "en": "Personally, I think the impact depends on the teacher. If tasks are designed well, students still have to think.",
+          "zh": "我个人觉得，影响大小取决于老师。如果作业设计得好，学生还是得动脑。"
+        },
+        {
+          "who": "arjun",
+          "en": "Good point. Maybe schools should teach students how to question AI, not just ban it.",
+          "zh": "说得好。也许学校应该教学生怎么质疑 AI，而不是一禁了之。"
+        },
+        {
+          "who": "tom",
+          "en": "Now that I agree with. Anyway, Zoe, how's the essay going?",
+          "zh": "这点我同意。话说佐伊，论文写得怎么样了？"
+        },
+        {
+          "who": "zoe",
+          "en": "Slowly. But at least every terrible sentence is mine!",
+          "zh": "很慢。不过至少每个烂句子都是我自己写的！"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "佐伊的大学允许学生怎样使用 AI？",
+          "options": [
+            "只能用来检查语法",
+            "可以用来写初稿",
+            "完全不允许使用"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"We can use it to check grammar, but not to write whole paragraphs.\"。",
+          "promptEn": "How does Zoe's university allow students to use AI?",
+          "optionsEn": [
+            "Only to check grammar",
+            "To write the first draft",
+            "Not at all"
+          ]
+        },
+        {
+          "promptZh": "阿尔琼最后建议学校怎么做？",
+          "options": [
+            "教学生如何质疑 AI，而不是简单禁止",
+            "全面禁止学生使用 AI",
+            "让 AI 代替老师批改作业"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"Maybe schools should teach students how to question AI, not just ban it.\"。",
+          "promptEn": "What does Arjun finally suggest schools should do?",
+          "optionsEn": [
+            "Teach students to question AI instead of banning it",
+            "Ban AI for all students",
+            "Let AI mark homework instead of teachers"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 3,
+          "blanks": [
+            "efficient",
+            "weeks"
+          ]
+        },
+        {
+          "line": 7,
+          "blanks": [
+            "calculator",
+            "evidence"
+          ]
+        },
+        {
+          "line": 11,
+          "blanks": [
+            "question",
+            "ban"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I see it differently. …",
+          "zh": "礼貌地表示不同意，然后给出自己的看法，比直接说 \"You're wrong\" 委婉得多。",
+          "examples": [
+            {
+              "en": "I see it differently. I think exams are still useful.",
+              "zh": "我的看法不一样。我觉得考试还是有用的。"
+            },
+            {
+              "en": "I see it differently. Cities can be very friendly places.",
+              "zh": "我的看法不一样。城市也可以很有人情味。"
+            },
+            {
+              "en": "I see it differently. Most teenagers use their phones sensibly.",
+              "zh": "我的看法不一样。大多数青少年用手机挺有分寸的。"
+            }
+          ]
+        },
+        {
+          "en": "I'm not sure that … works / is true.",
+          "zh": "对别人的说法或比喻表示怀疑，语气比较温和。",
+          "examples": [
+            {
+              "en": "I'm not sure that idea works in a big city.",
+              "zh": "我不太确定这个办法在大城市行得通。"
+            },
+            {
+              "en": "I'm not sure that it's true for everyone.",
+              "zh": "我不太确定这对每个人都成立。"
+            },
+            {
+              "en": "I'm not sure that rule works for young children.",
+              "zh": "我不太确定这条规定对小孩子有效。"
+            }
+          ]
+        },
+        {
+          "en": "What worries me is that …",
+          "zh": "说出自己最担心的一点，常用来讨论某件事的坏处。",
+          "examples": [
+            {
+              "en": "What worries me is that children spend too long online.",
+              "zh": "我担心的是孩子们上网时间太长。"
+            },
+            {
+              "en": "What worries me is that rents keep going up.",
+              "zh": "我担心的是房租一直在涨。"
+            },
+            {
+              "en": "What worries me is that small shops are closing.",
+              "zh": "我担心的是小商店正在一家家关门。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "draft",
+          "zh": "草稿；初稿"
+        },
+        {
+          "term": "efficient",
+          "zh": "高效的"
+        },
+        {
+          "term": "argument",
+          "zh": "论点"
+        },
+        {
+          "term": "evidence",
+          "zh": "证据"
+        },
+        {
+          "term": "impact",
+          "zh": "影响"
+        },
+        {
+          "term": "ban",
+          "zh": "禁止"
+        }
+      ],
+      "sceneEn": "In the evening, Zoe is writing an essay in the living room. Arjun suggests she use an AI tool, and Tom joins the discussion."
+    },
+    {
+      "n": 3,
+      "titleZh": "城市还是乡村",
+      "titleEn": "City or Countryside?",
+      "level": "L3",
+      "sceneZh": "梅芙从她住的小镇坐火车来串门，大家在客厅聊起城市生活和乡村生活哪个更好。",
+      "lines": [
+        {
+          "who": "maeve",
+          "en": "It's so good to see you all! The train took ages, but I needed a dose of city life.",
+          "zh": "见到你们真好！火车坐了好久，不过我正需要感受一下城市生活。"
+        },
+        {
+          "who": "tom",
+          "en": "Welcome back, Maeve. Do you ever miss living here, now that you're back in your little town?",
+          "zh": "欢迎回来，梅芙。你回小镇住以后，会想念这里的生活吗？"
+        },
+        {
+          "who": "maeve",
+          "en": "Not really, to be honest. Compared with the city, life there is much slower, and I actually know my neighbours.",
+          "zh": "说实话不怎么想。跟城市比，那里的生活节奏慢多了，而且我真的认识我的邻居。"
+        },
+        {
+          "who": "zoe",
+          "en": "That sounds lovely. In Chengdu, I lived in the same building for ten years and never learned anyone's name.",
+          "zh": "听起来真好。我在成都同一栋楼住了十年，一个邻居的名字都不知道。"
+        },
+        {
+          "who": "arjun",
+          "en": "But cities have far more opportunities. Better jobs, better hospitals, more choice of everything.",
+          "zh": "但城市的机会多得多啊。更好的工作、更好的医院，什么都有更多选择。"
+        },
+        {
+          "who": "maeve",
+          "en": "That's true. The main drawback of my town is that young people leave as soon as they finish school.",
+          "zh": "确实。我们小镇最大的缺点是年轻人一毕业就走了。"
+        },
+        {
+          "who": "tom",
+          "en": "Exactly. There's nothing for them to do on a Friday night apart from the pub.",
+          "zh": "就是嘛。周五晚上除了去酒吧，根本没别的事可做。"
+        },
+        {
+          "who": "maeve",
+          "en": "Hey, the café has quiz nights! But yes, it's hard to keep young people there.",
+          "zh": "喂，我们咖啡馆有知识竞赛之夜好吗！不过没错，很难留住年轻人。"
+        },
+        {
+          "who": "zoe",
+          "en": "When I was a child, my grandparents' village was full of families. Now it's mostly old people.",
+          "zh": "我小时候，爷爷奶奶的村子里全是一家一家的人。现在大多只剩老人了。"
+        },
+        {
+          "who": "arjun",
+          "en": "Same in India. People move to cities for work, and the villages slowly empty.",
+          "zh": "印度也一样。人们去城市找工作，村子慢慢就空了。"
+        },
+        {
+          "who": "tom",
+          "en": "Could remote work change that? If you can work online, you could live anywhere.",
+          "zh": "远程工作能改变这种情况吗？如果能在网上工作，住哪儿都行。"
+        },
+        {
+          "who": "maeve",
+          "en": "It's already happening a bit. Two new families moved to our town last year, both working online.",
+          "zh": "已经有点苗头了。去年我们镇搬来了两户新人家，都是在网上工作的。"
+        },
+        {
+          "who": "zoe",
+          "en": "If the connection's good enough, I can imagine that becoming a real alternative.",
+          "zh": "如果网络够好，我能想象这会成为一个真正的替代选择。"
+        },
+        {
+          "who": "arjun",
+          "en": "Maybe. But personally, I'd still choose the city. I can't live more than ten minutes from good food.",
+          "zh": "也许吧。不过我个人还是选城市。我没法住在离美食超过十分钟的地方。"
+        },
+        {
+          "who": "maeve",
+          "en": "Spoken like a true city boy! Right, who's taking me for dinner, then?",
+          "zh": "真是地道的城市男孩！好啦，那谁带我去吃晚饭？"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "梅芙说她的小镇最大的缺点是什么？",
+          "options": [
+            "年轻人一毕业就离开",
+            "火车太慢",
+            "没有咖啡馆"
+          ],
+          "answer": 0,
+          "whyZh": "梅芙说 \"The main drawback of my town is that young people leave as soon as they finish school.\"。",
+          "promptEn": "What does Maeve say is the main drawback of her town?",
+          "optionsEn": [
+            "Young people leave after finishing school",
+            "The trains are too slow",
+            "There are no cafés"
+          ]
+        },
+        {
+          "promptZh": "去年梅芙的小镇有什么变化？",
+          "options": [
+            "搬来了两户在网上工作的新家庭",
+            "开了一家新医院",
+            "很多老人搬去了城市"
+          ],
+          "answer": 0,
+          "whyZh": "梅芙说 \"Two new families moved to our town last year, both working online.\"。",
+          "promptEn": "What changed in Maeve's town last year?",
+          "optionsEn": [
+            "Two families who work online moved there",
+            "A new hospital opened",
+            "Many old people moved to the city"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "slower",
+            "neighbours"
+          ]
+        },
+        {
+          "line": 5,
+          "blanks": [
+            "drawback",
+            "leave"
+          ]
+        },
+        {
+          "line": 12,
+          "blanks": [
+            "imagine",
+            "alternative"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "Compared with …, …",
+          "zh": "把两样东西放在一起比较，雅思口语第三部分讨论“过去与现在”“城市与乡村”时很常用。",
+          "examples": [
+            {
+              "en": "Compared with the city, the countryside is much quieter.",
+              "zh": "跟城市比，乡村安静得多。"
+            },
+            {
+              "en": "Compared with ten years ago, phones are far cheaper now.",
+              "zh": "跟十年前比，现在的手机便宜多了。"
+            },
+            {
+              "en": "Compared with trains, buses are slower but cheaper.",
+              "zh": "跟火车比，大巴更慢但更便宜。"
+            }
+          ]
+        },
+        {
+          "en": "The main drawback of … is that …",
+          "zh": "指出某事最大的缺点，与 \"One big advantage is that …\" 正好相对。",
+          "examples": [
+            {
+              "en": "The main drawback of city life is that it's expensive.",
+              "zh": "城市生活最大的缺点是太贵。"
+            },
+            {
+              "en": "The main drawback of online classes is that you feel lonely.",
+              "zh": "网课最大的缺点是让人觉得孤单。"
+            },
+            {
+              "en": "The main drawback of my job is that the hours are long.",
+              "zh": "我的工作最大的缺点是工作时间太长。"
+            }
+          ]
+        },
+        {
+          "en": "When I was a child, … Now …",
+          "zh": "对比过去和现在，用自己的经历做例子，让回答更有说服力。",
+          "examples": [
+            {
+              "en": "When I was a child, we played outside. Now kids play on screens.",
+              "zh": "我小时候，我们在外面玩。现在孩子们都玩屏幕。"
+            },
+            {
+              "en": "When I was a child, few people had cars. Now almost every family has one.",
+              "zh": "我小时候很少有人有车。现在几乎家家都有。"
+            },
+            {
+              "en": "When I was a child, we wrote letters. Now we just send messages.",
+              "zh": "我小时候我们写信。现在只发消息了。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "opportunity",
+          "zh": "机会"
+        },
+        {
+          "term": "drawback",
+          "zh": "缺点"
+        },
+        {
+          "term": "neighbour",
+          "zh": "邻居"
+        },
+        {
+          "term": "remote work",
+          "zh": "远程工作"
+        },
+        {
+          "term": "alternative",
+          "zh": "替代选择"
+        },
+        {
+          "term": "a dose of",
+          "zh": "少量的；一点儿"
+        }
+      ],
+      "sceneEn": "Maeve comes by train from her small town to visit, and everyone talks in the living room about whether city or country life is better."
+    },
+    {
+      "n": 4,
+      "titleZh": "一个杯子能改变什么",
+      "titleEn": "Does One Cup Matter?",
+      "level": "L3",
+      "sceneZh": "佐伊在回收箱里又发现了汤姆的外卖咖啡杯，三人聊起日常小习惯对环境到底有没有影响。",
+      "lines": [
+        {
+          "who": "zoe",
+          "en": "Tom, there are three takeaway coffee cups in the recycling again. You know most of them can't actually be recycled?",
+          "zh": "汤姆，回收箱里又有三个外卖咖啡杯。你知道大部分这种杯子其实没法回收吗？"
+        },
+        {
+          "who": "tom",
+          "en": "Really? I thought putting them in the right bin was enough.",
+          "zh": "真的吗？我以为扔对垃圾桶就行了。"
+        },
+        {
+          "who": "arjun",
+          "en": "Sadly not. They've got a thin plastic layer inside, so they usually end up as rubbish.",
+          "zh": "可惜不行。杯子里面有一层薄薄的塑料，所以最后通常都成了垃圾。"
+        },
+        {
+          "who": "tom",
+          "en": "Fine, I'll bring my own cup. But honestly, does one person's cup make any difference?",
+          "zh": "好吧，我自己带杯子。但说真的，一个人的杯子能有什么影响？"
+        },
+        {
+          "who": "zoe",
+          "en": "On its own, maybe not. But if millions of people do the same thing, the effect adds up.",
+          "zh": "单看一个人也许没有。但如果几百万人都这么做，效果就累积起来了。"
+        },
+        {
+          "who": "arjun",
+          "en": "I partly agree. Small habits matter, but the biggest impact comes from governments and big companies.",
+          "zh": "我部分同意。小习惯有用，但最大的影响来自政府和大公司。"
+        },
+        {
+          "who": "tom",
+          "en": "That's what I think too. Why should I feel guilty when factories produce so much more waste?",
+          "zh": "我也这么想。工厂产生的垃圾多得多，我凭什么要内疚？"
+        },
+        {
+          "who": "zoe",
+          "en": "I don't think it has to be one or the other. Our choices also send a message to companies about what we want.",
+          "zh": "我觉得不必二选一。我们的选择也在告诉企业我们想要什么。"
+        },
+        {
+          "who": "arjun",
+          "en": "That's a good way of looking at it. If nobody buys plastic bottles, shops will stop selling them.",
+          "zh": "这个角度不错。如果没人买塑料瓶装水，商店就不会再卖了。"
+        },
+        {
+          "who": "tom",
+          "en": "OK, but sustainable stuff is often more expensive. Not everyone can afford it.",
+          "zh": "好吧，但环保的东西往往更贵，不是每个人都买得起。"
+        },
+        {
+          "who": "zoe",
+          "en": "That's true for some things. But a lot of green habits actually save money, like cooking at home or cycling.",
+          "zh": "有些东西确实是。但很多环保习惯其实能省钱，比如在家做饭或者骑车。"
+        },
+        {
+          "who": "arjun",
+          "en": "And wasting less food. Apparently about a third of food is thrown away.",
+          "zh": "还有少浪费食物。据说大约三分之一的食物都被扔掉了。"
+        },
+        {
+          "who": "tom",
+          "en": "A third? That's shocking. All right, I'm convinced. Reusable cup from tomorrow.",
+          "zh": "三分之一？太惊人了。好吧，我被说服了。从明天起用可重复使用的杯子。"
+        },
+        {
+          "who": "zoe",
+          "en": "Great. And maybe you could start by washing the ones in the sink?",
+          "zh": "太好了。那你要不要先把水槽里那些杯子洗了？"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "为什么那些外卖咖啡杯通常没法回收？",
+          "options": [
+            "杯子里面有一层薄塑料",
+            "汤姆扔错了垃圾桶",
+            "杯子里还有咖啡"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"They've got a thin plastic layer inside, so they usually end up as rubbish.\"。",
+          "promptEn": "Why can't the takeaway cups usually be recycled?",
+          "optionsEn": [
+            "They have a thin plastic layer inside",
+            "Tom used the wrong bin",
+            "There is still coffee in them"
+          ]
+        },
+        {
+          "promptZh": "汤姆最后决定做什么？",
+          "options": [
+            "从明天起用可重复使用的杯子",
+            "不再喝咖啡",
+            "每天骑车上班"
+          ],
+          "answer": 0,
+          "whyZh": "汤姆说 \"All right, I'm convinced. Reusable cup from tomorrow.\"。",
+          "promptEn": "What does Tom finally decide to do?",
+          "optionsEn": [
+            "Use a reusable cup from tomorrow",
+            "Stop drinking coffee",
+            "Cycle to work every day"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "plastic",
+            "layer"
+          ]
+        },
+        {
+          "line": 5,
+          "blanks": [
+            "habits",
+            "governments"
+          ]
+        },
+        {
+          "line": 11,
+          "blanks": [
+            "third",
+            "thrown"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I partly agree. …, but …",
+          "zh": "只同意对方的一部分，再补充自己的保留意见，是雅思口语里很自然的“部分同意”说法。",
+          "examples": [
+            {
+              "en": "I partly agree. Phones are useful, but we use them too much.",
+              "zh": "我部分同意。手机很有用，但我们用得太多了。"
+            },
+            {
+              "en": "I partly agree. Exams are stressful, but they're fair.",
+              "zh": "我部分同意。考试压力大，但很公平。"
+            },
+            {
+              "en": "I partly agree. Tourism brings money, but it also brings crowds.",
+              "zh": "我部分同意。旅游带来钱，但也带来人潮。"
+            }
+          ]
+        },
+        {
+          "en": "I don't think it has to be … or …",
+          "zh": "反对“非此即彼”的说法，指出两者可以兼顾。",
+          "examples": [
+            {
+              "en": "I don't think it has to be work or family. You can have both.",
+              "zh": "我觉得不必在工作和家庭之间二选一，两者可以兼得。"
+            },
+            {
+              "en": "I don't think it has to be city or country. Some towns offer both.",
+              "zh": "我觉得不必在城市和乡村之间二选一，有些小镇两者兼具。"
+            },
+            {
+              "en": "I don't think it has to be books or screens. Each has its place.",
+              "zh": "我觉得不必在书和屏幕之间二选一，各有各的用处。"
+            }
+          ]
+        },
+        {
+          "en": "That's a good way of looking at it.",
+          "zh": "肯定对方提出了一个好角度，然后可以接着补充自己的想法。",
+          "examples": [
+            {
+              "en": "That's a good way of looking at it. I'd never thought of that.",
+              "zh": "这个角度不错，我从没想过。"
+            },
+            {
+              "en": "That's a good way of looking at it. It makes me feel better.",
+              "zh": "这么看挺好的，让我心里舒服多了。"
+            },
+            {
+              "en": "That's a good way of looking at it, actually.",
+              "zh": "其实这个角度挺好的。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "recycle",
+          "zh": "回收利用"
+        },
+        {
+          "term": "layer",
+          "zh": "层"
+        },
+        {
+          "term": "add up",
+          "zh": "累积起来"
+        },
+        {
+          "term": "sustainable",
+          "zh": "可持续的；环保的"
+        },
+        {
+          "term": "afford",
+          "zh": "负担得起"
+        },
+        {
+          "term": "reusable",
+          "zh": "可重复使用的"
+        }
+      ],
+      "sceneEn": "Zoe finds Tom's takeaway coffee cups in the recycling again, and the three discuss whether small daily habits really affect the environment."
+    },
+    {
+      "n": 5,
+      "titleZh": "放下手机",
+      "titleEn": "Phones in the Fruit Bowl",
+      "level": "L3",
+      "sceneZh": "周五电影夜，梅芙发现大家都在低头看手机，于是聊起社交媒体对注意力的影响。",
+      "lines": [
+        {
+          "who": "maeve",
+          "en": "Hang on, is anyone actually watching this film? You've all been on your phones for twenty minutes.",
+          "zh": "等一下，有人真的在看这部电影吗？你们都盯着手机二十分钟了。"
+        },
+        {
+          "who": "tom",
+          "en": "Guilty. I was just checking one message, and then I somehow ended up watching cooking videos.",
+          "zh": "我认罪。我本来只是看一条消息，结果不知怎么就刷起了做饭视频。"
+        },
+        {
+          "who": "zoe",
+          "en": "Same here. These apps are designed to keep us scrolling. It's not really our fault.",
+          "zh": "我也是。这些应用本来就是设计来让我们一直刷下去的，不全怪我们。"
+        },
+        {
+          "who": "arjun",
+          "en": "Partly true, but we still choose to pick them up. Nobody forces us.",
+          "zh": "部分是这样，但拿起手机还是我们自己选的，没人逼我们。"
+        },
+        {
+          "who": "maeve",
+          "en": "I read that the average person checks their phone over a hundred times a day.",
+          "zh": "我看到过，普通人一天要看一百多次手机。"
+        },
+        {
+          "who": "tom",
+          "en": "That doesn't surprise me at all. I can't even wait for the kettle to boil without looking at mine.",
+          "zh": "我一点都不意外。我连等水烧开都忍不住要看手机。"
+        },
+        {
+          "who": "zoe",
+          "en": "What I've noticed is that I can't read long articles any more. After two paragraphs, my mind wanders.",
+          "zh": "我发现我现在读不了长文章了。读两段就开始走神。"
+        },
+        {
+          "who": "arjun",
+          "en": "To be fair, social media has real benefits too. I keep in touch with my family in India every day.",
+          "zh": "说句公道话，社交媒体也有实实在在的好处。我每天都靠它和印度的家人保持联系。"
+        },
+        {
+          "who": "maeve",
+          "en": "Absolutely. And small businesses like our café get most of their customers through it.",
+          "zh": "没错。像我们咖啡馆这样的小店，大部分顾客都是通过它来的。"
+        },
+        {
+          "who": "zoe",
+          "en": "So the problem isn't the apps themselves, it's how much we use them.",
+          "zh": "所以问题不在应用本身，而在我们用得有多频繁。"
+        },
+        {
+          "who": "tom",
+          "en": "Then what's the solution? Delete everything and move to a cave?",
+          "zh": "那怎么解决？全删了然后搬进山洞？"
+        },
+        {
+          "who": "maeve",
+          "en": "Nothing that extreme! At the café, we've got a basket by the door where people can leave their phones.",
+          "zh": "用不着那么极端！我们咖啡馆门口放了个篮子，大家可以把手机放进去。"
+        },
+        {
+          "who": "arjun",
+          "en": "Do people really do that?",
+          "zh": "真有人这么做吗？"
+        },
+        {
+          "who": "maeve",
+          "en": "More than you'd expect. They say the conversation feels completely different.",
+          "zh": "比你想的多。他们说聊天的感觉完全不一样了。"
+        },
+        {
+          "who": "zoe",
+          "en": "Let's try it tonight. Phones in the fruit bowl until the film ends.",
+          "zh": "我们今晚也试试吧。电影结束前，手机都放进水果碗里。"
+        },
+        {
+          "who": "tom",
+          "en": "Fine, but if it's boring, I'm blaming you.",
+          "zh": "行，不过要是电影无聊，我就怪你。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "佐伊注意到自己有什么变化？",
+          "options": [
+            "读不了长文章，两段之后就走神",
+            "每天看一百多次手机",
+            "只想看做饭视频"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"I can't read long articles any more. After two paragraphs, my mind wanders.\"。",
+          "promptEn": "What change has Zoe noticed in herself?",
+          "optionsEn": [
+            "She can't read long articles without her mind wandering",
+            "She checks her phone over a hundred times a day",
+            "She only wants to watch cooking videos"
+          ]
+        },
+        {
+          "promptZh": "梅芙的咖啡馆用什么办法让顾客少看手机？",
+          "options": [
+            "门口放一个篮子让顾客放手机",
+            "关掉店里的无线网络",
+            "禁止顾客带手机进店"
+          ],
+          "answer": 0,
+          "whyZh": "梅芙说 \"we've got a basket by the door where people can leave their phones.\"。",
+          "promptEn": "What does Maeve's café do to help customers use their phones less?",
+          "optionsEn": [
+            "It has a basket by the door for phones",
+            "It turns off the Wi-Fi",
+            "It doesn't allow phones inside"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "designed",
+            "scrolling"
+          ]
+        },
+        {
+          "line": 7,
+          "blanks": [
+            "benefits",
+            "touch"
+          ]
+        },
+        {
+          "line": 11,
+          "blanks": [
+            "extreme",
+            "basket"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "What I've noticed is that …",
+          "zh": "用自己观察到的现象作为例子来支持观点，让回答更具体。",
+          "examples": [
+            {
+              "en": "What I've noticed is that kids read less than before.",
+              "zh": "我注意到孩子们读书比以前少了。"
+            },
+            {
+              "en": "What I've noticed is that more people cycle to work now.",
+              "zh": "我注意到现在骑车上班的人更多了。"
+            },
+            {
+              "en": "What I've noticed is that prices go up every year.",
+              "zh": "我注意到物价每年都在涨。"
+            }
+          ]
+        },
+        {
+          "en": "To be fair, …",
+          "zh": "在批评之后，公平地承认另一面的优点，让观点更平衡。",
+          "examples": [
+            {
+              "en": "To be fair, video games can teach teamwork.",
+              "zh": "说句公道话，电子游戏也能教人团队合作。"
+            },
+            {
+              "en": "To be fair, the city does have good hospitals.",
+              "zh": "说句公道话，城市确实有好医院。"
+            },
+            {
+              "en": "To be fair, exams are the same for everyone.",
+              "zh": "说句公道话，考试对每个人都一样。"
+            }
+          ]
+        },
+        {
+          "en": "So the problem isn't …, it's …",
+          "zh": "总结讨论，指出问题的真正所在。",
+          "examples": [
+            {
+              "en": "So the problem isn't the money, it's the time.",
+              "zh": "所以问题不是钱，是时间。"
+            },
+            {
+              "en": "So the problem isn't cars, it's how many there are.",
+              "zh": "所以问题不在车本身，而在车太多了。"
+            },
+            {
+              "en": "So the problem isn't the job, it's the long hours.",
+              "zh": "所以问题不在工作本身，而在工作时间太长。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "scroll",
+          "zh": "滑动浏览；刷（手机）"
+        },
+        {
+          "term": "average",
+          "zh": "普通的；平均的"
+        },
+        {
+          "term": "mind wanders",
+          "zh": "走神"
+        },
+        {
+          "term": "keep in touch",
+          "zh": "保持联系"
+        },
+        {
+          "term": "extreme",
+          "zh": "极端的"
+        },
+        {
+          "term": "guilty",
+          "zh": "有罪的；内疚的"
+        }
+      ],
+      "sceneEn": "On Friday film night, Maeve notices everyone is looking at their phones, and they talk about how social media affects attention."
+    },
+    {
+      "n": 6,
+      "titleZh": "考试还是项目",
+      "titleEn": "Exams or Projects?",
+      "level": "L3",
+      "sceneZh": "佐伊考完一场三小时的考试回到家，室友们聊起考试和小组项目哪种评估方式更好。",
+      "lines": [
+        {
+          "who": "tom",
+          "en": "How did the exam go, Zoe? You look exhausted.",
+          "zh": "考得怎么样，佐伊？你看起来累坏了。"
+        },
+        {
+          "who": "zoe",
+          "en": "Three hours, five essays, no breaks. My hand still hurts. I prefer group projects, to be honest.",
+          "zh": "三个小时，五篇论述，没有休息。我的手还疼呢。说实话，我更喜欢小组项目。"
+        },
+        {
+          "who": "arjun",
+          "en": "Really? I'm the opposite. With exams, at least you know exactly what you're being tested on.",
+          "zh": "真的吗？我正好相反。考试的话，至少你清楚知道考的是什么。"
+        },
+        {
+          "who": "tom",
+          "en": "And nobody else can ruin your mark. In my last group project, one guy did absolutely nothing.",
+          "zh": "而且没人能拖累你的分数。我上次做小组项目，有个家伙什么都没干。"
+        },
+        {
+          "who": "zoe",
+          "en": "That does happen. But projects are closer to real work. Nobody at your company gives you a three-hour exam.",
+          "zh": "这种事确实有。但项目更接近真实工作，公司里可没人让你考三个小时的试。"
+        },
+        {
+          "who": "arjun",
+          "en": "True, but exams show what you can do under pressure, and that's a skill as well.",
+          "zh": "没错，但考试能看出你在压力下的表现，这也是一种能力。"
+        },
+        {
+          "who": "tom",
+          "en": "What was it like in China? I've heard exams are a huge deal there.",
+          "zh": "在中国是什么样的？我听说考试在那边是件天大的事。"
+        },
+        {
+          "who": "zoe",
+          "en": "They are. The university entrance exam basically decides your future, so students study for years.",
+          "zh": "是的。高考基本决定了你的未来，所以学生要准备好多年。"
+        },
+        {
+          "who": "arjun",
+          "en": "It's similar in India. One exam can matter more than everything else you've done.",
+          "zh": "印度也差不多。一场考试可能比你做过的所有其他事都重要。"
+        },
+        {
+          "who": "tom",
+          "en": "That sounds incredibly stressful. Is there any evidence it actually works?",
+          "zh": "听起来压力超级大。有证据表明这种方式真的有效吗？"
+        },
+        {
+          "who": "zoe",
+          "en": "In some ways, yes. It's fair, because everyone takes the same test. But it rewards memorising more than creativity.",
+          "zh": "在某些方面是有效的。它很公平，因为大家考同一张卷子。但它更奖励死记硬背，而不是创造力。"
+        },
+        {
+          "who": "arjun",
+          "en": "Ideally, there should be a balance. Exams for basic knowledge, projects for applying it.",
+          "zh": "理想情况下应该平衡一下。考试考基础知识，项目考怎么运用。"
+        },
+        {
+          "who": "tom",
+          "en": "That makes sense. Though I'd add a rule: anyone who doesn't help in a group gets zero.",
+          "zh": "有道理。不过我要加一条规定：小组里不出力的人得零分。"
+        },
+        {
+          "who": "zoe",
+          "en": "Ha! I'd vote for that. Now, can someone please make me a cup of tea?",
+          "zh": "哈！我投赞成票。现在，谁能帮我泡杯茶吗？"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "佐伊为什么更喜欢小组项目？",
+          "options": [
+            "项目更接近真实的工作",
+            "项目比考试容易",
+            "她不喜欢一个人学习"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"But projects are closer to real work.\"。",
+          "promptEn": "Why does Zoe prefer group projects?",
+          "optionsEn": [
+            "They are closer to real work",
+            "They are easier than exams",
+            "She doesn't like studying alone"
+          ]
+        },
+        {
+          "promptZh": "阿尔琼认为理想的评估方式是什么？",
+          "options": [
+            "考试和项目相结合",
+            "只用考试",
+            "只用小组项目"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"Ideally, there should be a balance. Exams for basic knowledge, projects for applying it.\"。",
+          "promptEn": "What does Arjun think is the ideal way to assess students?",
+          "optionsEn": [
+            "A balance of exams and projects",
+            "Exams only",
+            "Group projects only"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 5,
+          "blanks": [
+            "pressure",
+            "skill"
+          ]
+        },
+        {
+          "line": 7,
+          "blanks": [
+            "entrance",
+            "decides"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "rewards",
+            "creativity"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I'm the opposite. …",
+          "zh": "表示自己的情况或喜好和对方正好相反，然后说明原因。",
+          "examples": [
+            {
+              "en": "I'm the opposite. I study better in the morning.",
+              "zh": "我正好相反，我早上学习效率更高。"
+            },
+            {
+              "en": "I'm the opposite. I love busy cities.",
+              "zh": "我正好相反，我喜欢热闹的城市。"
+            },
+            {
+              "en": "I'm the opposite. I'd rather work alone.",
+              "zh": "我正好相反，我宁愿一个人干活。"
+            }
+          ]
+        },
+        {
+          "en": "In some ways, yes. …",
+          "zh": "回答“是不是”的问题时，表示“部分是”，接着说明哪些方面是、哪些不是。",
+          "examples": [
+            {
+              "en": "In some ways, yes. But it depends on the school.",
+              "zh": "在某些方面是的，但要看是哪所学校。"
+            },
+            {
+              "en": "In some ways, yes. Life is easier, but it's also lonelier.",
+              "zh": "在某些方面是的。生活更方便了，但也更孤单了。"
+            },
+            {
+              "en": "In some ways, yes. Prices are higher, but wages are too.",
+              "zh": "在某些方面是的。物价更高了，但工资也涨了。"
+            }
+          ]
+        },
+        {
+          "en": "Ideally, there should be …",
+          "zh": "描述理想状态或提出建议，常用于回答“应该怎样改进”。",
+          "examples": [
+            {
+              "en": "Ideally, there should be more parks in every city.",
+              "zh": "理想情况下，每个城市都该有更多公园。"
+            },
+            {
+              "en": "Ideally, there should be free lunches at school.",
+              "zh": "理想情况下，学校应该提供免费午餐。"
+            },
+            {
+              "en": "Ideally, there should be fewer cars in the centre.",
+              "zh": "理想情况下，市中心的车应该少一些。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "under pressure",
+          "zh": "在压力下"
+        },
+        {
+          "term": "entrance exam",
+          "zh": "入学考试"
+        },
+        {
+          "term": "evidence",
+          "zh": "证据"
+        },
+        {
+          "term": "reward",
+          "zh": "奖励；回报"
+        },
+        {
+          "term": "memorise",
+          "zh": "记住；背诵"
+        },
+        {
+          "term": "creativity",
+          "zh": "创造力"
+        }
+      ],
+      "sceneEn": "Zoe comes home after a three-hour exam, and the flatmates discuss whether exams or group projects are a better way to assess students."
+    },
+    {
+      "n": 7,
+      "titleZh": "游客来了",
+      "titleEn": "When the Tourists Came",
+      "level": "L3",
+      "sceneZh": "梅芙的小镇因为一部电视剧突然出名，周末挤满游客。她来做客时，大家讨论旅游业对小镇的利与弊。",
+      "lines": [
+        {
+          "who": "maeve",
+          "en": "You won't believe it. Since that TV show was filmed in our town, we've had coach loads of tourists every weekend.",
+          "zh": "你们肯定不信。自从那部电视剧在我们镇上拍了以后，每个周末都有一大巴一大巴的游客。"
+        },
+        {
+          "who": "tom",
+          "en": "That must be brilliant for the café, surely?",
+          "zh": "那对咖啡馆来说肯定是好事吧？"
+        },
+        {
+          "who": "maeve",
+          "en": "Financially, yes. We've doubled our takings. But there's a downside. Locals can't find a table any more.",
+          "zh": "从收入上看是的，营业额翻了一倍。但也有坏处，本地人现在都找不到座位了。"
+        },
+        {
+          "who": "zoe",
+          "en": "That happened in my hometown too. An old street became famous online, and now it's full of souvenir shops.",
+          "zh": "我家乡也发生过这种事。一条老街在网上火了，现在全是卖纪念品的店。"
+        },
+        {
+          "who": "arjun",
+          "en": "But tourism creates jobs, doesn't it? Without it, a lot of small towns would struggle.",
+          "zh": "但旅游业能创造就业，不是吗？没有它，很多小镇日子会很难过。"
+        },
+        {
+          "who": "maeve",
+          "en": "That's a fair point. My cousin got a job as a tour guide, and she'd been unemployed for a year.",
+          "zh": "说得有道理。我表妹找了份导游的工作，她之前失业了一年。"
+        },
+        {
+          "who": "zoe",
+          "en": "The problem is that most of the money doesn't stay local. Big hotel chains take a large share.",
+          "zh": "问题是大部分钱并没有留在当地，大型连锁酒店拿走了一大块。"
+        },
+        {
+          "who": "tom",
+          "en": "And house prices go up, because people buy homes to rent to tourists.",
+          "zh": "而且房价会涨，因为有人买房子专门租给游客。"
+        },
+        {
+          "who": "maeve",
+          "en": "Exactly. A friend of mine had to move out because her landlord wanted to rent the flat by the night.",
+          "zh": "没错。我一个朋友就被迫搬走了，因为房东想把公寓按晚出租。"
+        },
+        {
+          "who": "arjun",
+          "en": "So how do you get the benefits without losing the town's character?",
+          "zh": "那怎么才能既得到好处，又不失去小镇原本的特色呢？"
+        },
+        {
+          "who": "zoe",
+          "en": "Some places limit the number of visitors, or charge a small tourist tax to pay for cleaning and roads.",
+          "zh": "有些地方会限制游客数量，或者收一点旅游税，用来支付清洁和修路的费用。"
+        },
+        {
+          "who": "maeve",
+          "en": "Our council is discussing that now. Some people worry it'll scare visitors away, though.",
+          "zh": "我们镇议会正在讨论这件事。不过有人担心这会把游客吓跑。"
+        },
+        {
+          "who": "tom",
+          "en": "I doubt a couple of euros would stop anyone. It's less than a coffee.",
+          "zh": "我不信区区几欧元能挡住谁，比一杯咖啡还便宜。"
+        },
+        {
+          "who": "maeve",
+          "en": "Not less than my coffee! But seriously, I think it's worth a try.",
+          "zh": "可不比我家的咖啡便宜！不过说真的，我觉得值得一试。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "那部电视剧给梅芙的咖啡馆带来了什么变化？",
+          "options": [
+            "营业额翻倍，但本地人找不到座位",
+            "顾客变少了，生意很差",
+            "咖啡馆被改成了纪念品店"
+          ],
+          "answer": 0,
+          "whyZh": "梅芙说 \"We've doubled our takings. But there's a downside. Locals can't find a table any more.\"。",
+          "promptEn": "How has the TV show changed Maeve's café?",
+          "optionsEn": [
+            "Takings have doubled, but locals can't get a table",
+            "There are fewer customers and business is bad",
+            "The café has become a souvenir shop"
+          ]
+        },
+        {
+          "promptZh": "佐伊提到了哪些地方采取的办法？",
+          "options": [
+            "限制游客数量或收取少量旅游税",
+            "禁止游客周末来访",
+            "关闭所有连锁酒店"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"Some places limit the number of visitors, or charge a small tourist tax\"。",
+          "promptEn": "What solution does Zoe mention that some places use?",
+          "optionsEn": [
+            "Limiting visitors or charging a small tourist tax",
+            "Not allowing visitors at weekends",
+            "Closing all hotel chains"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "doubled",
+            "downside"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "local",
+            "share"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "limit",
+            "tax"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "The problem is that …",
+          "zh": "直接指出问题所在，常用于讨论某事的弊端。",
+          "examples": [
+            {
+              "en": "The problem is that rents are too high for young people.",
+              "zh": "问题是房租对年轻人来说太高了。"
+            },
+            {
+              "en": "The problem is that buses don't run at night.",
+              "zh": "问题是晚上没有公交车。"
+            },
+            {
+              "en": "The problem is that nobody wants to pay more.",
+              "zh": "问题是没人愿意多花钱。"
+            }
+          ]
+        },
+        {
+          "en": "That's a fair point. …",
+          "zh": "承认对方说得有道理，然后可以补充例子或者转折。",
+          "examples": [
+            {
+              "en": "That's a fair point. I hadn't thought about the cost.",
+              "zh": "说得有道理，我没想到成本问题。"
+            },
+            {
+              "en": "That's a fair point. Older people might find it hard.",
+              "zh": "有道理，老年人可能会觉得很难。"
+            },
+            {
+              "en": "That's a fair point, but there are other options.",
+              "zh": "说得有道理，不过还有别的选择。"
+            }
+          ]
+        },
+        {
+          "en": "I doubt (that) …",
+          "zh": "表示怀疑某事会发生或成立，比 \"I don't think\" 语气更强。",
+          "examples": [
+            {
+              "en": "I doubt that cars will disappear soon.",
+              "zh": "我不太相信汽车很快就会消失。"
+            },
+            {
+              "en": "I doubt many people would pay for that.",
+              "zh": "我怀疑没多少人愿意为那个付钱。"
+            },
+            {
+              "en": "I doubt the rule will change anything.",
+              "zh": "我怀疑这条规定能改变什么。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "takings",
+          "zh": "（店铺的）营业收入"
+        },
+        {
+          "term": "downside",
+          "zh": "缺点；不利之处"
+        },
+        {
+          "term": "souvenir",
+          "zh": "纪念品"
+        },
+        {
+          "term": "unemployed",
+          "zh": "失业的"
+        },
+        {
+          "term": "character",
+          "zh": "特色；风貌"
+        },
+        {
+          "term": "tourist tax",
+          "zh": "旅游税"
+        },
+        {
+          "term": "landlord",
+          "zh": "房东"
+        }
+      ],
+      "sceneEn": "Maeve's town has suddenly become famous because of a TV show and is full of tourists at weekends. When she visits, everyone discusses the pros and cons of tourism for a small town."
+    },
+    {
+      "n": 8,
+      "titleZh": "买车还是坐公交",
+      "titleEn": "Car or Bus?",
+      "level": "L3",
+      "sceneZh": "公交车又晚点了，汤姆气呼呼地说想买车，佐伊和阿尔琼跟他算了一笔账。",
+      "lines": [
+        {
+          "who": "tom",
+          "en": "I'm seriously thinking about buying a car. The bus was forty minutes late again this morning.",
+          "zh": "我在认真考虑买辆车。今天早上公交车又晚了四十分钟。"
+        },
+        {
+          "who": "arjun",
+          "en": "A car? In this city? You'll spend more time looking for parking than driving.",
+          "zh": "买车？在这座城市？你找车位的时间会比开车的时间还长。"
+        },
+        {
+          "who": "tom",
+          "en": "Maybe, but at least I'd be in control. With the bus, I never know when it's coming.",
+          "zh": "也许吧，但至少一切由我掌控。坐公交我永远不知道车什么时候来。"
+        },
+        {
+          "who": "zoe",
+          "en": "That's why I love the metro back home. Trains every three minutes, and it's incredibly cheap.",
+          "zh": "所以我才喜欢我老家的地铁。三分钟一班，而且特别便宜。"
+        },
+        {
+          "who": "arjun",
+          "en": "The difference is that your city invested heavily in it. Here, they've cut bus routes to save money.",
+          "zh": "区别在于你们城市在地铁上投入了大量资金。这里为了省钱，把公交线路都砍了。"
+        },
+        {
+          "who": "tom",
+          "en": "Exactly. If the government wants people to leave their cars at home, public transport has to be reliable.",
+          "zh": "就是。如果政府希望大家把车留在家里，公共交通就得靠谱才行。"
+        },
+        {
+          "who": "zoe",
+          "en": "I agree. But think about the costs of a car: insurance, fuel, repairs. It's far more expensive in the long run.",
+          "zh": "我同意。但想想养车的成本：保险、油费、维修。从长远看要贵得多。"
+        },
+        {
+          "who": "tom",
+          "en": "I hadn't really added it all up. How much are we talking about?",
+          "zh": "我还真没算过总账。大概要多少钱？"
+        },
+        {
+          "who": "arjun",
+          "en": "Easily a few thousand pounds a year. And that's before parking fines.",
+          "zh": "一年轻轻松松几千英镑，这还没算停车罚单。"
+        },
+        {
+          "who": "zoe",
+          "en": "Plus, if everyone drives, the roads get jammed and the air gets worse. It isn't sustainable.",
+          "zh": "而且如果人人都开车，路会堵死，空气也会变差。这不可持续。"
+        },
+        {
+          "who": "tom",
+          "en": "OK, OK. What would you do, then?",
+          "zh": "好啦好啦。那你们会怎么做？"
+        },
+        {
+          "who": "arjun",
+          "en": "If I were you, I'd get a bike. It's quicker than the bus for short trips, and it's free.",
+          "zh": "我要是你，就买辆自行车。短途比公交快，还不花钱。"
+        },
+        {
+          "who": "zoe",
+          "en": "And you'd get some exercise. You keep saying you want to get fit.",
+          "zh": "还能顺便锻炼身体。你不是一直说想练得健康点吗？"
+        },
+        {
+          "who": "tom",
+          "en": "Fine. But if it rains every day, I'm buying that car.",
+          "zh": "行吧。但要是天天下雨，我就去买那辆车。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "汤姆为什么想买车？",
+          "options": [
+            "公交车又晚了四十分钟",
+            "他找到了一个便宜的车位",
+            "他想周末去乡下"
+          ],
+          "answer": 0,
+          "whyZh": "汤姆说 \"The bus was forty minutes late again this morning.\"。",
+          "promptEn": "Why is Tom thinking about buying a car?",
+          "optionsEn": [
+            "The bus was forty minutes late again",
+            "He found a cheap parking space",
+            "He wants to visit the countryside at weekends"
+          ]
+        },
+        {
+          "promptZh": "阿尔琼建议汤姆怎么做？",
+          "options": [
+            "买一辆自行车",
+            "改坐地铁",
+            "和别人拼车"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"If I were you, I'd get a bike.\"。",
+          "promptEn": "What does Arjun suggest Tom should do?",
+          "optionsEn": [
+            "Get a bike",
+            "Take the metro instead",
+            "Share a car with others"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 4,
+          "blanks": [
+            "invested",
+            "routes"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "insurance",
+            "repairs"
+          ]
+        },
+        {
+          "line": 9,
+          "blanks": [
+            "jammed",
+            "sustainable"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "The difference is that …",
+          "zh": "比较两地或两件事时，点出关键区别。",
+          "examples": [
+            {
+              "en": "The difference is that trains are much faster.",
+              "zh": "区别在于火车快得多。"
+            },
+            {
+              "en": "The difference is that my city has a metro.",
+              "zh": "区别在于我的城市有地铁。"
+            },
+            {
+              "en": "The difference is that young people move more often now.",
+              "zh": "区别在于现在的年轻人搬家更频繁。"
+            }
+          ]
+        },
+        {
+          "en": "If I were you, I'd …",
+          "zh": "给别人提建议的经典句型，语气友好。",
+          "examples": [
+            {
+              "en": "If I were you, I'd take the train.",
+              "zh": "如果我是你，我会坐火车。"
+            },
+            {
+              "en": "If I were you, I'd talk to your manager.",
+              "zh": "如果我是你，我会和经理谈谈。"
+            },
+            {
+              "en": "If I were you, I'd save some money first.",
+              "zh": "如果我是你，我会先存点钱。"
+            }
+          ]
+        },
+        {
+          "en": "… in the long run",
+          "zh": "强调长期来看的结果，常用来讨论成本、健康、环境等话题。",
+          "examples": [
+            {
+              "en": "Buying good shoes saves money in the long run.",
+              "zh": "买好鞋从长远看反而省钱。"
+            },
+            {
+              "en": "Exercise pays off in the long run.",
+              "zh": "锻炼从长远看是有回报的。"
+            },
+            {
+              "en": "Learning a language helps your career in the long run.",
+              "zh": "学一门语言从长远看对事业有帮助。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "in control",
+          "zh": "掌控局面"
+        },
+        {
+          "term": "invest",
+          "zh": "投资；投入"
+        },
+        {
+          "term": "reliable",
+          "zh": "可靠的"
+        },
+        {
+          "term": "insurance",
+          "zh": "保险"
+        },
+        {
+          "term": "in the long run",
+          "zh": "从长远看"
+        },
+        {
+          "term": "fine",
+          "zh": "罚款"
+        },
+        {
+          "term": "jammed",
+          "zh": "堵塞的"
+        }
+      ],
+      "sceneEn": "The bus is late again, and an annoyed Tom says he wants to buy a car. Zoe and Arjun help him think through the costs."
+    },
+    {
+      "n": 9,
+      "titleZh": "晚上十一点的工作邮件",
+      "titleEn": "Emails at Eleven",
+      "level": "L3",
+      "sceneZh": "快到晚上十一点了，汤姆还在回工作邮件。来过夜的梅芙和室友们聊起不同国家的工作与生活平衡。",
+      "lines": [
+        {
+          "who": "arjun",
+          "en": "Tom, it's nearly eleven. Are you still answering work emails?",
+          "zh": "汤姆，都快十一点了，你还在回工作邮件？"
+        },
+        {
+          "who": "tom",
+          "en": "Just one. My manager sent it at ten, which is a bit much, to be fair.",
+          "zh": "就一封。我经理十点发过来的，说实话是有点过分。"
+        },
+        {
+          "who": "maeve",
+          "en": "In some countries that's actually illegal now. Bosses aren't allowed to contact staff after work hours.",
+          "zh": "在有些国家这现在是违法的。老板不准在下班时间联系员工。"
+        },
+        {
+          "who": "zoe",
+          "en": "That would never happen at my old internship in Shanghai. People often stayed until nine, even if they'd finished.",
+          "zh": "这在我以前上海实习的地方根本不可能。大家经常待到九点，哪怕活已经干完了。"
+        },
+        {
+          "who": "tom",
+          "en": "Why stay if you've finished?",
+          "zh": "干完了为什么还不走？"
+        },
+        {
+          "who": "zoe",
+          "en": "Partly to show you're committed. Leaving first could look bad, especially for new staff.",
+          "zh": "部分是为了表现你很投入。第一个走可能不太好看，尤其是新员工。"
+        },
+        {
+          "who": "arjun",
+          "en": "From my perspective, long hours don't mean high productivity. People get tired and make mistakes.",
+          "zh": "在我看来，工作时间长不等于效率高。人会累，会出错。"
+        },
+        {
+          "who": "maeve",
+          "en": "There's evidence for that. Some companies trying a four-day week say staff are just as productive.",
+          "zh": "这是有证据的。一些试行四天工作制的公司说员工的效率一点没降。"
+        },
+        {
+          "who": "tom",
+          "en": "Sounds amazing, but would it work for every job? Hospitals can't just close on Fridays.",
+          "zh": "听起来很棒，但每种工作都适用吗？医院总不能周五关门吧。"
+        },
+        {
+          "who": "maeve",
+          "en": "True, it wouldn't suit every industry. But for office jobs, it's worth considering.",
+          "zh": "对，并不适合每个行业。但对办公室工作来说，值得考虑。"
+        },
+        {
+          "who": "zoe",
+          "en": "Attitudes are changing in China too. Lots of young people now say they won't sacrifice their health for a job.",
+          "zh": "中国人的观念也在变。很多年轻人现在说不会为了工作牺牲健康。"
+        },
+        {
+          "who": "arjun",
+          "en": "I think that's healthy. Work is important, but it shouldn't be your whole identity.",
+          "zh": "我觉得这挺健康的。工作很重要，但不应该是你的全部。"
+        },
+        {
+          "who": "tom",
+          "en": "Right. In that case, I'm turning this laptop off and answering in the morning.",
+          "zh": "说得对。既然这样，我现在就关电脑，明早再回。"
+        },
+        {
+          "who": "maeve",
+          "en": "Good man. Your manager can wait until a reasonable hour.",
+          "zh": "好样的。你经理可以等到一个正常的时间。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "佐伊说上海实习的同事为什么做完了还不下班？",
+          "options": [
+            "为了表现自己很投入",
+            "因为加班费很高",
+            "因为晚上地铁人少"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"Partly to show you're committed. Leaving first could look bad\"。",
+          "promptEn": "According to Zoe, why did people at her internship stay late after finishing?",
+          "optionsEn": [
+            "To show they were committed",
+            "Because overtime pay was high",
+            "Because the metro was quieter at night"
+          ]
+        },
+        {
+          "promptZh": "汤姆最后决定怎么做？",
+          "options": [
+            "关掉电脑，第二天早上再回邮件",
+            "马上给经理打电话",
+            "熬夜把所有邮件回完"
+          ],
+          "answer": 0,
+          "whyZh": "汤姆说 \"I'm turning this laptop off and answering in the morning.\"。",
+          "promptEn": "What does Tom finally decide to do?",
+          "optionsEn": [
+            "Turn off his laptop and reply in the morning",
+            "Phone his manager right away",
+            "Stay up and answer all his emails"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 2,
+          "blanks": [
+            "illegal",
+            "contact"
+          ]
+        },
+        {
+          "line": 6,
+          "blanks": [
+            "perspective",
+            "productivity"
+          ]
+        },
+        {
+          "line": 10,
+          "blanks": [
+            "sacrifice",
+            "health"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "From my perspective, …",
+          "zh": "表达个人观点的正式一点的说法，可以替代 \"I think\"，让表达更多样。",
+          "examples": [
+            {
+              "en": "From my perspective, health matters more than money.",
+              "zh": "在我看来，健康比钱更重要。"
+            },
+            {
+              "en": "From my perspective, small classes are better.",
+              "zh": "在我看来，小班教学更好。"
+            },
+            {
+              "en": "From my perspective, cities need more green space.",
+              "zh": "在我看来，城市需要更多绿地。"
+            }
+          ]
+        },
+        {
+          "en": "It's worth considering …",
+          "zh": "表示某个想法值得考虑，常用来提出温和的建议。",
+          "examples": [
+            {
+              "en": "It's worth considering a part-time job.",
+              "zh": "找份兼职值得考虑。"
+            },
+            {
+              "en": "It's worth considering how much it really costs.",
+              "zh": "值得考虑一下它真正要花多少钱。"
+            },
+            {
+              "en": "For small towns, it's worth considering a tourist tax.",
+              "zh": "对小镇来说，旅游税值得考虑。"
+            }
+          ]
+        },
+        {
+          "en": "Partly because …",
+          "zh": "解释原因时说明“部分是因为”，表示原因不止一个，显得思考周全。",
+          "examples": [
+            {
+              "en": "People move to cities partly because of jobs.",
+              "zh": "人们搬去城市部分是因为工作。"
+            },
+            {
+              "en": "Partly because it's cheap, I take the bus.",
+              "zh": "我坐公交，部分是因为便宜。"
+            },
+            {
+              "en": "I like this flat partly because it's quiet.",
+              "zh": "我喜欢这套公寓，部分是因为安静。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "illegal",
+          "zh": "违法的"
+        },
+        {
+          "term": "committed",
+          "zh": "投入的；尽心尽力的"
+        },
+        {
+          "term": "perspective",
+          "zh": "观点；视角"
+        },
+        {
+          "term": "productivity",
+          "zh": "生产率；效率"
+        },
+        {
+          "term": "four-day week",
+          "zh": "四天工作制"
+        },
+        {
+          "term": "sacrifice",
+          "zh": "牺牲"
+        },
+        {
+          "term": "identity",
+          "zh": "身份；自我认同"
+        }
+      ],
+      "sceneEn": "It's nearly eleven at night and Tom is still answering work emails. Maeve, who is staying over, and the flatmates talk about work-life balance in different countries."
+    },
+    {
+      "n": 10,
+      "titleZh": "十年后的我们",
+      "titleEn": "Ten Years from Now",
+      "level": "L3",
+      "sceneZh": "学年快结束了，佐伊下个月就要搬走。四个好朋友在最后一顿晚饭上聊起十年后的自己和世界。",
+      "lines": [
+        {
+          "who": "maeve",
+          "en": "So, this is your last month in the flat, Zoe. Have you decided what's next?",
+          "zh": "佐伊，这是你在这套公寓的最后一个月了。想好接下来干什么了吗？"
+        },
+        {
+          "who": "zoe",
+          "en": "Not completely. I might stay here and work for a year or two, but in the long term I'd like to go home.",
+          "zh": "还没完全想好。我可能会留下来工作一两年，但从长远看，我想回国。"
+        },
+        {
+          "who": "tom",
+          "en": "Where do you all see yourselves in ten years? Be honest.",
+          "zh": "你们觉得十年后自己会在哪儿？说实话。"
+        },
+        {
+          "who": "arjun",
+          "en": "I'll probably be working in renewable energy. In ten years, I think most of our power will come from the sun and wind.",
+          "zh": "我大概会在可再生能源行业工作。我觉得十年后，我们大部分电力都会来自太阳能和风能。"
+        },
+        {
+          "who": "maeve",
+          "en": "That's optimistic! I'd like to run my own café. Small, but with the best cakes in the county.",
+          "zh": "真乐观！我想开一家自己的咖啡馆。小小的，但蛋糕要全郡最好吃。"
+        },
+        {
+          "who": "tom",
+          "en": "I reckon I'll still be designing things, but AI will probably do half of my job by then.",
+          "zh": "我估计我还在做设计，不过到那时 AI 可能会干掉我一半的活。"
+        },
+        {
+          "who": "zoe",
+          "en": "Does that worry you?",
+          "zh": "你担心吗？"
+        },
+        {
+          "who": "tom",
+          "en": "A bit. But new jobs always appear when technology changes. My grandad was a printer, and that job almost disappeared.",
+          "zh": "有一点。但技术一变，总会出现新工作。我爷爷以前是印刷工，那个职业几乎消失了。"
+        },
+        {
+          "who": "arjun",
+          "en": "It's hard to predict, though. Ten years ago, nobody imagined how much we'd use AI today.",
+          "zh": "不过这很难预测。十年前，谁也想不到我们今天会这么频繁地用 AI。"
+        },
+        {
+          "who": "zoe",
+          "en": "That's true. As for me, I hope I'll be teaching, helping students who feel as lost as I did in my first term.",
+          "zh": "没错。至于我，我希望能当老师，帮助那些像我第一学期时一样迷茫的学生。"
+        },
+        {
+          "who": "maeve",
+          "en": "You'd be brilliant at that. You always explain things so clearly.",
+          "zh": "你肯定会教得很棒。你讲东西总是那么清楚。"
+        },
+        {
+          "who": "tom",
+          "en": "And wherever we end up, I'm guessing we'll still argue about big questions at dinner.",
+          "zh": "不管我们最后去了哪儿，我猜我们吃饭时还是会争论各种大话题。"
+        },
+        {
+          "who": "arjun",
+          "en": "Probably on a video call, if we're on different continents.",
+          "zh": "要是我们在不同的大洲，那大概就是在视频通话里了。"
+        },
+        {
+          "who": "zoe",
+          "en": "Then let's make a promise: one call every year, same topic. Where will we be in ten more years?",
+          "zh": "那我们约好：每年通一次话，同一个话题——再过十年我们会在哪儿？"
+        },
+        {
+          "who": "maeve",
+          "en": "Deal. I'll bring the cake. Well, a picture of it.",
+          "zh": "一言为定。我带蛋糕来。好吧，是蛋糕的照片。"
+        }
+      ],
+      "questions": [
+        {
+          "promptZh": "阿尔琼认为十年后会发生什么？",
+          "options": [
+            "大部分电力会来自太阳能和风能",
+            "AI 会取代大部分工作",
+            "人们都会搬到乡下"
+          ],
+          "answer": 0,
+          "whyZh": "阿尔琼说 \"In ten years, I think most of our power will come from the sun and wind.\"。",
+          "promptEn": "What does Arjun think will happen in ten years?",
+          "optionsEn": [
+            "Most power will come from the sun and wind",
+            "AI will replace most jobs",
+            "Everyone will move to the countryside"
+          ]
+        },
+        {
+          "promptZh": "佐伊希望十年后做什么？",
+          "options": [
+            "当老师，帮助迷茫的学生",
+            "在英国开一家咖啡馆",
+            "在可再生能源行业工作"
+          ],
+          "answer": 0,
+          "whyZh": "佐伊说 \"I hope I'll be teaching, helping students who feel as lost as I did in my first term.\"。",
+          "promptEn": "What does Zoe hope to be doing in ten years?",
+          "optionsEn": [
+            "Teaching and helping lost students",
+            "Running a café in the UK",
+            "Working in renewable energy"
+          ]
+        }
+      ],
+      "dictation": [
+        {
+          "line": 3,
+          "blanks": [
+            "renewable",
+            "wind"
+          ]
+        },
+        {
+          "line": 7,
+          "blanks": [
+            "technology",
+            "printer"
+          ]
+        },
+        {
+          "line": 8,
+          "blanks": [
+            "predict",
+            "imagined"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "en": "In the long term, I'd like to …",
+          "zh": "谈长远计划或愿望，回答“将来想做什么”类问题时很好用。",
+          "examples": [
+            {
+              "en": "In the long term, I'd like to start my own business.",
+              "zh": "从长远看，我想自己创业。"
+            },
+            {
+              "en": "In the long term, I'd like to live by the sea.",
+              "zh": "从长远看，我想住在海边。"
+            },
+            {
+              "en": "In the long term, I'd like to work abroad for a while.",
+              "zh": "从长远看，我想去国外工作一段时间。"
+            }
+          ]
+        },
+        {
+          "en": "I reckon … will probably …",
+          "zh": "用比较口语的方式预测未来，\"reckon\" 相当于 \"think\"。",
+          "examples": [
+            {
+              "en": "I reckon prices will probably keep rising.",
+              "zh": "我估计物价可能会继续上涨。"
+            },
+            {
+              "en": "I reckon most cars will probably be electric.",
+              "zh": "我估计大部分车可能都会是电动车。"
+            },
+            {
+              "en": "I reckon I will probably stay in this job.",
+              "zh": "我估计我可能会继续做这份工作。"
+            }
+          ]
+        },
+        {
+          "en": "It's hard to predict …",
+          "zh": "表示未来不确定，然后可以给出可能的情况，是谨慎推测的好开头。",
+          "examples": [
+            {
+              "en": "It's hard to predict what jobs will exist.",
+              "zh": "很难预测将来会有什么工作。"
+            },
+            {
+              "en": "It's hard to predict how cities will change.",
+              "zh": "很难预测城市会怎样变化。"
+            },
+            {
+              "en": "It's hard to predict the weather here.",
+              "zh": "这里的天气很难预测。"
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "term": "renewable energy",
+          "zh": "可再生能源"
+        },
+        {
+          "term": "optimistic",
+          "zh": "乐观的"
+        },
+        {
+          "term": "reckon",
+          "zh": "估计；认为"
+        },
+        {
+          "term": "predict",
+          "zh": "预测"
+        },
+        {
+          "term": "continent",
+          "zh": "大洲"
+        },
+        {
+          "term": "in the long term",
+          "zh": "从长远看"
+        }
+      ],
+      "sceneEn": "The academic year is almost over and Zoe moves out next month. Over a last dinner, the four friends talk about where they and the world will be in ten years."
+    }
+  ]
+}

@@ -68,9 +68,11 @@ describe("word data", () => {
 
 describe("scheduling", () => {
   it("introduces words in frequency order from the starting rank and wraps", () => {
-    const state = { ...createVocabState(), startRank: 2808 };
-    expect(nextNewRanks(state, 4)).toEqual([2808, 2809, 1, 2]);
-    expect(nextNewRanks(introduce(state, 2808, today), 2)).toEqual([2809, 1]);
+    // The core list runs straight on into the academic words, then wraps to rank 1.
+    expect(nextNewRanks({ ...createVocabState(), startRank: 2808 }, 3)).toEqual([2808, 2809, 2810]);
+    const state = { ...createVocabState(), startRank: 3764 };
+    expect(nextNewRanks(state, 4)).toEqual([3764, 3765, 3766, 1]);
+    expect(nextNewRanks(introduce(state, 3764, today), 3)).toEqual([3765, 3766, 1]);
   });
 
   it("moves a correct answer up one stage and a wrong one back to tomorrow", () => {

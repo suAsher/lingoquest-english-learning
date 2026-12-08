@@ -1,3 +1,6 @@
+/** L1 slow and simple, L2 everyday speed, L3 natural speed with richer language. */
+export type ListenLevel = "L1" | "L2" | "L3";
+
 /** Listening episodes: original serial dialogues. Results describe one sitting, never a level. */
 export interface ListenCharacter {
   id: string;
@@ -28,7 +31,7 @@ export interface ListenEpisode {
   n: number;
   titleZh: string;
   titleEn: string;
-  level: "L1" | "L2";
+  level: ListenLevel;
   sceneZh: string;
   sceneEn?: string;
   lines: ListenLine[];
@@ -63,7 +66,7 @@ export interface ListenEpisodeExtra {
 /** An unseen dialogue, listened to without text, to check progress honestly. */
 export interface ListenCheck {
   after: number;
-  level: "L1" | "L2";
+  level: ListenLevel;
   titleZh: string;
   sceneZh: string;
   sceneEn?: string;
@@ -95,10 +98,10 @@ export interface ListenCatalogStory {
     n: number;
     titleZh: string;
     titleEn: string;
-    level: "L1" | "L2";
+    level: ListenLevel;
     lines: number;
   }[];
-  checks: { after: number; level: "L1" | "L2"; titleZh: string }[];
+  checks: { after: number; level: ListenLevel; titleZh: string }[];
 }
 
 export const LISTEN_STEPS = [

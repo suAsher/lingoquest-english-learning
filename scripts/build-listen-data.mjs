@@ -4,7 +4,17 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const ORDER = ["work", "city", "trip", "campus", "friends"];
+const ORDER = [
+  "work",
+  "city",
+  "trip",
+  "campus",
+  "friends",
+  "health",
+  "community",
+  "career",
+  "ideas",
+];
 const VOICES = new Set([
   "Samantha",
   "Karen",
@@ -31,7 +41,7 @@ export function checkStory(story) {
   story.episodes.forEach((episode, index) => {
     const tag = `episode ${index + 1}`;
     if (episode.n !== index + 1) fail(`${tag} out of order`);
-    if (!["L1", "L2"].includes(episode.level)) fail(`${tag} level`);
+    if (!["L1", "L2", "L3"].includes(episode.level)) fail(`${tag} level`);
     for (const line of episode.lines) {
       if (!who.has(line.who) || !line.en || !line.zh) fail(`${tag} line`);
       if (line.en.length > 160 || UNSAFE.test(line.en))
