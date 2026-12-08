@@ -20,7 +20,7 @@ Page({
     fill("（正在读取）");
     api
       .request("/api/config")
-      .then((config) => fill(config.contact || "请在网页版“我的账号”查看客服说明"))
-      .catch(() => fill("请在网页版“我的账号”查看客服说明"));
+      .then((config) => fill(config.contact || "暂未公开"))
+      .catch(() => fill("暂未公开"));
   },
 });

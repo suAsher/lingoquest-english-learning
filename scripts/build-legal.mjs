@@ -64,7 +64,7 @@ ${body}
 writeFileSync(
   resolve(root, "dist/legal/contact.js"),
   `fetch("/api/config").then(function (r) { return r.json(); }).then(function (j) {
-  var text = (j && j.data && j.data.contact) || "请通过应用内“我的账号”页面的客服说明联系";
+  var text = (j && j.data && j.data.contact) || "暂未公开";
   document.querySelectorAll("[data-contact]").forEach(function (el) { el.textContent = text; });
 }).catch(function () {});
 `,
