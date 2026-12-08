@@ -1,7 +1,12 @@
 <view class="page">
   <view class="error" wx:if="{{error}}">{{error}}</view>
-  <view wx:if="{{user}}" class="card">
-    <view class="h1">{{user.name}}</view>
+  <view wx:if="{{user}}" class="card profile">
+    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{busy}}">
+      <image wx:if="{{avatarSrc}}" class="avatar" src="{{avatarSrc}}" mode="aspectFill" />
+      <view wx:else class="avatar placeholder">{{user.name[0]}}</view>
+    </button>
+    <view class="note">点头像可以换成微信头像或相册里的照片</view>
+    <input class="name-input" type="nickname" value="{{user.name}}" maxlength="60" bindblur="saveName" bindconfirm="saveName" placeholder="点这里设置昵称" />
     <view class="muted">账号：{{user.username || user.email}}</view>
     <view class="muted" wx:if="{{user.membership}}">会员：{{user.membership.planName}}</view>
   </view>

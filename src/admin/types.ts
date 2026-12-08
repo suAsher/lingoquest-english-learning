@@ -6,6 +6,7 @@ export type AdminApi = (
 ) => Promise<any>;
 export type Can = (permission: string) => boolean;
 export type AdminUser = PublicUser & {
+  wechatBound?: boolean;
   membership?: { planName: string; expiresAt?: string | null };
 };
 export type Plan = {

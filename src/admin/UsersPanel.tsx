@@ -16,6 +16,16 @@ const roleOptions = Object.entries(roleNames).map(([value, label]) => ({
   label: `${label} · ${roleNotes[value]}`,
 }));
 const USERNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
+/** How this person can sign in: password, WeChat, or (for an unclaimed invitation) neither yet. */
+export function loginMethods(person: AdminUser): string {
+  const methods = [
+    ...(person.passwordSet !== false && person.status !== "pending"
+      ? ["账号密码"]
+      : []),
+    ...(person.wechatBound ? ["微信"] : []),
+  ];
+  return methods.length ? methods.join(" + ") : "待激活";
+}
 export default function UsersPanel({
   api,
   revision,
@@ -201,6 +211,10 @@ export default function UsersPanel({
                       <dd>{person.email}</dd>
                     </div>
                   )}
+                  <div>
+                    <dt>登录方式</dt>
+                    <dd>{loginMethods(person)}</dd>
+                  </div>
                   <div>
                     <dt>找回码</dt>
                     <dd>{person.resetCodeSet ? "已设置" : "未设置"}</dd>

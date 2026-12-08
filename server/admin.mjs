@@ -67,10 +67,19 @@ function registerUserReads(app, ctx) {
         `SELECT * FROM users ${where} ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?`,
       )
       .all(pattern, pattern, pattern, limit, offset);
+    // Support staff need to see how someone signs in before helping them get back in.
+    const hasWechat = db
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='wechat_identities'",
+      )
+      .get()
+      ? db.prepare("SELECT 1 FROM wechat_identities WHERE user_id=?")
+      : null;
     return ok({
       items: rows.map((user) => ({
         ...auth.publicUser(user),
         membership: memberships.get(user),
+        wechatBound: Boolean(hasWechat?.get(user.id)),
       })),
       total: db
         .prepare(`SELECT count(*) AS n FROM users ${where}`)
@@ -286,12 +295,13 @@ function registerUserChanges(app, ctx) {
         auth.revokeSessions(target.id);
         const timestamp = now().toISOString();
         db.prepare(
-          `UPDATE users SET email=?,username=NULL,reset_code_hash=NULL,name='已删除用户',role='user',status='deleted',password_hash=NULL,email_verified=0,mfa_secret=NULL,
+          `UPDATE users SET email=?,username=NULL,reset_code_hash=NULL,avatar_updated_at=NULL,name='已删除用户',role='user',status='deleted',password_hash=NULL,email_verified=0,mfa_secret=NULL,
         mfa_pending=NULL,mfa_pending_expires=NULL,mfa_counter=-1,recovery_hashes='[]',updated_at=? WHERE id=?`,
         ).run(`deleted-${target.id}@invalid.example`, timestamp, target.id);
         cancelChallenges(db, target.id);
         for (const table of [
           "wechat_identities",
+          "user_avatars",
           "cloud_progress",
           "progress_snapshots",
           "activation_tokens",

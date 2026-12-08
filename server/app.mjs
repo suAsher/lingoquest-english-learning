@@ -1,4 +1,9 @@
 import Fastify from "fastify";
+import { readFileSync } from "node:fs";
+
+const VERSION = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+).version;
 import cookie from "@fastify/cookie";
 import { readConfig } from "./config.mjs";
 import { openDatabase, createAudit } from "./database.mjs";
@@ -96,7 +101,7 @@ export async function createApp({
     initializeRoleplay(app, ctx);
     app.get("/api/health", () => {
       db.prepare("SELECT 1").get();
-      return { success: true, data: { status: "ok", version: "0.25.0" } };
+      return { success: true, data: { status: "ok", version: VERSION } };
     });
     app.get("/api/config", () => {
       const payments = db

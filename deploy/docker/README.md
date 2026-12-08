@@ -6,9 +6,9 @@ network, so the private services keep their old loopback addresses:
 
 | Container | Image | Listens on | Notes |
 | --- | --- | --- | --- |
-| `api` | `lingoquest-api:<version>` (built here) | 127.0.0.1:8787 | Node 22; settings in `/etc/lingoquest/api.env`; data in `/var/lib/lingoquest` (owned by uid 10001) |
-| `speech` | `lingoquest-speech:<version>` (built here) | 127.0.0.1:8790 | faster-whisper + phoneme model; models read-only from `/opt/lingoquest/speech-models` |
-| `web` | `nginx:1.28-alpine` | :80, :443 | serves `/var/www/lingoquest/current` (static release, switched by symlink) and proxies `/api/` |
+| `api` | `…/ashersu/lingoquest-api:<tag>` | 127.0.0.1:8787 | Node 22; settings in `/etc/lingoquest/api.env`; data in `/var/lib/lingoquest` (owned by uid 10001) |
+| `speech` | `…/ashersu/lingoquest-speech:<tag>` | 127.0.0.1:8790 | faster-whisper + phoneme model; models read-only from `/opt/lingoquest/speech-models` |
+| `web` | `…/ashersu/nginx:1.28-alpine` | :80, :443 | serves `/var/www/lingoquest/current` (static release, switched by symlink) and proxies `/api/` |
 
 Files: `/opt/lingoquest/compose/` holds `compose.yml`, `.env` (image tags), `nginx.conf`,
 `sites/site.inc`, optional `sites/domain.conf`, and the two scripts the timers run.
@@ -34,13 +34,23 @@ systemctl list-timers 'lingoquest*'   # daily backup 03:20, certificate check tw
 
 Rollback: put the previous tag back in `.env` and `docker compose up -d`; re-point the `current` symlink.
 
-## Base images
+## Image registry
 
-Docker Hub is not reachable from Aliyun mainland. The three base images (`node:22-bookworm-slim`,
-`python:3.11-slim-bookworm`, `nginx:1.28-alpine`) were pulled through Tencent's mirror on the old
-server and loaded here with `docker save | docker load`. For later updates configure an image
-accelerator (Aliyun console → 容器镜像服务 → 镜像加速器) in `/etc/docker/daemon.json`
-(`"registry-mirrors"`), then `systemctl restart docker`.
+All images live in the Aliyun Container Registry (personal edition, Shanghai):
+`registry.cn-shanghai.aliyuncs.com/ashersu/` — repositories are created on first push.
+
+| Repository | Tags |
+| --- | --- |
+| `lingoquest-api` | one per release (`<version>-<source hash>`) |
+| `lingoquest-speech` | one per speech change |
+| `node`, `python`, `nginx` | base images (`22-bookworm-slim`, `3.11-slim-bookworm`, `1.28-alpine`) |
+
+`release.sh` builds from the registry's base images, pushes the new tag, then runs it. The server
+is logged in as root (`docker login --username=Ashersu registry.cn-shanghai.aliyuncs.com`; the
+credential is in `/root/.docker/config.json`). Rollback = put an older tag in `compose/.env`.
+Docker Hub is not reachable from Aliyun mainland, so to update a base image: pull it somewhere that
+can (or via a mirror), `docker tag` it as `registry.cn-shanghai.aliyuncs.com/ashersu/<name>:<tag>`,
+`docker push`, then bump the `FROM` line.
 
 ## TLS
 

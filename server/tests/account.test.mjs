@@ -435,7 +435,7 @@ test("an e-mail-era database is rebuilt in place without losing accounts, sessio
   initializeAuthTables(db);
   const after = db.prepare("SELECT * FROM users ORDER BY id").all();
   assert.deepEqual(
-    after.map(({ username, reset_code_hash, ...row }) => row),
+    after.map(({ username, reset_code_hash, avatar_updated_at, ...row }) => row),
     before,
   );
   assert.ok(
@@ -478,4 +478,45 @@ test("an e-mail-era database is rebuilt in place without losing accounts, sessio
   );
   assert.throws(() => db.prepare("DELETE FROM users WHERE id='u'").run());
   db.close();
+});
+
+test("a learner sets, replaces and removes their own avatar; only real pictures are kept", async (t) => {
+  const h = await setup();
+  t.after(h.close);
+  const s = await join(h);
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.alloc(200, 7),
+  ]);
+  for (const bad of [
+    Buffer.alloc(300, 1),
+    Buffer.concat([png, Buffer.alloc(160_000)]),
+  ])
+    assert.equal(
+      (
+        await h.request(
+          "POST",
+          "/api/me/avatar",
+          { imageBase64: bad.toString("base64") },
+          s,
+        )
+      ).statusCode,
+      400,
+    );
+  const set = await h.request(
+    "POST",
+    "/api/me/avatar",
+    { imageBase64: png.toString("base64") },
+    s,
+  );
+  assert.equal(set.statusCode, 200, set.body);
+  const url = set.json().data.user.avatarUrl;
+  assert.match(url, new RegExp(`^/api/avatars/${s.user.id}\\?v=`));
+  const image = await h.app.inject({ url });
+  assert.equal(image.statusCode, 200);
+  assert.equal(image.headers["content-type"], "image/png");
+  assert.deepEqual(image.rawPayload, png);
+  const removed = await h.request("DELETE", "/api/me/avatar", undefined, s);
+  assert.equal(removed.json().data.user.avatarUrl, null);
+  assert.equal((await h.app.inject({ url })).statusCode, 404);
 });

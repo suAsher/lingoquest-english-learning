@@ -6,6 +6,18 @@
 
 2026-10-27 首次部署到 `ssh tengxun`。使用 HTTPS；原有 80 端口 OpenClaw 代理保留，未替换其首页。纯 IP 和带版本参数的地址指向同一应用，版本参数不划分用户会话，也不需要另装图标。
 
+## v0.26.0 镜像仓库、头像昵称、登录方式、旧地址下线
+
+**2026-12-08。** 站点 `22c0594ce2c4eac2`，API 镜像 `registry.cn-shanghai.aliyuncs.com/ashersu/lingoquest-api:0.26.0-dce78133`，读音校验 `lingoquest-speech:0.25.1`，nginx 同仓库 `nginx:1.28-alpine`。
+
+- **镜像统一放在阿里云镜像仓库** `registry.cn-shanghai.aliyuncs.com/ashersu/`（个人版，上海）：每次发布推送带版本号的 `lingoquest-api` / `lingoquest-speech`；基础镜像 `node`、`python`、`nginx` 也推到这里，以后构建不再依赖 Docker Hub。服务器以 root 登录仓库。回滚 = 把 `compose/.env` 里的标签改回旧版本。
+- **一条命令发布**：`sh scripts/deploy.sh`（测试 → 构建 → 备份 → 上传 → 构建并推送镜像 → 切换 → 核对）。站点上传改用 rsync，只传有变化的文件，未变的文件在服务器上硬链接；第一次 150MB 整包上传在慢网下卡住，改后几分钟完成。
+- 管理后台用户卡片显示登录方式（账号密码 / 微信 / 待激活）。
+- 小程序“我的”可设置头像（微信头像选择器，压缩后存服务器，只接受真实图片，≤150KB）和昵称（微信昵称填写）。
+- 维护：`docs/maintenance.md` 维护手册；`.claude/skills/` 三个技能（发布、服务器运维、小程序）；`docs/miniprogram-privacy.md` 隐私保护指引草稿。
+- **旧地址 111.230.113.212**：最终数据库已复制到新服务器（`backups/old-server-final.sqlite`，与迁移副本逐项一致，无需合并）。旧站改为“已搬到新地址”提示页（自动跳转，并注销旧 PWA 的离线缓存），旧 API 返回 410。旧服务停止并禁用（api、speech、备份定时器）；证书续期脚本移到 `/usr/local/sbin`，提示页继续可用。openclaw、twopurse 站点未动（openclaw 在改动前就是 502）。**旧服务器上的 LingoQuest 文件（约 4GB，含旧数据库和密钥文件）尚未删除**：删除被会话安全检查拦下，需要用户自己执行。
+- 测试：前端 1,515、服务器 146、小程序页面 5 项通过。
+
 ## v0.25.0 迁移到阿里云（容器）、AI 上线、小程序（进行中）
 
 **2026-12-08。** 新服务器 `123.57.212.113`（Ubuntu 24.04，2核/1.7GB，加 2GB swap），域名 `ashersucloud.xyz`（备案中）。运维说明见 `deploy/docker/README.md`。

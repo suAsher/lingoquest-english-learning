@@ -1,0 +1,58 @@
+# LingoQuest 维护手册
+
+一页看懂“东西在哪、怎么改、怎么上线、出事怎么办”。细节见各链接。
+
+## 组成
+
+| 部分 | 位置 | 说明 |
+| --- | --- | --- |
+| 网页版（PWA） | `src/` | React 19 + Vite。构建产物 `dist/` 是静态文件，由 nginx 提供。 |
+| API | `server/` | Node 22 + Fastify + SQLite。账号、学习记录、会员、AI 对话、读音校验转发。 |
+| 读音校验 | `speech-worker/` | Python（faster-whisper + 音素模型），只在服务器内部 127.0.0.1:8790。 |
+| 小程序 | `miniprogram/` | 原生微信小程序，和网页版共用账号与学习记录。说明见 `miniprogram/README.md`。 |
+| 部署 | `deploy/docker/` | docker compose：api、speech、web(nginx) 三个容器。说明见 `deploy/docker/README.md`。 |
+| 镜像仓库 | registry.cn-shanghai.aliyuncs.com/ashersu | 每次发布推送带版本号的镜像（lingoquest-api、lingoquest-speech）；基础镜像（node、python、nginx）也在这里。回滚就是换回旧版本号。 |
+| 内容 | `src/vocab/data`、`src/listen/data`、`public/media` | 2,809 词、5 条故事线 70 集、配音。构建时会校验。 |
+
+## 地址与账号
+
+- 网站：https://123.57.212.113 （备案通过后改为 https://ashersucloud.xyz）
+- 服务器：`root@123.57.212.113`（Ubuntu 24.04，阿里云），密钥 `~/.ssh/id_ed25519`
+- 小程序 AppID：`wxafa7d9f901da445b`（个人主体）
+- 代码：github.com/suAsher/lingoquest-english-learning（`main` 与 `feat/ai-roleplay-coach` 同步）
+- 密钥（DeepSeek、微信 AppSecret、会话与加密密钥）只在服务器 `/etc/lingoquest/api.env`，不在代码里。
+
+## 日常
+
+| 要做的事 | 怎么做 |
+| --- | --- |
+| 改完代码上线 | `sh scripts/deploy.sh`（会先跑全部测试、备份数据库，再发布并核对）。读音校验有改动加 `--speech`。 |
+| 看服务器状态 | `ssh ... 'cd /opt/lingoquest/compose && docker compose ps'`，日志 `docker compose logs api` |
+| 看 AI 花了多少 | 管理后台 → 概览 → “本月 AI 用量（tokens）”；上限在 `api.env` 的 `LINGOQUEST_LLM_MONTHLY_TOKENS` |
+| 打开/关闭小程序里的 AI | `api.env` 里 `LINGOQUEST_LLM_MINIPROGRAM=true/false`，然后重建 api 容器 |
+| 小程序预览 / 上传 | 见 `.claude/skills/lingoquest-miniprogram/SKILL.md` |
+| 数据库备份 | 每天 03:20 自动，保留 14 份；手动 `systemctl start lingoquest-backup.service` |
+| 证书 | 自动续期（IP 证书只有 6 天有效期，每天检查两次）；出问题先看 `certbot certificates` |
+
+## 出事了
+
+| 现象 | 先做 |
+| --- | --- |
+| 网站打不开 | `docker compose ps`；`docker compose logs web`；`certbot certificates` 看证书是否过期 |
+| 登录/保存失败 | `docker compose logs api`；`curl http://127.0.0.1:8787/api/health` |
+| 新版本有问题 | 回滚：站点 `ln -sfn` 回 `previous-web.txt` 里的目录；API 把 `previous-api.txt` 里的 `API_TAG` 写回 `compose/.env` 后 `docker compose up -d api` |
+| 数据出错 | 停 api，用 `/var/lib/lingoquest/backups/` 里的备份替换，见 `deploy/docker/README.md` |
+| 读音校验报“暂不可用” | `docker compose logs speech`；内存不足时 `free -h`（speech 约占 0.9GB） |
+
+## 给 Claude 的技能
+
+仓库里 `.claude/skills/` 有三个技能，在本项目里打开 Claude Code 就会自动加载：
+- `lingoquest-release`：版本号、测试、部署、记录、推送的完整流程
+- `lingoquest-server`：服务器运维、证书、备份、回滚、开关
+- `lingoquest-miniprogram`：小程序构建、测试、开发者工具命令行、预览上传
+
+## 历史与设计
+
+- 每次发布的记录：`docs/deployment.md`
+- 账号与权限设计：`docs/superpowers/specs/2026-12-02-account-redesign.md`
+- 小程序隐私保护指引草稿：`docs/miniprogram-privacy.md`

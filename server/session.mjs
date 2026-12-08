@@ -13,7 +13,7 @@ const USER_COLUMNS = `id TEXT PRIMARY KEY, email TEXT UNIQUE COLLATE NOCASE, use
     status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','active','disabled','deleted')),
     password_hash TEXT, email_verified INTEGER NOT NULL DEFAULT 0, mfa_secret TEXT,
     mfa_counter INTEGER NOT NULL DEFAULT -1, mfa_pending TEXT, mfa_pending_expires TEXT,
-    recovery_hashes TEXT NOT NULL DEFAULT '[]', reset_code_hash TEXT,
+    recovery_hashes TEXT NOT NULL DEFAULT '[]', reset_code_hash TEXT, avatar_updated_at TEXT,
     created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
     CHECK(email IS NOT NULL OR username IS NOT NULL)`;
 
@@ -75,6 +75,8 @@ export function initializeAuthTables(db) {
   CREATE TABLE IF NOT EXISTS rate_limits (
     key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at TEXT NOT NULL
   );`);
+  if (!columnsOf(db, "users").includes("avatar_updated_at"))
+    db.exec("ALTER TABLE users ADD COLUMN avatar_updated_at TEXT");
   const sessionColumns = columnsOf(db, "sessions");
   if (!sessionColumns.includes("last_seen_at"))
     db.exec("ALTER TABLE sessions ADD COLUMN last_seen_at TEXT");
@@ -130,6 +132,9 @@ export const publicUser = (row) => ({
   resetCodeSet: Boolean(row.reset_code_hash),
   // A one-tap WeChat account has no password until the learner sets one for the web.
   passwordSet: Boolean(row.password_hash),
+  avatarUrl: row.avatar_updated_at
+    ? `/api/avatars/${row.id}?v=${encodeURIComponent(row.avatar_updated_at)}`
+    : null,
   createdAt: row.created_at,
 });
 

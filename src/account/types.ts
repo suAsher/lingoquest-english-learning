@@ -10,6 +10,10 @@ export interface PublicUser {
   emailVerified: boolean;
   mfaEnabled: boolean;
   resetCodeSet: boolean;
+  /** False for a WeChat one-tap account that has not chosen a web password yet. */
+  passwordSet?: boolean;
+  /** Path of the learner's own avatar picture, if they chose one in the mini program. */
+  avatarUrl?: string | null;
   createdAt: string;
 }
 export interface Membership {

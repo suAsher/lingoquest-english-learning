@@ -28,6 +28,82 @@ export function registerAccountRoutes(app, ctx, tools) {
     ok,
   } = tools;
 
+  db.exec(`CREATE TABLE IF NOT EXISTS user_avatars (
+    user_id TEXT PRIMARY KEY REFERENCES users(id), mime TEXT NOT NULL, data BLOB NOT NULL, updated_at TEXT NOT NULL
+  )`);
+  const AVATAR_BYTES = 150_000;
+  /** Only real JPEG, PNG or WebP pictures are kept; the type comes from the bytes, not the client. */
+  function avatarType(bytes) {
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+      return "image/jpeg";
+    if (
+      bytes
+        .subarray(0, 8)
+        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    )
+      return "image/png";
+    if (
+      bytes.toString("ascii", 0, 4) === "RIFF" &&
+      bytes.toString("ascii", 8, 12) === "WEBP"
+    )
+      return "image/webp";
+    return null;
+  }
+
+  // The learner's own choice in WeChat's avatar picker; nothing is read from WeChat otherwise.
+  app.post("/api/me/avatar", { bodyLimit: 260_000 }, (req) => {
+    const user = sessions.requireUser(req);
+    const input = parse(
+      z.object({ imageBase64: z.string().min(100).max(210_000) }),
+      req.body,
+    );
+    rate(`avatar:${user.id}`, 20, 3600000);
+    const bytes = Buffer.from(input.imageBase64, "base64");
+    const mime = avatarType(bytes);
+    if (
+      !mime ||
+      bytes.length > AVATAR_BYTES ||
+      bytes.toString("base64") !== input.imageBase64
+    )
+      throw new HttpError(
+        400,
+        "INVALID_AVATAR",
+        "头像需要是 150KB 以内的图片。",
+      );
+    const stamp = now().toISOString();
+    db.transaction(() => {
+      db.prepare(
+        "INSERT INTO user_avatars(user_id,mime,data,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET mime=excluded.mime,data=excluded.data,updated_at=excluded.updated_at",
+      ).run(user.id, mime, bytes, stamp);
+      db.prepare(
+        "UPDATE users SET avatar_updated_at=?,updated_at=? WHERE id=?",
+      ).run(stamp, stamp, user.id);
+    })();
+    return ok({ user: publicUser(userById(user.id)) });
+  });
+
+  app.delete("/api/me/avatar", (req) => {
+    const user = sessions.requireUser(req);
+    db.transaction(() => {
+      db.prepare("DELETE FROM user_avatars WHERE user_id=?").run(user.id);
+      db.prepare("UPDATE users SET avatar_updated_at=NULL WHERE id=?").run(
+        user.id,
+      );
+    })();
+    return ok({ user: publicUser(userById(user.id)) });
+  });
+
+  // Served by unguessable account id so the mini program's <image> can show it without a token.
+  app.get("/api/avatars/:id", (req, reply) => {
+    const row = db
+      .prepare("SELECT mime,data FROM user_avatars WHERE user_id=?")
+      .get(String(req.params.id).slice(0, 64));
+    if (!row) throw new HttpError(404, "AVATAR_NOT_FOUND", "没有头像。");
+    reply.header("Content-Type", row.mime);
+    reply.header("Content-Security-Policy", "default-src 'none'");
+    return reply.send(row.data);
+  });
+
   // The recovery code stands in for the mailbox this deployment does not have.
   app.post("/api/auth/recover", async (req, reply) => {
     const input = parse(

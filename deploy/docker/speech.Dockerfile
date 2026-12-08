@@ -1,5 +1,7 @@
 # Private speech checker (faster-whisper + phoneme model). Models are mounted read-only at /models.
-FROM python:3.11-slim-bookworm
+# Base images come from our own Aliyun registry (Docker Hub is unreachable from Aliyun mainland).
+ARG REGISTRY=registry.cn-shanghai.aliyuncs.com/ashersu
+FROM ${REGISTRY}/python:3.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 \
     LINGOQUEST_SPEECH_MODELS=/models
 # espeak-ng gives the expected pronunciation of the reference text.

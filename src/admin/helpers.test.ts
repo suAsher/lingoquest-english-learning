@@ -79,3 +79,26 @@ describe("admin display and input boundaries", () => {
     click.mockRestore();
   });
 });
+
+import { loginMethods } from "./UsersPanel";
+it("names how a person signs in", () => {
+  const base = {
+    status: "active",
+    passwordSet: true,
+    wechatBound: false,
+  } as never;
+  expect(loginMethods(base)).toBe("账号密码");
+  expect(
+    loginMethods({ ...(base as object), wechatBound: true } as never),
+  ).toBe("账号密码 + 微信");
+  expect(
+    loginMethods({
+      status: "active",
+      passwordSet: false,
+      wechatBound: true,
+    } as never),
+  ).toBe("微信");
+  expect(loginMethods({ status: "pending", passwordSet: false } as never)).toBe(
+    "待激活",
+  );
+});

@@ -63,6 +63,12 @@ function fakeWx(app) {
     navigateTo: ({ url }) => navigations.push(url),
     redirectTo: ({ url }) => navigations.push(url),
     setClipboardData() {},
+    showModal() {},
+    compressImage: ({ fail }) => fail(),
+    getFileSystemManager: () => ({
+      readFileSync: () =>
+        Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(300, 9)]).toString("base64"),
+    }),
   };
   return { wx, storage, navigations };
 }
@@ -313,4 +319,27 @@ test("signed in with a password, the learner binds the WeChat in use from Me", a
   await today.oneTap();
   await settle();
   assert.equal(storage.get("lq.user").username, "webuser");
+});
+
+test("Me: the learner's chosen avatar and nickname are saved to the account", async (t) => {
+  const { app } = await fixture(t);
+  const login = loadPage("login");
+  login.go({ currentTarget: { dataset: { mode: "register" } } });
+  login.input({ currentTarget: { dataset: { field: "account" } }, detail: { value: "pictured" } });
+  login.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  login.submit();
+  await settle();
+  const me = loadPage("me");
+  await me.onShow();
+  await settle();
+  assert.equal(me.data.avatarSrc, "");
+  me.chooseAvatar({ detail: { avatarUrl: "wxfile://tmp/avatar.png" } });
+  await settle();
+  assert.equal(me.data.error, "");
+  assert.match(me.data.avatarSrc, /\/api\/avatars\/.+\?v=/);
+  const image = await app.inject({ url: me.data.avatarSrc.replace(/^https?:\/\/[^/]+/, "") });
+  assert.equal(image.headers["content-type"], "image/png");
+  me.saveName({ detail: { value: "  小苏  " } });
+  await settle();
+  assert.equal(me.data.user.name, "小苏");
 });
