@@ -50,8 +50,7 @@ Page({
     this.flush();
   },
   async start() {
-    if (!api.session().token) return this.setData({ signedIn: false, loading: false });
-    this.setData({ signedIn: true, loading: true, error: "", minutes: wx.getStorageSync("lq.minutes") || 10 });
+    this.setData({ signedIn: Boolean(api.session().token), loading: true, error: "", minutes: wx.getStorageSync("lq.minutes") || 10 });
     try {
       const [words, { progress: record }] = await Promise.all([content.loadWords(), progress.load(true)]);
       this.words = words;

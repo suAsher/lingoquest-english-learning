@@ -1,1 +1,1 @@
-.hero { margin-top: 40rpx; }
+.guest { border: 2rpx solid #c8f0da; }

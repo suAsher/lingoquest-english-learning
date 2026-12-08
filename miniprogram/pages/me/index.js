@@ -1,4 +1,5 @@
 const api = require("../../lib/api");
+const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const config = require("../../config");
 
@@ -29,6 +30,24 @@ Page({
         this.setData({ user: { ...this.data.user, ...result.user }, password: "" });
         wx.navigateTo({ url: `/pages/code/index?code=${encodeURIComponent(result.resetCode)}` });
       })
+      .catch((error) => this.setData({ error: error.message }))
+      .then(() => this.setData({ busy: false }));
+  },
+  oneTap() {
+    if (this.data.busy) return;
+    this.setData({ busy: true, error: "" });
+    auth
+      .wechatOneTap()
+      .then(() => this.onShow())
+      .catch((error) => this.setData({ error: error.message }))
+      .then(() => this.setData({ busy: false }));
+  },
+  bind() {
+    if (this.data.busy) return;
+    this.setData({ busy: true, error: "" });
+    auth
+      .bindWechat()
+      .then((wechat) => this.setData({ wechat }))
       .catch((error) => this.setData({ error: error.message }))
       .then(() => this.setData({ busy: false }));
   },

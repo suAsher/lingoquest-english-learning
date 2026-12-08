@@ -109,7 +109,6 @@ async function fixture(t, env = {}) {
 test("register in the mini program, keep the recovery code, then study words into the shared record", async (t) => {
   const { app, storage, navigations } = await fixture(t);
   const login = loadPage("login");
-  login.onLoad();
   login.go({ currentTarget: { dataset: { mode: "register" } } });
   login.input({
     currentTarget: { dataset: { field: "account" } },
@@ -224,7 +223,7 @@ test("listening: a blind listen, the transcript and a finished episode are saved
   assert.equal(list.data.next, "work-2");
 });
 
-test("WeChat one-tap creates an account, a web password can follow; the AI entry stays hidden until the owner allows it", async (t) => {
+test("a guest learns without an account; WeChat one-tap then creates one and keeps that learning", async (t) => {
   const env = {
     LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",
     LINGOQUEST_WECHAT_SECRET: "0123456789abcdef0123456789abcdef",
@@ -233,37 +232,85 @@ test("WeChat one-tap creates an account, a web password can follow; the AI entry
     LINGOQUEST_LLM_API_KEY: "secret-key-123",
     LINGOQUEST_LLM_MODEL: "deepseek-chat",
   };
-  const { storage, navigations } = await fixture(t, env);
-  const login = loadPage("login");
-  login.onLoad();
-  await settle();
-  assert.equal(login.data.wechat, true);
-  login.wechatLogin();
-  await settle();
-  assert.equal(login.data.firstVisit, true);
-  login.quickStart();
-  await settle();
-  assert.equal(login.data.error, "");
-  assert.equal(navigations.at(-1), "/pages/today/index");
-  assert.match(storage.get("lq.user").username, /^wx_/);
-  assert.equal(storage.get("lq.user").passwordSet, false);
+  const { app, storage } = await fixture(t, env);
+
+  // No account: words work and are kept on the phone.
+  const vocab = loadPage("vocab");
+  await vocab.start();
+  assert.equal(vocab.data.error, "");
+  assert.ok(vocab.data.queue.length > 0);
+  vocab.learn({ currentTarget: { dataset: { known: "0" } } });
+  vocab.learn({ currentTarget: { dataset: { known: "0" } } });
+  await vocab.flush();
+  assert.ok(storage.get("lq.guest"), "guest record saved locally");
 
   const today = loadPage("today");
   await today.refresh();
-  await settle();
+  assert.equal(today.data.user, null);
+  assert.equal(today.data.vocab.known, 2);
   assert.equal(today.data.ai, false);
-  assert.ok(today.data.vocab.fresh > 0);
 
+  // One tap on Today: first visit creates the account straight away.
+  await today.oneTap();
+  await settle();
+  assert.equal(today.data.error, "");
+  const user = storage.get("lq.user");
+  assert.match(user.username, /^wx_/);
+  assert.equal(user.passwordSet, false);
+  assert.equal(storage.has("lq.guest"), false, "guest record moved into the account");
+  const cloud = (
+    await app.inject({
+      url: "/api/me/progress",
+      headers: { "x-lingoquest-client": "miniprogram", authorization: `Bearer ${storage.get("lq.token")}`, "x-account-id": user.id },
+    })
+  ).json().data.progress;
+  assert.equal(Object.keys(cloud.vocab.cards).length, 2);
+  assert.equal(today.data.user.id, user.id);
+  assert.equal(today.data.ai, false, "AI stays off in the mini program by default");
+
+  // Me: set a web password; the recovery code page follows.
   const me = loadPage("me");
   await me.onShow();
   await settle();
   assert.deepEqual(me.data.wechat, { available: true, bound: true });
-  // Add a web password from "我的"; the recovery code page follows.
   me.input({ currentTarget: { dataset: { field: "username" } }, detail: { value: "wx_friend" } });
   me.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
   me.setPassword();
   await settle();
   assert.equal(me.data.error, "");
   assert.equal(me.data.user.passwordSet, true);
-  assert.match(navigations.at(-1), /code=/);
+
+  // Signing out and tapping again returns to the same account.
+  me.logout();
+  await settle();
+  await today.oneTap();
+  await settle();
+  assert.equal(storage.get("lq.user").id, user.id);
+});
+
+test("signed in with a password, the learner binds the WeChat in use from Me", async (t) => {
+  const { storage } = await fixture(t, {
+    LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",
+    LINGOQUEST_WECHAT_SECRET: "0123456789abcdef0123456789abcdef",
+  });
+  const login = loadPage("login");
+  login.go({ currentTarget: { dataset: { mode: "register" } } });
+  login.input({ currentTarget: { dataset: { field: "account" } }, detail: { value: "webuser" } });
+  login.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  login.submit();
+  await settle();
+  const me = loadPage("me");
+  await me.onShow();
+  await settle();
+  assert.equal(me.data.wechat.bound, false);
+  me.bind();
+  await settle();
+  assert.equal(me.data.error, "");
+  assert.equal(me.data.wechat.bound, true);
+  me.logout();
+  await settle();
+  const today = loadPage("today");
+  await today.oneTap();
+  await settle();
+  assert.equal(storage.get("lq.user").username, "webuser");
 });

@@ -385,3 +385,69 @@ test("one-tap WeChat sign-in creates an account at once; a web password can be a
     200,
   );
 });
+
+test("a learner signed in with a password binds the WeChat they are using", async (t) => {
+  const { call } = await fixture(
+    t,
+    { LINGOQUEST_WECHAT_APPID: APPID, LINGOQUEST_WECHAT_SECRET: SECRET },
+    {
+      "code-mine": "openid-mine",
+      "code-mine-2": "openid-mine",
+      "code-taken": "openid-taken",
+    },
+  );
+  const session = (
+    await call("POST", "/api/auth/register", {
+      username: "binder",
+      password: PASSWORD,
+    })
+  ).json().data;
+  const bound = await call(
+    "POST",
+    "/api/me/wechat/bind",
+    { code: "code-mine" },
+    mini,
+    session,
+  );
+  assert.equal(bound.statusCode, 200, bound.body);
+  // Binding again with the same WeChat is harmless.
+  assert.equal(
+    (
+      await call(
+        "POST",
+        "/api/me/wechat/bind",
+        { code: "code-mine-2" },
+        mini,
+        session,
+      )
+    ).statusCode,
+    200,
+  );
+  const login = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-mine" })
+  ).json().data;
+  assert.equal(login.user.username, "binder");
+  // A WeChat that already owns a one-tap account is not silently moved.
+  const ticket = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-taken" })
+  ).json().data.ticket;
+  await call("POST", "/api/auth/wechat/register", { ticket });
+  const other = (
+    await call("POST", "/api/auth/register", {
+      username: "second",
+      password: PASSWORD,
+    })
+  ).json().data;
+  assert.equal(
+    (
+      await call(
+        "POST",
+        "/api/me/wechat/bind",
+        { code: "code-taken" },
+        mini,
+        other,
+      )
+    ).statusCode,
+    409,
+  );
+});

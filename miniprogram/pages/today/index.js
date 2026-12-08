@@ -1,11 +1,12 @@
 const api = require("../../lib/api");
+const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
 
 const minutes = () => wx.getStorageSync("lq.minutes") || 10;
 
 Page({
-  data: { user: null, loading: true, error: "", vocab: null, listen: null, ai: false, aiLeft: 0 },
+  data: { user: null, loading: true, error: "", vocab: null, listen: null, ai: false, aiLeft: 0, busy: false },
   onShow() {
     this.refresh();
   },
@@ -14,7 +15,6 @@ Page({
   },
   async refresh(force = false) {
     const user = await api.currentUser();
-    if (!user) return this.setData({ user: null, loading: false });
     this.setData({ user, error: "" });
     try {
       const { progress: record } = await progress.load(force);
@@ -42,11 +42,24 @@ Page({
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
+    if (!user) return this.setData({ ai: false });
     // The AI entry appears only when the server allows AI in the mini program.
     api
       .request("/api/me/roleplay/capabilities")
       .then((caps) => this.setData({ ai: caps.enabled, aiLeft: caps.remainingTurns }))
       .catch(() => this.setData({ ai: false }));
+  },
+  async oneTap() {
+    if (this.data.busy) return;
+    this.setData({ busy: true, error: "" });
+    try {
+      await auth.wechatOneTap();
+      await this.refresh(true);
+    } catch (error) {
+      this.setData({ error: error.message });
+    } finally {
+      this.setData({ busy: false });
+    }
   },
   login() {
     wx.navigateTo({ url: "/pages/login/index" });

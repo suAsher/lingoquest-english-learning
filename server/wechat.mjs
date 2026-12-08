@@ -241,6 +241,31 @@ export function registerWechatRoutes(app, ctx, tools) {
     })();
   }
 
+  // A learner signed in with account and password links the WeChat they are using now.
+  app.post("/api/me/wechat/bind", async (req) => {
+    miniProgramOnly(req);
+    const user = sessions.requireUser(req);
+    const input = parse(
+      z.object({ code: z.string().min(8).max(128) }),
+      req.body,
+    );
+    rate(`wechat:bind:${user.id}`, 10, 3600000);
+    const openid = await openidOf(input.code);
+    db.transaction(() => {
+      const holder = linkedUser(openid);
+      if (holder?.id === user.id) return;
+      if (holder)
+        throw new HttpError(
+          409,
+          "WECHAT_LINKED",
+          "这个微信已经有自己的账号（可能是之前一键登录建的）。请先在那个账号里解除绑定。",
+        );
+      link(openid, user.id, null);
+      ctx.audit?.(user.id, "auth.wechat_bound", user.id, {});
+    })();
+    return ok({ available: true, bound: true });
+  });
+
   app.get("/api/me/wechat", (req) => {
     const user = sessions.requireUser(req);
     return ok({

@@ -7,12 +7,10 @@ Page({
   async onShow() {
     const signedIn = Boolean(api.session().token);
     let listen;
-    if (signedIn) {
-      try {
-        listen = (await progress.load()).progress.listen;
-      } catch (error) {
-        this.setData({ error: error.message });
-      }
+    try {
+      listen = (await progress.load()).progress.listen;
+    } catch (error) {
+      this.setData({ error: error.message });
     }
     const episodes = (listen && listen.episodes) || {};
     const stories = core.listenCatalog.map((story) => ({
@@ -33,10 +31,9 @@ Page({
         };
       }),
     }));
-    this.setData({ signedIn, stories, next: signedIn ? core.nextEpisodeId(listen) || "" : "" });
+    this.setData({ signedIn, stories, next: core.nextEpisodeId(listen) || "" });
   },
   open(event) {
-    if (!this.data.signedIn) return wx.navigateTo({ url: "/pages/login/index" });
     wx.navigateTo({ url: `/pages/episode/index?id=${event.currentTarget.dataset.id}` });
   },
 });

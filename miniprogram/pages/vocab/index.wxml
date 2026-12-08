@@ -1,10 +1,5 @@
 <view class="page">
-  <view wx:if="{{!signedIn && !loading}}" class="card">
-    <view class="h2">登录后开始背词</view>
-    <view class="muted">2,809 个最常用英文词，按记忆曲线安排复习，和网页版同步。</view>
-    <button class="btn" bindtap="login">登录 / 注册</button>
-  </view>
-  <view wx:elif="{{loading}}" class="muted">正在准备今天的词…</view>
+  <view wx:if="{{loading}}" class="muted">正在准备今天的词…</view>
   <block wx:else>
     <view class="error" wx:if="{{error}}">{{error}}</view>
     <view class="row minutes">
@@ -38,7 +33,7 @@
       <view class="h2">今天的词练完了</view>
       <view wx:if="{{summary && summary.answered}}" class="muted">答了 {{summary.answered}} 题，答对 {{summary.correct}} 题。</view>
       <view wx:else class="muted">现在没有到期的词。明天再来，或把每天时长调大一点。</view>
-      <view class="note">{{saving ? '正在保存…' : '已同步到你的账号'}}</view>
+      <view class="note">{{saving ? '正在保存…' : (signedIn ? '已同步到你的账号' : '已保存在这台手机上，登录后存进账号')}}</view>
     </view>
   </block>
 </view>
