@@ -159,6 +159,9 @@ export default function RoleplayConversation({
           <li key={turn.id} className={`roleplay-turn is-${turn.role}`}>
             <span className="roleplay-speaker">
               {turn.role === "partner" ? scenario.partner.name : "我"}
+              {turn.role === "partner" && (
+                <span className="roleplay-ai-tag">AI 生成</span>
+              )}
             </span>
             <p lang="en">{turn.text}</p>
             {turn.role === "partner" ? (

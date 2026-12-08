@@ -38,6 +38,7 @@ function request(path, { method = "GET", data } = {}) {
         "Content-Type": "application/json",
         "X-LingoQuest-Client": "miniprogram",
         "X-LingoQuest-Request": "1",
+        "X-LingoQuest-Mp-Env": config.env,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(user && user.id ? { "X-Account-Id": user.id } : {}),
       },

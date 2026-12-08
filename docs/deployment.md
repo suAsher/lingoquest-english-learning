@@ -6,6 +6,13 @@
 
 2026-10-27 首次部署到 `ssh tengxun`。使用 HTTPS；原有 80 端口 OpenClaw 代理保留，未替换其首页。纯 IP 和带版本参数的地址指向同一应用，版本参数不划分用户会话，也不需要另装图标。
 
+## v0.26.1 小程序测试版开放 AI、AI 内容标识
+
+**2026-12-08。** 站点 `e36bebf1cc8efab5`，API `lingoquest-api:0.26.1-f21004ce`。全部测试通过（`scripts/deploy.sh` 完整流程）。
+
+- 小程序开发版、体验版可以使用 AI 口语对话；正式版仍由 `LINGOQUEST_LLM_MINIPROGRAM` 控制（等“深度合成”类目与相关资质）。
+- 网页和小程序的 AI 回复、复盘建议都标注“AI 生成”。
+
 ## v0.26.0 镜像仓库、头像昵称、登录方式、旧地址下线
 
 **2026-12-08。** 站点 `22c0594ce2c4eac2`，API 镜像 `registry.cn-shanghai.aliyuncs.com/ashersu/lingoquest-api:0.26.0-dce78133`，读音校验 `lingoquest-speech:0.25.1`，nginx 同仓库 `nginx:1.28-alpine`。

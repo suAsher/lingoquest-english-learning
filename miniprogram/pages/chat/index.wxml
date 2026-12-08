@@ -6,7 +6,7 @@
       <view class="goals"><text wx:for="{{objectives}}" wx:key="zh" class="goal {{item.met ? 'met' : ''}}">{{item.met ? '✓ ' : ''}}{{item.zh}}</text></view>
     </view>
     <view wx:for="{{session.turns}}" wx:key="id" id="t{{index}}" class="bubble {{item.role === 'user' ? 'me' : 'them'}}">
-      <view class="who">{{item.role === 'user' ? '我' : scenario.partner}}</view>
+      <view class="who">{{item.role === 'user' ? '我' : scenario.partner}}<text wx:if="{{item.role !== 'user'}}" class="ai-tag">AI 生成</text></view>
       <view>{{item.text}}</view>
     </view>
     <view class="card" wx:if="{{session.status === 'active'}}">
@@ -18,7 +18,7 @@
   </block>
   <block wx:if="{{debrief}}">
     <view class="card">
-      <view class="h2">这次的建议</view>
+      <view class="h2">这次的建议 <text class="ai-tag">AI 生成</text></view>
       <view>{{debrief.summaryZh}}</view>
     </view>
     <view class="card" wx:if="{{debrief.suggestions.length}}">

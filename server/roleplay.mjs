@@ -541,8 +541,12 @@ export function initializeRoleplay(app, ctx) {
     return current;
   };
   // The mini program only gets AI when the owner switches it on (platform review rules differ).
+  // Development and trial builds may use AI for testing; the released version waits for the
+  // owner's switch, which depends on the platform's AI category approval.
   const blockedHere = (req) =>
-    req?.lingoquestClient === "miniprogram" && !ctx.config.miniProgramAi;
+    req?.lingoquestClient === "miniprogram" &&
+    !ctx.config.miniProgramAi &&
+    !["develop", "trial"].includes(req.headers["x-lingoquest-mp-env"]);
   const enabled = (req) => {
     if (!ctx.config.roleplay?.enabled || blockedHere(req))
       throw notConfigured();

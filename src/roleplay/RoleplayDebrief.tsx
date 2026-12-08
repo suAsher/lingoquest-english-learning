@@ -75,7 +75,9 @@ export default function RoleplayDebrief({
     <div className="roleplay-debrief">
       <header className="roleplay-brief">
         <span className="eyebrow">对练复盘 · {scenario.titleZh}</span>
-        <h1>这次的建议</h1>
+        <h1>
+          这次的建议 <span className="roleplay-ai-tag">AI 生成</span>
+        </h1>
         <p className="roleplay-caution" role="note">
           以下是 AI
           的建议，可能不准确，请结合自己的判断。只保留了能在你原话里找到依据的内容；这里没有分数。

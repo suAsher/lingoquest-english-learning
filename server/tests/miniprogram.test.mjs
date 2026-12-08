@@ -306,6 +306,17 @@ test("AI role-play is hidden from the mini program unless the owner turns it on"
       )
     ).json().data;
     assert.equal(caps.enabled, expected);
+    // Development and trial builds of the mini program may always try AI.
+    const trial = (
+      await call(
+        "GET",
+        "/api/me/roleplay/capabilities",
+        undefined,
+        { ...mini, "x-lingoquest-mp-env": "trial" },
+        session,
+      )
+    ).json().data;
+    assert.equal(trial.enabled, true);
   }
 });
 

@@ -8,3 +8,4 @@
 .area { width: auto; min-height: 120rpx; }
 .tip { padding: 16rpx 0; border-top: 2rpx solid var(--line); }
 .better { font-weight: 600; }
+.ai-tag { margin-left: 10rpx; padding: 0 10rpx; border-radius: 8rpx; background: #eef1ff; color: #3f5efb; font-size: 20rpx; font-weight: 600; }
