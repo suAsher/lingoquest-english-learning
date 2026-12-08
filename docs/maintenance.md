@@ -34,7 +34,7 @@
 | 数据库备份 | 每天 03:20 自动，保留 14 份；手动 `systemctl start lingoquest-backup.service` |
 | 证书 | 自动续期（IP 证书只有 6 天有效期，每天检查两次）；出问题先看 `certbot certificates` |
 | 系统自检与告警 | 每 5 分钟自检，结果在管理后台“概览”；出问题时通过 Server酱推送到微信（`/etc/lingoquest/alert.env`） |
-| 异地备份 | 每天 03:50 加密上传到 OSS `ashersu-lingoquest-backup`，保留 30 天；恢复步骤写在 `deploy/docker/offsite-backup.sh` 开头 |
+| 异地备份 | 每天 03:50 加密上传到 OSS `ashersu-lingoquest-backup`，保留 30 天；恢复步骤写在 `deploy/docker/offsite-backup.sh` 开头。加密密钥只在服务器上（运营者决定不另存），服务器整机丢失时异地副本无法解密 |
 | 协议与隐私政策 | 改 `src/legal/content.ts` 后发布；联系方式是服务器的 `LINGOQUEST_CONTACT` |
 
 ## 出事了
@@ -56,7 +56,6 @@
 - [ ] 上传小程序正式版本，你在后台提交审核。
 
 **你来做（随时可以）**
-- [ ] 把异地备份的加密密钥 `/etc/lingoquest/backup.key` 抄一份到密码管理器（服务器整体丢失时恢复要用）。
 - [ ] 审阅《用户协议》《隐私政策》；正式上线前补一个联系方式（填服务器 `LINGOQUEST_CONTACT`，目前显示“暂未公开”）。
 - [ ] 小程序备案（小程序后台单独提交，个人主体也需要）。
 - [ ] 隐私保护指引：补上 `docs/miniprogram-privacy.md` 里的联系方式，核对后填到小程序后台。
