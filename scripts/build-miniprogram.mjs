@@ -21,6 +21,7 @@ const result = await build({
       'export { applyListenEvent, nextEpisodeId, doneCount } from "./src/listen/state.ts";',
       'export { listenCatalog, episodeId, lineAudioUrl, parseEpisodeId } from "./src/listen/catalog.ts";',
       'export { roleplayScenarios } from "./src/roleplay/scenarios.ts";',
+      'export { legalDocuments, LEGAL_VERSION } from "./src/legal/content.ts";',
     ].join("\n"),
     resolveDir: root,
     loader: "ts",

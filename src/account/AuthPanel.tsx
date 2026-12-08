@@ -55,6 +55,7 @@ export function AuthPanel({
     } | null>(null);
   // Set once the server has signed the person in and handed over a fresh recovery code.
   const [issued, setIssued] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const action = useAction();
   const twoStep = {
     ...(totp ? { totp } : {}),
@@ -340,7 +341,30 @@ export function AuthPanel({
             )}
           </details>
         )}
-        <button className="account-primary" type="submit">
+        {mode === "register" && (
+          <label className="account-check">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(event) => setAgreed(event.target.checked)}
+            />
+            <span>
+              我已阅读并同意
+              <a href="/legal/terms.html" target="_blank" rel="noreferrer">
+                《用户协议》
+              </a>
+              和
+              <a href="/legal/privacy.html" target="_blank" rel="noreferrer">
+                《隐私政策》
+              </a>
+            </span>
+          </label>
+        )}
+        <button
+          className="account-primary"
+          type="submit"
+          disabled={mode === "register" && !agreed}
+        >
           {action.busy
             ? "正在处理…"
             : mode === "login"

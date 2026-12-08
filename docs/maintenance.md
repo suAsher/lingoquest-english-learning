@@ -33,6 +33,9 @@
 | 小程序预览 / 上传 | 见 `.claude/skills/lingoquest-miniprogram/SKILL.md` |
 | 数据库备份 | 每天 03:20 自动，保留 14 份；手动 `systemctl start lingoquest-backup.service` |
 | 证书 | 自动续期（IP 证书只有 6 天有效期，每天检查两次）；出问题先看 `certbot certificates` |
+| 系统自检与告警 | 每 5 分钟自检，结果在管理后台“概览”；告警渠道在服务器 `/etc/lingoquest/alert.env` |
+| 异地备份 | 每天 03:50 加密上传到 OSS `ashersu-lingoquest-backup`，保留 30 天；恢复步骤写在 `deploy/docker/offsite-backup.sh` 开头 |
+| 协议与隐私政策 | 改 `src/legal/content.ts` 后发布；联系方式是服务器的 `LINGOQUEST_CONTACT` |
 
 ## 出事了
 
@@ -53,6 +56,9 @@
 - [ ] 上传小程序正式版本，你在后台提交审核。
 
 **你来做（随时可以）**
+- [ ] 异地备份：创建只限 `ashersu-lingoquest-backup` 的 RAM 子账号 AccessKey，用命令写入服务器；把 `/etc/lingoquest/backup.key` 抄一份到密码管理器。
+- [ ] 告警渠道：在 sct.ftqq.com 用微信扫码拿 SendKey（推送到微信），写入服务器 `alert.env`。
+- [ ] 审阅《用户协议》《隐私政策》，提供联系方式（填 `LINGOQUEST_CONTACT`）。
 - [ ] 小程序备案（小程序后台单独提交，个人主体也需要）。
 - [ ] 隐私保护指引：补上 `docs/miniprogram-privacy.md` 里的联系方式，核对后填到小程序后台。
 - [ ] 换掉聊天里出现过的密钥：DeepSeek key、小程序 AppSecret（自己写进服务器，命令见 `.claude/skills/lingoquest-server`），并在 DeepSeek 控制台设消费上限。

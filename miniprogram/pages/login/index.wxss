@@ -7,3 +7,6 @@
 .links { display: flex; gap: 40rpx; margin-top: 28rpx; color: #2c3a62; font-size: 26rpx; }
 .quick .h1 { margin-top: 0; }
 .btn.wechat { background: #07c160; }
+.legal { margin-top: 18rpx; text-align: center; font-size: 24rpx; color: var(--muted); }
+.legal text, .agree text { color: var(--primary); }
+.agree { display: flex; align-items: center; gap: 8rpx; margin-top: 20rpx; font-size: 24rpx; color: var(--muted); flex-wrap: wrap; }

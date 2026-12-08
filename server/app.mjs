@@ -118,6 +118,7 @@ export async function createApp({
           usernameLogin: true,
           wechatLogin: Boolean(config.wechat),
           icp: config.icp ?? "",
+          contact: config.contact ?? "",
           manualPaymentsEnabled: Boolean(payments?.enabled),
           supportText: payments?.support_text || "请联系站点管理员。",
         },

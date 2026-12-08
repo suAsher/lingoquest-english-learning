@@ -9,6 +9,7 @@ type Overview = {
   revenueCents: number;
   activeMemberships: number;
   aiTokensThisMonth?: number;
+  systemHealth?: { checkedAt: string; ok: boolean; problems: string } | null;
 };
 export function OverviewPanel({
   api,
@@ -26,6 +27,11 @@ export function OverviewPanel({
         <LoadingError error={result.error} retry={result.reload} />
       ) : (
         <>
+          {result.data.systemHealth && !result.data.systemHealth.ok && (
+            <p className="admin-message" role="alert">
+              系统自检发现：{result.data.systemHealth.problems}
+            </p>
+          )}
           <div className="admin-stats">
             {[
               ["用户总数", result.data.users.total],
@@ -33,6 +39,14 @@ export function OverviewPanel({
               ["有效会员", result.data.activeMemberships],
               ["待核款订单", result.data.orders.submitted],
               ["已确认收款", money(result.data.revenueCents)],
+              [
+                "系统自检",
+                !result.data.systemHealth
+                  ? "未运行"
+                  : result.data.systemHealth.ok
+                    ? "正常"
+                    : "有问题",
+              ],
               [
                 "本月 AI 用量（tokens）",
                 (result.data.aiTokensThisMonth ?? 0).toLocaleString("zh-CN"),

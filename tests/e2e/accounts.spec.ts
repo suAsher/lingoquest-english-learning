@@ -78,6 +78,7 @@ async function register(page: Page, identity: string, name: string) {
   await page.getByLabel("账号名", { exact: true }).fill(handle(identity));
   await page.getByLabel("昵称（可不填）", { exact: true }).fill(name);
   await page.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
+  await page.getByRole("checkbox", { name: /我已阅读并同意/ }).check();
   await page.getByRole("button", { name: "创建账号", exact: true }).click();
   const code = await keepCode(page);
   await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
@@ -561,6 +562,10 @@ test("mobile sign-in needs no e-mail or phone; recovery code, login name change 
   await screenshot(page, "register", true);
   await page.getByLabel("账号名", { exact: true }).fill("carol_01");
   await page.getByLabel("设置密码", { exact: true }).fill("12345678");
+  await expect(
+    page.getByRole("button", { name: "创建账号", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("checkbox", { name: /我已阅读并同意/ }).check();
   await page.getByRole("button", { name: "创建账号", exact: true }).click();
   await expect(page.getByRole("alert")).toBeVisible();
   await page.getByLabel("设置密码", { exact: true }).fill(PASSWORD);

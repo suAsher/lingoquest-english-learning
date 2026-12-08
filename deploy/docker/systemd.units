@@ -30,3 +30,33 @@ RandomizedDelaySec=1800
 Persistent=true
 [Install]
 WantedBy=timers.target
+--- lingoquest-health.service
+[Unit]
+Description=LingoQuest self-check and alerts
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/lingoquest/compose/healthcheck.sh
+--- lingoquest-health.timer
+[Unit]
+Description=LingoQuest self-check every 5 minutes
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+--- lingoquest-offsite.service
+[Unit]
+Description=LingoQuest encrypted off-site backup
+After=lingoquest-backup.service
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/lingoquest/compose/offsite-backup.sh
+--- lingoquest-offsite.timer
+[Unit]
+Description=Daily LingoQuest off-site backup
+[Timer]
+OnCalendar=*-*-* 03:50:00
+RandomizedDelaySec=10m
+Persistent=true
+[Install]
+WantedBy=timers.target

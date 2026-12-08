@@ -71,6 +71,15 @@ it("registers with a name and password, then insists the recovery code is saved"
   ).toBeTruthy();
   type("账号名", "asher");
   type("设置密码", "River2026!");
+  // Signing up needs the user's explicit agreement to the terms and privacy policy.
+  expect(
+    (screen.getByRole("button", { name: "创建账号" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
+  expect(
+    screen.getByRole("link", { name: "《用户协议》" }).getAttribute("href"),
+  ).toBe("/legal/terms.html");
+  fireEvent.click(screen.getByRole("checkbox"));
   press("创建账号");
   expect(await screen.findByLabelText("找回码")).toHaveProperty(
     "textContent",
@@ -110,6 +119,7 @@ it("sends the optional nickname and closes registration when the site does", () 
   type("账号名", "asher");
   type("昵称（可不填）", " 小苏 ");
   type("设置密码", "River2026!");
+  fireEvent.click(screen.getByRole("checkbox"));
   press("创建账号");
   expect(api).toHaveBeenCalledWith("/api/auth/register", {
     method: "POST",

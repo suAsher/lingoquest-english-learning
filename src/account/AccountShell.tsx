@@ -292,13 +292,21 @@ export function AccountShell({ children }: { children: ReactNode }) {
       </main>
     );
   // Sites in mainland China show their ICP filing number with a link to the registry.
-  const icp = session.config.icp ? (
+  const icp = (
     <footer className="account-icp">
-      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
-        {session.config.icp}
-      </a>
+      <a href="/legal/terms.html">用户协议</a>
+      {" · "}
+      <a href="/legal/privacy.html">隐私政策</a>
+      {session.config.icp && (
+        <>
+          {" · "}
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
+            {session.config.icp}
+          </a>
+        </>
+      )}
     </footer>
-  ) : null;
+  );
   if (user)
     return (
       <>

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { ROLES as roles } from "./permissions.mjs";
 import {
   bodyOf,
@@ -44,6 +45,22 @@ function protectUser(ctx, actor, target, nextRole, nextStatus) {
   }
   if (actor.role !== "superadmin" && nextRole !== "user")
     fail(403, "role_forbidden", "仅超级管理员可分配管理员角色");
+}
+
+/** The server's last self-check (deploy/docker/healthcheck.sh), or null when it has not run. */
+function readHealth() {
+  try {
+    const value = JSON.parse(
+      readFileSync("/var/lib/lingoquest/health-status.json", "utf8"),
+    );
+    return {
+      checkedAt: String(value.checkedAt),
+      ok: value.ok === true,
+      problems: String(value.problems ?? ""),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function initializeAdmin(app, ctx) {
@@ -132,6 +149,7 @@ function registerUserReads(app, ctx) {
         )
         .get().n,
       // Model usage this calendar month, so the owner can watch the AI bill.
+      systemHealth: readHealth(),
       aiTokensThisMonth: db
         .prepare(
           "SELECT name FROM sqlite_master WHERE type='table' AND name='roleplay_totals'",

@@ -4,6 +4,7 @@
     <view class="muted">点一下就能登录，第一次用会自动建好账号。学习记录存进账号，换手机也不丢。</view>
     <view class="error" wx:if="{{error}}">{{error}}</view>
     <button class="btn wechat" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
+    <view class="legal">登录即表示同意<text data-doc="terms" bindtap="openDoc">《用户协议》</text>和<text data-doc="privacy" bindtap="openDoc">《隐私政策》</text></view>
   </view>
 
   <view class="card">
@@ -34,6 +35,9 @@
       <text class="eye" bindtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</text>
     </view>
     <view class="note" wx:if="{{mode !== 'login'}}">至少 8 个字符，不能是纯数字或常见密码，也不要包含账号名。</view>
+    <checkbox-group wx:if="{{mode === 'register'}}" bindchange="toggleAgree">
+      <label class="agree"><checkbox value="yes" />我已阅读并同意<text data-doc="terms" catchtap="openDoc">《用户协议》</text>和<text data-doc="privacy" catchtap="openDoc">《隐私政策》</text></label>
+    </checkbox-group>
     <button class="btn secondary" disabled="{{busy}}" bindtap="submit">{{busy ? '正在处理…' : (mode === 'login' ? '登录' : (mode === 'recover' ? '重设密码并登录' : '创建账号'))}}</button>
     <view class="links">
       <text wx:if="{{mode === 'login'}}" data-mode="recover" bindtap="go">忘记密码</text>

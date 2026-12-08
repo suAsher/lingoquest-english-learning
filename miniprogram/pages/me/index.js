@@ -89,6 +89,9 @@ Page({
       .catch((error) => this.setData({ error: error.message }))
       .then(() => this.setData({ busy: false }));
   },
+  openDoc(event) {
+    wx.navigateTo({ url: `/pages/legal/index?doc=${event.currentTarget.dataset.doc}` });
+  },
   login() {
     wx.navigateTo({ url: "/pages/login/index" });
   },

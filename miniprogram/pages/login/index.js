@@ -18,6 +18,13 @@ Page({
     showPassword: false,
     busy: false,
     error: "",
+    agreed: false,
+  },
+  toggleAgree(event) {
+    this.setData({ agreed: event.detail.value.length > 0 });
+  },
+  openDoc(event) {
+    wx.navigateTo({ url: `/pages/legal/index?doc=${event.currentTarget.dataset.doc}` });
   },
   input(event) {
     this.setData({ [event.currentTarget.dataset.field]: event.detail.value, error: "" });
@@ -60,6 +67,9 @@ Page({
     this.run(async () => {
       if (mode === "login")
         return this.signedIn(await api.request("/api/auth/login", { method: "POST", data: { account: value, password } }));
+      if (mode === "register" && !this.data.agreed)
+        throw new Error("请先阅读并勾选同意《用户协议》和《隐私政策》");
+      if (mode === "register") wx.setStorageSync("lq.consent", require("../../lib/core").LEGAL_VERSION);
       if (mode === "register")
         return this.signedIn(
           await api.request("/api/auth/register", {

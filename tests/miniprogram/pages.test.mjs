@@ -63,7 +63,7 @@ function fakeWx(app) {
     navigateTo: ({ url }) => navigations.push(url),
     redirectTo: ({ url }) => navigations.push(url),
     setClipboardData() {},
-    showModal() {},
+    showModal: ({ success }) => success({ confirm: true }),
     compressImage: ({ fail }) => fail(),
     getFileSystemManager: () => ({
       readFileSync: () =>
@@ -124,6 +124,11 @@ test("register in the mini program, keep the recovery code, then study words int
     currentTarget: { dataset: { field: "password" } },
     detail: { value: "River2026!" },
   });
+  // The sign-up form needs the agreement ticked.
+  login.submit();
+  await settle();
+  assert.match(login.data.error, /用户协议/);
+  login.toggleAgree({ detail: { value: ["yes"] } });
   login.submit();
   await settle();
   assert.equal(login.data.error, "");
@@ -184,6 +189,11 @@ test("listening: a blind listen, the transcript and a finished episode are saved
     currentTarget: { dataset: { field: "password" } },
     detail: { value: "River2026!" },
   });
+  // The sign-up form needs the agreement ticked.
+  login.submit();
+  await settle();
+  assert.match(login.data.error, /用户协议/);
+  login.toggleAgree({ detail: { value: ["yes"] } });
   login.submit();
   await settle();
 
@@ -303,6 +313,7 @@ test("signed in with a password, the learner binds the WeChat in use from Me", a
   login.go({ currentTarget: { dataset: { mode: "register" } } });
   login.input({ currentTarget: { dataset: { field: "account" } }, detail: { value: "webuser" } });
   login.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  login.toggleAgree({ detail: { value: ["yes"] } });
   login.submit();
   await settle();
   const me = loadPage("me");
@@ -327,6 +338,7 @@ test("Me: the learner's chosen avatar and nickname are saved to the account", as
   login.go({ currentTarget: { dataset: { mode: "register" } } });
   login.input({ currentTarget: { dataset: { field: "account" } }, detail: { value: "pictured" } });
   login.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  login.toggleAgree({ detail: { value: ["yes"] } });
   login.submit();
   await settle();
   const me = loadPage("me");

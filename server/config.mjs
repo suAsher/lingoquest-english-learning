@@ -111,6 +111,9 @@ export function readConfig(env = process.env) {
       secret: env.LINGOQUEST_WECHAT_SECRET,
     };
   }
+  const contact = (env.LINGOQUEST_CONTACT ?? "").trim();
+  if (contact.length > 120 || /[<>\u0000-\u001f]/.test(contact))
+    throw new Error("LINGOQUEST_CONTACT must be one plain line.");
   const icp = (env.LINGOQUEST_ICP ?? "").trim();
   if (icp.length > 60 || /[<>\u0000-\u001f]/.test(icp))
     throw new Error("LINGOQUEST_ICP is not a plain filing number.");
@@ -120,6 +123,7 @@ export function readConfig(env = process.env) {
     origins: [origin, ...extraOrigins],
     wechat,
     icp,
+    contact,
     // AI in the mini program stays off until the platform's review allows it.
     miniProgramAi: env.LINGOQUEST_LLM_MINIPROGRAM === "true",
     host,

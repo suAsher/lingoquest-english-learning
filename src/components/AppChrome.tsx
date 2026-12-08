@@ -68,7 +68,7 @@ export function AppSidebar({
         </button>
         <div className="sidebar-version">
           <span className="status-dot" />
-          LingoQuest v0.26.1
+          LingoQuest v0.26.2
         </div>
       </div>
     </aside>

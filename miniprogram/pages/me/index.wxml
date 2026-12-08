@@ -39,5 +39,6 @@
     <button class="btn secondary" bindtap="copyWeb">复制网页版地址</button>
   </view>
   <button wx:if="{{user}}" class="btn ghost" bindtap="logout">退出登录</button>
+  <view class="note center"><text class="link" data-doc="terms" bindtap="openDoc">用户协议</text> · <text class="link" data-doc="privacy" bindtap="openDoc">隐私政策</text></view>
   <view class="note center">LingoQuest 小程序 {{version}}</view>
 </view>

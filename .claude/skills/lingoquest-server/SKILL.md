@@ -28,7 +28,11 @@ Never print this file. Change one line with `sed -i`, then `docker compose up -d
 - To let the owner paste a secret without it passing through chat:
   `ssh -t ... 'read -rsp "Value: " s; echo; sed -i "/^NAME=/d" /etc/lingoquest/api.env; printf "NAME=%s\n" "$s" >> /etc/lingoquest/api.env; cd /opt/lingoquest/compose && docker compose up -d --force-recreate api'`
 
+## Health and alerts
+`lingoquest-health.timer` runs `healthcheck.sh` every 5 minutes → `/var/lib/lingoquest/health-status.json` (admin overview "系统自检"). Alerts go to `LINGOQUEST_ALERT_WEBHOOK` in `/etc/lingoquest/alert.env` (Server酱 / WeCom / DingTalk / Feishu). `journalctl -t lingoquest-health` shows past problems.
+
 ## Backups
+Off-site: `lingoquest-offsite.timer` (03:50) encrypts the newest backup with `/etc/lingoquest/backup.key` and uploads to `oss://ashersu-lingoquest-backup/lingoquest` (settings in `/etc/lingoquest/backup.env`), keeping 30 days. Restore steps are at the top of `offsite-backup.sh`. Without the key copy kept outside the server the off-site files cannot be opened.
 Daily 03:20 inside the API container, newest 14 kept in `/var/lib/lingoquest/backups/`. On demand: `systemctl start lingoquest-backup.service`.
 Restore: stop api (`docker compose stop api`), copy the backup over `accounts.sqlite` (keep the current file aside first), `chown 10001:10001`, start api. Restoring needs the same `LINGOQUEST_ENCRYPTION_KEY`.
 

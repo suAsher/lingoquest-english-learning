@@ -1,0 +1,10 @@
+<view class="page">
+  <view class="card" wx:if="{{doc}}">
+    <view class="h1">{{doc.title}}</view>
+    <view class="muted">更新日期：{{doc.updated}}</view>
+    <block wx:for="{{doc.sections}}" wx:for-item="section" wx:key="heading">
+      <view class="h2 section">{{section.heading}}</view>
+      <view wx:for="{{section.paragraphs}}" wx:key="*this" class="para">{{item}}</view>
+    </block>
+  </view>
+</view>

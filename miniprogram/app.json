@@ -8,7 +8,8 @@
     "pages/code/index",
     "pages/episode/index",
     "pages/ai/index",
-    "pages/chat/index"
+    "pages/chat/index",
+    "pages/legal/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#f5f7fb",
@@ -22,10 +23,22 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/today/index", "text": "今天" },
-      { "pagePath": "pages/vocab/index", "text": "词汇" },
-      { "pagePath": "pages/listen/index", "text": "听力" },
-      { "pagePath": "pages/me/index", "text": "我的" }
+      {
+        "pagePath": "pages/today/index",
+        "text": "今天"
+      },
+      {
+        "pagePath": "pages/vocab/index",
+        "text": "词汇"
+      },
+      {
+        "pagePath": "pages/listen/index",
+        "text": "听力"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的"
+      }
     ]
   },
   "style": "v2",

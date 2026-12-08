@@ -1,5 +1,6 @@
 const api = require("./api");
 const progress = require("./progress");
+const core = require("./core");
 
 const wxCode = () =>
   new Promise((resolve, reject) =>
@@ -8,6 +9,26 @@ const wxCode = () =>
       fail: () => reject(new Error("微信登录被取消或失败")),
     }),
   );
+
+/** Signing in for the first time asks for agreement to the terms; the answer is remembered per version. */
+function agreeOnce() {
+  if (wx.getStorageSync("lq.consent") === core.LEGAL_VERSION) return Promise.resolve();
+  return new Promise((resolve, reject) =>
+    wx.showModal({
+      title: "用户协议与隐私政策",
+      content:
+        "登录即表示你已阅读并同意《用户协议》和《隐私政策》（可在“我的”里查看）。微信登录只获取本小程序的用户标识，不获取你的手机号。",
+      confirmText: "同意并登录",
+      cancelText: "不同意",
+      success: (result) => {
+        if (!result.confirm) return reject(new Error("需要同意用户协议和隐私政策后才能登录，不登录也可以继续学习"));
+        wx.setStorageSync("lq.consent", core.LEGAL_VERSION);
+        resolve();
+      },
+      fail: () => reject(new Error("请重试")),
+    }),
+  );
+}
 
 /** Keep the session, then move any guest learning into a new account. */
 async function finishSignIn(data) {
@@ -28,6 +49,7 @@ async function finishSignIn(data) {
  * LingoQuest account straight away (a web password can be added later under 我的).
  */
 async function wechatOneTap() {
+  await agreeOnce();
   const result = await api.request("/api/auth/wechat/login", { method: "POST", data: { code: await wxCode() } });
   if (result.linked) return finishSignIn(result);
   return finishSignIn(
@@ -40,4 +62,4 @@ async function bindWechat() {
   return api.request("/api/me/wechat/bind", { method: "POST", data: { code: await wxCode() } });
 }
 
-module.exports = { wechatOneTap, bindWechat, finishSignIn };
+module.exports = { wechatOneTap, bindWechat, finishSignIn, agreeOnce };

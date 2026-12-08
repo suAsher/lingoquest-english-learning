@@ -9,6 +9,7 @@
       <view class="muted">现在的记录保存在这台手机上。登录后会存进你的账号，换手机、用电脑都不丢。</view>
       <button class="btn wechat" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
       <button class="btn ghost" bindtap="login">用账号密码登录</button>
+      <view class="note center-text">登录即表示同意用户协议和隐私政策，可在“我的”查看</view>
     </view>
     <view class="card" bindtap="vocab" wx:if="{{vocab}}">
       <view class="row"><view class="h2">核心词汇</view><text class="tag">{{vocab.known}} 词已学</text></view>

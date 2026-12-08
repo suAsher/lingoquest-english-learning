@@ -1,1 +1,2 @@
 .guest { border: 2rpx solid #c8f0da; }
+.center-text { text-align: center; }

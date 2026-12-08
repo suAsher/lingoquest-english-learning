@@ -21,11 +21,11 @@ if [ "${1:-}" = "--speech" ]; then
   sed -i "s/^SPEECH_TAG=.*/SPEECH_TAG=$tag/" "$compose/.env"
 fi
 mkdir -p "$compose/sites"
-cp deploy/docker/compose.yml deploy/docker/nginx.conf deploy/docker/backup.sh deploy/docker/renew-certificates.sh "$compose/"
+cp deploy/docker/compose.yml deploy/docker/nginx.conf deploy/docker/backup.sh deploy/docker/renew-certificates.sh deploy/docker/healthcheck.sh deploy/docker/offsite-backup.sh "$compose/"
 cp deploy/docker/site.inc "$compose/sites/"
 awk '/^--- /{f="/etc/systemd/system/"$2; next} f{print > f}' deploy/docker/systemd.units
 systemctl daemon-reload
-systemctl enable --now lingoquest-backup.timer lingoquest-cert-renew.timer >/dev/null
+systemctl enable --now lingoquest-backup.timer lingoquest-cert-renew.timer lingoquest-health.timer lingoquest-offsite.timer >/dev/null
 grep -q '^REGISTRY=' "$compose/.env" || echo "REGISTRY=$REGISTRY" >> "$compose/.env"
 sed -i "s/^API_TAG=.*/API_TAG=$tag/" "$compose/.env"
 cd "$compose"
