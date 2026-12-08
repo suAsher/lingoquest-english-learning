@@ -44,6 +44,26 @@
 | 数据出错 | 停 api，用 `/var/lib/lingoquest/backups/` 里的备份替换，见 `deploy/docker/README.md` |
 | 读音校验报“暂不可用” | `docker compose logs speech`；内存不足时 `free -h`（speech 约占 0.9GB） |
 
+## 待办（2026-12-08）
+
+**等备案通过（阿里云初审 → 工信部短信核验 → 管局审核）**
+- [ ] 你：接 95187 来电；收到工信部短信后按时回复。
+- [ ] 签发域名证书，启用 `deploy/docker/domain.conf`，主地址切到 https://ashersucloud.xyz，`LINGOQUEST_ICP` 填备案号（网页底部显示）。
+- [ ] 小程序后台“服务器域名”：request / downloadFile / uploadFile 合法域名填 `https://ashersucloud.xyz`。
+- [ ] 上传小程序正式版本，你在后台提交审核。
+
+**你来做（随时可以）**
+- [ ] 小程序备案（小程序后台单独提交，个人主体也需要）。
+- [ ] 隐私保护指引：补上 `docs/miniprogram-privacy.md` 里的联系方式，核对后填到小程序后台。
+- [ ] 换掉聊天里出现过的密钥：DeepSeek key、小程序 AppSecret（自己写进服务器，命令见 `.claude/skills/lingoquest-server`），并在 DeepSeek 控制台设消费上限。
+- [ ] 你的所有者账号：网页版“账号与安全”里设账号名、生成找回码。
+- [ ] 手机上用新地址重新“添加到主屏幕”，删掉旧图标。
+
+**可以继续做（不依赖备案）**
+- [ ] 真机完整体验一遍网页版新地址和小程序，收集问题。
+- [ ] 决定小程序里是否开放 AI（审核类目和生成式 AI 资质要先确认）。
+- [ ] 产品路线：L3 内容、雅思方向、更多故事线（见 `docs/superpowers/specs/2026-12-01-learning-system-design.md`）。
+
 ## 给 Claude 的技能
 
 仓库里 `.claude/skills/` 有三个技能，在本项目里打开 Claude Code 就会自动加载：
