@@ -81,6 +81,12 @@ export default function Placement({
   );
   const [sentences, setSentences] = useState<boolean[]>(draft?.sentences ?? []);
   const [confirmExit, setConfirmExit] = useState(false);
+  // A new question appears under a still mouse: no hover highlight or focus ring until it moves.
+  const [fresh, setFresh] = useState(true);
+  useEffect(() => {
+    setFresh(true);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  }, [phase, index]);
   const [built, setBuilt] = useState<number[]>([]);
   const [result, setResult] = useState<PlacementResult | null>(null);
 
@@ -258,7 +264,12 @@ export default function Placement({
         ) : (
           <h2 lang="en">{word.word}</h2>
         )}
-        <div className="vocab-options" role="group" aria-label="选项">
+        <div
+          className={`vocab-options${fresh ? " is-fresh" : ""}`}
+          role="group"
+          aria-label="选项"
+          onMouseMove={() => fresh && setFresh(false)}
+        >
           {options.map((option) => (
             <button
               key={`${rank}-${option}`}
@@ -304,7 +315,12 @@ export default function Placement({
           </button>
         </div>
         <p className="vocab-question">{item.questionZh}</p>
-        <div className="vocab-options is-stack" role="group" aria-label="选项">
+        <div
+          className={`vocab-options is-stack${fresh ? " is-fresh" : ""}`}
+          role="group"
+          aria-label="选项"
+          onMouseMove={() => fresh && setFresh(false)}
+        >
           {item.options.map((option, optionIndex) => (
             <button
               key={`${item.id}-${option}`}

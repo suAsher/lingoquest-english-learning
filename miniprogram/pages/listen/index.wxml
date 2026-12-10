@@ -1,8 +1,8 @@
 <view class="page">
   <view class="error" wx:if="{{error}}">{{error}}</view>
   <view wx:if="{{next}}" class="card continue" data-id="{{next}}" bindtap="open">
-    <view class="h2">继续听</view>
-    <view class="muted">从你上次停下的地方接着来</view>
+    <view class="h2">{{started ? '继续听' : '开始听'}}</view>
+    <view class="muted">{{started ? '从你上次停下的地方接着来' : '从第一条故事线的第 1 集开始'}}</view>
   </view>
   <view wx:if="{{!signedIn}}" class="notice">没登录也能听，记录先存在这台手机上；登录后会存进账号，和网页版同步。</view>
   <view wx:for="{{stories}}" wx:for-item="story" wx:key="id" class="card">

@@ -219,7 +219,16 @@ export function AccountShell({ children }: { children: ReactNode }) {
           >
             LingoQuest
           </a>
-          <button className="account-secondary" onClick={back}>
+          <button
+            className="account-secondary"
+            onClick={back}
+            disabled={codePending}
+            title={
+              codePending
+                ? "先保存找回码，勾选“我已保存”后再进入学习"
+                : undefined
+            }
+          >
             返回学习
           </button>
         </header>

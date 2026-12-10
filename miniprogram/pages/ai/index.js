@@ -2,17 +2,24 @@ const api = require("../../lib/api");
 const core = require("../../lib/core");
 
 Page({
-  data: { caps: null, consent: false, error: "", busy: "", groups: [] },
+  data: { caps: null, consent: false, error: "", busy: "", groups: [], guest: false },
   onShow() {
     const pick = (category) =>
       core.roleplayScenarios
         .filter((item) => item.category === category)
         .map((item) => ({ id: item.id, title: item.titleZh, goal: item.goalZh, level: item.level, partner: item.partner.name }));
     this.setData({ groups: [{ title: "生活场景", items: pick("daily") }, { title: "职场场景", items: pick("work") }] });
+    // Guests see the scenes and a way to sign in, not an error.
+    const guest = !api.session().token;
+    this.setData({ guest, error: "" });
+    if (guest) return;
     api
       .request("/api/me/roleplay/capabilities")
       .then((caps) => this.setData({ caps }))
       .catch((error) => this.setData({ error: error.message }));
+  },
+  signIn() {
+    wx.navigateTo({ url: "/pages/login/index" });
   },
   agree(event) {
     this.setData({ consent: event.detail.value.length > 0 });

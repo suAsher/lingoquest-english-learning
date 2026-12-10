@@ -102,7 +102,7 @@ export default function RoleplayConversation({
   };
 
   const finish = async () => {
-    if (busy || turns < 1) return;
+    if (busy || turns < 1 || draft.trim()) return;
     const request =
       finishRequest.current?.revision === session.revision
         ? finishRequest.current
@@ -256,11 +256,21 @@ export default function RoleplayConversation({
         <button
           type="button"
           className="secondary-button"
-          disabled={turns < 1 || busy !== null}
+          // Unsent text would be left out of the review: send or clear it first.
+          disabled={turns < 1 || busy !== null || draft.trim() !== ""}
           onClick={() => void finish()}
         >
-          {busy === "finish" ? "正在生成建议…" : "结束并查看建议"}
+          {busy === "finish"
+            ? "正在生成建议…"
+            : busy === "turn"
+              ? "等对方回复后再结束"
+              : "结束并查看建议"}
         </button>
+        {busy === null && turns > 0 && draft.trim() !== "" && (
+          <p className="script-note">
+            输入框里还有没发送的话：先发送，或清空后再结束。
+          </p>
+        )}
       </div>
     </div>
   );

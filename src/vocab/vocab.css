@@ -394,3 +394,9 @@
   margin-left: 8px;
   font-size: 13px;
 }
+.vocab-studio .vocab-options.is-fresh .vocab-option:hover:not(:disabled) {
+  border-color: var(--lq-line);
+}
+.vocab-studio .vocab-options.is-fresh .vocab-option.is-unknown:hover {
+  border-color: var(--lq-line);
+}

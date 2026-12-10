@@ -146,32 +146,32 @@ export function CloudLearning({
   };
   return (
     <>
-      {offer && (
-        <section className="account-guest-import" aria-label="导入游客记录">
-          <p>
-            这台设备上有未登录时的学习记录（{offer.name}，学过 {offer.days}{" "}
-            天）。要把它们带到这个账号里吗？
-          </p>
-          <div>
-            <button
-              className="primary-button"
-              onClick={() =>
-                void action(async () => {
-                  await controller.current?.change(offer.progress, true);
-                  closeOffer();
-                })
-              }
-            >
-              导入到账号
-            </button>
-            <button onClick={closeOffer}>不用了</button>
-          </div>
-          <small>
-            以后也可以在“云备份与导入”里导入；原游客记录仍保留在本机。
-          </small>
-        </section>
-      )}
       <aside className="account-cloud-panel" aria-label="云进度状态">
+        {offer && (
+          <section className="account-guest-import" aria-label="导入游客记录">
+            <p>
+              这台设备上有未登录时的学习记录（{offer.name}，学过 {offer.days}{" "}
+              天）。要把它们带到这个账号里吗？
+            </p>
+            <div>
+              <button
+                className="primary-button"
+                onClick={() =>
+                  void action(async () => {
+                    await controller.current?.change(offer.progress, true);
+                    closeOffer();
+                  })
+                }
+              >
+                导入到账号
+              </button>
+              <button onClick={closeOffer}>不用了</button>
+            </div>
+            <small>
+              以后也可以在“云备份与导入”里导入；原游客记录仍保留在本机。
+            </small>
+          </section>
+        )}
         <span role="status">{labels[state.status]}</span>{" "}
         <button onClick={onOpenAccount}>账号与会员</button>{" "}
         <button onClick={() => setExpanded(!expanded)}>

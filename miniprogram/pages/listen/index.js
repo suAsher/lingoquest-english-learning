@@ -38,7 +38,8 @@ Page({
       expanded[core.parseEpisodeId(next).storyId] = true;
       this.opened = true;
     }
-    this.setData({ signedIn, stories, next, expanded });
+    const started = Object.keys(episodes).length > 0;
+    this.setData({ signedIn, stories, next, expanded, started });
   },
   toggle(event) {
     const id = event.currentTarget.dataset.story;

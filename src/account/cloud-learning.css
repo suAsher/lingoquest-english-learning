@@ -80,9 +80,12 @@
     font-size: 12px;
   }
 }
-.account-guest-import {
-  margin: 12px auto 0;
-  max-width: 960px;
+/* Inside the cloud bar, which already leaves room for the fixed sidebar. */
+.account-cloud-panel .account-guest-import {
+  flex: 1 1 100%;
+  order: -1;
+  margin: 0 0 6px;
+  font-size: 14px;
   padding: 14px 18px;
   border-radius: 16px;
   background: #eef3ff;
@@ -90,14 +93,14 @@
   display: grid;
   gap: 8px;
 }
-.account-guest-import p {
+.account-cloud-panel .account-guest-import p {
   margin: 0;
 }
-.account-guest-import div {
+.account-cloud-panel .account-guest-import div {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.account-guest-import small {
+.account-cloud-panel .account-guest-import small {
   color: #5a6687;
 }
