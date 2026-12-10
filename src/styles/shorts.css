@@ -217,10 +217,11 @@
 }
 .transcript-toggle {
   position: absolute;
-  bottom: 8px;
+  bottom: 10px;
   left: 21px;
   background: none;
-  font-size: 7px;
+  font-size: 12px;
+  line-height: 1.4;
   padding: 5px 0;
   letter-spacing: 0.5px;
   color: #b7bdd7;

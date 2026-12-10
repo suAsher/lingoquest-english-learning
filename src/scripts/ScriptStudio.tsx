@@ -6,6 +6,7 @@ import {
   FileText,
   Plus,
   Upload,
+  RefreshCw,
 } from "lucide-react";
 import type { ApiCall } from "../account/api";
 import { countWords, splitScript } from "./model";
@@ -249,10 +250,11 @@ export default function ScriptStudio({
               导入讲稿文件
             </button>
             <button
-              className="text-button"
+              className="secondary-button"
               disabled={studio.loading}
               onClick={() => void studio.load()}
             >
+              <RefreshCw size={17} />
               刷新讲稿
             </button>
           </div>

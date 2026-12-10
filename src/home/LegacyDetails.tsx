@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { ChevronRight, MessagesSquare } from "lucide-react";
 
 const KEY = "lingoquest.home.legacy";
 
@@ -27,7 +28,18 @@ export default function LegacyDetails({ children }: { children: ReactNode }) {
         }
       }}
     >
-      <summary>生活口语单元与每日对话</summary>
+      <summary>
+        <MessagesSquare size={20} aria-hidden="true" />
+        <span>
+          <strong>生活口语单元与每日对话</strong>
+          <small>按场景说完整的对话，2 / 10 / 20 分钟</small>
+        </span>
+        <ChevronRight
+          size={18}
+          aria-hidden="true"
+          className="home-legacy-arrow"
+        />
+      </summary>
       {children}
     </details>
   );

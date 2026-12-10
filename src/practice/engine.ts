@@ -1,3 +1,4 @@
+import { answerKey } from "../study/answer-key";
 import { getPracticeUnit, practiceUnits } from "./content";
 import type { PracticeUnit } from "./content-types";
 import type {
@@ -39,14 +40,8 @@ export const practiceReviewKey = (
   phraseId: string,
   modality: PracticeModality,
 ) => `${modality}:${phraseId}`;
-export const normalizePracticeAnswer = (value: string) =>
-  value
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[’‘]/g, "'")
-    .replace(/[^\p{L}\p{N}' ]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+/** Two typed answers count as the same when their keys match (see study/answer-key). */
+export const normalizePracticeAnswer = (value: string) => answerKey(value);
 export const getDuePractice = (
   state: PracticeState,
   day = practiceToday(),

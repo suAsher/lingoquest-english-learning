@@ -80,3 +80,24 @@
     font-size: 12px;
   }
 }
+.account-guest-import {
+  margin: 12px auto 0;
+  max-width: 960px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #eef3ff;
+  border: 1px solid #c9d6ff;
+  display: grid;
+  gap: 8px;
+}
+.account-guest-import p {
+  margin: 0;
+}
+.account-guest-import div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account-guest-import small {
+  color: #5a6687;
+}

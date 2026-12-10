@@ -6,3 +6,4 @@
 .ep .t { flex: 1; }
 .ep .l { font-size: 22rpx; color: var(--muted); }
 .ep.done .l { color: var(--ok); font-size: 30rpx; }
+.fold { margin-top: 12rpx; color: var(--primary, #3f5efb); font-size: 26rpx; }

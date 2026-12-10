@@ -4,6 +4,7 @@ import App from "../App";
 import { loadProfileDirectoryWithStatus } from "../learning/profiles";
 import { loadProgressWithStatus } from "../learning/storage";
 import type { Progress } from "../learning/types";
+import { getLearningDays } from "../learning/learning-days";
 import {
   CloudSync,
   downloadAccountDraft,
@@ -49,6 +50,49 @@ export function CloudLearning({
   const [guest, setGuest] = useState<{ id: string; progress: Progress } | null>(
     null,
   );
+  // Offered once per account: a new (empty) account and guest records on this device.
+  const offerKey = `lq-guest-import-offered-${user.id}`;
+  const [offer, setOffer] = useState<{
+    id: string;
+    name: string;
+    days: number;
+    progress: Progress;
+  } | null>(null);
+  useEffect(() => {
+    if (state.status !== "ready" || !state.progress) return;
+    try {
+      if (localStorage.getItem(offerKey)) return;
+    } catch {
+      return;
+    }
+    if (getLearningDays(state.progress).length > 0 || state.progress.xp > 0)
+      return;
+    const candidates = loadProfileDirectoryWithStatus()
+      .profiles.filter((item) => !item.readError)
+      .map((item) => {
+        const loaded = loadProgressWithStatus(item.id);
+        return loaded.error
+          ? null
+          : {
+              id: item.id,
+              name: item.name,
+              days: getLearningDays(loaded.progress).length,
+              progress: loaded.progress,
+            };
+      })
+      .filter((item) => item && (item.days > 0 || item.progress.xp > 0))
+      .sort((a, b) => b!.days - a!.days);
+    if (candidates[0]) setOffer(candidates[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.status, user.id]);
+  const closeOffer = () => {
+    try {
+      localStorage.setItem(offerKey, new Date().toISOString());
+    } catch {
+      /* the offer may show again next time; harmless */
+    }
+    setOffer(null);
+  };
   const [sources, setSources] = useState<ReturnType<
     typeof loadProfileDirectoryWithStatus
   > | null>(null);
@@ -102,6 +146,31 @@ export function CloudLearning({
   };
   return (
     <>
+      {offer && (
+        <section className="account-guest-import" aria-label="导入游客记录">
+          <p>
+            这台设备上有未登录时的学习记录（{offer.name}，学过 {offer.days}{" "}
+            天）。要把它们带到这个账号里吗？
+          </p>
+          <div>
+            <button
+              className="primary-button"
+              onClick={() =>
+                void action(async () => {
+                  await controller.current?.change(offer.progress, true);
+                  closeOffer();
+                })
+              }
+            >
+              导入到账号
+            </button>
+            <button onClick={closeOffer}>不用了</button>
+          </div>
+          <small>
+            以后也可以在“云备份与导入”里导入；原游客记录仍保留在本机。
+          </small>
+        </section>
+      )}
       <aside className="account-cloud-panel" aria-label="云进度状态">
         <span role="status">{labels[state.status]}</span>{" "}
         <button onClick={onOpenAccount}>账号与会员</button>{" "}

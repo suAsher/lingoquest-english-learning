@@ -12,6 +12,20 @@ export default function PracticeProgress({ progress }: { progress: Progress }) {
   const retention = attempts.filter(
     (item) => item.retained && item.success === true,
   );
+  // The three speaking modes (生活口语, 表达复习, 每日对话 / 一周对照) all count here.
+  const coachEvidence = progress.coach?.evidence ?? [];
+  const dialogues = (progress.conversation?.history ?? []).filter(
+    (session) => session.complete,
+  );
+  const goals = new Set([
+    ...attempts.map((item) => `practice:${item.unitId}`),
+    ...coachEvidence.map((item) => `coach:${item.expressionId}`),
+    ...dialogues.map((session) => `conversation:${session.scenarioId}`),
+  ]).size;
+  const spoken =
+    successfulSpeech.length +
+    coachEvidence.filter((item) => item.modality === "speak").length +
+    dialogues.filter((session) => session.modality === "speak").length;
   const legacy =
     progress.completedLessons.length +
     progress.experience.completedActivities.length;
@@ -27,12 +41,16 @@ export default function PracticeProgress({ progress }: { progress: Progress }) {
       </header>
       <div className="practice-evidence-stats">
         <div>
-          <strong>{new Set(attempts.map((item) => item.unitId)).size}</strong>
-          <span>个目标已练习</span>
+          <strong>{goals}</strong>
+          <span>个表达或场景已练习</span>
         </div>
         <div>
-          <strong>{successfulSpeech.length}</strong>
+          <strong>{spoken}</strong>
           <span>次开口完成 · 自评</span>
+        </div>
+        <div>
+          <strong>{dialogues.length}</strong>
+          <span>次完整对话</span>
         </div>
         <div>
           <strong>{retention.length}</strong>
@@ -70,6 +88,10 @@ export default function PracticeProgress({ progress }: { progress: Progress }) {
             </li>
           ))}
         </ul>
+      ) : coachEvidence.length || dialogues.length ? (
+        <p className="practice-note">
+          表达复习和对话的每一轮都已计入上面的统计；对话可在“一周对照计划”里回听和比较。
+        </p>
       ) : (
         <p className="practice-note">
           新的练习会留下具体记录。旧课程和游戏进度不会自动变成“已经会说”。

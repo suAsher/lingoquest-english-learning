@@ -189,7 +189,7 @@ export default function ProfileManager({
           <HardDrive size={18} aria-hidden="true" />
           <p>
             本机档案不是带密码的账户，共用设备的人可以打开其他档案。
-            记录不会自动同步到其他设备，换设备前请在“我的成长”导出备份。
+            记录不会自动同步到其他设备，换设备前请在“我的 → 历史学习与设置”导出备份，或登录账号自动同步。
           </p>
         </div>
         <button

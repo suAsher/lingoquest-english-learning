@@ -17,6 +17,8 @@ export interface ExpressionSessionProps {
   onClose: () => void;
   notify: (message: string) => void;
   suspended?: boolean;
+  /** Called after the finish button closed the session: go to Today. */
+  onHome?: () => void;
 }
 export default function ExpressionSession({
   state,
@@ -24,6 +26,7 @@ export default function ExpressionSession({
   onClose,
   notify,
   suspended = false,
+  onHome,
 }: ExpressionSessionProps) {
   const session = state?.active,
     task = session ? getCoachTask(session.taskId) : undefined,
@@ -112,7 +115,7 @@ export default function ExpressionSession({
             <button
               className="primary-button practice-wide"
               disabled={ui.pending || suspended}
-              onClick={() => void ui.exit()}
+              onClick={() => void ui.exit().then((closed) => closed && onHome?.())}
             >
               完成，回到今天
             </button>

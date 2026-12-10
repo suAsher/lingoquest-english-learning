@@ -72,7 +72,8 @@ it("opens a shared entry URL without putting private text in the URL", () => {
       { name: /^今天/ },
     ),
   );
-  expect(window.location.hash).toBe("");
+  // Only the page name goes into the address, never any script text.
+  expect(window.location.hash).toBe("#/today");
 });
 
 it("allows the editor to block navigation when a draft could not be retained", () => {

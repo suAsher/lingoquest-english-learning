@@ -331,6 +331,13 @@ function PassageView({
             type="button"
             aria-current={item === step ? "step" : undefined}
             className={item === step ? "is-current" : undefined}
+            // The summary (and the "done" mark there) opens only after a reading check.
+            disabled={item === "summary" && !entry?.checks.length && step !== "summary"}
+            title={
+              item === "summary" && !entry?.checks.length
+                ? "先完成朗读校验，再看小结"
+                : undefined
+            }
             onClick={() => setStep(item)}
           >
             <span>{index + 1}</span>

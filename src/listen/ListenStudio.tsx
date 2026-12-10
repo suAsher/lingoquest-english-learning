@@ -41,6 +41,7 @@ import {
 import {
   LISTEN_STEPS,
   type ListenEpisode,
+  type ListenLevel,
   type ListenStep,
   type ListenStory,
 } from "./types";
@@ -90,6 +91,13 @@ function ListenPages({
   suspended = false,
 }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
+  // The list is long (9 series): show one level at a time if wanted, and fold the series you
+  // are not working on. The series of your next episode starts unfolded.
+  const [level, setLevel] = useState<"all" | ListenLevel>("all");
+  const [expanded, setExpanded] = useState<Set<string>>(() => {
+    const upcoming = nextEpisodeId(progress.listen);
+    return new Set(upcoming ? [parseEpisodeId(upcoming).storyId] : []);
+  });
   const [openCheck, setOpenCheck] = useState<{
     storyId: string;
     after: number;
@@ -200,82 +208,148 @@ function ListenPages({
         </button>
       )}
 
-      {listenCatalog.map((story) => (
-        <section
-          key={story.id}
-          className="lq-card"
-          aria-labelledby={`story-${story.id}`}
-        >
-          <div className="listen-story-head">
-            <div>
-              <h2 id={`story-${story.id}`}>{story.titleZh}</h2>
-              <p>{story.introZh}</p>
-            </div>
-            <span className="lq-pill">
-              {doneCount(state, story.id)}/{story.episodes.length}
-            </span>
-          </div>
-          <ol className="listen-episodes">
-            {story.episodes.map((episode) => {
-              const id = episodeId(story.id, episode.n);
-              const entry = state?.episodes[id];
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    className={`listen-episode${entry?.done ? " is-done" : entry ? " is-open" : ""}`}
-                    onClick={() => open(id)}
-                  >
-                    <span className="listen-episode-n">
-                      {entry?.done ? (
-                        <Check size={16} aria-hidden="true" />
-                      ) : (
-                        episode.n
-                      )}
-                    </span>
-                    <span>
-                      <strong>{episode.titleZh}</strong>
-                      <small>
-                        {levelLabel(episode.level)} ·{" "}
-                        {episode.lines} 句
-                        {entry?.done
-                          ? " · 已完成"
-                          : entry
-                            ? ` · 进行到${stepLabel[entry.step]}`
-                            : ""}
-                      </small>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          {story.checks.length > 0 && (
-            <div className="listen-checks">
-              <strong>阶段检查</strong>
-              <small>没听过的新对话，只听不看</small>
-              <div className="lq-chips">
-                {story.checks.map((check) => {
-                  const first =
-                    state?.checks?.[checkId(story.id, check.after)]?.[0];
-                  return (
-                    <button
-                      key={check.after}
-                      type="button"
-                      onClick={() =>
-                        setOpenCheck({ storyId: story.id, after: check.after })
-                      }
-                    >
-                      听完第 {check.after} 集后
-                      {first ? ` · 首次 ${first.correct}/${first.total}` : ""}
-                    </button>
-                  );
-                })}
+      <div
+        className="lq-chips listen-level-filter"
+        role="group"
+        aria-label="按语速筛选"
+      >
+        {(
+          [
+            ["all", "全部"],
+            ["L1", levelLabel("L1")],
+            ["L2", levelLabel("L2")],
+            ["L3", levelLabel("L3")],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={level === value}
+            className={level === value ? "is-current" : undefined}
+            onClick={() => setLevel(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {listenCatalog
+        .filter(
+          (story) =>
+            level === "all" ||
+            story.episodes.some((episode) => episode.level === level),
+        )
+        .map((story) => {
+          // A level filter always shows the matching episodes.
+          const isOpen = level !== "all" || expanded.has(story.id);
+          const episodes = story.episodes.filter(
+            (episode) => level === "all" || episode.level === level,
+          );
+          return (
+            <section
+              key={story.id}
+              className="lq-card"
+              aria-labelledby={`story-${story.id}`}
+            >
+              <div className="listen-story-head">
+                <div>
+                  <h2 id={`story-${story.id}`}>{story.titleZh}</h2>
+                  <p>{story.introZh}</p>
+                </div>
+                <span className="lq-pill">
+                  {doneCount(state, story.id)}/{story.episodes.length}
+                </span>
               </div>
-            </div>
-          )}
-        </section>
-      ))}
+              {level === "all" && (
+                <button
+                  type="button"
+                  className="text-button listen-story-toggle"
+                  aria-expanded={isOpen}
+                  aria-controls={`episodes-${story.id}`}
+                  onClick={() =>
+                    setExpanded((current) => {
+                      const next = new Set(current);
+                      if (next.has(story.id)) next.delete(story.id);
+                      else next.add(story.id);
+                      return next;
+                    })
+                  }
+                >
+                  {isOpen ? "收起" : `展开 ${story.episodes.length} 集`}
+                </button>
+              )}
+              {isOpen && (
+                <>
+                  <ol className="listen-episodes" id={`episodes-${story.id}`}>
+                    {episodes.map((episode) => {
+                      const id = episodeId(story.id, episode.n);
+                      const entry = state?.episodes[id];
+                      return (
+                        <li key={id}>
+                          <button
+                            type="button"
+                            className={`listen-episode${entry?.done ? " is-done" : entry ? " is-open" : ""}`}
+                            onClick={() => open(id)}
+                          >
+                            <span className="listen-episode-n">
+                              {entry?.done ? (
+                                <Check size={16} aria-hidden="true" />
+                              ) : (
+                                episode.n
+                              )}
+                            </span>
+                            <span>
+                              <strong>{episode.titleZh}</strong>
+                              <small>
+                                {levelLabel(episode.level)} · {episode.lines} 句
+                                {entry?.done
+                                  ? " · 已完成"
+                                  : entry
+                                    ? ` · 进行到${stepLabel[entry.step]}`
+                                    : ""}
+                              </small>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {story.checks.length > 0 && (
+                    <div className="listen-checks">
+                      <strong>阶段检查</strong>
+                      <small>没听过的新对话，只听不看</small>
+                      <div className="lq-chips">
+                        {story.checks.map((check) => {
+                          const first =
+                            state?.checks?.[
+                              checkId(story.id, check.after)
+                            ]?.[0];
+                          return (
+                            <button
+                              key={check.after}
+                              type="button"
+                              onClick={() =>
+                                setOpenCheck({
+                                  storyId: story.id,
+                                  after: check.after,
+                                })
+                              }
+                            >
+                              听完第 {check.after} 集后
+                              {first
+                                ? ` · 首次 ${first.correct}/${first.total}`
+                                : ""}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          );
+        })}
       <p className="lq-note">
         对话为原创内容；声音是合成配音，每个角色固定一种口音（美、英、澳、爱尔兰、南非、印度）。合成音比真人整齐，真实对话会更快、更含糊。
       </p>

@@ -17,6 +17,8 @@ export interface PracticeSessionProps {
   notify: (message: string) => void;
   profileId: string;
   suspended?: boolean;
+  /** Called after the finish button closed the session: go to Today. */
+  onHome?: () => void;
 }
 export default function PracticeSession({
   state,
@@ -26,6 +28,7 @@ export default function PracticeSession({
   notify,
   profileId,
   suspended = false,
+  onHome,
 }: PracticeSessionProps) {
   const session = state?.active;
   const unit = session ? getPracticeUnit(session.unitId) : undefined;
@@ -161,7 +164,7 @@ export default function PracticeSession({
             </p>
             <button
               className="primary-button practice-wide"
-              onClick={() => void ui.exit()}
+              onClick={() => void ui.exit().then((closed) => closed && onHome?.())}
             >
               完成，回到今天
             </button>

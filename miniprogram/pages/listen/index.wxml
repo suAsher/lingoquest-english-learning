@@ -8,7 +8,8 @@
   <view wx:for="{{stories}}" wx:for-item="story" wx:key="id" class="card">
     <view class="row"><view class="h2">{{story.titleZh}}</view><text class="tag">{{story.done}}/{{story.total}}</text></view>
     <view class="muted">{{story.titleEn}} · {{story.introZh}}</view>
-    <view class="episodes">
+    <view class="fold" data-story="{{story.id}}" bindtap="toggle">{{expanded[story.id] ? '收起' : '展开 ' + story.total + ' 集'}}</view>
+    <view class="episodes" wx:if="{{expanded[story.id]}}">
       <view wx:for="{{story.episodes}}" wx:key="id" class="ep {{item.done ? 'done' : ''}}" data-id="{{item.id}}" bindtap="open">
         <text class="n">{{item.n}}</text>
         <text class="t">{{item.titleZh}}</text>

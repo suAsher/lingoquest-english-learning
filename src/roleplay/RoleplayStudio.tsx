@@ -8,6 +8,7 @@ import { dueCards, ROLEPLAY_CONSENT_VERSION } from "./model";
 import RoleplayConversation from "./RoleplayConversation";
 import RoleplayDebrief from "./RoleplayDebrief";
 import { findScenario, roleplayScenarios } from "./scenarios";
+import { useGuestSignIn } from "../account/guest-entry";
 import type {
   CardDeck,
   RoleplayCapabilities,
@@ -65,6 +66,7 @@ export default function RoleplayStudio({
     }
   }, [client]);
 
+  const openSignIn = useGuestSignIn();
   useEffect(() => {
     if (view.kind === "home") void refresh();
   }, [refresh, view.kind]);
@@ -82,10 +84,41 @@ export default function RoleplayStudio({
     return (
       <div className="script-studio roleplay-studio">
         <Heading />
-        <p className="script-note">
-          AI
-          口语对话需要登录账号：对话由服务器上的模型生成。登录后即可使用；其他练习不受影响。
-        </p>
+        <section className="roleplay-guest" aria-label="登录后使用">
+          <h2>登录后就能和 AI 对话</h2>
+          <p>
+            对话由服务器上的模型生成，所以需要账号（免费注册，只要账号名和密码）。其他练习不登录也能用。
+          </p>
+          {openSignIn && (
+            <button
+              type="button"
+              className="primary-button"
+              onClick={openSignIn}
+            >
+              登录 / 注册
+            </button>
+          )}
+          <div className="roleplay-guest-sample" aria-label="对话示例">
+            <small>示例 · 在咖啡店点单</small>
+            <p lang="en">
+              <strong>Barista:</strong> Hi there! What can I get for you today?
+            </p>
+            <p lang="en">
+              <strong>你:</strong> Could I get a large latte, please?
+            </p>
+            <p lang="en">
+              <strong>Barista:</strong> Sure. Hot or iced?
+            </p>
+            <small>
+              结束后会看到：哪些目标完成了、哪句可以说得更自然、3
+              个可以带走的表达。
+            </small>
+          </div>
+          <p className="script-note">
+            {roleplayScenarios.length} 个场景：
+            {roleplayScenarios.map((item) => item.titleZh).join("、")}。
+          </p>
+        </section>
       </div>
     );
 
@@ -294,10 +327,13 @@ function Heading() {
     <div className="page-heading">
       <div>
         <span className="eyebrow">
-          <Briefcase size={14} aria-hidden="true" /> Workplace role-play
+          <Briefcase size={14} aria-hidden="true" /> AI role-play
         </span>
         <h1>AI 口语对话</h1>
-        <p>和 AI 扮演的客户或同事用英文沟通，结束后看有原话依据的建议。</p>
+        <p>
+          和 AI
+          扮演的店员、邻居、医生、客户或同事用英文聊几句（生活和职场场景都有），结束后看有原话依据的建议。
+        </p>
       </div>
     </div>
   );

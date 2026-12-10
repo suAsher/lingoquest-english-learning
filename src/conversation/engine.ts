@@ -1,3 +1,4 @@
+import { answerKey } from "../study/answer-key";
 import {
   createConversationContext,
   getConversationScenario,
@@ -29,13 +30,7 @@ export function addConversationDays(day: string, amount: number): string {
   return d.toISOString().slice(0, 10);
 }
 export function normalizeConversationAnswer(value: string): string {
-  return value
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[’‘]/g, "'")
-    .replace(/[^\p{L}\p{N}']/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return answerKey(value);
 }
 export function createConversationState(): ConversationState {
   return {

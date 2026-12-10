@@ -154,17 +154,20 @@ it("resets a forgotten password with the recovery code and shows the replacement
 it("surfaces server errors, supports the authenticator recovery code and returns to sign-in", async () => {
   const api = vi
     .fn()
-    .mockRejectedValueOnce(new Error("账号或验证信息不正确。"))
-    .mockResolvedValue({});
+    .mockRejectedValue(new Error("账号或验证信息不正确。"));
   render(<AuthPanel api={api} config={config} onAuthenticated={vi.fn()} />);
+  // Learners never see the authenticator fields; they appear after a failed sign-in.
+  expect(screen.queryByLabelText("或使用验证器恢复码")).toBeNull();
   type("账号", "owner@example.com");
   type("密码", "password123456789");
-  type("或使用验证器恢复码", "recovery");
   press("登录");
   expect((await screen.findByRole("alert")).textContent).toBe(
     "账号或验证信息不正确。",
   );
-  expect(api).toHaveBeenCalledWith("/api/auth/login", {
+  type("或使用验证器恢复码", "recovery");
+  press("登录");
+  await waitFor(() => expect(api).toHaveBeenCalledTimes(2));
+  expect(api).toHaveBeenLastCalledWith("/api/auth/login", {
     method: "POST",
     body: {
       account: "owner@example.com",

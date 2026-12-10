@@ -359,23 +359,41 @@ export function createRoleplayStore(ctx) {
     if (reserved.replay) return document(row(userId, input.sessionId));
     const current = content(reserved.session);
     try {
-      const result = await chatCompletion(
-        limits,
-        messagesFor(current),
-        options,
-      );
-      const session = commit.immediate(
-        userId,
-        input.sessionId,
-        input.requestId,
-        result.tokens,
-        (latest, saved) => apply(latest, saved, result.content),
-      );
+      // An unusable answer (cut off, empty, not JSON) is usually a one-off: ask once more before
+      // showing the learner an error. The reason, never the text, goes to the server log.
+      let session,
+        tokens = 0;
+      for (let attempt = 1; !session; attempt++) {
+        try {
+          const result = await chatCompletion(
+            limits,
+            messagesFor(current),
+            options,
+          );
+          tokens += result.tokens;
+          // The spent tokens of a discarded attempt still count toward the budget.
+          session = commit.immediate(
+            userId,
+            input.sessionId,
+            input.requestId,
+            tokens,
+            (latest, saved) => apply(latest, saved, result.content),
+          );
+        } catch (error) {
+          if (error?.code !== "ROLEPLAY_INVALID_RESULT" || attempt > 1)
+            throw error;
+          console.warn(
+            `roleplay ${input.kind}: retrying after ${error.reason}`,
+          );
+        }
+      }
       ctx.audit?.(userId, `roleplay.${input.kind}`, input.sessionId, {
-        tokens: result.tokens,
+        tokens,
       });
       return session;
     } catch (error) {
+      if (error?.code === "ROLEPLAY_INVALID_RESULT")
+        console.warn(`roleplay ${input.kind}: failed, ${error.reason}`);
       release(userId, input.sessionId, input.requestId);
       throw error;
     }

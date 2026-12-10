@@ -17,7 +17,11 @@ export function useAction() {
       setBusy(false);
     }
   }
-  return { busy, error, notice, setNotice, run };
+  const clear = () => {
+    setError("");
+    setNotice("");
+  };
+  return { busy, error, notice, setNotice, run, clear };
 }
 export function Feedback({
   error,
@@ -56,13 +60,17 @@ export function Form({
   children,
   onSubmit,
   busy = false,
+  noValidate = false,
 }: {
   children: ReactNode;
   onSubmit: () => void;
   busy?: boolean;
+  /** Skip the browser's own bubbles when the form shows its own, clearer messages. */
+  noValidate?: boolean;
 }) {
   return (
     <form
+      noValidate={noValidate}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         onSubmit();
@@ -151,6 +159,18 @@ export function ResetCodeCard({
       setCopied("无法自动复制，请手动抄写或截图保存");
     }
   };
+  const download = () => {
+    const text = `LingoQuest 找回码\n\n${code}\n\n忘记密码时，在登录页选“忘记密码”，用账号名 + 找回码重设密码。\n请妥善保存，不要发给别人。\n`;
+    const url = URL.createObjectURL(
+      new Blob([text], { type: "text/plain;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "LingoQuest-找回码.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setCopied("已下载，请把文件存到安全的地方");
+  };
   return (
     <section className="account-card account-reset-code">
       <h2>请保存你的找回码</h2>
@@ -161,9 +181,14 @@ export function ResetCodeCard({
       <code className="account-secret" aria-label="找回码">
         {code}
       </code>
-      <button type="button" className="account-secondary" onClick={copy}>
-        复制找回码
-      </button>
+      <div className="account-code-actions">
+        <button type="button" className="account-secondary" onClick={copy}>
+          复制找回码
+        </button>
+        <button type="button" className="account-secondary" onClick={download}>
+          下载为 .txt
+        </button>
+      </div>
       {copied && (
         <p className="account-notice" role="status">
           {copied}

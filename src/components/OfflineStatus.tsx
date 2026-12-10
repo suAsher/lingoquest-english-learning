@@ -90,12 +90,12 @@ const statusCopy: Record<CacheStatus, { title: string; description: string }> =
   {
     checking: {
       title: "正在检查离线内容",
-      description: "确认这台设备已缓存课程、短片与配音。",
+      description: "确认这台设备已缓存应用、课程和短片。",
     },
     ready: {
-      title: "离线学习已准备好",
+      title: "应用和课程已可离线打开",
       description:
-        "本版课程、短片和配音已缓存。浏览器仍可能回收缓存，重要进度请另存备份。",
+        "应用、课程和短片已缓存；词汇和听力剧集的配音需要联网播放（听过的会临时保存）。浏览器仍可能回收缓存，重要进度请另存备份。",
     },
     incomplete: {
       title: "离线内容尚未准备完整",

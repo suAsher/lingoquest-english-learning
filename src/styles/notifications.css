@@ -1,4 +1,6 @@
 .toast {
+  /* Clicks pass through to what is underneath (e.g. a quiz option); only the close button catches them. */
+  pointer-events: none;
   position: fixed;
   z-index: 100;
   bottom: 25px;
@@ -26,6 +28,7 @@
   flex-shrink: 0;
 }
 .toast > button {
+  pointer-events: auto;
   padding: 5px;
   background: none;
   color: #8894c1;

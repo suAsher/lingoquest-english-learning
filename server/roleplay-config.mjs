@@ -19,6 +19,11 @@ export function readRoleplayConfig(env, production) {
   if (![undefined, "false", "true"].includes(env.LINGOQUEST_LLM_JSON_MODE))
     throw new Error("Invalid role-play JSON mode setting.");
   const jsonMode = env.LINGOQUEST_LLM_JSON_MODE !== "false";
+  // Reasoning ("thinking") models spend the small reply budget on hidden reasoning and return
+  // an empty answer. "off" sends DeepSeek's switch to turn it off; "default" sends nothing,
+  // for providers that reject the field. Unset: off for api.deepseek.com, default elsewhere.
+  if (![undefined, "off", "default"].includes(env.LINGOQUEST_LLM_THINKING))
+    throw new Error("LINGOQUEST_LLM_THINKING must be off or default.");
   if (!enabled) return { enabled, userDailyTurns, monthlyTokens, jsonMode };
   let url;
   try {
@@ -43,8 +48,13 @@ export function readRoleplayConfig(env, production) {
     throw new Error("Role-play requires a server-side API key.");
   if (!/^[A-Za-z0-9._:/@-]{1,200}$/.test(model))
     throw new Error("Role-play requires a valid model name.");
+  const thinkingOff =
+    env.LINGOQUEST_LLM_THINKING === "off" ||
+    (env.LINGOQUEST_LLM_THINKING === undefined &&
+      url.hostname === "api.deepseek.com");
   return {
     enabled,
+    thinkingOff,
     baseUrl: url.href.replace(/\/+$/, ""),
     apiKey,
     model,

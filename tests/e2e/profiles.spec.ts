@@ -181,7 +181,7 @@ test("installation reports the actual complete offline cache, including when dis
   await waitForOfflineReady(page);
   await page.getByRole("button", { name: "安装应用", exact: true }).click();
   await expect(
-    page.getByText("离线学习已准备好", { exact: true }),
+    page.getByText("应用和课程已可离线打开", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "检查更新与离线状态" }),
@@ -197,18 +197,18 @@ test("installation reports the actual complete offline cache, including when dis
     page.getByText("离线内容尚未准备完整", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "重新下载离线内容" }).click();
-  await expect(page.getByText("离线学习已准备好", { exact: true })).toBeVisible(
+  await expect(page.getByText("应用和课程已可离线打开", { exact: true })).toBeVisible(
     { timeout: process.env.PLAYWRIGHT_BASE_URL ? 120000 : 5000 },
   );
   await context.setOffline(true);
   await page.reload();
   await page.getByRole("button", { name: "安装应用", exact: true }).click();
   await expect(
-    page.getByText("离线学习已准备好", { exact: true }),
+    page.getByText("应用和课程已可离线打开", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "检查更新与离线状态" }).click();
   await expect(page.locator(".offline-update-message")).toBeVisible();
   await expect(
-    page.getByText("离线学习已准备好", { exact: true }),
+    page.getByText("应用和课程已可离线打开", { exact: true }),
   ).toBeVisible();
 });

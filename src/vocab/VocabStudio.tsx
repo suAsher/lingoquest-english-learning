@@ -14,7 +14,7 @@ import {
   type SessionPlan,
 } from "./engine";
 import { readMinutes, writeMinutes } from "./minutes";
-import Placement from "./Placement";
+import Placement, { draftAnswered, loadPlacementDraft } from "./Placement";
 import { recordPlacement } from "./state";
 import type { MinutesChoice, VocabState, VocabWord } from "./types";
 import VocabSession from "./VocabSession";
@@ -173,6 +173,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
     );
 
   const placement = state.placements.at(-1);
+  const placementDraft = loadPlacementDraft();
   const stats = bandStats(state);
   const sessionSize = plan.reviews.length + plan.fresh.length;
   const todayLog = state.log[today];
@@ -186,14 +187,34 @@ export default function VocabStudio({ progress, update, notify }: Props) {
           </span>
           <h1>核心词汇</h1>
           <p>
-            英语里最常用的 {CORE_SIZE} 个词，覆盖日常英语约
-            92%；学完后还有 {VOCAB_SIZE - CORE_SIZE}
+            英语里最常用的 {CORE_SIZE} 个词，覆盖日常英语约 92%；学完后还有{" "}
+            {VOCAB_SIZE - CORE_SIZE}{" "}
             个学术词，为读文章和雅思打底。按使用频率学，先听声音再看文字，每个词都放在句子里。
           </p>
         </div>
       </div>
 
-      {!placement && (
+      {placementDraft && (
+        <section className="vocab-card vocab-callout">
+          <h2>定级测试还没做完</h2>
+          <p>
+            已经答了 {draftAnswered(placementDraft)}{" "}
+            题，可以从刚才停下的地方继续。
+          </p>
+          <div className="lq-actions">
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() =>
+                setView({ kind: "placement", seed: placementDraft.seed })
+              }
+            >
+              继续定级
+            </button>
+          </div>
+        </section>
+      )}
+      {!placement && !placementDraft && (
         <section className="vocab-card vocab-callout">
           <h2>先花 8 分钟定级</h2>
           <p>
@@ -272,7 +293,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
       </section>
 
       <section className="vocab-card" aria-labelledby="vocab-bands">
-        <h2 id="vocab-bands">四个阶段</h2>
+        <h2 id="vocab-bands">{vocabBands.length} 个阶段</h2>
         <ul className="vocab-bands">
           {stats.map(({ band, total, learning, solid }) => (
             <li key={band.id}>
@@ -340,8 +361,8 @@ export default function VocabStudio({ progress, update, notify }: Props) {
       />
 
       <p className="script-note">
-        词表：New General Service List 1.2 与 New Academic Word List 1.2（Browne,
-        Culligan &amp; Phillips），CC BY-SA
+        词表：New General Service List 1.2 与 New Academic Word List
+        1.2（Browne, Culligan &amp; Phillips），CC BY-SA
         4.0。释义、音标和例句为本应用编写；示范音为合成配音，口音在美式、英式、澳式之间轮换。
       </p>
     </div>
@@ -392,7 +413,7 @@ function WordBrowser({
         <div role="group" aria-label="筛选">
           {[
             ...vocabBands.map((band) => [band.id, `${band.id} ${band.title}`]),
-            ["book", `生词本（${state.book.length}）`],
+            ["book", `生词本 · ${state.book.length}`],
           ].map(([id, label]) => (
             <button
               key={id}

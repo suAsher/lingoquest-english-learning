@@ -16,6 +16,8 @@ interface Props {
   config: AccountConfig;
   onAuthenticated: () => void;
   activationToken?: string;
+  /** True while a fresh recovery code is on screen and not yet confirmed as saved. */
+  onCodePending?: (pending: boolean) => void;
 }
 const USERNAME_PATTERN = "[A-Za-z][A-Za-z0-9_]{2,19}";
 const titles: Record<Mode, string> = {
@@ -36,6 +38,7 @@ export function AuthPanel({
   config,
   onAuthenticated,
   activationToken,
+  onCodePending,
 }: Props) {
   const [mode, setMode] = useState<Mode>(
     activationToken !== undefined ? "activate" : "login",
@@ -56,6 +59,8 @@ export function AuthPanel({
   // Set once the server has signed the person in and handed over a fresh recovery code.
   const [issued, setIssued] = useState("");
   const [agreed, setAgreed] = useState(false);
+  // Only staff accounts use an authenticator: the field appears after a failed attempt.
+  const [failedOnce, setFailedOnce] = useState(false);
   const action = useAction();
   const twoStep = {
     ...(totp ? { totp } : {}),
@@ -65,18 +70,57 @@ export function AuthPanel({
     api(path, { method: "POST", body });
   const signedIn = (result: { resetCode?: string }) => {
     setPassword("");
-    if (result?.resetCode) setIssued(result.resetCode);
-    else onAuthenticated();
+    if (result?.resetCode) {
+      setIssued(result.resetCode);
+      onCodePending?.(true);
+    } else onAuthenticated();
+  };
+  // Checked here first, so an empty or invalid form explains itself before any request.
+  const problem = (): string | null => {
+    const name = account.trim();
+    if (mode === "login" || mode === "register" || mode === "recover") {
+      if (!name)
+        return mode === "register"
+          ? "请填写账号名。"
+          : "请填写账号名（或旧账号的邮箱）。";
+      if (
+        mode === "register" &&
+        !new RegExp(`^${USERNAME_PATTERN}$`).test(name)
+      )
+        return "账号名需要 3–20 位，以字母开头，只用字母、数字和下划线。";
+      if (mode === "recover" && !resetCode.trim()) return "请填写找回码。";
+      if (!password)
+        return mode === "login" ? "请填写密码。" : "请设置新密码。";
+      if (mode !== "login") {
+        if (password.length < 8) return "密码至少 8 位。";
+        if (/^\d+$/.test(password)) return "密码不能是纯数字。";
+        if (new Set(password).size < 4) return "密码至少要有 4 种不同的字符。";
+        if (
+          mode === "register" &&
+          password.toLowerCase().includes(name.toLowerCase())
+        )
+          return "密码不能包含账号名。";
+      }
+    }
+    return null;
   };
   const finish = async () => {
-    if (mode === "login")
-      return signedIn(
-        await post("/api/auth/login", {
-          account: account.trim(),
-          password,
-          ...twoStep,
-        }),
-      );
+    const message = problem();
+    if (message) throw new Error(message);
+    if (mode === "login") {
+      try {
+        return signedIn(
+          await post("/api/auth/login", {
+            account: account.trim(),
+            password,
+            ...twoStep,
+          }),
+        );
+      } catch (error) {
+        setFailedOnce(true);
+        throw error;
+      }
+    }
     if (mode === "register")
       return signedIn(
         await post("/api/auth/register", {
@@ -139,6 +183,8 @@ export function AuthPanel({
       action.setNotice("已受理；若邮箱对应可用账号，将收到验证码");
     });
   const go = (next: Mode) => {
+    // Errors and notices belong to the form they came from.
+    action.clear();
     setMode(next);
     setPassword("");
     setTotp("");
@@ -151,6 +197,7 @@ export function AuthPanel({
         code={issued}
         onDone={() => {
           setIssued("");
+          onCodePending?.(false);
           onAuthenticated();
         }}
       />
@@ -194,7 +241,11 @@ export function AuthPanel({
         <p className="account-hint">暂未开放注册，已有账号可以直接登录。</p>
       )}
       <Feedback {...action} />
-      <Form busy={action.busy} onSubmit={() => void action.run(finish)}>
+      <Form
+        busy={action.busy}
+        noValidate={mode !== "activate" && mode !== "otp" && mode !== "reset"}
+        onSubmit={() => void action.run(finish)}
+      >
         {mode === "activate" ? (
           <>
             <Field
@@ -317,30 +368,32 @@ export function AuthPanel({
             至少 8 个字符，不能是纯数字或常见密码，也不要包含账号名。
           </p>
         )}
-        {mode !== "register" && mode !== "activate" && (
-          <details>
-            <summary>管理账号开启了双重验证？</summary>
-            <p className="account-hint">
-              只有开启过验证器的管理账号需要填写：打开手机验证器，输入其中的 6
-              位数字。普通学习账号不用填。
-            </p>
-            <Field
-              label="动态验证码"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={totp}
-              onChange={(e) => setTotp(e.target.value)}
-            />
-            {mode === "login" && (
+        {mode !== "register" &&
+          mode !== "activate" &&
+          (failedOnce || totp || recoveryCode || mode !== "login") && (
+            <details>
+              <summary>管理账号开启了双重验证？</summary>
+              <p className="account-hint">
+                只有开启过验证器的管理账号需要填写：打开手机验证器，输入其中的 6
+                位数字。普通学习账号不用填。
+              </p>
               <Field
-                label="或使用验证器恢复码"
-                autoComplete="off"
-                value={recoveryCode}
-                onChange={(e) => setRecovery(e.target.value)}
+                label="动态验证码"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={totp}
+                onChange={(e) => setTotp(e.target.value)}
               />
-            )}
-          </details>
-        )}
+              {mode === "login" && (
+                <Field
+                  label="或使用验证器恢复码"
+                  autoComplete="off"
+                  value={recoveryCode}
+                  onChange={(e) => setRecovery(e.target.value)}
+                />
+              )}
+            </details>
+          )}
         {mode === "register" && (
           <label className="account-check">
             <input

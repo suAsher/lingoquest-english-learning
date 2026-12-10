@@ -21,7 +21,7 @@ export default function Install({
     window.matchMedia?.("(display-mode: standalone)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone;
   return (
-    <Dialog title="把 LingoQuest 装进口袋" onClose={onClose}>
+    <Dialog title="把 LingoQuest 装进口袋" onClose={onClose} closeLabel="关闭">
       <div className="install-content">
         <span className="install-brand">
           <img src="/icon.svg" width="64" height="64" alt="" />

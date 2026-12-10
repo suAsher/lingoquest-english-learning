@@ -9,6 +9,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { localDate } from "../learning/engine";
+import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
@@ -23,17 +24,9 @@ type Target = "vocab" | "listen" | "reader" | "feed" | "practice";
 const localDay = (iso: string) => localDate(new Date(iso));
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
-/** Days with any main-line activity: answering words, finishing an episode, or reading. */
+/** Days with any learning — the same definition as the streak in the top bar. */
 export function activeDays(progress: Progress): Set<string> {
-  const days = new Set<string>();
-  for (const [day, log] of Object.entries(progress.vocab?.log ?? {}))
-    if (log.n + log.r > 0) days.add(day);
-  for (const entry of Object.values(progress.listen?.episodes ?? {}))
-    if (entry.done) days.add(entry.done);
-  for (const entry of Object.values(progress.reader?.passages ?? {}))
-    if (entry.checks.length || entry.step === "summary")
-      days.add(localDay(entry.lastAt));
-  return days;
+  return new Set(getLearningDays(progress));
 }
 
 /** Home: today's three steps in order — words, listening, reading — and nothing else on top. */
@@ -212,6 +205,9 @@ export default function HomeToday({
         <h2 id="home-more" className="home-section-title">
           更多练习
         </h2>
+        <p className="home-more-note">
+          每天的主线是上面三步；下面是选做练习，做了同样算进学习天数。
+        </p>
         <div className="home-tiles">
           <button type="button" onClick={() => navigate("feed")}>
             <Play size={20} aria-hidden="true" />

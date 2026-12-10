@@ -73,6 +73,27 @@ import {
   setDailyMinutes,
 } from "./learning/daily-journey";
 export { default } from "./account/cloud-app-root";
+const PAGES: Page[] = [
+  "scripts",
+  "roleplay",
+  "reader",
+  "vocab",
+  "listen",
+  "practice",
+  "legacy",
+  "feed",
+  "today",
+  "daily",
+  "path",
+  "map",
+  "review",
+  "speak",
+  "growth",
+];
+function pageFromHash(hash: string): Page | null {
+  const name = hash.replace(/^#\//, "").split(/[?/]/)[0];
+  return (PAGES as string[]).includes(name) ? (name as Page) : null;
+}
 import type { ApiCall } from "./account/api";
 import { canLeaveScripts } from "./learning/leave-scripts";
 export function LearningApp({
@@ -80,10 +101,13 @@ export function LearningApp({
   entryNotice,
   onChangeProfile,
   onOpenAccount,
+  onOpenSignIn,
   scriptsApi,
 }: {
   profileId: string;
   onOpenAccount?: () => void;
+  /** Guests: the top-bar avatar opens sign-in, like it opens the account page when signed in. */
+  onOpenSignIn?: () => void;
   scriptsApi?: ApiCall;
   entryNotice: string | null;
   onChangeProfile: (id: string, notice: string | null) => void;
@@ -102,6 +126,16 @@ export function LearningApp({
   useEffect(() => {
     if (entryNotice) setNotice(entryNotice);
   }, [entryNotice]);
+  // Short confirmations go away by themselves so they never sit on top of the next question;
+  // longer messages (usually problems to act on) stay a while longer.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(
+      () => setNotice((current) => (current === notice ? null : current)),
+      notice.length <= 30 ? 3500 : 9000,
+    );
+    return () => clearTimeout(timer);
+  }, [notice]);
   useEffect(() => {
     if (!profilesOpen) return;
     const refresh = () => setDirectory(loadProfileDirectoryWithStatus());
@@ -166,21 +200,24 @@ export function LearningApp({
       return false;
     }
   };
-  const [page, setPage] = useState<Page>(() =>
-    window.location.hash === "#/scripts"
-      ? "scripts"
-      : window.location.hash === "#/roleplay"
-        ? "roleplay"
-        : window.location.hash === "#/reader"
-        ? "reader"
-        : window.location.hash === "#/vocab"
-        ? "vocab"
-        : window.location.hash === "#/listen"
-        ? "listen"
-        : new URLSearchParams(window.location.search).get("view") === "feed"
+  const [page, setPage] = useState<Page>(
+    () =>
+      pageFromHash(window.location.hash) ??
+      (new URLSearchParams(window.location.search).get("view") === "feed"
         ? "feed"
-        : "today",
+        : "today"),
   );
+  // Every page has its own address (#/today, #/growth …), so Back and Forward move between them.
+  useEffect(() => {
+    const follow = () => {
+      const target = pageFromHash(window.location.hash);
+      if (!target) return;
+      if (!canLeaveScripts()) return;
+      setPage(target);
+    };
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
+  }, []);
   const [selectedPathUnit, setSelectedPathUnit] = useState<
     string | undefined
   >();
@@ -294,17 +331,11 @@ export function LearningApp({
   const navigate = (next: Page) => {
     if (!canLeaveScripts()) return;
     setPage(next);
-    const hashed = (value: string) =>
-      value === "scripts" ||
-      value === "roleplay" ||
-      value === "reader" ||
-      value === "vocab" ||
-      value === "listen";
-    if (hashed(next) || hashed(window.location.hash.slice(2)))
-      window.history.replaceState(
+    if (window.location.hash !== `#/${next}`)
+      window.history.pushState(
         null,
         "",
-        `${window.location.pathname}${window.location.search}${hashed(next) ? `#/${next}` : ""}`,
+        `${window.location.pathname}${window.location.search}#/${next}`,
       );
     window.scrollTo?.({ top: 0, behavior: "instant" });
   };
@@ -409,7 +440,10 @@ export function LearningApp({
           progress={progress}
           offline={offline}
           onInstall={() => setInstall(true)}
-          onProfiles={openProfiles}
+          onProfiles={onOpenSignIn ?? openProfiles}
+          avatar={
+            onOpenAccount ? "account" : onOpenSignIn ? "signin" : "profiles"
+          }
         />
         <AppUpdateNotice
           showCheck={page === "growth"}
@@ -614,6 +648,7 @@ export function LearningApp({
       )}
       {coach.open && (
         <ExpressionSession
+          onHome={() => navigate("today")}
           state={progress.coach}
           onAction={coach.action}
           onClose={coach.close}
@@ -635,6 +670,7 @@ export function LearningApp({
       )}
       {conversation.open && (
         <ConversationSession
+          onHome={() => navigate("today")}
           state={progress.conversation}
           profileId={profileId}
           onAction={conversation.action}
@@ -657,6 +693,7 @@ export function LearningApp({
       )}
       {practice.open && (
         <PracticeSession
+          onHome={() => navigate("today")}
           state={progress.practice}
           onAction={practice.action}
           onExit={practice.close}

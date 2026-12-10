@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { LearningApp } from "../App";
 import type { ApiCall } from "./api";
+import { useGuestSignIn } from "./guest-entry";
 import {
   getRememberedProfileId,
   PROFILE_SESSION_KEY,
@@ -29,6 +30,7 @@ export default function AppRoot({
   );
 }
 function GuestApp() {
+  const openSignIn = useGuestSignIn();
   const [selection, setSelection] = useState(() => ({
     id: getRememberedProfileId(),
     notice: null as string | null,
@@ -50,6 +52,7 @@ function GuestApp() {
       profileId={selection.id}
       entryNotice={selection.notice}
       onChangeProfile={(id, notice) => setSelection({ id, notice })}
+      onOpenSignIn={openSignIn ?? undefined}
     />
   );
 }

@@ -55,12 +55,14 @@ export function usePracticeSessionUi({
     queue.current = result;
     return result;
   };
-  const exit = async () => {
-    if (latest.current.suspended) return;
+  /** Resolves true once the session closed (its last answer saved). */
+  const exit = async (): Promise<boolean> => {
+    if (latest.current.suspended) return false;
     const saved = await queue.current;
-    if (!saved) return;
+    if (!saved) return false;
     stopPracticeAudio();
     latest.current.onExit();
+    return true;
   };
   const exitRef = useRef(exit);
   exitRef.current = exit;

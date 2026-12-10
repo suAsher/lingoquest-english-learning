@@ -257,3 +257,30 @@
   font-size: 11px;
   font-weight: 600;
 }
+.roleplay-guest {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--lq-line, #e3e8f2);
+  justify-items: start;
+}
+.roleplay-guest h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.roleplay-guest p {
+  margin: 0;
+}
+.roleplay-guest-sample {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--lq-soft, #f3f6fb);
+}
+.roleplay-guest-sample small {
+  color: var(--lq-muted, #5a6687);
+}

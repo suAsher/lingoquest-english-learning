@@ -2,11 +2,15 @@ import { HttpError } from "./errors.mjs";
 import { MAX_PARTNER_CHARS, cleanText } from "./runtime/roleplay-validator.mjs";
 
 const MAX_RESPONSE_BYTES = 262144;
-const invalid = () =>
-  new HttpError(
-    502,
-    "ROLEPLAY_INVALID_RESULT",
-    "对练服务没有返回可用的回复，请稍后重试。",
+/** `reason` is for the server log only (never model text); the learner sees the fixed message. */
+export const invalid = (reason = "unusable result") =>
+  Object.assign(
+    new HttpError(
+      502,
+      "ROLEPLAY_INVALID_RESULT",
+      "对练服务没有返回可用的回复，请稍后重试。",
+    ),
+    { reason },
   );
 const object = (value) =>
   value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -16,7 +20,7 @@ async function readBoundedResponse(response) {
     Number(response.headers.get("content-length")) > MAX_RESPONSE_BYTES ||
     !response.body
   )
-    throw invalid();
+    throw invalid("response too large or no body");
   const reader = response.body.getReader();
   let bytes = 0,
     chunks = [];
@@ -25,13 +29,13 @@ async function readBoundedResponse(response) {
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.length;
-      if (bytes > MAX_RESPONSE_BYTES) throw invalid();
+      if (bytes > MAX_RESPONSE_BYTES) throw invalid("response too large");
       chunks = [...chunks, Buffer.from(value)];
     }
     return JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw invalid();
+    throw invalid("response is not JSON");
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();
@@ -102,6 +106,7 @@ export async function chatCompletion(
           ...(config.jsonMode
             ? { response_format: { type: "json_object" } }
             : {}),
+          ...(config.thinkingOff ? { thinking: { type: "disabled" } } : {}),
         }),
       }),
     ).catch((error) => {
@@ -117,7 +122,10 @@ export async function chatCompletion(
       Array.isArray(payload.choices) ? payload.choices[0] : null,
     );
     const content = object(choice.message).content;
-    if (typeof content !== "string" || !content.trim()) throw invalid();
+    if (typeof content !== "string" || !content.trim())
+      throw invalid(
+        `empty content (finish_reason ${String(choice.finish_reason ?? "none").slice(0, 20)})`,
+      );
     const reported = object(payload.usage).total_tokens;
     const tokens =
       Number.isSafeInteger(reported) && reported > 0
@@ -130,7 +138,9 @@ export async function chatCompletion(
   } catch (error) {
     controller.abort();
     if (error instanceof HttpError) throw error;
-    throw invalid();
+    throw invalid(
+      `request failed: ${String(error?.name ?? "error").slice(0, 40)}`,
+    );
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", abort);
@@ -195,14 +205,15 @@ export function parseTurnResult(content) {
   const parsed = parseJsonContent(content);
   if (parsed === undefined) {
     // Models without JSON mode sometimes answer in plain prose; accept only that.
-    if (content.trim().startsWith("{")) throw invalid();
+    if (content.trim().startsWith("{"))
+      throw invalid("reply JSON could not be parsed (likely cut off)");
     const reply = cleanText(content, MAX_PARTNER_CHARS);
-    if (!reply) throw invalid();
+    if (!reply) throw invalid("empty plain-text reply");
     return { reply, objectives: {} };
   }
   const value = object(parsed);
   const reply = cleanText(value.reply, MAX_PARTNER_CHARS);
-  if (!reply) throw invalid();
+  if (!reply) throw invalid("reply JSON has no reply text");
   return { reply, objectives: object(value.objectives) };
 }
 
@@ -237,6 +248,6 @@ export function buildDebriefMessages(scenario, turns) {
 export function parseDebriefResult(content) {
   const parsed = parseJsonContent(content);
   if (parsed === undefined || !parsed || typeof parsed !== "object")
-    throw invalid();
+    throw invalid("debrief JSON could not be parsed");
   return parsed;
 }

@@ -419,3 +419,9 @@
 .listen-result {
   scroll-margin-bottom: calc(var(--lq-nav-height) + 24px);
 }
+.listen-level-filter {
+  margin: 4px 0 2px;
+}
+.listen-story-toggle {
+  margin: -4px 0 8px;
+}

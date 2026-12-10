@@ -18,6 +18,8 @@ export interface ConversationSessionProps {
   onClose: () => void;
   notify: (message: string) => void;
   suspended?: boolean;
+  /** Called after the finish button closed the session: go to Today. */
+  onHome?: () => void;
 }
 export default function ConversationSession({
   state,
@@ -26,6 +28,7 @@ export default function ConversationSession({
   onClose,
   notify,
   suspended = false,
+  onHome,
 }: ConversationSessionProps) {
   const session = state?.active;
   const scenario = session
@@ -137,7 +140,7 @@ export default function ConversationSession({
             <button
               className="primary-button practice-wide"
               disabled={ui.pending || suspended}
-              onClick={() => void ui.exit()}
+              onClick={() => void ui.exit().then((closed) => closed && onHome?.())}
             >
               完成，回到今天
             </button>

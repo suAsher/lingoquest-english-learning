@@ -67,7 +67,7 @@ describe("real offline readiness", () => {
   it("reports ready only after the controlling worker confirms its cache", async () => {
     const { worker } = setup();
     render(<OfflineStatus />);
-    await screen.findByText("离线学习已准备好");
+    await screen.findByText("应用和课程已可离线打开");
     expect(worker.postMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "OFFLINE_STATUS",
@@ -82,7 +82,7 @@ describe("real offline readiness", () => {
     setup({ ready: false });
     render(<OfflineStatus />);
     await screen.findByText("离线内容尚未准备完整");
-    expect(screen.queryByText("离线学习已准备好")).toBeNull();
+    expect(screen.queryByText("应用和课程已可离线打开")).toBeNull();
   });
 
   it("explicitly downloads missing offline content and checks readiness again", async () => {
@@ -99,7 +99,7 @@ describe("real offline readiness", () => {
     render(<OfflineStatus />);
     await screen.findByText("离线内容尚未准备完整");
     fireEvent.click(screen.getByRole("button", { name: "重新下载离线内容" }));
-    await screen.findByText("离线学习已准备好");
+    await screen.findByText("应用和课程已可离线打开");
     expect(
       worker.postMessage.mock.calls.some(
         ([data]) => data.type === "REPAIR_OFFLINE_CACHE",
@@ -126,7 +126,7 @@ describe("real offline readiness", () => {
     await screen.findByText(
       "未能确认离线内容下载完成。请检查网络后重试；若刚更新，请关闭旧窗口后重新打开。",
     );
-    expect(screen.queryByText("离线学习已准备好")).toBeNull();
+    expect(screen.queryByText("应用和课程已可离线打开")).toBeNull();
   });
 
   it("explains a different page version after downloading its worker cache", async () => {
@@ -144,7 +144,7 @@ describe("real offline readiness", () => {
     await screen.findByText(
       "离线包已重新下载，但当前窗口还未匹配。请关闭本站全部窗口后重新打开，再检查离线状态。",
     );
-    expect(screen.queryByText("离线学习已准备好")).toBeNull();
+    expect(screen.queryByText("应用和课程已可离线打开")).toBeNull();
   });
 
   it("times out older workers and closes the message channel", async () => {
@@ -207,7 +207,7 @@ describe("real offline readiness", () => {
     vi.stubGlobal("navigator", { onLine: true });
     render(<OfflineStatus />);
     await screen.findByText("此浏览器暂时无法确认离线缓存");
-    expect(screen.queryByText("离线学习已准备好")).toBeNull();
+    expect(screen.queryByText("应用和课程已可离线打开")).toBeNull();
   });
 
   it("shows waiting updates and checks them without forcing activation", async () => {
@@ -228,7 +228,7 @@ describe("real offline readiness", () => {
     const { registration } = setup();
     registration.update.mockRejectedValue(new Error("offline"));
     render(<OfflineStatus />);
-    await screen.findByText("离线学习已准备好");
+    await screen.findByText("应用和课程已可离线打开");
     fireEvent.click(screen.getByRole("button", { name: "检查更新与离线状态" }));
     await screen.findByText("暂时无法检查更新。可以继续学习，联网后再试。");
   });
@@ -236,7 +236,7 @@ describe("real offline readiness", () => {
   it("replaces a completed check message when a new worker starts waiting", async () => {
     const { worker, registration } = setup();
     render(<OfflineStatus />);
-    await screen.findByText("离线学习已准备好");
+    await screen.findByText("应用和课程已可离线打开");
     fireEvent.click(screen.getByRole("button", { name: "检查更新与离线状态" }));
     await screen.findByText("检查已完成，暂无等待启用的更新。");
     registration.waiting = worker;
@@ -260,7 +260,7 @@ describe("real offline readiness", () => {
     stylesheet.dataset.offlineTest = "true";
     document.head.append(stylesheet);
     render(<OfflineStatus />);
-    await screen.findByText("离线学习已准备好");
+    await screen.findByText("应用和课程已可离线打开");
     expect(worker.postMessage.mock.calls[0][0].clientAssets).toEqual([
       "/assets/current.js",
       "/assets/current.css",

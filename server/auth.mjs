@@ -85,10 +85,28 @@ export function newResetCode() {
 }
 export const normalizeResetCode = (value) =>
   value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+/** Field-specific messages, so a learner knows which rule a rejected form broke. */
+const FIELD_MESSAGES = {
+  password: "密码至少 8 位，至少 4 种不同字符，不能是纯数字或常见密码。",
+  newPassword: "新密码至少 8 位，至少 4 种不同字符，不能是纯数字或常见密码。",
+  username:
+    "账号名需要 3–20 位，以字母开头，只用字母、数字和下划线；部分名称已保留。",
+  account: "请填写账号名（或旧账号的邮箱）。",
+  name: "昵称需要 1–60 个字。",
+  code: "请填写验证码或找回码。",
+};
 export function parse(schema, value) {
   const result = schema.safeParse(value);
-  if (!result.success)
-    throw new HttpError(400, "INVALID_INPUT", "请检查填写内容。");
+  if (!result.success) {
+    const field = result.error.issues
+      .map((issue) => issue.path[0])
+      .find((key) => FIELD_MESSAGES[key]);
+    throw new HttpError(
+      400,
+      "INVALID_INPUT",
+      FIELD_MESSAGES[field] ?? "请检查填写内容。",
+    );
+  }
   return result.data;
 }
 export const invalidAuth = () =>

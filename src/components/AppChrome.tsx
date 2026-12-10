@@ -82,12 +82,15 @@ export function AppTopbar({
   offline,
   onInstall,
   onProfiles,
+  avatar = "profiles",
 }: {
   page: Page;
   progress: Progress;
   offline: boolean;
   onInstall: () => void;
   onProfiles: () => void;
+  /** What the avatar opens: local profiles, sign-in (guests) or the account page. */
+  avatar?: "profiles" | "signin" | "account";
 }) {
   const label =
     navigation.find((item) => item.page === page)?.label ??
@@ -146,8 +149,14 @@ export function AppTopbar({
         <button
           className="avatar"
           onClick={onProfiles}
-          title={`当前档案：${progress.name}`}
-          aria-label="切换学习档案"
+          title={
+            avatar === "signin"
+              ? "登录 / 注册，同步学习进度"
+              : `当前档案：${progress.name}`
+          }
+          aria-label={
+            { profiles: "切换学习档案", signin: "登录或注册", account: "账号与安全" }[avatar]
+          }
         >
           {progress.name.charAt(0)}
         </button>

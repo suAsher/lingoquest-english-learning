@@ -21,7 +21,7 @@ it("uses a forced account namespace without selecting a guest directory entry", 
   const onOpenAccount = vi.fn();
   render(<App account={{ profileId: `account-${id}`, onOpenAccount }} />);
   expect(sessionStorage.getItem(PROFILE_SESSION_KEY)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: /切换学习档案/ }));
+  fireEvent.click(screen.getByRole("button", { name: "账号与安全" }));
   expect(onOpenAccount).toHaveBeenCalled();
   expect(screen.queryByRole("dialog", { name: /学习档案/ })).toBeNull();
 });

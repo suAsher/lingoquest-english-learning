@@ -26,6 +26,29 @@
   background: var(--lq-warn-soft);
   border-color: var(--lq-warn-line);
 }
+.placement-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 14px;
+}
+.placement-top .vocab-progress {
+  flex: 1 1 160px;
+  margin-bottom: 0;
+}
+.placement-count {
+  font-size: 13px;
+  color: var(--lq-muted);
+  font-variant-numeric: tabular-nums;
+}
+.placement-exit-confirm {
+  font-size: 13px;
+  color: var(--lq-muted);
+}
+.vocab-options.is-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
 .vocab-progress {
   height: 6px;
   background: var(--lq-soft);
@@ -193,8 +216,14 @@
   padding: 0;
   margin: 0 0 12px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  /* Four figures: one row on wide screens, two by two otherwise (never three plus one). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+@media (min-width: 720px) {
+  .vocab-result {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .vocab-result li {
   background: var(--lq-soft);

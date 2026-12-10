@@ -14,6 +14,43 @@ import type { PlacementResult, VocabWord } from "./types";
 
 type Phase = "intro" | "sound" | "sight" | "listening" | "sentences" | "result";
 
+/**
+ * An unfinished test is kept for this browser session, so leaving the page (another tab of the
+ * app, a phone call) does not throw away the answers: coming back offers to continue.
+ */
+const DRAFT_KEY = "lq-vocab-placement-draft";
+interface Draft {
+  seed: number;
+  phase: Phase;
+  index: number;
+  sound: PlacementAnswer[];
+  sight: PlacementAnswer[];
+  listening: PlacementAnswer[];
+  sentences: boolean[];
+}
+export function loadPlacementDraft(): Draft | null {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
+    return draft && typeof draft.seed === "number" && draft.phase !== "result"
+      ? (draft as Draft)
+      : null;
+  } catch {
+    return null;
+  }
+}
+export const draftAnswered = (draft: Draft) =>
+  draft.sound.length +
+  draft.sight.length +
+  draft.listening.length +
+  draft.sentences.length;
+export function clearPlacementDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* storage unavailable: nothing to clear */
+  }
+}
+
 interface Props {
   words: VocabWord[];
   seed: number;
@@ -31,12 +68,19 @@ export default function Placement({
   onCancel,
 }: Props) {
   const sample = useMemo(() => samplePlacement(seed), [seed]);
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [index, setIndex] = useState(0);
-  const [sound, setSound] = useState<PlacementAnswer[]>([]);
-  const [sight, setSight] = useState<PlacementAnswer[]>([]);
-  const [listening, setListening] = useState<PlacementAnswer[]>([]);
-  const [sentences, setSentences] = useState<boolean[]>([]);
+  const [draft] = useState(() => {
+    const saved = loadPlacementDraft();
+    return saved?.seed === seed ? saved : null;
+  });
+  const [phase, setPhase] = useState<Phase>(draft?.phase ?? "intro");
+  const [index, setIndex] = useState(draft?.index ?? 0);
+  const [sound, setSound] = useState<PlacementAnswer[]>(draft?.sound ?? []);
+  const [sight, setSight] = useState<PlacementAnswer[]>(draft?.sight ?? []);
+  const [listening, setListening] = useState<PlacementAnswer[]>(
+    draft?.listening ?? [],
+  );
+  const [sentences, setSentences] = useState<boolean[]>(draft?.sentences ?? []);
+  const [confirmExit, setConfirmExit] = useState(false);
   const [built, setBuilt] = useState<number[]>([]);
   const [result, setResult] = useState<PlacementResult | null>(null);
 
@@ -91,9 +135,66 @@ export default function Placement({
     }
   };
 
+  useEffect(() => {
+    if (phase === "intro" || phase === "result") return;
+    try {
+      sessionStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          seed,
+          phase,
+          index,
+          sound,
+          sight,
+          listening,
+          sentences,
+        }),
+      );
+    } catch {
+      /* storage unavailable: the test still works, it just cannot be resumed */
+    }
+  }, [seed, phase, index, sound, sight, listening, sentences]);
+
+  const exit = () => {
+    stopVocabAudio();
+    clearPlacementDraft();
+    onCancel();
+  };
   const bar = (
-    <div className="vocab-progress" aria-label={`已完成 ${done}/${total}`}>
-      <span style={{ width: `${(done / total) * 100}%` }} />
+    <div className="placement-top">
+      <div className="vocab-progress" aria-label={`已完成 ${done}/${total}`}>
+        <span style={{ width: `${(done / total) * 100}%` }} />
+      </div>
+      <span className="placement-count">
+        第 {Math.min(done + 1, total)} / {total} 题
+      </span>
+      {confirmExit ? (
+        <span
+          className="placement-exit-confirm"
+          role="group"
+          aria-label="确认退出"
+        >
+          已答 {done} 题，退出后不保存。
+          <button type="button" className="text-button" onClick={exit}>
+            确定退出
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => setConfirmExit(false)}
+          >
+            继续答题
+          </button>
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => (done === 0 ? exit() : setConfirmExit(true))}
+        >
+          退出测试
+        </button>
+      )}
     </div>
   );
 
@@ -119,7 +220,7 @@ export default function Placement({
           >
             开始
           </button>
-          <button type="button" onClick={onCancel}>
+          <button type="button" onClick={exit}>
             以后再测
           </button>
         </div>
@@ -160,7 +261,7 @@ export default function Placement({
         <div className="vocab-options" role="group" aria-label="选项">
           {options.map((option) => (
             <button
-              key={option}
+              key={`${rank}-${option}`}
               type="button"
               className="vocab-option"
               onClick={() => pick(option === rank)}
@@ -169,6 +270,7 @@ export default function Placement({
             </button>
           ))}
           <button
+            key={`unknown-${rank}`}
             type="button"
             className="vocab-option is-unknown"
             onClick={() => pick(null)}
@@ -202,10 +304,10 @@ export default function Placement({
           </button>
         </div>
         <p className="vocab-question">{item.questionZh}</p>
-        <div className="vocab-options" role="group" aria-label="选项">
+        <div className="vocab-options is-stack" role="group" aria-label="选项">
           {item.options.map((option, optionIndex) => (
             <button
-              key={option}
+              key={`${item.id}-${option}`}
               type="button"
               className="vocab-option"
               onClick={() => pick(optionIndex === item.answer)}
@@ -214,6 +316,7 @@ export default function Placement({
             </button>
           ))}
           <button
+            key={`unknown-${item.id}`}
             type="button"
             className="vocab-option is-unknown"
             onClick={() => pick(null)}
@@ -247,6 +350,7 @@ export default function Placement({
             at: new Date().toISOString(),
           }),
         );
+        clearPlacementDraft();
         setPhase("result");
       }
     };
@@ -359,7 +463,10 @@ export default function Placement({
           <button
             type="button"
             className="primary-button"
-            onClick={() => onFinish(result)}
+            onClick={() => {
+              clearPlacementDraft();
+              onFinish(result);
+            }}
           >
             按这个结果开始
           </button>

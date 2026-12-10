@@ -280,7 +280,8 @@ test("upstream failures release the reservation so the same request can retry", 
   assert.equal(failed.statusCode, 503);
   assert.equal(failed.json().error.code, "ROLEPLAY_UNAVAILABLE");
   assert.ok(!failed.body.includes("upstream secret detail"));
-  h.queue.push(completion('{"broken":'));
+  // A bad answer is retried once; two in a row reach the learner as 502.
+  h.queue.push(completion('{"broken":'), completion('{"broken":'));
   const broken = await h.call("POST", url, payload);
   assert.equal(broken.statusCode, 502);
   h.queue.push(turnReply("Good to hear."));
@@ -292,6 +293,15 @@ test("upstream failures release the reservation so the same request can retry", 
     1,
     "only the successful call is metered",
   );
+});
+
+test("one cut-off or empty answer is retried before the learner sees an error", async (t) => {
+  const h = await fixture(t);
+  const session = await h.start();
+  h.queue.push(completion('{"reply": "Sure, I can'), turnReply("Sure, I can help."));
+  const reply = await h.say(session, "Can you help me?");
+  assert.equal(reply.statusCode, 200, reply.body);
+  assert.equal(data(reply).turns.at(-1).text, "Sure, I can help.");
 });
 
 test("a refused connection is reported as unavailable, not as a bad answer", async (t) => {

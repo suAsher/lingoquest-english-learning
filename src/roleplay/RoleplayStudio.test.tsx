@@ -154,7 +154,7 @@ afterEach(() => {
 describe("RoleplayStudio", () => {
   it("explains that guests need an account", () => {
     render(<RoleplayStudio notify={vi.fn()} />);
-    expect(screen.getByText(/需要登录账号/)).toBeTruthy();
+    expect(screen.getByText(/登录后就能和 AI 对话/)).toBeTruthy();
     expect(screen.queryByText("开始对练")).toBeNull();
   });
 

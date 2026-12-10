@@ -14,6 +14,7 @@ import { accountLabel } from "./types";
 import "./account.css";
 import { AccountDialog } from "./AccountDialog";
 import { canLeaveScripts } from "../learning/leave-scripts";
+import { GuestSignInContext } from "./guest-entry";
 type Page = "learning" | "account" | "admin";
 function readRoute() {
   const hash = window.location.hash;
@@ -34,6 +35,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
     [activationToken, setActivationToken] = useState(route.token),
     [tab, setTab] = useState<"security" | "membership">("security");
   const session = useSession();
+  const [codePending, setCodePending] = useState(false),
+    [codeReminder, setCodeReminder] = useState(false);
   const user = session.session.user;
   const action = useAction();
   const [logoutAll, setLogoutAll] = useState<boolean | null>(null),
@@ -79,6 +82,11 @@ export function AccountShell({ children }: { children: ReactNode }) {
     }
   }, [user?.id]);
   const back = () => {
+    // A new recovery code is shown only once: confirm it was saved before leaving.
+    if (codePending) {
+      setCodeReminder(true);
+      return;
+    }
     // Leaving the recovery-code screen early still leaves the person signed in: show that.
     if (!user) void session.authenticate();
     setPage("learning");
@@ -216,6 +224,11 @@ export function AccountShell({ children }: { children: ReactNode }) {
           </button>
         </header>
         <Feedback error={session.error || action.error} />
+        {codeReminder && (
+          <p className="account-error" role="alert">
+            找回码只显示这一次。请先复制或下载保存，勾选“我已保存”后再进入学习。
+          </p>
+        )}
         {session.loading ? (
           <p role="status">正在验证账号服务…</p>
         ) : !user ? (
@@ -224,6 +237,10 @@ export function AccountShell({ children }: { children: ReactNode }) {
             config={session.config}
             activationToken={activationToken}
             onAuthenticated={authenticated}
+            onCodePending={(pending) => {
+              setCodePending(pending);
+              if (!pending) setCodeReminder(false);
+            }}
           />
         ) : (
           <>
@@ -322,6 +339,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
         {icp}
       </>
     );
+  const openSignIn = () => {
+    if (canLeaveScripts()) setPage("account");
+  };
   return (
     <>
       <section className="account-guest-banner" aria-label="游客账号入口">
@@ -330,15 +350,15 @@ export function AccountShell({ children }: { children: ReactNode }) {
         </p>
         <button
           className="account-guest-entry"
-          onClick={() => {
-            if (canLeaveScripts()) setPage("account");
-          }}
+          onClick={openSignIn}
           aria-label="登录 / 注册"
         >
           登录 / 注册
         </button>
       </section>
-      {children}
+      <GuestSignInContext.Provider value={openSignIn}>
+        {children}
+      </GuestSignInContext.Provider>
       {icp}
     </>
   );

@@ -3,7 +3,8 @@ const progress = require("../../lib/progress");
 const core = require("../../lib/core");
 
 Page({
-  data: { signedIn: false, stories: [], next: "", error: "" },
+  // Nine series is a long list: each is folded except the one with your next episode.
+  data: { signedIn: false, stories: [], next: "", error: "", expanded: {} },
   async onShow() {
     const signedIn = Boolean(api.session().token);
     let listen;
@@ -31,7 +32,17 @@ Page({
         };
       }),
     }));
-    this.setData({ signedIn, stories, next: core.nextEpisodeId(listen) || "" });
+    const next = core.nextEpisodeId(listen) || "";
+    const expanded = { ...this.data.expanded };
+    if (next && !this.opened) {
+      expanded[core.parseEpisodeId(next).storyId] = true;
+      this.opened = true;
+    }
+    this.setData({ signedIn, stories, next, expanded });
+  },
+  toggle(event) {
+    const id = event.currentTarget.dataset.story;
+    this.setData({ [`expanded.${id}`]: !this.data.expanded[id] });
   },
   open(event) {
     wx.navigateTo({ url: `/pages/episode/index?id=${event.currentTarget.dataset.id}` });

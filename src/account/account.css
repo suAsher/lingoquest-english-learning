@@ -43,6 +43,13 @@
   border-color: #d3dde3;
   color: #2b4654;
 }
+/* Outlined buttons stay outlined on hover (they turned solid blue and looked like a different button). */
+.account-page .account-secondary:hover:not(:disabled),
+.account-overlay .account-secondary:hover:not(:disabled) {
+  background: #eef1ff;
+  border-color: #9fb0f5;
+  color: #243fdb;
+}
 .account-page .account-danger {
   background: #fff2f1;
   color: #ad3333;

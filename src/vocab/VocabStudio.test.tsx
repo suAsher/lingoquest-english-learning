@@ -221,7 +221,7 @@ describe("VocabStudio", () => {
       screen.getByRole("button", { name: "把 tomorrow 加入生词本" }),
     );
     expect(latest.vocab!.book).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "生词本（1）" }));
+    fireEvent.click(screen.getByRole("button", { name: "生词本 · 1" }));
     expect(screen.getByText("tomorrow")).toBeTruthy();
   });
 });
