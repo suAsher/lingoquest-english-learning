@@ -1,0 +1,3 @@
+textarea {box-sizing:border-box;width:100%;height:350rpx}
+.selected {background:var(--primary-soft);border-color:var(--primary)}
+.option,.notice {word-break:break-word}

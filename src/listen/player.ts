@@ -9,10 +9,13 @@ type Notify = (message: string) => void;
 
 let token = 0;
 let audio: HTMLAudioElement | null = null;
+let cancelPending: (() => void) | null = null;
 let warned = false;
 
 export function stopListening(): void {
   token += 1;
+  cancelPending?.();
+  cancelPending = null;
   if (audio) {
     audio.onended = audio.onerror = null;
     audio.pause();
@@ -40,9 +43,19 @@ function speakFallback(
     utterance.voice = voice;
     utterance.lang = voice.lang;
     utterance.rate = 0.9 * rate;
-    utterance.onend = () => resolve(mine === token);
-    utterance.onerror = () => resolve(false);
-    synthesis.speak(utterance);
+    const finish = (ok: boolean) => {
+      utterance.onend = utterance.onerror = null;
+      if (mine === token) cancelPending = null;
+      resolve(ok && mine === token);
+    };
+    cancelPending = () => finish(false);
+    utterance.onend = () => finish(true);
+    utterance.onerror = () => finish(false);
+    try {
+      synthesis.speak(utterance);
+    } catch {
+      finish(false);
+    }
   });
 }
 
@@ -51,12 +64,18 @@ function playOne(item: PlayItem, rate: number, mine: number): Promise<boolean> {
     if (typeof Audio === "undefined") return resolve(false);
     const element = audio ?? new Audio();
     audio = element;
+    let settled = false;
     const timer = setTimeout(() => finish(false), 20_000);
     const finish = (ok: boolean) => {
+      // A delayed play() rejection must not remove the next clip's end handler.
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       element.onended = element.onerror = null;
+      cancelPending = null;
       resolve(ok && mine === token);
     };
+    cancelPending = () => finish(false);
     element.onended = () => finish(true);
     element.onerror = () => finish(false);
     element.src = item.url;
@@ -65,7 +84,11 @@ function playOne(item: PlayItem, rate: number, mine: number): Promise<boolean> {
     (
       element as HTMLAudioElement & { preservesPitch?: boolean }
     ).preservesPitch = true;
-    element.play()?.catch(() => finish(false));
+    try {
+      element.play()?.catch(() => finish(false));
+    } catch {
+      finish(false);
+    }
   });
 }
 
@@ -90,16 +113,20 @@ export async function playLines(
     options.onLine?.(index);
     let ok = await playOne(items[index], rate, mine);
     if (!ok && mine === token) {
-      if (!warned) {
-        warned = true;
-        options.notify?.(
-          "录音暂时加载不了，已改用设备朗读；联网后会恢复原声。",
-        );
-      }
+      audio?.pause();
       ok = await speakFallback(items[index].text, rate, mine);
+      if (ok && !warned) {
+        warned = true;
+        options.notify?.("录音暂时无法加载，本句使用了设备朗读。");
+      }
     }
     if (!ok) {
-      if (mine === token) options.onLine?.(-1);
+      if (mine === token) {
+        options.onLine?.(-1);
+        options.notify?.(
+          "音频和设备朗读均不可用，请检查网络或设备声音设置后重试。",
+        );
+      }
       return false;
     }
   }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ArrowRight,
   BookA,
@@ -13,15 +13,21 @@ import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
-import { findPassage, readerPassages } from "../reader/content";
-import { currentPassageId } from "../reader/state";
-import { addDays, buildSession, createVocabState } from "../vocab/engine";
+import { studyToday } from "../study/today";
+import Starter, { type ContinueTo, type SaveStudy } from "./Starter";
+import ReviewList from "./ReviewList";
+
+import {
+  loadPlacementDraft,
+  draftAnswered,
+  placementTotal,
+} from "../vocab/placement-model";
+import { addDays } from "../vocab/engine";
 import { readMinutes } from "../vocab/minutes";
 import "./home.css";
 
 type Target = "vocab" | "listen" | "reader" | "feed" | "practice";
 
-const localDay = (iso: string) => localDate(new Date(iso));
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
 /** Days with any learning — the same definition as the streak in the top bar. */
@@ -34,12 +40,45 @@ export default function HomeToday({
   progress,
   navigate,
   more,
+  profileId,
+  update,
+  open,
 }: {
   progress: Progress;
   navigate: (page: Target) => void;
   more?: ReactNode;
+  profileId?: string;
+  update?: SaveStudy;
+  open?: (target: ContinueTo) => void;
 }) {
   const today = localDate();
+  const [scene, setScene] = useState<string | null>(null);
+  const choose = (id: string | null) => {
+    setScene(id);
+    window.scrollTo?.({ top: 0, behavior: "instant" });
+  };
+  const {
+    starter,
+    warmup,
+    reading,
+    vocab: plan,
+    placed,
+    listened: listenDone,
+    finished,
+  } = studyToday(progress, today, readMinutes());
+  if (scene && update && open)
+    return (
+      <Starter
+        key={scene}
+        progress={progress}
+        id={scene}
+        update={update}
+        open={open}
+        select={choose}
+        close={() => choose(null)}
+      />
+    );
+  const draft = loadPlacementDraft(profileId);
   const hour = new Date().getHours();
   const greeting =
     hour < 5
@@ -50,43 +89,30 @@ export default function HomeToday({
           ? "下午好"
           : "晚上好";
 
-  const vocab = progress.vocab ?? createVocabState();
-  const plan = buildSession(vocab, today, readMinutes());
-  const size = plan.reviews.length + plan.fresh.length;
-  const log = vocab.log[today];
-  const placed = vocab.placements.length > 0;
-  const vocabDone = size === 0 && Boolean(log && log.n + log.r > 0);
-
-  const episodes = progress.listen?.episodes ?? {};
-  const listenDone = Object.values(episodes).some(
-    (entry) => entry.done === today,
-  );
+  const log = progress.vocab?.log[today];
+  const vocabDone = plan.done;
   const nextId = nextEpisodeId(progress.listen);
   const nextInfo = nextId ? parseEpisodeId(nextId) : null;
   const story = listenCatalog.find((item) => item.id === nextInfo?.storyId);
   const episode = story?.episodes.find((item) => item.n === nextInfo?.n);
 
-  const passages = progress.reader?.passages ?? {};
-  const currentPassage = currentPassageId(progress.reader);
-  const readDone = Object.values(passages).some(
-    (entry) => localDay(entry.lastAt) === today && entry.step === "summary",
-  );
-  const passage =
-    (currentPassage && findPassage(currentPassage)) ||
-    readerPassages.find((item) => !passages[item.id]) ||
-    readerPassages[0];
-
+  const begin = (key: "listen" | "reader" | "vocab") => {
+    if (!open) return navigate(key);
+    if (key === "vocab" && !vocabDone) return open({ exercise: "practice" });
+    if (key === "listen" && nextId) return open({ episode: nextId });
+    if (key === "reader" && (!reading.done || reading.pending))
+      return open({ passage: reading.pending ?? reading.id });
+    navigate(key);
+  };
   const steps = [
     {
       key: "vocab" as const,
       icon: BookA,
       title: "核心词汇",
       done: vocabDone,
-      detail: !placed
-        ? "先做 8 分钟定级，找到合适的起点"
-        : vocabDone
-          ? `已完成：新词 ${log!.n} 个，练习 ${log!.r} 次`
-          : `复习 ${plan.reviews.length} 个 · 新词 ${plan.fresh.length} 个`,
+      detail: vocabDone
+        ? `已完成：新词 ${log!.n} 个，练习 ${log!.r} 次${log!.k ? " · 自评 " + log!.k + " 个待抽查" : ""}`
+        : `复习 ${plan.reviews} 个 · 新词 ${plan.fresh} 个${plan.priority ? ` · 含 ${plan.priority} 个错词或收藏词` : ""}`,
     },
     {
       key: "listen" as const,
@@ -103,35 +129,65 @@ export default function HomeToday({
       key: "reader" as const,
       icon: BookOpen,
       title: "分级朗读",
-      done: readDone,
-      detail: readDone
-        ? "今天已读完一篇"
-        : `${currentPassage ? "继续读" : "读"}《${passage.titleZh}》`,
+      done: reading.done,
+      detail: reading.aloud
+        ? "今天已练习朗读"
+        : reading.quiet
+          ? "精读已完成 · 待补朗读"
+          : reading.pending
+            ? "继续补朗读"
+            : `${reading.started ? "继续读" : "读"}《${reading.title}》 · 可安静精读`,
     },
   ];
   const next = steps.find((step) => !step.done);
-  const finished = steps.filter((step) => step.done).length;
 
   const active = activeDays(progress);
   const week = Array.from({ length: 7 }, (_, index) =>
     addDays(today, index - 6),
   );
 
+  const lead =
+    update &&
+    open &&
+    (starter.phase === "recall" ||
+      starter.phase === "answer" ||
+      (!active.size && starter.phase === "listen"));
   return (
     <div className="lq-page lq-home">
       <header className="lq-heading">
         <span className="lq-eyebrow">
           {today.slice(5).replace("-", " 月 ")} 日 · 今天 {finished}/3
+          {warmup ? " · 情景练习已完成" : ""}
         </span>
         <h1>{greeting}，今天学三步</h1>
-        <p>先记词，再听一集，最后读一篇。每一步都能随时停下，明天接着来。</p>
+        <p>
+          {lead
+            ? starter.phase === "recall"
+              ? "上次你做了回答，今天换你主动开口。"
+              : "先用两分钟热身，或直接开始下面的三步。"
+            : "先记词，再听一集，最后读一篇。每一步都能随时停下，明天接着来。"}
+        </p>
       </header>
 
-      {next ? (
+      {lead ? (
         <button
           type="button"
           className="lq-hero"
-          onClick={() => navigate(next.key)}
+          onClick={() => choose(starter.id)}
+        >
+          <span className="lq-hero-icon">
+            <Play size={22} />
+          </span>
+          <span>
+            <small>{starter.label}</small>
+            <strong>{starter.title}</strong>
+          </span>
+        </button>
+      ) : next ? (
+        <button
+          type="button"
+          className="lq-hero"
+          onClick={() => begin(next.key)}
         >
           <span className="lq-hero-icon">
             <Play size={22} aria-hidden="true" />
@@ -153,6 +209,37 @@ export default function HomeToday({
         </div>
       )}
 
+      {open && update && (
+        <div className="home-options">
+          {lead && next ? (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => begin(next.key)}
+            >
+              直接开始{next.title} ›
+            </button>
+          ) : (
+            <button className="text-button" onClick={() => choose(starter.id)}>
+              {starter.label} ›
+            </button>
+          )}
+          {(draft || (!placed && !vocabDone)) && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => open({ exercise: "placement" })}
+            >
+              {draft
+                ? draftAnswered(draft) === placementTotal
+                  ? "查看定级结果"
+                  : `继续定级 · ${draftAnswered(draft)}/${placementTotal}`
+                : `选做定级 · ${placementTotal} 题约 8 分钟`}
+            </button>
+          )}
+        </div>
+      )}
+      {open && <ReviewList progress={progress} open={open} />}
       <ol className="home-steps" aria-label="今天的三步">
         {steps.map((step, index) => (
           <li key={step.key}>
@@ -160,7 +247,7 @@ export default function HomeToday({
               type="button"
               className={step.done ? "is-done" : undefined}
               aria-label={`${step.title}：${step.detail}`}
-              onClick={() => navigate(step.key)}
+              onClick={() => begin(step.key)}
             >
               <span className="home-step-icon">
                 {step.done ? (
@@ -185,7 +272,7 @@ export default function HomeToday({
           <strong>
             最近七天学了 {week.filter((day) => active.has(day)).length} 天
           </strong>
-          <small>有背词、听完一集或读完一篇的日子算一天；没有断签惩罚。</small>
+          <small>完成练习、听完一集或精读都计入学习日，每天只算一次。</small>
         </div>
         <ol>
           {week.map((day) => (

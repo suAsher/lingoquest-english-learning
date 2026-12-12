@@ -7,6 +7,10 @@
     "pages/login/index",
     "pages/code/index",
     "pages/episode/index",
+    "pages/drills/index",
+    "pages/reader/index",
+    "pages/starter/index",
+    "pages/scripts/index",
     "pages/ai/index",
     "pages/chat/index",
     "pages/legal/index"

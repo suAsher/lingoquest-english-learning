@@ -1,0 +1,141 @@
+const progress = require("../../lib/progress");
+const content = require("../../lib/content");
+const audio = require("../../lib/audio");
+const core = require("../../lib/core");
+const { sentenceBoard } = require("../vocab/board");
+const { cards, feedback } = require("./tasks");
+
+const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
+
+Page({
+  data: { loading: true, error: "", card: null, done: false, review: false },
+  async onLoad({ id, kind, index }) {
+    try {
+      this.store = progress.open();
+      this.id = id;
+      const { storyId, n } = core.parseEpisodeId(id);
+      this.storyId = storyId;
+      const [story, extras, { progress: saved }] = await Promise.all([
+        content.loadStory(storyId), kind !== "dictation" && content.loadExtras(storyId),
+        progress.load(false, this.store),
+      ]);
+      if (this.unloaded) return;
+      const episode = story.episodes.find((item) => item.n === n);
+      const extra = extras && extras.episodes.find((item) => item.n === n);
+      const entry = saved.listen && saved.listen.episodes[id];
+      this.reviews = (entry && entry.reviews) || [];
+      const review = this.reviews.find((r) => r.index === Number(index) && r.kind === kind);
+      if (index !== undefined && !review) throw new Error("这道题已从复习清单移除。");
+      if (!review && !core.canFinishEpisode(entry) && !(entry && entry.done)) throw new Error("请先完成本集盲听。");
+      this.deck = cards(kind, episode, extra, entry, review);
+      this.tally = { shown: 0, firstTry: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0 };
+      this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
+      wx.setNavigationBarTitle({ title: titles[kind] });
+      this.setData({ loading: false, kind, title: titles[kind], total: this.deck.length, review: Boolean(review) });
+      this.show(review ? review.index : 0);
+    } catch (error) {
+      this.setData({ loading: false, error: error.message });
+    }
+  },
+  onHide() {
+    audio.stop();
+  },
+  onUnload() {
+    this.unloaded = true;
+    if (this.unsubscribe) this.unsubscribe();
+    audio.stop();
+  },
+  retry() {
+    return progress.retry(this.store);
+  },
+  show(index) {
+    const card = this.deck[index];
+    this.seed = Date.now() % 100000;
+    const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
+    this.setData({ card, index, board, text: "", ready: false, result: null, error: "" });
+    if (card.clip) this.play(card.clip);
+  },
+  play(clip) {
+    this.setData({ error: "" });
+    audio.play(`/media/listen/${this.storyId}/${clip}.m4a`, (ok) => {
+      if (!ok && !this.unloaded) this.setData({ error: "播放失败，请检查网络后重试。" });
+    });
+  },
+  replay() {
+    this.play(this.data.result ? this.data.card.sample : this.data.card.clip);
+  },
+  toggleToken(event) {
+    if (this.data.result) return;
+    const id = Number(event.currentTarget.dataset.id);
+    const ids = this.data.board.built.map((t) => t.id);
+    const built = ids.includes(id) ? ids.filter((token) => token !== id) : [...ids, id];
+    const board = sentenceBoard(this.data.card.reference, this.seed, built);
+    this.setData({ board, text: board.built.map((t) => t.text).join(" "), ready: !board.bank.length });
+  },
+  input(event) {
+    const text = event.detail.value;
+    this.setData({ text, ready: /[A-Za-z]/.test(text) });
+  },
+  submit() {
+    if (!this.data.ready || this.data.result) return;
+    this.check(this.data.text.trim());
+  },
+  reveal() {
+    if (!this.data.result) this.check("");
+  },
+  check(text) {
+    const { card, kind } = this.data;
+    const result = feedback(card, text);
+    audio.stop();
+    this.setData({ result, text });
+    if (kind === "speak") {
+      this.tally.answers += Number(Boolean(text));
+      this.tally.keywordTotal += card.keywords.length;
+      this.tally.keywordHits += result.hit ? result.hit.length : 0;
+    } else {
+      this.tally.firstTry += Number(result.ok);
+      if (!text) this.tally.shown += 1;
+      this.recordResult(result.ok);
+    }
+  },
+  recordResult(ok) {
+    const { kind, card, index } = this.data;
+    if (ok && !this.reviews.some((r) => r.kind === kind && r.index === index)) return;
+    const day = progress.today();
+    this.save(ok ? { type: "reviewed", kind, index, day } : {
+      type: "review", kind, index, day, label: card.label.slice(0, 180), due: core.addDays(day, 1),
+      ...(card.line === undefined ? {} : { line: card.line }),
+    });
+  },
+  save(event) {
+    progress.record(this.store, [{ t: "listen", event: { id: this.id, ...event } }]);
+    return this.retry();
+  },
+  next(event) {
+    const { kind, index, result, total, text, review } = this.data;
+    if (!result || this.data.done) return;
+    audio.stop();
+    let ok = result.ok;
+    const tally = this.tally;
+    if (kind === "speak") {
+      ok = Boolean(text) && event.currentTarget.dataset.ok === "1";
+      tally.selfOk += Number(ok);
+      this.recordResult(ok);
+    }
+    if (!review && index + 1 < total) return this.show(index + 1);
+    if (!review) {
+      if (kind === "dictation") this.save({ type: kind, total, firstTry: tally.firstTry, shown: tally.shown });
+      if (kind === "pattern") this.save({ type: kind, items: total, firstTry: tally.firstTry });
+      if (kind === "speak") this.save({
+        type: kind, answers: tally.answers, selfOk: tally.selfOk, keywordHits: tally.keywordHits, keywordTotal: tally.keywordTotal,
+      });
+    }
+    const summary = review ? (ok ? "这道题练过了。" : "明天再练这道题。")
+      : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
+      : `首次与参考相符 ${tally.firstTry} / ${total}。未掌握的题明天再练。`;
+    this.setData({ done: true, card: null, summary });
+  },
+  back() {
+    wx.navigateBack();
+  },
+});

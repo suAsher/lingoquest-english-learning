@@ -1,0 +1,529 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import test from "node:test";
+
+const require = createRequire(import.meta.url);
+const event = (dataset) => ({ currentTarget: { dataset } });
+const input = (value) => ({ detail: { value } });
+const json = (path) => JSON.parse(readFileSync(new URL("../../src/" + path, import.meta.url), "utf8"));
+const id = "work-1";
+
+function listenThrough(t, ep) {
+  const count = ep.data.review ? 1 : ep.data.lines.length;
+  const initial = ep.data.plays;
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  ep.playAll();
+  for (let index = 0; index < count; index++) {
+    assert.equal(ep.data.plays, initial);
+    wx.endClip();
+    if (index + 1 < count) t.mock.timers.tick(250);
+  }
+  assert.equal(ep.data.plays, initial + 1);
+  assert.equal(ep.data.playing, -1);
+  t.mock.timers.reset();
+}
+
+function page(name) {
+  let definition;
+  globalThis.Page = (value) => { definition = value; };
+  const file = require.resolve("../../miniprogram/pages/" + name + "/index.js");
+  delete require.cache[file];
+  require(file);
+  return { ...definition, data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } };
+}
+
+// Synchronous storage plus a revision-checked remote. Simulate both sides of a dropped PUT.
+function fixture(t) {
+  for (const key of Object.keys(require.cache)) if (key.includes("/miniprogram/")) delete require.cache[key];
+  const core = require("../../miniprogram/lib/core");
+  const progress = require("../../miniprogram/lib/progress");
+  const api = require("../../miniprogram/lib/api");
+  const db = new Map();
+  const storage = new Map([["lq.minutes", 5]]);
+  const state = { offline: false, full: false, lost: false, puts: [], toast: [], back: 0, routes: [] };
+  const player = {
+    play() {}, stop() {},
+    offEnded() { wx.endClip = null; },
+    offError() { state.audioError = null; },
+    onEnded(callback) { wx.endClip = callback; },
+    onError(callback) { state.audioError = callback; },
+  };
+  const remote = (owner = "a") => db.get(owner) || { revision: 0, progress: null };
+  const signIn = (owner) => api.saveSession({ user: { id: owner }, sessionToken: owner + "-token" });
+  globalThis.wx = {
+    getStorageSync: (key) => structuredClone(storage.get(key) ?? ""),
+    setStorageSync(key, value) {
+      if (state.full) throw new Error("storage full");
+      storage.set(key, structuredClone(value));
+    },
+    removeStorageSync: (key) => storage.delete(key),
+    createInnerAudioContext: () => player,
+    setNavigationBarTitle() {},
+    showToast({ title }) { state.toast.push(title); },
+    navigateTo({ url }) { state.routes.push(url); },
+    navigateBack() { state.back++; },
+    onNetworkStatusChange(cb) { state.network = cb; },
+    request({ url, method, data, header, success, fail }) {
+      const path = new URL(url).pathname;
+      if (state.offline) return fail({ errMsg: "offline" });
+      if (path.startsWith("/content/")) {
+        const file = path.startsWith("/content/vocab/") ? "vocab/data/" + path.split("/").pop() :
+          path.includes("/extras/") ? "listen/extras/work.json" : "listen/data/work.json";
+        return success({ statusCode: 200, data: json(file) });
+      }
+      const ok = (value) => success({ statusCode: 200, data: { success: true, data: structuredClone(value) } });
+      if (path === "/api/config") return ok({});
+      assert.equal(path, "/api/me/progress");
+      const owner = header["X-Account-Id"];
+      assert.equal(header.Authorization, "Bearer " + owner + "-token");
+      const current = remote(owner);
+      if (method === "GET") {
+        const sync = state.legacy ? {} : { syncVersion: 1 };
+        const requestId = new URL(url).searchParams.get("requestId");
+        if (requestId && state.receipts) return ok({ ...sync, ...current, requestRevision: state.receipts.get(requestId) ?? null });
+        return ok({ ...sync, ...current });
+      }
+      assert.equal(data.requireExact, true);
+      state.puts.push(owner);
+      if (data.expectedRevision !== current.revision)
+        return success({ statusCode: 409, data: { error: { code: "PROGRESS_CONFLICT" } } });
+      const saved = { revision: current.revision + 1, progress: core.parseProgress(JSON.stringify(data.progress)) };
+      db.set(owner, saved);
+      if (state.receipts) state.receipts.set(data.requestId, saved.revision);
+      if (state.lost) return fail({ errMsg: "dropped reply" });
+      return ok(saved);
+    },
+  };
+  signIn("a");
+  globalThis.App = (definition) => { state.app = definition; };
+  require("../../miniprogram/app");
+  state.app.onLaunch();
+  t.after(() => {
+    delete globalThis.wx;
+    delete globalThis.Page;
+    delete globalThis.App;
+  });
+  return { state, db, remote, storage, core, progress, api, signIn };
+}
+
+test("offline vocab persists each answer before the next tap, resumes on relaunch and uploads once", async (t) => {
+  const { progress, state, remote, storage } = fixture(t);
+  const v = page("vocab");
+  await v.start();
+  state.offline = true;
+  for (let i = 0; i < 5; i++) v.learn(event({ known: "0" }));
+  v.pick(event({ rank: v.data.current.rank }));
+  assert.equal(storage.get("lq.pending.a").ops.length, 6);
+  v.next();
+  for (let i = 0; i < 4; i++) {
+    v.pick(event({ rank: v.data.current.rank }));
+    v.next();
+  }
+  assert.equal(await v.flush(), false);
+  assert.equal(v.data.done, true);
+  assert.match(v.data.saveError, /尚未同步/);
+  assert.equal(remote().revision, 0);
+  v.onUnload();
+  await progress.retry();
+  progress.reset();
+  const reopened = page("vocab");
+  await reopened.start();
+  assert.equal(reopened.data.done, true);
+  assert.equal(reopened.data.pending, true);
+  assert.equal(reopened.data.error, "");
+  await reopened.flush();
+  state.offline = false;
+  state.network({ isConnected: true });
+  await Promise.all([reopened.flush(), reopened.flush(), progress.retry()]);
+  assert.deepEqual(state.puts, ["a"]);
+  assert.equal(reopened.data.saveError, "");
+  assert.equal(reopened.data.pending, false);
+  assert.equal(storage.has("lq.pending.a"), false);
+  assert.deepEqual(remote().progress.vocab.log[progress.today()], { n: 5, r: 5, c: 5 });
+});
+
+test("old servers receive no partial records and pending work resumes after the upgrade", async (t) => {
+  const { progress, state, remote } = fixture(t);
+  state.legacy = true;
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  await ep.favorite();
+  assert.match(ep.data.saveError, /云端版本/);
+  assert.equal(ep.data.pending, true);
+  assert.deepEqual(state.puts, []);
+  state.legacy = false;
+  assert.equal(await progress.retry(), true);
+  assert.equal(ep.data.pending, false);
+  assert.equal(remote().progress.listen.episodes[id].favorite, true);
+  ep.onUnload();
+});
+
+test("a lost acknowledgement and intervening web edit do not double-count the first batch", async (t) => {
+  const { progress, state, db, remote } = fixture(t);
+  const first = progress.open();
+  const day = progress.today();
+  const ops = [{ t: "intro", rank: 1, day }, { t: "answer", rank: 1, correct: true, day }];
+  state.lost = true;
+  progress.record(first, ops);
+  assert.equal(await progress.retry(first), false);
+  const { progress: saved } = remote();
+  db.set("a", { revision: 2, progress: { ...saved, name: "更新后" } });
+  progress.record(first, [{ t: "known", rank: 2, day }]);
+  progress.reset();
+  state.lost = false;
+  state.app.onShow();
+  assert.equal(await progress.retry(), true);
+  const { progress: latest } = remote();
+  assert.equal(latest.name, "更新后");
+  assert.equal(latest.vocab.cards[1].s, 1);
+  assert.equal(latest.vocab.cards[2].pending, true);
+  assert.equal(latest.vocab.log[day].r, 1);
+  assert.equal(remote().revision, 3);
+});
+
+test("a receipt prevents replay even after the web edited the same card", async (t) => {
+  const { progress, state, db, remote, core } = fixture(t);
+  const store = progress.open();
+  const day = progress.today();
+  state.receipts = new Map();
+  state.lost = true;
+  progress.record(store, [{ t: "intro", rank: 1, day }, { t: "answer", rank: 1, day, correct: true }]);
+  assert.equal(await progress.retry(store), false);
+  const { progress: saved } = remote();
+  const nextDay = saved.vocab.cards[1].d;
+  const vocab = core.answer(saved.vocab, 1, false, nextDay);
+  db.set("a", { revision: 2, progress: { ...saved, vocab } });
+  progress.reset();
+  state.lost = false;
+  assert.equal(await progress.retry(), true);
+  assert.deepEqual(state.puts, ["a"]);
+  assert.deepEqual(remote().progress.vocab.log[nextDay], { n: 0, r: 1, c: 0 });
+});
+
+test("a web revision conflict rebases pending answers and additions during upload drain in order", async (t) => {
+  const { progress, db, core, remote } = fixture(t);
+  await progress.load();
+  const store = progress.open();
+  const day = progress.today();
+  db.set("a", { revision: 1, progress: { ...core.createInitialProgress(), name: "网页端" } });
+  const request = wx.request;
+  let sent = false;
+  wx.request = (options) => {
+    if (!sent && options.method === "PUT" && options.data.expectedRevision === 1) {
+      sent = true;
+      progress.record(store, [{ t: "answer", rank: 4, day, correct: false }]);
+    }
+    request(options);
+  };
+  progress.record(store, [{ t: "intro", rank: 4, day }]);
+  assert.equal(await progress.retry(store), true);
+  assert.equal(remote().revision, 3);
+  assert.equal(remote().progress.name, "网页端");
+  assert.deepEqual(remote().progress.vocab.log[day], { n: 1, r: 1, c: 0 });
+});
+
+test("pending actions, late 401s, session lookups and stale page handles cannot cross accounts", async (t) => {
+  const { progress, state, api, remote, storage, signIn } = fixture(t);
+  const original = progress.open();
+  const op = { t: "intro", rank: 7, day: progress.today() };
+  await progress.load();
+  progress.record(original, [op]);
+  const request = wx.request;
+  const delayed = [];
+  wx.request = (o) => delayed.push(o);
+  const session = api.currentUser();
+  const saving = progress.retry(original);
+  await new Promise((resolve) => setImmediate(resolve));
+  signIn("b");
+  wx.request = request;
+  delayed[0].success({ statusCode: 200, data: { success: true, data: { user: { id: "a" } } } });
+  delayed[1].success({ statusCode: 401, data: { error: { code: "SESSION_EXPIRED" } } });
+  assert.equal(await saving, false);
+  assert.equal((await session).id, "b");
+  assert.equal(api.session().token, "b-token");
+  progress.record(original, [{ ...op, rank: 8 }]);
+  assert.equal(storage.get("lq.pending.a").ops.length, 1);
+  assert.equal((await progress.load()).progress.vocab, undefined);
+  assert.equal(remote("b").revision, 0);
+  api.clearSession();
+  assert.equal((await progress.load()).progress.vocab, undefined);
+  signIn("a");
+  assert.equal(await progress.retry(), true);
+  assert.deepEqual(state.puts, ["a"]);
+  assert.deepEqual(Object.keys(remote().progress.vocab.cards), ["7"]);
+});
+
+test("a reconnection signal arriving before the request timeout still retries the batch", async (t) => {
+  const { progress, state, remote } = fixture(t);
+  const store = progress.open();
+  await progress.load();
+  progress.record(store, [{ t: "intro", rank: 1, day: progress.today() }]);
+  const request = wx.request;
+  wx.request = (requestOptions) => {
+    state.network({ isConnected: true });
+    wx.request = request;
+    requestOptions.fail({ errMsg: "timeout" });
+  };
+  assert.equal(await progress.retry(store), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(remote().revision, 1);
+  assert.equal(store.ops.length, 0);
+});
+
+test("unsubmitted blind choices survive a return but stay on the original account", async (t) => {
+  const { signIn, progress } = fixture(t);
+  const first = page("episode");
+  await first.onLoad({ id });
+  await first.retry();
+  first.pick(event({ q: 0, o: 1 }));
+  first.onUnload();
+  signIn("b");
+  const other = page("episode");
+  await other.onLoad({ id });
+  await other.retry();
+  assert.equal(other.data.answered, 0);
+  other.onUnload();
+  signIn("a");
+  const restored = page("episode");
+  await restored.onLoad({ id });
+  await progress.retry();
+  assert.equal(restored.data.answered, 1);
+  assert.equal(restored.data.questions[0].picked, 1);
+  assert.equal(restored.data.plays, 0);
+  restored.onUnload();
+});
+
+test("interruption, hiding, playing a single line and delayed callbacks cannot finish a blind listen", async (t) => {
+  const { state, remote } = fixture(t);
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  await ep.retry();
+  ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: question.answer })));
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  ep.playAll();
+  ep.submit();
+  assert.equal(ep.data.submitted, false);
+  wx.endClip();
+  t.mock.timers.tick(250);
+  assert.equal(ep.data.playing, 1);
+  const late = wx.endClip;
+  ep.playAll();
+  late();
+  t.mock.timers.tick(250);
+  assert.equal(ep.data.playing, -1);
+  ep.submit();
+  assert.equal(ep.data.submitted, false);
+  ep.playAll();
+  wx.endClip();
+  ep.onHide();
+  t.mock.timers.tick(250);
+  assert.equal(ep.data.playing, -1);
+  ep.playAll();
+  wx.endClip();
+  t.mock.timers.tick(250);
+  state.audioError();
+  assert.match(ep.data.error, /播放中断/);
+  ep.playAll();
+  ep.playLine(event({ index: 2 }));
+  wx.endClip();
+  ep.submit();
+  assert.equal(ep.data.plays, 0);
+  assert.equal(ep.data.submitted, false);
+  assert.equal(remote().progress.listen.episodes[id].blind, null);
+  ep.onUnload();
+});
+
+test("listening rejects empty or partial answers and playback errors, and resumes an unacknowledged finish", async (t) => {
+  const { progress, state, remote } = fixture(t);
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  await ep.retry();
+  ep.submit();
+  ep.toStudy();
+  ep.finish();
+  assert.equal(ep.data.step, "blind");
+  listenThrough(t, ep);
+  ep.submit();
+  ep.pick(event({ q: 0, o: ep.data.questions[0].answer }));
+  ep.submit();
+  assert.equal(ep.data.submitted, false);
+  ep.pick(event({ q: 1, o: ep.data.questions[1].answer }));
+  ep.playAll();
+  state.audioError();
+  assert.equal(ep.data.plays, 1);
+  await ep.submit();
+  await ep.toStudy();
+  state.offline = true;
+  assert.equal(await ep.finish(), false);
+  assert.equal(ep.data.pending, true);
+  assert.match(ep.data.saveError, /尚未同步/);
+  assert.equal(remote().progress.listen.episodes[id].done, null);
+  assert.equal((await progress.load()).progress.listen.episodes[id].done, null);
+  assert.deepEqual(state.toast, []);
+  assert.equal(state.back, 0);
+  ep.onUnload();
+  progress.reset();
+  const next = page("episode");
+  await next.onLoad({ id });
+  assert.equal(next.data.step, "study");
+  assert.equal(next.data.action, "done");
+  state.offline = false;
+  state.network({ isConnected: true });
+  await Promise.all([next.finish(), next.finish()]);
+  assert.deepEqual(state.toast, []);
+  assert.equal(remote().progress.listen.episodes[id].done, progress.today());
+  assert.equal(next.data.step, "summary");
+  assert.deepEqual(next.data.report.stats, ["第一次盲听答对 2/2"]);
+  next.reader();
+  next.scripts();
+  assert.deepEqual(state.routes, ["/pages/reader/index?id=new-coworker", "/pages/scripts/index?scene=work"]);
+  next.onUnload();
+});
+
+test("guest storage full blocks a false success and can be retried in place", async (t) => {
+  const { api, state, storage } = fixture(t);
+  api.clearSession();
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  listenThrough(t, ep);
+  ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: q ? question.answer : (question.answer + 1) % 3 })));
+  await ep.submit();
+  await ep.toStudy();
+  state.full = true;
+  assert.equal(await ep.finish(), false);
+  assert.match(ep.data.saveError, /存储/);
+  assert.deepEqual(state.toast, []);
+  assert.equal(JSON.parse(storage.get("lq.guest")).listen.episodes[id].done, null);
+  state.full = false;
+  assert.equal(await ep.retry(), true);
+  assert.equal(ep.data.step, "summary");
+  assert.equal(ep.data.report.count, 1);
+  assert.equal(ep.data.report.when, "明天");
+  assert.deepEqual(ep.data.report.stats, ["第一次盲听答对 1/2"]);
+  ep.replayNext();
+  assert.deepEqual(state.routes, [`/pages/episode/index?id=${id}&review=blind&index=0`]);
+  assert.deepEqual(state.toast, []);
+  ep.onUnload();
+});
+
+test("favorite and skip leave the episode unfinished, a missed question can be replayed without changing the first score", async (t) => {
+  const { core, progress, remote } = fixture(t);
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  await ep.favorite();
+  await ep.skip();
+  const saved = () => remote().progress.listen.episodes[id];
+  assert.equal(saved().favorite, true);
+  assert.equal(saved().done, null);
+  assert.equal(core.nextEpisodeId(remote().progress.listen), "work-2");
+  ep.onUnload();
+  const list = page("listen");
+  await list.onShow();
+  assert.equal(list.data.favorites[0].id, id);
+  assert.equal(list.data.stories[0].episodes[0].skipped, true);
+  assert.equal(list.data.stories[0].done, 0);
+  list.onUnload();
+  const again = page("episode");
+  await again.onLoad({ id });
+  listenThrough(t, again);
+  again.data.questions.forEach((question, q) => again.pick(event({ q, o: q ? question.answer : (question.answer + 1) % 3 })));
+  await again.submit();
+  assert.equal(again.data.correct, 1);
+  assert.equal(saved().reviews.length, 1);
+  assert.equal(saved().reviews[0].due, core.addDays(progress.today(), 1));
+  assert.ok(saved().reviews[0].line >= 0);
+  again.onUnload();
+  const review = page("episode");
+  await review.onLoad({ id, review: "blind", index: "0" });
+  listenThrough(t, review);
+  review.pick(event({ q: 0, o: review.data.questions[0].answer }));
+  review.submit();
+  await review.finishReview();
+  assert.equal(saved().reviews, undefined);
+  assert.equal(saved().blind.correct, 1);
+  assert.equal(saved().done, null);
+  review.onUnload();
+});
+
+test("a transcript bookmark retains its source line and a word review never completes an episode", async (t) => {
+  const { remote, progress, core } = fixture(t);
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  listenThrough(t, ep);
+  ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: question.answer })));
+  await ep.submit();
+  await ep.toStudy();
+  await ep.lookup(event({ token: "nervous", line: 3 }));
+  assert.equal(ep.data.selection.word.rank, 2078);
+  await ep.starWord();
+  const saved = () => remote().progress.listen.episodes[id];
+  assert.deepEqual(remote().progress.vocab.book, [2078]);
+  assert.equal(saved().reviews[0].line, 3);
+  assert.equal(saved().reviews[0].due, core.addDays(progress.today(), 1));
+  ep.onUnload();
+  const review = page("episode");
+  await review.onLoad({ id, review: "word", index: "2078" });
+  assert.match(review.data.wordLine.en, /nervous/);
+  listenThrough(t, review);
+  await review.showMeaning();
+  assert.ok(review.data.meaning);
+  await review.finishReview();
+  assert.equal(saved().reviews, undefined);
+  assert.equal(saved().done, null);
+  assert.deepEqual(remote().progress.vocab.book, [2078]);
+  review.onUnload();
+});
+
+test("dictation, all nine pattern tasks, independent answers and retell share review indices with web", async (t) => {
+  const { progress, remote } = fixture(t);
+  const saved = () => remote().progress.listen.episodes[id];
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  listenThrough(t, ep);
+  ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: question.answer })));
+  await ep.submit();
+  await ep.toStudy();
+  for (const kind of ["dictation", "pattern", "speak"]) {
+    const d = page("drills");
+    await d.onLoad({ id, kind });
+    assert.equal(d.data.error, "");
+    d.submit();
+    assert.equal(d.data.result, null);
+    for (let i = 0; i < d.data.total; i++) {
+      if (d.data.board) {
+        const tokens = [...d.data.board.bank].sort((a, b) => a.id - b.id);
+        tokens.forEach((token) => d.toggleToken(event({ id: token.id })));
+      } else {
+        const card = d.data.card;
+        const text = card.personal ? "I feel relaxed." : card.answer || card.reference;
+        d.input(input(kind === "pattern" && i === 1 ? "I will not go." : text));
+      }
+      d.submit();
+      if (kind === "speak" && i === 1) assert.match(d.data.result.message, /开放题/);
+      d.next(event({ ok: "1" }));
+    }
+    await progress.retry();
+    assert.equal(d.data.done, true);
+    d.onUnload();
+  }
+  assert.deepEqual(saved().dictation, { total: 3, firstTry: 3, shown: 0 });
+  assert.deepEqual(saved().pattern, { items: 9, firstTry: 8 });
+  assert.equal(saved().speak.answers, 3);
+  assert.equal(saved().speak.selfOk, 3);
+  assert.equal(saved().speak.keywordTotal, 9);
+  assert.equal(saved().reviews.length, 1);
+  assert.equal(saved().reviews[0].index, 1);
+  const retry = page("drills");
+  await retry.onLoad({ id, kind: "pattern", index: "1" });
+  assert.equal(retry.data.review, true);
+  retry.input(input(retry.data.card.reference));
+  retry.submit();
+  retry.next();
+  await progress.retry();
+  assert.equal(saved().reviews, undefined);
+  assert.equal(saved().pattern.firstTry, 8);
+  assert.equal(saved().done, null);
+  retry.onUnload();
+  ep.onUnload();
+});

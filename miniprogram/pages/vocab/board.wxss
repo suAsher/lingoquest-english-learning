@@ -1,0 +1,3 @@
+.tokens { display: flex; flex-wrap: wrap; gap: 12rpx; padding: 20rpx 0; }
+.tokens.built { border-bottom: 2rpx solid var(--line); min-height: 70rpx; }
+.token { background: var(--primary-soft); border-radius: 12rpx; padding: 12rpx 20rpx; }

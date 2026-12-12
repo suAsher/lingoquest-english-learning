@@ -5,12 +5,14 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = resolve(root, "dist/content");
-mkdirSync(resolve(out, "listen"), { recursive: true });
+mkdirSync(resolve(out, "listen/extras"), { recursive: true });
 mkdirSync(resolve(out, "vocab"), { recursive: true });
-copyFileSync(
-  resolve(root, "src/vocab/data/words.json"),
-  resolve(out, "vocab/words.json"),
-);
+for (const filename of ["words.json", "forms.json"]) {
+  copyFileSync(
+    resolve(root, "src/vocab/data", filename),
+    resolve(out, "vocab", filename),
+  );
+}
 let stories = 0;
 for (const name of readdirSync(resolve(root, "src/listen/data")).filter(
   (file) => file.endsWith(".json"),
@@ -18,6 +20,10 @@ for (const name of readdirSync(resolve(root, "src/listen/data")).filter(
   copyFileSync(
     resolve(root, "src/listen/data", name),
     resolve(out, "listen", name),
+  );
+  copyFileSync(
+    resolve(root, "src/listen/extras", name),
+    resolve(out, "listen/extras", name),
   );
   stories += 1;
 }

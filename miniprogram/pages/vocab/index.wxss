@@ -1,3 +1,4 @@
+@import "./board.wxss";
 .minutes { justify-content: flex-start; margin-bottom: 20rpx; }
 .chip { padding: 8rpx 22rpx; border-radius: 30rpx; background: #fff; border: 2rpx solid var(--line); font-size: 26rpx; }
 .chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -6,3 +7,8 @@
 .example { font-size: 30rpx; margin: 20rpx 0 6rpx; color: #24306a; }
 .listen { margin: 28rpx 0; font-size: 34rpx; color: var(--primary); }
 .answer { margin-top: 24rpx; font-weight: 600; }
+.hit { color: var(--ok); }
+.miss { color: var(--bad); }
+.correction { color: var(--ink); padding: 12rpx 0; border-bottom: 2rpx solid var(--line); }
+.pause { color: var(--primary); padding: 12rpx 0; }
+.book-word { flex: 1; }

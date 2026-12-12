@@ -607,3 +607,87 @@ it("checks the expected disk inside the shared profile lock and leaves both draf
     sync.dispose();
   }
 });
+
+it("sends exact canonical records, including drafts recovered from memory", async () => {
+  const cloud = mutableCloud();
+  const sync = new CloudSync(id, cloud.api, vi.fn());
+  await sync.initialize();
+  sync.unsaved({
+    ...progress("  Trimmed  "),
+    starter: { entries: {}, days: [] },
+  });
+  await sync.retry();
+  expect(cloud.api.mock.calls[1][1]?.body).toEqual({
+    expectedRevision: 1,
+    requireExact: true,
+    progress: { ...progress("Trimmed"), starter: { entries: {}, days: [] } },
+  });
+  expect(hasPendingAccountDraft(id)).toBe(false);
+  sync.dispose();
+});
+it("does not replay a legacy draft over a newer schema at the same revision", async () => {
+  const legacy = new CloudSync(
+    id,
+    vi.fn().mockResolvedValue(remote()),
+    vi.fn(),
+  );
+  await legacy.initialize();
+  legacy.dispose();
+  localStorage.setItem(
+    getProfileStorageKey(`account-${id}`),
+    JSON.stringify(progress("Local draft")),
+  );
+  const starter = { entries: { work: { choice: 0 } }, days: [] };
+  const api = vi.fn().mockResolvedValue({
+    ...remote(),
+    progress: { ...progress(), starter },
+  });
+  const sync = new CloudSync(id, api, vi.fn());
+  await sync.initialize();
+  await sync.retry();
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(sync.state.status).toBe("conflict");
+  expect(sync.state.error).toContain("导出草稿");
+  expect(sync.state.progress?.name).toBe("Local draft");
+  expect(sync.state.remote?.progress?.starter).toEqual(starter);
+  expect(sync.useCloud()).toBe(true);
+  expect(hasPendingAccountDraft(id)).toBe(false);
+  sync.dispose();
+});
+it("keeps an unsupported exact write offline instead of suggesting a revision conflict", async () => {
+  const api = vi.fn().mockResolvedValueOnce(remote()).mockRejectedValueOnce({
+    status: 409,
+    code: "PROGRESS_UNSUPPORTED",
+  });
+  const sync = new CloudSync(id, api, vi.fn());
+  await sync.initialize();
+  await sync.change(progress("Draft"));
+  expect(api).toHaveBeenCalledTimes(2);
+  expect(sync.state.status).toBe("offline");
+  expect(sync.state.error).toContain("服务更新");
+  expect(hasPendingAccountDraft(id)).toBe(true);
+  sync.dispose();
+});
+it("keeps a recoverable draft and stops on an older server that drops a section", async () => {
+  const latest = {
+    ...progress(),
+    starter: {
+      days: ["2026-12-12"],
+      entries: { work: { choice: 0, finished: "2026-12-12" } },
+    },
+  };
+  const api = vi
+    .fn()
+    .mockResolvedValueOnce(remote())
+    .mockResolvedValueOnce(remote(2))
+    .mockResolvedValueOnce({ ...remote(3), progress: latest });
+  const sync = new CloudSync(id, api, vi.fn());
+  await sync.initialize();
+  await sync.change(latest);
+  expect(api).toHaveBeenCalledTimes(2);
+  expect(sync.state.error).toContain("未完整接收");
+  expect(hasPendingAccountDraft(id)).toBe(true);
+  await sync.retry();
+  expect(sync.state.status).toBe("ready");
+  expect(hasPendingAccountDraft(id)).toBe(false);
+});

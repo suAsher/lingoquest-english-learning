@@ -229,3 +229,115 @@
   font-size: 13px;
   color: var(--lq-muted);
 }
+.scene-switch,
+.scene-word,
+.home-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.scene-switch button {
+  border-radius: 24px;
+  padding: 10px 14px;
+  border: 1px solid var(--lq-line);
+  background: var(--lq-surface);
+  color: var(--lq-ink);
+  cursor: pointer;
+}
+.scene-switch button[aria-pressed="true"] {
+  color: var(--lq-primary-strong);
+  background: var(--lq-primary-soft);
+  border-color: var(--lq-primary-line);
+}
+.scene-card {
+  display: grid;
+  gap: 14px;
+  line-height: 1.6;
+}
+.scene-card h2,
+.home-review h2,
+.scene-card p {
+  margin: 0;
+}
+.scene-card h2,
+.home-review h2 {
+  font-size: 18px;
+}
+.scene-card audio,
+.scene-card textarea {
+  width: 100%;
+  min-width: 0;
+}
+.scene-card textarea {
+  padding: 12px;
+  font: inherit;
+  min-height: 90px;
+  border: 1px solid var(--lq-line);
+  border-radius: 14px;
+  resize: vertical;
+}
+.scene-card strong[lang] {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.scene-card > button:not(.text-button) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 14px;
+}
+.scene-card > button:not(.text-button, .primary-button) {
+  background: var(--lq-surface);
+  border: 1px solid var(--lq-line);
+  color: var(--lq-ink);
+  cursor: pointer;
+}
+.scene-card small,
+.home-review small {
+  color: var(--lq-muted);
+  font-size: 13px;
+}
+.scene-word,
+.home-options {
+  justify-content: space-between;
+}
+.scene-word {
+  background: var(--lq-primary-soft);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.home-review {
+  margin-bottom: 12px;
+}
+.home-review button {
+  width: 100%;
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 0;
+  cursor: pointer;
+  color: var(--lq-ink);
+}
+.home-review button > span:first-child {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.home-review button > span:last-child,
+.home-review summary {
+  white-space: nowrap;
+  color: var(--lq-primary-strong);
+  font-size: 14px;
+  cursor: pointer;
+}
+.home-options button {
+  font-size: 14px;
+  min-height: 40px;
+}

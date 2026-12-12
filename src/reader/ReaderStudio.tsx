@@ -106,7 +106,7 @@ export default function ReaderStudio({
           </span>
           <h1>分级朗读</h1>
           <p>
-            读一篇难度合适的短文：先看意群和释义读懂，再整篇朗读，可能读错和漏读的词会标在原文上。
+            先看意群和释义，再做理解题。安静精读不用开麦，朗读校验可以稍后补。
           </p>
         </div>
       </div>
@@ -154,9 +154,11 @@ export default function ReaderStudio({
                         段朗读 ·{" "}
                         {!entry
                           ? "未开始"
-                          : checks
-                            ? `朗读过 ${checks} 次`
-                            : `读到「${stepLabel[entry.step]}」`}
+                          : entry.pendingAloud
+                            ? "已精读 · 待补朗读"
+                            : checks
+                              ? `朗读过 ${checks} 次`
+                              : `读到「${stepLabel[entry.step]}」`}
                       </small>
                     </button>
                   </li>
@@ -199,9 +201,16 @@ function PassageView({
   const [segment, setSegment] = useState(0);
   const [results, setResults] = useState<Record<number, SegmentResult>>({});
   const [answers, setAnswers] = useState<(number | null)[]>(
-    passage.questions.map(() => null),
+    entry?.choices ?? passage.questions.map(() => null),
   );
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState(Boolean(entry?.choices));
+  const quiet = async () => {
+    if (await dispatch({ type: "quiet", id: passage.id })) {
+      stop();
+      setStepState("summary");
+      window.scrollTo?.({ top: 0, behavior: "instant" });
+    }
+  };
   const playToken = useRef(0);
   const english = getSupport(progress) === "en";
 
@@ -296,7 +305,7 @@ function PassageView({
       0,
     );
     const counts = countMarks(used.flatMap(([, r]) => r.marks));
-    await dispatch({
+    const saved = await dispatch({
       type: "check",
       id: passage.id,
       record: {
@@ -309,7 +318,7 @@ function PassageView({
         uncertain: counts.uncertain,
       },
     });
-    setStep("summary");
+    if (saved) setStep("summary");
   };
 
   const segmentSet = new Set(passage.checkSegments[segment]);
@@ -322,7 +331,10 @@ function PassageView({
       </button>
       <header className="reader-head">
         <h1>{passage.titleZh}</h1>
-        <p lang="en">{passage.titleEn}</p>
+        <p lang="en">
+          {passage.titleEn} · 第 {READER_STEPS.indexOf(step) + 1}/
+          {READER_STEPS.length} 步
+        </p>
       </header>
       <nav className="lq-steps" aria-label="阅读步骤">
         {READER_STEPS.map((item, index) => (
@@ -331,11 +343,17 @@ function PassageView({
             type="button"
             aria-current={item === step ? "step" : undefined}
             className={item === step ? "is-current" : undefined}
-            // The summary (and the "done" mark there) opens only after a reading check.
-            disabled={item === "summary" && !entry?.checks.length && step !== "summary"}
+            disabled={
+              item === "summary" &&
+              !entry?.pendingAloud &&
+              !entry?.checks.length &&
+              step !== "summary"
+            }
             title={
-              item === "summary" && !entry?.checks.length
-                ? "先完成朗读校验，再看小结"
+              item === "summary" &&
+              !entry?.pendingAloud &&
+              !entry?.checks.length
+                ? "先完成理解题或朗读，再看小结"
                 : undefined
             }
             onClick={() => setStep(item)}
@@ -349,7 +367,7 @@ function PassageView({
       {step === "preview" && (
         <section aria-label="预读">
           <p className="script-note">
-            先认识这几个词，读正文时会轻松很多。点喇叭听读音。
+            点喇叭听关键词。做完理解题可以安静结束，朗读校验需要麦克风，也可以稍后补。
           </p>
           <ul className="reader-glossary">
             {passage.preview.map((term) => {
@@ -563,6 +581,7 @@ function PassageView({
                     type: "questions",
                     id: passage.id,
                     answered: passage.questions.length,
+                    choices: answers as number[],
                     correct: passage.questions.filter(
                       (question, index) => answers[index] === question.answer,
                     ).length,
@@ -572,13 +591,31 @@ function PassageView({
                 核对答案
               </button>
             ) : (
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => setStep("check")}
-              >
-                开始朗读校验
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => setStep("check")}
+                >
+                  开始朗读校验
+                </button>
+                <button
+                  type="button"
+                  disabled={!entry?.questions}
+                  onClick={() => void quiet()}
+                >
+                  安静精读，稍后补朗读
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setAnswers(passage.questions.map(() => null));
+                  }}
+                >
+                  重做理解题
+                </button>
+              </>
             )}
           </div>
         </section>
@@ -605,7 +642,46 @@ function PassageView({
         />
       )}
 
-      {step === "summary" && (
+      {step === "check" &&
+        entry?.questions?.answered === passage.questions.length &&
+        !Object.keys(results).length && (
+          <button
+            className="text-button"
+            type="button"
+            onClick={() => void quiet()}
+          >
+            现在不方便开口，保存精读小结
+          </button>
+        )}
+      {step === "summary" && entry?.pendingAloud && (
+        <section className="lq-card" aria-label="精读小结">
+          <h2>精读完成 · 待补朗读</h2>
+          <p>
+            理解题答对 {entry.questions?.correct}/{entry.questions?.answered}
+            。已计入学习日，未增加朗读次数。
+          </p>
+          {passage.questions.map((q, i) => (
+            <p key={i}>
+              {entry.choices &&
+                (q.answer === entry.choices[i] ? "✓ " : "再看看 · ")}
+              {q.promptZh} {q.whyZh}
+            </p>
+          ))}
+          <div className="lq-actions">
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => setStep("check")}
+            >
+              补朗读
+            </button>
+            <button type="button" onClick={onBack}>
+              选下一篇
+            </button>
+          </div>
+        </section>
+      )}
+      {step === "summary" && !entry?.pendingAloud && (
         <Summary
           marked={
             Object.keys(marks).length > 0 ? (

@@ -48,7 +48,8 @@ function request(path, { method = "GET", data } = {}) {
         const error = new Error((body.error && body.error.message) || "服务暂时不可用，请稍后重试");
         error.code = body.error && body.error.code;
         error.status = res.statusCode;
-        if (token && res.statusCode === 401 && error.code !== "INVALID_CREDENTIALS") clearSession();
+        if (token && res.statusCode === 401 && error.code !== "INVALID_CREDENTIALS" && token === session().token)
+          clearSession();
         reject(error);
       },
       fail(result) {
@@ -63,9 +64,11 @@ function request(path, { method = "GET", data } = {}) {
 
 /** Refreshes the stored user; resolves to null when signed out. */
 async function currentUser() {
-  if (!session().token) return null;
+  const { token } = session();
+  if (!token) return null;
   try {
     const data = await request("/api/session");
+    if (session().token !== token) return session().user;
     if (!data.user) {
       clearSession();
       return null;

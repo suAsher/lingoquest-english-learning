@@ -77,8 +77,14 @@ function feedback(raw: unknown, session: CoachSession): CoachFeedback | null {
       normalizeConversationAnswer(x) ===
       normalizeConversationAnswer(result.response),
   );
+  // Older clients did not recognize contractions and equivalent requests.
+  // A pending prompt stays pending without awarding retrospective credit.
+  const oldPrompt =
+    result.status === "unverified" &&
+    result.message === `这句暂时无法自动核对。${task.focus}`;
   if (
     result.source !== "self" &&
+    !oldPrompt &&
     (result.status === "retry" || (result.status === "accepted") !== matched)
   )
     fail();

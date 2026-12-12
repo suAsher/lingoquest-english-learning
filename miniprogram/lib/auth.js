@@ -39,8 +39,10 @@ async function finishSignIn(data) {
     adopted = await progress.adoptGuest();
   } catch (error) {
     /* The guest record stays on the phone; nothing is lost. */
+    wx.showToast({ title: "本机学习记录还未转入账号", icon: "none" });
   }
   if (adopted === "adopted") wx.showToast({ title: "已把本机学习记录存进账号", icon: "none" });
+  progress.retry();
   return data;
 }
 

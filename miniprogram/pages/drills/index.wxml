@@ -1,0 +1,37 @@
+<import src="../vocab/board.wxml" />
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在准备练习…</view>
+  <include src="../../lib/pending.wxml"/>
+  <view class="card" wx:if="{{card}}">
+    <view class="eyebrow">{{title}} · {{review ? '复习' : (index + 1) + ' / ' + total}}</view>
+    <view class="h2">{{card.title}}</view>
+    <view class="muted" wx:if="{{card.hint}}">{{card.hint}}</view>
+    <view class="prompt">{{card.prompt}}</view>
+    <button class="btn ghost" wx:if="{{card.clip && !result}}" bindtap="replay">再听一遍</button>
+    <block wx:if="{{!result}}">
+      <template wx:if="{{board}}" is="board" data="{{board: board}}" />
+      <textarea wx:else class="input answer" maxlength="1000" value="{{text}}" bindinput="input" placeholder="{{kind === 'dictation' ? '按顺序写出缺少的词' : '先开口说，再输入英文或用键盘语音输入'}}" />
+      <button class="btn" disabled="{{!ready}}" bindtap="submit">核对</button>
+      <button class="btn ghost" bindtap="reveal">没想出来，先看参考</button>
+    </block>
+    <block wx:else>
+      <view wx:if="{{text}}" class="prompt">{{text}}</view>
+      <view class="notice">{{result.message}}</view>
+      <view class="eyebrow">参考说法</view>
+      <view class="prompt">{{card.reference}}</view>
+      <view wx:if="{{card.explanation}}" class="muted">{{card.explanation}}</view>
+      <button class="btn ghost" bindtap="replay">听参考说法</button>
+      <block wx:if="{{kind === 'speak'}}">
+        <button wx:if="{{text}}" class="btn" data-ok="1" bindtap="next">我能说清楚</button>
+        <button class="btn secondary" data-ok="0" bindtap="next">明天再练这题</button>
+      </block>
+      <button wx:else class="btn" bindtap="next">{{review || index + 1 === total ? '看小结' : '下一题'}}</button>
+    </block>
+    <view wx:if="{{kind !== 'dictation'}}" class="note">这里只对照输入的文字，不评发音。不同的说法也可能合适。</view>
+  </view>
+  <view class="card" wx:elif="{{done}}">
+    <view class="h2">{{title}} · 小结</view>
+    <view>{{summary}}</view>
+    <button class="btn" bindtap="back">返回</button>
+  </view>
+</view>

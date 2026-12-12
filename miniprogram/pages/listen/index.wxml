@@ -1,10 +1,31 @@
 <view class="page">
-  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <include src="../../lib/pending.wxml"/>
+  <button wx:if="{{error}}" class="btn secondary" bindtap="refresh">重新加载剧集</button>
+  <view class="card" wx:if="{{reviews.length}}">
+    <view class="h2">今天再练 · {{reviews.length}}</view>
+    <block wx:for="{{reviews}}" wx:key="key">
+      <view wx:if="{{allReviews || index < 3}}" class="ep" data-index="{{index}}" bindtap="review">
+        <view class="t"><view class="muted">{{item.source}}</view>{{item.label}}</view>
+        <text class="tag">再练</text>
+      </view>
+    </block>
+    <view class="fold" wx:if="{{reviews.length > 3}}" bindtap="toggleReviews">{{allReviews ? '收起' : '查看全部待练'}}</view>
+  </view>
   <view wx:if="{{next}}" class="card continue" data-id="{{next}}" bindtap="open">
     <view class="h2">{{started ? '继续听' : '开始听'}}</view>
     <view class="muted">{{started ? '从你上次停下的地方接着来' : '从第一条故事线的第 1 集开始'}}</view>
   </view>
   <view wx:if="{{!signedIn}}" class="notice">没登录也能听，记录先存在这台手机上；登录后会存进账号，和网页版同步。</view>
+  <view class="card" wx:if="{{favorites.length}}">
+    <view class="h2">收藏的剧集 · {{favorites.length}}</view>
+    <block wx:for="{{favorites}}" wx:key="id">
+      <view wx:if="{{allFavorites || index < 3}}" class="ep" data-id="{{item.id}}" bindtap="open">
+        <view class="t"><view class="muted">{{item.source}}</view>{{item.title}}</view>
+        <text class="tag">去听</text>
+      </view>
+    </block>
+    <view class="fold" wx:if="{{favorites.length > 3}}" bindtap="toggleFavorites">{{allFavorites ? '收起' : '查看全部收藏'}}</view>
+  </view>
   <view wx:for="{{stories}}" wx:for-item="story" wx:key="id" class="card">
     <view class="row"><view class="h2">{{story.titleZh}}</view><text class="tag">{{story.done}}/{{story.total}}</text></view>
     <view class="muted">{{story.titleEn}} · {{story.introZh}}</view>
@@ -12,8 +33,8 @@
     <view class="episodes" wx:if="{{expanded[story.id]}}">
       <view wx:for="{{story.episodes}}" wx:key="id" class="ep {{item.done ? 'done' : ''}}" data-id="{{item.id}}" bindtap="open">
         <text class="n">{{item.n}}</text>
-        <text class="t">{{item.titleZh}}</text>
-        <text class="l">{{item.done ? '✓' : item.level}}</text>
+        <text class="t">{{item.favorite ? '★ ' : ''}}{{item.titleZh}}</text>
+        <text class="l">{{item.done ? '已完成' : (item.skipped ? '已跳过' : item.level)}}</text>
       </view>
     </view>
   </view>

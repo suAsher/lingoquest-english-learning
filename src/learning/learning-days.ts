@@ -1,11 +1,6 @@
 import type { Progress } from "./types";
 
-// Local calendar day of an ISO time (kept here to avoid an import cycle with engine.ts).
-const localDayOf = (iso: string) => {
-  const date = new Date(iso);
-  if (!Number.isFinite(date.getTime())) return "";
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-};
+import { aloudDays } from "../reader/state";
 
 /** Main-line days: answering words, finishing an episode, or checking a reading. */
 const mainLineCache = new WeakMap<Progress, Set<string>>();
@@ -14,14 +9,16 @@ export function mainLineDays(progress: Progress): Set<string> {
   if (cached) return cached;
   const days = new Set<string>();
   for (const [day, log] of Object.entries(progress.vocab?.log ?? {}))
-    if (log.n + log.r > 0) days.add(day);
-  for (const entry of Object.values(progress.listen?.episodes ?? {}))
+    if (log.n + log.r + (log.k ?? 0) > 0) days.add(day);
+  for (const entry of Object.values(progress.listen?.episodes ?? {})) {
     if (entry.done) days.add(entry.done);
-  for (const entry of Object.values(progress.reader?.passages ?? {}))
-    if (entry.checks.length || entry.step === "summary") {
-      const day = localDayOf(entry.lastAt);
-      if (day) days.add(day);
-    }
+    for (const day of entry.reviewDays ?? []) days.add(day);
+  }
+  for (const entry of Object.values(progress.reader?.passages ?? {})) {
+    for (const day of aloudDays(entry)) days.add(day);
+    for (const day of entry.quietDays ?? []) days.add(day);
+  }
+  for (const day of progress.starter?.days ?? []) days.add(day);
   mainLineCache.set(progress, days);
   return days;
 }

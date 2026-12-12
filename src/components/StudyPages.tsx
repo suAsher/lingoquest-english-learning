@@ -1,4 +1,16 @@
-import { lazy, Suspense, type ComponentProps } from "react";
+import type { ContinueTo } from "../home/Starter";
+import ReviewList from "../home/ReviewList";
+import { scenes } from "../study/starter";
+import { nextEpisodeId } from "../listen/state";
+import { readerToday } from "../reader/state";
+import { localDate } from "../learning/activity-dates";
+import {
+  lazy,
+  useEffect,
+  useState,
+  Suspense,
+  type ComponentProps,
+} from "react";
 import type { Page } from "./Dashboard";
 import type { Progress } from "../learning/types";
 import type { useCoachActions } from "../hooks/useCoachActions";
@@ -55,9 +67,33 @@ export default function StudyPages({
   onManageProfiles: () => void;
   importBackup: (next: Progress) => Promise<boolean>;
 }) {
+  const [target, setTarget] = useState<
+    (ContinueTo & { profileId: string; page: Page }) | null
+  >(null);
+  const open = (item: ContinueTo) => {
+    const page = item.script
+      ? "scripts"
+      : item.passage
+        ? "reader"
+        : item.exercise
+          ? "vocab"
+          : "listen";
+    setTarget({ ...item, page, profileId });
+    navigate(page);
+  };
+  // A contextual shortcut should not change subsequent visits via the navigation bar.
+  useEffect(() => {
+    if (target && (target.page !== page || target.profileId !== profileId))
+      setTarget(null);
+  }, [page, profileId, target]);
+  const launch =
+    target?.page === page && target.profileId === profileId ? target : null;
+  const sceneFor = (episode: string) =>
+    scenes.find((s) => s.id + "-1" === episode);
   if (page === "scripts")
     return (
       <ScriptStudio
+        initialScene={launch?.script}
         key={profileId}
         profileId={profileId}
         api={scriptsApi}
@@ -79,6 +115,7 @@ export default function StudyPages({
     return (
       <Suspense fallback={<p className="script-note">正在打开分级朗读…</p>}>
         <ReaderStudio
+          initialPassage={launch?.passage}
           key={profileId}
           progress={progress}
           update={updateProgress}
@@ -92,6 +129,12 @@ export default function StudyPages({
     return (
       <Suspense fallback={<p className="script-note">正在打开核心词汇…</p>}>
         <VocabStudio
+          accountId={profileId}
+          startPlacement={launch?.exercise === "placement"}
+          startPractice={launch?.exercise === "practice"}
+          onListen={() =>
+            open({ episode: nextEpisodeId(progress.listen) ?? undefined })
+          }
           key={profileId}
           progress={progress}
           update={updateProgress}
@@ -103,6 +146,18 @@ export default function StudyPages({
     return (
       <Suspense fallback={<p className="script-note">正在打开听力剧集…</p>}>
         <ListenStudio
+          initialEpisode={launch?.episode ?? launch?.review?.id}
+          initialReview={launch?.review}
+          onReadNext={(id: string) =>
+            open({
+              passage:
+                sceneFor(id)?.reader ??
+                readerToday(progress.reader, localDate()).id,
+            })
+          }
+          onScriptNext={(id: string) =>
+            open({ script: sceneFor(id)?.id ?? "work" })
+          }
           key={profileId}
           progress={progress}
           update={updateProgress}
@@ -115,6 +170,10 @@ export default function StudyPages({
   if (page === "today")
     return (
       <HomeToday
+        key={profileId}
+        update={updateProgress}
+        open={open}
+        profileId={profileId}
         progress={progress}
         navigate={navigate}
         more={
@@ -183,6 +242,7 @@ export default function StudyPages({
         onManageProfiles={onManageProfiles}
         importBackup={importBackup}
       >
+        <ReviewList progress={progress} open={open} all />
         <ReaderEntry
           state={progress.reader}
           onOpen={() => navigate("reader")}

@@ -536,10 +536,15 @@ test("mobile sign-in needs no e-mail or phone; recovery code, login name change 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await screenshot(page, "guest-entry", true);
+  await expect(
+    page.getByRole("button", { name: "登录或注册", exact: true }),
+  ).toBeVisible();
+  await navigate(page, "我的成长");
   await page.getByRole("button", { name: "切换学习档案" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "关闭档案管理" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
+  await navigate(page, "今天");
   await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
   await expect(page.getByLabel("邮箱")).toHaveCount(0);
   await expect(
@@ -645,4 +650,42 @@ test("mobile sign-in needs no e-mail or phone; recovery code, login name change 
   ).toBe(401);
   await login(other, "carol_01", "Harbor2027?");
   await otherContext.close();
+});
+
+test("guest progress and a private script require separate choices", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /先试一句/ }).click();
+  await page.getByRole("button", { name: "有点紧张" }).click();
+  await page.getByRole("button", { name: "看看一种说法" }).click();
+  await page.getByRole("button", { name: "我已练过，查看小结" }).click();
+  await page.getByRole("button", { name: "改成我的讲稿" }).click();
+  await page.getByLabel("讲稿标题").fill("A private draft");
+  await page.getByRole("button", { name: "保存讲稿", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "A private draft" }),
+  ).toBeVisible();
+  await navigate(page, "今天");
+  await register(page, "scene_guest", "Starter");
+  await expect(page.getByLabel("导入游客记录")).toContainText("游客讲稿");
+  await page.getByRole("button", { name: "导入到账号", exact: true }).click();
+  await expect
+    .poll(
+      async () =>
+        (await api(page, "/api/me/progress")).data.progress.starter?.entries
+          .work.choice,
+    )
+    .toBe(0);
+  await navigate(page, "我的");
+  await page.getByRole("button", { name: "我的讲稿", exact: true }).click();
+  await page.getByText("从本机游客档案复制讲稿").click();
+  await page.getByRole("button", { name: "查看本机游客讲稿" }).click();
+  await page.getByRole("button", { name: /预览副本.*A private draft/ }).click();
+  await expect(page.getByLabel("英文原稿")).toHaveValue(/showing me around/);
+  expect((await api(page, "/api/me/scripts")).data.items).toHaveLength(0);
+  await page.getByRole("button", { name: "保存讲稿", exact: true }).click();
+  await expect
+    .poll(async () => (await api(page, "/api/me/scripts")).data.items[0]?.title)
+    .toBe("A private draft");
 });

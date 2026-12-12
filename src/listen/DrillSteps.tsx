@@ -6,11 +6,14 @@ import { loadLookup } from "../vocab/lookup";
 import SentenceBuilder from "../vocab/SentenceBuilder";
 import {
   answerTokens,
+  changedNegation,
+  checkFrame,
   compareToReference,
+  isPersonalQuestion,
   keywordCoverage,
   type Verdict,
 } from "./answers";
-import type { ListenEpisode, ListenEpisodeExtra } from "./types";
+import type { ListenEpisode, ListenEpisodeExtra, ListenReview } from "./types";
 
 type Source = "typed" | "transcript";
 type Same = (a: string, b: string) => boolean;
@@ -22,15 +25,19 @@ function useSameWord(): Same {
   );
   useEffect(() => {
     let alive = true;
-    void loadLookup().then((find) => {
-      if (!alive) return;
-      setSame(() => (a: string, b: string) => {
-        if (a === b) return true;
-        const left = find(a),
-          right = find(b);
-        return Boolean(left && right && left.rank === right.rank);
+    void loadLookup()
+      .then((find) => {
+        if (!alive) return;
+        setSame(() => (a: string, b: string) => {
+          if (a === b) return true;
+          const left = find(a),
+            right = find(b);
+          return Boolean(left && right && left.rank === right.rank);
+        });
+      })
+      .catch(() => {
+        // Exact words still work while the optional forms dictionary is offline.
       });
-    });
     return () => {
       alive = false;
     };
@@ -127,9 +134,14 @@ function AnswerBox({
 
 const verdictText: Record<Verdict, string> = {
   match: "和参考说法一致。",
-  close: "意思接近，对照参考看看差在哪几个词。",
-  differs: "和参考说法差得比较多，先看参考，再自己说一遍。",
+  close: "部分用词相同，请对照参考检查词序和意思。",
+  differs: "用词和参考不同，请对照情境自查。",
 };
+
+interface ReviewProps {
+  review?: ListenReview;
+  onResult: (index: number, label: string, ok: boolean) => void;
+}
 
 interface DrillItem {
   pattern: number;
@@ -139,13 +151,15 @@ interface DrillItem {
 export function PatternStep({
   episode,
   extra,
+  review,
+  onResult,
   repeat,
   sessionKey,
   notify,
   onPlay,
   onStop,
   onFinish,
-}: {
+}: ReviewProps & {
   episode: ListenEpisode;
   extra: ListenEpisodeExtra;
   /** A later visit gets the second situation for each pattern. */
@@ -166,21 +180,23 @@ export function PatternStep({
       ),
     [episode],
   );
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(review?.index ?? 0);
   const [result, setResult] = useState<ReactNode | null>(null);
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const firstTry = useRef(0);
   const reveal = useReveal(result !== null);
   const english = useSupport() === "en";
-  const same = useSameWord();
 
   const item = items[index];
   const pattern = episode.patterns[item.pattern];
   const drill = extra.patterns[item.pattern];
-  const situation = drill.situations[repeat ? 1 : 0];
+  const variant = review
+    ? Number(drill.situations[1].zh === review.label)
+    : Number(repeat);
+  const situation = drill.situations[variant];
   const exampleAudio = (example: number) =>
     `p${episode.n}-${item.pattern}-${example}`;
-  const situationAudio = `s${episode.n}-${item.pattern}-${repeat ? 1 : 0}`;
+  const situationAudio = `s${episode.n}-${item.pattern}-${variant}`;
 
   useEffect(() => {
     if (item.kind === "arrange")
@@ -193,8 +209,12 @@ export function PatternStep({
   const next = () => {
     onStop();
     setResult(null);
-    if (index + 1 < items.length) setIndex(index + 1);
+    if (!review && index + 1 < items.length) setIndex(index + 1);
     else onFinish(items.length, firstTry.current);
+  };
+  const record = (ok: boolean, label: string) => {
+    if (ok) firstTry.current += 1;
+    onResult(index, label, ok);
   };
   const reference = (text: string, zh: string, audio: string) => (
     <p className="listen-reference">
@@ -261,7 +281,7 @@ export function PatternStep({
             seed={seed + index}
             disabled={result !== null}
             onSubmit={(correct) => {
-              if (correct) firstTry.current += 1;
+              record(correct, pattern.examples[0].zh);
               setResult(
                 <>
                   <p role="status">
@@ -316,15 +336,21 @@ export function PatternStep({
             onBeforeSpeech={onStop}
             onSubmit={(text) => {
               const check = compareToReference(pattern.examples[1].en, text);
-              if (check.verdict === "match") firstTry.current += 1;
+              record(check.verdict === "match", pattern.examples[1].zh);
+              const negated = changedNegation(pattern.examples[1].en, text);
               setResult(
                 <>
                   <p role="status">
-                    {text
-                      ? verdictText[check.verdict]
-                      : "没关系，先看参考说法："}
-                    {text && check.missing.length > 0 && (
+                    {!text
+                      ? "没关系，先看参考说法。"
+                      : negated
+                        ? "肯定和否定不同，请检查否定词是否改变了原意。"
+                        : verdictText[check.verdict]}
+                    {text && !negated && check.missing.length > 0 && (
                       <> 没用到：{check.missing.join("、")}</>
+                    )}
+                    {text && !negated && check.extra.length > 0 && (
+                      <> 多用了：{check.extra.join("、")}</>
                     )}
                   </p>
                   {reference(
@@ -358,21 +384,24 @@ export function PatternStep({
             notify={notify}
             onBeforeSpeech={onStop}
             onSubmit={(text) => {
-              const check = keywordCoverage(drill.frame, text, same);
-              if (text && check.missed.length === 0) firstTry.current += 1;
+              const check = checkFrame(drill.frame, situation.sample, text);
+              record(check.matched, situation.zh);
               setResult(
                 <>
                   <p role="status">
                     {!text
                       ? "没关系，先看一种说法："
-                      : check.missed.length === 0
-                        ? "用上了这个句型。对照一种参考说法："
-                        : `还没用上句型里的：${check.missed.join("、")}。参考：`}
+                      : check.missed.length
+                        ? `还没用上句型里的固定词，或顺序不同。检查 ${check.missed.join("、")}。`
+                        : check.negated
+                          ? "你的肯定或否定表达与参考不同，请核对情境。"
+                          : check.matched
+                            ? "用到了句型里的固定词。再看看是否说清了想表达的意思。"
+                            : "句型有了，再补充具体内容试试。"}
                   </p>
                   {reference(situation.sample, "", situationAudio)}
                   <p className="lq-note">
-                    情境题没有唯一答案，这里只检查是否用到了句型的固定词。AI
-                    改写建议尚未开通。
+                    情境题有多种说法。这里能核对固定词和顺序，意思是否合适请自己判断。
                   </p>
                 </>,
               );
@@ -386,7 +415,11 @@ export function PatternStep({
           {result}
           <div className="lq-actions">
             <button type="button" className="lq-primary" onClick={next}>
-              {index + 1 < items.length ? "下一项" : "去开口回答"}
+              {review
+                ? "返回小结"
+                : index + 1 < items.length
+                  ? "下一项"
+                  : "去开口回答"}
             </button>
           </div>
         </div>
@@ -398,13 +431,15 @@ export function PatternStep({
 export function SpeakStep({
   episode,
   extra,
+  review,
+  onResult,
   sessionKey,
   notify,
   shadow,
   onPlay,
   onStop,
   onFinish,
-}: {
+}: ReviewProps & {
   episode: ListenEpisode;
   extra: ListenEpisodeExtra;
   sessionKey: string;
@@ -421,7 +456,7 @@ export function SpeakStep({
   }) => void;
 }) {
   const total = extra.speak.length + 1;
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(review?.index ?? 0);
   const [showQuestion, setShowQuestion] = useState(false);
   const [answer, setAnswer] = useState<{
     text: string;
@@ -440,6 +475,7 @@ export function SpeakStep({
 
   const question = extra.speak[index];
   const retelling = index >= extra.speak.length;
+  const personal = !retelling && isPersonalQuestion(question.qEn);
 
   useEffect(() => {
     if (!retelling && !finished) onPlay(`q${episode.n}-${index}`, question.qEn);
@@ -455,10 +491,15 @@ export function SpeakStep({
   };
   const rate = (ok: boolean) => {
     if (ok && answer?.text) tally.current.selfOk += 1;
+    onResult(
+      index,
+      retelling ? "用自己的话复述这一集" : question.qZh,
+      Boolean(ok && answer?.text),
+    );
     onStop();
     setAnswer(null);
     setShowQuestion(false);
-    if (index + 1 < total) setIndex(index + 1);
+    if (!review && index + 1 < total) setIndex(index + 1);
     else {
       setFinished(true);
       onFinish(tally.current);
@@ -470,15 +511,18 @@ export function SpeakStep({
       <section className="lq-card" aria-label="开口">
         <h2>开口部分完成了</h2>
         <p className="lq-note">
-          回答了 {tally.current.answers}/{total} 题，用到关键词{" "}
-          {tally.current.keywordHits}/{tally.current.keywordTotal}{" "}
-          个。这是文字层面的核对，不是口语评分。
+          回答了 {tally.current.answers} 题，自己觉得能说出来的有{" "}
+          {tally.current.selfOk} 题。
         </p>
         {shadow}
       </section>
     );
 
-  const keywords = retelling ? extra.retell.keywords : question.keywords;
+  const keywords = retelling
+    ? extra.retell.keywords
+    : personal
+      ? []
+      : question.keywords;
   const sample = retelling ? extra.retell.sample : question.sample;
   const sampleAudio = retelling ? `r${episode.n}` : `a${episode.n}-${index}`;
 
@@ -494,7 +538,10 @@ export function SpeakStep({
         <>
           <header className="listen-pattern-head">
             <small>复述 · 用自己的话讲这一集</small>
-            <span>看着下面的关键词，用 3–5 句话把这一集讲出来。</span>
+            <span>
+              用 3–5
+              句话讲清谁在什么地方、发生了什么、最后怎样。下面的词只作提示。
+            </span>
           </header>
           <ul className="listen-keywords" lang="en" aria-label="关键词">
             {extra.retell.keywords.map((word) => (
@@ -551,13 +598,18 @@ export function SpeakStep({
         <div className="listen-result" ref={reveal}>
           <p role="status">
             {!answer.text
-              ? "没关系，先看参考："
-              : `用到关键词 ${answer.hit.length}/${keywords.length} 个${
-                  answer.missed.length
-                    ? `，没用到：${answer.missed.join("、")}`
-                    : ""
-                }。`}
+              ? "先听听参考说法，再试一次。"
+              : personal
+                ? "这是开放题。说出自己的想法就好，可以和示例完全不同。"
+                : retelling
+                  ? "复述可以换词。对照故事，看看人物、主要事件和结果有没有说清楚。"
+                  : "对照参考，检查有没有答到问题的重点。不同说法也可以。"}
           </p>
+          {answer.text && !personal && answer.hit.length > 0 && (
+            <p className="lq-note">
+              你用到了 {answer.hit.join("、")}。也可以用近义词。
+            </p>
+          )}
           <p className="listen-reference">
             <span lang="en">{sample}</span>
             <button
@@ -571,16 +623,15 @@ export function SpeakStep({
             {retelling && <small>{extra.retell.sampleZh}</small>}
           </p>
           <p className="lq-note">
-            关键词只说明内容大致对上了，不判断语法和发音。AI
-            改写建议尚未开通。对照参考，自己判断：
+            请自己判断能否独立说出。这次自评不代表语法或发音成绩。
           </p>
           <div className="lq-actions">
             <button
               type="button"
               className="lq-primary"
-              onClick={() => rate(true)}
+              onClick={() => (answer.text ? rate(true) : setAnswer(null))}
             >
-              我说出来了
+              {answer.text ? "我说出来了" : "再试一次"}
             </button>
             <button
               type="button"

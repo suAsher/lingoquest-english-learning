@@ -98,11 +98,13 @@ function checkResponse(
       matches[0].id !== choice.id)
   )
     return invalid();
+  // An answer self-checked before the accepted phrases expanded may now
+  // match its original branch. Preserve the self-check and its hint count.
   if (
     v.source === "self" &&
     (v.response === ""
       ? v.modality !== "speak"
-      : v.hints !== 2 || matches.length === 1)
+      : v.hints !== 2 || (matches.length === 1 && matches[0].id !== choice.id))
   )
     return invalid();
   return {
@@ -162,12 +164,30 @@ function readFeedback(
       },
       raw.day,
     );
-    if (raw.source === "self")
+    if (raw.source === "self") {
+      // Replay a saved self-check at the same node even when the current
+      // matcher recognizes that choice. The full feedback must still agree.
+      const active = state.active;
+      const feedback = active?.feedback;
+      if (
+        active &&
+        feedback?.status === "accepted" &&
+        feedback.choiceId === raw.choiceId
+      ) {
+        state = {
+          ...state,
+          active: {
+            ...active,
+            feedback: { ...feedback, status: "unverified", choiceId: null },
+          },
+        };
+      }
       state = applyConversationAction(
         state,
         { ...at, type: "assess", choiceId: String(raw.choiceId) },
         raw.day,
       );
+    }
   }
   return equal(state.active?.feedback, raw)
     ? state.active!.feedback

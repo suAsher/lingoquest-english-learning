@@ -178,12 +178,23 @@ export class CloudSync {
       const local = accountDraft(this.id);
       const dirty = local && serializeProgress(local) !== this.base.ack;
       if (dirty) {
+        // A legacy tab may have acknowledged only part of this same revision.
+        // Do not silently replay its stripped draft after the user upgrades.
+        const sameRevision = remote.revision === this.base.revision;
+        const sameBase =
+          sameRevision &&
+          this.base.ack ===
+            (remote.progress ? serializeProgress(remote.progress) : null);
         this.publish({
           progress: local,
           remote,
-          status: remote.revision === this.base.revision ? "ready" : "conflict",
+          status: sameBase ? "ready" : "conflict",
+          error:
+            sameRevision && !sameBase
+              ? "本机草稿来自旧版，可能缺少云端记录。请先导出草稿，再选择保留的版本。"
+              : null,
         });
-        if (remote.revision === this.base.revision) await this.retry();
+        if (sameBase) await this.retry();
       } else {
         const progress = remote.progress ?? createInitialProgress();
         this.persist(progress);
@@ -251,21 +262,42 @@ export class CloudSync {
         // A reload must never mistake an older disk value for a new draft.
         const progress = await this.persistCurrentDraft();
         if (!progress || this.disposed) return;
+        const sent = serializeProgress(progress);
         this.publish({ status: "saving", error: null });
         const remote = version(
           await this.api("/api/me/progress", {
             method: "PUT",
-            body: { expectedRevision: this.base.revision, progress },
+            body: {
+              expectedRevision: this.base.revision,
+              requireExact: true,
+              progress: JSON.parse(sent),
+            },
           }),
         );
         if (this.disposed) return;
         this.acknowledge(remote);
+        // Compare to the exact revision sent. A newer local change is still queued.
+        // A server with an older schema may return 200 while stripping newer records.
+        if (this.base.ack !== sent) {
+          this.publish({
+            remote,
+            status: "offline",
+            error:
+              "云端未完整接收这次学习记录。本机草稿已保留，请在服务更新后重试。",
+          });
+          return;
+        }
         this.publish({ remote });
       }
       this.publish({ status: "ready", error: null });
     } catch (error) {
       if (this.disposed) return;
-      if ((error as { status?: number }).status === 409) {
+      if ((error as { code?: string }).code === "PROGRESS_UNSUPPORTED") {
+        this.publish({
+          status: "offline",
+          error: "云端暂不支持完整记录。本机草稿已保留，请在服务更新后重试。",
+        });
+      } else if ((error as { status?: number }).status === 409) {
         try {
           const remote = version(await this.api("/api/me/progress"));
           this.publish({

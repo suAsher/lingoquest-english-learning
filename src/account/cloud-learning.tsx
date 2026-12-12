@@ -136,10 +136,14 @@ export function CloudLearning({
       window.removeEventListener("beforeunload", leaving);
     };
   }, [user.id, api]);
-  const action = async (task: () => Promise<unknown>) => {
+  const action = async (task: () => Promise<unknown>, importing = false) => {
     try {
       await task();
-      setMessage("操作已完成。");
+      setMessage(
+        importing
+          ? "已载入游客进度，同步状态见上方。讲稿和录音仍在本机。请到「我的 → 我的讲稿」选择要复制的游客讲稿。"
+          : "操作已完成。",
+      );
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "操作失败，请重试。");
     }
@@ -160,7 +164,7 @@ export function CloudLearning({
                   void action(async () => {
                     await controller.current?.change(offer.progress, true);
                     closeOffer();
-                  })
+                  }, true)
                 }
               >
                 导入到账号
@@ -168,7 +172,7 @@ export function CloudLearning({
               <button onClick={closeOffer}>不用了</button>
             </div>
             <small>
-              以后也可以在“云备份与导入”里导入；原游客记录仍保留在本机。
+              仅导入学习进度。游客讲稿请在「我的讲稿」中逐篇复制，原稿和录音留在本机。也可以稍后在「云备份与导入」里导入。
             </small>
           </section>
         )}
@@ -320,9 +324,11 @@ export function CloudLearning({
             {guest && (
               <div>
                 <p>
-                  导入预览：{guest.progress.name}，{guest.progress.xp} XP，完成{" "}
+                  导入预览：{guest.progress.name}，学习{" "}
+                  {getLearningDays(guest.progress).length} 天，
+                  {guest.progress.xp} XP，完成{" "}
                   {guest.progress.completedLessons.length}{" "}
-                  课。确认后替换当前账号进度；原游客档案和录音保留。
+                  课。确认后替换当前账号进度。原游客档案、讲稿和录音留在本机。讲稿可在「我的讲稿」中逐篇复制。
                 </p>
                 <button
                   onClick={() =>
@@ -331,7 +337,7 @@ export function CloudLearning({
                       await controller.current?.change(guest.progress, true);
                       setGuest(null);
                       setSources(null);
-                    })
+                    }, true)
                   }
                 >
                   确认导入所选游客档案
@@ -341,7 +347,14 @@ export function CloudLearning({
             )}
           </section>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && (
+          <p role="status">
+            {message}{" "}
+            <button type="button" onClick={() => setMessage("")}>
+              知道了
+            </button>
+          </p>
+        )}
       </aside>
       {state.progress ? (
         <App

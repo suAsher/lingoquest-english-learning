@@ -105,6 +105,126 @@ export function samplePlacement(seed: number): PlacementSample {
 /** `true` correct, `false` wrong, `null` "don't know" (no guessing penalty). */
 export type PlacementAnswer = boolean | null;
 
+const wordsPerPart = PLACEMENT_PER_BAND * vocabBands.length;
+export const placementTotal =
+  2 * wordsPerPart + placementListening.length + placementSentences.length;
+const phases = ["sound", "sight", "listening", "sentences"] as const;
+
+export interface PlacementDraft {
+  seed: number;
+  phase: (typeof phases)[number] | "result";
+  index: number;
+  sound: PlacementAnswer[];
+  sight: PlacementAnswer[];
+  listening: PlacementAnswer[];
+  sentences: boolean[];
+  built: number[];
+}
+
+export const draftAnswered = (draft: PlacementDraft) =>
+  draft.sound.length +
+  draft.sight.length +
+  draft.listening.length +
+  draft.sentences.length;
+
+/** Restore only a contiguous sequence of answers, deriving the next question from it. */
+export function loadDraftAnswers(value: unknown): PlacementDraft | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as PlacementDraft;
+  if (!Number.isSafeInteger(raw.seed)) return null;
+  const lengths = [
+    wordsPerPart,
+    wordsPerPart,
+    placementListening.length,
+    placementSentences.length,
+  ];
+  let phase: PlacementDraft["phase"] = "result";
+  let index = 0;
+  for (const [part, name] of phases.entries()) {
+    const answers = raw[name];
+    if (
+      !Array.isArray(answers) ||
+      answers.length > lengths[part] ||
+      answers.some(
+        (answer) =>
+          typeof answer !== "boolean" &&
+          (name === "sentences" || answer !== null),
+      )
+    )
+      return null;
+    if (phase !== "result" && answers.length) return null;
+    if (phase === "result" && answers.length < lengths[part]) {
+      phase = name;
+      index = answers.length;
+    }
+  }
+  const built = raw.built ?? [];
+  const size =
+    phase === "sentences"
+      ? sentenceTokens(placementSentences[index].answer).length
+      : 0;
+  if (
+    !Array.isArray(built) ||
+    new Set(built).size !== built.length ||
+    built.some((id) => !Number.isInteger(id) || id < 0 || id >= size)
+  )
+    return null;
+  const { seed, sound, sight, listening, sentences } = raw;
+  return { seed, phase, index, sound, sight, listening, sentences, built };
+}
+
+export const placementDraftKey = (accountId?: string) =>
+  accountId
+    ? `lq-vocab-placement-draft:${accountId}`
+    : "lq-vocab-placement-draft";
+
+export function loadPlacementDraft(accountId?: string): PlacementDraft | null {
+  const draftKey = placementDraftKey(accountId);
+  // Older builds used sessionStorage. A session fallback also works in private windows.
+  for (const store of ["sessionStorage", "localStorage"] as const) {
+    try {
+      const draft = loadDraftAnswers(
+        JSON.parse(window[store].getItem(draftKey) ?? "null"),
+      );
+      if (draft) return draft;
+    } catch {
+      /* Storage may be disabled or data malformed. */
+    }
+  }
+  return null;
+}
+
+export function savePlacementDraft(draft: PlacementDraft, accountId?: string) {
+  const draftKey = placementDraftKey(accountId);
+  for (const store of ["localStorage", "sessionStorage"] as const) {
+    try {
+      window[store].setItem(draftKey, JSON.stringify(draft));
+      if (store === "localStorage") {
+        try {
+          window.sessionStorage.removeItem(draftKey);
+        } catch {
+          /* Not available. */
+        }
+      }
+      return store;
+    } catch {
+      /* Try the next available store. */
+    }
+  }
+  return null;
+}
+
+export function clearPlacementDraft(accountId?: string) {
+  const draftKey = placementDraftKey(accountId);
+  for (const store of ["localStorage", "sessionStorage"] as const) {
+    try {
+      window[store].removeItem(draftKey);
+    } catch {
+      /* Storage unavailable. */
+    }
+  }
+}
+
 function bandRates(
   ranks: number[],
   answers: PlacementAnswer[],

@@ -178,3 +178,18 @@ describe("ReaderStudio", () => {
     ).toBeTruthy();
   });
 });
+
+it("can finish comprehension in quiet mode and come back for a real reading check", async () => {
+  render(<Harness />);
+  await openMorningAndReachCheck();
+  fireEvent.click(screen.getByRole("button", { name: /现在不方便开口/ }));
+  expect((await screen.findByLabelText("精读小结")).textContent).toContain(
+    "答对 1/2",
+  );
+  expect(latest.reader?.passages["my-morning"].checks).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "补朗读" }));
+  fireEvent.click(screen.getByRole("button", { name: "测试转写" }));
+  fireEvent.click(screen.getByRole("button", { name: /完成，看小结/ }));
+  expect(await screen.findByText(/识别文字对照（不判断读音）/)).toBeTruthy();
+  expect(latest.reader?.passages["my-morning"].pendingAloud).toBeFalsy();
+});

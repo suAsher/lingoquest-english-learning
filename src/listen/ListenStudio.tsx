@@ -14,9 +14,16 @@ import type { ApiCall } from "../account/api";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import PronunciationPractice from "../pronunciation/PronunciationPractice";
-import { glossSpans } from "../reader/content";
+import { findPassage, glossSpans } from "../reader/content";
+import { scenes } from "../study/starter";
 import { tokenize } from "../reader/text";
-import { createVocabState, shuffled, toggleBook } from "../vocab/engine";
+import {
+  addDays,
+  createVocabState,
+  MAX_BOOK,
+  shuffled,
+  toggleBook,
+} from "../vocab/engine";
 import { loadLookup } from "../vocab/lookup";
 import type { VocabWord } from "../vocab/types";
 import {
@@ -28,13 +35,18 @@ import {
   parseEpisodeId,
 } from "./catalog";
 import { PatternStep, SpeakStep } from "./DrillSteps";
+import { questionLine } from "./answers";
+import { Explanation, ReviewList, WordReview } from "./ReviewCards";
 import StageCheck from "./StageCheck";
 import { loadStory } from "./stories";
 import { playLines, stopListening } from "./player";
 import {
   applyListenEvent,
+  canFinishEpisode,
   doneCount,
+  listenReviews,
   nextEpisodeId,
+  removeWordReviews,
   recordCheck,
   type ListenEvent,
 } from "./state";
@@ -42,6 +54,7 @@ import {
   LISTEN_STEPS,
   type ListenEpisode,
   type ListenLevel,
+  type ListenReview,
   type ListenStep,
   type ListenStory,
 } from "./types";
@@ -66,6 +79,10 @@ const stepLabel: Record<ListenStep, string> = {
   summary: "小结",
 };
 const RATES = [0.8, 1, 1.15] as const;
+const reviewLabel = (item: ListenReview) =>
+  item.kind === "word" ? "生词" : stepLabel[item.kind];
+const reviewStep = (item: ListenReview) =>
+  item.kind === "word" ? "study" : item.kind;
 
 interface Props {
   progress: Progress;
@@ -73,6 +90,10 @@ interface Props {
   api?: ApiCall;
   notify: (message: string) => void;
   suspended?: boolean;
+  initialReview?: ListenReview;
+  initialEpisode?: string;
+  onReadNext?: (id: string) => void;
+  onScriptNext?: (id: string) => void;
 }
 
 export default function ListenStudio(props: Props) {
@@ -88,9 +109,16 @@ function ListenPages({
   update,
   api,
   notify,
+  initialReview,
+  initialEpisode,
+  onReadNext,
+  onScriptNext,
   suspended = false,
 }: Props) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(
+    initialReview?.id ?? initialEpisode ?? null,
+  );
+  const [target, setTarget] = useState(initialReview);
   // The list is long (9 series): show one level at a time if wanted, and fold the series you
   // are not working on. The series of your next episode starts unfolded.
   const [level, setLevel] = useState<"all" | ListenLevel>("all");
@@ -103,10 +131,13 @@ function ListenPages({
     after: number;
   } | null>(null);
   const dispatch = useCallback(
-    (event: ListenEvent) =>
+    (...events: ListenEvent[]) =>
       void update((latest) => ({
         ...latest,
-        listen: applyListenEvent(latest.listen, event),
+        listen: events.reduce(
+          (state, event) => applyListenEvent(state, event),
+          latest.listen,
+        ),
       })),
     [update],
   );
@@ -114,6 +145,13 @@ function ListenPages({
     window.scrollTo?.({ top: 0, behavior: "instant" });
   }, [openId, openCheck]);
   useEffect(() => stopListening, []);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!opened.current && initialEpisode && !initialReview) {
+      opened.current = true;
+      dispatch({ type: "open", id: initialEpisode });
+    }
+  }, [dispatch, initialEpisode, initialReview]);
 
   if (openCheck)
     return (
@@ -141,12 +179,17 @@ function ListenPages({
         api={api}
         notify={notify}
         suspended={suspended}
+        initialReview={target}
+        onReadNext={onReadNext}
+        onScriptNext={onScriptNext}
         onBack={() => {
           stopListening();
+          setTarget(undefined);
           setOpenId(null);
         }}
         onOpen={(id) => {
           stopListening();
+          setTarget(undefined);
           dispatch({ type: "open", id });
           setOpenId(id);
         }}
@@ -154,6 +197,15 @@ function ListenPages({
     );
 
   const state = progress.listen;
+  const due = listenReviews(state, localDate());
+  const favorites = listenCatalog.flatMap((story) =>
+    story.episodes.flatMap((episode) => {
+      const id = episodeId(story.id, episode.n);
+      return state?.episodes[id]?.favorite
+        ? [{ id, title: story.titleZh + " · " + episode.titleZh }]
+        : [];
+    }),
+  );
   const next = nextEpisodeId(state);
   const nextInfo = next ? parseEpisodeId(next) : null;
   const nextStory = listenCatalog.find(
@@ -192,6 +244,18 @@ function ListenPages({
         />
       </section>
 
+      {due.length > 0 && (
+        <section className="lq-card">
+          <h2>今天再练 · {due.length} 项</h2>
+          <ReviewList
+            items={due}
+            onOpen={(item) => {
+              setTarget(item);
+              setOpenId(item.id);
+            }}
+          />
+        </section>
+      )}
       {next && nextStory && nextEpisode && (
         <button type="button" className="lq-hero" onClick={() => open(next)}>
           <span className="lq-hero-icon">
@@ -206,6 +270,19 @@ function ListenPages({
             </strong>
           </span>
         </button>
+      )}
+
+      {favorites.length > 0 && (
+        <details className="lq-card">
+          <summary>收藏的剧集 · {favorites.length} 集</summary>
+          <div className="lq-chips">
+            {favorites.map((item) => (
+              <button type="button" key={item.id} onClick={() => open(item.id)}>
+                {item.title}
+              </button>
+            ))}
+          </div>
+        </details>
       )}
 
       <div
@@ -304,9 +381,11 @@ function ListenPages({
                                 {levelLabel(episode.level)} · {episode.lines} 句
                                 {entry?.done
                                   ? " · 已完成"
-                                  : entry
-                                    ? ` · 进行到${stepLabel[entry.step]}`
-                                    : ""}
+                                  : entry?.skipped
+                                    ? " · 已跳过"
+                                    : entry
+                                      ? ` · 进行到${stepLabel[entry.step]}`
+                                      : ""}
                               </small>
                             </span>
                           </button>
@@ -414,13 +493,19 @@ function CheckLoader({
       check={check}
       history={history}
       playing={playing}
-      onPlay={() =>
+      onPlay={(focus = -1) =>
         playLines(
-          check.lines.map((line, index) => ({
-            url: audioUrl(storyId, `c${after}-${index}`),
-            text: line.en,
-          })),
-          { notify, onLine: (index) => setPlaying(index < 0 ? null : index) },
+          check.lines
+            .map((line, index) => ({
+              url: audioUrl(storyId, `c${after}-${index}`),
+              text: line.en,
+            }))
+            .filter((_, index) => focus < 0 || index === focus),
+          {
+            notify,
+            onLine: (index) =>
+              setPlaying(index < 0 ? null : focus < 0 ? index : focus),
+          },
         )
       }
       onStop={() => {
@@ -482,7 +567,10 @@ interface EpisodeProps {
   episode: ListenEpisode;
   progress: Progress;
   update: Props["update"];
-  dispatch: (event: ListenEvent) => void;
+  dispatch: (...events: ListenEvent[]) => void;
+  initialReview?: ListenReview;
+  onReadNext?: Props["onReadNext"];
+  onScriptNext?: Props["onScriptNext"];
   api?: ApiCall;
   notify: (message: string) => void;
   suspended: boolean;
@@ -502,9 +590,20 @@ function EpisodeView({
   suspended,
   onBack,
   onOpen,
+  initialReview,
+  onReadNext,
+  onScriptNext,
 }: EpisodeProps) {
   const entry = progress.listen?.episodes[id];
-  const [step, setStepState] = useState<ListenStep>(entry?.step ?? "blind");
+  const scene = scenes.find((item) => item.id + "-1" === id);
+  const reading = scene && findPassage(scene.reader);
+  const queue = (entry?.reviews ?? [])
+    .map((item) => ({ ...item, id }))
+    .sort((a, b) => a.due.localeCompare(b.due));
+  const [review, setReview] = useState(initialReview);
+  const [step, setStepState] = useState<ListenStep>(
+    review ? reviewStep(review) : (entry?.step ?? "blind"),
+  );
   const [rate, setRate] = useState<(typeof RATES)[number]>(
     episode.level === "L1" ? 1 : 1,
   );
@@ -557,8 +656,50 @@ function EpisodeView({
 
   const setStep = (next: ListenStep) => {
     stop();
+    setReview(undefined);
+    setSpeakDone(false);
     setStepState(next);
     dispatch({ type: "step", id, step: next });
+    window.scrollTo?.({ top: 0, behavior: "instant" });
+  };
+
+  const reviewEvent = (
+    kind: ListenReview["kind"],
+    index: number,
+    label: string,
+    ok: boolean,
+  ): ListenEvent => {
+    const day = localDate();
+    return ok
+      ? { type: "reviewed", id, kind, index, day }
+      : {
+          type: "review",
+          id,
+          kind,
+          index,
+          label,
+          day,
+          due: addDays(day, 1),
+          ...(review?.line !== undefined ? { line: review.line } : {}),
+        };
+  };
+  const result =
+    (kind: ListenReview["kind"]) =>
+    (index: number, label: string, ok: boolean) => {
+      if (
+        !ok ||
+        entry?.reviews?.some(
+          (item) => item.kind === kind && item.index === index,
+        )
+      ) {
+        dispatch(reviewEvent(kind, index, label, ok));
+      }
+    };
+  const reviewItem = (item?: ListenReview) => {
+    stop();
+    setSpeakDone(false);
+    setReview(item);
+    setStepState(item ? reviewStep(item) : "summary");
     window.scrollTo?.({ top: 0, behavior: "instant" });
   };
 
@@ -589,9 +730,38 @@ function EpisodeView({
 
   return (
     <div className="lq-page lq-flow listen-studio">
-      <button type="button" className="lq-back" onClick={onBack}>
-        ← 返回剧集列表
-      </button>
+      <div className="listen-navigation">
+        <button type="button" className="lq-back" onClick={onBack}>
+          ← 返回剧集列表
+        </button>
+        <button
+          type="button"
+          className="lq-back"
+          aria-pressed={Boolean(entry?.favorite)}
+          onClick={() =>
+            dispatch({ type: "favorite", id, value: !entry?.favorite })
+          }
+        >
+          <Star
+            size={16}
+            aria-hidden="true"
+            fill={entry?.favorite ? "currentColor" : "none"}
+          />
+          {entry?.favorite ? "已收藏本集" : "收藏本集"}
+        </button>
+        {!entry?.done && !review && (
+          <button
+            type="button"
+            className="lq-back"
+            onClick={() => {
+              dispatch({ type: "skip", id, day: localDate() });
+              onBack();
+            }}
+          >
+            暂时跳过
+          </button>
+        )}
+      </div>
       <header className="lq-heading">
         <span className="lq-eyebrow">
           {story.titleZh} · 第 {episode.n} 集
@@ -618,29 +788,74 @@ function EpisodeView({
         ))}
       </nav>
 
+      {review && (
+        <div className="listen-reviewed">
+          <strong>{reviewLabel(review)} · 单项复习</strong>
+          <button
+            type="button"
+            className="lq-back"
+            onClick={() => reviewItem()}
+          >
+            回到小结
+          </button>
+        </div>
+      )}
+
       {step === "blind" && (
         <BlindStep
+          key={review ? "review" : "all"}
+          reviewIndex={review?.index}
           episode={episode}
-          first={!entry?.blind}
+          first={!canFinishEpisode(entry)}
           playing={playing}
           speed={speed}
-          onPlay={() => play(episode.lines.map((_, index) => index))}
-          onStop={stop}
-          onAnswered={(plays, correct) =>
-            dispatch({
-              type: "blind",
-              id,
-              plays,
-              answered: episode.questions.length,
-              correct,
-            })
+          onPlay={(line) =>
+            play(line < 0 ? episode.lines.map((_, index) => index) : [line])
           }
-          onNext={() => setStep("study")}
+          onReplay={(line) =>
+            void play(
+              line < 0 ? episode.lines.map((_, index) => index) : [line],
+              0.8,
+            )
+          }
+          onStop={stop}
+          onAnswered={(plays, wrong) => {
+            if (review) {
+              result("blind")(review.index, review.label, wrong.length === 0);
+              return;
+            }
+            dispatch(
+              {
+                type: "blind",
+                id,
+                plays,
+                day: localDate(),
+                answered: episode.questions.length,
+                correct: episode.questions.length - wrong.length,
+              },
+              ...episode.questions.map((q, i) =>
+                reviewEvent("blind", i, q.promptZh, !wrong.includes(i)),
+              ),
+            );
+          }}
+          onNext={() => (review ? reviewItem() : setStep("study"))}
         />
       )}
 
-      {step === "study" && (
+      {review?.kind === "word" && (
+        <WordReview
+          episode={episode}
+          review={review}
+          onLine={(index) => void play([index])}
+          onResult={(ok) => {
+            result("word")(review.index, review.label, ok);
+            reviewItem();
+          }}
+        />
+      )}
+      {step === "study" && !review && (
         <StudyStep
+          reviews={queue}
           episode={episode}
           nameOf={nameOf}
           playing={playing}
@@ -649,22 +864,50 @@ function EpisodeView({
           onPlay={(indexes) => void play(indexes)}
           onStop={stop}
           onAid={(aid) => dispatch({ type: "aid", id, aid })}
-          onStar={(rank) =>
-            void update((latest) => ({
-              ...latest,
-              vocab: toggleBook(latest.vocab ?? createVocabState(), rank),
-            }))
-          }
+          onStar={(word, line) => {
+            const index = word.rank;
+            const book = progress.vocab?.book ?? [];
+            if (!book.includes(index) && book.length >= MAX_BOOK) {
+              notify("生词本已满，整理后再收藏。");
+              return;
+            }
+            const due = addDays(localDate(), 1);
+            void update((latest) => {
+              const vocab = toggleBook(
+                latest.vocab ?? createVocabState(),
+                index,
+              );
+              const listen = vocab.book.includes(index)
+                ? applyListenEvent(latest.listen, {
+                    type: "review",
+                    kind: "word",
+                    id,
+                    index,
+                    line,
+                    label: word.word,
+                    due,
+                  })
+                : removeWordReviews(latest.listen, index);
+              return {
+                ...latest,
+                vocab,
+                listen,
+              };
+            });
+          }}
           onNext={() => setStep("dictation")}
         />
       )}
 
       {step === "dictation" && (
         <DictationStep
-          key={id}
+          key={review ? "review" : "all"}
+          reviewIndex={review?.index}
+          onResult={result("dictation")}
           episode={episode}
           onPlay={(index, slow) => void play([index], slow ? 0.8 : rate)}
           onFinish={(firstTry, shown) => {
+            if (review) return reviewItem();
             dispatch({
               type: "dictation",
               id,
@@ -680,7 +923,9 @@ function EpisodeView({
       {step === "pattern" &&
         (extra ? (
           <PatternStep
-            key={id}
+            key={review ? "review" : "all"}
+            review={review}
+            onResult={result("pattern")}
             episode={episode}
             extra={extra}
             repeat={Boolean(entry?.pattern)}
@@ -689,6 +934,7 @@ function EpisodeView({
             onPlay={playClip}
             onStop={stop}
             onFinish={(items, firstTry) => {
+              if (review) return reviewItem();
               dispatch({ type: "pattern", id, items, firstTry });
               setStep("speak");
             }}
@@ -699,7 +945,9 @@ function EpisodeView({
 
       {step === "speak" && extra && !speakDone && (
         <SpeakStep
-          key={id}
+          key={review ? "review" : "all"}
+          review={review}
+          onResult={result("speak")}
           episode={episode}
           extra={extra}
           sessionKey={id}
@@ -708,6 +956,7 @@ function EpisodeView({
           onPlay={playClip}
           onStop={stop}
           onFinish={(result) => {
+            if (review) return reviewItem();
             dispatch({ type: "speak", id, ...result });
             setSpeakDone(true);
           }}
@@ -730,49 +979,133 @@ function EpisodeView({
       )}
 
       {step === "summary" && (
-        <section className="lq-card" aria-label="小结">
-          <h2>这一集的记录</h2>
+        <section className="lq-card listen-summary" aria-label="小结">
+          <h2>{entry?.done ? "这集已完成" : "这一集的记录"}</h2>
+          {!entry?.done && !canFinishEpisode(entry) && (
+            <p className="lq-note">
+              还没有提交盲听答案。完整听一遍并回答两道大意题，就能完成本集。没听清也可以选“没听懂”。
+            </p>
+          )}
           <ul className="lq-stats">
-            <li>
-              <strong>
-                {entry?.blind
-                  ? `${entry.blind.correct}/${entry.blind.answered}`
-                  : "—"}
-              </strong>
-              <span>第一次盲听答对</span>
-            </li>
-            <li>
-              <strong>
-                {entry?.dictation
-                  ? `${entry.dictation.firstTry}/${entry.dictation.total}`
-                  : "—"}
-              </strong>
-              <span>听写一次写对</span>
-            </li>
-            <li>
-              <strong>{entry?.reveals ?? 0}</strong>
-              <span>看文字 / 中文的次数</span>
-            </li>
-            <li>
-              <strong>
-                {entry?.pattern
-                  ? `${entry.pattern.firstTry}/${entry.pattern.items}`
-                  : "—"}
-              </strong>
-              <span>句型练习一次做对</span>
-            </li>
-            <li>
-              <strong>
-                {entry?.speak
-                  ? `${entry.speak.keywordHits}/${entry.speak.keywordTotal}`
-                  : "—"}
-              </strong>
-              <span>开口用到的关键词</span>
-            </li>
+            {entry?.blind && (
+              <li>
+                <strong>
+                  {entry.blind.correct}/{entry.blind.answered}
+                </strong>
+                <span>第一次盲听答对</span>
+              </li>
+            )}
+            {entry?.dictation && (
+              <li>
+                <strong>
+                  {entry.dictation.firstTry}/{entry.dictation.total}
+                </strong>
+                <span>听写一次写对</span>
+              </li>
+            )}
+            {entry?.pattern && (
+              <li>
+                <strong>
+                  {entry.pattern.firstTry}/{entry.pattern.items}
+                </strong>
+                <span>句型首次匹配</span>
+              </li>
+            )}
+            {entry?.speak && (
+              <li>
+                <strong>{entry.speak.selfOk} 题</strong>
+                <span>自评能独立说出</span>
+              </li>
+            )}
           </ul>
-          <p className="lq-note">
-            盲听成绩只记第一次——听过、看过文字之后再答对，不能说明听力。
-          </p>
+          {entry?.blind && (
+            <p className="lq-note">盲听只记录第一次的结果，重练不会改写它。</p>
+          )}
+          {Boolean(entry?.reveals || entry?.lookups) && (
+            <p className="lq-note">
+              精听时看了 {entry?.reveals} 次文字或译文，查了 {entry?.lookups}{" "}
+              次词。
+            </p>
+          )}
+          <div className="lq-actions">
+            {!entry?.done && canFinishEpisode(entry) ? (
+              <button
+                type="button"
+                className="lq-primary"
+                onClick={() => dispatch({ type: "done", id, day: localDate() })}
+              >
+                完成这一集
+              </button>
+            ) : entry?.done && following ? (
+              <button
+                type="button"
+                className="lq-primary"
+                onClick={() => onOpen(following)}
+              >
+                下一集
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={
+                entry?.done || canFinishEpisode(entry)
+                  ? "lq-secondary"
+                  : "lq-primary"
+              }
+              onClick={() => setStep("blind")}
+            >
+              {entry?.done || canFinishEpisode(entry)
+                ? "再听一遍"
+                : "去盲听答题"}
+            </button>
+            <button type="button" className="lq-secondary" onClick={onBack}>
+              返回列表
+            </button>
+          </div>
+          {queue.length > 0 && (
+            <>
+              <h2>留给下次练 · {queue.length} 项</h2>
+              <p className="lq-note">
+                到期后会在首页提醒。现在点任意一项也能单独练。
+              </p>
+              <ReviewList items={queue} onOpen={reviewItem} />
+            </>
+          )}
+          {(entry?.done || canFinishEpisode(entry)) && (
+            <>
+              <h2>换你来说</h2>
+              <p className="listen-cue">
+                {scene?.cue ?? "挑一个句型，换成自己今天会用到的一句话。"}
+              </p>
+              <div className="lq-actions">
+                <button
+                  type="button"
+                  className="lq-secondary"
+                  onClick={() => setStep("speak")}
+                >
+                  练开口回答
+                </button>
+                {onReadNext && (
+                  <button
+                    type="button"
+                    className="lq-secondary"
+                    onClick={() => onReadNext(id)}
+                  >
+                    {reading ? `去朗读《${reading.titleZh}》` : "去分级朗读"}
+                  </button>
+                )}
+                {scene && onScriptNext && (
+                  <button
+                    type="button"
+                    className="lq-secondary"
+                    onClick={() => onScriptNext(id)}
+                  >
+                    用这个场景练讲稿
+                  </button>
+                )}
+              </div>
+            </>
+          )}
           <h2>这一集的三个句型</h2>
           <ul className="listen-patterns">
             {episode.patterns.map((pattern) => (
@@ -790,35 +1123,6 @@ function EpisodeView({
               </li>
             ))}
           </ul>
-          <div className="lq-actions">
-            {!entry?.done ? (
-              <button
-                type="button"
-                className="lq-primary"
-                onClick={() => dispatch({ type: "done", id, day: localDate() })}
-              >
-                完成这一集
-              </button>
-            ) : following ? (
-              <button
-                type="button"
-                className="lq-primary"
-                onClick={() => onOpen(following)}
-              >
-                下一集
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="lq-secondary"
-              onClick={() => setStep("blind")}
-            >
-              再听一遍
-            </button>
-            <button type="button" className="lq-secondary" onClick={onBack}>
-              返回列表
-            </button>
-          </div>
         </section>
       )}
     </div>
@@ -827,21 +1131,25 @@ function EpisodeView({
 
 function BlindStep({
   episode,
+  reviewIndex,
   first,
   playing,
   speed,
   onPlay,
+  onReplay,
   onStop,
   onAnswered,
   onNext,
 }: {
   episode: ListenEpisode;
+  reviewIndex?: number;
   first: boolean;
   playing: number | null;
   speed: React.ReactNode;
-  onPlay: () => Promise<boolean>;
+  onPlay: (line: number) => Promise<boolean>;
+  onReplay: (line: number) => void;
   onStop: () => void;
-  onAnswered: (plays: number, correct: number) => void;
+  onAnswered: (plays: number, wrong: number[]) => void;
   onNext: () => void;
 }) {
   const [plays, setPlays] = useState(0);
@@ -849,9 +1157,18 @@ function BlindStep({
     episode.questions.map(() => null),
   );
   const [submitted, setSubmitted] = useState(false);
+  const [interrupted, setInterrupted] = useState(false);
   const english = useSupport() === "en";
   // Shuffle once per visit so the position of the right answer carries no information.
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
+  const indices =
+    reviewIndex === undefined
+      ? episode.questions.map((_, index) => index)
+      : [reviewIndex];
+  const focus =
+    reviewIndex === undefined
+      ? -1
+      : questionLine(episode, episode.questions[reviewIndex]);
   const orders = useMemo(
     () =>
       episode.questions.map((question, index) =>
@@ -866,17 +1183,24 @@ function BlindStep({
     <>
       <section className="lq-card listen-blind" aria-label="盲听">
         <p className="lq-note">
-          先不看文字，完整听一两遍，抓住大意就好，不用每个词都听清。
+          {focus < 0
+            ? "先不看文字，完整听一两遍，抓住大意就好，不用每个词都听清。"
+            : "再听一次原句，看看这次能不能听清关键细节。"}
         </p>
         <div className="listen-player">
           <button
             type="button"
             className="listen-play"
-            aria-label={playing === null ? "播放整段" : "停止"}
+            aria-label={
+              playing === null ? (focus < 0 ? "播放整段" : "播放原句") : "停止"
+            }
             onClick={() => {
               if (playing !== null) return onStop();
-              setPlays((value) => value + 1);
-              void onPlay();
+              setInterrupted(false);
+              void onPlay(focus).then((completed) => {
+                if (completed) setPlays((value) => value + 1);
+                else setInterrupted(true);
+              });
             }}
           >
             {playing === null ? (
@@ -898,51 +1222,76 @@ function BlindStep({
         </div>
       </section>
 
-      <section className="lq-card" aria-label="大意题">
-        {episode.questions.map((question, qi) => (
-          <fieldset
-            key={qi}
-            className="lq-question"
-            disabled={submitted || plays === 0}
-          >
-            <legend>
-              {qi + 1}. {(english && question.promptEn) || question.promptZh}
-            </legend>
-            {[...orders[qi], -1].map((oi) => {
-              const option =
-                oi < 0
-                  ? "没听懂"
-                  : (english && question.optionsEn?.[oi]) ||
-                    question.options[oi];
-              return (
-                <label
-                  key={oi}
-                  className={
-                    submitted && oi === question.answer
-                      ? "is-right"
-                      : submitted && answers[qi] === oi
-                        ? "is-wrong"
-                        : undefined
-                  }
-                >
-                  <input
-                    type="radio"
-                    name={`blind-${qi}`}
-                    checked={answers[qi] === oi}
-                    onChange={() =>
-                      setAnswers((list) =>
-                        list.map((value, index) => (index === qi ? oi : value)),
-                      )
-                    }
-                  />
-                  {option}
-                </label>
-              );
-            })}
-            {submitted && <p className="lq-note">{question.whyZh}</p>}
-          </fieldset>
-        ))}
-        {plays === 0 && <p className="lq-note">先听一遍，再回答。</p>}
+      <section className="lq-card listen-questions" aria-label="大意题">
+        {indices.map((qi) => {
+          const question = episode.questions[qi];
+          const wrong = answers[qi] !== question.answer;
+          const line = questionLine(episode, question);
+          return (
+            <div key={qi}>
+              <fieldset
+                className="lq-question"
+                disabled={submitted || plays === 0}
+              >
+                <legend>
+                  {qi + 1}.{" "}
+                  {(english && question.promptEn) || question.promptZh}
+                </legend>
+                {[...orders[qi], -1].map((oi) => {
+                  const option =
+                    oi < 0
+                      ? "没听懂"
+                      : (english && question.optionsEn?.[oi]) ||
+                        question.options[oi];
+                  return (
+                    <label
+                      key={oi}
+                      className={
+                        submitted && oi === question.answer
+                          ? "is-right"
+                          : submitted && answers[qi] === oi
+                            ? "is-wrong"
+                            : undefined
+                      }
+                    >
+                      <input
+                        type="radio"
+                        name={`blind-${qi}`}
+                        checked={answers[qi] === oi}
+                        onChange={() =>
+                          setAnswers((list) =>
+                            list.map((value, index) =>
+                              index === qi ? oi : value,
+                            ),
+                          )
+                        }
+                      />
+                      {option}
+                    </label>
+                  );
+                })}
+              </fieldset>
+              {submitted && (
+                <Explanation
+                  question={question}
+                  wrong={wrong}
+                  line={line}
+                  scheduled
+                  onReplay={onReplay}
+                />
+              )}
+            </div>
+          );
+        })}
+        {plays === 0 && (
+          <p className="lq-note" role="status">
+            {interrupted
+              ? "刚才没听完，请重新完整播放一遍。"
+              : focus < 0
+                ? "听完整段后再回答。"
+                : "听完这句话后再回答。"}
+          </p>
+        )}
         {!first && !submitted && (
           <p className="lq-note">
             这一集以前听过，这次的答案不再计入盲听记录。
@@ -953,14 +1302,17 @@ function BlindStep({
             <button
               type="button"
               className="lq-primary"
-              disabled={plays === 0 || answers.some((value) => value === null)}
+              disabled={
+                plays === 0 || indices.some((qi) => answers[qi] === null)
+              }
               onClick={() => {
+                onStop();
                 setSubmitted(true);
                 onAnswered(
                   plays,
-                  episode.questions.filter(
-                    (question, index) => answers[index] === question.answer,
-                  ).length,
+                  indices.filter(
+                    (qi) => answers[qi] !== episode.questions[qi].answer,
+                  ),
                 );
               }}
             >
@@ -968,7 +1320,7 @@ function BlindStep({
             </button>
           ) : (
             <button type="button" className="lq-primary" onClick={onNext}>
-              进入精听
+              {reviewIndex === undefined ? "进入精听" : "返回小结"}
             </button>
           )}
         </div>
@@ -978,6 +1330,7 @@ function BlindStep({
 }
 
 function StudyStep({
+  reviews,
   episode,
   nameOf,
   playing,
@@ -990,6 +1343,7 @@ function StudyStep({
   onNext,
 }: {
   episode: ListenEpisode;
+  reviews: ListenReview[];
   nameOf: (who: string) => string;
   playing: number | null;
   speed: React.ReactNode;
@@ -997,21 +1351,39 @@ function StudyStep({
   onPlay: (indexes: number[]) => void;
   onStop: () => void;
   onAid: (aid: "reveal" | "lookup") => void;
-  onStar: (rank: number) => void;
+  onStar: (word: VocabWord, line: number) => void;
   onNext: () => void;
 }) {
   const [shown, setShown] = useState<Set<number>>(new Set());
   const [translated, setTranslated] = useState<Set<number>>(new Set());
-  const [pick, setPick] = useState<{
+  const [selection, setPick] = useState<{
+    line: number;
     text: string;
     gloss: string | null;
-    word: VocabWord | null;
+    token: string;
   } | null>(null);
   const english = useSupport() === "en";
   const [sheetZh, setSheetZh] = useState(false);
-  const lookup = useRef<((text: string) => VocabWord | null) | null>(null);
+  const [lookup, setLookup] = useState<
+    ((text: string) => VocabWord | null) | null
+  >(null);
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const pick = selection && {
+    ...selection,
+    word: lookup?.(selection.token) ?? null,
+  };
   useEffect(() => {
-    void loadLookup().then((find) => (lookup.current = find));
+    let active = true;
+    void loadLookup()
+      .then((find) => {
+        if (active) setLookup(() => find);
+      })
+      .catch(() => {
+        if (active) setLookupFailed(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const reveal = (index: number) => {
@@ -1066,21 +1438,23 @@ function StudyStep({
                 (item) => ti >= item.start && ti < item.end,
               );
               parts.push(
-                <span
+                <button
+                  type="button"
                   key={ti}
                   className={`listen-word${span ? " has-gloss" : ""}`}
                   onClick={() => {
                     onAid("lookup");
                     setSheetZh(false);
                     setPick({
+                      line: index,
                       text: span ? span.entry.term : token.text,
                       gloss: span ? span.entry.zh : null,
-                      word: lookup.current?.(token.text) ?? null,
+                      token: token.text,
                     });
                   }}
                 >
                   {token.text}
-                </span>,
+                </button>,
               );
               cursor = token.end;
             });
@@ -1161,9 +1535,19 @@ function StudyStep({
               <span>
                 {pick.gloss ??
                   pick.word?.zh ??
-                  "不在核心词汇和学术词里，本集词表也没有收录。"}
+                  (lookupFailed
+                    ? "词表加载失败，请联网后重新进入精听。"
+                    : lookup
+                      ? "不在核心词汇和学术词里，本集词表也没有收录。"
+                      : "正在查词…")}
               </span>
             )}
+            {pick.word &&
+              progress.vocab?.book.includes(pick.word.rank) &&
+              reviews.some(
+                (item) =>
+                  item.kind === "word" && item.index === pick.word?.rank,
+              ) && <small>已加入本集复习清单</small>}
           </div>
           <div className="lq-sheet-actions">
             {pick.word && (
@@ -1173,7 +1557,7 @@ function StudyStep({
                 aria-pressed={(progress.vocab?.book ?? []).includes(
                   pick.word.rank,
                 )}
-                onClick={() => onStar(pick.word!.rank)}
+                onClick={() => onStar(pick.word!, pick.line)}
               >
                 <Star
                   size={15}
@@ -1213,14 +1597,18 @@ const clean = (value: string) =>
 
 function DictationStep({
   episode,
+  reviewIndex,
+  onResult,
   onPlay,
   onFinish,
 }: {
   episode: ListenEpisode;
+  reviewIndex?: number;
+  onResult: (index: number, label: string, ok: boolean) => void;
   onPlay: (line: number, slow: boolean) => void;
   onFinish: (firstTry: number, shown: number) => void;
 }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(reviewIndex ?? 0);
   const [values, setValues] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -1228,6 +1616,7 @@ function DictationStep({
   const tally = useRef({ firstTry: 0, shown: 0 });
   const item = episode.dictation[index];
   const line = episode.lines[item.line];
+  const label = `第 ${item.line + 1} 句 · ${line.zh}`;
 
   useEffect(() => {
     onPlay(item.line, false);
@@ -1251,6 +1640,7 @@ function DictationStep({
             className={`listen-blank${checked ? (correct(token.text) ? " is-right" : " is-wrong") : ""}`}
             style={{ width: `${Math.max(4, token.text.length + 2)}ch` }}
             aria-label={`第 ${item.blanks.indexOf(token.text) + 1} 个空`}
+            aria-invalid={checked && !correct(token.text)}
             value={values[token.text] ?? ""}
             autoCapitalize="none"
             autoCorrect="off"
@@ -1275,7 +1665,7 @@ function DictationStep({
 
   const done = (checked && allRight) || revealed;
   const next = () => {
-    if (index + 1 < episode.dictation.length) {
+    if (reviewIndex === undefined && index + 1 < episode.dictation.length) {
       setIndex(index + 1);
       setValues({});
       setChecked(false);
@@ -1311,7 +1701,11 @@ function DictationStep({
       {done && <p className="listen-zh">{line.zh}</p>}
       {checked && !allRight && !revealed && (
         <p className="lq-note" role="status">
-          标橙色的还不对，再听一遍试试。
+          第{" "}
+          {item.blanks
+            .flatMap((word, i) => (correct(word) ? [] : [i + 1]))
+            .join("、")}{" "}
+          个空还不对。试试慢速重听，这句已加入明天的练习。
         </p>
       )}
       <div className="lq-actions">
@@ -1326,8 +1720,10 @@ function DictationStep({
               onClick={() => {
                 tries.current += 1;
                 setChecked(true);
-                if (item.blanks.every(correct) && tries.current === 1)
-                  tally.current.firstTry += 1;
+                if (tries.current === 1) {
+                  if (allRight) tally.current.firstTry += 1;
+                  onResult(index, label, allRight);
+                }
               }}
             >
               检查
@@ -1337,6 +1733,7 @@ function DictationStep({
               className="lq-secondary"
               onClick={() => {
                 tally.current.shown += 1;
+                if (tries.current === 0) onResult(index, label, false);
                 setRevealed(true);
               }}
             >
@@ -1345,7 +1742,11 @@ function DictationStep({
           </>
         ) : (
           <button type="button" className="lq-primary" onClick={next}>
-            {index + 1 < episode.dictation.length ? "下一句" : "去练句型"}
+            {reviewIndex !== undefined
+              ? "返回小结"
+              : index + 1 < episode.dictation.length
+                ? "下一句"
+                : "去练句型"}
           </button>
         )}
       </div>

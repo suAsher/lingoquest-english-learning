@@ -2,91 +2,280 @@ require("./polyfill");
 const core = require("./core");
 const api = require("./api");
 
-/** Without an account the record lives on this phone, in the same format the server keeps. */
 const GUEST = "lq.guest";
-let cache = null;
-
+const PATH = "/api/me/progress";
+const SIGN_IN = "登录状态已变化，请重新登录原账号同步。";
+const STORAGE = "本机暂时无法保存，请勿退出。清理存储空间后重试。";
+const UPGRADE = "已保存在本机，云端版本暂不支持完整同步，请更新后重试。";
+let active = null;
 const isGuest = () => !api.session().token;
 
 function readGuest() {
   const raw = wx.getStorageSync(GUEST);
-  try {
-    return raw ? core.parseProgress(raw) : core.createInitialProgress();
-  } catch (error) {
-    return core.createInitialProgress();
-  }
+  return raw ? core.parseProgress(raw) : core.createInitialProgress();
 }
 
-/** The learning record: the account's (as the web app stores it) or this phone's guest record. */
-async function load(force = false) {
-  if (isGuest()) return { revision: 0, progress: readGuest(), guest: true };
-  if (cache && !force) return cache;
-  const data = await api.request("/api/me/progress");
-  const progress = data.progress
-    ? core.parseProgress(JSON.stringify(data.progress))
-    : core.createInitialProgress();
-  cache = { revision: data.revision, progress };
-  return cache;
+// A page keeps this handle, never a token in page data. Late callbacks cannot switch owners.
+function open() {
+  const { token, user } = api.session();
+  const id = token ? user && user.id : "";
+  if (token && !id) throw new Error(SIGN_IN);
+  if (active && active.id === id && active.token === token) return active;
+  const key = id && "lq.pending." + id;
+  const queued = key && wx.getStorageSync(key);
+  if (queued && !Array.isArray(queued.ops)) throw new Error("待同步记录无法读取，原记录已保留。");
+  active = {
+    id, token, key, ops: queued ? queued.ops : [], sent: queued && queued.sent,
+    cloud: null, listeners: new Set(), flight: null, saveError: "",
+  };
+  return active;
 }
 
-/**
- * Applies a pure change and saves it. With an account the server's revision check applies:
- * if the web app saved in the meantime, the change is replayed on the newer record.
- */
-async function update(change) {
-  if (isGuest()) {
-    const json = core.serializeProgress(change(readGuest()));
-    wx.setStorageSync(GUEST, json);
-    return { revision: 0, progress: core.parseProgress(json), guest: true };
-  }
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const current = await load(attempt > 0);
-    const next = JSON.parse(core.serializeProgress(change(current.progress)));
-    try {
-      const saved = await api.request("/api/me/progress", {
-        method: "PUT",
-        data: { expectedRevision: current.revision, progress: next },
-      });
-      cache = { revision: saved.revision, progress: core.parseProgress(JSON.stringify(next)) };
-      return cache;
-    } catch (error) {
-      if (error.status !== 409) throw error;
-      cache = null;
+function check(store) {
+  const { token, user } = api.session();
+  if (active !== store || store.token !== token || (token && (!user || store.id !== user.id)))
+    throw new Error(SIGN_IN);
+}
+
+function status(store) {
+  return { saving: Boolean(store.flight), pending: store.ops.length > 0 || Boolean(store.dirty), saveError: store.saveError };
+}
+
+function watch(store, callback) {
+  store.listeners.add(callback);
+  callback(status(store));
+  return () => store.listeners.delete(callback);
+}
+
+function notify(store) {
+  for (const callback of store.listeners) callback(status(store));
+}
+
+// Replay the original learning days and timestamps, even when retrying tomorrow.
+function apply(progress, ops) {
+  const next = { ...progress };
+  for (const op of ops) {
+    if (op.t === "listen") next.listen = core.applyListenEvent(next.listen, op.event, op.now);
+    else if (op.t === "reader") next.reader = core.applyReaderEvent(next.reader, op.event, op.now);
+    else if (op.t === "starter") next.starter = core.applyStarterEvent(next.starter, op.event);
+    else {
+      const state = next.vocab || core.createVocabState();
+      if (op.t === "intro") next.vocab = core.introduce(state, op.rank, op.day);
+      else if (op.t === "known") next.vocab = core.markKnown(state, op.rank, op.day);
+      else if (op.t === "answer") next.vocab = core.answer(state, op.rank, op.correct, op.day);
+      else if (op.t === "placement") next.vocab = core.recordPlacement(state, op.result);
+      else if (op.t === "book") {
+        next.vocab = state.book.includes(op.rank) === op.value ? state : core.toggleBook(state, op.rank, op.day);
+        if (!op.value && next.listen) next.listen = core.removeWordReviews(next.listen, op.rank);
+      } else throw new Error("请升级小程序后同步学习记录。");
     }
   }
-  throw new Error("学习记录正在别处更新，请稍后再试");
+  return next;
+}
+
+function persist(store) {
+  try {
+    if (!store.id) {
+      wx.setStorageSync(GUEST, core.serializeProgress(apply(readGuest(), store.ops)));
+      store.ops = [];
+    } else if (store.ops.length) {
+      wx.setStorageSync(store.key, { ops: store.ops, sent: store.sent || null });
+    } else wx.removeStorageSync(store.key);
+    store.dirty = false;
+  } catch (error) {
+    store.dirty = true;
+    throw new Error(STORAGE);
+  }
+}
+
+// Write before the page advances. Upload batching never leaves answers only in page memory.
+function record(store, ops) {
+  try {
+    check(store);
+    const now = new Date().toISOString();
+    store.ops.push(...ops.map((op) => ({ now, ...op })));
+    persist(store);
+    if (store.saveError === STORAGE) store.saveError = "";
+  } catch (error) {
+    store.saveError = error.message;
+    notify(store);
+    return false;
+  }
+  notify(store);
+  return true;
+}
+
+// A compact read-only fallback for offline relaunch. It must never be sent as a full record.
+function remember(store, data) {
+  check(store);
+  const progress = data.progress ? core.parseProgress(JSON.stringify(data.progress)) : core.createInitialProgress();
+  if (store.cloud && store.cloud.revision > data.revision) return store.cloud;
+  store.cloud = { revision: data.revision, progress, requestRevision: data.requestRevision, syncVersion: data.syncVersion };
+  const { vocab, listen, reader, starter } = progress;
+  try {
+    wx.setStorageSync("lq.study." + store.id, JSON.stringify({ vocab, listen, reader, starter }));
+  } catch (error) {
+    // Space for pending actions takes priority over this optional cache.
+  }
+  return store.cloud;
+}
+
+async function fetchCloud(store, requestId) {
+  check(store);
+  const path = PATH + "?sync=1" + (requestId ? "&requestId=" + encodeURIComponent(requestId) : "");
+  return remember(store, await api.request(path));
+}
+
+async function upload(store, current, progress, requestId) {
+  if (current.syncVersion !== 1) throw new Error(UPGRADE);
+  const saved = await api.request(PATH, {
+    method: "PUT", data: { requestId, requireExact: true, expectedRevision: current.revision, progress },
+  });
+  const result = remember(store, { ...saved, syncVersion: 1 });
+  if (result.revision === current.revision + 1 && JSON.stringify(result.progress) !== JSON.stringify(progress))
+    throw new Error(UPGRADE);
+  return result;
+}
+
+// After a receipt expires, compare just the records touched by the interrupted batch.
+function fingerprint(progress, ops) {
+  const changed = {};
+  for (const op of ops) {
+    if (op.t === "listen") changed[op.event.id] = progress.listen && progress.listen.episodes[op.event.id];
+    else if (op.t === "reader") changed["reader." + op.event.id] = progress.reader && progress.reader.passages[op.event.id];
+    else if (op.t === "starter") changed.starter = progress.starter;
+    else if (op.t === "book") changed["book." + op.rank] = progress.vocab && progress.vocab.book.includes(op.rank);
+    else if (op.t === "placement") changed.placements = progress.vocab && progress.vocab.placements;
+    else changed[op.rank] = progress.vocab && progress.vocab.cards[op.rank];
+  }
+  return JSON.stringify(changed);
+}
+
+async function drain(store) {
+  check(store);
+  if (!store.id) return persist(store);
+  let conflicts = 0;
+  let current = store.cloud;
+  while (store.ops.length) {
+    const sent = store.sent;
+    if (!current || current.syncVersion !== 1 || sent) current = await fetchCloud(store, sent && sent.id);
+    check(store);
+    if (current.syncVersion !== 1) throw new Error(UPGRADE);
+    if (sent && current.revision > sent.revision &&
+        (current.requestRevision === sent.revision + 1 ||
+         (current.requestRevision == null &&
+          fingerprint(current.progress, store.ops.slice(0, sent.count)) === sent.fingerprint))) {
+      store.ops.splice(0, sent.count);
+    } else {
+      // Preserve a request's exact batch on retry. Answers appended during flight are separate.
+      const repeat = sent && sent.id && sent.revision === current.revision;
+      const ops = store.ops.slice(0, repeat ? sent.count : store.ops.length);
+      const progress = JSON.parse(core.serializeProgress(apply(current.progress, ops)));
+      const requestId = repeat ? sent.id : api.uuid();
+      store.sent = { id: requestId, revision: current.revision, count: ops.length, fingerprint: fingerprint(progress, ops) };
+      persist(store);
+      try {
+        current = await upload(store, current, progress, requestId);
+      } catch (error) {
+        if (error.code !== "PROGRESS_CONFLICT" || ++conflicts >= 3) throw error;
+        // A delayed first attempt could have reached the server during this retry.
+        // Check its receipt before rebasing on the new revision.
+        continue;
+      }
+      store.ops.splice(0, ops.length);
+    }
+    store.sent = null;
+    persist(store);
+  }
+}
+
+// Exactly one uploader per session. Extra actions can be appended while a PUT is in flight.
+function retry(store) {
+  try {
+    store = store || open();
+    check(store);
+  } catch (error) {
+    if (store) {
+      store.saveError = SIGN_IN;
+      notify(store);
+    }
+    return Promise.resolve(false);
+  }
+  if (store.flight) return store.flight;
+  if (!store.ops.length && !store.dirty) return Promise.resolve(!store.saveError);
+  store.flight = Promise.resolve().then(async () => {
+    try {
+      check(store);
+      if (store.dirty) persist(store);
+      while (store.ops.length) await drain(store);
+      check(store);
+      store.saveError = "";
+    } catch (error) {
+      store.saveError = error.status === 401 || error.code === "ACCOUNT_CHANGED" || error.message === SIGN_IN
+        ? SIGN_IN
+        : error.message === UPGRADE || error.code === "PROGRESS_UNSUPPORTED" ? UPGRADE
+        : store.dirty || error.message === STORAGE ? STORAGE
+        : error.status ? "已保存在本机，尚未同步。" + error.message
+        : "已保存在本机，尚未同步。联网后会自动重试。";
+    }
+    store.flight = null;
+    notify(store);
+    return !store.saveError;
+  });
+  notify(store);
+  return store.flight;
+}
+
+// WeChat may signal a reconnection before the old request reports its timeout.
+function reconnect() {
+  const store = active;
+  if (!store || !store.flight) return retry();
+  return store.flight.then((ok) => ok || (active === store && retry(store)));
+}
+
+async function load(force = false, store = open()) {
+  check(store);
+  const visible = () => store.ops.filter((op) => op.t !== "listen" || op.event.type !== "done");
+  if (!store.id) return { revision: 0, progress: apply(readGuest(), visible()), guest: true };
+  if (store.ops.length) await retry(store);
+  else if (!store.cloud || force) {
+    try {
+      await fetchCloud(store);
+    } catch (error) {
+      if (error.status || (!store.cloud && !wx.getStorageSync("lq.study." + store.id))) throw error;
+    }
+  }
+  check(store);
+  const fallback = !store.cloud && wx.getStorageSync("lq.study." + store.id);
+  if (!store.cloud && !fallback) throw new Error("请联网加载学习记录，待同步记录已保留。");
+  const base = store.cloud ? store.cloud.progress : { ...core.createInitialProgress(), ...JSON.parse(fallback) };
+  // A pending finish must not mark the episode complete on Today or unlock the next one.
+  return { revision: store.cloud ? store.cloud.revision : 0, progress: apply(base, visible()) };
 }
 
 const studied = (record) =>
-  Object.keys((record.vocab && record.vocab.cards) || {}).length +
-  Object.keys((record.listen && record.listen.episodes) || {}).length;
+  Object.keys((record.vocab && record.vocab.cards) || {}).length ||
+  Object.keys((record.listen && record.listen.episodes) || {}).length ||
+  Object.keys((record.reader && record.reader.passages) || {}).length ||
+  record.starter || (record.vocab && (record.vocab.placements.length || record.vocab.book.length));
 
-/**
- * Right after signing in: a new account takes over what was learned as a guest. An account
- * that already has records keeps them, and the guest record stays on the phone untouched.
- */
+// A first sign-in can adopt guest work. Never replace concurrent or pending account work.
 async function adoptGuest() {
-  const raw = wx.getStorageSync(GUEST);
-  if (!raw || isGuest()) return "none";
+  const store = open();
+  if (!store.id || !wx.getStorageSync(GUEST)) return "none";
   const guest = readGuest();
-  if (!studied(guest)) {
-    wx.removeStorageSync(GUEST);
-    return "none";
-  }
-  cache = null;
-  const cloud = await load(true);
-  if (studied(cloud.progress)) return "kept";
-  await update((record) => ({
-    ...record,
-    ...(guest.vocab ? { vocab: guest.vocab } : {}),
-    ...(guest.listen ? { listen: guest.listen } : {}),
-  }));
+  if (!studied(guest)) return "none";
+  if (store.ops.length) return "kept";
+  const cloud = await fetchCloud(store);
+  check(store);
+  if (store.ops.length || studied(cloud.progress)) return "kept";
+  const progress = { ...cloud.progress };
+  for (const key of ["vocab", "listen", "reader", "starter"]) if (guest[key]) progress[key] = guest[key];
+  await upload(store, cloud, JSON.parse(core.serializeProgress(progress)), api.uuid());
   wx.removeStorageSync(GUEST);
   return "adopted";
 }
 
-const reset = () => {
-  cache = null;
-};
+const reset = () => { active = null; };
 
-module.exports = { load, update, reset, adoptGuest, isGuest, today: () => core.localDate() };
+module.exports = { open, watch, load, record, retry, reconnect, reset, adoptGuest, isGuest, today: () => core.localDate() };

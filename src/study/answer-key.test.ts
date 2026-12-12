@@ -4,6 +4,19 @@ import { answerKey } from "./answer-key";
 const same = (a: string, b: string) => expect(answerKey(a)).toBe(answerKey(b));
 
 describe("answer key", () => {
+  it("accepts natural requests for water while preserving the object and speaker", () => {
+    const model = "Could I have some water, please?";
+    same(model, "May I have a glass of water, please?");
+    same(model, "Can I get some water?");
+    same(model, "Could I please get a cup of water?");
+    for (const other of [
+      "May I have some juice?",
+      "May I not have water?",
+      "Can you have some water?",
+      "Can I get two glasses of water?",
+    ])
+      expect(answerKey(other)).not.toBe(answerKey(model));
+  });
   it("treats contractions, please and quantity words as the same sentence", () => {
     same(
       "I would like orange juice, please.",

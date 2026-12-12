@@ -354,3 +354,19 @@
 .reader-head {
   margin-bottom: 14px;
 }
+
+@media (max-width: 550px) {
+  .reader-studio .lq-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .reader-studio .lq-steps button {
+    padding: 0 2px;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .reader-studio .lq-steps button span {
+    display: none;
+  }
+}

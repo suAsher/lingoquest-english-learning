@@ -1,0 +1,281 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import test from "node:test";
+
+const require = createRequire(import.meta.url);
+const core = require("../../miniprogram/lib/core");
+const progress = require("../../miniprogram/lib/progress");
+const event = (dataset) => ({ currentTarget: { dataset } });
+
+async function setup(t) {
+  const cache = new Map([["lq.minutes", 5]]);
+  const navigations = [];
+  const audio = {
+    play() {},
+    stop() {},
+    offEnded() {},
+    offError() {},
+    onEnded() {},
+    onError() {},
+  };
+  globalThis.wx = {
+    getStorageSync: (key) => structuredClone(cache.get(key) ?? ""),
+    setStorageSync: (key, value) => cache.set(key, structuredClone(value)),
+    removeStorageSync: (key) => cache.delete(key),
+    createInnerAudioContext: () => audio,
+    switchTab: ({ url }) => navigations.push(url),
+    navigateTo: ({ url }) => navigations.push(url),
+    showToast() {},
+    request: ({ success }) =>
+      success({
+        statusCode: 200,
+        data: JSON.parse(
+          readFileSync(
+            new URL("../../src/vocab/data/words.json", import.meta.url),
+            "utf8",
+          ),
+        ),
+      }),
+  };
+  const page = loadPage("vocab");
+  t.after(() => {
+    page.onUnload();
+    delete globalThis.wx;
+    delete globalThis.Page;
+  });
+  await page.start();
+  assert.equal(page.data.error, "");
+  return { page, cache, navigations };
+}
+
+function loadPage(name) {
+  let definition;
+  globalThis.Page = (page) => {
+    definition = page;
+  };
+  const filename = require.resolve(`../../miniprogram/pages/${name}/index.js`);
+  delete require.cache[filename];
+  require(filename);
+  return {
+    ...definition,
+    data: structuredClone(definition.data),
+    setData(patch) {
+      Object.assign(this.data, patch);
+    },
+  };
+}
+
+test("Today opens the saved test, Me opens the word book, and un-starring clears its reminder", async (t) => {
+  const { page, navigations } = await setup(t);
+  page.toggleBook(event({ rank: 1 }));
+  const today = loadPage("today");
+  await today.refresh();
+  assert.equal(today.data.error, "");
+  assert.equal(today.data.vocab.known, 0);
+  assert.match(today.data.vocab.forecast, /含 1 个生词本收藏/);
+  const me = loadPage("me");
+  await me.onShow();
+  assert.equal(me.data.bookCount, 1);
+  me.book();
+  await page.start();
+  assert.equal(page.data.bookRows[0].word, "the");
+  page.toggleBook(event({ rank: 1 }));
+  assert.equal(page.data.bookRows.length, 0);
+  await page.closeBook();
+  today.placement();
+  await page.start();
+  page.beginPlacement();
+  page.pickPlacement(event({ id: -1 }));
+  page.pausePlacement();
+  await today.refresh();
+  assert.equal(today.data.draft, 1);
+  assert.equal(today.data.vocab.forecast, "");
+  today.placement();
+  await page.start();
+  assert.equal(page.data.placement.number, 2);
+  assert.deepEqual(navigations, Array(3).fill("/pages/vocab/index"));
+  today.onUnload();
+});
+
+test("an episode star keeps one original sentence review until removed in the word book", async (t) => {
+  const { page, cache, navigations } = await setup(t);
+  const rank = 2078;
+  const listen = core.applyListenEvent(undefined, {
+    type: "review",
+    kind: "word",
+    id: "work-1",
+    line: 3,
+    index: rank,
+    label: "nervous",
+    due: core.addDays(progress.today(), 1),
+  });
+  const vocab = core.toggleBook(core.createVocabState(), rank);
+  cache.set(
+    "lq.guest",
+    core.serializeProgress({ ...core.createInitialProgress(), listen, vocab }),
+  );
+  const today = loadPage("today");
+  await today.refresh();
+  assert.equal(today.data.reviews.length, 1);
+  assert.equal(today.data.reviews[0].when, "明天");
+  assert.equal(today.data.vocab.forecast, "");
+  today.review(event({ index: 0 }));
+  assert.deepEqual(navigations, [
+    "/pages/episode/index?id=work-1&review=word&index=2078",
+  ]);
+  await page.start();
+  page.openBook();
+  assert.match(page.data.bookRows[0].reminder, /原句重听/);
+  page.toggleBook(event({ rank }));
+  await today.refresh();
+  assert.equal(today.data.reviews.length, 0);
+  today.onUnload();
+});
+
+test("a self-report uses one slot, a correction never changes the first attempt", async (t) => {
+  const { page, navigations } = await setup(t);
+  page.learn(event({ known: "1" }));
+  for (let i = 0; i < 4; i++) page.learn(event({ known: "0" }));
+  assert.equal(page.data.current.word.word, "be");
+  page.pick(event({ rank: -1 }));
+  assert.equal(page.data.current.right, false);
+  assert.equal(page.data.current.unknown, true);
+  page.next();
+  for (let i = 0; i < 3; i++) {
+    page.pick(event({ rank: page.data.current.rank }));
+    page.next();
+  }
+  assert.equal(page.data.current.retry, true);
+  page.pick(event({ rank: -1 }));
+  page.next();
+  page.pick(event({ rank: 2 }));
+  page.next();
+  const result = page.data.summary;
+  assert.equal(result.fresh, 4);
+  assert.equal(result.known, 1);
+  assert.equal(result.correct, 3);
+  assert.equal(result.answered, 4);
+  assert.equal(result.recovered, 1);
+  assert.equal(result.retries, 2);
+  assert.deepEqual(
+    result.missed.map((word) => word.word),
+    ["be"],
+  );
+  assert.match(result.preview, /明天复习 4 个词/);
+  const { progress: saved } = await progress.load();
+  assert.equal(saved.vocab.cards[1].pending, true);
+  assert.equal(saved.vocab.cards[2].l, 1);
+  assert.deepEqual(saved.vocab.log[progress.today()], {
+    n: 4,
+    r: 4,
+    c: 3,
+    k: 1,
+  });
+  await page.start();
+  assert.equal(page.data.done, true);
+  assert.equal(page.data.queue.length, 0);
+  page.listen();
+  assert.deepEqual(navigations, ["/pages/listen/index"]);
+});
+
+test("pauses and resumes the 58-question test including a sentence in progress", async (t) => {
+  const { page, cache } = await setup(t);
+  cache.set("lq.startPlacement", true);
+  await page.start();
+  assert.equal(page.data.placement.phase, "intro");
+  page.beginPlacement();
+  const skip = () => page.pickPlacement(event({ id: -1 }));
+  skip();
+  page.pausePlacement();
+  assert.match(page.data.placementLabel, /已答 1\/58/);
+  await page.start();
+  page.openPlacement();
+  assert.equal(page.data.placement.number, 2);
+  for (let i = 1; i < 24; i++) skip();
+  for (let i = 0; i < 24; i++)
+    page.pickPlacement(event({ id: page.sample.sight[i] }));
+  for (let i = 0; i < 4; i++) skip();
+  page.toggleToken(event({ id: 0 }));
+  page.pausePlacement();
+  await page.start();
+  page.openPlacement();
+  assert.equal(page.data.placement.board.built[0].text, "My");
+  for (const id of [1, 2, 3]) page.toggleToken(event({ id }));
+  page.pickPlacement(event({ id: 0 }));
+  for (let i = 0; i < 5; i++) skip();
+  assert.equal(page.data.placement.result.sentences.correct, 1);
+  page.pausePlacement();
+  page.openPlacement();
+  assert.equal(page.data.placement.result.startRank, 2001);
+  const save = wx.setStorageSync;
+  wx.setStorageSync = () => {
+    throw new Error("full");
+  };
+  await page.applyPlacement();
+  assert.equal(page.data.placement.phase, "result");
+  assert.equal(cache.has(core.placementDraftKey()), true);
+  wx.setStorageSync = save;
+  await page.applyPlacement();
+  assert.equal(page.data.current.rank, 2001);
+  const { progress: saved } = await progress.load();
+  assert.equal(saved.vocab.placements.length, 1);
+  assert.equal(saved.vocab.startRank, 2001);
+  assert.equal(cache.has(core.placementDraftKey()), false);
+});
+
+test("runs due listening and sentence reviews before new words", async (t) => {
+  const { page, cache } = await setup(t);
+  const today = progress.today();
+  const vocab = {
+    ...core.createVocabState(),
+    cards: { 1: { s: 5, d: today, l: 0 }, 2: { s: 2, d: today, l: 0 } },
+  };
+  cache.set(
+    "lq.guest",
+    core.serializeProgress({ ...core.createInitialProgress(), vocab }),
+  );
+  await page.start();
+  assert.equal(page.data.current.kind, "build");
+  for (const id of [0, 1, 2, 3]) page.toggleToken(event({ id }));
+  page.pick(event({ rank: 0 }));
+  assert.equal(page.data.current.right, true);
+  page.next();
+  assert.equal(page.data.current.kind, "sound");
+  page.pick(event({ rank: 2 }));
+  page.next();
+  assert.equal(page.data.current.type, "intro");
+});
+
+test("starting the day goes straight to yesterday's misses and stars", async (t) => {
+  const { page, cache } = await setup(t);
+  const yesterday = core.addDays(progress.today(), -1);
+  let vocab = core.createVocabState();
+  for (const rank of [1, 3, 44])
+    vocab = core.answer(
+      core.introduce(vocab, rank, yesterday),
+      rank,
+      rank !== 44,
+      yesterday,
+    );
+  vocab = core.toggleBook(vocab, 3, yesterday);
+  assert.equal(
+    core.studyToday(
+      { ...core.createInitialProgress(), vocab },
+      progress.today(),
+      5,
+    ).vocab.priority,
+    2,
+  );
+  cache.set(
+    "lq.guest",
+    core.serializeProgress({ ...core.createInitialProgress(), vocab }),
+  );
+  await page.start();
+  assert.equal(page.data.current.rank, 44);
+  assert.equal(page.data.current.label, "上次答错");
+  page.pick(event({ rank: 44 }));
+  page.next();
+  assert.equal(page.data.current.rank, 3);
+  assert.equal(page.data.current.label, "生词本复习");
+});

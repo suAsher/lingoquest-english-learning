@@ -1,11 +1,16 @@
 import { episodeId, isCheckId, isEpisodeId, listenCatalog } from "./catalog";
+import { MAX_BOOK, VOCAB_SIZE } from "../vocab/engine";
+import { addActivityDay, parseActivityDays } from "../learning/activity-dates";
 import {
   LISTEN_STEPS,
   type ListenCheckResult,
   type ListenEpisodeProgress,
+  type ListenReview,
   type ListenState,
   type ListenStep,
 } from "./types";
+
+export type { ListenReview } from "./types";
 
 export const MAX_CHECK_ATTEMPTS = 5;
 const INVALID = "听力记录格式无效，请保留备份后重试。";
@@ -36,6 +41,94 @@ function timestamp(value: unknown): string {
   )
     fail();
   return value;
+}
+
+function validDay(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    DAY.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value
+  );
+}
+
+type ReviewItem = Omit<ListenReview, "id">;
+// All series share the same template: 2 gist, 3 dictations, 3 × 3 drills, 2 answers + retell.
+const LAST_INDEX = {
+  blind: 1,
+  dictation: 2,
+  pattern: 8,
+  speak: 2,
+  word: VOCAB_SIZE,
+};
+const MAX_REVIEWS = MAX_BOOK + 17;
+
+function parseReview(value: unknown): ReviewItem {
+  const item = object(value);
+  if (
+    typeof item.kind !== "string" ||
+    !Object.prototype.hasOwnProperty.call(LAST_INDEX, item.kind)
+  )
+    fail();
+  const kind = item.kind as ListenReview["kind"];
+  const index = count(item.index, LAST_INDEX[kind]);
+  if (
+    (kind === "word" && index === 0) ||
+    typeof item.label !== "string" ||
+    !item.label.trim() ||
+    item.label.length > 180 ||
+    !validDay(item.due)
+  )
+    fail();
+  return {
+    kind,
+    index,
+    label: item.label,
+    due: item.due,
+    ...(item.line === undefined ? {} : { line: count(item.line, 200) }),
+  };
+}
+
+export function listenReviews(
+  state: ListenState | undefined,
+  today: string,
+): ListenReview[] {
+  return Object.entries(state?.episodes ?? {})
+    .flatMap(([id, entry]) =>
+      (entry.reviews ?? [])
+        .filter((item) => item.due <= today)
+        .map((item) => ({ ...item, id })),
+    )
+    .sort((a, b) => a.due.localeCompare(b.due));
+}
+
+/** Removing a book entry cancels its reminders, without recording a learning day or a visit. */
+export function removeWordReviews(
+  state: ListenState | undefined,
+  rank: number,
+): ListenState | undefined {
+  if (!state) return state;
+  let episodes = state.episodes;
+  for (const [id, entry] of Object.entries(state.episodes)) {
+    if (!entry.reviews) continue;
+    const reviews = entry.reviews.filter(
+      (item) => item.kind !== "word" || item.index !== rank,
+    );
+    if (reviews.length === entry.reviews.length) continue;
+    if (episodes === state.episodes) episodes = { ...episodes };
+    episodes[id] = { ...entry };
+    if (reviews.length) episodes[id].reviews = reviews;
+    else delete episodes[id].reviews;
+  }
+  return episodes === state.episodes ? state : { ...state, episodes };
+}
+
+export function canFinishEpisode(entry?: ListenEpisodeProgress) {
+  return Boolean(
+    entry?.blind &&
+    entry.blind.plays > 0 &&
+    entry.blind.answered === LAST_INDEX.blind + 1,
+  );
 }
 
 function parseEpisode(value: unknown): ListenEpisodeProgress {
@@ -85,11 +178,18 @@ function parseEpisode(value: unknown): ListenEpisodeProgress {
   // "shadow" was a step of its own before 0.21; it now lives inside "speak".
   const step = raw.step === "shadow" ? "speak" : raw.step;
   if (!LISTEN_STEPS.includes(step as ListenStep)) fail();
+  if (raw.done !== null && !validDay(raw.done)) fail();
+  if (raw.skipped !== undefined && !validDay(raw.skipped)) fail();
+  if (raw.favorite !== undefined && typeof raw.favorite !== "boolean") fail();
+  const reviews = raw.reviews === undefined ? [] : raw.reviews;
+  if (!Array.isArray(reviews) || reviews.length > MAX_REVIEWS) fail();
+  const items = reviews.map(parseReview);
   if (
-    raw.done !== null &&
-    (typeof raw.done !== "string" || !DAY.test(raw.done))
+    new Set(items.map((item) => item.kind + item.index)).size !== items.length
   )
     fail();
+  const reviewDays =
+    raw.reviewDays === undefined ? [] : parseActivityDays(raw.reviewDays);
   return {
     openedAt: timestamp(raw.openedAt),
     lastAt: timestamp(raw.lastAt),
@@ -101,6 +201,10 @@ function parseEpisode(value: unknown): ListenEpisodeProgress {
     pattern,
     speak,
     done: raw.done as string | null,
+    ...(raw.skipped ? { skipped: raw.skipped } : {}),
+    ...(raw.favorite ? { favorite: true } : {}),
+    ...(items.length ? { reviews: items } : {}),
+    ...(reviewDays.length ? { reviewDays } : {}),
   };
 }
 
@@ -144,10 +248,18 @@ export const createListenState = (): ListenState => ({ episodes: {} });
 
 export type ListenEvent =
   | { type: "open"; id: string }
+  | { type: "skip"; id: string; day: string }
+  | { type: "favorite"; id: string; value: boolean }
+  | ({ type: "review"; day?: string } & ListenReview)
+  | ({ type: "reviewed"; day?: string } & Pick<
+      ListenReview,
+      "id" | "kind" | "index"
+    >)
   | { type: "step"; id: string; step: ListenStep }
   | {
       type: "blind";
       id: string;
+      day?: string;
       plays: number;
       answered: number;
       correct: number;
@@ -191,15 +303,48 @@ export function applyListenEvent(
     done: null,
   };
   let next = previous;
+  let reviewDay: string | undefined;
   switch (event.type) {
     case "open":
+      if (previous.skipped) {
+        next = { ...previous };
+        delete next.skipped;
+      }
       break;
+    case "skip":
+      if (previous.done || !validDay(event.day)) return base;
+      next = { ...previous, skipped: event.day };
+      break;
+    case "favorite":
+      next = { ...previous };
+      if (event.value) next.favorite = true;
+      else delete next.favorite;
+      break;
+    case "review":
+    case "reviewed": {
+      const reviews = previous.reviews ?? [];
+      const remaining = reviews.filter(
+        (item) => item.kind !== event.kind || item.index !== event.index,
+      );
+      if (remaining.length < reviews.length) reviewDay = event.day;
+      if (event.type === "review") {
+        if (remaining.length >= MAX_REVIEWS) return base;
+        remaining.push(parseReview(event));
+      } else if (remaining.length === reviews.length) return base;
+      next = { ...previous };
+      if (remaining.length) next.reviews = remaining;
+      else delete next.reviews;
+      break;
+    }
     case "step":
       next = { ...previous, step: event.step };
       break;
     case "blind":
       // Only the first blind attempt is kept: later ones are no longer "unseen".
-      if (!previous.blind)
+      if (event.plays < 1 || event.answered !== LAST_INDEX.blind + 1)
+        return base;
+      if (canFinishEpisode(previous)) reviewDay = event.day;
+      else
         next = {
           ...previous,
           blind: {
@@ -250,8 +395,14 @@ export function applyListenEvent(
       };
       break;
     case "done":
+      if (!canFinishEpisode(previous) || !validDay(event.day)) return base;
       next = { ...previous, step: "summary", done: previous.done ?? event.day };
+      delete next.skipped;
       break;
+  }
+  if (validDay(reviewDay)) {
+    const reviewDays = addActivityDay(previous.reviewDays, reviewDay);
+    next = { ...next, reviewDays };
   }
   return {
     ...base,
@@ -283,7 +434,7 @@ export function recordCheck(
 export function nextEpisodeId(state: ListenState | undefined): string | null {
   const episodes = state?.episodes ?? {};
   const unfinished = Object.entries(episodes)
-    .filter(([, entry]) => !entry.done)
+    .filter(([, entry]) => !entry.done && !entry.skipped)
     .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
   if (unfinished[0]) return unfinished[0][0];
   // Stay in the storyline touched most recently.
@@ -300,7 +451,7 @@ export function nextEpisodeId(state: ListenState | undefined): string | null {
       const id = episodeId(story.id, episode.n);
       if (!episodes[id]) return id;
     }
-  return null;
+  return Object.entries(episodes).find(([, entry]) => !entry.done)?.[0] ?? null;
 }
 
 export const doneCount = (state: ListenState | undefined, storyId?: string) =>

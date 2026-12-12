@@ -1,9 +1,18 @@
 require("./lib/polyfill");
 const api = require("./lib/api");
+const progress = require("./lib/progress");
 
 App({
   globalData: { config: null },
+  onShow() {
+    progress.retry();
+  },
   onLaunch() {
+    if (wx.onNetworkStatusChange) {
+      wx.onNetworkStatusChange(({ isConnected }) => {
+        if (isConnected) progress.reconnect();
+      });
+    }
     // Server switches (WeChat login, AI) are read once per launch; pages also cope without them.
     api
       .request("/api/config")

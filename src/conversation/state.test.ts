@@ -208,3 +208,25 @@ it("rejects altered active feedback and impossible recording references without 
     expect(() => parseConversationState(copy)).toThrow();
   }
 });
+it("keeps an old self-check when the same branch later becomes recognizable", () => {
+  let state = run(createConversationState(), {
+    type: "start",
+    scenarioId: "cafe",
+    kind: "practice",
+  });
+  const at = { sessionId: state.active!.id, nodeId: state.active!.nodeId };
+  const choices = getCurrentConversationTurn(state.active!)!.choices;
+  state = run(state, { ...at, type: "modality", value: "write" });
+  state = run(state, { ...at, type: "submit", value: "My own response" });
+  state = run(state, { ...at, type: "assess", choiceId: choices[0].id });
+  state.active!.feedback!.response = choices[0].accepted[0];
+  expect(parseConversationState(structuredClone(state))).toEqual(state);
+  const wrong = structuredClone(state);
+  wrong.active!.feedback!.response = choices[1].accepted[0];
+  expect(() => parseConversationState(wrong)).toThrow();
+  state = run(state, { ...at, type: "next" });
+  expect(state.active!.turns[0].source).toBe("self");
+  const copied = structuredClone(state);
+  copied.active!.turns[0].response = choices[1].accepted[0];
+  expect(() => parseConversationState(copied)).toThrow();
+});

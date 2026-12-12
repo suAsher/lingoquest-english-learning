@@ -1,0 +1,4 @@
+@import "../vocab/board.wxss";
+.h2 { margin-top: 16rpx; }
+.prompt { margin: 20rpx 0; font-size: 34rpx; overflow-wrap: anywhere; }
+.answer { width: 100%; height: 204rpx; }

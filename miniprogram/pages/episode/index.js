@@ -3,23 +3,39 @@ const content = require("../../lib/content");
 const audio = require("../../lib/audio");
 const core = require("../../lib/core");
 
-/** Save one listening event the same way the web app does; failures are shown, not lost silently. */
-function record(page, event) {
-  return progress
-    .update((p) => ({ ...p, listen: core.applyListenEvent(p.listen, event) }))
-    .catch((error) => page.setData({ error: `保存失败：${error.message}` }));
-}
+const confirmation = { skip: "已跳过本集", reviewed: "复习完成", review: "明天再练" };
+const wordsIn = (line) => line.split(/([A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*)/).map((text, i) => ({
+  text, i, word: i % 2 === 1,
+}));
 
 Page({
-  data: { loading: true, error: "", step: "blind", episode: null, lines: [], questions: [], plays: 0, playing: -1, submitted: false, correct: 0, showZh: false, storyTitle: "" },
+  data: {
+    loading: true, error: "", step: "blind", episode: null, lines: [], questions: [],
+    plays: 0, playing: -1, submitted: false, answered: 0, correct: 0, showZh: false,
+    storyTitle: "", review: null, favorite: false, completed: false, report: null, action: "",
+  },
   async onLoad(query) {
     this.id = query.id;
-    const { storyId, n } = core.parseEpisodeId(this.id);
-    this.storyId = storyId;
-    this.n = n;
     try {
-      const story = await content.loadStory(storyId);
+      this.store = progress.open();
+      const { storyId, n } = core.parseEpisodeId(this.id);
+      this.storyId = storyId;
+      this.n = n;
+      const [story, { progress: saved }] = await Promise.all([content.loadStory(storyId), progress.load(false, this.store)]);
+      if (this.unloaded) return;
       const episode = story.episodes.find((item) => item.n === n);
+      this.glossary = episode.glossary;
+      this.book = (saved.vocab && saved.vocab.book) || [];
+      const scene = n === 1 && core.scenes.some((item) => item.id === storyId)
+        ? core.starterLesson(undefined, progress.today(), storyId) : null;
+      const entry = saved.listen && saved.listen.episodes[this.id];
+      const review = query.review && entry && (entry.reviews || []).find(
+        (item) => item.kind === query.review && item.index === Number(query.index),
+      );
+      if (query.review && !review) throw new Error("这道题已从复习清单移除。");
+      if (review && ["dictation", "pattern", "speak"].includes(review.kind)) {
+        return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` });
+      }
       const names = Object.fromEntries(story.characters.map((c) => [c.id, c.name]));
       const seed = Date.now() % 9973;
       const questions = episode.questions.map((question, qi) => ({
@@ -27,91 +43,277 @@ Page({
         why: question.whyZh,
         answer: question.answer,
         picked: -1,
-        options: core
-          .shuffled(question.options.map((text, index) => ({ index, text, state: "" })), seed + qi * 31),
+        line: core.questionLine(episode, question),
+        options: core.shuffled(question.options.map((text, index) => ({ index, text, state: "" })), seed + qi * 31),
       }));
-      const { progress: record0 } = await progress.load();
-      const done = Boolean(record0.listen && record0.listen.episodes[this.id] && record0.listen.episodes[this.id].done);
+      const completed = Boolean(entry && entry.done);
+      const resume = completed || core.canFinishEpisode(entry);
+      // Unsubmitted choices are local drafts. Reopening still requires a listen.
+      this.draftKey = "lq.blind." + (this.store.id || "guest") + "." + this.id;
+      const draft = !review && !resume && wx.getStorageSync(this.draftKey);
+      if (Array.isArray(draft)) questions.forEach((question, i) => {
+        if (question.options.some((item) => item.index === draft[i])) question.picked = draft[i];
+      });
+      const pending = this.store.ops.find((op) => op.t === "listen" && op.event.id === this.id &&
+        (op.event.type === "done" || op.event.type === "skip"));
       wx.setNavigationBarTitle({ title: `第 ${n} 集 · ${episode.titleZh}` });
       this.setData({
-        loading: false,
-        storyTitle: story.titleZh,
+        loading: false, storyTitle: story.titleZh, completed, favorite: Boolean(entry && entry.favorite),
         episode: { titleZh: episode.titleZh, titleEn: episode.titleEn, scene: episode.sceneZh, level: episode.level },
-        lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh })),
-        questions,
-        // A finished episode opens on the transcript: the blind listen only counts once.
-        step: done ? "study" : "blind",
+        lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh, parts: wordsIn(line.en) })),
+        scene, wordLine: review && review.kind === "word" ? episode.lines[review.line] || null : null,
+        questions: review ? (review.kind === "blind" ? [questions[review.index]] : []) : questions,
+        answered: questions.filter((question) => question.picked >= 0).length,
+        review: review || null,
+        step: !review && resume ? "study" : "blind",
+        action: !review && pending ? pending.event.type : "",
       });
-      record(this, { type: "open", id: this.id });
+      this.unsubscribe = progress.watch(this.store, (patch) => {
+        this.setData(patch);
+        // The same acknowledgement path is used for manual and reconnection retries.
+        if (this.data.action && !patch.pending && !patch.saving && !patch.saveError && !this.timer) {
+          if (this.data.action === "done") {
+            this.setData({ completed: true, action: "", step: "summary" });
+            this.refreshReport();
+            if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+          } else {
+            wx.showToast({ title: confirmation[this.data.action], icon: "success" });
+            this.timer = setTimeout(() => wx.navigateBack(), 800);
+          }
+        }
+      });
+      if (!review && !pending) this.save({ type: "open" });
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
   },
+  save(...events) {
+    progress.record(this.store, events.map((event) => ({ t: "listen", event: { id: this.id, ...event } })));
+    return this.retry();
+  },
+  retry() {
+    return progress.retry(this.store);
+  },
+  reader() {
+    wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.scene.reader });
+  },
+  scripts() {
+    wx.navigateTo({ url: "/pages/scripts/index?scene=" + this.storyId });
+  },
+  back() {
+    wx.navigateBack();
+  },
+  studyAgain() {
+    this.setData({ step: "study" });
+  },
+  onShow() {
+    if (this.data.step === "summary") this.refreshReport();
+  },
+  async refreshReport() {
+    try {
+      const { progress: saved } = await progress.load(false, this.store);
+      if (this.unloaded || this.data.step !== "summary") return;
+      const entry = saved.listen && saved.listen.episodes[this.id];
+      if (!entry || !entry.done) return;
+      const { blind, dictation, pattern, speak, reviews = [] } = entry;
+      const stats = [];
+      if (blind) stats.push(`第一次盲听答对 ${blind.correct}/${blind.answered}`);
+      if (dictation) stats.push(`听写一次写对 ${dictation.firstTry}/${dictation.total}`);
+      if (pattern) stats.push(`句型首次匹配 ${pattern.firstTry}/${pattern.items}`);
+      if (speak) stats.push(`自评能独立说出 ${speak.selfOk} 题`);
+      const next = reviews.slice().sort((a, b) => a.due.localeCompare(b.due))[0];
+      const today = progress.today();
+      const when = !next ? "" : next.due <= today ? "今天" : next.due === core.addDays(today, 1) ? "明天" : next.due;
+      this.setData({ report: { stats, count: reviews.length, next: next || null, when } });
+    } catch (error) {
+      if (!this.unloaded) this.setData({ error: error.message });
+    }
+  },
+  replayNext() {
+    const next = this.data.report && this.data.report.next;
+    if (next) wx.navigateTo({ url: `/pages/episode/index?id=${this.id}&review=${next.kind}&index=${next.index}` });
+  },
+  onHide() {
+    this.stop();
+  },
   onUnload() {
+    this.unloaded = true;
+    if (this.unsubscribe) this.unsubscribe();
+    clearTimeout(this.timer);
+    this.stop();
+  },
+  stop() {
     if (this.cancel) this.cancel();
-    audio.stop();
+    else audio.stop();
+    this.cancel = null;
+    if (!this.unloaded) this.setData({ playing: -1 });
   },
   playAll() {
-    if (this.cancel) {
-      this.cancel();
-      this.cancel = null;
-      return this.setData({ playing: -1 });
-    }
-    this.setData({ plays: this.data.plays + 1 });
-    const paths = this.data.lines.map((line) => core.lineAudioUrl(this.storyId, this.n, line.index));
-    this.cancel = audio.playAll(
-      paths,
-      (index) => this.setData({ playing: index }),
-      () => {
+    if (this.cancel || this.data.playing >= 0) return this.stop();
+    const { review, questions, lines } = this.data;
+    const line = review && (review.kind === "blind" ? questions[0].line : review.line);
+    const selected = review && lines[line] ? [lines[line]] : lines;
+    this.setData({ error: "" });
+    let finished = false;
+    const cancel = audio.playAll(
+      selected.map((item) => core.lineAudioUrl(this.storyId, this.n, item.index)),
+      (index) => this.setData({ playing: selected[index].index }),
+      (ok) => {
+        finished = true;
         this.cancel = null;
-        this.setData({ playing: -1 });
+        if (!this.unloaded) this.setData(ok ? { playing: -1, plays: this.data.plays + 1 } : {
+          playing: -1, error: "播放中断，请检查网络后再听一遍。",
+        });
       },
     );
+    if (!finished) this.cancel = cancel;
   },
   playLine(event) {
-    if (this.cancel) {
-      this.cancel();
-      this.cancel = null;
-    }
     const index = Number(event.currentTarget.dataset.index);
-    this.setData({ playing: index });
-    audio.play(core.lineAudioUrl(this.storyId, this.n, index), () => this.setData({ playing: -1 }));
+    if (!this.data.lines[index]) return this.playAll();
+    this.stop();
+    this.setData({ playing: index, error: "" });
+    audio.play(core.lineAudioUrl(this.storyId, this.n, index), (ok) => {
+      if (!this.unloaded) this.setData({ playing: -1, error: ok ? "" : "播放失败，请检查网络后重试。" });
+    });
   },
   pick(event) {
     if (this.data.submitted) return;
     const { q, o } = event.currentTarget.dataset;
     const questions = this.data.questions;
+    if (!questions[q] || !questions[q].options.some((option) => option.index === Number(o))) return;
     questions[q].picked = Number(o);
-    this.setData({ questions });
+    this.setData({ questions, answered: questions.filter((question) => question.picked >= 0).length });
+    if (!this.data.review) {
+      try {
+        wx.setStorageSync(this.draftKey, questions.map((question) => question.picked));
+      } catch (error) {
+        this.setData({ error: "答题草稿无法保存在本机，请先完成本次练习。" });
+      }
+    }
   },
   submit() {
-    const questions = this.data.questions;
+    const { questions, plays, submitted, step, review } = this.data;
+    if (!plays || submitted || step !== "blind" || !questions.length || questions.some((q) => q.picked < 0)) return;
+    this.stop();
+    const day = progress.today();
     let correct = 0;
-    questions.forEach((question) => {
+    const misses = [];
+    questions.forEach((question, index) => {
       if (question.picked === question.answer) correct += 1;
+      else misses.push({
+        type: "review", kind: "blind", index, day, label: question.prompt, due: core.addDays(day, 1),
+        ...(question.line >= 0 ? { line: question.line } : {}),
+      });
       question.options.forEach((option) => {
         option.state = option.index === question.answer ? "right" : option.index === question.picked ? "wrong" : "";
       });
     });
-    if (this.cancel) this.cancel();
-    this.setData({ questions, submitted: true, correct, playing: -1 });
-    record(this, { type: "blind", id: this.id, plays: Math.max(this.data.plays, 1), answered: questions.length, correct });
+    this.setData({ questions, submitted: true, correct });
+    if (!review) {
+      const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);
+      if (!this.store.dirty) wx.removeStorageSync(this.draftKey);
+      return pending;
+    }
   },
   toStudy() {
+    if (!this.data.submitted || this.data.review || this.data.step !== "blind") return;
+    this.stop();
     this.setData({ step: "study" });
-    record(this, { type: "step", id: this.id, step: "study" });
+    return this.save({ type: "step", step: "study" });
   },
   toggleZh() {
     this.setData({ showZh: !this.data.showZh });
-    if (!this.data.showZh) return;
-    record(this, { type: "aid", id: this.id, aid: "reveal" });
+    if (this.data.showZh) return this.save({ type: "aid", aid: "reveal" });
+  },
+  async lookup(event) {
+    const { token, line } = event.currentTarget.dataset;
+    const glossary = this.glossary.find((item) => item.term.toLowerCase() === token.toLowerCase());
+    const selection = { token, line: Number(line) };
+    this.selection = selection;
+    this.setData({ selection: { ...selection, definition: "正在查词…" } });
+    this.save({ type: "aid", aid: "lookup" });
+    try {
+      const word = await content.lookupWord(token);
+      if (this.selection !== selection || this.unloaded) return;
+      const definition = glossary ? glossary.zh : word ? word.zh : "词表未收录，可以对照整句中文理解。";
+      this.setData({ selection: { ...selection, definition, word, starred: Boolean(word && this.book.includes(word.rank)) } });
+    } catch (error) {
+      if (this.selection === selection && !this.unloaded)
+        this.setData({ selection: { ...selection, definition: glossary ? glossary.zh : "词表加载失败，请联网后重试。" } });
+    }
+  },
+  closeWord() {
+    this.selection = null;
+    this.setData({ selection: null });
+  },
+  playWord() {
+    this.stop();
+    audio.play(core.wordAudioUrl(this.data.selection.word.rank));
+  },
+  starWord() {
+    const { word, line, starred } = this.data.selection;
+    if (!word) return;
+    if (!starred && this.book.length >= core.MAX_BOOK)
+      return wx.showToast({ title: "生词本已满，请先整理", icon: "none" });
+    this.book = starred ? this.book.filter((rank) => rank !== word.rank) : [...this.book, word.rank];
+    const ops = [{ t: "book", rank: word.rank, value: !starred }];
+    if (!starred) ops.push({ t: "listen", event: {
+      type: "review", kind: "word", id: this.id, index: word.rank, line, label: word.word, due: core.addDays(progress.today(), 1),
+    } });
+    progress.record(this.store, ops);
+    this.setData({ selection: { ...this.data.selection, starred: !starred } });
+    return this.retry();
+  },
+  favorite() {
+    if (this.data.action) return;
+    this.setData({ favorite: !this.data.favorite });
+    return this.save({ type: "favorite", value: this.data.favorite });
+  },
+  drills(event) {
+    if (this.data.action) return;
+    this.stop();
+    wx.navigateTo({ url: `/pages/drills/index?id=${this.id}&kind=${event.currentTarget.dataset.kind}` });
+  },
+  complete(event) {
+    if (this.data.action) return this.retry();
+    this.stop();
+    this.setData({ action: event.type });
+    return this.save({ ...event, day: progress.today() });
+  },
+  skip() {
+    if (!this.data.review && !this.data.completed) return this.complete({ type: "skip" });
   },
   finish() {
-    if (this.cancel) this.cancel();
-    audio.stop();
-    record(this, { type: "done", id: this.id, day: progress.today() }).then(() => {
-      wx.showToast({ title: "这一集完成了", icon: "success" });
-      setTimeout(() => wx.navigateBack(), 800);
-    });
+    if (this.data.step !== "study" || this.data.review || this.data.completed) return;
+    return this.complete({ type: "done" });
+  },
+  async showMeaning() {
+    const { review, plays } = this.data;
+    if (!plays || !review || review.kind !== "word") return;
+    try {
+      const word = (await content.loadWords())[review.index - 1];
+      if (!this.unloaded) this.setData({ meaning: word.zh });
+    } catch (error) {
+      this.setData({ error: "词表加载失败，请联网后重试。" });
+    }
+  },
+  reviewLater() {
+    const { review, meaning } = this.data;
+    if (!meaning || !review || review.kind !== "word") return;
+    return this.complete({ ...review, type: "review", due: core.addDays(progress.today(), 1) });
+  },
+  finishReview() {
+    const { review, plays, correct } = this.data;
+    if (!review || !plays) return;
+    if (review.kind === "word" && !this.data.meaning) return;
+    if (review.kind === "blind" && !correct) {
+      this.stop();
+      const questions = this.data.questions;
+      questions[0].picked = -1;
+      questions[0].options.forEach((o) => { o.state = ""; });
+      return this.setData({ questions, submitted: false, plays: 0, answered: 0 });
+    }
+    return this.complete({ type: "reviewed", kind: review.kind, index: review.index });
   },
 });

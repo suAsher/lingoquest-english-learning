@@ -1,3 +1,5 @@
+import { localDate } from "./activity-dates";
+export { localDate };
 import { lessons } from "./curriculum";
 import { allWords } from "./catalog";
 import type { DailyStats, Progress, ReviewCard, Word } from "./types";
@@ -41,11 +43,6 @@ export function createInitialProgress(): Progress {
     practice: createPracticeState(),
     harbor: createHarborState(),
   };
-}
-
-export function localDate(date = new Date()): string {
-  if (!Number.isFinite(date.getTime())) throw new Error("日期无效。");
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function shiftDate(day: string, offset: number): string {

@@ -1,38 +1,96 @@
 <view class="page">
   <view wx:if="{{loading}}" class="muted">正在下载剧集…</view>
   <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="notice" wx:if="{{saveError}}">
+    {{saving ? '正在重新保存…' : saveError}}
+    <button class="btn ghost" wx:if="{{!saving}}" bindtap="retry">重试保存</button>
+  </view>
   <block wx:if="{{episode}}">
     <view class="eyebrow">{{storyTitle}} · {{episode.level === 'L1' ? '慢速' : (episode.level === 'L3' ? '自然语速' : '正常语速')}}</view>
     <view class="h1">{{episode.titleZh}}</view>
     <view class="muted">{{episode.titleEn}} · {{episode.scene}}</view>
+    <view class="row tools" wx:if="{{!review && !action && step !== 'summary'}}">
+      <text class="toggle" bindtap="favorite">{{favorite ? '取消收藏' : '收藏本集'}}</text>
+      <text class="toggle" wx:if="{{!completed}}" bindtap="skip">先跳过，不计完成</text>
+    </view>
 
     <view wx:if="{{step === 'blind'}}" class="card">
-      <view class="h2">第一步：不看文字，先听</view>
-      <view class="muted">完整听一遍（可以多听几遍），再回答两道大意题。不会就选最接近的。</view>
-      <button class="btn" bindtap="playAll">{{playing >= 0 ? '停止' : (plays ? '再听一遍' : '播放对话')}}</button>
+      <view class="h2">{{review ? '再听一次' : '第一步：不看文字，先听'}}</view>
+      <view class="muted">{{review ? (review.kind === 'blind' ? '重听原句，再答一次。不会改变第一次的成绩。' : review.label) : '完整听一遍，再回答两道大意题。可以多听几遍。'}}</view>
+      <button class="btn" bindtap="playAll">{{playing >= 0 ? '停止' : (plays ? '再听一遍' : '开始播放')}}</button>
       <view class="note" wx:if="{{playing >= 0}}">第 {{playing + 1}} / {{lines.length}} 句</view>
       <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" class="question">
         <view class="q">{{qi + 1}}. {{question.prompt}}</view>
         <view wx:for="{{question.options}}" wx:key="index" class="option {{item.state}} {{question.picked === item.index && !submitted ? 'picked' : ''}}" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick">{{item.text}}</view>
-        <view class="note" wx:if="{{submitted}}">{{question.why}}</view>
+        <block wx:if="{{submitted}}">
+          <view class="note">{{question.why}}</view>
+          <button class="btn ghost" data-index="{{question.line}}" bindtap="playLine">{{question.line >= 0 ? '重听原句' : '重听对话'}}</button>
+        </block>
       </view>
-      <button wx:if="{{!submitted}}" class="btn" disabled="{{!plays}}" bindtap="submit">提交</button>
+      <block wx:if="{{!questions.length}}">
+        <button wx:if="{{!meaning}}" class="btn" disabled="{{!plays}}" bindtap="showMeaning">对照释义</button>
+        <block wx:else>
+          <view class="notice">{{meaning}}</view>
+          <view wx:if="{{wordLine}}">{{wordLine.en}}</view>
+          <view wx:if="{{wordLine}}" class="muted">{{wordLine.zh}}</view>
+          <button class="btn" disabled="{{action}}" bindtap="finishReview">想起来了</button>
+          <button class="btn secondary" disabled="{{action}}" bindtap="reviewLater">明天再练</button>
+        </block>
+      </block>
+      <button wx:elif="{{!submitted}}" class="btn" disabled="{{!plays || answered !== questions.length}}" bindtap="submit">{{!plays ? '请先完整听一遍' : (answered === questions.length ? '提交' : '已答 ' + answered + ' / ' + questions.length)}}</button>
+      <button wx:elif="{{review}}" class="btn" disabled="{{action}}" bindtap="finishReview">{{correct ? '答对了，完成复习' : '再试一次'}}</button>
       <block wx:else>
-        <view class="notice">答对 {{correct}} / {{questions.length}}。下面看着原文一句句听。</view>
+        <view class="notice">答对 {{correct}} / {{questions.length}}。{{correct === questions.length ? '下面看着原文一句句听。' : '明天可以在「今天」重练错题。'}}</view>
         <button class="btn" bindtap="toStudy">看原文</button>
       </block>
     </view>
 
     <view wx:if="{{step === 'study'}}" class="card">
       <view class="row"><view class="h2">第二步：看原文，逐句听</view><text class="toggle" bindtap="toggleZh">{{showZh ? '隐藏中文' : '显示中文'}}</text></view>
-      <view class="muted">点一句就播放这一句。听不出的地方多点几次，跟着小声读。</view>
+      <view class="muted">点人名重听原句，点单词查意思、收藏生词。</view>
       <view wx:for="{{lines}}" wx:key="index" class="line {{playing === item.index ? 'on' : ''}}" data-index="{{item.index}}" bindtap="playLine">
-        <view class="who">{{item.who}}</view>
-        <view class="en">{{item.en}}</view>
+        <view class="who">▶ {{item.who}}</view>
+        <view class="en"><block wx:for="{{item.parts}}" wx:for-item="part" wx:for-index="pi" wx:key="i"><text wx:if="{{part.word}}" catchtap="lookup" data-line="{{item.index}}" data-token="{{part.text}}">{{part.text}}</text><text wx:else>{{part.text}}</text></block></view>
         <view class="zh" wx:if="{{showZh}}">{{item.zh}}</view>
       </view>
-      <button class="btn" bindtap="finish">听懂了，完成这一集</button>
-      <view class="note">听写、句型和口语练习在网页版里，同一个账号继续。</view>
+      <button class="btn secondary" disabled="{{action}}" bindtap="drills" data-kind="dictation">听写 · 3 句</button>
+      <button class="btn secondary" disabled="{{action}}" bindtap="drills" data-kind="pattern">套用句型 · 9 题</button>
+      <button class="btn secondary" disabled="{{action}}" bindtap="drills" data-kind="speak">开口说 · 问答和复述</button>
+      <button class="btn" wx:if="{{!completed}}" disabled="{{action && !saveError}}" bindtap="finish">{{action ? (saveError ? '重试保存' : '正在保存…') : '听懂了，完成这一集'}}</button>
+      <view class="note" wx:else>这一集已完成。可以随时回来重听或加练。</view>
     </view>
+    <view class="card" wx:if="{{step === 'summary' || (completed && scene && !review)}}">
+      <view class="h2">这一集完成了</view>
+      <block wx:if="{{step === 'summary' && report}}">
+        <view wx:for="{{report.stats}}" wx:key="*this" class="result">{{item}}</view>
+        <view wx:if="{{report.next}}" class="notice">
+          <view>待重练 {{report.count}} 项 · {{report.when}}先练这一项</view>
+          <view class="q">{{report.next.label}}</view>
+          <button class="btn ghost" bindtap="replayNext">现在重练</button>
+        </view>
+        <view wx:if="{{scene}}" class="en">{{scene.model}}</view>
+      </block>
+      <block wx:if="{{scene}}">
+        <view class="muted">换个方式练习同一个情景。</view>
+        <button class="btn" bindtap="reader">接着读 · {{scene.readerTitle}}</button>
+        <button class="btn secondary" bindtap="scripts">写一段自己的讲稿</button>
+      </block>
+      <button class="btn ghost" wx:if="{{step === 'summary'}}" bindtap="studyAgain">重听或加练</button>
+      <button class="btn ghost" bindtap="back">返回</button>
+    </view>
+    <block wx:if="{{selection}}">
+      <view class="shade" bindtap="closeWord"></view>
+      <view class="sheet">
+        <view class="row">
+          <view class="h2">{{selection.token}}</view>
+          <text class="toggle" bindtap="closeWord">关闭</text>
+        </view>
+        <view wx:if="{{selection.word}}" class="muted" bindtap="playWord">▶ {{selection.word.word}} {{selection.word.ipa}}</view>
+        <view>{{selection.definition}}</view>
+        <button class="btn secondary" data-index="{{selection.line}}" bindtap="playLine">重听原句</button>
+        <button wx:if="{{selection.word}}" class="btn" bindtap="starWord">{{selection.starred ? '取消收藏' : '收藏，明天重听原句'}}</button>
+        <view class="note" wx:if="{{saveError}}">{{saveError}}</view>
+      </view>
+    </block>
   </block>
 </view>

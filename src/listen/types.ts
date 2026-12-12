@@ -114,6 +114,17 @@ export const LISTEN_STEPS = [
 ] as const;
 export type ListenStep = (typeof LISTEN_STEPS)[number];
 
+/** Index in the original exercise (zero-based), or the vocabulary rank for a word. */
+export interface ListenReview {
+  id: string;
+  kind: "blind" | "dictation" | "pattern" | "speak" | "word";
+  index: number;
+  label: string;
+  due: string;
+  /** Preserve the original sentence when a word occurs more than once. */
+  line?: number;
+}
+
 export interface ListenEpisodeProgress {
   openedAt: string;
   lastAt: string;
@@ -138,6 +149,12 @@ export interface ListenEpisodeProgress {
   } | null;
   /** Day the episode was finished (YYYY-MM-DD). */
   done: string | null;
+  skipped?: string;
+  favorite?: boolean;
+  /** Only authored prompts or headwords are stored, never a learner's answer. */
+  reviews?: Omit<ListenReview, "id">[];
+  /** Local dates on which the learner answered again, independent of initial completion. */
+  reviewDays?: string[];
 }
 
 export interface ListenCheckResult {

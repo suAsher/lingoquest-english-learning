@@ -4,94 +4,149 @@ const content = require("../../lib/content");
 const audio = require("../../lib/audio");
 const core = require("../../lib/core");
 
+const { methods } = require("./placement");
+const { sentenceBoard } = require("./board");
+
 const MINUTES = [5, 10, 20];
 const SAVE_EVERY = 8;
 
-/** Builds one on-screen task; the exercise kinds of the web app map to four question shapes. */
+function playClip(path) {
+  audio.play(path, (ok) => {
+    if (!ok) wx.showToast({ title: "音频未能播放，请重试", icon: "none" });
+  });
+}
+
 function task(item, words, seed) {
   const word = words[item.rank - 1];
   if (item.kind === "intro") return { type: "intro", rank: item.rank, word };
-  const english = item.kind === "cloze" || item.kind === "recall" || item.kind === "build";
-  const key = (rank) => (english ? words[rank - 1].word : words[rank - 1].zh);
-  const ranks = core.shuffled([item.rank, ...core.distractors(item.rank, seed, key)], seed + item.rank);
-  const prompt =
-    item.kind === "sound"
-      ? "听发音，选出意思"
-      : item.kind === "cloze"
-        ? "选出填进句子的词"
-        : english
-          ? "选出对应的英文"
-          : "选出这个词的意思";
-  const sentence =
-    item.kind === "cloze" && word.example.includes(word.form)
-      ? word.example.replace(word.form, "_____")
-      : "";
-  return {
-    type: "choice",
-    kind: item.kind,
-    rank: item.rank,
-    word,
-    prompt,
-    sentence,
-    showWord: item.kind === "sight",
-    options: ranks.map((rank) => ({ rank, text: key(rank), state: "" })),
+  const card = {
+    ...item, type: "choice", word, showWord: item.kind === "sight",
+    label: item.retry ? "错词重练" : item.missed ? "上次答错" : item.fromBook ? "生词本复习" : item.fresh ? "新词自测" : "到期复习",
   };
+  if (item.kind === "build") {
+    return { ...card, prompt: "听句排词", board: sentenceBoard(word.example, seed) };
+  }
+  const cloze = item.kind === "cloze";
+  const english = cloze || item.kind === "recall";
+  const key = (rank) => {
+    if (cloze && rank === item.rank) return word.form.toLowerCase();
+    return english ? words[rank - 1].word : words[rank - 1].zh;
+  };
+  const ranks = core.shuffled([item.rank, ...core.distractors(item.rank, seed, key)], seed + item.rank);
+  const prompt = item.kind === "sound" ? "听音选义" : cloze ? "听句填词" : english ? "看义选词" : "看词选义";
+  const sentence = cloze ? word.example.replace(new RegExp("\\b" + word.form + "\\b"), "_____") : "";
+  return { ...card, prompt, sentence, options: ranks.map((rank) => ({ rank, text: key(rank), state: "" })) };
 }
 
 Page({
+  ...methods,
   data: { signedIn: false, loading: true, error: "", minutes: 10, minuteChoices: MINUTES, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
     this.start();
   },
   onHide() {
+    audio.stop();
     this.flush();
   },
   onUnload() {
+    if (this.unsubscribe) this.unsubscribe();
     this.flush();
   },
   async start() {
-    this.setData({ signedIn: Boolean(api.session().token), loading: true, error: "", minutes: wx.getStorageSync("lq.minutes") || 10 });
+    const minutes = Number(wx.getStorageSync("lq.minutes"));
+    this.setData({ signedIn: Boolean(api.session().token), loading: true, error: "", minutes: MINUTES.includes(minutes) ? minutes : 10, bookRows: null, placement: null });
     try {
-      const [words, { progress: record }] = await Promise.all([content.loadWords(), progress.load(true)]);
+      if (this.unsubscribe) this.unsubscribe();
+      const store = progress.open();
+      if (store !== this.store) this.setData({ queue: [], current: null, summary: null, done: false, placement: null });
+      this.store = store;
+      this.unsubscribe = progress.watch(store, (patch) => this.setData(patch));
+      const [words, { progress: record }] = await Promise.all([content.loadWords(), progress.load(true, store)]);
+      if (this.store !== store) return;
       this.words = words;
-      this.ops = [];
-      this.correct = 0;
-      this.answeredCount = 0;
-      const today = progress.today();
-      const plan = core.buildSession(record.vocab || core.createVocabState(), today, this.data.minutes);
-      // New words are introduced first, then reviews, then one quick check of each new word.
-      const items = [
-        ...plan.fresh.map((rank) => ({ rank, kind: "intro" })),
-        ...plan.reviews,
-        ...plan.fresh.map((rank) => ({ rank, kind: "sight", fresh: true })),
-      ];
+      this.unsentCount = 0;
+      this.tally = core.sessionTally();
+      this.vocab = record.vocab || core.createVocabState();
+      this.bookChanged = false;
+      this.wordReviews = core.listenReviews(record.listen, "9999-12-31").filter((item) => item.kind === "word");
+      const plan = core.buildSession(this.vocab, progress.today(), this.data.minutes);
       this.seed = Date.now() % 100000;
-      const queue = items.map((item) => ({ ...item }));
-      this.setData({ loading: false, queue, index: 0, done: queue.length === 0, summary: null, remainingDue: plan.remainingDue });
-      this.show(0);
+      const queue = core.sessionQueue(plan);
+      this.setData({ loading: false, queue, index: 0, done: queue.length === 0, summary: null, remainingDue: plan.remainingDue, bookCount: this.vocab.book.length });
+      this.placementStatus();
+      const placement = wx.getStorageSync("lq.startPlacement");
+      if (placement) wx.removeStorageSync("lq.startPlacement");
+      const book = wx.getStorageSync("lq.openBook");
+      if (book) wx.removeStorageSync("lq.openBook");
+      this.show(0, Boolean(placement || book));
+      if (placement) this.openPlacement();
+      else if (book) this.openBook();
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
   },
-  show(index) {
+  show(index, silent = false) {
     const item = this.data.queue[index];
     if (!item) return this.finish();
-    const current = task(item, this.words, this.seed);
-    this.setData({ index, current, answered: false });
+    const current = task(item, this.words, this.seed + index);
+    this.setData({ index, current, answered: false, starred: this.vocab.book.includes(current.rank) });
+    if (silent) return;
     if (item.kind === "sound" || item.kind === "intro") this.playWord();
+    else if (item.kind === "build" || item.kind === "cloze") this.playExample();
   },
   playWord() {
     const current = this.data.current;
-    if (current) audio.play(core.wordAudioUrl(current.rank));
+    if (current) playClip(core.wordAudioUrl(current.rank));
   },
   playExample() {
     const current = this.data.current;
-    if (current) audio.play(core.exampleAudioUrl(current.rank));
+    if (current) playClip(core.exampleAudioUrl(current.rank));
+  },
+  playMiss(event) {
+    playClip(core.wordAudioUrl(Number(event.currentTarget.dataset.rank)));
+  },
+  openBook() {
+    audio.stop();
+    const bookRows = this.vocab.book.map((rank) => {
+      const { word, zh } = this.words[rank - 1];
+      const episode = this.wordReviews.find((item) => item.index === rank);
+      const due = this.vocab.bookDue && this.vocab.bookDue[rank];
+      const reminder = episode ? "原句重听 · " + episode.due : due ? "词汇复习 · " + due : "";
+      return { rank, word, zh, reminder };
+    });
+    this.setData({ bookRows });
+  },
+  closeBook() {
+    audio.stop();
+    this.setData({ bookRows: null });
+    if (this.bookChanged && !this.data.done) return this.start();
+  },
+  toggleBook(event) {
+    const rank = Number(event.currentTarget.dataset.rank);
+    const value = !this.vocab.book.includes(rank);
+    const day = progress.today();
+    const vocab = core.toggleBook(this.vocab, rank, day);
+    if (vocab === this.vocab) return wx.showToast({ title: "生词本已满，请先整理收藏", icon: "none" });
+    const saved = this.record({ t: "book", rank, value, day });
+    this.vocab = vocab;
+    if (!value) this.wordReviews = this.wordReviews.filter((item) => item.index !== rank);
+    const starred = Boolean(this.data.current && vocab.book.includes(this.data.current.rank));
+    this.setData({ starred, bookCount: vocab.book.length, summary: this.data.done ? this.summary() : null });
+    if (this.data.bookRows) {
+      this.bookChanged = true;
+      this.openBook();
+    }
+    if (value && saved) wx.showToast({ title: "已收藏，明天复习", icon: "none" });
+    this.flush();
   },
   learn(event) {
-    const known = event.currentTarget.dataset.known === "1";
+    if (!this.data.current || this.data.current.type !== "intro") return;
+    const known = Number(event.currentTarget.dataset.known) === 1;
     const rank = this.data.current.rank;
-    this.ops.push({ t: known ? "known" : "intro", rank, day: progress.today() });
+    const day = progress.today();
+    this.record({ t: known ? "known" : "intro", rank, day });
+    this.vocab = (known ? core.markKnown : core.introduce)(this.vocab, rank, day);
+    this.tally[known ? "known" : "fresh"] += 1;
     if (known) {
       // A word marked as known skips today's quick check.
       const queue = this.data.queue.filter((item, i) => i <= this.data.index || !(item.fresh && item.rank === rank));
@@ -103,45 +158,49 @@ Page({
     if (this.data.answered) return;
     const rank = Number(event.currentTarget.dataset.rank);
     const current = this.data.current;
-    const right = rank === current.rank;
-    current.options.forEach((option) => {
+    if (!current || current.type !== "choice") return;
+    const right = current.board ? rank !== -1 && current.board.correct : rank === current.rank;
+    current.right = right;
+    current.unknown = rank === -1;
+    for (const option of current.options || []) {
       option.state = option.rank === current.rank ? "right" : option.rank === rank ? "wrong" : "";
-    });
-    this.ops.push({ t: "answer", rank: current.rank, correct: right, day: progress.today() });
-    this.answeredCount += 1;
-    if (right) this.correct += 1;
-    this.setData({ current, answered: true });
+    }
+    this.tally = core.scoreAnswer(this.tally, current, right);
+    if (!current.retry) {
+      const day = progress.today();
+      this.record({ t: "answer", rank: current.rank, correct: right, day });
+      this.vocab = core.answer(this.vocab, current.rank, right, day);
+    }
+    const queue = right ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
+    this.setData({ current, queue, answered: true });
     if (current.kind !== "sound") this.playWord();
   },
+  summary() {
+    return {
+      ...this.tally,
+      missed: this.tally.missed.map((rank) => this.words[rank - 1]),
+      preview: core.reviewPreview(this.vocab, progress.today()),
+    };
+  },
+  listen() {
+    wx.switchTab({ url: "/pages/listen/index" });
+  },
   next() {
-    if (this.ops.length >= SAVE_EVERY) this.flush();
+    if (this.unsentCount >= SAVE_EVERY) this.flush();
     this.show(this.data.index + 1);
   },
-  /** Saves the answers so far; the same steps are replayed if the web app saved meanwhile. */
+  record(op) {
+    this.unsentCount += 1;
+    return progress.record(this.store, [op]);
+  },
+  // Each answer is already on the phone; only the upload is batched.
   flush() {
-    if (!this.ops || !this.ops.length) return Promise.resolve();
-    const ops = this.ops;
-    this.ops = [];
-    this.setData({ saving: true });
-    return progress
-      .update((record) => {
-        let state = record.vocab || core.createVocabState();
-        for (const op of ops) {
-          if (op.t === "intro") state = core.introduce(state, op.rank, op.day);
-          else if (op.t === "known") state = core.markKnown(state, op.rank, op.day);
-          else state = core.answer(state, op.rank, op.correct, op.day);
-        }
-        return { ...record, vocab: state };
-      })
-      .then(() => this.setData({ saving: false }))
-      .catch((error) => {
-        this.ops = [...ops, ...this.ops];
-        this.setData({ saving: false, error: `保存失败：${error.message}` });
-      });
+    this.unsentCount = 0;
+    return progress.retry(this.store);
   },
   finish() {
     audio.stop();
-    this.setData({ done: true, current: null, summary: { answered: this.answeredCount, correct: this.correct } });
+    this.setData({ done: true, current: null, summary: this.summary() });
     this.flush();
   },
   setMinutes(event) {

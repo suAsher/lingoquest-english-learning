@@ -31,7 +31,8 @@ const OPTIONAL = new Set([
 ]);
 const QUANTITY = /\b(a|one) (glass|cup|bottle|can|piece|slice|bowl) of\b/g;
 
-export function answerKey(value: string): string {
+/** Keep word order, negation and articles for sentence-level listening drills. */
+export function expandedSentence(value: string): string {
   let text = value
     .normalize("NFKC")
     .toLowerCase()
@@ -41,10 +42,21 @@ export function answerKey(value: string): string {
     .trim();
   for (const [pattern, replacement] of CONTRACTIONS)
     text = text.replace(pattern, replacement);
-  text = text.replace(QUANTITY, " ");
-  return text
-    .split(" ")
-    .filter((word) => word && !OPTIONAL.has(word))
-    .join(" ")
-    .replace(/'/g, "");
+  return text;
+}
+
+export function answerKey(value: string): string {
+  const text = expandedSentence(value).replace(QUANTITY, " ");
+  return (
+    text
+      .split(" ")
+      .filter((word) => word && !OPTIONAL.has(word))
+      .join(" ")
+      .replace(/'/g, "")
+      // Only requests with the same speaker, verb and object. "Can you" is a different role.
+      .replace(
+        /^(?:may|can|could) i (?:get|have) (?=water$|towel$)/,
+        "could i have ",
+      )
+  );
 }

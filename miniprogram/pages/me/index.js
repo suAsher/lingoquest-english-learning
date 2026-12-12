@@ -1,25 +1,92 @@
+const core = require("../../lib/core");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const config = require("../../config");
 
 Page({
-  data: { avatarSrc: "", user: null, wechat: null, version: config.version, webUrl: config.webUrl, error: "", username: "", password: "", busy: false },
+  data: {
+    avatarSrc: "",
+    user: null,
+    wechat: null,
+    version: config.version,
+    webUrl: config.webUrl,
+    error: "",
+    username: "",
+    password: "",
+    busy: false,
+    reviews: [],
+    bookCount: 0,
+  },
+  review(event) {
+    const r = this.data.reviews[event.currentTarget.dataset.index];
+    if (!r) return;
+    wx.navigateTo({
+      url: `/pages/episode/index?id=${r.id}&review=${r.kind}&index=${r.index}`,
+    });
+  },
+  aloud() {
+    wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.pendingId });
+  },
+  scripts() {
+    wx.navigateTo({ url: "/pages/scripts/index" });
+  },
+  book() {
+    wx.setStorageSync("lq.openBook", true);
+    wx.switchTab({ url: "/pages/vocab/index" });
+  },
   async onShow() {
+    const request = (this.request = {});
     const user = await api.currentUser();
+    if (this.request !== request) return;
     this.setData({
       user,
+      wechat: null,
+      error: "",
+      reviews: [],
+      pendingTitle: null,
+      pendingId: null,
+      bookCount: 0,
       username: user && user.passwordSet === false ? user.username : "",
       avatarSrc: user && user.avatarUrl ? config.apiBase + user.avatarUrl : "",
     });
+    try {
+      const store = progress.open();
+      const { progress: record } = await progress.load(false, store);
+      if (this.request !== request) return;
+      const { reviews, pendingTitle, reading } = core.studyToday(
+        record,
+        progress.today(),
+        10,
+      );
+      this.setData({
+        reviews: reviews.map((r) => ({
+          ...r,
+          key: [r.id, r.kind, r.index].join("-"),
+        })),
+        pendingTitle,
+        pendingId: reading.pending,
+        bookCount: record.vocab ? record.vocab.book.length : 0,
+      });
+    } catch (error) {
+      if (this.request !== request) return;
+      this.setData({ error: error.message });
+    }
     if (user)
       api
         .request("/api/me/wechat")
-        .then((wechat) => this.setData({ wechat }))
-        .catch(() => this.setData({ wechat: null }));
+        .then((wechat) => {
+          if (this.request === request) this.setData({ wechat });
+        })
+        .catch(() => {
+          if (this.request === request) this.setData({ wechat: null });
+        });
   },
   input(event) {
-    this.setData({ [event.currentTarget.dataset.field]: event.detail.value, error: "" });
+    this.setData({
+      [event.currentTarget.dataset.field]: event.detail.value,
+      error: "",
+    });
   },
   setPassword() {
     if (this.data.busy) return;
@@ -27,12 +94,20 @@ Page({
     api
       .request("/api/me/password/set", {
         method: "POST",
-        data: { username: this.data.username.trim(), password: this.data.password },
+        data: {
+          username: this.data.username.trim(),
+          password: this.data.password,
+        },
       })
       .then((result) => {
         wx.setStorageSync("lq.user", result.user);
-        this.setData({ user: { ...this.data.user, ...result.user }, password: "" });
-        wx.navigateTo({ url: `/pages/code/index?code=${encodeURIComponent(result.resetCode)}` });
+        this.setData({
+          user: { ...this.data.user, ...result.user },
+          password: "",
+        });
+        wx.navigateTo({
+          url: `/pages/code/index?code=${encodeURIComponent(result.resetCode)}`,
+        });
       })
       .catch((error) => this.setData({ error: error.message }))
       .then(() => this.setData({ busy: false }));
@@ -43,12 +118,23 @@ Page({
     if (!path || this.data.busy) return;
     this.setData({ busy: true, error: "" });
     const compressed = new Promise((resolve) =>
-      wx.compressImage({ src: path, quality: 70, compressedWidth: 256, success: (r) => resolve(r.tempFilePath), fail: () => resolve(path) }),
+      wx.compressImage({
+        src: path,
+        quality: 70,
+        compressedWidth: 256,
+        success: (r) => resolve(r.tempFilePath),
+        fail: () => resolve(path),
+      }),
     );
     compressed
       .then((file) => {
-        const imageBase64 = wx.getFileSystemManager().readFileSync(file, "base64");
-        return api.request("/api/me/avatar", { method: "POST", data: { imageBase64 } });
+        const imageBase64 = wx
+          .getFileSystemManager()
+          .readFileSync(file, "base64");
+        return api.request("/api/me/avatar", {
+          method: "POST",
+          data: { imageBase64 },
+        });
       })
       .then((result) => this.showUser(result.user))
       .catch((error) => this.setData({ error: error.message }))
@@ -59,7 +145,10 @@ Page({
     const name = String(event.detail.value || "").trim();
     if (!name || !this.data.user || name === this.data.user.name) return;
     api
-      .request("/api/me/profile", { method: "POST", data: { name: name.slice(0, 60) } })
+      .request("/api/me/profile", {
+        method: "POST",
+        data: { name: name.slice(0, 60) },
+      })
       .then((result) => {
         this.showUser(result.user);
         wx.showToast({ title: "昵称已保存", icon: "none" });
@@ -69,7 +158,10 @@ Page({
   showUser(user) {
     const merged = { ...this.data.user, ...user };
     wx.setStorageSync("lq.user", merged);
-    this.setData({ user: merged, avatarSrc: merged.avatarUrl ? config.apiBase + merged.avatarUrl : "" });
+    this.setData({
+      user: merged,
+      avatarSrc: merged.avatarUrl ? config.apiBase + merged.avatarUrl : "",
+    });
   },
   oneTap() {
     if (this.data.busy) return;
@@ -90,7 +182,9 @@ Page({
       .then(() => this.setData({ busy: false }));
   },
   openDoc(event) {
-    wx.navigateTo({ url: `/pages/legal/index?doc=${event.currentTarget.dataset.doc}` });
+    wx.navigateTo({
+      url: `/pages/legal/index?doc=${event.currentTarget.dataset.doc}`,
+    });
   },
   login() {
     wx.navigateTo({ url: "/pages/login/index" });
@@ -106,19 +200,32 @@ Page({
         if (!result.confirm) return;
         api
           .request("/api/me/wechat", { method: "DELETE" })
-          .then(() => this.setData({ wechat: { ...this.data.wechat, bound: false } }))
+          .then(() =>
+            this.setData({ wechat: { ...this.data.wechat, bound: false } }),
+          )
           .catch((error) => this.setData({ error: error.message }));
       },
     });
   },
   logout() {
-    api
+    return api
       .request("/api/auth/logout", { method: "POST", data: {} })
       .catch(() => {})
       .then(() => {
         api.clearSession();
         progress.reset();
-        this.setData({ user: null, wechat: null });
+        this.setData({
+          user: null,
+          wechat: null,
+          password: "",
+          username: "",
+          avatarSrc: "",
+          reviews: [],
+          pendingTitle: null,
+          pendingId: null,
+          bookCount: 0,
+        });
+        return this.onShow();
       });
   },
 });

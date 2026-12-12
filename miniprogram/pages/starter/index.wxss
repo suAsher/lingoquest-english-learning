@@ -1,0 +1,4 @@
+.tabs { display:flex; gap:10rpx; flex-wrap:wrap; margin:18rpx 0 26rpx; }
+.tab { background:#fff; padding:14rpx 18rpx; border-radius:30rpx; font-size:24rpx; }
+.active { color:var(--primary); background:var(--primary-soft); }
+textarea { box-sizing:border-box; width:100%; height:160rpx; }

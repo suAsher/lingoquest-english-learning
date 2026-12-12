@@ -5,6 +5,7 @@ import { createInitialProgress, localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import data from "./data/words.json";
 import { addDays, createVocabState } from "./engine";
+import { loadPlacementDraft } from "./placement-model";
 import type { VocabState, VocabTuple } from "./types";
 import VocabStudio from "./VocabStudio";
 
@@ -23,9 +24,14 @@ let latest: Progress;
 function Harness({
   vocab,
   prefs,
+  ...options
 }: {
   vocab?: VocabState;
   prefs?: Progress["prefs"];
+  onListen?: () => void;
+  startPractice?: boolean;
+  startPlacement?: boolean;
+  accountId?: string;
 }) {
   const [progress, setProgress] = useState<Progress>(() => ({
     ...createInitialProgress(),
@@ -35,6 +41,7 @@ function Harness({
   latest = progress;
   return (
     <VocabStudio
+      {...options}
       progress={progress}
       notify={() => {}}
       update={async (change) => {
@@ -61,6 +68,7 @@ const placed: VocabState = {
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 /** Works through whatever card is on screen; `miss` answers that word wrong once. */
@@ -128,8 +136,49 @@ describe("VocabStudio", () => {
       s: 6,
       d: addDays(localDate(), 14),
       l: 0,
+      pending: true,
     });
     expect(screen.getByRole("heading", { name: "be" })).toBeTruthy();
+    playThrough("be");
+    expect(screen.getByText("3/4")).toBeTruthy();
+    expect(screen.getByText("1/1")).toBeTruthy();
+    expect(screen.getByText(/明天复习 4 个词/)).toBeTruthy();
+    expect(screen.getByText("be")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "好的" }));
+    expect(
+      screen.getByRole("button", { name: "今天的份量已完成" }),
+    ).toBeTruthy();
+    expect(screen.getByText("待验证")).toBeTruthy();
+    expect(screen.getByText(/稳定 0 · 学习中 4 · 待验证 1/)).toBeTruthy();
+  });
+
+  it("opens a session directly, shows explicit feedback, and leads to listening", async () => {
+    const listen = vi.fn();
+    render(<Harness startPractice onListen={listen} />);
+    await screen.findByRole("button", { name: "学这个词" });
+    for (let i = 0; i < 8; i++)
+      fireEvent.click(screen.getByRole("button", { name: "学这个词" }));
+    fireEvent.click(screen.getByRole("button", { name: "不认识" }));
+    expect(screen.getByText(/这题还没掌握/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /下一个/ }));
+    playThrough();
+    fireEvent.click(screen.getByRole("button", { name: "去练听力" }));
+    expect(listen).toHaveBeenCalledOnce();
+  });
+
+  it("resumes a paused test after a reload without exposing answers to another profile", async () => {
+    const first = render(<Harness startPlacement accountId="A" />);
+    fireEvent.click(await screen.findByRole("button", { name: "开始" }));
+    fireEvent.click(screen.getByRole("button", { name: "没听出来" }));
+    fireEvent.click(screen.getByRole("button", { name: "暂停测试" }));
+    fireEvent.click(screen.getByRole("button", { name: "稍后继续" }));
+    expect(loadPlacementDraft("A")).toMatchObject({ sound: [null], index: 1 });
+    expect(loadPlacementDraft("B")).toBeNull();
+    first.unmount();
+    window.sessionStorage.clear();
+    render(<Harness accountId="A" />);
+    fireEvent.click(await screen.findByRole("button", { name: "继续定级" }));
+    expect(screen.getByText("第 2 / 58 题")).toBeTruthy();
   });
 
   it("runs the level test and starts new words where sight knowledge ends", async () => {
@@ -155,6 +204,8 @@ describe("VocabStudio", () => {
 
     expect(screen.getByText(/看得懂的词比听得出的多约 2800/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "按这个结果开始" }));
+    await screen.findByRole("button", { name: "学这个词" });
+    expect(loadPlacementDraft()).toBeNull();
     const result = latest.vocab!.placements[0];
     expect(result).toMatchObject({
       heard: 0,
@@ -221,7 +272,14 @@ describe("VocabStudio", () => {
       screen.getByRole("button", { name: "把 tomorrow 加入生词本" }),
     );
     expect(latest.vocab!.book).toHaveLength(1);
+    expect(latest.vocab!.bookDue?.[latest.vocab!.book[0]]).toBe(
+      addDays(localDate(), 1),
+    );
     fireEvent.click(screen.getByRole("button", { name: "生词本 · 1" }));
     expect(screen.getByText("tomorrow")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "把 tomorrow 移出生词本" }),
+    );
+    expect(latest.vocab!.bookDue).toBeUndefined();
   });
 });

@@ -7,18 +7,17 @@ import {
   distractors,
   introduce,
   markKnown,
+  requeueMiss,
+  scoreAnswer,
+  sessionQueue,
+  sessionTally,
   shuffled,
-  toggleBook,
   type SessionItem,
   type SessionPlan,
+  type SessionTally,
 } from "./engine";
 import type { Support } from "../study/support";
 import type { ExerciseKind, VocabState, VocabWord } from "./types";
-
-interface QueueItem extends SessionItem {
-  /** A repeat after a wrong answer: it must be answered, but is not scored again. */
-  retry?: boolean;
-}
 
 interface Props {
   words: VocabWord[];
@@ -29,12 +28,9 @@ interface Props {
   /** "en": English definitions replace Chinese glosses; Chinese stays one tap away. */
   support: Support;
   change: (update: (state: VocabState) => VocabState) => void;
+  onStar: (rank: number) => void;
   notify: (message: string) => void;
-  onDone: (summary: {
-    fresh: number;
-    reviews: number;
-    correct: number;
-  }) => void;
+  onDone: (summary: SessionTally) => void;
 }
 
 const kindLabel: Record<ExerciseKind, string> = {
@@ -46,6 +42,13 @@ const kindLabel: Record<ExerciseKind, string> = {
   build: "听句排词",
 };
 
+function reviewLabel(item: SessionItem) {
+  if (item.retry) return "错词重练";
+  if (item.missed) return "上次答错";
+  if (item.fromBook) return "生词本复习";
+  return item.fresh ? "新词自测" : "到期复习";
+}
+
 /** One sitting: due reviews first, then new words, each new word checked once before the end. */
 export default function VocabSession({
   words,
@@ -55,23 +58,17 @@ export default function VocabSession({
   seed,
   support,
   change,
+  onStar,
   notify,
   onDone,
 }: Props) {
   const english = support === "en";
   const [showGloss, setShowGloss] = useState(false);
-  const initial = useMemo<QueueItem[]>(
-    () => [
-      ...plan.reviews,
-      ...plan.fresh.map((rank) => ({ rank, kind: "intro" as const })),
-    ],
-    [plan],
-  );
-  const [queue, setQueue] = useState<QueueItem[]>(initial);
+  const [queue, setQueue] = useState<SessionItem[]>(() => sessionQueue(plan));
   const [position, setPosition] = useState(0);
   const [picked, setPicked] = useState<number | "unknown" | null>(null);
   const [showZh, setShowZh] = useState(false);
-  const tally = useRef({ fresh: 0, reviews: 0, correct: 0 });
+  const tally = useRef(sessionTally());
   const feedback = useRef<HTMLDivElement | null>(null);
   // On phones the "next" button can sit below the fold once feedback appears.
   useEffect(() => {
@@ -91,13 +88,16 @@ export default function VocabSession({
     const byWord = item.kind === "cloze" || item.kind === "recall";
     const keyOf = (rank: number) =>
       byWord
-        ? words[rank - 1].word.toLowerCase()
+        ? (item.kind === "cloze" && rank === item.rank
+            ? word.form
+            : words[rank - 1].word
+          ).toLowerCase()
         : english
           ? words[rank - 1].def
           : words[rank - 1].zh;
     const others = distractors(item.rank, seed + position, keyOf);
     return shuffled([item.rank, ...others], seed + position * 31 + item.rank);
-  }, [item, word, words, seed, position]);
+  }, [item, word, words, seed, position, english]);
 
   // Sound-first: the audio plays before anything can be read.
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function VocabSession({
       playExample(word, notify);
     return stopVocabAudio;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [position, queue.length]);
+  }, [position]);
 
   useEffect(() => {
     if (position >= queue.length) onDone(tally.current);
@@ -122,24 +122,14 @@ export default function VocabSession({
     setShowGloss(false);
     setPosition((value) => value + 1);
   };
-  const requeue = (entry: QueueItem) =>
-    setQueue((list) => {
-      const copy = [...list];
-      // Come back after a few other cards, not immediately.
-      copy.splice(Math.min(copy.length, position + 4), 0, entry);
-      return copy;
-    });
-
   const choose = (choice: number | "unknown") => {
     if (picked !== null) return;
     setPicked(choice);
     const correct = choice === item.rank;
-    if (!item.retry) {
-      tally.current.reviews += 1;
-      if (correct) tally.current.correct += 1;
+    tally.current = scoreAnswer(tally.current, item, correct);
+    if (!item.retry)
       change((current) => answer(current, item.rank, correct, today));
-    }
-    if (!correct) requeue({ rank: item.rank, kind: "sight", retry: true });
+    if (!correct) setQueue((list) => requeueMiss(list, position));
     if (item.kind !== "sound") playWord(word, notify);
   };
 
@@ -150,7 +140,8 @@ export default function VocabSession({
       className="vocab-star"
       aria-pressed={starred}
       aria-label={starred ? "从生词本移除" : "加入生词本"}
-      onClick={() => change((current) => toggleBook(current, item.rank))}
+      title={starred ? "从生词本移除" : "加入生词本，明天复习"}
+      onClick={() => onStar(item.rank)}
     >
       <Star
         size={18}
@@ -176,7 +167,9 @@ export default function VocabSession({
       <section className="vocab-card" aria-label="新词">
         {progress}
         <header>
-          <small>新词 · 第 {word.rank} 常用</small>
+          <small>
+            新词 · 第 {position + 1} / {queue.length} 项
+          </small>
           {star}
         </header>
         <h2 lang="en">{word.word}</h2>
@@ -243,7 +236,6 @@ export default function VocabSession({
             onClick={() => {
               tally.current.fresh += 1;
               change((current) => introduce(current, item.rank, today));
-              setQueue((list) => [...list, { rank: item.rank, kind: "sight" }]);
               next();
             }}
           >
@@ -252,7 +244,11 @@ export default function VocabSession({
           <button
             type="button"
             onClick={() => {
+              tally.current.known += 1;
               change((current) => markKnown(current, item.rank, today));
+              setQueue((list) =>
+                list.filter((task) => !(task.fresh && task.rank === item.rank)),
+              );
               next();
             }}
           >
@@ -260,7 +256,8 @@ export default function VocabSession({
           </button>
         </div>
         <p className="script-note">
-          选“我已经会了”会跳过练习，两周后抽查一次确认。
+          选“我已经会了”占今天 1
+          个名额，跳过今天的练习，先记为待验证，两周后抽查。
         </p>
       </section>
     );
@@ -272,10 +269,10 @@ export default function VocabSession({
       {progress}
       <header>
         <small>
-          {kindLabel[item.kind]}
-          {item.retry ? " · 再来一次" : ""}
+          {reviewLabel(item)} · {kindLabel[item.kind]} · 第 {position + 1} /{" "}
+          {queue.length} 项
         </small>
-        {star}
+        {(!item.fromBook || answered) && star}
       </header>
 
       {item.kind === "sight" && (
@@ -397,6 +394,12 @@ export default function VocabSession({
                 disabled={answered}
                 onClick={() => choose(rank)}
               >
+                {answered &&
+                  (rank === item.rank
+                    ? "正确答案 · "
+                    : picked === rank
+                      ? "你选了 · "
+                      : "")}
                 {label}
               </button>
             );
@@ -414,6 +417,13 @@ export default function VocabSession({
 
       {answered && (
         <div className="vocab-feedback" role="status" ref={feedback}>
+          <p className={picked === item.rank ? "vocab-hit" : "vocab-miss"}>
+            {picked === item.rank
+              ? item.retry
+                ? "这次答对了，明天再巩固。"
+                : "答对了！"
+              : `${picked === "unknown" ? "这题还没掌握" : "答错了"}，本组会再练一次。`}
+          </p>
           <p>
             <strong lang="en">{word.word}</strong>{" "}
             <span lang="en">/{word.ipa}/</span>{" "}
@@ -433,6 +443,7 @@ export default function VocabSession({
           </p>
           {item.kind !== "cloze" && (
             <p lang="en" className="vocab-feedback-example">
+              {item.kind === "build" && <strong lang="zh">正确语序 · </strong>}
               {word.example}
               <button
                 type="button"

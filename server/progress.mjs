@@ -1,4 +1,5 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { HttpError } from "./errors.mjs";
 import {
@@ -8,6 +9,9 @@ import {
 const MAX_BYTES = 8_000_000;
 const SNAPSHOT_BYTES = 20 * 1024 * 1024;
 const SIX_HOURS = 6 * 60 * 60 * 1000;
+const RECEIPT_LIMIT = 32;
+const REQUEST_ID =
+  /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const invalid = () =>
   new HttpError(
     400,
@@ -23,6 +27,11 @@ function expected(body) {
     throw invalid();
   return body.expectedRevision;
 }
+function requestId(value) {
+  if (value === undefined) return null;
+  if (typeof value !== "string" || !REQUEST_ID.test(value)) throw invalid();
+  return value;
+}
 function normalize(progress) {
   try {
     const json = JSON.stringify(progress);
@@ -31,6 +40,27 @@ function normalize(progress) {
   } catch {
     throw invalid();
   }
+}
+// v0.27 clients silently omit these fields even when they read the latest
+// revision. CAS alone cannot protect a newer record from a full legacy PUT.
+function needsExactClient({ starter, vocab, listen, reader }) {
+  return (
+    starter !== undefined ||
+    vocab?.bookDue !== undefined ||
+    Object.values(vocab?.cards ?? {}).some((card) => card.pending) ||
+    Object.values(vocab?.log ?? {}).some((day) => day.k !== undefined) ||
+    Object.values(listen?.episodes ?? {}).some(
+      (entry) =>
+        entry.skipped || entry.favorite || entry.reviews || entry.reviewDays,
+    ) ||
+    Object.values(reader?.passages ?? {}).some(
+      (entry) =>
+        entry.choices ||
+        entry.readDays ||
+        entry.quietDays ||
+        entry.pendingAloud,
+    )
+  );
 }
 function entitlement(ctx, user) {
   const membership = ctx.memberships.get(user);
@@ -45,10 +75,18 @@ function entitlement(ctx, user) {
 export function initializeProgress(app, ctx) {
   const { db } = ctx;
   db.exec(`CREATE TABLE IF NOT EXISTS cloud_progress(user_id TEXT PRIMARY KEY,revision INTEGER NOT NULL,progress_json TEXT NOT NULL,updated_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS progress_receipts(
+   user_id TEXT NOT NULL REFERENCES cloud_progress(user_id) ON DELETE CASCADE,
+   request_id TEXT NOT NULL,revision INTEGER NOT NULL,digest BLOB NOT NULL,
+   PRIMARY KEY(user_id,request_id)
+ ) WITHOUT ROWID;
  CREATE TABLE IF NOT EXISTS progress_snapshots(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,compressed BLOB NOT NULL,bytes INTEGER NOT NULL,created_at TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS snapshots_user_date ON progress_snapshots(user_id,created_at DESC);`);
   const row = (userId) =>
     db.prepare("SELECT * FROM cloud_progress WHERE user_id=?").get(userId);
+  const receipt = db.prepare(
+    "SELECT revision,digest FROM progress_receipts WHERE user_id=? AND request_id=?",
+  );
   const representation = (record) =>
     record
       ? {
@@ -106,32 +144,88 @@ export function initializeProgress(app, ctx) {
     }
     return item;
   }
-  function write(user, revision, json, { backupBefore = false } = {}) {
+  function write(
+    user,
+    revision,
+    json,
+    { backupBefore = false, id, exact = false } = {},
+  ) {
+    const digest = id && createHash("sha256").update(json).digest();
     return db.transaction(() => {
       const current = row(user.id);
+      // A replay must never advance the revision, replace later edits or create a snapshot.
+      const previous = id && receipt.get(user.id, id);
+      if (previous) {
+        if (
+          previous.revision !== revision + 1 ||
+          !previous.digest.equals(digest)
+        )
+          throw new HttpError(
+            409,
+            "REQUEST_ID_CONFLICT",
+            "请求标识已用于其他学习记录。",
+          );
+        return representation(current);
+      }
       if ((current?.revision ?? 0) !== revision)
         throw new HttpError(
           409,
           "PROGRESS_CONFLICT",
           "云端已有新记录，请先选择要保留的版本。",
         );
+      // Explicit snapshot restore already backs up the pre-restore record.
+      if (
+        !exact &&
+        !backupBefore &&
+        current &&
+        needsExactClient(JSON.parse(current.progress_json))
+      )
+        throw new HttpError(
+          422,
+          "PROGRESS_CLIENT_OUTDATED",
+          "云端有新版学习记录，本次未同步。请刷新网页或更新小程序后重试。",
+        );
       if (backupBefore && current) snapshot(user, current.progress_json);
       const stamp = ctx.now().toISOString();
       db.prepare(
         "INSERT INTO cloud_progress(user_id,revision,progress_json,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET revision=excluded.revision,progress_json=excluded.progress_json,updated_at=excluded.updated_at",
       ).run(user.id, revision + 1, json, stamp);
+      if (id) {
+        db.prepare(
+          "INSERT INTO progress_receipts(user_id,request_id,revision,digest) VALUES(?,?,?,?)",
+        ).run(user.id, id, revision + 1, digest);
+        db.prepare(
+          `DELETE FROM progress_receipts WHERE user_id=? AND request_id IN
+           (SELECT request_id FROM progress_receipts WHERE user_id=? ORDER BY revision DESC LIMIT -1 OFFSET ?)`,
+        ).run(user.id, user.id, RECEIPT_LIMIT);
+      }
       if (!backupBefore) snapshot(user, json, true);
       return representation(row(user.id));
     })();
   }
   const ok = (data) => ({ success: true, data });
-  app.get("/api/me/progress", (req) =>
-    ok(representation(row(userFor(req).id))),
-  );
+  app.get("/api/me/progress", (req) => {
+    const user = userFor(req);
+    const data = representation(row(user.id));
+    if (req.query.sync === "1") data.syncVersion = 1;
+    const id = requestId(req.query.requestId);
+    if (id) data.requestRevision = receipt.get(user.id, id)?.revision ?? null;
+    return ok(data);
+  });
   app.put("/api/me/progress", { bodyLimit: MAX_BYTES + 100_000 }, (req) => {
     const user = userFor(req);
     const revision = expected(req.body);
-    return ok(write(user, revision, normalize(req.body.progress)));
+    const id = requestId(req.body.requestId);
+    const json = normalize(req.body.progress);
+    // A newer client must not silently lose fields to a validator from an older build.
+    const exact = req.body.requireExact === true;
+    if (exact && !isDeepStrictEqual(req.body.progress, JSON.parse(json)))
+      throw new HttpError(
+        409,
+        "PROGRESS_UNSUPPORTED",
+        "云端暂不支持这份完整记录，请更新后重试。",
+      );
+    return ok(write(user, revision, json, { id, exact }));
   });
   app.get("/api/me/snapshots", (req) => {
     const user = userFor(req);

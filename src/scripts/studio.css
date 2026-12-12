@@ -530,3 +530,21 @@
     gap: 6px;
   }
 }
+
+.guest-scripts {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--lq-primary-soft);
+  margin: 14px 0;
+}
+.guest-scripts summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--lq-primary-strong);
+}
+.guest-scripts button {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}

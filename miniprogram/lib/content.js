@@ -46,7 +46,28 @@ async function loadWords() {
   return words;
 }
 
+// Resolve inflections using the same rank list as the web vocabulary lookup.
+let lookup = null;
+async function lookupWord(text) {
+  if (!lookup) {
+    const [list, forms] = await Promise.all([
+      loadWords(), fetchJson("/content/vocab/forms.json", "lq.forms").catch(() => null),
+    ]);
+    const byWord = new Map(list.map((item) => [item.word.toLowerCase(), item]));
+    const find = (token) => {
+      const key = token.toLowerCase().replace(/’/g, "'");
+      const base = key.split("'")[0];
+      const rank = forms && (forms[key] || forms[base]);
+      return byWord.get(key) || list[rank - 1] || byWord.get(base) || null;
+    };
+    if (!forms) return find(text);
+    lookup = find;
+  }
+  return lookup(text);
+}
+
 const loadStory = (id) => fetchJson(`/content/listen/${id}.json`, `lq.story.${id}`);
+const loadExtras = (id) => fetchJson(`/content/listen/extras/${id}.json`, `lq.extras.${id}`);
 const mediaUrl = (path) => config.apiBase + path;
 
-module.exports = { loadWords, loadStory, mediaUrl };
+module.exports = { loadWords, lookupWord, loadStory, loadExtras, mediaUrl };

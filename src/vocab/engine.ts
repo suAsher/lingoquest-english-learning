@@ -92,10 +92,32 @@ export function exerciseFor(rank: number, stage: number): ExerciseKind {
   return (["build", "sound", "cloze"] as const)[(rank + stage) % 3];
 }
 
+/** A saved word and its regular review occupy one slot, at the earlier due date. */
+function scheduledCards(state: VocabState): VocabState["cards"] {
+  if (!state.bookDue) return state.cards;
+  const cards = { ...state.cards };
+  for (const [rank, d] of Object.entries(state.bookDue)) {
+    if (!cards[rank] || d < cards[rank].d) cards[rank] = { s: 0, d, l: 0 };
+  }
+  return cards;
+}
+
+// A miss resets the stage to 1. A later correct review advances it again, even
+// though the lifetime count of misses stays positive.
+const missedLastTime = (card?: VocabCard) => card?.s === 1 && card.l > 0;
+
 export function dueRanks(state: VocabState, today: string): number[] {
-  return Object.entries(state.cards)
+  const saved = new Set(state.book);
+  const priority = (rank: string) =>
+    missedLastTime(state.cards[rank]) ? 0 : saved.has(Number(rank)) ? 1 : 2;
+  return Object.entries(scheduledCards(state))
     .filter(([, card]) => card.d <= today && card.s < STABLE_STAGE + 1)
-    .sort((a, b) => a[1].d.localeCompare(b[1].d) || Number(a[0]) - Number(b[0]))
+    .sort(
+      (a, b) =>
+        a[1].d.localeCompare(b[1].d) ||
+        priority(a[0]) - priority(b[0]) ||
+        Number(a[0]) - Number(b[0]),
+    )
     .map(([rank]) => Number(rank));
 }
 
@@ -105,7 +127,7 @@ export function nextNewRanks(state: VocabState, count: number): number[] {
   const start = Math.min(Math.max(state.startRank, 1), VOCAB_SIZE);
   for (let step = 0; step < VOCAB_SIZE && result.length < count; step++) {
     const rank = ((start - 1 + step) % VOCAB_SIZE) + 1;
-    if (!state.cards[rank]) result.push(rank);
+    if (!state.cards[rank] && !state.bookDue?.[rank]) result.push(rank);
   }
   return result;
 }
@@ -113,6 +135,12 @@ export function nextNewRanks(state: VocabState, count: number): number[] {
 export interface SessionItem {
   rank: number;
   kind: ExerciseKind;
+  /** A correction does not advance the schedule or change first-pass accuracy. */
+  retry?: boolean;
+  /** The quick check paired with today's introduction. */
+  fresh?: boolean;
+  fromBook?: boolean;
+  missed?: boolean;
 }
 
 export interface SessionPlan {
@@ -120,6 +148,8 @@ export interface SessionPlan {
   fresh: number[];
   /** Due cards beyond today's portion, left for the next session. */
   remainingDue: number;
+  /** The union is smaller than the sum when a missed word is also starred. */
+  priority: { missed: number; saved: number; total: number };
 }
 
 export function buildSession(
@@ -129,11 +159,14 @@ export function buildSession(
 ): SessionPlan {
   const due = dueRanks(state, today);
   const limit = plan[minutes];
-  const reviews = due.slice(0, limit.reviews).map((rank) => ({
+  const reviews: SessionItem[] = due.slice(0, limit.reviews).map((rank) => ({
     rank,
-    kind: exerciseFor(rank, state.cards[rank].s),
+    kind: exerciseFor(rank, state.cards[rank]?.s ?? 0),
+    ...(state.book.includes(rank) ? { fromBook: true } : {}),
+    ...(missedLastTime(state.cards[rank]) ? { missed: true } : {}),
   }));
-  const startedToday = state.log[today]?.n ?? 0;
+  const log = state.log[today];
+  const startedToday = (log?.n ?? 0) + (log?.k ?? 0);
   // A heavy review day leaves less room for new words; a finished quota adds none.
   const room = Math.max(0, limit.fresh - startedToday);
   const fresh = due.length > limit.reviews ? [] : nextNewRanks(state, room);
@@ -141,7 +174,106 @@ export function buildSession(
     reviews,
     fresh,
     remainingDue: Math.max(0, due.length - reviews.length),
+    priority: {
+      missed: reviews.filter((item) => item.missed).length,
+      saved: reviews.filter((item) => item.fromBook).length,
+      total: reviews.filter((item) => item.missed || item.fromBook).length,
+    },
   };
+}
+
+/** Both clients run reviews first, then introductions and a check of each new word. */
+export function sessionQueue(plan: SessionPlan): SessionItem[] {
+  return [
+    ...plan.reviews,
+    ...plan.fresh.map((rank) => ({ rank, kind: "intro" as const })),
+    ...plan.fresh.map((rank) => ({
+      rank,
+      kind: "sight" as const,
+      fresh: true,
+    })),
+  ];
+}
+
+export function requeueMiss(
+  queue: SessionItem[],
+  position: number,
+): SessionItem[] {
+  const next = [...queue];
+  next.splice(position + 4, 0, {
+    rank: queue[position].rank,
+    kind: "sight",
+    retry: true,
+  });
+  return next;
+}
+
+export function sessionTally() {
+  return {
+    fresh: 0,
+    known: 0,
+    answered: 0,
+    correct: 0,
+    retries: 0,
+    recovered: 0,
+    missed: [] as number[],
+  };
+}
+
+export type SessionTally = ReturnType<typeof sessionTally>;
+
+export function scoreAnswer(
+  tally: SessionTally,
+  item: SessionItem,
+  correct: boolean,
+): SessionTally {
+  if (item.retry)
+    return {
+      ...tally,
+      retries: tally.retries + 1,
+      recovered: tally.recovered + Number(correct),
+    };
+  return {
+    ...tally,
+    answered: tally.answered + 1,
+    correct: tally.correct + Number(correct),
+    missed: correct ? tally.missed : [...tally.missed, item.rank],
+  };
+}
+
+/** Report actual next due dates. An unfinished batch can also have work left today. */
+export function reviewPreview(state: VocabState, today: string): string {
+  const schedule = scheduledCards(state);
+  const due = Object.values(schedule);
+  const left = due.filter((card) => card.d <= today).length;
+  const lines = left ? [`今天还有 ${left} 个词待复习。`] : [];
+  for (const pending of [false, true]) {
+    // An earlier, optional book check does not supersede the later verification.
+    const cards = (pending ? Object.values(state.cards) : due).filter(
+      (card) => Boolean(card.pending) === pending && card.d > today,
+    );
+    if (!cards.length) continue;
+    const date = cards.reduce(
+      (day, card) => (card.d < day ? card.d : day),
+      cards[0].d,
+    );
+    const when =
+      date === addDays(today, 1)
+        ? "明天"
+        : `${Number(date.slice(5, 7))} 月 ${Number(date.slice(8))} 日`;
+    const count = cards.filter((card) => card.d === date).length;
+    const saved = Object.entries(state.bookDue ?? {}).filter(
+      ([rank, d]) =>
+        d === date && schedule[rank].d === date && !schedule[rank].pending,
+    ).length;
+    const extra = saved ? `（含 ${saved} 个生词本收藏）` : "";
+    lines.push(
+      pending
+        ? `${when}抽查 ${count} 个自评熟词。`
+        : `${when}复习 ${count} 个词${extra}。`,
+    );
+  }
+  return lines.join("");
 }
 
 function trimLog(log: VocabState["log"]): VocabState["log"] {
@@ -155,15 +287,17 @@ function trimLog(log: VocabState["log"]): VocabState["log"] {
 function bump(
   state: VocabState,
   today: string,
-  change: Partial<Record<"n" | "r" | "c", number>>,
+  change: Partial<Record<"n" | "r" | "c" | "k", number>>,
 ): VocabState["log"] {
   const entry = state.log[today] ?? { n: 0, r: 0, c: 0 };
+  const known = (entry.k ?? 0) + (change.k ?? 0);
   return trimLog({
     ...state.log,
     [today]: {
       n: entry.n + (change.n ?? 0),
       r: entry.r + (change.r ?? 0),
       c: entry.c + (change.c ?? 0),
+      ...(known ? { k: known } : {}),
     },
   });
 }
@@ -199,8 +333,9 @@ export function markKnown(
     ...state,
     cards: {
       ...state.cards,
-      [rank]: { s: 6, d: addDays(today, 14), l: 0 },
+      [rank]: { s: 6, d: addDays(today, 14), l: 0, pending: true },
     },
+    log: bump(state, today, { k: 1 }),
   };
 }
 
@@ -211,27 +346,53 @@ export function answer(
   today: string,
 ): VocabState {
   const card = state.cards[rank];
-  if (!card) return state;
-  const next: VocabCard = correct
-    ? {
-        s: Math.min(card.s + 1, STABLE_STAGE),
-        d: addDays(today, STAGE_INTERVALS[Math.min(card.s + 1, STABLE_STAGE)]),
-        l: card.l,
-      }
-    : { s: 1, d: addDays(today, 1), l: Math.min(card.l + 1, 999) };
+  const saved = state.bookDue?.[rank];
+  const bookCheck = saved && saved <= today;
+  // Replaying an already-saved answer must not advance a card twice.
+  if (!bookCheck && (!card || card.d > today)) return state;
+  const stage = Math.min((card?.s ?? 0) + 1, STABLE_STAGE);
+  // A successful early book check cannot shorten the interval needed to prove retention.
+  const next: VocabCard =
+    correct && card && card.d > today
+      ? card
+      : correct
+        ? {
+            s: stage,
+            d: addDays(today, STAGE_INTERVALS[stage]),
+            l: card?.l ?? 0,
+          }
+        : { s: 1, d: addDays(today, 1), l: Math.min((card?.l ?? 0) + 1, 999) };
   return {
-    ...state,
+    ...(bookCheck ? clearBookCheck(state, rank) : state),
     cards: { ...state.cards, [rank]: next },
     log: bump(state, today, { r: 1, c: correct ? 1 : 0 }),
   };
 }
 
-export function toggleBook(state: VocabState, rank: number): VocabState {
+function clearBookCheck(state: VocabState, rank: number): VocabState {
+  if (!state.bookDue?.[rank]) return state;
+  const next = { ...state, bookDue: { ...state.bookDue } };
+  delete next.bookDue[rank];
+  if (!Object.keys(next.bookDue).length) {
+    const { bookDue, ...rest } = next;
+    return rest;
+  }
+  return next;
+}
+
+export function toggleBook(
+  state: VocabState,
+  rank: number,
+  today?: string,
+): VocabState {
   if (!valid(rank)) return state;
   const has = state.book.includes(rank);
   if (!has && state.book.length >= MAX_BOOK) return state;
   return {
-    ...state,
+    ...(has ? clearBookCheck(state, rank) : state),
+    ...(!has && today
+      ? { bookDue: { ...state.bookDue, [rank]: addDays(today, 1) } }
+      : {}),
     book: has
       ? state.book.filter((item) => item !== rank)
       : [...state.book, rank],
@@ -243,6 +404,16 @@ export interface BandStats {
   total: number;
   learning: number;
   solid: number;
+  pending: number;
+}
+
+const bucketOf = (card: VocabCard) =>
+  card.pending ? "pending" : card.s >= 5 ? "solid" : "learning";
+
+export function cardStatus(card?: VocabCard) {
+  return card
+    ? { pending: "待验证", solid: "稳定", learning: "学习中" }[bucketOf(card)]
+    : "未学";
 }
 
 /** Words practised here: "solid" means reviewed correctly over at least two weeks. */
@@ -252,14 +423,14 @@ export function bandStats(state: VocabState): BandStats[] {
     total: band.to - band.from + 1,
     learning: 0,
     solid: 0,
+    pending: 0,
   }));
   for (const [rank, card] of Object.entries(state.cards)) {
     const entry = stats.find(
       (item) => Number(rank) >= item.band.from && Number(rank) <= item.band.to,
     );
     if (!entry) continue;
-    if (card.s >= 5) entry.solid++;
-    else entry.learning++;
+    entry[bucketOf(card)]++;
   }
   return stats;
 }

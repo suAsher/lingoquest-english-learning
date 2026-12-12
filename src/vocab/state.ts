@@ -55,7 +55,16 @@ function rank(value: unknown): number {
 
 function parseCard(value: unknown): VocabCard {
   const raw = object(value);
-  return { s: count(raw.s, STABLE_STAGE), d: day(raw.d), l: count(raw.l, 999) };
+  const card: VocabCard = {
+    s: count(raw.s, STABLE_STAGE),
+    d: day(raw.d),
+    l: count(raw.l, 999),
+  };
+  if (raw.pending !== undefined) {
+    if (raw.pending !== true || card.s !== 6 || card.l !== 0) fail();
+    card.pending = true;
+  }
+  return card;
 }
 function parseLog(value: unknown): VocabDayLog {
   const raw = object(value);
@@ -63,6 +72,7 @@ function parseLog(value: unknown): VocabDayLog {
     n: count(raw.n, 5000),
     r: count(raw.r, 100_000),
     c: count(raw.c, 100_000),
+    ...(raw.k === undefined ? {} : { k: count(raw.k, VOCAB_SIZE) }),
   };
   if (entry.c > entry.r) fail();
   return entry;
@@ -110,6 +120,10 @@ export function parseVocabState(value: unknown): VocabState {
     fail();
   const book = raw.book.map(rank);
   if (new Set(book).size !== book.length) fail();
+  const bookDue = Object.entries(
+    raw.bookDue === undefined ? {} : object(raw.bookDue),
+  );
+  if (bookDue.length > book.length) fail();
   return {
     list: "ngsl-1.2",
     startRank: rank(raw.startRank),
@@ -120,6 +134,17 @@ export function parseVocabState(value: unknown): VocabState {
       log.map(([key, entry]) => [day(key), parseLog(entry)]),
     ),
     book,
+    ...(bookDue.length
+      ? {
+          bookDue: Object.fromEntries(
+            bookDue.map(([key, value]) => {
+              const id = rank(key);
+              if (!book.includes(id) || String(id) !== key) fail();
+              return [key, day(value)];
+            }),
+          ),
+        }
+      : {}),
     placements: raw.placements.map(parsePlacement),
   };
 }

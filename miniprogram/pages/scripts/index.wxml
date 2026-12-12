@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="card" wx:if="{{view==='list'}}">
+    <view class="h1">我的讲稿</view>
+    <view class="muted">{{cloud?'已保存讲稿与网页版共享。草稿只留在本机。':'游客讲稿只保存在本机。登录后请在这里单独复制到账号。'}}</view>
+    <button class="btn" wx:if="{{draft}}" bindtap="recover">恢复本机草稿</button>
+    <button class="btn" wx:else bindtap="create">新建讲稿</button>
+    <button wx:if="{{draft}}" class="btn ghost" bindtap="discard">丢弃本机草稿</button>
+    <view class="option" wx:for="{{items}}" wx:key="id" data-index="{{index}}" bindtap="pick">{{item.title}} ›</view>
+    <block wx:if="{{cloud}}">
+      <button class="btn ghost" bindtap="guests">查看本机游客讲稿</button>
+      <view wx:if="{{guestItems}}" class="note">{{guestItems.length?'仅选择自己的稿件。预览后点保存才会复制到账号，原稿仍保留在本机。':'暂无已保存的游客讲稿。'}}</view>
+      <view wx:for="{{guestItems}}" wx:key="id" class="option" bindtap="copy" data-index="{{index}}">预览副本 · {{item.title}}</view>
+    </block>
+  </view>
+  <view class="card" wx:elif="{{view==='edit'}}">
+    <view class="h2">准备自己的讲稿</view>
+    <input class="input" placeholder="讲稿标题" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
+    <textarea class="input" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" data-field="text" bindinput="input" disabled="{{busy}}"/>
+    <view class="note">改动正文后从头练习。{{cloud?'保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。':'讲稿只保存在本机。'}}</view>
+    <button class="btn" bindtap="save" disabled="{{busy || !title || !text}}">{{busy?'正在保存…':cloud?'保存到当前账号':'保存到本机'}}</button>
+    <button class="btn ghost" bindtap="back" disabled="{{busy}}">返回讲稿列表</button>
+  </view>
+  <view class="card" wx:else>
+    <view class="h2">{{title}}</view>
+    <view class="note">点击一句练习。这里仅核对文字，不录音，不记录评分。</view>
+    <view wx:for="{{lines}}" wx:key="selected" class="option {{index===selected?'selected':''}}" wx:for-index="selected" bindtap="change" data-index="{{selected}}">{{selected+1}}. {{item}} <text class="tag" wx:if="{{marks[selected]}}">{{marks[selected]}}</text></view>
+    <view class="notice">第 {{index+1}} 句 · {{lines[index]}}</view>
+    <textarea class="input" maxlength="10000" value="{{answer}}" placeholder="输入你记住的句子" bindinput="answer"/>
+    <button class="btn" disabled="{{!answer}}" bindtap="check">核对文字</button>
+    <view class="notice" wx:if="{{feedback}}">{{feedback}}</view>
+    <view class="note">点下方按钮记录或取消标记。{{cloud?'标记会同步到当前账号。':'标记保存在本机。'}}</view>
+    <view class="row">
+      <button class="btn secondary" disabled="{{busy}}" data-field="sentenceChecks" bindtap="mark">已自查</button>
+      <button class="btn secondary" disabled="{{busy}}" data-field="focusSentences" bindtap="mark">重点重练</button>
+    </view>
+    <button class="btn ghost" disabled="{{busy}}" bindtap="back">返回讲稿列表</button>
+  </view>
+</view>

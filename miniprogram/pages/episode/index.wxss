@@ -1,9 +1,15 @@
 .question { margin-top: 32rpx; }
+.tools { margin: 12rpx 0; }
+.tools .toggle { padding: 16rpx 0; }
 .q { font-weight: 600; }
 .option.picked { border-color: var(--primary); background: var(--primary-soft); }
 .toggle { color: var(--primary); font-size: 26rpx; }
 .line { padding: 20rpx 16rpx; border-radius: 16rpx; margin-top: 8rpx; }
 .line.on { background: var(--primary-soft); }
-.who { font-size: 22rpx; color: var(--muted); }
-.en { font-size: 32rpx; }
+.who { font-size: 26rpx; color: var(--primary); padding: 8rpx 0; }
+.en { font-size: 32rpx; line-height: 1.9; }
+.shade { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(16,26,55,.42); z-index: 1; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; background: white; border-radius: 30rpx 30rpx 0 0; padding: 32rpx 36rpx calc(32rpx + env(safe-area-inset-bottom)); z-index: 2; }
+.sheet .muted, .sheet .toggle { padding: 14rpx 0; }
 .zh { font-size: 26rpx; color: var(--muted); }
+.result { margin: 12rpx 0; font-weight: 600; color: var(--primary); }

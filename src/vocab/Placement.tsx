@@ -3,64 +3,33 @@ import { Volume2 } from "lucide-react";
 import { playPlacementLine, playWord, stopVocabAudio } from "./audio";
 import { CORE_SIZE, bandOf, distractors, shuffled } from "./engine";
 import {
+  clearPlacementDraft,
+  loadPlacementDraft,
+  savePlacementDraft,
   placementListening,
   placementSentences,
   samplePlacement,
   scorePlacement,
   sentenceTokens,
   type PlacementAnswer,
+  type PlacementDraft,
 } from "./placement-model";
 import type { PlacementResult, VocabWord } from "./types";
 
-type Phase = "intro" | "sound" | "sight" | "listening" | "sentences" | "result";
-
-/**
- * An unfinished test is kept for this browser session, so leaving the page (another tab of the
- * app, a phone call) does not throw away the answers: coming back offers to continue.
- */
-const DRAFT_KEY = "lq-vocab-placement-draft";
-interface Draft {
-  seed: number;
-  phase: Phase;
-  index: number;
-  sound: PlacementAnswer[];
-  sight: PlacementAnswer[];
-  listening: PlacementAnswer[];
-  sentences: boolean[];
-}
-export function loadPlacementDraft(): Draft | null {
-  try {
-    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
-    return draft && typeof draft.seed === "number" && draft.phase !== "result"
-      ? (draft as Draft)
-      : null;
-  } catch {
-    return null;
-  }
-}
-export const draftAnswered = (draft: Draft) =>
-  draft.sound.length +
-  draft.sight.length +
-  draft.listening.length +
-  draft.sentences.length;
-export function clearPlacementDraft() {
-  try {
-    sessionStorage.removeItem(DRAFT_KEY);
-  } catch {
-    /* storage unavailable: nothing to clear */
-  }
-}
+type Phase = "intro" | PlacementDraft["phase"];
 
 interface Props {
+  accountId?: string;
   words: VocabWord[];
   seed: number;
   notify: (message: string) => void;
-  onFinish: (result: PlacementResult) => void;
+  onFinish: (result: PlacementResult) => Promise<boolean>;
   onCancel: () => void;
 }
 
 /** About eight minutes: words by ear, words by eye, four listening items, six sentences. */
 export default function Placement({
+  accountId,
   words,
   seed,
   notify,
@@ -69,7 +38,7 @@ export default function Placement({
 }: Props) {
   const sample = useMemo(() => samplePlacement(seed), [seed]);
   const [draft] = useState(() => {
-    const saved = loadPlacementDraft();
+    const saved = loadPlacementDraft(accountId);
     return saved?.seed === seed ? saved : null;
   });
   const [phase, setPhase] = useState<Phase>(draft?.phase ?? "intro");
@@ -87,8 +56,25 @@ export default function Placement({
     setFresh(true);
     (document.activeElement as HTMLElement | null)?.blur?.();
   }, [phase, index]);
-  const [built, setBuilt] = useState<number[]>([]);
-  const [result, setResult] = useState<PlacementResult | null>(null);
+  const [built, setBuilt] = useState<number[]>(draft?.built ?? []);
+  const [saving, setSaving] = useState(false);
+  const [storage, setStorage] = useState<
+    "localStorage" | "sessionStorage" | null
+  >(null);
+  const result = useMemo(
+    () =>
+      phase === "result"
+        ? scorePlacement({
+            sample,
+            sound,
+            sight,
+            listening,
+            sentences,
+            at: new Date().toISOString(),
+          })
+        : null,
+    [phase, sample, sound, sight, listening, sentences],
+  );
 
   const total =
     sample.sound.length +
@@ -142,11 +128,10 @@ export default function Placement({
   };
 
   useEffect(() => {
-    if (phase === "intro" || phase === "result") return;
-    try {
-      sessionStorage.setItem(
-        DRAFT_KEY,
-        JSON.stringify({
+    if (phase === "intro") return;
+    setStorage(
+      savePlacementDraft(
+        {
           seed,
           phase,
           index,
@@ -154,16 +139,26 @@ export default function Placement({
           sight,
           listening,
           sentences,
-        }),
-      );
-    } catch {
-      /* storage unavailable: the test still works, it just cannot be resumed */
-    }
-  }, [seed, phase, index, sound, sight, listening, sentences]);
+          built,
+        },
+        accountId,
+      ),
+    );
+  }, [
+    accountId,
+    seed,
+    phase,
+    index,
+    sound,
+    sight,
+    listening,
+    sentences,
+    built,
+  ]);
 
   const exit = () => {
     stopVocabAudio();
-    clearPlacementDraft();
+    if (!done || !storage) clearPlacementDraft(accountId);
     onCancel();
   };
   const bar = (
@@ -180,9 +175,14 @@ export default function Placement({
           role="group"
           aria-label="确认退出"
         >
-          已答 {done} 题，退出后不保存。
+          已答 {done} 题。
+          {storage === "localStorage"
+            ? "进度已保存在这台设备的浏览器里。"
+            : storage === "sessionStorage"
+              ? "可以在当前标签页继续，关闭后进度会丢失。"
+              : "浏览器无法保存进度，退出后需重测。"}
           <button type="button" className="text-button" onClick={exit}>
-            确定退出
+            {storage ? "稍后继续" : "放弃进度并退出"}
           </button>
           <button
             type="button"
@@ -198,7 +198,7 @@ export default function Placement({
           className="text-button"
           onClick={() => (done === 0 ? exit() : setConfirmExit(true))}
         >
-          退出测试
+          {done ? "暂停测试" : "退出测试"}
         </button>
       )}
     </div>
@@ -207,7 +207,8 @@ export default function Placement({
   if (phase === "intro")
     return (
       <section className="vocab-card" aria-label="定级测试">
-        <h2>定级测试 · 约 8 分钟</h2>
+        <h2>定级测试 · {total} 题，约 8 分钟</h2>
+        <p>可分几次完成，在这台设备上继续答题。</p>
         <ol className="vocab-steps">
           <li>只听声音选意思（24 个词）</li>
           <li>看单词选意思（24 个词）</li>
@@ -355,20 +356,7 @@ export default function Placement({
       setSentences(next);
       setBuilt([]);
       if (index + 1 < placementSentences.length) setIndex(index + 1);
-      else {
-        setResult(
-          scorePlacement({
-            sample,
-            sound,
-            sight,
-            listening,
-            sentences: next,
-            at: new Date().toISOString(),
-          }),
-        );
-        clearPlacementDraft();
-        setPhase("result");
-      }
+      else setPhase("result");
     };
     return (
       <section className="vocab-card" aria-label="定级测试">
@@ -479,12 +467,13 @@ export default function Placement({
           <button
             type="button"
             className="primary-button"
-            onClick={() => {
-              clearPlacementDraft();
-              onFinish(result);
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              if (!(await onFinish(result))) setSaving(false);
             }}
           >
-            按这个结果开始
+            {saving ? "正在保存…" : "按这个结果开始"}
           </button>
         </div>
       </section>

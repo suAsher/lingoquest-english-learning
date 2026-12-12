@@ -45,6 +45,8 @@ export interface VocabCard {
   d: string;
   /** Times answered wrong. */
   l: number;
+  /** Self-reported familiarity, still awaiting a real review. */
+  pending?: true;
 }
 
 export type ExerciseKind =
@@ -62,6 +64,8 @@ export interface VocabDayLog {
   r: number;
   /** Correct review answers. */
   c: number;
+  /** Self-reported words use a daily slot without counting as studied or correct. */
+  k?: number;
 }
 
 export interface PlacementResult {
@@ -84,6 +88,8 @@ export interface VocabState {
   log: Record<string, VocabDayLog>;
   /** Starred words (ranks). */
   book: number[];
+  /** One-off checks for words saved from vocabulary. Episode stars use their original audio. */
+  bookDue?: Record<string, string>;
   placements: PlacementResult[];
 }
 

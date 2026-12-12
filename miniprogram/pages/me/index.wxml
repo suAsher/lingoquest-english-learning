@@ -1,5 +1,16 @@
 <view class="page">
   <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="card" wx:if="{{reviews.length || pendingTitle}}">
+    <view class="h2">我的待练</view>
+    <view class="option" wx:if="{{pendingTitle}}" bindtap="aloud">补朗读 · 《{{pendingTitle}}》</view>
+    <view class="option" wx:for="{{reviews}}" wx:key="key" data-index="{{index}}" bindtap="review">
+      <view class="muted">{{item.source}} · {{item.when}}</view>{{item.label}}
+    </view>
+  </view>
+  <view class="row">
+    <button class="btn secondary" bindtap="book">生词本 · {{bookCount}}</button>
+    <button class="btn secondary" bindtap="scripts">我的讲稿</button>
+  </view>
   <view wx:if="{{user}}" class="card profile">
     <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{busy}}">
       <image wx:if="{{avatarSrc}}" class="avatar" src="{{avatarSrc}}" mode="aspectFill" />
@@ -12,7 +23,7 @@
   </view>
   <view wx:else class="card">
     <view class="h2">还没有登录</view>
-    <view class="muted">不登录也能学，记录存在这台手机上。登录后存进账号，换手机、用电脑都不丢。</view>
+    <view class="muted">不登录也能学，记录存在这台手机上。首次登录空账号可带入学习进度，讲稿需单独复制。</view>
     <button class="btn wechat" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
     <button class="btn ghost" bindtap="login">用账号密码登录</button>
   </view>
@@ -35,7 +46,7 @@
   </view>
   <view class="card">
     <view class="h2">网页版</view>
-    <view class="muted">朗读校验、听写、句型和更多练习在网页版，用同一个账号登录，记录同步。改密码、找回码和设备管理也在网页版的“账号与安全”。</view>
+    <view class="muted">用同一个账号登录网页版可同步学习记录。改密码、找回码和设备管理在网页版的“账号与安全”。</view>
     <button class="btn secondary" bindtap="copyWeb">复制网页版地址</button>
   </view>
   <button wx:if="{{user}}" class="btn ghost" bindtap="logout">退出登录</button>

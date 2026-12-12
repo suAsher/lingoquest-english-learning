@@ -75,6 +75,11 @@ export interface ReaderPassageProgress {
   lookups: number;
   questions: { answered: number; correct: number } | null;
   checks: ReaderCheckRecord[];
+  /** History survives the cap on detailed reading checks. */
+  readDays?: string[];
+  quietDays?: string[];
+  pendingAloud?: boolean;
+  choices?: number[];
   /** Learner's own judgement; never inferred from marks. */
   selfSmooth: string | null;
 }

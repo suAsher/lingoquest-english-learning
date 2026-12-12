@@ -12,7 +12,7 @@
 | 小程序 | `miniprogram/` | 原生微信小程序，和网页版共用账号与学习记录。说明见 `miniprogram/README.md`。 |
 | 部署 | `deploy/docker/` | docker compose：api、speech、web(nginx) 三个容器。说明见 `deploy/docker/README.md`。 |
 | 镜像仓库 | registry.cn-shanghai.aliyuncs.com/ashersu | 每次发布推送带版本号的镜像（lingoquest-api、lingoquest-speech）；基础镜像（node、python、nginx）也在这里。回滚就是换回旧版本号。 |
-| 内容 | `src/vocab/data`、`src/listen/data`、`public/media` | 2,809 词、5 条故事线 70 集、配音。构建时会校验。 |
+| 内容 | `src/vocab/data`、`src/listen/data`、`public/media` | 3,766 词、9 条故事线 110 集、配音。构建时会校验。 |
 
 ## 地址与账号
 
@@ -47,7 +47,7 @@
 | 数据出错 | 停 api，用 `/var/lib/lingoquest/backups/` 里的备份替换，见 `deploy/docker/README.md` |
 | 读音校验报“暂不可用” | `docker compose logs speech`；内存不足时 `free -h`（speech 约占 0.9GB） |
 
-## 待办（2026-12-08）
+## 待办（2026-12-12）
 
 **等备案通过（阿里云初审 → 工信部短信核验 → 管局审核）**
 - [ ] 你：接 95187 来电；收到工信部短信后按时回复。
@@ -69,7 +69,7 @@
 - [ ] 小程序正式版开放 AI：先在后台看能否选“深度合成”类目；个人主体不行就注册个体工商户、迁移小程序主体，再办生成式 AI 登记/备案。拿到后服务器设 `LINGOQUEST_LLM_MINIPROGRAM=true`（测试版已开放）。
 - [x] L3 自然语速、957 个学术词、4 条新故事线（v0.27.0）。
 - [ ] 产品路线下一步：学术词专项练习（雅思阅读/听力场景）、雅思口语题库、分级朗读补 L3 文章（见 `docs/superpowers/specs/2026-12-01-learning-system-design.md`）。
-- [ ] 小程序代码（“自然语速”标签、版本号）随正式版一起重新上传。
+- [x] 网页与 API 更新至 v0.28.0。小程序开发版已上传，正式提审另行安排，见[部署记录](deployment.md)。
 
 ## 给 Claude 的技能
 

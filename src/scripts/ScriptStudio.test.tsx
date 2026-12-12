@@ -271,3 +271,39 @@ it("retains partial input when returning and requires confirmation to discard re
     screen.queryByRole("button", { name: "恢复草稿：Partial" }),
   ).toBeNull();
 });
+
+it("opens the scene as a local draft without automatically uploading it", async () => {
+  render(
+    <ScriptStudio
+      profileId={`account-${doc.id}`}
+      api={vi.fn().mockResolvedValue({ enabled: false })}
+      initialScene="work"
+      notify={vi.fn()}
+    />,
+  );
+  expect(
+    ((await screen.findByLabelText("英文原稿")) as HTMLTextAreaElement).value,
+  ).toContain("showing me around");
+  expect(mocks.create).not.toHaveBeenCalled();
+});
+it("previews a guest copy before any cloud writes", async () => {
+  render(
+    <ScriptStudio
+      profileId={`account-${doc.id}`}
+      api={vi.fn().mockResolvedValue({ enabled: false })}
+      notify={vi.fn()}
+    />,
+  );
+  await screen.findByRole("button", { name: "打开讲稿：My introduction" });
+  expect(mocks.local).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("从本机游客档案复制讲稿"));
+  fireEvent.click(screen.getByRole("button", { name: "查看本机游客讲稿" }));
+  fireEvent.click(await screen.findByRole("button", { name: /预览副本/ }));
+  expect(mocks.create).not.toHaveBeenCalled();
+  expect((screen.getByLabelText("英文原稿") as HTMLTextAreaElement).value).toBe(
+    doc.text,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "保存讲稿" }));
+  await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
+  expect(mocks.update).not.toHaveBeenCalled();
+});

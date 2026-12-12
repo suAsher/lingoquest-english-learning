@@ -13,9 +13,14 @@ import type { Progress } from "../learning/types";
 import { parseProgressData } from "../learning/validation";
 import { checkId, episodeId, listenCatalog } from "./catalog";
 import { loadStory } from "./stories";
+import { playLines } from "./player";
+import { checkFrame, questionLine } from "./answers";
+import { addDays } from "../vocab/engine";
 import ListenStudio from "./ListenStudio";
 import {
   applyListenEvent,
+  canFinishEpisode,
+  listenReviews,
   doneCount,
   nextEpisodeId,
   parseListenState,
@@ -29,14 +34,23 @@ vi.mock("../conversation/SpeechDraft", () => ({ default: () => null }));
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 
 let latest: Progress;
-function Harness({ prefs }: { prefs?: Progress["prefs"] }) {
+function Harness({
+  prefs,
+  listen,
+  ...props
+}: {
+  prefs?: Progress["prefs"];
+  listen?: Progress["listen"];
+} & Partial<React.ComponentProps<typeof ListenStudio>>) {
   const [progress, setProgress] = useState<Progress>(() => ({
     ...createInitialProgress(),
     ...(prefs ? { prefs } : {}),
+    ...(listen ? { listen } : {}),
   }));
   latest = progress;
   return (
     <ListenStudio
+      {...props}
       progress={progress}
       notify={() => {}}
       update={async (change) => {
@@ -76,15 +90,30 @@ describe("listening content", () => {
       // Every question and situation has an English version for English-first study.
       for (const episode of story.episodes) {
         expect(episode.sceneEn).toBeTruthy();
-        for (const question of episode.questions)
+        expect(episode.questions).toHaveLength(2);
+        expect(episode.dictation).toHaveLength(3);
+        for (const question of episode.questions) {
           expect(question.optionsEn).toHaveLength(3);
+          expect(questionLine(episode, question)).toBeGreaterThanOrEqual(0);
+        }
       }
-      for (const extra of story.extras!.episodes)
+      for (const extra of story.extras!.episodes) {
+        expect(extra.speak).toHaveLength(2);
+        expect(extra.patterns).toHaveLength(3);
         for (const drill of extra.patterns)
-          for (const situation of drill.situations)
+          for (const situation of drill.situations) {
             expect(situation.en).toBeTruthy();
+            expect(
+              checkFrame(drill.frame, situation.sample, situation.sample)
+                .matched,
+            ).toBe(true);
+          }
+      }
       for (const check of story.extras!.checks)
-        for (const question of check.questions) expect(question.answer).toBe(0);
+        for (const question of check.questions) {
+          expect(question.answer).toBe(0);
+          expect(questionLine(check, question)).toBeGreaterThanOrEqual(0);
+        }
       const ids = new Set(story.characters.map((character) => character.id));
       for (const episode of story.episodes) {
         expect(episode.lines.every((line) => ids.has(line.who))).toBe(true);
@@ -158,12 +187,112 @@ describe("listening state", () => {
       "2026-12-01T01:00:00.000Z",
     );
     expect(nextEpisodeId(state)).toBe(trip);
+    state = applyListenEvent(state, {
+      type: "blind",
+      id: trip,
+      plays: 1,
+      answered: 2,
+      correct: 1,
+    });
     state = applyListenEvent(
       state,
       { type: "done", id: trip, day: "2026-12-01" },
       "2026-12-01T02:00:00.000Z",
     );
     expect(nextEpisodeId(state)).toBe(episodeId("trip", 2));
+  });
+
+  it("never credits skips, visits, bookmarking or partial listening as completion", () => {
+    const day = "2026-12-01";
+    const done = { type: "done", id: first, day } as const;
+    let state = applyListenEvent(undefined, done);
+    expect(state.episodes).toEqual({});
+    state = applyListenEvent(state, {
+      type: "favorite",
+      id: first,
+      value: true,
+    });
+    state = applyListenEvent(state, { type: "skip", id: first, day });
+    state = applyListenEvent(state, {
+      type: "blind",
+      id: first,
+      plays: 0,
+      answered: 2,
+      correct: 2,
+    });
+    state = applyListenEvent(state, {
+      type: "blind",
+      id: first,
+      plays: 1,
+      answered: 1,
+      correct: 1,
+    });
+    expect(canFinishEpisode(state.episodes[first])).toBe(false);
+    expect(doneCount(applyListenEvent(state, done))).toBe(0);
+    expect(nextEpisodeId(state)).toBe("work-2");
+    expect(parseListenState(state).episodes[first]).toMatchObject({
+      favorite: true,
+      skipped: day,
+    });
+    expect(
+      nextEpisodeId(applyListenEvent(state, { type: "open", id: first })),
+    ).toBe(first);
+  });
+
+  it("roundtrips individual retries, deduplicates and preserves the first result and completion day", () => {
+    const day = "2026-12-01",
+      due = "2026-12-02";
+    const blind = {
+      type: "blind",
+      id: first,
+      plays: 1,
+      answered: 2,
+      correct: 1,
+    } as const;
+    const wrong = {
+      type: "review",
+      id: first,
+      kind: "blind",
+      index: 0,
+      label: "第一题",
+      due,
+    } as const;
+    let state = applyListenEvent(undefined, blind);
+    state = applyListenEvent(state, { type: "done", id: first, day });
+    state = applyListenEvent(state, wrong);
+    state = applyListenEvent(state, wrong);
+    state = applyListenEvent(state, { ...wrong, kind: "speak" });
+    expect(listenReviews(state, day)).toEqual([]);
+    expect(listenReviews(state, due)).toHaveLength(2);
+    expect(
+      parseProgressData({ ...createInitialProgress(), listen: state }).listen,
+    ).toEqual(state);
+    const bad = {
+      episodes: {
+        [first]: {
+          ...state.episodes[first],
+          reviews: [{ ...wrong, index: 2 }],
+        },
+      },
+    };
+    expect(() => parseListenState(bad)).toThrow();
+    state = applyListenEvent(state, { ...blind, correct: 2, day: due });
+    state = applyListenEvent(state, { type: "done", id: first, day: due });
+    state = applyListenEvent(state, {
+      type: "reviewed",
+      id: first,
+      kind: "blind",
+      index: 0,
+      day: due,
+    });
+    expect(listenReviews(state, due).map((item) => item.kind)).toEqual([
+      "speak",
+    ]);
+    expect(parseListenState(state).episodes[first]).toMatchObject({
+      done: day,
+      blind: { correct: 1 },
+      reviewDays: [due],
+    });
   });
 
   it("drops unknown episodes and rejects impossible records", () => {
@@ -185,6 +314,147 @@ describe("listening state", () => {
 });
 
 describe("ListenStudio", () => {
+  it("blocks early completion, even on an interrupted playback, and separates bookmarks from skips", async () => {
+    render(<Harness initialEpisode="work-1" />);
+    vi.mocked(playLines).mockResolvedValueOnce(false);
+    fireEvent.click(await screen.findByRole("button", { name: "播放整段" }));
+    await screen.findByText(/刚才没听完/);
+    expect(screen.getByRole("button", { name: "核对答案" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /小结/ }));
+    expect(screen.queryByRole("button", { name: "完成这一集" })).toBeNull();
+    expect(screen.getByRole("button", { name: "去盲听答题" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "收藏本集" }));
+    fireEvent.click(screen.getByRole("button", { name: "暂时跳过" }));
+    expect(screen.getByText(/收藏的剧集/)).toBeTruthy();
+    expect(latest.listen!.episodes["work-1"]).toMatchObject({
+      favorite: true,
+      skipped: localDate(),
+      done: null,
+    });
+    expect(nextEpisodeId(latest.listen)).toBe("work-2");
+  });
+
+  it("revisits a single blind question and links the correct episode to reading and script practice", async () => {
+    const id = "work-1";
+    const episode = (await loadStory("work")).episodes[0];
+    const [q, other] = episode.questions;
+    const onReadNext = vi.fn(),
+      onScriptNext = vi.fn();
+    const retry = {
+      id,
+      kind: "blind" as const,
+      index: 0,
+      label: q.promptZh,
+      due: localDate(),
+    };
+    let listen = applyListenEvent(undefined, {
+      type: "blind",
+      id,
+      plays: 1,
+      answered: 2,
+      correct: 1,
+    });
+    listen = applyListenEvent(listen, { type: "review", ...retry });
+    render(
+      <Harness
+        listen={listen}
+        initialReview={retry}
+        onReadNext={onReadNext}
+        onScriptNext={onScriptNext}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "播放原句" }));
+    await screen.findByText("已听 1 遍");
+    expect(playLines).toHaveBeenLastCalledWith(
+      [expect.objectContaining({ url: "/media/listen/work/1-3.m4a" })],
+      expect.anything(),
+    );
+    expect(screen.queryByText(other.promptZh, { exact: false })).toBeNull();
+    fireEvent.click(screen.getByLabelText(q.options[q.answer]));
+    fireEvent.click(screen.getByRole("button", { name: "核对答案" }));
+    fireEvent.click(screen.getByRole("button", { name: "返回小结" }));
+    expect(latest.listen!.episodes[id].blind?.correct).toBe(1);
+    expect(latest.listen!.episodes[id].reviews).toBeUndefined();
+    expect(latest.listen!.episodes[id].reviewDays).toEqual([localDate()]);
+    fireEvent.click(screen.getByRole("button", { name: /去朗读《新同事》/ }));
+    fireEvent.click(screen.getByRole("button", { name: /练讲稿/ }));
+    expect(onReadNext).toHaveBeenCalledWith(id);
+    expect(onScriptNext).toHaveBeenCalledWith(id);
+  });
+
+  it("keeps a starred word in the book after contextual recall", async () => {
+    const id = "work-1";
+    render(<Harness initialEpisode={id} />);
+    fireEvent.click(await screen.findByRole("button", { name: /精听/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: "看文字" })[3]);
+    fireEvent.click(screen.getByText("nervous"));
+    fireEvent.click(await screen.findByRole("button", { name: "加入生词本" }));
+    expect(latest.listen!.episodes[id].reviews).toEqual([
+      expect.objectContaining({ kind: "word", label: "nervous", line: 3 }),
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "关闭释义" }));
+    fireEvent.click(screen.getByRole("button", { name: /小结/ }));
+    fireEvent.click(screen.getByRole("button", { name: /nervous.*再练/ }));
+    fireEvent.click(screen.getByRole("button", { name: "听原句" }));
+    expect(playLines).toHaveBeenLastCalledWith(
+      [expect.objectContaining({ url: "/media/listen/work/1-3.m4a" })],
+      expect.anything(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "对照释义" }));
+    fireEvent.click(screen.getByRole("button", { name: "想起来了" }));
+    expect(latest.listen!.episodes[id].reviews).toBeUndefined();
+    expect(latest.vocab?.book).toContain(2078);
+  });
+
+  it("names the incorrect blank and schedules just that sentence", async () => {
+    const id = "work-1";
+    const episode = (await loadStory("work")).episodes[0];
+    render(<Harness initialEpisode={id} />);
+    fireEvent.click(await screen.findByRole("button", { name: /听写/ }));
+    episode.dictation[0].blanks.forEach((blank, i) =>
+      fireEvent.change(screen.getByLabelText(`第 ${i + 1} 个空`), {
+        target: { value: i ? blank : "typo" },
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "检查" }));
+    expect(screen.getByText(/第 1 个空还不对/)).toBeTruthy();
+    expect(
+      screen.getByLabelText("第 1 个空").getAttribute("aria-invalid"),
+    ).toBe("true");
+    expect(latest.listen!.episodes[id].reviews).toEqual([
+      expect.objectContaining({ kind: "dictation", index: 0 }),
+    ]);
+  });
+
+  it("reopens just a retelling with self-assessment, without keyword scores", async () => {
+    const id = "work-1";
+    const retry = {
+      id,
+      kind: "speak" as const,
+      index: 2,
+      label: "用自己的话复述这一集",
+      due: localDate(),
+    };
+    const listen = applyListenEvent(undefined, { type: "review", ...retry });
+    render(<Harness listen={listen} />);
+    fireEvent.click(screen.getByRole("button", { name: /复述这一集/ }));
+    fireEvent.change(await screen.findByLabelText("你的复述"), {
+      target: {
+        value:
+          "Lin starts a new job. A colleague gives her a tour. Then she sees her boss.",
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "核对" }));
+    expect(screen.getByText(/复述可以换词/)).toBeTruthy();
+    expect(screen.queryByText(/用到关键词|没用到/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "我说出来了" }));
+    expect(latest.listen!.episodes[id].reviews).toBeUndefined();
+    expect(latest.listen!.episodes[id].speak).toBeNull();
+  });
+
   it("walks an episode: blind listening, study, dictation, shadowing, summary", async () => {
     const story = await loadStory("work");
     const episode = story.episodes[0];
@@ -200,6 +470,7 @@ describe("ListenStudio", () => {
       true,
     );
     fireEvent.click(screen.getByRole("button", { name: "播放整段" }));
+    await screen.findByText("已听 1 遍");
     const groups = screen.getAllByRole("group");
     episode.questions.forEach((question, index) => {
       const fieldset = groups.find((group) =>
@@ -218,6 +489,20 @@ describe("ListenStudio", () => {
       answered: 2,
       correct: 1,
     });
+    fireEvent.click(
+      screen.getByRole("button", { name: "重听原句 · 第 12 句" }),
+    );
+    expect(playLines).toHaveBeenLastCalledWith(
+      [{ url: "/media/listen/work/1-11.m4a", text: episode.lines[11].en }],
+      expect.objectContaining({ rate: 0.8 }),
+    );
+    expect(latest.listen!.episodes[id].reviews).toEqual([
+      expect.objectContaining({
+        kind: "blind",
+        index: 1,
+        due: addDays(localDate(), 1),
+      }),
+    ]);
 
     fireEvent.click(screen.getByRole("button", { name: "进入精听" }));
     expect(screen.queryByText(episode.lines[0].en)).toBeNull();
@@ -277,24 +562,18 @@ describe("ListenStudio", () => {
     });
 
     // Speaking: two questions answered, the retelling skipped.
-    for (const question of extra.speak) {
-      answerWith(question.sample);
+    for (const [i, question] of extra.speak.entries()) {
+      answerWith(i ? "I feel excited and a bit scared." : question.sample);
       expect(
-        screen.getByText(
-          new RegExp(
-            `用到关键词 ${question.keywords.length}/${question.keywords.length} 个`,
-          ),
-        ),
+        screen.getByText(i ? /这是开放题/ : /检查有没有答到问题的重点/),
       ).toBeTruthy();
+      expect(screen.queryByText(/用到关键词|没用到/)).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "我说出来了" }));
     }
     fireEvent.click(screen.getByRole("button", { name: "说不出来，看参考" }));
     expect(screen.getByText(extra.retell.sampleZh)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "还不行，下次再练" }));
-    const spoken = extra.speak.reduce(
-      (sum, item) => sum + item.keywords.length,
-      0,
-    );
+    const spoken = extra.speak[0].keywords.length;
     expect(latest.listen!.episodes[id].speak).toEqual({
       answers: 2,
       keywordHits: spoken,
@@ -304,6 +583,10 @@ describe("ListenStudio", () => {
 
     expect(screen.getByText(/登录后可以用跟读校验/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "看小结" }));
+    expect(latest.listen!.episodes[id].reviews).toContainEqual(
+      expect.objectContaining({ kind: "speak", index: 2 }),
+    );
+    expect(screen.queryByText(/开口用到的关键词/)).toBeNull();
     expect(screen.getByText(episode.patterns[0].en)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "完成这一集" }));
     expect(latest.listen!.episodes[id].done).toBe(localDate());
@@ -358,6 +641,7 @@ describe("stage check", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "播放对话" }));
+    await screen.findByText("已听 1/2 遍");
     check.questions.forEach((question, index) =>
       fireEvent.click(
         screen.getByLabelText(
@@ -370,6 +654,18 @@ describe("stage check", () => {
       expect.objectContaining({ plays: 1, correct: 3, total: 4 }),
     ]);
     expect(screen.getByText(check.lines[0].en)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /重听原句/ }));
+    const replayed = questionLine(check, check.questions[3]);
+    expect(playLines).toHaveBeenLastCalledWith(
+      [
+        {
+          url: `/media/listen/work/c4-${replayed}.m4a`,
+          text: check.lines[replayed].en,
+        },
+      ],
+      expect.anything(),
+    );
+    expect(latest.listen!.checks![checkId("work", 4)]).toHaveLength(1);
     fireEvent.click(
       screen.getAllByRole("button", { name: "返回剧集列表" }).at(-1)!,
     );
@@ -401,7 +697,14 @@ describe("HomeToday", () => {
 
   it("counts a finished episode as today's listening and as an active day", () => {
     const today = localDate();
-    const listen = applyListenEvent(undefined, {
+    const started = applyListenEvent(undefined, {
+      type: "blind",
+      id: episodeId("work", 1),
+      plays: 1,
+      answered: 2,
+      correct: 2,
+    });
+    const listen = applyListenEvent(started, {
       type: "done",
       id: episodeId("work", 1),
       day: today,

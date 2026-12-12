@@ -169,6 +169,11 @@
   cursor: pointer;
 }
 .listen-word {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   border-radius: 4px;
 }
@@ -422,6 +427,98 @@
 .listen-level-filter {
   margin: 4px 0 2px;
 }
+.listen-navigation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.listen-navigation .lq-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.listen-navigation .lq-back:first-child {
+  margin-right: auto;
+}
+.listen-navigation [aria-pressed="true"] {
+  color: var(--lq-primary);
+}
+.listen-evidence {
+  margin: -8px 0 22px;
+}
+.listen-studio .lq-question label.is-wrong {
+  border-color: var(--lq-warn);
+  background: var(--lq-warn-soft);
+}
+.listen-studio .lq-question label.is-right {
+  border-color: var(--lq-ok);
+  background: var(--lq-ok-soft);
+}
+@media (max-width: 700px) {
+  /* Neither the answer controls nor the two summary action rows should hide content. */
+  .listen-studio .listen-summary .lq-actions,
+  .listen-studio .listen-questions .lq-actions {
+    position: static;
+    background: none;
+    padding: 0;
+  }
+}
+@media (max-width: 560px) {
+  .listen-studio .lq-steps {
+    gap: 4px;
+  }
+  .listen-studio .lq-steps button {
+    padding: 0 3px;
+    flex: 1;
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .listen-studio .lq-steps button span {
+    display: none;
+  }
+  .listen-studio .listen-player {
+    gap: 12px;
+  }
+  .listen-player .lq-chips {
+    gap: 4px;
+  }
+  .listen-player .lq-chips button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 350px) {
+  .listen-navigation {
+    gap: 8px;
+  }
+}
 .listen-story-toggle {
   margin: -4px 0 8px;
+}
+.listen-reviews {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+.listen-reviews .listen-episode > span:first-child {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.listen-reviews .listen-episode > span:last-child {
+  color: var(--lq-primary-strong);
+  font-weight: 650;
+}
+.listen-reviewed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--lq-soft);
 }

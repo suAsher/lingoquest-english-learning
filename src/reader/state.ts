@@ -1,4 +1,9 @@
-import { findPassage, isPassageId } from "./content";
+import {
+  addActivityDay,
+  localDate,
+  parseActivityDays,
+} from "../learning/activity-dates";
+import { findPassage, isPassageId, readerPassages } from "./content";
 import {
   READER_STEPS,
   type ReaderCheckRecord,
@@ -63,7 +68,7 @@ function parseCheck(value: unknown): ReaderCheckRecord {
   return record;
 }
 
-function parsePassage(value: unknown): ReaderPassageProgress {
+function parsePassage(value: unknown, id: string): ReaderPassageProgress {
   const raw = object(value);
   if (!Array.isArray(raw.checks) || raw.checks.length > MAX_READER_CHECKS)
     fail();
@@ -76,7 +81,36 @@ function parsePassage(value: unknown): ReaderPassageProgress {
     };
     if (questions.correct > questions.answered) fail();
   }
+  const items = findPassage(id)!.questions;
+  const choices = raw.choices;
+  if (
+    choices !== undefined &&
+    (!Array.isArray(choices) || choices.length !== items.length)
+  )
+    fail();
+  if (
+    raw.pendingAloud !== undefined &&
+    (raw.pendingAloud !== true ||
+      !questions ||
+      !Array.isArray(raw.quietDays) ||
+      !raw.quietDays.length)
+  )
+    fail();
   return {
+    ...(Array.isArray(choices)
+      ? {
+          choices: choices.map((option, index) =>
+            count(option, items[index].options.length - 1),
+          ),
+        }
+      : {}),
+    ...(raw.readDays === undefined
+      ? {}
+      : { readDays: parseActivityDays(raw.readDays) }),
+    ...(raw.quietDays === undefined
+      ? {}
+      : { quietDays: parseActivityDays(raw.quietDays) }),
+    ...(raw.pendingAloud ? { pendingAloud: true } : {}),
     openedAt: timestamp(raw.openedAt),
     lastAt: timestamp(raw.lastAt),
     step: member(raw.step, READER_STEPS),
@@ -98,7 +132,7 @@ export function parseReaderState(value: unknown): ReaderState {
     passages: Object.fromEntries(
       entries
         .filter(([id]) => isPassageId(id))
-        .map(([id, entry]) => [id, parsePassage(entry)]),
+        .map(([id, entry]) => [id, parsePassage(entry, id)]),
     ),
   };
 }
@@ -135,7 +169,14 @@ export type ReaderEvent =
   | { type: "open"; id: string }
   | { type: "step"; id: string; step: ReaderStep }
   | { type: "aid"; id: string; aid: "translation" | "lookup" }
-  | { type: "questions"; id: string; answered: number; correct: number }
+  | {
+      type: "questions";
+      id: string;
+      answered: number;
+      correct: number;
+      choices?: number[];
+    }
+  | { type: "quiet"; id: string }
   | { type: "check"; id: string; record: Omit<ReaderCheckRecord, "at"> }
   | { type: "self-smooth"; id: string; value: boolean };
 
@@ -160,14 +201,28 @@ export function applyReaderEvent(
       case "questions":
         return {
           ...entry,
+          choices: event.choices,
           questions: {
             answered: Math.min(event.answered, 20),
             correct: Math.min(event.correct, event.answered, 20),
           },
         };
+      case "quiet":
+        if (
+          entry.questions?.answered !== findPassage(event.id)?.questions.length
+        )
+          return entry;
+        return {
+          ...entry,
+          step: "summary",
+          pendingAloud: true,
+          quietDays: addActivityDay(entry.quietDays, localDate(new Date(now))),
+        };
       case "check":
         return {
           ...entry,
+          pendingAloud: undefined,
+          readDays: addActivityDay(aloudDays(entry), localDate(new Date(now))),
           checks: [...entry.checks, { ...event.record, at: now }].slice(
             -MAX_READER_CHECKS,
           ),
@@ -186,4 +241,34 @@ export function currentPassageId(
     .filter(([, entry]) => entry.step !== "summary")
     .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
   return entries[0]?.[0] ?? null;
+}
+
+export function aloudDays(entry: ReaderPassageProgress): string[] {
+  return (
+    entry.readDays ?? entry.checks.map((check) => localDate(new Date(check.at)))
+  );
+}
+
+/** The home card always opens the passage described on it. */
+export function readerToday(state: ReaderState | undefined, day: string) {
+  const entries = Object.entries(state?.passages ?? {});
+  const pending = entries
+    .filter(([, e]) => e.pendingAloud)
+    .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt))[0]?.[0];
+  const aloud = entries.some(([, e]) => aloudDays(e).includes(day));
+  const quiet = entries.some(([, e]) => e.quietDays?.includes(day));
+  const current = currentPassageId(state);
+  const passage =
+    findPassage(current ?? pending ?? "") ??
+    readerPassages.find((p) => !state?.passages[p.id]) ??
+    readerPassages[0];
+  return {
+    done: aloud || quiet,
+    aloud,
+    quiet,
+    pending: pending ?? null,
+    id: passage.id,
+    title: passage.titleZh,
+    started: Boolean(current || pending),
+  };
 }

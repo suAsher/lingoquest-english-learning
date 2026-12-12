@@ -19,11 +19,13 @@ import {
   introduce,
   markKnown,
   nextNewRanks,
+  reviewPreview,
   toggleBook,
   vocabBands,
 } from "./engine";
 import {
   PLACEMENT_PER_BAND,
+  loadDraftAnswers,
   placementListening,
   placementSentences,
   samplePlacement,
@@ -69,10 +71,14 @@ describe("word data", () => {
 describe("scheduling", () => {
   it("introduces words in frequency order from the starting rank and wraps", () => {
     // The core list runs straight on into the academic words, then wraps to rank 1.
-    expect(nextNewRanks({ ...createVocabState(), startRank: 2808 }, 3)).toEqual([2808, 2809, 2810]);
+    expect(nextNewRanks({ ...createVocabState(), startRank: 2808 }, 3)).toEqual(
+      [2808, 2809, 2810],
+    );
     const state = { ...createVocabState(), startRank: 3764 };
     expect(nextNewRanks(state, 4)).toEqual([3764, 3765, 3766, 1]);
-    expect(nextNewRanks(introduce(state, 3764, today), 3)).toEqual([3765, 3766, 1]);
+    expect(nextNewRanks(introduce(state, 3764, today), 3)).toEqual([
+      3765, 3766, 1,
+    ]);
   });
 
   it("moves a correct answer up one stage and a wrong one back to tomorrow", () => {
@@ -100,10 +106,66 @@ describe("scheduling", () => {
 
   it("confirms 'already known' with one later check instead of trusting it", () => {
     const state = markKnown(createVocabState(), 12, today);
-    expect(state.cards[12]).toEqual({ s: 6, d: addDays(today, 14), l: 0 });
+    expect(state.cards[12]).toEqual({
+      s: 6,
+      d: addDays(today, 14),
+      l: 0,
+      pending: true,
+    });
     expect(dueRanks(state, today)).toEqual([]);
     expect(dueRanks(state, addDays(today, 14))).toEqual([12]);
-    expect(state.log[today]).toBeUndefined();
+    expect(state.log[today]).toEqual({ n: 0, k: 1, r: 0, c: 0 });
+    expect(parseVocabState(state)).toEqual(state);
+    expect(bandStats(state)[0]).toMatchObject({
+      learning: 0,
+      solid: 0,
+      pending: 1,
+    });
+    const verified = answer(state, 12, true, addDays(today, 14));
+    expect(bandStats(verified)[0]).toMatchObject({
+      learning: 0,
+      solid: 1,
+      pending: 0,
+    });
+    const missed = answer(state, 12, false, addDays(today, 14));
+    expect(missed.cards[12]).toEqual({ s: 1, d: addDays(today, 15), l: 1 });
+    expect(bandStats(missed)[0]).toMatchObject({
+      learning: 1,
+      solid: 0,
+      pending: 0,
+    });
+  });
+
+  it("uses a daily slot per self-report without faking a study answer", () => {
+    let state = markKnown(createVocabState(), 1, today);
+    for (let rank = 2; rank <= 5; rank++) {
+      state = answer(introduce(state, rank, today), rank, rank !== 2, today);
+    }
+    expect(buildSession(state, today, 5).fresh).toEqual([]);
+    expect(buildSession(state, today, 10).fresh).toEqual([6, 7, 8]);
+    expect(state.log[today]).toEqual({ n: 4, k: 1, r: 4, c: 3 });
+    expect(reviewPreview(state, today)).toBe(
+      "明天复习 4 个词。12 月 15 日抽查 1 个自评熟词。",
+    );
+    expect(reviewPreview(state, addDays(today, 1))).toContain(
+      "今天还有 4 个词待复习。",
+    );
+    const parsed = parseProgressData(
+      JSON.parse(JSON.stringify({ ...createInitialProgress(), vocab: state })),
+    );
+    expect(parsed.vocab).toEqual(state);
+    expect(() =>
+      parseVocabState({
+        ...state,
+        cards: { 1: { ...state.cards[1], pending: "yes" } },
+      }),
+    ).toThrow();
+    expect(() =>
+      parseVocabState({
+        ...state,
+        log: { [today]: { ...state.log[today], k: -1 } },
+      }),
+    ).toThrow();
   });
 
   it("puts due reviews first and holds back new words on a heavy day", () => {
@@ -121,6 +183,71 @@ describe("scheduling", () => {
     expect(long.reviews).toHaveLength(30);
     expect(long.fresh).toHaveLength(12);
     expect(long.fresh[0]).toBe(31);
+  });
+
+  it("checks a starred word tomorrow without marking it learned or offering it twice", () => {
+    const tomorrow = addDays(today, 1);
+    const state = toggleBook(createVocabState(), 1, today);
+    expect(parseVocabState(state)).toEqual(state);
+    expect(state.log).toEqual({});
+    expect(state.cards).toEqual({});
+    expect(reviewPreview(state, today)).toBe(
+      "明天复习 1 个词（含 1 个生词本收藏）。",
+    );
+    const plan = buildSession(state, tomorrow, 5);
+    expect(plan.reviews).toEqual([{ rank: 1, kind: "sight", fromBook: true }]);
+    expect(plan.fresh).toEqual([2, 3, 4, 5, 6]);
+    const reviewed = answer(state, 1, true, tomorrow);
+    expect(reviewed.bookDue).toBeUndefined();
+    expect(reviewed.book).toEqual([1]);
+    expect(reviewed.log[tomorrow]).toEqual({ n: 0, r: 1, c: 1 });
+    expect(answer(reviewed, 1, false, tomorrow)).toBe(reviewed);
+    expect(toggleBook(state, 1, today)).toEqual(createVocabState());
+    expect(() => parseVocabState({ ...state, book: [] })).toThrow();
+    expect(() =>
+      parseVocabState({ ...state, bookDue: { 1: "invalid" } }),
+    ).toThrow();
+  });
+
+  it("merges overlapping reviews and keeps early practice separate from verification", () => {
+    const tomorrow = addDays(today, 1);
+    let state = toggleBook(markKnown(createVocabState(), 1, today), 1, today);
+    state = toggleBook(
+      answer(introduce(state, 2, today), 2, true, today),
+      2,
+      today,
+    );
+    expect(dueRanks(state, tomorrow)).toEqual([1, 2]);
+    expect(reviewPreview(state, today)).toBe(
+      "明天复习 2 个词（含 2 个生词本收藏）。12 月 15 日抽查 1 个自评熟词。",
+    );
+    state = answer(state, 1, true, tomorrow);
+    expect(state.cards[1]).toMatchObject({
+      pending: true,
+      d: addDays(today, 14),
+    });
+    state = answer(state, 2, true, tomorrow);
+    expect(state.cards[2].s).toBe(2);
+    expect(dueRanks(state, tomorrow)).toEqual([]);
+    expect(state.bookDue).toBeUndefined();
+  });
+
+  it("prioritises misses then stars before taking a daily batch, without jumping earlier dates", () => {
+    const tomorrow = addDays(today, 1);
+    let state = createVocabState();
+    for (let rank = 1; rank <= 25; rank++) {
+      state = answer(introduce(state, rank, today), rank, rank !== 24, today);
+    }
+    state = toggleBook(toggleBook(state, 24, today), 25, today);
+    state.cards[23] = { s: 2, l: 2, d: tomorrow };
+    state.cards[26] = { s: 1, l: 0, d: today };
+    const plan = buildSession(state, tomorrow, 5);
+    expect(plan.reviews.slice(0, 4).map((item) => item.rank)).toEqual([
+      26, 24, 25, 1,
+    ]);
+    expect(plan.priority).toEqual({ missed: 1, saved: 2, total: 2 });
+    expect(plan.reviews[1]).toMatchObject({ missed: true, fromBook: true });
+    expect(plan.remainingDue).toBe(6);
   });
 
   it("stops offering new words once today's quota is used", () => {
@@ -174,6 +301,24 @@ describe("scheduling", () => {
 });
 
 describe("level test", () => {
+  it("infers the next question from valid answers, ignoring stale cursor values", () => {
+    const saved = {
+      seed: 14,
+      sound: [false, null, true],
+      sight: [],
+      listening: [],
+      sentences: [],
+    };
+    expect(
+      loadDraftAnswers({ ...saved, phase: "result", index: 91 }),
+    ).toMatchObject({ phase: "sound", index: 3 });
+    expect(loadDraftAnswers({ ...saved, sight: [true] })).toBeNull();
+    expect(loadDraftAnswers({ ...saved, sound: [12] })).toBeNull();
+    expect(loadDraftAnswers({ ...saved, built: [0] })).toBeNull();
+    expect(
+      loadDraftAnswers({ ...saved, sound: Array(25).fill(false) }),
+    ).toBeNull();
+  });
   it("draws distinct words from every band for each part", () => {
     const sample = samplePlacement(7);
     expect(sample.sound).toHaveLength(PLACEMENT_PER_BAND * 4);

@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useSupport } from "../study/support";
 import { shuffled } from "../vocab/engine";
+import { questionLine } from "./answers";
+import { Explanation } from "./ReviewCards";
 import type { ListenCheck, ListenCheckResult, ListenStory } from "./types";
 
 const MAX_PLAYS = 2;
@@ -24,12 +26,13 @@ export default function StageCheck({
   check: ListenCheck;
   history: ListenCheckResult[];
   playing: number | null;
-  onPlay: () => Promise<boolean>;
+  onPlay: (focus?: number) => Promise<boolean>;
   onStop: () => void;
   onResult: (result: { plays: number; correct: number; total: number }) => void;
   onBack: () => void;
 }) {
   const [plays, setPlays] = useState(0);
+  const [interrupted, setInterrupted] = useState(false);
   const [answers, setAnswers] = useState<(number | null)[]>(
     check.questions.map(() => null),
   );
@@ -61,7 +64,12 @@ export default function StageCheck({
       <header className="lq-heading">
         <span className="lq-eyebrow">
           {story.titleZh} · 阶段检查（
-          {check.level === "L1" ? "慢速" : check.level === "L3" ? "自然语速" : "正常语速"}）
+          {check.level === "L1"
+            ? "慢速"
+            : check.level === "L3"
+              ? "自然语速"
+              : "正常语速"}
+          ）
         </span>
         <h1>{check.titleZh}</h1>
         <p>{(english && check.sceneEn) || check.sceneZh}</p>
@@ -81,8 +89,11 @@ export default function StageCheck({
             disabled={playing === null && (plays >= MAX_PLAYS || submitted)}
             onClick={() => {
               if (playing !== null) return onStop();
-              setPlays((value) => value + 1);
-              void onPlay();
+              setInterrupted(false);
+              void onPlay().then((ok) => {
+                if (ok) setPlays((value) => value + 1);
+                else setInterrupted(true);
+              });
             }}
           >
             {playing === null ? (
@@ -101,47 +112,59 @@ export default function StageCheck({
         </div>
       </section>
 
-      <section className="lq-card" aria-label="检查题">
+      <section className="lq-card listen-questions" aria-label="检查题">
         {check.questions.map((question, qi) => (
-          <fieldset
-            key={qi}
-            className="lq-question"
-            disabled={submitted || plays === 0}
-          >
-            <legend>
-              {qi + 1}. {(english && question.promptEn) || question.promptZh}
-            </legend>
-            {[...orders[qi], -1].map((oi) => (
-              <label
-                key={oi}
-                className={
-                  submitted && oi === question.answer
-                    ? "is-right"
-                    : submitted && answers[qi] === oi
-                      ? "is-wrong"
-                      : undefined
-                }
-              >
-                <input
-                  type="radio"
-                  name={`check-${qi}`}
-                  checked={answers[qi] === oi}
-                  onChange={() =>
-                    setAnswers((list) =>
-                      list.map((value, index) => (index === qi ? oi : value)),
-                    )
+          <div key={qi}>
+            <fieldset
+              className="lq-question"
+              disabled={submitted || plays === 0}
+            >
+              <legend>
+                {qi + 1}. {(english && question.promptEn) || question.promptZh}
+              </legend>
+              {[...orders[qi], -1].map((oi) => (
+                <label
+                  key={oi}
+                  className={
+                    submitted && oi === question.answer
+                      ? "is-right"
+                      : submitted && answers[qi] === oi
+                        ? "is-wrong"
+                        : undefined
                   }
-                />
-                {oi < 0
-                  ? "没听懂"
-                  : (english && question.optionsEn?.[oi]) ||
-                    question.options[oi]}
-              </label>
-            ))}
-            {submitted && <p className="lq-note">{question.whyZh}</p>}
-          </fieldset>
+                >
+                  <input
+                    type="radio"
+                    name={`check-${qi}`}
+                    checked={answers[qi] === oi}
+                    onChange={() =>
+                      setAnswers((list) =>
+                        list.map((value, index) => (index === qi ? oi : value)),
+                      )
+                    }
+                  />
+                  {oi < 0
+                    ? "没听懂"
+                    : (english && question.optionsEn?.[oi]) ||
+                      question.options[oi]}
+                </label>
+              ))}
+            </fieldset>
+            {submitted && (
+              <Explanation
+                question={question}
+                wrong={answers[qi] !== question.answer}
+                line={questionLine(check, question)}
+                onReplay={(line) => void onPlay(line)}
+              />
+            )}
+          </div>
         ))}
-        {plays === 0 && <p className="lq-note">先听一遍，再回答。</p>}
+        {plays === 0 && (
+          <p className="lq-note">
+            {interrupted ? "刚才没听完，请重新播放。" : "完整听一遍，再回答。"}
+          </p>
+        )}
         {!submitted ? (
           <div className="lq-actions">
             <button

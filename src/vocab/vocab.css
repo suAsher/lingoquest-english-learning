@@ -158,6 +158,22 @@
 .vocab-feedback p {
   margin: 0 0 8px;
 }
+.vocab-hit {
+  color: var(--lq-ok);
+  font-weight: 600;
+}
+.vocab-miss {
+  color: var(--lq-warn);
+  font-weight: 600;
+}
+.vocab-corrections {
+  list-style: none;
+  padding: 0;
+}
+.vocab-corrections li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--lq-line);
+}
 .vocab-feedback-example {
   color: var(--lq-muted);
 }
@@ -295,6 +311,9 @@
 }
 .vocab-bar .is-learning {
   background: var(--lq-primary-line);
+}
+.vocab-bar .is-pending {
+  background: var(--lq-warn);
 }
 .vocab-filters {
   display: flex;

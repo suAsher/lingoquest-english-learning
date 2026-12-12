@@ -62,6 +62,172 @@ function fixture(t) {
 }
 const initial = (name = "Learner") => ({ ...createInitialProgress(), name });
 const read = (res) => res.json().data;
+test("opt-in exact writes reject unsupported fields before any mutation", async (t) => {
+  const { call } = fixture(t);
+  const url = "/api/me/progress";
+  assert.equal(read(await call("GET", url)).syncVersion, undefined);
+  assert.equal(read(await call("GET", url + "?sync=1")).syncVersion, 1);
+  const response = await call("PUT", url, {
+    expectedRevision: 0,
+    requireExact: true,
+    progress: { ...initial(), futureLesson: { done: true } },
+  });
+  assert.equal(response.statusCode, 409);
+  assert.equal(response.json().error.code, "PROGRESS_UNSUPPORTED");
+  assert.equal(read(await call("GET", url)).revision, 0);
+});
+test("legacy writes can update old records but cannot strip newer fields at the same revision", async (t) => {
+  const { call, db, advance } = fixture(t);
+  const url = "/api/me/progress";
+  const day = "2026-12-12";
+  const at = day + "T00:00:00Z";
+  const vocab = {
+    list: "ngsl-1.2",
+    startRank: 1,
+    cards: {},
+    log: {},
+    book: [],
+    placements: [],
+  };
+  const extensions = [
+    { starter: { entries: { work: { choice: 0 } }, days: [] } },
+    {
+      vocab: { ...vocab, cards: { 1: { s: 6, d: day, l: 0, pending: true } } },
+    },
+    { vocab: { ...vocab, log: { [day]: { n: 0, r: 0, c: 0, k: 1 } } } },
+    { vocab: { ...vocab, book: [1], bookDue: { 1: day } } },
+    {
+      listen: {
+        episodes: {
+          "work-1": {
+            openedAt: at,
+            lastAt: at,
+            step: "blind",
+            blind: null,
+            reveals: 0,
+            lookups: 0,
+            dictation: null,
+            pattern: null,
+            speak: null,
+            done: null,
+            reviews: [{ kind: "blind", index: 0, label: "Replay", due: day }],
+          },
+        },
+      },
+    },
+    {
+      reader: {
+        passages: {
+          "new-coworker": {
+            openedAt: at,
+            lastAt: at,
+            step: "summary",
+            translations: 0,
+            lookups: 0,
+            questions: { answered: 2, correct: 1 },
+            checks: [],
+            selfSmooth: null,
+            pendingAloud: true,
+            quietDays: [day],
+          },
+        },
+      },
+    },
+  ];
+  const write = (expectedRevision, progress, options) =>
+    call("PUT", url, { expectedRevision, progress, ...options });
+  assert.equal((await write(0, initial())).statusCode, 200);
+  assert.equal((await write(1, initial("Legacy"))).statusCode, 200);
+  const [first] = read(await call("GET", "/api/me/snapshots")).items;
+  let revision = 2;
+  for (const extension of extensions) {
+    const progress = { ...initial(), ...extension };
+    const updated = await write(revision, progress, { requireExact: true });
+    assert.equal(updated.statusCode, 200, updated.body);
+    revision++;
+    const stale = await write(revision - 1, initial());
+    assert.equal(stale.json().error.code, "PROGRESS_CONFLICT");
+    advance(7);
+    const before = read(await call("GET", "/api/me/snapshots"));
+    const blocked = await write(revision, initial("Old client"), {
+      requestId: "7a9e7bc8-0e07-4eb8-9403-26a976813d73",
+    });
+    assert.equal(blocked.statusCode, 422);
+    assert.equal(blocked.json().error.code, "PROGRESS_CLIENT_OUTDATED");
+    assert.match(blocked.json().error.message, /刷新网页或更新小程序/);
+    assert.deepEqual(read(await call("GET", url)), read(updated));
+    assert.deepEqual(read(await call("GET", "/api/me/snapshots")), before);
+  }
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM progress_receipts").get().n,
+    0,
+  );
+  const restored = await call("POST", `/api/me/snapshots/${first.id}/restore`, {
+    expectedRevision: revision,
+  });
+  assert.deepEqual(read(restored).progress, initial());
+});
+test("a retried upload keeps later web edits and its receipt belongs to one account", async (t) => {
+  const { call, db, advance } = fixture(t);
+  const url = "/api/me/progress";
+  const requestId = "7a9e7bc8-0e07-4eb8-9403-26a976813d73";
+  const check = url + "?requestId=" + requestId;
+  const payload = { requestId, expectedRevision: 0, progress: initial() };
+  const results = await Promise.all([
+    call("PUT", url, payload),
+    call("PUT", url, payload),
+  ]);
+  assert.deepEqual(
+    results.map((res) => read(res).revision),
+    [1, 1],
+  );
+  assert.equal(read(await call("GET", check)).requestRevision, 1);
+  assert.equal(
+    read(await call("GET", check, undefined, "b")).requestRevision,
+    null,
+  );
+  assert.equal(read(await call("PUT", url, payload, "b")).revision, 1);
+  assert.equal(
+    (await call("GET", check, undefined, "a", { "x-account-id": "b" }))
+      .statusCode,
+    409,
+  );
+  await call("PUT", url, { expectedRevision: 1, progress: initial("Web") });
+  advance(7);
+  const replay = read(await call("PUT", url, payload));
+  assert.equal(replay.revision, 2);
+  assert.equal(replay.progress.name, "Web");
+  assert.equal(read(await call("GET", check)).requestRevision, 1);
+  assert.equal(read(await call("GET", url)).requestRevision, undefined);
+  assert.equal(read(await call("GET", "/api/me/snapshots")).items.length, 1);
+  const wrong = await call("PUT", url, {
+    ...payload,
+    progress: initial("Other"),
+  });
+  assert.equal(wrong.statusCode, 409);
+  assert.equal(wrong.json().error.code, "REQUEST_ID_CONFLICT");
+  assert.equal(
+    (await call("PUT", url, { ...payload, requestId: 7 })).statusCode,
+    400,
+  );
+  assert.equal((await call("GET", url + "?requestId=invalid")).statusCode, 400);
+  const count = db.prepare(
+    "SELECT count(*) AS n FROM progress_receipts WHERE user_id=?",
+  );
+  for (let i = 0; i < 33; i++) {
+    const result = await call("PUT", url, {
+      ...payload,
+      expectedRevision: i + 2,
+      requestId: requestId.slice(0, -2) + String(i).padStart(2, "0"),
+    });
+    assert.equal(result.statusCode, 200);
+  }
+  assert.equal(count.get("a").n, 32);
+  assert.equal(read(await call("GET", check)).requestRevision, null);
+  db.prepare("DELETE FROM cloud_progress WHERE user_id=?").run("a");
+  assert.equal(count.get("a").n, 0);
+  assert.equal(count.get("b").n, 1);
+});
 test("latest is isolated, normalized, bounded, CAS protected and identity-bound", async (t) => {
   const { call } = fixture(t);
   assert.equal(read(await call("GET", "/api/me/progress")).revision, 0);

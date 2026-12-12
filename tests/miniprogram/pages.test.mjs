@@ -50,9 +50,9 @@ function fakeWx(app) {
     createInnerAudioContext: () => ({
       stop() {},
       play() {},
-      offEnded() {},
+      offEnded() { wx.endClip = null; },
       offError() {},
-      onEnded() {},
+      onEnded(callback) { wx.endClip = callback; },
       onError() {},
     }),
     setNavigationBarTitle() {},
@@ -67,7 +67,10 @@ function fakeWx(app) {
     compressImage: ({ fail }) => fail(),
     getFileSystemManager: () => ({
       readFileSync: () =>
-        Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(300, 9)]).toString("base64"),
+        Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          Buffer.alloc(300, 9),
+        ]).toString("base64"),
     }),
   };
   return { wx, storage, navigations };
@@ -178,7 +181,7 @@ test("register in the mini program, keep the recovery code, then study words int
 });
 
 test("listening: a blind listen, the transcript and a finished episode are saved like the web does", async (t) => {
-  const { app, storage } = await fixture(t);
+  const { app, storage, wx } = await fixture(t);
   const login = loadPage("login");
   login.go({ currentTarget: { dataset: { mode: "register" } } });
   login.input({
@@ -211,6 +214,17 @@ test("listening: a blind listen, the transcript and a finished episode are saved
   episode.data.questions.forEach((question, q) =>
     episode.pick({ currentTarget: { dataset: { q, o: question.answer } } }),
   );
+  episode.submit();
+  assert.equal(episode.data.submitted, false);
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (let i = 0; i < episode.data.lines.length; i++) {
+    assert.equal(episode.data.playing, i);
+    assert.equal(episode.data.plays, 0);
+    wx.endClip();
+    if (i + 1 < episode.data.lines.length) t.mock.timers.tick(250);
+  }
+  assert.equal(episode.data.plays, 1);
+  t.mock.timers.reset();
   episode.submit();
   await settle();
   assert.equal(episode.data.correct, episode.data.questions.length);
@@ -273,24 +287,42 @@ test("a guest learns without an account; WeChat one-tap then creates one and kee
   const user = storage.get("lq.user");
   assert.match(user.username, /^wx_/);
   assert.equal(user.passwordSet, false);
-  assert.equal(storage.has("lq.guest"), false, "guest record moved into the account");
+  assert.equal(
+    storage.has("lq.guest"),
+    false,
+    "guest record moved into the account",
+  );
   const cloud = (
     await app.inject({
       url: "/api/me/progress",
-      headers: { "x-lingoquest-client": "miniprogram", authorization: `Bearer ${storage.get("lq.token")}`, "x-account-id": user.id },
+      headers: {
+        "x-lingoquest-client": "miniprogram",
+        authorization: `Bearer ${storage.get("lq.token")}`,
+        "x-account-id": user.id,
+      },
     })
   ).json().data.progress;
   assert.equal(Object.keys(cloud.vocab.cards).length, 2);
   assert.equal(today.data.user.id, user.id);
-  assert.equal(today.data.ai, false, "AI stays off in the mini program by default");
+  assert.equal(
+    today.data.ai,
+    false,
+    "AI stays off in the mini program by default",
+  );
 
   // Me: set a web password; the recovery code page follows.
   const me = loadPage("me");
   await me.onShow();
   await settle();
   assert.deepEqual(me.data.wechat, { available: true, bound: true });
-  me.input({ currentTarget: { dataset: { field: "username" } }, detail: { value: "wx_friend" } });
-  me.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  me.input({
+    currentTarget: { dataset: { field: "username" } },
+    detail: { value: "wx_friend" },
+  });
+  me.input({
+    currentTarget: { dataset: { field: "password" } },
+    detail: { value: "River2026!" },
+  });
   me.setPassword();
   await settle();
   assert.equal(me.data.error, "");
@@ -311,8 +343,14 @@ test("signed in with a password, the learner binds the WeChat in use from Me", a
   });
   const login = loadPage("login");
   login.go({ currentTarget: { dataset: { mode: "register" } } });
-  login.input({ currentTarget: { dataset: { field: "account" } }, detail: { value: "webuser" } });
-  login.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  login.input({
+    currentTarget: { dataset: { field: "account" } },
+    detail: { value: "webuser" },
+  });
+  login.input({
+    currentTarget: { dataset: { field: "password" } },
+    detail: { value: "River2026!" },
+  });
   login.toggleAgree({ detail: { value: ["yes"] } });
   login.submit();
   await settle();
@@ -336,8 +374,14 @@ test("Me: the learner's chosen avatar and nickname are saved to the account", as
   const { app } = await fixture(t);
   const login = loadPage("login");
   login.go({ currentTarget: { dataset: { mode: "register" } } });
-  login.input({ currentTarget: { dataset: { field: "account" } }, detail: { value: "pictured" } });
-  login.input({ currentTarget: { dataset: { field: "password" } }, detail: { value: "River2026!" } });
+  login.input({
+    currentTarget: { dataset: { field: "account" } },
+    detail: { value: "pictured" },
+  });
+  login.input({
+    currentTarget: { dataset: { field: "password" } },
+    detail: { value: "River2026!" },
+  });
   login.toggleAgree({ detail: { value: ["yes"] } });
   login.submit();
   await settle();
@@ -349,9 +393,109 @@ test("Me: the learner's chosen avatar and nickname are saved to the account", as
   await settle();
   assert.equal(me.data.error, "");
   assert.match(me.data.avatarSrc, /\/api\/avatars\/.+\?v=/);
-  const image = await app.inject({ url: me.data.avatarSrc.replace(/^https?:\/\/[^/]+/, "") });
+  const image = await app.inject({
+    url: me.data.avatarSrc.replace(/^https?:\/\/[^/]+/, ""),
+  });
   assert.equal(image.headers["content-type"], "image/png");
   me.saveName({ detail: { value: "  小苏  " } });
   await settle();
   assert.equal(me.data.user.name, "小苏");
+});
+
+test("a scene resumes, schedules its original line and carries quiet reading into the account, separately from scripts", async (t) => {
+  const { storage, app, navigations } = await fixture(t, {
+    LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",
+    LINGOQUEST_WECHAT_SECRET: "0123456789abcdef0123456789abcdef",
+  });
+  const at = (dataset) => ({ currentTarget: { dataset } });
+  const p = loadPage("starter");
+  await p.onLoad();
+  assert.equal(p.data.item.id, "work");
+  p.choose(at({ index: 0 }));
+  p.onUnload();
+  const resume = loadPage("starter");
+  await resume.onLoad();
+  assert.equal(resume.data.item.phase, "answer");
+  resume.bookmark();
+  resume.input({ detail: { value: "This text is private." } });
+  resume.reveal();
+  resume.finish();
+  assert.equal(resume.data.item.phase, "summary");
+  assert.ok(!storage.get("lq.guest").includes("This text is private"));
+  resume.reader();
+  assert.equal(navigations.at(-1), "/pages/reader/index?id=new-coworker");
+  resume.onUnload();
+
+  const reader = loadPage("reader");
+  await reader.onLoad({ id: "new-coworker" });
+  reader.go(at({ step: "read" }));
+  reader.translate(at({ index: 1 }));
+  reader.go(at({ step: "questions" }));
+  reader.data.passage.questions.forEach((item, q) =>
+    reader.choose(at({ q, o: item.answer })),
+  );
+  reader.check();
+  reader.quiet();
+  assert.equal(reader.data.pendingAloud, true);
+  assert.equal(reader.data.checks, 0);
+  reader.onUnload();
+  const today = loadPage("today");
+  await today.refresh();
+  assert.equal(today.data.finished, 1);
+  assert.equal(today.data.reviews[0].label, "nervous");
+  today.onUnload();
+
+  const draft = loadPage("scripts");
+  await draft.onLoad({ scene: "work" });
+  assert.equal(draft.data.view, "edit");
+  await draft.save();
+  assert.equal(draft.data.view, "practice", draft.data.error);
+  draft.answer({ detail: { value: "Hi, Lin." } });
+  draft.check();
+  assert.match(draft.data.feedback, /漏了 am/);
+  await draft.mark(at({ field: "focusSentences" }));
+  assert.equal(draft.data.marks[0], "重点");
+
+  const auth = require(resolve(root, "miniprogram/lib/auth.js"));
+  await auth.wechatOneTap();
+  const headers = {
+    "x-lingoquest-client": "miniprogram",
+    authorization: "Bearer " + storage.get("lq.token"),
+    "x-account-id": storage.get("lq.user").id,
+  };
+  const cloud = async (path) =>
+    (await app.inject({ url: "/api/me/" + path, headers })).json().data;
+  const record = (await cloud("progress")).progress;
+  assert.ok(record.starter.entries.work.finished);
+  assert.deepEqual(record.vocab.book, [2078]);
+  assert.equal(record.reader.passages["new-coworker"].pendingAloud, true);
+  const scripts = loadPage("scripts");
+  await scripts.onLoad();
+  scripts.guests();
+  scripts.copy(at({ index: 0 }));
+  assert.equal((await cloud("scripts")).items.length, 0);
+  await scripts.save();
+  assert.equal(scripts.data.error, "");
+  assert.equal((await cloud("scripts")).items[0].text, draft.data.text);
+  assert.equal(storage.get("lq.guestScripts.v1").length, 1);
+  await scripts.mark(at({ field: "sentenceChecks" }));
+  const shared = (await cloud("scripts")).items[0].study;
+  assert.deepEqual(shared.focusSentences, [0]);
+  assert.deepEqual(shared.sentenceChecks, [0]);
+  assert.deepEqual(
+    storage.get("lq.guestScripts.v1")[0].study.sentenceChecks,
+    [],
+  );
+  const readAgain = loadPage("reader");
+  await readAgain.onLoad({ id: "new-coworker" });
+  await readAgain.retry();
+  readAgain.go(at({ step: "check" }));
+  readAgain.aloud();
+  await readAgain.retry();
+  const completed = (await cloud("progress")).progress.reader.passages[
+    "new-coworker"
+  ];
+  assert.equal(completed.checks[0].source, "self");
+  assert.equal(completed.pendingAloud, undefined);
+  readAgain.onUnload();
 });

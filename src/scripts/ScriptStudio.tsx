@@ -1,4 +1,7 @@
-import { useRef, useState } from "react";
+import GuestScripts from "./GuestScripts";
+import { scenes } from "../study/starter";
+import { emptyStudy } from "./model";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -16,16 +19,36 @@ import ScriptTraining from "./ScriptTraining";
 import "./studio.css";
 export default function ScriptStudio({
   profileId,
+  initialScene,
   api,
   suspended = false,
   notify,
 }: {
   profileId: string;
+  initialScene?: string;
   api?: ApiCall;
   suspended?: boolean;
   notify: (message: string) => void;
 }) {
   const studio = useScriptStudio(profileId, api);
+  const started = useRef(false);
+  useEffect(() => {
+    const scene = scenes.find((s) => s.id === initialScene);
+    if (
+      scene &&
+      !started.current &&
+      studio.available &&
+      !studio.loading &&
+      !suspended
+    ) {
+      started.current = true;
+      studio.importInput({
+        text: scene.text,
+        title: scene.title,
+        study: emptyStudy(),
+      });
+    }
+  }, [initialScene, studio, suspended]);
   const [deleting, setDeleting] = useState(false),
     [draftDelete, setDraftDelete] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -258,6 +281,12 @@ export default function ScriptStudio({
               刷新讲稿
             </button>
           </div>
+          {studio.cloud && (
+            <GuestScripts
+              disabled={studio.loading || studio.busy || suspended}
+              onCopy={studio.importInput}
+            />
+          )}
           <input
             ref={file}
             type="file"

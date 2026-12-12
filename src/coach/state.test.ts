@@ -114,3 +114,29 @@ it("keeps review references recoverable when the bounded conversation evidence w
   expect(coach.evidence.some((x) => x.id === "r:1")).toBe(true);
   expect(parseCoachState(coach)).toEqual(coach);
 });
+it("keeps an older unverified request pending even if the new matcher accepts it", () => {
+  const day = "2026-11-06";
+  let state = applyCoachAction(
+    createCoachState(),
+    { type: "start", expressionId: "request" },
+    day,
+  );
+  state = applyCoachAction(
+    state,
+    { type: "modality", sessionId: 1, value: "write" },
+    day,
+  );
+  state = applyCoachAction(
+    state,
+    { type: "submit", sessionId: 1, value: "A different response" },
+    day,
+  );
+  const active = state.active!;
+  const response = "Please, " + getCoachTask(active.taskId)!.accepted[0];
+  active.feedback!.response = active.draft = response;
+  expect(parseCoachState(state)).toEqual(state);
+  expect(parseCoachState(state).active!.feedback!.status).toBe("unverified");
+  expect(parseCoachState(state).evidence).toEqual([]);
+  active.feedback!.message = "not the original prompt";
+  expect(() => parseCoachState(state)).toThrow();
+});

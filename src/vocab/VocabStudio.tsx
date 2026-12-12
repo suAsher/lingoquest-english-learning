@@ -2,19 +2,30 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookA, Search, Star, Volume2 } from "lucide-react";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
+import { removeWordReviews } from "../listen/state";
 import { playWord, stopVocabAudio } from "./audio";
 import {
   CORE_SIZE,
+  MAX_BOOK,
   VOCAB_SIZE,
   bandStats,
   buildSession,
+  cardStatus,
   createVocabState,
+  reviewPreview,
   toggleBook,
   vocabBands,
   type SessionPlan,
+  type SessionTally,
 } from "./engine";
 import { readMinutes, writeMinutes } from "./minutes";
-import Placement, { draftAnswered, loadPlacementDraft } from "./Placement";
+import Placement from "./Placement";
+import {
+  clearPlacementDraft,
+  draftAnswered,
+  loadPlacementDraft,
+  placementTotal,
+} from "./placement-model";
 import { recordPlacement } from "./state";
 import type { MinutesChoice, VocabState, VocabWord } from "./types";
 import VocabSession from "./VocabSession";
@@ -31,24 +42,50 @@ type View =
   | { kind: "home" }
   | { kind: "session"; plan: SessionPlan; seed: number }
   | { kind: "placement"; seed: number }
-  | { kind: "done"; fresh: number; reviews: number; correct: number };
+  | ({ kind: "done" } & SessionTally);
 
 interface Props {
   progress: Progress;
   update: (change: (latest: Progress) => Progress) => Promise<boolean>;
   notify: (message: string) => void;
+  accountId?: string;
+  onListen?: () => void;
+  startPractice?: boolean;
+  startPlacement?: boolean;
 }
 
 const PAGE = 40;
 
-export default function VocabStudio({ progress, update, notify }: Props) {
+export default function VocabStudio({
+  progress,
+  update,
+  notify,
+  accountId,
+  onListen,
+  startPractice,
+  startPlacement,
+}: Props) {
   const [words, setWords] = useState<VocabWord[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [view, setView] = useState<View>({ kind: "home" });
   const [minutes, setMinutes] = useState<MinutesChoice>(readMinutes);
   const state = progress.vocab ?? createVocabState();
   const support = getSupport(progress);
   const today = localDate();
+  const plan = useMemo(
+    () => buildSession(state, today, minutes),
+    [state, today, minutes],
+  );
+  const [view, setView] = useState<View>(() => {
+    const seed = Date.now() % 1_000_000;
+    if (startPlacement)
+      return {
+        kind: "placement",
+        seed: loadPlacementDraft(accountId)?.seed ?? seed,
+      };
+    if (startPractice && (plan.fresh.length || plan.reviews.length))
+      return { kind: "session", plan, seed };
+    return { kind: "home" };
+  });
 
   useEffect(() => {
     let alive = true;
@@ -66,20 +103,36 @@ export default function VocabStudio({ progress, update, notify }: Props) {
 
   const change = useCallback(
     (apply: (current: VocabState) => VocabState) => {
-      void update((latest) => ({
+      return update((latest) => ({
         ...latest,
         vocab: apply(latest.vocab ?? createVocabState()),
       })).then((saved) => {
         if (!saved) notify("这一步没有保存成功，请检查网络或存储空间后重试。");
+        return saved;
       });
     },
     [update, notify],
   );
 
-  const plan = useMemo(
-    () => buildSession(state, today, minutes),
-    [state, today, minutes],
-  );
+  const onStar = (rank: number) => {
+    const adding = !state.book.includes(rank);
+    if (adding && state.book.length >= MAX_BOOK)
+      return notify("生词本已满，请先整理收藏。");
+    void update((latest) => {
+      const vocab = latest.vocab ?? createVocabState();
+      if (vocab.book.includes(rank) === adding) return latest;
+      return {
+        ...latest,
+        vocab: toggleBook(vocab, rank, today),
+        ...(!adding && latest.listen
+          ? { listen: removeWordReviews(latest.listen, rank) }
+          : {}),
+      };
+    }).then((ok) => {
+      if (!ok) notify("生词本没有保存成功，请重试。");
+      else if (adding) notify("已加入生词本，明天复习。");
+    });
+  };
 
   if (failed)
     return (
@@ -102,13 +155,31 @@ export default function VocabStudio({ progress, update, notify }: Props) {
     return (
       <div className="lq-page lq-flow vocab-studio">
         <Placement
+          key={accountId}
+          accountId={accountId}
           words={words}
           seed={view.seed}
           notify={notify}
           onCancel={() => setView({ kind: "home" })}
-          onFinish={(result) => {
-            change((current) => recordPlacement(current, result));
-            setView({ kind: "home" });
+          onFinish={async (result) => {
+            if (!(await change((current) => recordPlacement(current, result))))
+              return false;
+            clearPlacementDraft(accountId);
+            const nextPlan = buildSession(
+              recordPlacement(state, result),
+              today,
+              minutes,
+            );
+            setView(
+              nextPlan.fresh.length || nextPlan.reviews.length
+                ? {
+                    kind: "session",
+                    plan: nextPlan,
+                    seed: Date.now() % 1_000_000,
+                  }
+                : { kind: "home" },
+            );
+            return true;
           }}
         />
       </div>
@@ -132,6 +203,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
           seed={view.seed}
           support={support}
           change={change}
+          onStar={onStar}
           notify={notify}
           onDone={(summary) => setView({ kind: "done", ...summary })}
         />
@@ -149,23 +221,80 @@ export default function VocabStudio({ progress, update, notify }: Props) {
               <span>新学的词</span>
             </li>
             <li>
+              <strong>{view.known}</strong>
+              <span>自评已会，待验证</span>
+            </li>
+            <li>
               <strong>
-                {view.correct}/{view.reviews}
+                {view.answered ? `${view.correct}/${view.answered}` : "—"}
               </strong>
-              <span>练习答对</span>
+              <span>首轮答对</span>
+            </li>
+            <li>
+              <strong>
+                {view.retries ? `${view.recovered}/${view.retries}` : "—"}
+              </strong>
+              <span>重练答对</span>
             </li>
           </ul>
-          <p className="script-note">
-            答错的词明天会再出现；答对的会隔 2、4、7、15、30、60
-            天各复习一次，每次换一种方式（看词、听音、听句填词、看义选词、听句排词）。
-          </p>
+          {view.missed.length > 0 && (
+            <p>
+              首轮没答对的 {view.missed.length}{" "}
+              个词已全部重练答对。重练不改变首轮成绩。
+            </p>
+          )}
+          {view.missed.length > 0 && (
+            <ul className="vocab-corrections">
+              {view.missed.map((rank) => (
+                <li key={rank}>
+                  <button
+                    type="button"
+                    className="vocab-icon"
+                    aria-label={`听 ${words[rank - 1].word}`}
+                    onClick={() => playWord(words[rank - 1], notify)}
+                  >
+                    <Volume2 size={16} aria-hidden="true" />
+                  </button>
+                  <strong lang="en">{words[rank - 1].word}</strong>{" "}
+                  {support === "en" ? words[rank - 1].def : words[rank - 1].zh}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="script-note">{reviewPreview(state, today)}</p>
           <div className="lq-actions">
+            {plan.reviews.length > 0 && (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() =>
+                  setView({
+                    kind: "session",
+                    plan,
+                    seed: Date.now() % 1_000_000,
+                  })
+                }
+              >
+                继续复习
+              </button>
+            )}
+            {onListen && (
+              <button
+                type="button"
+                className={plan.reviews.length ? undefined : "primary-button"}
+                onClick={onListen}
+              >
+                去练听力
+              </button>
+            )}
             <button
               type="button"
-              className="primary-button"
+              className={
+                onListen || plan.reviews.length ? undefined : "primary-button"
+              }
               onClick={() => setView({ kind: "home" })}
             >
-              好的
+              {onListen ? "返回词汇" : "好的"}
             </button>
           </div>
         </section>
@@ -173,10 +302,11 @@ export default function VocabStudio({ progress, update, notify }: Props) {
     );
 
   const placement = state.placements.at(-1);
-  const placementDraft = loadPlacementDraft();
+  const placementDraft = loadPlacementDraft(accountId);
   const stats = bandStats(state);
   const sessionSize = plan.reviews.length + plan.fresh.length;
   const todayLog = state.log[today];
+  const preview = reviewPreview(state, today);
 
   return (
     <div className="lq-page vocab-studio">
@@ -196,10 +326,14 @@ export default function VocabStudio({ progress, update, notify }: Props) {
 
       {placementDraft && (
         <section className="vocab-card vocab-callout">
-          <h2>定级测试还没做完</h2>
+          <h2>
+            {placementDraft.phase === "result"
+              ? "定级结果待确认"
+              : "定级测试还没做完"}
+          </h2>
           <p>
-            已经答了 {draftAnswered(placementDraft)}{" "}
-            题，可以从刚才停下的地方继续。
+            已答 {draftAnswered(placementDraft)} / {placementTotal}{" "}
+            题，进度保存在当前浏览器。
           </p>
           <div className="lq-actions">
             <button
@@ -209,7 +343,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
                 setView({ kind: "placement", seed: placementDraft.seed })
               }
             >
-              继续定级
+              {placementDraft.phase === "result" ? "查看定级结果" : "继续定级"}
             </button>
           </div>
         </section>
@@ -218,8 +352,8 @@ export default function VocabStudio({ progress, update, notify }: Props) {
         <section className="vocab-card vocab-callout">
           <h2>先花 8 分钟定级</h2>
           <p>
-            测一下你听得出多少、看得懂多少，然后从合适的位置开始，不用从 the、be
-            学起。
+            共 {placementTotal}{" "}
+            题，可分次完成。测一测你听得出、看得懂多少词，找到适合你的起点。也可以直接练今天的词。
           </p>
           <div className="lq-actions">
             <button
@@ -255,11 +389,13 @@ export default function VocabStudio({ progress, update, notify }: Props) {
         </div>
         <p>
           到期复习 <strong>{plan.reviews.length}</strong> 个
+          {plan.priority.total > 0 &&
+            `（含 ${plan.priority.total} 个错词或收藏词，同日优先）`}
           {plan.remainingDue > 0 &&
             `（另有 ${plan.remainingDue} 个留到下一组）`}
           ，新词 <strong>{plan.fresh.length}</strong> 个。
           {todayLog &&
-            ` 今天已学新词 ${todayLog.n} 个，练习 ${todayLog.r} 次。`}
+            ` 今天已学新词 ${todayLog.n} 个，自评已会 ${todayLog.k ?? 0} 个${todayLog.r ? `，首轮答对 ${todayLog.c}/${todayLog.r} 题` : ""}。`}
         </p>
         <div className="lq-actions">
           <button
@@ -275,9 +411,14 @@ export default function VocabStudio({ progress, update, notify }: Props) {
               : `开始（${sessionSize} 项）`}
           </button>
         </div>
-        {sessionSize === 0 && (
+        {preview && (
           <p className="script-note">
-            想多学可以换成更长的时长；也可以去读一篇分级朗读，把学过的词放回文章里。
+            {preview}
+            {!sessionSize && onListen && (
+              <button type="button" className="text-button" onClick={onListen}>
+                去练听力
+              </button>
+            )}
           </p>
         )}
       </section>
@@ -295,7 +436,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
       <section className="vocab-card" aria-labelledby="vocab-bands">
         <h2 id="vocab-bands">{vocabBands.length} 个阶段</h2>
         <ul className="vocab-bands">
-          {stats.map(({ band, total, learning, solid }) => (
+          {stats.map(({ band, total, learning, solid, pending }) => (
             <li key={band.id}>
               <div>
                 <strong>
@@ -308,7 +449,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
               <div
                 className="vocab-bar"
                 role="img"
-                aria-label={`稳定 ${solid}，学习中 ${learning}，共 ${total}`}
+                aria-label={`稳定 ${solid}，学习中 ${learning}，待验证 ${pending}，共 ${total}`}
               >
                 <span
                   className="is-solid"
@@ -318,15 +459,19 @@ export default function VocabStudio({ progress, update, notify }: Props) {
                   className="is-learning"
                   style={{ width: `${(learning / total) * 100}%` }}
                 />
+                <span
+                  className="is-pending"
+                  style={{ width: `${(pending / total) * 100}%` }}
+                />
               </div>
               <small>
-                稳定 {solid} · 学习中 {learning} · 共 {total}
+                稳定 {solid} · 学习中 {learning} · 待验证 {pending} · 共 {total}
               </small>
             </li>
           ))}
         </ul>
         <p className="script-note">
-          “稳定”指在本应用里隔了两周以上仍答对的词，不等于你的总词汇量。
+          “稳定”表示经过多次复习或通过了两周后的抽查。自评已会的词在抽查前单列为“待验证”。
         </p>
       </section>
 
@@ -339,16 +484,18 @@ export default function VocabStudio({ progress, update, notify }: Props) {
             {placement.listening.correct}/{placement.listening.answered}，排句子{" "}
             {placement.sentences.correct}/{placement.sentences.answered}。
           </p>
-          <div className="lq-actions">
-            <button
-              type="button"
-              onClick={() =>
-                setView({ kind: "placement", seed: Date.now() % 1_000_000 })
-              }
-            >
-              重新定级
-            </button>
-          </div>
+          {!placementDraft && (
+            <div className="lq-actions">
+              <button
+                type="button"
+                onClick={() =>
+                  setView({ kind: "placement", seed: Date.now() % 1_000_000 })
+                }
+              >
+                重新定级
+              </button>
+            </div>
+          )}
         </section>
       )}
 
@@ -357,7 +504,7 @@ export default function VocabStudio({ progress, update, notify }: Props) {
         state={state}
         notify={notify}
         support={support}
-        onStar={(rank) => change((current) => toggleBook(current, rank))}
+        onStar={onStar}
       />
 
       <p className="script-note">
@@ -401,14 +548,13 @@ function WordBrowser({
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const shown = list.slice(page * PAGE, page * PAGE + PAGE);
-  const status = (rank: number) => {
-    const card = state.cards[rank];
-    return !card ? "未学" : card.s >= 5 ? "稳定" : "学习中";
-  };
 
   return (
     <section className="vocab-card" aria-labelledby="vocab-browse">
       <h2 id="vocab-browse">词表</h2>
+      <p className="script-note">
+        在词表或练习卡上点星标加入生词本，明天会安排复习。重复到期的词只练一次。
+      </p>
       <div className="vocab-filters">
         <div role="group" aria-label="筛选">
           {[
@@ -470,7 +616,9 @@ function WordBrowser({
                   word.zh
                 )}
               </span>
-              <small className="vocab-list-status">{status(word.rank)}</small>
+              <small className="vocab-list-status">
+                {cardStatus(state.cards[word.rank])}
+              </small>
               <button
                 type="button"
                 className="vocab-star"
