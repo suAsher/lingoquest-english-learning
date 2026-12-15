@@ -1,7 +1,7 @@
 # LingoQuest on the Aliyun server (containers)
 
 Server: `root@123.57.212.113` (Ubuntu 24.04, 2 vCPU, 1.7 GB RAM + 2 GB swap). Domain:
-`ashersucloud.xyz` (ICP filing in progress). Everything runs as three containers with the host
+`ashersucloud.xyz` (primary site since 2026-12-15). Everything runs as three containers with the host
 network, so the private services keep their old loopback addresses:
 
 | Container | Image | Listens on | Notes |
@@ -56,15 +56,18 @@ can (or via a mirror), `docker tag` it as `registry.cn-shanghai.aliyuncs.com/ash
 
 - IP: a short-lived Let's Encrypt IP certificate, cert name `lingoquest-ip`, issued with the
   certbot in `/opt/certbot` (webroot `/var/www/lingoquest-acme`, profile `shortlived`).
-- Domain, once DNS points here and the filing is approved:
+- The apex host is canonical. The www host redirects to it. Retain the IP server
+  for earlier installations and browser storage. Both hosts are checked by
+  `healthcheck.sh`. The certificate timer checks both certificates.
+- On a fresh server with both DNS records in place, restore the domain host using
   ```sh
   certbot certonly --webroot -w /var/www/lingoquest-acme -d ashersucloud.xyz -d www.ashersucloud.xyz \
     --cert-name ashersucloud.xyz --key-type ecdsa --non-interactive --agree-tos --register-unsafely-without-email
   cp deploy/docker/domain.conf /opt/lingoquest/compose/sites/
-  cd /opt/lingoquest/compose && docker compose exec web nginx -s reload
+  cd /opt/lingoquest/compose && docker compose exec -T web nginx -t && docker compose exec -T web nginx -s reload
   ```
   Then set `LINGOQUEST_ORIGIN=https://ashersucloud.xyz` and `LINGOQUEST_EXTRA_ORIGINS=https://123.57.212.113`,
-  add `LINGOQUEST_ICP=<备案号>` in `/etc/lingoquest/api.env`, and `docker compose up -d api`.
+  add `LINGOQUEST_ICP=京ICP备2026088986号-1` in `/etc/lingoquest/api.env`, and `docker compose up -d --no-deps --force-recreate api`.
 
 ## Switches in /etc/lingoquest/api.env
 

@@ -6,7 +6,8 @@
 set -u
 STATE=/var/lib/lingoquest/health-status.json
 LAST=/var/lib/lingoquest/health-alerted.txt
-PUBLIC_HOST="${PUBLIC_HOST:-123.57.212.113}"
+PUBLIC_HOST="${PUBLIC_HOST:-ashersucloud.xyz}"
+LEGACY_HOST="${LEGACY_HOST-123.57.212.113}"
 [ -f /etc/lingoquest/alert.env ] && . /etc/lingoquest/alert.env
 cd /opt/lingoquest/compose || exit 1
 
@@ -22,9 +23,15 @@ for service in api speech web; do
     *) add "容器 $service 状态异常（${status:-未运行}）" ;;
   esac
 done
-# The public site through nginx and TLS, answered locally.
-if ! curl -fsS -m 10 --resolve "$PUBLIC_HOST:443:127.0.0.1" "https://$PUBLIC_HOST/api/health" >/dev/null 2>&1; then
-  add "网站 https://$PUBLIC_HOST 无法访问"
+# Monitor both the canonical domain and the old IP clients during migration.
+check_https() {
+  if ! curl -fsS -m 10 --resolve "$1:443:127.0.0.1" "https://$1/api/health" 2>/dev/null | grep -q '"status":"ok"'; then
+    add "网站 https://$1 无法访问"
+  fi
+}
+check_https "$PUBLIC_HOST"
+if [ -n "$LEGACY_HOST" ] && [ "$LEGACY_HOST" != "$PUBLIC_HOST" ]; then
+  check_https "$LEGACY_HOST"
 fi
 # Certificates: warn two days before expiry.
 for cert in /etc/letsencrypt/live/*/fullchain.pem; do

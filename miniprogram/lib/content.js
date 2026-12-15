@@ -1,4 +1,5 @@
 const config = require("../config");
+const networkError = require("./network-error");
 
 /** Downloads a content file once and keeps it on the phone; content changes only with releases. */
 function fetchJson(path, key) {
@@ -18,12 +19,7 @@ function fetchJson(path, key) {
         resolve(res.data);
       },
       fail(result) {
-        const reason = (result && result.errMsg) || "";
-        if (/domain list/.test(reason) && config.env !== "release" && !wx.getStorageSync("lq.debugAsked")) {
-          wx.setStorageSync("lq.debugAsked", true);
-          wx.setEnableDebug({ enableDebug: true });
-        }
-        reject(new Error(`网络连接失败，请检查网络后重试${reason ? `（${reason}）` : ""}`));
+        reject(networkError(result));
       },
     });
   });

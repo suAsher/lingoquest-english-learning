@@ -1,4 +1,5 @@
 const config = require("../config");
+const networkError = require("./network-error");
 
 const TOKEN = "lq.token";
 const USER = "lq.user";
@@ -13,16 +14,6 @@ function saveSession(data) {
 function clearSession() {
   wx.removeStorageSync(TOKEN);
   wx.removeStorageSync(USER);
-}
-
-/**
- * Before the domain is filed, test builds reach the server by IP, which WeChat only allows in
- * debug mode. Switch it on once (the mini program restarts); release builds never do this.
- */
-function enableTestDebug() {
-  if (config.env === "release" || wx.getStorageSync("lq.debugAsked")) return;
-  wx.setStorageSync("lq.debugAsked", true);
-  wx.setEnableDebug({ enableDebug: true });
 }
 
 /** Every call identifies itself as the mini program and carries the bearer token, never cookies. */
@@ -53,10 +44,7 @@ function request(path, { method = "GET", data } = {}) {
         reject(error);
       },
       fail(result) {
-        // WeChat's own reason (domain not allowed, certificate, timeout) helps tell the cases apart.
-        const reason = (result && result.errMsg) || "";
-        if (/domain list/.test(reason)) enableTestDebug();
-        reject(new Error(`网络连接失败，请检查网络后重试${reason ? `（${reason}）` : ""}`));
+        reject(networkError(result));
       },
     });
   });

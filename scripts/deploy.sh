@@ -8,7 +8,7 @@ set -eu
 
 HOST="${LINGOQUEST_HOST:-root@123.57.212.113}"
 KEY="${LINGOQUEST_KEY:-$HOME/.ssh/id_ed25519}"
-PUBLIC="${LINGOQUEST_PUBLIC:-https://123.57.212.113}"
+PUBLIC="${LINGOQUEST_PUBLIC:-https://ashersucloud.xyz}"
 SPEECH=""
 TESTS=1
 BUILD=1
