@@ -1,5 +1,7 @@
 const content = require("./content");
 
+const bundledClip = require("./local-audio");
+
 let player = null;
 let playback = 0;
 /** One shared player: starting a new clip stops the previous one. */
@@ -12,17 +14,29 @@ function play(path, onEnd) {
   player.stop();
   player.offEnded();
   player.offError();
-  player.src = content.mediaUrl(path);
-  if (onEnd) {
-    const finish = (ok) => {
-      if (ticket !== playback) return;
-      playback += 1;
-      onEnd(ok);
-    };
-    player.onEnded(() => finish(true));
-    player.onError(() => finish(false));
-  }
-  player.play();
+  let local = bundledClip(path);
+  const finish = (ok) => {
+    if (ticket !== playback) return;
+    playback += 1;
+    if (onEnd) onEnd(ok);
+  };
+  const start = () => {
+    try {
+      player.src = local || content.mediaUrl(path);
+      player.play();
+    } catch {
+      failed();
+    }
+  };
+  const failed = () => {
+    if (ticket !== playback) return;
+    if (!local) return finish(false);
+    local = "";
+    start();
+  };
+  player.onEnded(() => finish(true));
+  player.onError(failed);
+  start();
 }
 function stop() {
   playback += 1;

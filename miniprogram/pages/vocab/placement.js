@@ -1,5 +1,4 @@
 const core = require("../../lib/core");
-const audio = require("../../lib/audio");
 
 const { sentenceBoard } = require("./board");
 
@@ -15,7 +14,8 @@ const methods = {
     this.setData({ placement: null, placementLabel: label, placementTotal: core.placementTotal, draftError: "" });
   },
   openPlacement() {
-    audio.stop();
+    this.stopClip();
+    this.setData({ audioFailed: false, heard: false });
     if (!this.draft) {
       this.setData({ placement: { phase: "intro" } });
       return;
@@ -41,11 +41,12 @@ const methods = {
   },
   pausePlacement() {
     if (this.draft && !this.saveDraft()) return;
-    audio.stop();
+    this.stopClip();
+    this.setData({ audioFailed: false, heard: false });
     this.placementStatus();
   },
   showPlacement() {
-    audio.stop();
+    this.stopClip();
     const draft = this.draft;
     const { phase, index, seed } = draft;
     const card = { phase, number: core.draftAnswered(draft) + 1 };
@@ -72,15 +73,16 @@ const methods = {
       if (phase === "sound") card.audio = core.wordAudioUrl(rank);
       else card.prompt = this.words[rank - 1].word;
     }
-    this.setData({ placement: card });
+    this.setData({ placement: card, audioFailed: false, heard: false });
     if (card.audio) this.replayPlacement();
   },
   replayPlacement() {
-    audio.play(this.data.placement.audio, (ok) => {
-      if (!ok) wx.showToast({ title: "音频未能播放，请重试", icon: "none" });
-    });
+    const { placement } = this.data;
+    if (placement && placement.audio) this.playClip(placement.audio, true);
   },
   pickPlacement(event) {
+    const { placement, heard } = this.data;
+    if (!placement || (placement.audio && !heard)) return;
     const { phase, index } = this.draft;
     const value = Number(event.currentTarget.dataset.id);
     let correct;

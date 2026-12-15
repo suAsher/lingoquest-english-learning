@@ -3,6 +3,7 @@ const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const config = require("../../config");
+const checkConnection = require("../../lib/connection-check");
 
 Page({
   data: {
@@ -10,6 +11,9 @@ Page({
     user: null,
     wechat: null,
     version: config.version,
+    channel: config.env === "trial" ? "体验版" : config.env === "develop" ? "开发版" : "正式版",
+    checking: false,
+    connection: null,
     webUrl: config.webUrl,
     error: "",
     username: "",
@@ -17,6 +21,16 @@ Page({
     busy: false,
     reviews: [],
     bookCount: 0,
+  },
+  async checkConnection() {
+    if (this.data.checking) return;
+    this.setData({ checking: true, connection: null });
+    const connection = await checkConnection();
+    if (!this.unloaded) this.setData({ checking: false, connection });
+  },
+  onUnload() {
+    this.unloaded = true;
+    this.request = null;
   },
   review(event) {
     const r = this.data.reviews[event.currentTarget.dataset.index];

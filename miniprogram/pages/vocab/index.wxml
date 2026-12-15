@@ -7,6 +7,7 @@
       {{saving ? '正在重新保存…' : saveError}}
       <button class="btn ghost" wx:if="{{!saving}}" bindtap="flush">重试保存</button>
     </view>
+    <view class="note" wx:if="{{audioFailed && !placement && (bookRows || !current || !current.needsAudio || heard)}}">发音暂不可用，仍可练习文字。点单词或例句可重试。</view>
     <view wx:if="{{placement}}" class="card">
       <view wx:if="{{draftError}}" class="error">{{draftError}}<button class="btn ghost" bindtap="saveDraft">重试保存进度</button></view>
       <block wx:if="{{placement.phase === 'intro'}}">
@@ -29,7 +30,8 @@
           <text class="eyebrow">定级 · 第 {{placement.number}} / {{placementTotal}} 题</text>
           <text class="pause" bindtap="pausePlacement">暂停测试</text>
         </view>
-        <view wx:if="{{placement.audio}}" class="listen" bindtap="replayPlacement">▶ 再听一遍</view>
+        <view wx:if="{{placement.audio}}" class="listen" bindtap="replayPlacement">▶ {{audioFailed ? '重试播放' : (!heard ? '播放 · 听完后作答' : '再听一遍')}}</view>
+        <view class="notice" wx:if="{{placement.audio && !heard && audioFailed}}">音频未能播放，本题未计分。可重试，或暂停后从本题继续。</view>
         <view class="h2" wx:if="{{placement.prompt}}">{{placement.prompt}}</view>
         <block wx:if="{{placement.board}}">
           <template is="board" data="{{board: placement.board}}" />
@@ -37,8 +39,8 @@
           <button class="btn ghost" data-id="-1" bindtap="pickPlacement">不会，跳过</button>
         </block>
         <block wx:else>
-          <view wx:for="{{placement.options}}" wx:key="id" class="option" data-id="{{item.id}}" bindtap="pickPlacement">{{item.text}}</view>
-          <button class="btn ghost" data-id="-1" bindtap="pickPlacement">{{placement.skip}}</button>
+          <view wx:for="{{placement.options}}" wx:key="id" class="option {{placement.audio && !heard ? 'waiting' : ''}}" data-id="{{item.id}}" bindtap="pickPlacement">{{item.text}}</view>
+          <button class="btn ghost" disabled="{{placement.audio && !heard}}" data-id="-1" bindtap="pickPlacement">{{placement.skip}}</button>
         </block>
       </block>
     </view>
@@ -73,16 +75,21 @@
       <view wx:elif="{{current}}" class="card">
         <view class="eyebrow">{{current.label}} · {{current.prompt}} · 第 {{index + 1}} / {{queue.length}} 项</view>
         <view wx:if="{{current.showWord}}" class="word" bindtap="playWord">{{current.word.word}}</view>
-        <view wx:if="{{current.kind === 'sound'}}" class="listen" bindtap="playWord">▶ 再听一遍</view>
+        <view wx:if="{{current.kind === 'sound'}}" class="listen" bindtap="playWord">▶ {{audioFailed ? '重试播放' : (!heard ? '播放 · 听完后作答' : '再听一遍')}}</view>
         <view wx:if="{{current.sentence}}" class="example">{{current.sentence}}</view>
         <view wx:if="{{current.kind === 'recall'}}" class="zh">{{current.word.zh}}</view>
-        <view wx:if="{{current.board || current.sentence}}" class="listen" bindtap="playExample">▶ 再听一遍</view>
+        <view wx:if="{{current.board || current.sentence}}" class="listen" bindtap="playExample">▶ {{audioFailed ? '重试播放' : (current.needsAudio && !heard ? '播放 · 听完后作答' : '再听一遍')}}</view>
+        <view wx:if="{{current.needsAudio && !heard && audioFailed}}" class="notice">
+          音频未能播放，本题未计分。可重试或稍后再练。
+          <button wx:if="{{canDefer}}" class="btn secondary" bindtap="textFirst">先练文字，稍后再听</button>
+          <button class="btn ghost" bindtap="pauseAudio">返回今天，保留这道题</button>
+        </view>
         <block wx:if="{{current.board}}">
           <template is="board" data="{{board: current.board}}" />
-          <button wx:if="{{!answered}}" class="btn" disabled="{{current.board.bank.length > 0}}" data-rank="0" bindtap="pick">确定</button>
+          <button wx:if="{{!answered}}" class="btn" disabled="{{current.board.bank.length > 0 || !heard}}" data-rank="0" bindtap="pick">确定</button>
         </block>
-        <view wx:for="{{current.options}}" wx:key="rank" class="option {{item.state}}" data-rank="{{item.rank}}" bindtap="pick">{{item.state === 'right' ? '正确答案 · ' : item.state === 'wrong' ? '你选了 · ' : ''}}{{item.text}}</view>
-        <button wx:if="{{!answered}}" class="btn ghost" data-rank="-1" bindtap="pick">{{current.board ? '排不出来' : '不认识'}}</button>
+        <view wx:for="{{current.options}}" wx:key="rank" class="option {{item.state}} {{current.needsAudio && !heard ? 'waiting' : ''}}" data-rank="{{item.rank}}" bindtap="pick">{{item.state === 'right' ? '正确答案 · ' : item.state === 'wrong' ? '你选了 · ' : ''}}{{item.text}}</view>
+        <button wx:if="{{!answered}}" class="btn ghost" disabled="{{current.needsAudio && !heard}}" data-rank="-1" bindtap="pick">{{current.board ? '排不出来' : '不认识'}}</button>
         <block wx:if="{{answered}}">
           <view class="answer {{current.right ? 'hit' : 'miss'}}">{{current.right ? (current.retry ? '这次答对了，明天再巩固。' : '答对了！') : (current.unknown ? '这题还没掌握，本组会再练一次。' : '答错了，本组会再练一次。')}}</view>
           <view class="row"><view class="answer book-word">{{current.word.word}} {{current.word.ipa}} · {{current.word.zh}}</view><text class="pause" data-rank="{{current.rank}}" bindtap="toggleBook">{{starred ? '★ 已收藏' : '☆ 收藏'}}</text></view>

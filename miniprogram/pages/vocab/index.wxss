@@ -12,3 +12,4 @@
 .correction { color: var(--ink); padding: 12rpx 0; border-bottom: 2rpx solid var(--line); }
 .pause { color: var(--primary); padding: 12rpx 0; }
 .book-word { flex: 1; }
+.option.waiting { color: var(--muted); pointer-events: none; }

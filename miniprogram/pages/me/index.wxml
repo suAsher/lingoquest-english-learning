@@ -51,5 +51,15 @@
   </view>
   <button wx:if="{{user}}" class="btn ghost" bindtap="logout">退出登录</button>
   <view class="note center"><text class="link" data-doc="terms" bindtap="openDoc">用户协议</text> · <text class="link" data-doc="privacy" bindtap="openDoc">隐私政策</text></view>
-  <view class="note center">LingoQuest 小程序 {{version}}</view>
+  <view class="connection">
+    <view class="row">
+      <text class="muted">LingoQuest {{version}} · {{channel}}</text>
+      <button class="check-btn" disabled="{{checking}}" bindtap="checkConnection">{{checking ? '检查中…' : '检查连接'}}</button>
+    </view>
+    <block wx:if="{{connection}}">
+      <view class="row">服务接口<text class="{{connection.health.ok ? 'good' : 'issue'}}">{{connection.health.text}}</text></view>
+      <view class="row">音频下载<text class="{{connection.audio.ok ? 'good' : 'issue'}}">{{connection.audio.text}}</text></view>
+    </block>
+    <view wx:else class="muted">{{checking ? '正在检查接口和音频下载…' : '加载失败时可检查接口和音频下载。'}}</view>
+  </view>
 </view>

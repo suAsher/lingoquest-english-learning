@@ -41,11 +41,15 @@ for (const channel of ["develop", "trial", "release"]) {
       assert.equal(config.webUrl, origin + "/");
       const message = channel === "release" ? /网页版/ : /服务器域名/;
       await assert.rejects(api.request("/api/config"), message);
-      await assert.rejects(content.loadStory("work"), message);
+      assert.equal(
+        (await content.loadStory("work")).episodes[0].lines.length,
+        12,
+      );
+      assert.equal((await content.loadWords()).length, 3766);
       assert.equal(requests[0].header["X-LingoQuest-Mp-Env"], channel);
       assert.deepEqual(
         requests.map((r) => r.url),
-        [origin + "/api/config", origin + "/content/listen/work.json"],
+        [origin + "/api/config"],
       );
       assert.equal(
         content.mediaUrl("/media/test.m4a"),

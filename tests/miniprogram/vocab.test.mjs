@@ -11,13 +11,25 @@ const event = (dataset) => ({ currentTarget: { dataset } });
 async function setup(t) {
   const cache = new Map([["lq.minutes", 5]]);
   const navigations = [];
+  const toasts = [];
   const audio = {
-    play() {},
+    play() {
+      if (wx.audioMode === "error") wx.failAudio();
+      else if (wx.audioMode !== "pending") wx.endAudio();
+    },
     stop() {},
-    offEnded() {},
-    offError() {},
-    onEnded() {},
-    onError() {},
+    offEnded() {
+      wx.endAudio = null;
+    },
+    offError() {
+      wx.failAudio = null;
+    },
+    onEnded(fn) {
+      wx.endAudio = fn;
+    },
+    onError(fn) {
+      wx.failAudio = fn;
+    },
   };
   globalThis.wx = {
     getStorageSync: (key) => structuredClone(cache.get(key) ?? ""),
@@ -26,7 +38,9 @@ async function setup(t) {
     createInnerAudioContext: () => audio,
     switchTab: ({ url }) => navigations.push(url),
     navigateTo: ({ url }) => navigations.push(url),
-    showToast() {},
+    showToast({ title }) {
+      toasts.push(title);
+    },
     request: ({ success }) =>
       success({
         statusCode: 200,
@@ -46,7 +60,7 @@ async function setup(t) {
   });
   await page.start();
   assert.equal(page.data.error, "");
-  return { page, cache, navigations };
+  return { page, cache, navigations, toasts };
 }
 
 function loadPage(name) {
@@ -278,4 +292,87 @@ test("starting the day goes straight to yesterday's misses and stars", async (t)
   page.next();
   assert.equal(page.data.current.rank, 3);
   assert.equal(page.data.current.label, "生词本复习");
+});
+
+test("a failed sound or listening placement question is never scored, even after a pause", async (t) => {
+  const { page, cache, toasts } = await setup(t);
+  page.beginPlacement();
+  wx.audioMode = "error";
+  page.pickPlacement(event({ id: -1 }));
+  assert.equal(page.data.placement.number, 2);
+  assert.equal(page.data.audioFailed, true);
+  page.pickPlacement(event({ id: -1 }));
+  page.pausePlacement();
+  page.openPlacement();
+  assert.equal(page.data.placement.number, 2);
+  assert.deepEqual(cache.get(page.draftKey).sound, [null]);
+  wx.audioMode = "pending";
+  page.replayPlacement();
+  page.pickPlacement(event({ id: page.sample.sound[1] }));
+  assert.equal(page.data.placement.number, 2);
+  const late = wx.endAudio;
+  page.replayPlacement();
+  late();
+  assert.equal(page.data.heard, false);
+  wx.audioMode = "ok";
+  wx.endAudio();
+  page.pickPlacement(event({ id: page.sample.sound[1] }));
+  assert.equal(page.draft.sound[1], true);
+  for (let i = 2; i < 48; i++) {
+    if (i === 47) wx.audioMode = "error";
+    page.pickPlacement(event({ id: -1 }));
+  }
+  assert.equal(page.data.placement.phase, "listening");
+  page.pickPlacement(event({ id: -1 }));
+  assert.equal(page.data.placement.number, 49);
+  assert.deepEqual(page.draft.listening, []);
+  wx.audioMode = "ok";
+  page.replayPlacement();
+  page.pickPlacement(event({ id: core.placementListening[0].answer }));
+  assert.deepEqual(page.draft.listening, [true]);
+  assert.deepEqual(toasts, []);
+});
+
+test("blocked audio leaves listening due and allows text practice without toasts", async (t) => {
+  const { page, cache, navigations, toasts } = await setup(t);
+  const d = progress.today();
+  const vocab = {
+    ...core.createVocabState(),
+    cards: {
+      1: { s: 5, d, l: 0 },
+      2: { s: 2, d, l: 0 },
+      3: { s: 3, d, l: 0 },
+    },
+  };
+  cache.set(
+    "lq.guest",
+    core.serializeProgress({ ...core.createInitialProgress(), vocab }),
+  );
+  wx.audioMode = "error";
+  await page.start();
+  assert.equal(page.data.current.kind, "build");
+  page.pick(event({ rank: -1 }));
+  assert.equal(page.data.answered, false);
+  page.textFirst();
+  assert.equal(page.data.current.kind, "cloze");
+  page.pick(event({ rank: 3 }));
+  assert.equal(page.data.current.right, true);
+  assert.equal(page.tally.answered, 1);
+  assert.deepEqual(
+    page.data.queue.slice(-2).map((item) => item.rank),
+    [1, 2],
+  );
+  page.show(page.data.queue.length - 1);
+  assert.equal(page.data.current.kind, "sound");
+  page.pick(event({ rank: -1 }));
+  page.pauseAudio();
+  assert.equal(page.tally.answered, 1);
+  assert.deepEqual(navigations, ["/pages/today/index"]);
+  const { progress: saved } = await progress.load();
+  assert.deepEqual(core.dueRanks(saved.vocab, d), [1, 2]);
+  wx.audioMode = "ok";
+  page.playWord();
+  page.pick(event({ rank: 2 }));
+  assert.equal(page.data.current.right, true);
+  assert.deepEqual(toasts, []);
 });

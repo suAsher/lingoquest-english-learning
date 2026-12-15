@@ -7,7 +7,7 @@ module.exports = function networkError(result) {
     return new Error(
       config.env === "release"
         ? "小程序暂时无法连接学习服务。请稍后重试，或前往网页版学习。"
-        : `微信未允许访问 ${config.apiBase}。请检查小程序后台的服务器域名配置。`,
+        : `微信未允许访问 ${config.apiBase}。请到「我的」点「检查连接」，核对服务器域名。`,
     );
   }
   return new Error(

@@ -43,6 +43,7 @@ const result = await build({
   platform: "neutral",
   mainFields: ["module", "main"],
   target: "es2018",
+  charset: "utf8",
   minify: true,
   legalComments: "none",
   alias: { react: stub, "react/jsx-runtime": stub },
@@ -58,3 +59,5 @@ if (bytes > 1_500_000)
 process.stdout.write(
   `Built mini program core: ${(bytes / 1024).toFixed(0)} KB.\n`,
 );
+
+await import("./build-mini-lessons.mjs");

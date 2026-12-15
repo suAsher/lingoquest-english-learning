@@ -4,6 +4,7 @@ const audio = require("../../lib/audio");
 const core = require("../../lib/core");
 const { sentenceBoard } = require("../vocab/board");
 const { cards, feedback } = require("./tasks");
+const extraFor = require("./lesson-extras");
 
 const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
 
@@ -16,7 +17,7 @@ Page({
       const { storyId, n } = core.parseEpisodeId(id);
       this.storyId = storyId;
       const [story, extras, { progress: saved }] = await Promise.all([
-        content.loadStory(storyId), kind !== "dictation" && content.loadExtras(storyId),
+        content.loadStory(storyId), kind !== "dictation" && extraFor("extras/" + storyId),
         progress.load(false, this.store),
       ]);
       if (this.unloaded) return;

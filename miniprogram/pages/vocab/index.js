@@ -10,17 +10,15 @@ const { sentenceBoard } = require("./board");
 const MINUTES = [5, 10, 20];
 const SAVE_EVERY = 8;
 
-function playClip(path) {
-  audio.play(path, (ok) => {
-    if (!ok) wx.showToast({ title: "音频未能播放，请重试", icon: "none" });
-  });
+function needsAudio(item) {
+  return item.kind === "sound" || item.kind === "build";
 }
 
 function task(item, words, seed) {
   const word = words[item.rank - 1];
   if (item.kind === "intro") return { type: "intro", rank: item.rank, word };
   const card = {
-    ...item, type: "choice", word, showWord: item.kind === "sight",
+    ...item, type: "choice", word, needsAudio: needsAudio(item), showWord: item.kind === "sight",
     label: item.retry ? "错词重练" : item.missed ? "上次答错" : item.fromBook ? "生词本复习" : item.fresh ? "新词自测" : "到期复习",
   };
   if (item.kind === "build") {
@@ -45,14 +43,16 @@ Page({
     this.start();
   },
   onHide() {
-    audio.stop();
+    this.stopClip();
     this.flush();
   },
   onUnload() {
+    this.stopClip();
     if (this.unsubscribe) this.unsubscribe();
     this.flush();
   },
   async start() {
+    this.stopClip();
     const minutes = Number(wx.getStorageSync("lq.minutes"));
     this.setData({ signedIn: Boolean(api.session().token), loading: true, error: "", minutes: MINUTES.includes(minutes) ? minutes : 10, bookRows: null, placement: null });
     try {
@@ -85,28 +85,73 @@ Page({
       this.setData({ loading: false, error: error.message });
     }
   },
+  // Only a completed playback of the current question can unlock an answer.
+  stopClip() {
+    clearTimeout(this.clipTimer);
+    this.clipTimer = null;
+    audio.stop();
+  },
+  playClip(path, required = false) {
+    this.stopClip();
+    this.setData({ audioFailed: false });
+    const finish = (ok) => {
+      clearTimeout(this.clipTimer);
+      this.clipTimer = null;
+      this.setData({ audioFailed: !ok, ...(required && ok ? { heard: true } : {}) });
+    };
+    // A blocked media URL can leave the player without an end or error event.
+    if (required) {
+      this.clipTimer = setTimeout(() => {
+        this.stopClip();
+        finish(false);
+      }, 20000);
+    }
+    try {
+      audio.play(path, finish);
+    } catch (error) {
+      finish(false);
+    }
+  },
+  pauseAudio() {
+    this.stopClip();
+    this.flush();
+    wx.switchTab({ url: "/pages/today/index" });
+  },
+  textFirst() {
+    const { current, index, queue, answered } = this.data;
+    if (answered || !current || !current.needsAudio || this.data.heard) return;
+    // Keep every listening item due, without inventing an answer or changing the schedule.
+    const remaining = queue.slice(index);
+    const text = remaining.filter((item) => !needsAudio(item));
+    if (!text.length) return;
+    this.setData({ queue: [...queue.slice(0, index), ...text, ...remaining.filter(needsAudio)] });
+    this.show(index);
+  },
   show(index, silent = false) {
+    this.stopClip();
     const item = this.data.queue[index];
     if (!item) return this.finish();
     const current = task(item, this.words, this.seed + index);
-    this.setData({ index, current, answered: false, starred: this.vocab.book.includes(current.rank) });
+    const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
+    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: this.vocab.book.includes(current.rank) });
     if (silent) return;
     if (item.kind === "sound" || item.kind === "intro") this.playWord();
     else if (item.kind === "build" || item.kind === "cloze") this.playExample();
   },
   playWord() {
     const current = this.data.current;
-    if (current) playClip(core.wordAudioUrl(current.rank));
+    if (current) this.playClip(core.wordAudioUrl(current.rank), current.kind === "sound");
   },
   playExample() {
     const current = this.data.current;
-    if (current) playClip(core.exampleAudioUrl(current.rank));
+    if (current) this.playClip(core.exampleAudioUrl(current.rank), current.kind === "build");
   },
   playMiss(event) {
-    playClip(core.wordAudioUrl(Number(event.currentTarget.dataset.rank)));
+    this.playClip(core.wordAudioUrl(Number(event.currentTarget.dataset.rank)));
   },
   openBook() {
-    audio.stop();
+    this.stopClip();
+    this.setData({ audioFailed: false });
     const bookRows = this.vocab.book.map((rank) => {
       const { word, zh } = this.words[rank - 1];
       const episode = this.wordReviews.find((item) => item.index === rank);
@@ -117,8 +162,8 @@ Page({
     this.setData({ bookRows });
   },
   closeBook() {
-    audio.stop();
-    this.setData({ bookRows: null });
+    this.stopClip();
+    this.setData({ bookRows: null, audioFailed: false });
     if (this.bookChanged && !this.data.done) return this.start();
   },
   toggleBook(event) {
@@ -158,7 +203,7 @@ Page({
     if (this.data.answered) return;
     const rank = Number(event.currentTarget.dataset.rank);
     const current = this.data.current;
-    if (!current || current.type !== "choice") return;
+    if (!current || current.type !== "choice" || (current.needsAudio && !this.data.heard)) return;
     const right = current.board ? rank !== -1 && current.board.correct : rank === current.rank;
     current.right = right;
     current.unknown = rank === -1;
@@ -199,8 +244,8 @@ Page({
     return progress.retry(this.store);
   },
   finish() {
-    audio.stop();
-    this.setData({ done: true, current: null, summary: this.summary() });
+    this.stopClip();
+    this.setData({ audioFailed: false, done: true, current: null, summary: this.summary() });
     this.flush();
   },
   setMinutes(event) {
