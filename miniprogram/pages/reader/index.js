@@ -13,10 +13,12 @@ Page({
     })),
     passage: null,
   },
-  async onLoad({ id } = {}) {
+  async onLoad({ id, aloud } = {}) {
     try {
       await this.initStudy();
       if (id) this.open(id);
+      if (aloud === "1" && this.data.pendingAloud)
+        this.dispatch({ type: "step", step: "check" });
     } catch (error) {
       this.setData({ error: error.message });
     }
@@ -45,6 +47,9 @@ Page({
       preview: passage.glossary.filter((g) => passage.preview.includes(g.term)),
     });
     this.dispatch({ type: "open" });
+  },
+  today() {
+    wx.switchTab({ url: "/pages/today/index" });
   },
   back() {
     audio.stop();

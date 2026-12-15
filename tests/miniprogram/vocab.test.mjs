@@ -355,6 +355,9 @@ test("blocked audio leaves listening due and allows text practice without toasts
   assert.equal(page.data.answered, false);
   page.textFirst();
   assert.equal(page.data.current.kind, "cloze");
+  assert.equal(page.data.current.prompt, "读句填词");
+  assert.equal(page.data.audioFailed, false);
+  assert.equal(wx.endAudio, null);
   page.pick(event({ rank: 3 }));
   assert.equal(page.data.current.right, true);
   assert.equal(page.tally.answered, 1);
@@ -364,6 +367,7 @@ test("blocked audio leaves listening due and allows text practice without toasts
   );
   page.show(page.data.queue.length - 1);
   assert.equal(page.data.current.kind, "sound");
+  assert.equal(wx.endAudio, null);
   page.pick(event({ rank: -1 }));
   page.pauseAudio();
   assert.equal(page.tally.answered, 1);
@@ -375,4 +379,104 @@ test("blocked audio leaves listening due and allows text practice without toasts
   page.pick(event({ rank: 2 }));
   assert.equal(page.data.current.right, true);
   assert.deepEqual(toasts, []);
+});
+
+test("the eight-word plan shows one introduction per word and counts checks separately", async (t) => {
+  const { page, cache } = await setup(t);
+  cache.set("lq.minutes", 10);
+  await page.start();
+  const step = () => [page.data.current.step, page.data.current.steps];
+  assert.deepEqual(step(), [1, 8]);
+  page.learn(event({ known: 1 }));
+  assert.deepEqual(step(), [2, 8]);
+  for (let i = 0; i < 7; i++) page.learn(event({ known: 0 }));
+  assert.equal(page.data.current.label, "新词自测");
+  assert.deepEqual(step(), [1, 7]);
+  page.pick(event({ rank: -1 }));
+  page.next();
+  assert.deepEqual(step(), [2, 7]);
+  assert.ok(page.data.queue.some((item) => item.retry));
+});
+
+test("a tab switch keeps the next new word and a missed answer without recording twice", async (t) => {
+  const { page } = await setup(t);
+  page.learn(event({ known: 0 }));
+  page.toggleBook(event({ rank: 2 }));
+  page.onHide();
+  await page.onShow();
+  assert.equal(page.data.current.rank, 2);
+  assert.equal(page.data.current.step, 2);
+  assert.equal(page.data.starred, true);
+  for (let i = 0; i < 4; i++) page.learn(event({ known: 1 }));
+  page.pick(event({ rank: -1 }));
+  page.onHide();
+  await page.onShow();
+  assert.equal(page.data.answered, true);
+  assert.equal(page.data.current.right, false);
+  page.pick(event({ rank: 1 }));
+  assert.equal(page.tally.answered, 1);
+  page.next();
+  assert.equal(page.data.current.retry, true);
+  page.pick(event({ rank: 1 }));
+  page.next();
+  assert.equal(page.data.summary.recovered, 1);
+  assert.equal(page.data.summary.correct, 0);
+});
+
+test("a changed owner, day, plan or external update rebuilds the current round", async (t) => {
+  const { page, cache } = await setup(t);
+  page.learn(event({ known: 0 }));
+  assert.equal(page.data.current.rank, 2);
+  progress.reset();
+  await page.onShow();
+  assert.equal(page.data.current.rank, 1);
+  assert.equal(page.data.current.type, "choice");
+  page.day = "2000-01-01";
+  await page.onShow();
+  assert.equal(page.day, progress.today());
+  cache.set("lq.minutes", 10);
+  await page.onShow();
+  assert.equal(
+    page.data.queue.filter((item) => item.kind === "intro").length,
+    7,
+  );
+  const vocab = core.answer(page.vocab, 1, true, progress.today());
+  cache.set(
+    "lq.guest",
+    core.serializeProgress({ ...core.createInitialProgress(), vocab }),
+  );
+  await page.onShow();
+  assert.equal(page.data.current.rank, 2);
+  assert.equal(page.data.current.type, "intro");
+});
+
+test("a listening review resumes a partially built sentence and deferring never autoplays", async (t) => {
+  const { page, cache } = await setup(t);
+  const d = progress.today();
+  const vocab = {
+    ...core.createVocabState(),
+    cards: { 1: { s: 5, d, l: 0 } },
+  };
+  cache.set(
+    "lq.guest",
+    core.serializeProgress({ ...core.createInitialProgress(), vocab }),
+  );
+  await page.start();
+  assert.equal(page.data.current.kind, "build");
+  assert.equal(page.data.heard, true);
+  page.toggleToken(event({ id: 0 }));
+  page.onHide();
+  await page.onShow();
+  assert.equal(page.data.current.board.built[0].text, "Please");
+  page.toggleToken(event({ id: 0 }));
+  page.textFirst();
+  assert.equal(page.data.current.type, "intro");
+  assert.equal(wx.endAudio, null);
+  for (let i = 0; i < 5; i++) page.learn(event({ known: 1 }));
+  assert.equal(page.data.current.kind, "build");
+  assert.equal(wx.endAudio, null);
+  page.pick(event({ rank: -1 }));
+  assert.equal(page.tally.answered, 0);
+  page.playExample();
+  assert.equal(page.data.heard, true);
 });

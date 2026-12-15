@@ -1,6 +1,10 @@
 <view class="page">
   <include src="../../lib/pending.wxml"/>
   <button wx:if="{{error}}" class="btn secondary" bindtap="refresh">重新加载剧集</button>
+  <view wx:if="{{next && resume}}" class="card continue" data-id="{{next}}" bindtap="open" aria-role="button">
+    <view class="muted">{{resume.source}} · {{resume.level}}</view>
+    <view class="row"><view class="h1">{{resume.title}}</view><text class="go">{{resume.action}} →</text></view>
+  </view>
   <view class="card" wx:if="{{reviews.length}}">
     <view class="h2">今天再练 · {{reviews.length}}</view>
     <block wx:for="{{reviews}}" wx:key="key">
@@ -11,11 +15,7 @@
     </block>
     <view class="fold" wx:if="{{reviews.length > 3}}" bindtap="toggleReviews">{{allReviews ? '收起' : '查看全部待练'}}</view>
   </view>
-  <view wx:if="{{next}}" class="card continue" data-id="{{next}}" bindtap="open">
-    <view class="h2">{{started ? '继续听' : '开始听'}}</view>
-    <view class="muted">{{started ? '从你上次停下的地方接着来' : '从第一条故事线的第 1 集开始'}}</view>
-  </view>
-  <view wx:if="{{!signedIn}}" class="notice">没登录也能听，记录先存在这台手机上；登录后会存进账号，和网页版同步。</view>
+  <view wx:if="{{!signedIn}}" class="muted guest">游客进度保存在本机，登录后可与网页同步。</view>
   <view class="card" wx:if="{{favorites.length}}">
     <view class="h2">收藏的剧集 · {{favorites.length}}</view>
     <block wx:for="{{favorites}}" wx:key="id">
@@ -34,7 +34,8 @@
       <view wx:for="{{story.episodes}}" wx:key="id" class="ep {{item.done ? 'done' : ''}}" data-id="{{item.id}}" bindtap="open">
         <text class="n">{{item.n}}</text>
         <text class="t">{{item.favorite ? '★ ' : ''}}{{item.titleZh}}</text>
-        <text class="l">{{item.done ? '已完成' : (item.skipped ? '已跳过' : item.level)}}</text>
+        <text class="tag" wx:if="{{item.id === next}}">{{resume.action}}</text>
+        <text class="l" wx:else>{{item.done ? '已完成' : (item.skipped ? '已跳过' : item.level)}}</text>
       </view>
     </view>
   </view>

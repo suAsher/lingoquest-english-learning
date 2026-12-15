@@ -1,3 +1,4 @@
+const { listenAction } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
@@ -36,6 +37,8 @@ Page({
       this.loading = false;
     }
     const episodes = (listen && listen.episodes) || {};
+    const next = core.nextEpisodeId(listen) || "";
+    let resume = null;
     const favorites = [];
     const names = {};
     const stories = core.listenCatalog.map((story) => ({
@@ -50,28 +53,31 @@ Page({
         const entry = episodes[id] || {};
         names[id] = `${story.titleZh} · 第 ${episode.n} 集`;
         if (entry.favorite) favorites.push({ id, title: episode.titleZh, source: names[id] });
+        const level = episode.level === "L1" ? "慢速" : episode.level === "L3" ? "自然" : "正常";
+        if (id === next) resume = {
+          title: episode.titleZh, source: names[id], level,
+          action: listenAction(this.store.id, id, entry),
+        };
         return {
           id,
           n: episode.n,
           titleZh: episode.titleZh,
-          level: episode.level === "L1" ? "慢速" : episode.level === "L3" ? "自然" : "正常",
+          level,
           done: Boolean(entry.done),
           skipped: Boolean(entry.skipped),
           favorite: Boolean(entry.favorite),
         };
       }),
     }));
-    const next = core.nextEpisodeId(listen) || "";
     const expanded = { ...this.data.expanded };
     if (next && !this.opened) {
       expanded[core.parseEpisodeId(next).storyId] = true;
       this.opened = true;
     }
-    const started = Object.keys(episodes).length > 0;
     const reviews = core.listenReviews(listen, progress.today()).map((item) => ({
       ...item, key: item.id + item.kind + item.index, source: names[item.id],
     }));
-    this.setData({ signedIn, stories, next, expanded, started, reviews, favorites });
+    this.setData({ signedIn, stories, next, expanded, resume, reviews, favorites });
   },
   onHide() {
     if (this.unsubscribe) this.unsubscribe();

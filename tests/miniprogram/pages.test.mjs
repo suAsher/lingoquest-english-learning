@@ -419,7 +419,17 @@ test("a scene resumes, schedules its original line and carries quiet reading int
   resume.bookmark();
   resume.input({ detail: { value: "This text is private." } });
   resume.reveal();
+  resume.change(at({ id: "work" }));
+  assert.equal(resume.data.answer, "This text is private.");
+  resume.change(at({ id: resume.data.scenes[1].id }));
+  assert.equal(resume.data.answer, "");
+  assert.equal(resume.data.reveal, false);
+  resume.change(at({ id: "work" }));
+  assert.equal(resume.data.answer, "This text is private.");
+  assert.equal(resume.data.reveal, true);
   resume.finish();
+  assert.equal(resume.data.answer, "");
+  assert.equal(resume.drafts.has("work"), false);
   assert.equal(resume.data.item.phase, "summary");
   assert.ok(!storage.get("lq.guest").includes("This text is private"));
   resume.reader();

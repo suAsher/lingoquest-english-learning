@@ -14,6 +14,17 @@ function needsAudio(item) {
   return item.kind === "sound" || item.kind === "build";
 }
 
+// A new word appears twice. Count introductions and checks separately, and
+// keep corrections from inflating the number of words in either round.
+function round(item) {
+  return item.kind === "intro" ? "intro" : item.retry ? "retry" : item.fresh ? "check" : "review";
+}
+
+// Parsing a saved record normalizes property order (notably bookDue).
+function stamp(v) {
+  return JSON.stringify([v.startRank, v.cards, v.book, v.bookDue, v.log, v.placements]);
+}
+
 function task(item, words, seed) {
   const word = words[item.rank - 1];
   if (item.kind === "intro") return { type: "intro", rank: item.rank, word };
@@ -40,7 +51,7 @@ Page({
   ...methods,
   data: { signedIn: false, loading: true, error: "", minutes: 10, minuteChoices: MINUTES, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
-    this.start();
+    return this.start(true);
   },
   onHide() {
     this.stopClip();
@@ -51,9 +62,10 @@ Page({
     if (this.unsubscribe) this.unsubscribe();
     this.flush();
   },
-  async start() {
+  async start(resume = false) {
     this.stopClip();
     const minutes = Number(wx.getStorageSync("lq.minutes"));
+    const keep = resume === true && this.data.current && !this.data.placement && !this.data.bookRows && !this.data.loading;
     this.setData({ signedIn: Boolean(api.session().token), loading: true, error: "", minutes: MINUTES.includes(minutes) ? minutes : 10, bookRows: null, placement: null });
     try {
       if (this.unsubscribe) this.unsubscribe();
@@ -65,18 +77,30 @@ Page({
       if (this.store !== store) return;
       this.words = words;
       this.unsentCount = 0;
-      this.tally = core.sessionTally();
-      this.vocab = record.vocab || core.createVocabState();
+      const today = progress.today();
+      const vocab = record.vocab || core.createVocabState();
       this.bookChanged = false;
       this.wordReviews = core.listenReviews(record.listen, "9999-12-31").filter((item) => item.kind === "word");
-      const plan = core.buildSession(this.vocab, progress.today(), this.data.minutes);
+      const placement = wx.getStorageSync("lq.startPlacement");
+      const book = wx.getStorageSync("lq.openBook");
+      // Stay on this card on a tab switch, including its answer or unfinished
+      // sentence. A new owner, day, plan or remote edit requires a fresh queue.
+      if (keep && this.data.current && !placement && !book && this.day === today &&
+        this.planMinutes === this.data.minutes && stamp(this.vocab) === stamp(vocab)) {
+        this.setData({ loading: false });
+        return;
+      }
+      this.day = today;
+      this.planMinutes = this.data.minutes;
+      this.quiet = false;
+      this.tally = core.sessionTally();
+      this.vocab = vocab;
+      const plan = core.buildSession(vocab, today, this.planMinutes);
       this.seed = Date.now() % 100000;
       const queue = core.sessionQueue(plan);
       this.setData({ loading: false, queue, index: 0, done: queue.length === 0, summary: null, remainingDue: plan.remainingDue, bookCount: this.vocab.book.length });
       this.placementStatus();
-      const placement = wx.getStorageSync("lq.startPlacement");
       if (placement) wx.removeStorageSync("lq.startPlacement");
-      const book = wx.getStorageSync("lq.openBook");
       if (book) wx.removeStorageSync("lq.openBook");
       this.show(0, Boolean(placement || book));
       if (placement) this.openPlacement();
@@ -119,11 +143,12 @@ Page({
   },
   textFirst() {
     const { current, index, queue, answered } = this.data;
-    if (answered || !current || !current.needsAudio || this.data.heard) return;
+    if (answered || !current || !current.needsAudio) return;
     // Keep every listening item due, without inventing an answer or changing the schedule.
     const remaining = queue.slice(index);
     const text = remaining.filter((item) => !needsAudio(item));
     if (!text.length) return;
+    this.quiet = true;
     this.setData({ queue: [...queue.slice(0, index), ...text, ...remaining.filter(needsAudio)] });
     this.show(index);
   },
@@ -132,9 +157,17 @@ Page({
     const item = this.data.queue[index];
     if (!item) return this.finish();
     const current = task(item, this.words, this.seed + index);
+    if (this.quiet && current.needsAudio) {
+      silent = true;
+      this.quiet = false;
+    }
+    if (this.quiet && item.kind === "cloze") current.prompt = "读句填词";
+    const group = this.data.queue.filter((entry) => round(entry) === round(item));
+    current.step = group.indexOf(item) + 1;
+    current.steps = group.length;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
     this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: this.vocab.book.includes(current.rank) });
-    if (silent) return;
+    if (silent || this.quiet) return;
     if (item.kind === "sound" || item.kind === "intro") this.playWord();
     else if (item.kind === "build" || item.kind === "cloze") this.playExample();
   },
@@ -218,7 +251,7 @@ Page({
     }
     const queue = right ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
     this.setData({ current, queue, answered: true });
-    if (current.kind !== "sound") this.playWord();
+    if (current.kind !== "sound" && !this.quiet) this.playWord();
   },
   summary() {
     return {
@@ -250,6 +283,7 @@ Page({
   },
   setMinutes(event) {
     const value = Number(event.currentTarget.dataset.value);
+    if (!MINUTES.includes(value) || value === this.data.minutes) return;
     wx.setStorageSync("lq.minutes", value);
     this.setData({ minutes: value });
     this.flush().then(() => this.start());

@@ -1,2 +1,28 @@
-.guest { border: 2rpx solid #c8f0da; }
-.center-text { text-align: center; }
+.hero {display:flex; align-items:center; justify-content:space-between; padding:30rpx 0 30rpx 34rpx; border-radius:32rpx; color:white; background:#276351; overflow:hidden}
+.copy {flex:1; min-width:0}
+.fox {width:194rpx; height:194rpx; flex-shrink:0; margin-right:6rpx}
+.feature .fox {width:226rpx; height:226rpx}
+.over {color:#ffe2a0; font-size:26rpx; font-weight:600;letter-spacing:1rpx}
+.headline {font-size:39rpx; line-height:1.36; font-weight:700; margin:8rpx 0}
+.feature .headline {font-size:44rpx}
+.hint {color:#ecf7ef; font-size:25rpx}
+button {font-size:28rpx; color:var(--primary); line-height:1.5}
+button::after{border:none}
+.warm,.again,.more {width:auto!important; margin:0; display:inline-flex; align-items:center; padding:0 30rpx; min-height:82rpx; border-radius:42rpx}
+.warm {margin-top:24rpx; background:#ffe1a1; color:#233d30;font-weight:650}
+.again {color:#fff; background:transparent; padding:4rpx 0; text-align:left; font-size:26rpx}
+.more {margin:0!important;background:transparent; padding:0 8rpx}
+.header {margin:32rpx 6rpx 16rpx}
+.h2 {margin-bottom:0}
+.tasks,.extras {padding:0 26rpx}
+.task,.extra {display:flex;gap:20rpx;align-items:center;text-align:left;background:white;width:100%!important;padding:28rpx 0;border-radius:0}
+.task + .task,.extra + .extra {border-top:2rpx solid #edf1ed}
+.icon {flex:none;width:44rpx;height:44rpx;padding:19rpx;border-radius:24rpx;background:#e1f1e6}
+.sound {background:#fff1d5}
+.read {background:#e8eefb}
+.info {min-width:0;flex:1;font-weight:400}
+.title {font-size:31rpx;font-weight:650;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center}
+.done {color:var(--ok);font-size:23rpx;margin-left:10rpx}
+.go {font-size:27rpx;font-weight:600;flex-shrink:0}
+.detail {margin:0 8rpx 24rpx}
+.extra {font-weight:500;justify-content:flex-start;padding:24rpx 0}

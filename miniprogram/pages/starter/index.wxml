@@ -1,12 +1,11 @@
 <view class="page">
   <include src="../../lib/pending.wxml"/>
   <block wx:if="{{item}}">
-    <view class="eyebrow">{{item.label}}</view>
-    <view class="h1">{{item.title}}</view>
     <view class="tabs">
-      <view wx:for="{{scenes}}" wx:key="id" wx:for-item="scene" class="tab {{item.id===scene.id ? 'active' : ''}}" data-id="{{scene.id}}" bindtap="change">{{scene.title}}</view>
+      <button wx:for="{{scenes}}" aria-pressed="{{item.id===scene.id}}" wx:key="id" wx:for-item="scene" class="tab {{item.id===scene.id ? 'active' : ''}}" data-id="{{scene.id}}" bindtap="change">{{scene.title}}</button>
     </view>
     <view class="card" wx:if="{{item.phase === 'listen'}}">
+      <view class="eyebrow">第 1 / 3 步 · 听一句</view>
       <view class="h2">{{item.question}}</view>
       <button class="btn" bindtap="play">听一句</button>
       <button class="btn ghost" bindtap="toggle">{{visible?'收起原句':'不方便听？看原句'}}</button>
@@ -14,6 +13,7 @@
       <view class="option" wx:for="{{item.options}}" wx:key="*this" data-index="{{index}}" bindtap="choose">{{item}}</view>
     </view>
     <view class="card" wx:elif="{{item.phase === 'answer' || item.phase === 'recall'}}">
+      <view class="eyebrow">{{item.phase === 'answer' ? '第 2 / 3 步 · 试着回答' : '换位练习'}}</view>
       <block wx:if="{{item.phase === 'answer'}}">
         <view class="muted">{{item.choice===item.answer?'✓ 理解正确':'你选了「'+item.options[item.choice]+'」，再看看原句。'}} {{item.options[item.answer]}}</view>
         <view class="h2">{{item.phrase}}</view>
@@ -32,14 +32,15 @@
       </block>
     </view>
     <view class="card" wx:else>
+      <view class="eyebrow">{{item.due ? '第 3 / 3 步 · 小结' : '换位练习 · 小结'}}</view>
       <view class="h2">{{item.due?'情景练习完成':'换位练习完成'}}</view>
       <view class="notice">{{item.due?item.model:item.reply}}</view>
       <view>{{item.due?item.due+' 回来换个角色，不看提示再说一次。':'两种角色都练过了，可以换成自己的说法。'}}</view>
-      <view class="note">已计入学习日。热身和每天的三步分开记录。</view>
-      <button class="btn" bindtap="scripts">改成我的讲稿</button>
-      <button class="btn secondary" bindtap="listen">听完整一集</button>
+      <view class="note">今天已打卡。热身与“今日三项”分开记录。</view>
+      <button class="btn" bindtap="listen">听完整一集</button>
+      <button class="btn secondary" bindtap="scripts">改成我的讲稿</button>
       <button class="btn secondary" bindtap="reader">读《{{item.readerTitle}}》</button>
-      <button class="btn ghost" bindtap="today">回到今天的三步</button>
+      <button class="btn ghost" bindtap="today">回到今天</button>
     </view>
   </block>
 </view>

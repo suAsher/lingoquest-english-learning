@@ -40,7 +40,7 @@ Page({
     });
   },
   aloud() {
-    wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.pendingId });
+    wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.pendingId + "&aloud=1" });
   },
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index" });

@@ -23,10 +23,12 @@ Page({
   select(id) {
     audio.stop();
     const item = core.starterLesson(this.record.starter, core.localDate(), id);
+    const draft = this.drafts && this.drafts.get(item.id);
+    const restore = draft && draft.phase === item.phase;
     this.setData({
       item,
-      answer: "",
-      reveal: false,
+      answer: restore ? draft.answer : "",
+      reveal: restore ? draft.reveal : false,
       visible: false,
       saved: Boolean(
         this.record.vocab && this.record.vocab.book.includes(item.rank),
@@ -35,7 +37,14 @@ Page({
     });
   },
   change(event) {
-    this.select(event.currentTarget.dataset.id);
+    const id = event.currentTarget.dataset.id;
+    const { item, answer, reveal } = this.data;
+    if (!item || id === item.id) return;
+    if (item.phase === "answer" || item.phase === "recall") {
+      if (!this.drafts) this.drafts = new Map();
+      this.drafts.set(item.id, { phase: item.phase, answer, reveal });
+    }
+    this.select(id);
   },
   play() {
     audio.play(this.data.item.audio, (ok) => {
@@ -94,6 +103,7 @@ Page({
   finish() {
     const { id, phase } = this.data.item;
     if (!this.data.reveal || !["answer", "recall"].includes(phase)) return;
+    if (this.drafts) this.drafts.delete(id);
     this.submit({
       id,
       day: core.localDate(),

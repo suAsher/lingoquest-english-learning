@@ -10,40 +10,57 @@
     "pages/reader/index",
     "pages/starter/index",
     "pages/scripts/index",
-    "pages/ai/index",
-    "pages/chat/index",
     "pages/legal/index"
   ],
   "subPackages": [
-    { "root": "pages/drills", "pages": ["index"] }
+    {
+      "root": "pages/drills",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/ai",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/chat",
+      "pages": ["index"]
+    }
   ],
   "window": {
-    "navigationBarBackgroundColor": "#f5f7fb",
+    "navigationBarBackgroundColor": "#f5f7f3",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "LingoQuest",
-    "backgroundColor": "#f5f7fb"
+    "backgroundColor": "#f5f7f3"
   },
   "tabBar": {
-    "color": "#6b7690",
-    "selectedColor": "#3f5efb",
+    "color": "#5b6b62",
+    "selectedColor": "#215d49",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/today/index",
-        "text": "今天"
+        "text": "今天",
+        "iconPath": "assets/today.png",
+        "selectedIconPath": "assets/today-on.png"
       },
       {
         "pagePath": "pages/vocab/index",
-        "text": "词汇"
+        "text": "词汇",
+        "iconPath": "assets/vocab.png",
+        "selectedIconPath": "assets/vocab-on.png"
       },
       {
         "pagePath": "pages/listen/index",
-        "text": "听力"
+        "text": "听力",
+        "iconPath": "assets/listen.png",
+        "selectedIconPath": "assets/listen-on.png"
       },
       {
         "pagePath": "pages/me/index",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "assets/me.png",
+        "selectedIconPath": "assets/me-on.png"
       }
     ]
   },

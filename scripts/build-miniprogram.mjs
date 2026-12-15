@@ -1,11 +1,18 @@
 /** Bundles the web app's own learning rules for the mini program, so both write identical records. */
 import { build } from "esbuild";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stub = resolve(root, "miniprogram/.react-stub.js");
+// Keep every narration lookup in the main package, but omit synthesis metadata.
+const manifest = JSON.parse(
+  readFileSync(resolve(root, "src/reader/audio-manifest.json"), "utf8"),
+);
+const readerAudio = {
+  entries: manifest.entries.map(({ text, url }) => ({ text, url })),
+};
 // Shared modules touch React only for a context object; the mini program never renders it.
 writeFileSync(
   stub,
@@ -26,7 +33,7 @@ const result = await build({
       'export { parseScriptDocument, splitScript, normalizeScriptInput, emptyStudy } from "./src/scripts/model.ts";',
       'export { applyReaderEvent, readerToday } from "./src/reader/state.ts";',
       'export { findPassage, readerPassages, passageWords } from "./src/reader/content.ts";',
-      'export { default as readerAudio } from "./src/reader/audio-manifest.json";',
+      `export const readerAudio = ${JSON.stringify(readerAudio)};`,
       'export { keywordCoverage,compareToReference,checkFrame,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
       'export { applyListenEvent, removeWordReviews, listenReviews, canFinishEpisode, nextEpisodeId, doneCount } from "./src/listen/state.ts";',
       'export { listenCatalog, episodeId, lineAudioUrl, parseEpisodeId } from "./src/listen/catalog.ts";',

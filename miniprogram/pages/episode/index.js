@@ -1,3 +1,4 @@
+const { draftKey } = require("../../lib/listen-action");
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
@@ -11,7 +12,7 @@ const wordsIn = (line) => line.split(/([A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*)/).ma
 Page({
   data: {
     loading: true, error: "", step: "blind", episode: null, lines: [], questions: [],
-    plays: 0, playing: -1, submitted: false, answered: 0, correct: 0, showZh: false,
+    plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, showZh: false,
     storyTitle: "", review: null, favorite: false, completed: false, report: null, action: "",
   },
   async onLoad(query) {
@@ -49,7 +50,7 @@ Page({
       const completed = Boolean(entry && entry.done);
       const resume = completed || core.canFinishEpisode(entry);
       // Unsubmitted choices are local drafts. Reopening still requires a listen.
-      this.draftKey = "lq.blind." + (this.store.id || "guest") + "." + this.id;
+      this.draftKey = draftKey(this.store.id, this.id);
       const draft = !review && !resume && wx.getStorageSync(this.draftKey);
       if (Array.isArray(draft)) questions.forEach((question, i) => {
         if (question.options.some((item) => item.index === draft[i])) question.picked = draft[i];
@@ -148,21 +149,30 @@ Page({
     this.cancel = null;
     if (!this.unloaded) this.setData({ playing: -1 });
   },
+  restart() {
+    this.setData({ resumeFrom: -1 });
+    this.playAll();
+  },
   playAll() {
     if (this.cancel || this.data.playing >= 0) return this.stop();
     const { review, questions, lines } = this.data;
     const line = review && (review.kind === "blind" ? questions[0].line : review.line);
-    const selected = review && lines[line] ? [lines[line]] : lines;
+    // Only full, in-page playback advances this cursor. Repeat the interrupted
+    // sentence in full. A single-line replay or a saved draft never advances it.
+    const selected = review && lines[line] ? [lines[line]] : lines.slice(Math.max(0, this.data.resumeFrom));
     this.setData({ error: "" });
     let finished = false;
     const cancel = audio.playAll(
       selected.map((item) => core.lineAudioUrl(this.storyId, this.n, item.index)),
-      (index) => this.setData({ playing: selected[index].index }),
+      (index) => {
+        const playing = selected[index].index;
+        this.setData({ playing, resumeFrom: review ? -1 : playing });
+      },
       (ok) => {
         finished = true;
         this.cancel = null;
-        if (!this.unloaded) this.setData(ok ? { playing: -1, plays: this.data.plays + 1 } : {
-          playing: -1, error: "播放中断，请检查网络后再听一遍。",
+        if (!this.unloaded) this.setData(ok ? { playing: -1, resumeFrom: -1, plays: this.data.plays + 1 } : {
+          playing: -1, error: "播放中断，请检查网络后重试。",
         });
       },
     );
@@ -209,7 +219,8 @@ Page({
         option.state = option.index === question.answer ? "right" : option.index === question.picked ? "wrong" : "";
       });
     });
-    this.setData({ questions, submitted: true, correct });
+    this.setData({ questions, submitted: true, correct, resumeFrom: -1 });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     if (!review) {
       const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);
       if (!this.store.dirty) wx.removeStorageSync(this.draftKey);
@@ -219,7 +230,8 @@ Page({
   toStudy() {
     if (!this.data.submitted || this.data.review || this.data.step !== "blind") return;
     this.stop();
-    this.setData({ step: "study" });
+    this.setData({ step: "study", resumeFrom: -1, error: "" });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     return this.save({ type: "step", step: "study" });
   },
   toggleZh() {

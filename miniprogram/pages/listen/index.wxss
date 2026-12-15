@@ -1,9 +1,11 @@
 .continue { background: var(--primary); color: #fff; }
-.continue .muted { color: rgba(255, 255, 255, 0.85); }
+.continue .muted { color: rgba(255, 255, 255, 0.9); }
+.go { flex-shrink: 0; padding: 10rpx 20rpx; border-radius: 36rpx; background: white; color: var(--primary); font-weight: 600; font-size: 27rpx; }
+.guest { margin: 0 0 24rpx; text-align: center; }
 .episodes { margin-top: 12rpx; }
 .ep { display: flex; align-items: center; gap: 18rpx; padding: 18rpx 0; border-top: 2rpx solid var(--line); }
 .ep .n { width: 48rpx; text-align: center; color: var(--muted); }
 .ep .t { flex: 1; }
 .ep .l { font-size: 22rpx; color: var(--muted); }
 .ep.done .l { color: var(--ok); font-size: 30rpx; }
-.fold { margin-top: 12rpx; color: var(--primary, #3f5efb); font-size: 26rpx; }
+.fold { padding: 18rpx 0; color: var(--primary); font-size: 28rpx; }

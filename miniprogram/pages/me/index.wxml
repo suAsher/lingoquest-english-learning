@@ -7,7 +7,7 @@
       <view class="muted">{{item.source}} · {{item.when}}</view>{{item.label}}
     </view>
   </view>
-  <view class="row">
+  <view class="row quick">
     <button class="btn secondary" bindtap="book">生词本 · {{bookCount}}</button>
     <button class="btn secondary" bindtap="scripts">我的讲稿</button>
   </view>
@@ -22,10 +22,10 @@
     <view class="muted" wx:if="{{user.membership}}">会员：{{user.membership.planName}}</view>
   </view>
   <view wx:else class="card">
-    <view class="h2">还没有登录</view>
-    <view class="muted">不登录也能学，记录存在这台手机上。首次登录空账号可带入学习进度，讲稿需单独复制。</view>
-    <button class="btn wechat" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
-    <button class="btn ghost" bindtap="login">用账号密码登录</button>
+    <view class="h2">学习记录保存在本机</view>
+    <view class="muted">已有网页账号？用账号密码登录就能同步。首次登录空账号可带入学习进度，游客讲稿需单独复制。</view>
+    <button class="btn" bindtap="login">用账号密码登录</button>
+    <button class="btn ghost" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
   </view>
   <view wx:if="{{user && user.passwordSet === false}}" class="card">
     <view class="h2">在电脑上也能学</view>
