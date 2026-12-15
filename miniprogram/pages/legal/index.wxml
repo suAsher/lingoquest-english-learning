@@ -6,5 +6,6 @@
       <view class="h2 section">{{section.heading}}</view>
       <view wx:for="{{section.paragraphs}}" wx:key="*this" class="para">{{item}}</view>
     </block>
+    <button wx:if="{{publicFeedback}}" class="btn secondary" bindtap="copyFeedback">复制公开反馈链接</button>
   </view>
 </view>

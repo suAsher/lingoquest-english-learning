@@ -2,11 +2,12 @@
 
 给中文初学者的日常英语练习应用。网页版和微信小程序共用账号与学习记录。环境与发布历史见 [维护手册](docs/maintenance.md) 和 [部署记录](docs/deployment.md)。
 
-## v0.28.1 · 正式域名
+## v0.28.2 · 正式域名与公开反馈
 
 [打开英语漫游](https://ashersucloud.xyz/) · [用户协议](https://ashersucloud.xyz/legal/terms.html) · [隐私政策](https://ashersucloud.xyz/legal/privacy.html)
 
 - 新地址需要重新登录。使用原账号可以读取已同步的进度。浏览器里的游客进度、未上传的讲稿和录音不会随地址切换，仍可在[原入口](https://123.57.212.113/)访问。先核对并保存本机内容，再更换主屏幕图标。
+- [项目公开反馈](https://github.com/suAsher/lingoquest-english-learning/issues)仅处理一般性问题。请勿提交个人信息、密码或找回码。协议和隐私页提供同一入口，小程序可点击复制链接。
 - 微信小程序统一连接正式域名，保留开发、体验和正式版本的功能区别。发布进度见[维护手册](docs/maintenance.md)。
 
 ## v0.28.0 · 两分钟情景练习

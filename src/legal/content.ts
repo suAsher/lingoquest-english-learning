@@ -10,6 +10,9 @@ export interface LegalDocument {
   sections: { heading: string; paragraphs: string[] }[];
 }
 
+export const PUBLIC_FEEDBACK_URL =
+  "https://github.com/suAsher/lingoquest-english-learning/issues";
+
 export const LEGAL_VERSION = "2026-12-08";
 
 export const terms: LegalDocument = {

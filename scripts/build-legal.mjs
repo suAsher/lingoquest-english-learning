@@ -12,13 +12,13 @@ const bundled = await build({
   platform: "neutral",
   write: false,
 });
-const { legalDocuments } = await import(
+const { legalDocuments, PUBLIC_FEEDBACK_URL } = await import(
   `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString("base64")}`
 );
 const escape = (text) =>
   text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // The contact line is filled in by the page from /api/config, so the owner edits it in one place.
-const contact = '<span data-contact>（运营者联系方式见下）</span>';
+const contact = `<span data-contact><a href="${escape(PUBLIC_FEEDBACK_URL)}" rel="noreferrer">项目公开反馈</a>（请勿提交个人信息、密码或找回码）</span>`;
 
 mkdirSync(resolve(root, "dist/legal"), { recursive: true });
 for (const [name, doc] of Object.entries(legalDocuments)) {
@@ -43,7 +43,7 @@ for (const [name, doc] of Object.entries(legalDocuments)) {
   main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
   article { background: #fff; border-radius: 18px; padding: 24px 20px; }
   h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 24px 0 6px; }
-  p { margin: 6px 0; color: #34405e; } small, a { color: #3f5efb; }
+  p { overflow-wrap: anywhere; margin: 6px 0; color: #34405e; } small, a { color: #3f5efb; }
 </style>
 </head>
 <body>
@@ -64,7 +64,10 @@ ${body}
 writeFileSync(
   resolve(root, "dist/legal/contact.js"),
   `fetch("/api/config").then(function (r) { return r.json(); }).then(function (j) {
-  var text = (j && j.data && j.data.contact) || "暂未公开";
+  if (!j || !j.data || typeof j.data.contact !== "string") return;
+  var text = j.data.contact.trim() || "暂未公开";
+  var project = ${JSON.stringify(PUBLIC_FEEDBACK_URL)};
+  if (text === project || text.startsWith(project + " ")) return;
   document.querySelectorAll("[data-contact]").forEach(function (el) { el.textContent = text; });
 }).catch(function () {});
 `,
