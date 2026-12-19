@@ -48,6 +48,7 @@ async function open(doc, contact) {
   });
   await page.onLoad({ doc });
   assert.equal(page.data.doc.title, core.legalDocuments[doc].title);
+  assert.equal(page.data.privacy, doc === "privacy");
   const text = page.data.doc.sections.flatMap((s) => s.paragraphs).join("\n");
   assert.deepEqual(writes, []);
   return { page, text, writes };

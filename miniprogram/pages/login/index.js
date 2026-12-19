@@ -1,5 +1,6 @@
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
+const recovery = require("../../lib/recovery-code");
 
 const TITLES = {
   login: "用账号密码登录",
@@ -31,7 +32,7 @@ Page({
   },
   go(event) {
     const mode = event.currentTarget.dataset.mode;
-    this.setData({ mode, title: TITLES[mode], password: "", error: "" });
+    this.setData({ mode, title: TITLES[mode], password: "", resetCode: "", error: "" });
   },
   togglePassword() {
     this.setData({ showPassword: !this.data.showPassword });
@@ -48,9 +49,10 @@ Page({
     }
   },
   async signedIn(data) {
+    this.setData({ password: "", resetCode: "", showPassword: false });
     await auth.finishSignIn(data);
     if (data.resetCode) {
-      wx.redirectTo({ url: `/pages/code/index?code=${encodeURIComponent(data.resetCode)}` });
+      recovery.open(data.resetCode, { id: data.user.id, token: data.sessionToken }, true);
       return;
     }
     wx.switchTab({ url: "/pages/today/index" });
@@ -64,7 +66,7 @@ Page({
   submit() {
     const { mode, account, password, name, resetCode } = this.data;
     const value = account.trim();
-    this.run(async () => {
+    return this.run(async () => {
       // Same checks as the web page, so an empty or weak form explains itself at once.
       if (!value) throw new Error("请填写账号名");
       if (mode === "register" && !/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(value))

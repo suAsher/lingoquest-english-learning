@@ -12,6 +12,7 @@ Page({
       const label = publicFeedback ? publicLabel : contact || "暂未公开";
       this.setData({
         publicFeedback,
+        privacy: query.doc === "privacy",
         doc: {
           title: source.title,
           updated: source.updated,

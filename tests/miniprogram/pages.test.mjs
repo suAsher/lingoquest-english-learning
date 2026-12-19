@@ -135,8 +135,16 @@ test("register in the mini program, keep the recovery code, then study words int
   login.submit();
   await settle();
   assert.equal(login.data.error, "");
-  assert.match(navigations.at(-1), /^\/pages\/code\/index\?code=/);
+  assert.equal(navigations.at(-1), "/pages/code/index");
   assert.ok(storage.get("lq.token"));
+  const code = loadPage("code");
+  code.onLoad({});
+  assert.equal(code.data.code.length, 23);
+  assert.ok(!JSON.stringify([...storage]).includes(code.data.code));
+  code.toggle({ detail: { value: ["yes"] } });
+  code.done();
+  assert.equal(code.data.code, "");
+  assert.equal(navigations.at(-1), "/pages/today/index");
 
   const vocab = loadPage("vocab");
   await vocab.start();
@@ -178,6 +186,97 @@ test("register in the mini program, keep the recovery code, then study words int
     cards.every((card) => card.s === 1),
     "each new word was introduced and checked once",
   );
+});
+
+test("recovery replaces the old code, with one display and only explicit copying", async (t) => {
+  const { wx, storage, navigations } = await fixture(t);
+  const clipboard = [];
+  wx.setClipboardData = ({ data }) => clipboard.push(data);
+  const api = require(resolve(root, "miniprogram/lib/api.js"));
+  const username = "recover_mini";
+  const registration = await api.request("/api/auth/register", {
+    method: "POST",
+    data: { username, password: "River2026!" },
+  });
+  const login = loadPage("login");
+  login.setData({
+    mode: "recover",
+    account: username,
+    password: "Forest2027!",
+    resetCode: registration.resetCode,
+  });
+  await login.submit();
+  assert.equal(login.data.error, "");
+  assert.equal(login.data.resetCode, "");
+  assert.equal(login.data.password, "");
+  assert.deepEqual(navigations, ["/pages/code/index"]);
+  const code = loadPage("code");
+  code.onLoad({});
+  const replacement = code.data.code;
+  assert.equal(replacement.length, 23);
+  assert.ok(replacement !== registration.resetCode);
+  assert.ok(!JSON.stringify([...storage]).includes(replacement));
+  assert.ok(!JSON.stringify(code.data).includes(storage.get("lq.token")));
+  assert.equal(clipboard.length, 0);
+  code.copy();
+  assert.ok(clipboard.length === 1 && clipboard[0] === replacement);
+  code.onUnload();
+  assert.equal(code.data.code, "");
+  const again = loadPage("code");
+  again.onLoad({ code: "obsolete%invalid" });
+  again.copy();
+  assert.equal(again.data.code, "");
+  assert.equal(clipboard.length, 1);
+  const recovered = await api.request("/api/auth/recover", {
+    method: "POST",
+    data: { account: username, resetCode: replacement, password: "Maple2028!" },
+  });
+  assert.equal(recovered.user.id, registration.user.id);
+});
+
+test("a recovery code expires on failed navigation, session changes or a missing page", async (t) => {
+  const { storage, wx } = await fixture(t);
+  const login = loadPage("login");
+  const start = () => login.signedIn({
+    user: { id: "test-user" },
+    sessionToken: "test-session",
+    resetCode: "temporary-test-code",
+  });
+  const open = () => {
+    const page = loadPage("code");
+    page.onLoad({});
+    return page;
+  };
+  let copied = false;
+  wx.setClipboardData = () => { copied = true; };
+  const messages = [];
+  wx.showModal = ({ content }) => messages.push(content);
+  const redirect = wx.redirectTo;
+  wx.redirectTo = ({ fail }) => fail();
+  await start();
+  assert.equal(open().data.code, "");
+  assert.equal(messages.length, 1);
+  assert.ok(!messages[0].includes("temporary-test-code"));
+  wx.redirectTo = redirect;
+  await start();
+  storage.set("lq.token", "another-session");
+  assert.equal(open().data.code, "");
+  storage.set("lq.token", "test-session");
+  assert.equal(open().data.code, "");
+  await start();
+  storage.set("lq.user", { id: "different-user" });
+  assert.equal(open().data.code, "");
+  await start();
+  const visible = open();
+  assert.ok(visible.data.code);
+  storage.delete("lq.token");
+  visible.copy();
+  assert.equal(visible.data.code, "");
+  assert.equal(copied, false);
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  await start();
+  t.mock.timers.tick(60_000);
+  assert.equal(open().data.code, "");
 });
 
 test("listening: a blind listen, the transcript and a finished episode are saved like the web does", async (t) => {
@@ -262,7 +361,7 @@ test("a guest learns without an account; WeChat one-tap then creates one and kee
     LINGOQUEST_LLM_API_KEY: "secret-key-123",
     LINGOQUEST_LLM_MODEL: "deepseek-chat",
   };
-  const { app, storage } = await fixture(t, env);
+  const { app, storage, navigations } = await fixture(t, env);
 
   // No account: words work and are kept on the phone.
   const vocab = loadPage("vocab");
@@ -327,6 +426,12 @@ test("a guest learns without an account; WeChat one-tap then creates one and kee
   await settle();
   assert.equal(me.data.error, "");
   assert.equal(me.data.user.passwordSet, true);
+  assert.equal(navigations.at(-1), "/pages/code/index");
+  const code = loadPage("code");
+  code.onLoad({});
+  assert.equal(code.data.code.length, 23);
+  assert.ok(!JSON.stringify([...storage]).includes(code.data.code));
+  code.onUnload();
 
   // Signing out and tapping again returns to the same account.
   me.logout();

@@ -4,6 +4,7 @@ const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const config = require("../../config");
 const checkConnection = require("../../lib/connection-check");
+const recovery = require("../../lib/recovery-code");
 
 Page({
   data: {
@@ -104,8 +105,10 @@ Page({
   },
   setPassword() {
     if (this.data.busy) return;
+    const owner = { id: this.data.user?.id, token: api.session().token };
+    if (!recovery.current(owner)) return this.onShow();
     this.setData({ busy: true, error: "" });
-    api
+    return api
       .request("/api/me/password/set", {
         method: "POST",
         data: {
@@ -114,14 +117,13 @@ Page({
         },
       })
       .then((result) => {
+        if (this.unloaded || result.user.id !== owner.id || !recovery.current(owner)) return;
         wx.setStorageSync("lq.user", result.user);
         this.setData({
           user: { ...this.data.user, ...result.user },
           password: "",
         });
-        wx.navigateTo({
-          url: `/pages/code/index?code=${encodeURIComponent(result.resetCode)}`,
-        });
+        recovery.open(result.resetCode, owner, false);
       })
       .catch((error) => this.setData({ error: error.message }))
       .then(() => this.setData({ busy: false }));

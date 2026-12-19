@@ -2,6 +2,12 @@
   <view class="card" wx:if="{{doc}}">
     <view class="h1">{{doc.title}}</view>
     <view class="muted">更新日期：{{doc.updated}}</view>
+    <view class="notice" wx:if="{{privacy}}">
+      <view class="h2">在微信小程序中</view>
+      <view>听力、朗读自评和讲稿核对不录音。下文的录音识别适用于网页版。</view>
+      <view>游客可直接练习。登录空账号时会自动转入本机游客学习进度，成功后移除该份游客进度。游客讲稿只在你确认复制时上传。</view>
+      <view>仅在你选择头像或填写昵称后保存这些资料。持有头像链接的人可以查看图片。只在你点击复制时写入剪贴板，不读取剪贴板。</view>
+    </view>
     <block wx:for="{{doc.sections}}" wx:for-item="section" wx:key="heading">
       <view class="h2 section">{{section.heading}}</view>
       <view wx:for="{{section.paragraphs}}" wx:key="*this" class="para">{{item}}</view>

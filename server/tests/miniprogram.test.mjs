@@ -284,6 +284,7 @@ test("AI role-play is hidden from the mini program unless the owner turns it on"
   };
   for (const [flag, expected] of [
     [undefined, false],
+    ["false", false],
     ["true", true],
   ]) {
     const { call } = await fixture(
@@ -296,27 +297,30 @@ test("AI role-play is hidden from the mini program unless the owner turns it on"
         password: PASSWORD,
       })
     ).json().data;
-    const caps = (
-      await call(
-        "GET",
-        "/api/me/roleplay/capabilities",
-        undefined,
-        mini,
-        session,
-      )
-    ).json().data;
-    assert.equal(caps.enabled, expected);
-    // Development and trial builds of the mini program may always try AI.
-    const trial = (
-      await call(
-        "GET",
-        "/api/me/roleplay/capabilities",
-        undefined,
-        { ...mini, "x-lingoquest-mp-env": "trial" },
-        session,
-      )
-    ).json().data;
-    assert.equal(trial.enabled, true);
+    const url = "/api/me/roleplay/capabilities";
+    for (const channel of [undefined, "develop", "trial", "release"]) {
+      const headers = channel ? { ...mini, "x-lingoquest-mp-env": channel } : mini;
+      const caps = (await call("GET", url, undefined, headers, session)).json().data;
+      assert.equal(caps.enabled, expected, channel);
+      if (expected) continue;
+      assert.equal(caps.remainingTurns, 0);
+      assert.equal(caps.reason, "not_configured");
+      const start = await call("POST", "/api/me/roleplay/sessions", {}, headers, session);
+      assert.equal(start.statusCode, 503);
+      assert.equal(start.json().error.code, "ROLEPLAY_NOT_CONFIGURED");
+    }
+    // The mini program's switch must not turn off web conversations.
+    const login = await call(
+      "POST", "/api/auth/login", { account: "talker", password: PASSWORD }, web,
+    );
+    const browser = {
+      ...web,
+      cookie: login.headers["set-cookie"].split(";")[0],
+      "x-account-id": session.user.id,
+    };
+    const result = await call("GET", url, undefined, browser);
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.json().data.enabled, true);
   }
 });
 

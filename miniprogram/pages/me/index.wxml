@@ -16,14 +16,14 @@
       <image wx:if="{{avatarSrc}}" class="avatar" src="{{avatarSrc}}" mode="aspectFill" />
       <view wx:else class="avatar placeholder">{{user.name[0]}}</view>
     </button>
-    <view class="note">点头像可以换成微信头像或相册里的照片</view>
+    <view class="note">点头像可更换图片。持有头像链接的人可以查看图片，请勿使用含个人隐私的照片。</view>
     <input class="name-input" type="nickname" value="{{user.name}}" maxlength="60" bindblur="saveName" bindconfirm="saveName" placeholder="点这里设置昵称" />
     <view class="muted">账号：{{user.username || user.email}}</view>
     <view class="muted" wx:if="{{user.membership}}">会员：{{user.membership.planName}}</view>
   </view>
   <view wx:else class="card">
     <view class="h2">学习记录保存在本机</view>
-    <view class="muted">已有网页账号？用账号密码登录就能同步。首次登录空账号可带入学习进度，游客讲稿需单独复制。</view>
+    <view class="muted">已有网页账号请用账号密码登录。微信未绑定时，一键登录会新建账号。空账号会自动带入本机游客学习进度，讲稿需单独复制。</view>
     <button class="btn" bindtap="login">用账号密码登录</button>
     <button class="btn ghost" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
   </view>
