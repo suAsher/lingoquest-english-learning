@@ -14,6 +14,7 @@ async function setup(t) {
   const toasts = [];
   const audio = {
     play() {
+      wx.plays++;
       if (wx.audioMode === "error") wx.failAudio();
       else if (wx.audioMode !== "pending") wx.endAudio();
     },
@@ -32,6 +33,7 @@ async function setup(t) {
     },
   };
   globalThis.wx = {
+    plays: 0,
     getStorageSync: (key) => structuredClone(cache.get(key) ?? ""),
     setStorageSync: (key, value) => cache.set(key, structuredClone(value)),
     removeStorageSync: (key) => cache.delete(key),
@@ -100,6 +102,7 @@ test("Today opens the saved test, Me opens the word book, and un-starring clears
   today.placement();
   await page.start();
   page.beginPlacement();
+  page.replayPlacement(event({}));
   page.pickPlacement(event({ id: -1 }));
   page.pausePlacement();
   await today.refresh();
@@ -193,8 +196,103 @@ test("a self-report uses one slot, a correction never changes the first attempt"
   assert.deepEqual(navigations, ["/pages/listen/index"]);
 });
 
+test("word audio is opt-in, remembered, and never needed for text answers", async (t) => {
+  const { page } = await setup(t);
+  assert.equal(wx.plays, 0);
+  page.learn(event({ known: 0 }));
+  assert.equal(wx.plays, 0);
+  page.playWord();
+  assert.equal(wx.plays, 1);
+  page.toggleAudio();
+  page.learn(event({ known: 0 }));
+  assert.ok(wx.plays >= 2);
+  const reopened = loadPage("vocab");
+  await reopened.start();
+  assert.equal(reopened.data.autoRead, true);
+  reopened.toggleAudio();
+  const before = wx.plays;
+  reopened.pick(event({ rank: reopened.data.current.rank }));
+  assert.equal(reopened.data.answered, true);
+  reopened.next();
+  reopened.onHide();
+  await reopened.onShow();
+  assert.equal(reopened.data.autoRead, false);
+  assert.equal(wx.plays, before);
+  reopened.onUnload();
+});
+
+test("manual placement waits for a successful tap on each listening question", async (t) => {
+  const { page } = await setup(t);
+  page.beginPlacement();
+  assert.equal(wx.plays, 0);
+  page.pickPlacement(event({ id: -1 }));
+  assert.equal(page.data.placement.number, 1);
+  page.replayPlacement(event({}));
+  page.pickPlacement(event({ id: -1 }));
+  assert.equal(page.data.placement.number, 2);
+  assert.equal(wx.plays, 1);
+  assert.equal(page.data.heard, false);
+});
+
+test("a repeated miss can wait until tomorrow without erasing the other retry", async (t) => {
+  const { page } = await setup(t);
+  for (let i = 0; i < 5; i++) page.learn(event({ known: i < 2 ? 0 : 1 }));
+  for (let i = 0; i < 2; i++) {
+    page.pick(event({ rank: -1 }));
+    page.next();
+  }
+  assert.equal(page.data.current.rank, 1);
+  assert.equal(page.data.current.retry, true);
+  page.pick(event({ rank: -1 }));
+  page.next(event({ defer: 1 }));
+  assert.equal(page.data.current.rank, 2);
+  page.pick(event({ rank: 2 }));
+  page.next();
+  assert.equal(page.data.done, true);
+  const result = page.data.summary;
+  assert.equal(result.retries, 2);
+  assert.equal(result.recovered, 1);
+  assert.deepEqual(result.missed.map((w) => w.deferred), [true, false]);
+  const day = progress.today();
+  const { progress: saved } = await progress.load();
+  assert.deepEqual(saved.vocab.log[day], { n: 2, k: 3, r: 2, c: 0 });
+  assert.equal(saved.vocab.cards[1].d, core.addDays(day, 1));
+  assert.equal(saved.vocab.cards[1].l, 1);
+
+  page.onHide();
+  await page.onShow();
+  assert.deepEqual(page.data.summary, result);
+  const reopened = loadPage("vocab");
+  await reopened.start();
+  const daily = reopened.data.summary;
+  assert.equal(daily.daily, true);
+  assert.equal(daily.fresh, 2);
+  assert.equal(daily.known, 3);
+  assert.equal(daily.answered, 2);
+  assert.equal(daily.correct, 0);
+  assert.deepEqual(daily.missed, []);
+  reopened.onUnload();
+});
+
+test("completed summaries never leak across plan or account changes", async (t) => {
+  const { page, cache } = await setup(t);
+  for (let i = 0; i < 5; i++) page.learn(event({ known: 1 }));
+  cache.set("lq.minutes", 10);
+  await page.onShow();
+  assert.equal(page.data.summary, null);
+  assert.equal(page.data.current.steps, 3);
+  for (let i = 0; i < 3; i++) page.learn(event({ known: 1 }));
+  assert.equal(page.data.summary.known, 3);
+  progress.reset();
+  cache.delete("lq.guest");
+  await page.onShow();
+  assert.equal(page.data.summary, null);
+  assert.equal(page.data.current.steps, 8);
+});
+
 test("pauses and resumes the 58-question test including a sentence in progress", async (t) => {
   const { page, cache } = await setup(t);
+  page.toggleAudio();
   cache.set("lq.startPlacement", true);
   await page.start();
   assert.equal(page.data.placement.phase, "intro");
@@ -251,11 +349,19 @@ test("runs due listening and sentence reviews before new words", async (t) => {
   );
   await page.start();
   assert.equal(page.data.current.kind, "build");
+  assert.equal(wx.plays, 0);
+  page.pick(event({ rank: -1 }));
+  assert.equal(page.data.answered, false);
+  page.playExample();
   for (const id of [0, 1, 2, 3]) page.toggleToken(event({ id }));
   page.pick(event({ rank: 0 }));
   assert.equal(page.data.current.right, true);
   page.next();
   assert.equal(page.data.current.kind, "sound");
+  assert.equal(wx.plays, 1);
+  page.pick(event({ rank: 2 }));
+  assert.equal(page.data.answered, false);
+  page.playWord();
   page.pick(event({ rank: 2 }));
   page.next();
   assert.equal(page.data.current.type, "intro");
@@ -296,6 +402,7 @@ test("starting the day goes straight to yesterday's misses and stars", async (t)
 
 test("a failed sound or listening placement question is never scored, even after a pause", async (t) => {
   const { page, cache, toasts } = await setup(t);
+  page.toggleAudio();
   page.beginPlacement();
   wx.audioMode = "error";
   page.pickPlacement(event({ id: -1 }));
@@ -335,6 +442,7 @@ test("a failed sound or listening placement question is never scored, even after
 
 test("blocked audio leaves listening due and allows text practice without toasts", async (t) => {
   const { page, cache, navigations, toasts } = await setup(t);
+  page.toggleAudio();
   const d = progress.today();
   const vocab = {
     ...core.createVocabState(),
@@ -452,6 +560,7 @@ test("a changed owner, day, plan or external update rebuilds the current round",
 
 test("a listening review resumes a partially built sentence and deferring never autoplays", async (t) => {
   const { page, cache } = await setup(t);
+  page.toggleAudio();
   const d = progress.today();
   const vocab = {
     ...core.createVocabState(),
@@ -479,4 +588,25 @@ test("a listening review resumes a partially built sentence and deferring never 
   assert.equal(page.tally.answered, 0);
   page.playExample();
   assert.equal(page.data.heard, true);
+});
+
+test("Today offers to finish a correction before opening the actual recap", async (t) => {
+  const { page } = await setup(t);
+  for (let i = 0; i < 5; i++) page.learn(event({ known: i ? 1 : 0 }));
+  page.pick(event({ rank: -1 }));
+  page.next();
+  page.onHide();
+  const today = loadPage("today");
+  await today.refresh();
+  assert.equal(today.data.vocabAction, "继续重练");
+  assert.equal(today.data.focus.action, "继续重练");
+  today.onHide();
+  await page.onShow();
+  page.pick(event({ rank: 1 }));
+  page.next();
+  page.onHide();
+  await today.refresh();
+  assert.equal(today.data.vocabAction, "看小结");
+  assert.equal(today.data.vocabDetail, "新学 1 个 · 自评已会 4 个");
+  today.onUnload();
 });

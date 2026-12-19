@@ -131,15 +131,22 @@ test("Today resumes pending narration in check without credit until the user con
   await quietReading();
   const today = page("today");
   await today.refresh();
-  assert.equal(today.data.samePassage, true);
+  assert.equal(today.data.reading.id, "my-morning");
+  assert.equal(today.data.reading.pending, quietId);
   assert.equal(today.data.reading.quiet, true);
   assert.equal(today.data.reading.aloud, false);
   assert.equal(today.data.finished, 1);
   nextDay();
   await today.refresh();
-  assert.equal(today.data.samePassage, true);
+  assert.equal(today.data.reading.id, "my-morning");
+  assert.equal(today.data.reading.pending, quietId);
   assert.equal(today.data.finished, 0);
+  assert.equal(today.data.reading.started, false);
   today.reader();
+  const next = await followReaderLink("id=my-morning");
+  assert.equal(next.data.step, "preview");
+  assert.equal(saved().reader.passages[quietId].pendingAloud, true);
+  today.aloud();
   const reader = await followReaderLink(`id=${quietId}&aloud=1`);
   assert.equal(reader.data.step, "check");
   assert.equal(reader.data.checks, 0);
@@ -172,7 +179,7 @@ test("Today keeps an unfinished passage separate from narration due on Today and
   other.go(event({ step: "read" }));
   const today = page("today");
   await today.refresh();
-  assert.equal(today.data.samePassage, false);
+  assert.equal(today.data.reading.started, true);
   assert.equal(today.data.reading.pending, quietId);
   today.reader();
   const resumed = await followReaderLink("id=my-morning");
@@ -191,4 +198,40 @@ test("Today keeps an unfinished passage separate from narration due on Today and
   assert.equal(saved().reader.passages["my-morning"].step, "read");
   await today.refresh();
   assert.equal(today.data.finished, 0);
+});
+
+test("the main action resumes the unfinished text, including after opening an optional narration", async (t) => {
+  const { page, quietReading, followReaderLink, nextDay } = setup(t);
+  await quietReading();
+  nextDay();
+  const today = page("today");
+  await today.refresh();
+  today.reader();
+  const started = await followReaderLink("id=my-morning");
+  started.go(event({ step: "read" }));
+  await today.refresh();
+  today.aloud();
+  const other = await followReaderLink(`id=${quietId}&aloud=1`);
+  assert.equal(other.data.step, "check");
+  await today.refresh();
+  assert.equal(today.data.focus.target, "reader");
+  assert.equal(today.data.focus.title, "我的早晨");
+  assert.equal(today.data.finished, 0);
+  today.resume();
+  const resumed = await followReaderLink("id=my-morning");
+  assert.equal(resumed.data.step, "read");
+});
+
+test("a partial vocabulary session has a direct continuation before a fresh warm-up", async (t) => {
+  const { page } = setup(t);
+  const store = progress.open();
+  progress.record(store, [{ t: "known", rank: 1, day: progress.today() }]);
+  const today = page("today");
+  await today.refresh();
+  const tabs = [];
+  wx.switchTab = ({ url }) => tabs.push(url);
+  assert.equal(today.data.focus.target, "vocab");
+  assert.equal(today.data.highlight, false);
+  today.resume();
+  assert.deepEqual(tabs, ["/pages/vocab/index"]);
 });

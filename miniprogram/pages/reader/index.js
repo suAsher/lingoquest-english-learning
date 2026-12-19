@@ -2,26 +2,30 @@ const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
 const narration = new Map(core.readerAudio.entries.map((r) => [r.text, r.url]));
+const levels = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读" };
+const titles = core.readerPassages.map((p) => ({
+  id: p.id, titleZh: p.titleZh, titleEn: p.titleEn,
+  level: levels[p.stage], words: core.passageWords(p),
+}));
+const scrollToStart = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 
 Page({
   ...study,
-  data: {
-    list: core.readerPassages.map(({ id, titleZh, titleEn }) => ({
-      id,
-      titleZh,
-      titleEn,
-    })),
-    passage: null,
-  },
+  data: { list: [], passage: null },
   async onLoad({ id, aloud } = {}) {
     try {
       await this.initStudy();
-      if (id) this.open(id);
+      if (id && core.findPassage(id)) this.open(id);
+      else this.back();
       if (aloud === "1" && this.data.pendingAloud)
         this.dispatch({ type: "step", step: "check" });
     } catch (error) {
       this.setData({ error: error.message });
     }
+  },
+  onShow() {
+    if (this.data.quietDay && this.data.quietDay !== core.localDate())
+      this.setData({ quietDay: "" });
   },
   pick(e) {
     this.open(e.currentTarget.dataset.id);
@@ -29,11 +33,24 @@ Page({
   open(id) {
     const passage = core.findPassage(id);
     if (!passage || !this.record) return;
-    const entry = this.record.reader && this.record.reader.passages[id];
+    audio.stop();
+    const entries = this.record.reader?.passages || {};
+    const entry = entries[id];
     const choices = entry && entry.choices;
     const step = (entry && entry.step) || "preview";
+    // An open or a translation also changes lastAt. Only a first visit today
+    // proves that restored, uncredited answers were submitted today.
+    const day = core.localDate();
     this.setData({
       passage,
+      words: core.passageWords(passage),
+      mode: "full",
+      paragraphs: passage.checkSegments.map((group) =>
+        group.map((i) => passage.sentences[i].en).join(" ")),
+      failedLine: -1,
+      next: titles.find((p) => p.id !== id && !entries[p.id]) || null,
+      quietDay: choices && !entry.checks.length && !entry.quietDays?.length &&
+        core.localDate(new Date(entry.openedAt)) === day ? day : "",
       step,
       error: "",
       revealed: [],
@@ -47,13 +64,27 @@ Page({
       preview: passage.glossary.filter((g) => passage.preview.includes(g.term)),
     });
     this.dispatch({ type: "open" });
+    scrollToStart();
   },
   today() {
     wx.switchTab({ url: "/pages/today/index" });
   },
   back() {
     audio.stop();
-    this.setData({ passage: null });
+    const list = titles.map((p) => {
+      const e = this.record.reader?.passages[p.id];
+      return { ...p, status: !e ? "" : e.pendingAloud ? "待补朗读" : e.step === "summary" ? "已读" : "继续读" };
+    });
+    this.setData({ passage: null, list });
+    scrollToStart();
+  },
+  nextPassage() {
+    const { next, pendingAloud, step } = this.data;
+    if (step !== "summary" && !(pendingAloud && step === "check")) return;
+    if (step === "check")
+      this.dispatch({ type: "step", step: "summary" });
+    if (next) this.open(next.id);
+    else this.back();
   },
   dispatch(...events) {
     const now = new Date().toISOString();
@@ -75,17 +106,26 @@ Page({
       checks: entry.checks.length,
     });
   },
+  readMode(e) {
+    const { mode } = e.currentTarget.dataset;
+    if (this.data.step !== "read" || !["full", "line"].includes(mode) || mode === this.data.mode) return;
+    audio.stop();
+    this.setData({ mode, failedLine: -1 });
+    scrollToStart();
+  },
   go(e) {
     audio.stop();
+    this.setData({ failedLine: -1 });
     this.dispatch({ type: "step", step: e.currentTarget.dataset.step });
+    scrollToStart();
   },
   play(e) {
-    const path = narration.get(
-      this.data.passage.sentences[e.currentTarget.dataset.index].en,
-    );
+    const index = Number(e.currentTarget.dataset.index);
+    const path = narration.get(this.data.passage.sentences[index].en);
+    this.setData({ failedLine: -1 });
     if (path)
       audio.play(path, (ok) => {
-        if (!ok) this.setData({ error: "播放失败，请检查网络。" });
+        if (!ok) this.setData({ failedLine: index });
       });
   },
   translate(e) {
@@ -104,7 +144,7 @@ Page({
   },
   check() {
     const { choices, passage } = this.data;
-    if (choices.includes(-1)) return;
+    if (this.data.step !== "questions" || this.data.submitted || choices.includes(-1)) return;
     this.dispatch({
       type: "questions",
       choices,
@@ -112,20 +152,30 @@ Page({
       correct: passage.questions.filter((q, i) => q.answer === choices[i])
         .length,
     });
-    this.setData({ submitted: true });
+    this.setData({ submitted: true, quietDay: core.localDate() });
+    scrollToStart();
   },
   again() {
     this.setData({
       choices: this.data.passage.questions.map(() => -1),
       submitted: false,
+      quietDay: "",
       canSubmit: false,
     });
+    scrollToStart();
   },
   quiet() {
+    if (!this.data.submitted || this.data.quietDay !== core.localDate())
+      return this.setData({ quietDay: "" });
+    audio.stop();
+    this.setData({ quietDay: "" });
     this.dispatch({ type: "quiet" });
+    scrollToStart();
   },
   aloud() {
     if (this.data.step !== "check") return;
+    audio.stop();
+    this.setData({ quietDay: "" });
     const p = this.data.passage;
     this.dispatch(
       {
@@ -142,5 +192,6 @@ Page({
       },
       { type: "step", step: "summary" },
     );
+    scrollToStart();
   },
 });

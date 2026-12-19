@@ -1,6 +1,7 @@
 @import "./board.wxss";
-.minutes { justify-content: flex-start; margin-bottom: 20rpx; }
-.chip { padding: 14rpx 22rpx; border-radius: 40rpx; background: #fff; border: 2rpx solid var(--line); font-size: 26rpx; }
+.minutes { justify-content: flex-start; gap: 12rpx; flex-wrap: wrap; margin-bottom: 20rpx; }
+.chip { padding: 14rpx 16rpx; border-radius: 40rpx; background: #fff; border: 2rpx solid var(--line); font-size: 26rpx; }
+.audio { margin-left: auto; }
 .chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
 .track { background: var(--primary-soft); margin: 12rpx 0 24rpx; }
 .track, .track view { border-radius: 8rpx; height: 8rpx; }

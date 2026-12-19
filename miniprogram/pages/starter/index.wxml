@@ -36,7 +36,7 @@
       <view class="h2">{{item.due?'情景练习完成':'换位练习完成'}}</view>
       <view class="notice">{{item.due?item.model:item.reply}}</view>
       <view>{{item.due?item.due+' 回来换个角色，不看提示再说一次。':'两种角色都练过了，可以换成自己的说法。'}}</view>
-      <view class="note">今天已打卡。热身与“今日三项”分开记录。</view>
+      <view class="note">{{summaryNote}}</view>
       <button class="btn" bindtap="listen">听完整一集</button>
       <button class="btn secondary" bindtap="scripts">改成我的讲稿</button>
       <button class="btn secondary" bindtap="reader">读《{{item.readerTitle}}》</button>

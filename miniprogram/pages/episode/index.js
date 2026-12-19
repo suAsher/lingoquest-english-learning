@@ -1,4 +1,4 @@
-const { draftKey } = require("../../lib/listen-action");
+const { draftKey, listenCard } = require("../../lib/listen-action");
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
@@ -12,7 +12,7 @@ const wordsIn = (line) => line.split(/([A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*)/).ma
 Page({
   data: {
     loading: true, error: "", step: "blind", episode: null, lines: [], questions: [],
-    plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, showZh: false,
+    interrupted: false, plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, showZh: false,
     storyTitle: "", review: null, favorite: false, completed: false, report: null, action: "",
   },
   async onLoad(query) {
@@ -59,7 +59,7 @@ Page({
         (op.event.type === "done" || op.event.type === "skip"));
       wx.setNavigationBarTitle({ title: `第 ${n} 集 · ${episode.titleZh}` });
       this.setData({
-        loading: false, storyTitle: story.titleZh, completed, favorite: Boolean(entry && entry.favorite),
+        loading: false, storyTitle: story.titleZh, bundled: this.id === "work-1", completed, favorite: Boolean(entry && entry.favorite),
         episode: { titleZh: episode.titleZh, titleEn: episode.titleEn, scene: episode.sceneZh, level: episode.level },
         lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh, parts: wordsIn(line.en) })),
         scene, wordLine: review && review.kind === "word" ? episode.lines[review.line] || null : null,
@@ -118,17 +118,28 @@ Page({
       if (!entry || !entry.done) return;
       const { blind, dictation, pattern, speak, reviews = [] } = entry;
       const stats = [];
-      if (blind) stats.push(`第一次盲听答对 ${blind.correct}/${blind.answered}`);
+      if (blind) stats.push(`首次答对 ${blind.correct}/${blind.answered}`);
       if (dictation) stats.push(`听写一次写对 ${dictation.firstTry}/${dictation.total}`);
       if (pattern) stats.push(`句型首次匹配 ${pattern.firstTry}/${pattern.items}`);
       if (speak) stats.push(`自评能独立说出 ${speak.selfOk} 题`);
       const next = reviews.slice().sort((a, b) => a.due.localeCompare(b.due))[0];
       const today = progress.today();
       const when = !next ? "" : next.due <= today ? "今天" : next.due === core.addDays(today, 1) ? "明天" : next.due;
-      this.setData({ report: { stats, count: reviews.length, next: next || null, when } });
+      const more = listenCard(this.store.id, saved.listen);
+      this.setData({ report: { stats, count: reviews.length, next: next || null, when, more } });
     } catch (error) {
       if (!this.unloaded) this.setData({ error: error.message });
     }
+  },
+  nextEpisode() {
+    const more = this.data.report?.more;
+    if (!more || more.id === this.id || this.data.step !== "summary") return;
+    // A bundled detour can be stacked directly above the interrupted page.
+    const stack = typeof getCurrentPages === "function" ? getCurrentPages() : [];
+    const previous = stack[stack.length - 2];
+    if (previous?.route === "pages/episode/index" && previous.options?.id === more.id && !previous.options.review)
+      return wx.navigateBack();
+    wx.redirectTo({ url: "/pages/episode/index?id=" + more.id });
   },
   replayNext() {
     const next = this.data.report && this.data.report.next;
@@ -144,6 +155,7 @@ Page({
     this.stop();
   },
   stop() {
+    clearTimeout(this.lineTimeout);
     if (this.cancel) this.cancel();
     else audio.stop();
     this.cancel = null;
@@ -153,27 +165,57 @@ Page({
     this.setData({ resumeFrom: -1 });
     this.playAll();
   },
+  readInstead() {
+    if (!this.data.interrupted || this.data.step !== "blind" || this.data.review || this.data.submitted) return;
+    this.stop();
+    this.setData({ step: "text", showZh: false, error: "" });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  questionsOnly() {
+    if (this.data.step !== "text") return;
+    this.setData({ step: "blind", showZh: false });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  offlineEpisode() {
+    if (this.data.interrupted && !this.data.bundled)
+      wx.navigateTo({ url: "/pages/episode/index?id=work-1" });
+  },
+  playbackFailed() {
+    if (this.unloaded) return;
+    this.setData({
+      playing: -1,
+      interrupted: this.data.step === "blind" && !this.data.submitted && !this.data.review,
+      error: "播放中断，请检查网络后重试。",
+    });
+  },
   playAll() {
+    if (this.data.step === "text") return;
     if (this.cancel || this.data.playing >= 0) return this.stop();
     const { review, questions, lines } = this.data;
     const line = review && (review.kind === "blind" ? questions[0].line : review.line);
     // Only full, in-page playback advances this cursor. Repeat the interrupted
     // sentence in full. A single-line replay or a saved draft never advances it.
     const selected = review && lines[line] ? [lines[line]] : lines.slice(Math.max(0, this.data.resumeFrom));
-    this.setData({ error: "" });
+    this.setData({ error: "", interrupted: false });
     let finished = false;
     const cancel = audio.playAll(
       selected.map((item) => core.lineAudioUrl(this.storyId, this.n, item.index)),
       (index) => {
         const playing = selected[index].index;
         this.setData({ playing, resumeFrom: review ? -1 : playing });
+        // A stalled download can leave the native player without an end or error event.
+        clearTimeout(this.lineTimeout);
+        this.lineTimeout = setTimeout(() => {
+          this.stop();
+          this.playbackFailed();
+        }, 30000);
       },
       (ok) => {
         finished = true;
         this.cancel = null;
-        if (!this.unloaded) this.setData(ok ? { playing: -1, resumeFrom: -1, plays: this.data.plays + 1 } : {
-          playing: -1, error: "播放中断，请检查网络后重试。",
-        });
+        clearTimeout(this.lineTimeout);
+        if (!ok) return this.playbackFailed();
+        if (!this.unloaded) this.setData({ playing: -1, resumeFrom: -1, plays: this.data.plays + 1 });
       },
     );
     if (!finished) this.cancel = cancel;
@@ -188,7 +230,7 @@ Page({
     });
   },
   pick(event) {
-    if (this.data.submitted) return;
+    if (this.data.submitted || this.data.step !== "blind") return;
     const { q, o } = event.currentTarget.dataset;
     const questions = this.data.questions;
     if (!questions[q] || !questions[q].options.some((option) => option.index === Number(o))) return;
@@ -197,8 +239,9 @@ Page({
     if (!this.data.review) {
       try {
         wx.setStorageSync(this.draftKey, questions.map((question) => question.picked));
+        if (this.data.draftError) this.setData({ draftError: false });
       } catch (error) {
-        this.setData({ error: "答题草稿无法保存在本机，请先完成本次练习。" });
+        this.setData({ draftError: true });
       }
     }
   },
@@ -219,7 +262,7 @@ Page({
         option.state = option.index === question.answer ? "right" : option.index === question.picked ? "wrong" : "";
       });
     });
-    this.setData({ questions, submitted: true, correct, resumeFrom: -1 });
+    this.setData({ questions, submitted: true, correct, resumeFrom: -1, interrupted: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     if (!review) {
       const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);
@@ -236,7 +279,7 @@ Page({
   },
   toggleZh() {
     this.setData({ showZh: !this.data.showZh });
-    if (this.data.showZh) return this.save({ type: "aid", aid: "reveal" });
+    if (this.data.showZh && this.data.step !== "text") return this.save({ type: "aid", aid: "reveal" });
   },
   async lookup(event) {
     const { token, line } = event.currentTarget.dataset;

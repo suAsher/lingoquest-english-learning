@@ -60,6 +60,7 @@
       <view class="row minutes">
         <text class="muted">每天</text>
         <view wx:for="{{minuteChoices}}" wx:key="*this" class="chip {{item === minutes ? 'on' : ''}}" data-value="{{item}}" bindtap="setMinutes">{{item}} 分钟</view>
+        <view class="chip audio {{autoRead ? 'on' : ''}}" bindtap="toggleAudio" aria-role="button" aria-label="{{autoRead ? '关闭自动发音' : '开启自动发音'}}">自动发音 {{autoRead ? '开' : '关'}}</view>
       </view>
       <view wx:if="{{current && current.type === 'intro'}}" class="card">
         <view class="row"><view class="muted">新词 {{current.step}} / {{current.steps}} · 学完后自测</view><text class="pause" data-rank="{{current.rank}}" bindtap="toggleBook">{{starred ? '★ 已收藏' : '☆ 收藏'}}</text></view>
@@ -97,22 +98,23 @@
         <view wx:for="{{current.options}}" wx:key="rank" class="option {{item.state}} {{current.needsAudio && !heard ? 'waiting' : ''}}" data-rank="{{item.rank}}" bindtap="pick">{{item.state === 'right' ? '正确答案 · ' : item.state === 'wrong' ? '你选了 · ' : ''}}{{item.text}}</view>
         <button wx:if="{{!answered}}" class="btn ghost" disabled="{{current.needsAudio && !heard}}" data-rank="-1" bindtap="pick">{{current.board ? '排不出来' : '不认识'}}</button>
         <block wx:if="{{answered}}">
-          <view class="answer {{current.right ? 'hit' : 'miss'}}">{{current.right ? (current.retry ? '这次答对了，明天再巩固。' : '答对了！') : (current.unknown ? '这题还没掌握，本组会再练一次。' : '答错了，本组会再练一次。')}}</view>
-          <view class="row"><view class="answer book-word">{{current.word.word}} {{current.word.ipa}} · {{current.word.zh}}</view><text class="pause" data-rank="{{current.rank}}" bindtap="toggleBook">{{starred ? '★ 已收藏' : '☆ 收藏'}}</text></view>
+          <view class="answer {{current.right ? 'hit' : 'miss'}}">{{current.right ? (current.retry ? '这次答对了，明天再巩固。' : '答对了！') : current.retry ? '明天会复习这个词，也可以在本组再试一次。' : (current.unknown ? '还没记住，稍后再练。' : '答错了，稍后再练。')}}</view>
+          <view class="row"><view class="answer book-word" bindtap="playWord">▶ {{current.word.word}} {{current.word.ipa}} · {{current.word.zh}}</view><text class="pause" data-rank="{{current.rank}}" bindtap="toggleBook">{{starred ? '★ 已收藏' : '☆ 收藏'}}</text></view>
           <view class="pause" bindtap="playExample">▶ {{current.board ? '正确语序 · ' : ''}}{{current.word.example}}</view>
-          <button class="btn" bindtap="next">{{current.right ? '下一个' : '记住了，下一个'}}</button>
+          <button class="btn" bindtap="next">{{current.right ? '下一个' : current.retry ? '本组再练一次' : '继续'}}</button>
+          <button wx:if="{{current.retry && !current.right}}" class="btn ghost" data-defer="1" bindtap="next">明天再练这个词</button>
         </block>
       </view>
       <view wx:elif="{{done}}" class="card">
-        <view class="h2">{{remainingDue ? '这一组完成了' : '今天的词练完了'}}</view>
-        <block wx:if="{{summary.answered || summary.known}}">
+        <view class="h2">{{summary.daily ? '今日词汇小结' : remainingDue ? '这一组完成了' : '今天的词练完了'}}</view>
+        <block wx:if="{{summary.answered || summary.known || summary.fresh}}">
           <view>新学 {{summary.fresh}} 个 · 自评已会 {{summary.known}} 个，待验证</view>
           <view class="stats" wx:if="{{summary.answered}}">
             <view class="stat"><text class="n">{{summary.correct}}/{{summary.answered}}</text><text class="t">首轮答对</text></view>
-            <view class="stat"><text class="n">{{summary.retries ? summary.recovered + '/' + summary.retries : '—'}}</text><text class="t">重练答对</text></view>
+            <view wx:if="{{!summary.daily}}" class="stat"><text class="n">{{summary.retries ? summary.recovered + '/' + summary.retries : '—'}}</text><text class="t">重练答对</text></view>
           </view>
-          <view wx:if="{{summary.missed.length}}" class="note">首轮没答对的词已全部重练答对。重练不改变首轮成绩。</view>
-          <view wx:for="{{summary.missed}}" wx:key="rank" class="correction" data-rank="{{item.rank}}" bindtap="playMiss">▶ {{item.word}} · {{item.zh}}</view>
+          <view wx:if="{{summary.missed.length}}" class="note">首轮错词 · 点单词听发音。重练不改变首轮成绩。</view>
+          <view wx:for="{{summary.missed}}" wx:key="rank" class="correction" data-rank="{{item.rank}}" bindtap="playMiss">▶ {{item.word}} · {{item.zh}} <text class="tag">{{item.deferred ? '明天再练' : '已改对'}}</text></view>
         </block>
         <view class="note">{{summary.preview}}</view>
         <button wx:if="{{remainingDue}}" class="btn" bindtap="start">继续复习</button>

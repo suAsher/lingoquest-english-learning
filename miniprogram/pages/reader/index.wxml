@@ -2,31 +2,46 @@
   <include src="../../lib/pending.wxml"/>
   <block wx:if="{{!passage}}">
     <view class="h1">分级阅读</view>
-    <view class="card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="pick">
-      <view class="h2">{{item.titleZh}}</view>{{item.titleEn}}
+    <view class="card" aria-role="button" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="pick">
+      <view class="row"><view class="h2">{{item.titleZh}}</view><text class="tag" wx:if="{{item.status}}">{{item.status}}</text></view>{{item.titleEn}}<view class="muted">{{item.level}} · {{item.words}} 词</view>
     </view>
   </block>
   <block wx:else>
     <view class="row"><view class="h1">{{passage.titleZh}}</view><button class="list" bindtap="back">文章列表</button></view>
     <view class="card" wx:if="{{step==='preview'}}">
       <view class="h2">预读 · {{passage.titleEn}}</view>
-      <view class="note">先看关键词。可只做理解题，稍后补朗读。</view>
+      <view class="note">{{words}} 词 · {{passage.questions.length}} 道理解题 · 朗读可选</view>
       <view class="option" wx:for="{{preview}}" wx:key="term">{{item.term}} · {{item.zh}}</view>
       <button class="btn" bindtap="go" data-step="read">开始精读</button>
     </view>
     <block wx:if="{{step==='read' || step==='check'}}">
-      <view class="notice" wx:if="{{step==='check'}}">请从头到尾自行朗读一遍。这里不录音，不评发音。</view>
+      <view class="notice" wx:if="{{step==='check'}}">
+        请从头到尾自行朗读一遍。这里不录音，不评发音。
+        <button class="btn ghost" wx:if="{{pendingAloud && !quietDay}}" bindtap="nextPassage">{{next ? '稍后朗读，先看《' + next.titleZh + '》' : '稍后朗读，去选文章'}}</button>
+      </view>
+      <view wx:if="{{step==='read'}}" class="modes">
+        <button class="mode {{mode==='full' ? 'selected' : ''}}" aria-pressed="{{mode==='full'}}" data-mode="full" bindtap="readMode">全文通读</button>
+        <button class="mode {{mode==='line' ? 'selected' : ''}}" aria-pressed="{{mode==='line'}}" data-mode="line" bindtap="readMode">逐句精读</button>
+      </view>
+      <view class="card" wx:if="{{step==='read' && mode==='full'}}">
+        <view class="muted">{{passage.titleEn}} · {{words}} 词</view>
+        <view class="paragraph" wx:for="{{paragraphs}}" wx:key="*this">{{item}}</view>
+        <button class="btn secondary" data-mode="line" bindtap="readMode">逐句听，查看翻译</button>
+      </view>
+      <block wx:else>
       <view class="card" wx:for="{{passage.sentences}}" wx:key="en">
         <view>{{lines[index]}}</view>
         <view class="row">
           <button class="btn ghost" data-index="{{index}}" bindtap="play">听原句</button>
           <button class="btn ghost" wx:if="{{step==='read'}}" data-index="{{index}}" bindtap="translate">{{revealed[index]?'收起':'看翻译'}}</button>
         </view>
+        <view class="note" wx:if="{{failedLine===index}}">这句暂时无法播放，点「听原句」重试。</view>
         <view class="muted" wx:if="{{step==='read' && revealed[index]}}">{{item.zh}}</view>
       </view>
+      </block>
       <button class="btn" wx:if="{{step==='check'}}" bindtap="aloud">我已经朗读全文（自评）</button>
-      <button class="btn secondary" bindtap="go" data-step="questions">阅读理解</button>
-      <button class="btn ghost" wx:if="{{step==='check' && questions}}" bindtap="quiet">安静精读，稍后补朗读</button>
+      <button class="btn {{step==='check' ? 'secondary' : ''}}" bindtap="go" data-step="questions">{{submitted ? '查看理解题' : '阅读理解 · ' + passage.questions.length + ' 题'}}</button>
+      <button class="btn ghost" wx:if="{{step==='check' && quietDay}}" bindtap="quiet">安静精读，稍后补朗读</button>
     </block>
     <block wx:if="{{step==='questions'}}">
       <view class="card" wx:for="{{passage.questions}}" wx:key="promptZh" wx:for-item="q" wx:for-index="qi">
@@ -36,21 +51,22 @@
       </view>
       <button wx:if="{{!submitted}}" disabled="{{!canSubmit}}" class="btn" bindtap="check">核对答案</button>
       <block wx:else>
-        <button class="btn" bindtap="quiet">安静精读，稍后补朗读</button>
+        <button wx:if="{{quietDay}}" class="btn" bindtap="quiet">安静精读，稍后补朗读</button>
+        <view wx:else class="note">上次的答案已保留。想再精读一次，可以重做理解题。</view>
         <button class="btn secondary" bindtap="go" data-step="check">自行朗读</button>
         <button class="btn ghost" bindtap="again">重做理解题</button>
       </block>
       <button class="btn ghost" bindtap="go" data-step="read">回到原文</button>
     </block>
     <view wx:if="{{step==='summary'}}" class="card">
-      <view class="h2">{{pendingAloud?'精读完成 · 待补朗读':'阅读小结'}}</view>
+      <view class="h2">{{pendingAloud?'精读完成':'阅读小结'}}</view>
       <view wx:if="{{questions}}">理解题答对 {{questions.correct}}/{{questions.answered}}</view>
-      <view wx:if="{{pendingAloud}}" class="note">已计入学习日，未增加朗读次数。</view>
+      <view wx:if="{{pendingAloud}}" class="note">已记入精读。朗读可选，随时可以回来练。</view>
       <view wx:for="{{passage.questions}}" wx:key="promptZh" class="notice">{{item.promptZh}} {{item.whyZh}}</view>
       <button class="btn" bindtap="today">返回今日三项</button>
       <button class="btn secondary" bindtap="go" data-step="check">{{pendingAloud?'补朗读':'再朗读一遍'}}</button>
       <button class="btn secondary" bindtap="go" data-step="read">再读原文</button>
-      <button class="btn ghost" bindtap="back">选下一篇</button>
+      <button class="btn ghost" bindtap="nextPassage">{{next ? '接着读《' + next.titleZh + '》' : '选其他文章'}}</button>
     </view>
   </block>
 </view>

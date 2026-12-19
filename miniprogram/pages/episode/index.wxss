@@ -17,3 +17,9 @@
 .sheet .muted, .sheet .toggle { padding: 14rpx 0; }
 .zh { font-size: 26rpx; color: var(--muted); }
 .result { margin: 12rpx 0; font-weight: 600; color: var(--primary); }
+.link {margin:0; width:auto!important; padding:20rpx 12rpx; color:var(--primary); background:transparent; font-size:28rpx; line-height:1.6}
+.link::after {border:none}
+.fallback {margin-top:12rpx; gap:0; background:var(--primary-soft); border-radius:20rpx}
+.fallback .link {flex:1}
+.follow {padding:20rpx; line-height:1.5}
+.subtitle {font-weight:400; font-size:26rpx; color:#e5f2e9}

@@ -3,16 +3,32 @@ import { build } from "esbuild";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { roleplayScenarios } from "../src/roleplay/scenarios.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stub = resolve(root, "miniprogram/.react-stub.js");
-// Keep every narration lookup in the main package, but omit synthesis metadata.
+// Store the common path only once. Rebuild the exact readerAudio entries
+// below, including glossary recordings. Fail if the exporter changes its URL.
 const manifest = JSON.parse(
   readFileSync(resolve(root, "src/reader/audio-manifest.json"), "utf8"),
 );
-const readerAudio = {
-  entries: manifest.entries.map(({ text, url }) => ({ text, url })),
-};
+const narration = manifest.entries.map(({ text, id, url }) => {
+  if (url !== `/media/reader/${id}.m4a`)
+    throw new Error(`Unexpected reader audio path: ${url}`);
+  return [text, id];
+});
+// The API supplies the opening line and evaluates the goals. Only the scene
+// list and conversation UI consume local scenario data.
+const scenes = roleplayScenarios.map((scene) => ({
+  id: scene.id,
+  category: scene.category,
+  level: scene.level,
+  titleZh: scene.titleZh,
+  goalZh: scene.goalZh,
+  partner: { name: scene.partner.name },
+  objectives: scene.objectives.map(({ id, zh }) => ({ id, zh })),
+  keyExpressions: scene.keyExpressions,
+}));
 // Shared modules touch React only for a context object; the mini program never renders it.
 writeFileSync(
   stub,
@@ -33,11 +49,11 @@ const result = await build({
       'export { parseScriptDocument, splitScript, normalizeScriptInput, emptyStudy } from "./src/scripts/model.ts";',
       'export { applyReaderEvent, readerToday } from "./src/reader/state.ts";',
       'export { findPassage, readerPassages, passageWords } from "./src/reader/content.ts";',
-      `export const readerAudio = ${JSON.stringify(readerAudio)};`,
+      `export const readerAudio = { entries: ${JSON.stringify(narration)}.map(([text, id]) => ({ text, url: "/media/reader/" + id + ".m4a" })) };`,
       'export { keywordCoverage,compareToReference,checkFrame,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
       'export { applyListenEvent, removeWordReviews, listenReviews, canFinishEpisode, nextEpisodeId, doneCount } from "./src/listen/state.ts";',
       'export { listenCatalog, episodeId, lineAudioUrl, parseEpisodeId } from "./src/listen/catalog.ts";',
-      'export { roleplayScenarios } from "./src/roleplay/scenarios.ts";',
+      `export const roleplayScenarios = ${JSON.stringify(scenes)};`,
       'export { legalDocuments, LEGAL_VERSION, PUBLIC_FEEDBACK_URL } from "./src/legal/content.ts";',
     ].join("\n"),
     resolveDir: root,

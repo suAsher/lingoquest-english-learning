@@ -1,4 +1,4 @@
-const { listenAction } = require("../../lib/listen-action");
+const { listenCard } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
@@ -8,6 +8,50 @@ const minutes = () => {
   const value = Number(wx.getStorageSync("lq.minutes"));
   return [5, 10, 20].includes(value) ? value : 10;
 };
+
+// Keep optional narration in the review list. Opening it should not displace
+// another text in progress or stop a quiet reader moving to a new passage.
+function readingCard(reading, entries = {}) {
+  const active = Object.keys(entries)
+    .filter((id) => entries[id].step !== "summary" &&
+      !(entries[id].pendingAloud && entries[id].step === "check"))
+    .sort((a, b) => entries[b].lastAt.localeCompare(entries[a].lastAt))[0];
+  const passage = core.findPassage(active || "") ||
+    core.readerPassages.find((p) => !entries[p.id]);
+  return { ...reading, id: passage?.id || "", title: passage?.titleZh || "", started: Boolean(active) };
+}
+
+function suggestion(dashboard, listen, studying, record, correcting) {
+  const { reading, vocab, starter, warmup, finished } = dashboard;
+  const count = vocab.reviews + vocab.fresh;
+  const readingAt = record.reader?.passages[reading.id]?.lastAt;
+  const heardAt = listen && record.listen?.episodes[listen.id]?.lastAt;
+  const pick = (target, title, hint, action) => ({ target, title, hint, action });
+  if (starter.phase === "answer") return null;
+  if (listen?.started && (!reading.started || heardAt >= readingAt))
+    return pick("listen", listen.story, listen.title, listen.action);
+  if (reading.started) {
+    const step = record.reader.passages[reading.id].step;
+    const hint = { preview: "从关键词开始，再读全文。", read: "继续读原文，遇到难句可逐句听。",
+      questions: "回到阅读理解，查看题目和答案。", check: "回到上次的朗读练习。" };
+    return pick("reader", reading.title, hint[step], "继续阅读");
+  }
+  if (correcting)
+    return pick("vocab", "再看一遍错词", "首轮已完成，重练不改变首轮成绩。", "继续重练");
+  if (studying && count)
+    return pick("vocab", "接着练词汇", "回到上次的词卡，接着练。", "继续背词");
+  if (starter.phase === "recall" || (starter.phase === "listen" && !warmup && !finished && !vocab.reviews))
+    return null;
+  if (finished === 3) return null;
+  if (count)
+    return pick("vocab", vocab.reviews ? `先复习 ${vocab.reviews} 个词` : `学 ${vocab.fresh} 个新词`,
+      vocab.reviews ? "先回想词义，再核对答案。" : "先看例句，再用小测检验记忆。", "开始背词");
+  if (!dashboard.listened && listen)
+    return pick("listen", listen.story, listen.title, "开始听");
+  if (!reading.done && reading.id)
+    return pick("reader", reading.title, "读一篇短文，做两道理解题。", "开始阅读");
+  return null;
+}
 
 Page({
   data: {
@@ -46,6 +90,7 @@ Page({
       if (this.store !== store)
         this.setData({
           listen: null,
+          focus: null,
           vocab: null,
           ai: false,
           pending: false,
@@ -68,47 +113,29 @@ Page({
       if (store !== this.store || request !== this.request) return;
       const day = progress.today();
       const dashboard = core.studyToday(record, day, minutes());
-      const { starter, warmup, reading, reviews, finished, vocab } = dashboard;
+      dashboard.reading = readingCard(dashboard.reading, record.reader?.passages);
+      const { starter, reviews, vocab } = dashboard;
       const studiedWords = record.vocab?.log?.[day];
       const { n = 0, r = 0, k = 0 } = studiedWords || {};
-      const intro = starter.phase === "listen";
-      // A fresh prompt immediately follows a completed warm-up. Don't present it as unfinished.
-      const feature =
-        starter.phase === "answer" ||
-        starter.phase === "recall" ||
-        (intro && !warmup && !finished && !(n + r + k) && !reading.started);
-      const samePassage = Boolean(
-        reading.pending && reading.pending === reading.id,
-      );
+      const listen = listenCard(store.id, record.listen);
+      const studying = Boolean(n + r + k);
+      const count = vocab.fresh + vocab.reviews;
+      const correcting = vocab.done && store.correctingDay === day;
+      const focus = suggestion(dashboard, listen, studying, record, correcting);
+      const details = count
+        ? [vocab.fresh && `${vocab.fresh} 个新词`, vocab.reviews && `${vocab.reviews} 个待复习`]
+        : [n && `新学 ${n} 个`, k && `自评已会 ${k} 个`];
       const draft = core.loadDraftAnswers(
         wx.getStorageSync(core.placementDraftKey(store.id)),
       );
-      const nextId = core.nextEpisodeId(record.listen);
-      let listen = null;
-      if (nextId) {
-        const { storyId, n } = core.parseEpisodeId(nextId);
-        const story = core.listenCatalog.find((item) => item.id === storyId);
-        const episode = story && story.episodes.find((item) => item.n === n);
-        if (episode) {
-          const action = listenAction(store.id, nextId, record.listen?.episodes[nextId]);
-          listen = {
-            id: nextId,
-            started: action !== "开始听",
-            action,
-            story: story.titleZh,
-            title: `第 ${n} 集 · ${episode.titleZh}`,
-            done: core.doneCount(record.listen),
-          };
-        }
-      }
       this.setData({
         loading: false,
         ...dashboard,
-        highlight: feature && !(intro && listen?.started),
-        samePassage,
+        focus,
+        highlight: !focus && starter.phase !== "summary" && (starter.phase !== "listen" || !dashboard.finished && !dashboard.warmup),
         dueCount: reviews.filter((r) => r.due <= day).length,
-        studying: Boolean(n + r + k),
-        vocabCount: vocab.fresh + vocab.reviews,
+        vocabAction: correcting ? "继续重练" : !count ? "看小结" : studying ? "继续背词" : "开始背词",
+        vocabDetail: details.filter(Boolean).join(" · ") || (r ? `今天作答 ${r} 题` : "暂无待复习的词"),
         reviewLater: Boolean(reviews.length && reviews[0].due > day),
         reviews: dashboard.reviews.map((r) => ({
           ...r,
@@ -155,10 +182,16 @@ Page({
   starter() {
     wx.navigateTo({ url: "/pages/starter/index" });
   },
+  resume() {
+    const { focus } = this.data;
+    if (!focus) return this.starter();
+    if (focus.target === "reader") return this.reader();
+    if (focus.target === "listen") return this.listen();
+    return this.vocab();
+  },
   reader() {
-    const r = this.data.reading;
-    if (r.pending === r.id) return this.aloud();
-    wx.navigateTo({ url: "/pages/reader/index?id=" + r.id });
+    const { id } = this.data.reading;
+    wx.navigateTo({ url: "/pages/reader/index" + (id ? "?id=" + id : "") });
   },
   aloud() {
     const id = this.data.reading?.pending;

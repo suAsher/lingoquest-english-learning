@@ -9,6 +9,7 @@ const { sentenceBoard } = require("./board");
 
 const MINUTES = [5, 10, 20];
 const SAVE_EVERY = 8;
+const AUTO = "lq.vocab.autoRead";
 
 function needsAudio(item) {
   return item.kind === "sound" || item.kind === "build";
@@ -49,15 +50,39 @@ function task(item, words, seed) {
 
 Page({
   ...methods,
+  // Placement calls this without a tap as it advances. Only a completed
+  // playback, manual or automatic, can unlock the question.
+  replayPlacement(tap) {
+    if (tap || this.data.autoRead) methods.replayPlacement.call(this);
+  },
+  toggleAudio() {
+    const autoRead = !this.data.autoRead;
+    if (!autoRead) this.stopClip();
+    this.setData({ autoRead });
+    try {
+      wx.setStorageSync(AUTO, autoRead);
+    } catch {
+      wx.showToast({ title: "发音偏好仅本次生效", icon: "none" });
+    }
+  },
   data: { signedIn: false, loading: true, error: "", minutes: 10, minuteChoices: MINUTES, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
     return this.start(true);
   },
   onHide() {
+    // Retries are local to this tab. A first miss already advances the
+    // schedule, so the shared record alone cannot describe the next screen.
+    const { current, answered, queue, index, placement, bookRows } = this.data;
+    if (this.store) {
+      const correcting = current && !placement && !bookRows &&
+        (current.retry && !(answered && current.right) || queue.slice(index + 1).some((q) => q.retry));
+      this.store.correctingDay = correcting ? this.day : "";
+    }
     this.stopClip();
     this.flush();
   },
   onUnload() {
+    if (this.store) this.store.correctingDay = "";
     this.stopClip();
     if (this.unsubscribe) this.unsubscribe();
     this.flush();
@@ -65,8 +90,8 @@ Page({
   async start(resume = false) {
     this.stopClip();
     const minutes = Number(wx.getStorageSync("lq.minutes"));
-    const keep = resume === true && this.data.current && !this.data.placement && !this.data.bookRows && !this.data.loading;
-    this.setData({ signedIn: Boolean(api.session().token), loading: true, error: "", minutes: MINUTES.includes(minutes) ? minutes : 10, bookRows: null, placement: null });
+    const keep = resume === true && !this.data.placement && !this.data.bookRows && !this.data.loading;
+    this.setData({ signedIn: Boolean(api.session().token), autoRead: wx.getStorageSync(AUTO) === true, loading: true, error: "", minutes: MINUTES.includes(minutes) ? minutes : 10, bookRows: null, placement: null });
     try {
       if (this.unsubscribe) this.unsubscribe();
       const store = progress.open();
@@ -83,9 +108,10 @@ Page({
       this.wordReviews = core.listenReviews(record.listen, "9999-12-31").filter((item) => item.kind === "word");
       const placement = wx.getStorageSync("lq.startPlacement");
       const book = wx.getStorageSync("lq.openBook");
-      // Stay on this card on a tab switch, including its answer or unfinished
-      // sentence. A new owner, day, plan or remote edit requires a fresh queue.
-      if (keep && this.data.current && !placement && !book && this.day === today &&
+      // Keep the current card or final recap when switching tabs. Rebuild
+      // for a new owner, day, plan, remote edit or another batch of reviews.
+      if (keep && (this.data.current || (this.data.done && !this.data.remainingDue)) &&
+        !placement && !book && this.day === today &&
         this.planMinutes === this.data.minutes && stamp(this.vocab) === stamp(vocab)) {
         this.setData({ loading: false });
         return;
@@ -94,6 +120,7 @@ Page({
       this.planMinutes = this.data.minutes;
       this.quiet = false;
       this.tally = core.sessionTally();
+      this.deferred = [];
       this.vocab = vocab;
       const plan = core.buildSession(vocab, today, this.planMinutes);
       this.seed = Date.now() % 100000;
@@ -161,13 +188,13 @@ Page({
       silent = true;
       this.quiet = false;
     }
-    if (this.quiet && item.kind === "cloze") current.prompt = "读句填词";
+    if ((this.quiet || !this.data.autoRead) && item.kind === "cloze") current.prompt = "读句填词";
     const group = this.data.queue.filter((entry) => round(entry) === round(item));
     current.step = group.indexOf(item) + 1;
     current.steps = group.length;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
     this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: this.vocab.book.includes(current.rank) });
-    if (silent || this.quiet) return;
+    if (silent || this.quiet || !this.data.autoRead) return;
     if (item.kind === "sound" || item.kind === "intro") this.playWord();
     else if (item.kind === "build" || item.kind === "cloze") this.playExample();
   },
@@ -249,23 +276,33 @@ Page({
       this.record({ t: "answer", rank: current.rank, correct: right, day });
       this.vocab = core.answer(this.vocab, current.rank, right, day);
     }
-    const queue = right ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
+    const queue = right || current.retry ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
     this.setData({ current, queue, answered: true });
-    if (current.kind !== "sound" && !this.quiet) this.playWord();
+    if (current.kind !== "sound" && !this.quiet && this.data.autoRead) this.playWord();
   },
   summary() {
+    // Only first attempts and word counts survive a relaunch.
+    const log = !this.data.queue.length && this.vocab.log[this.day];
     return {
       ...this.tally,
-      missed: this.tally.missed.map((rank) => this.words[rank - 1]),
+      ...(log ? { daily: true, fresh: log.n, known: log.k || 0, answered: log.r, correct: log.c } : {}),
+      missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),
       preview: core.reviewPreview(this.vocab, progress.today()),
     };
   },
   listen() {
     wx.switchTab({ url: "/pages/listen/index" });
   },
-  next() {
+  next(event) {
+    const { current, answered, index, queue } = this.data;
+    if (!current || (current.type !== "intro" && !answered)) return;
+    if (current.retry && !current.right) {
+      // The first miss already scheduled tomorrow's review.
+      if (event?.currentTarget.dataset.defer) this.deferred.push(current.rank);
+      else this.setData({ queue: core.requeueMiss(queue, index) });
+    }
     if (this.unsentCount >= SAVE_EVERY) this.flush();
-    this.show(this.data.index + 1);
+    this.show(index + 1);
   },
   record(op) {
     this.unsentCount += 1;

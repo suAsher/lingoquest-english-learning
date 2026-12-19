@@ -6,29 +6,34 @@
     <block wx:if="{{vocab && starter}}">
       <view class="hero {{highlight ? 'feature' : ''}}">
         <view class="copy">
-          <view class="over">{{highlight ? '情景热身  ·  2 分钟' : warmup ? '今天已打卡' : '英语漫游'}}</view>
-          <view class="headline">{{highlight ? starter.title : finished === 3 ? '今天三项都练完了' : warmup ? '情景热身已完成' : '继续今天的练习'}}</view>
-          <view class="hint" wx:if="{{highlight}}">{{starter.phase === 'answer' ? '上次选过答案了，接着说一句。' : starter.phase === 'recall' ? '换个角色，试试能否接上对话。' : '听一句，接一句。也能静音练习。'}}</view>
-          <button wx:if="{{highlight}}" class="warm" bindtap="starter">{{starter.phase === 'listen' ? '先试一句' : starter.label}}</button>
-          <button wx:else class="again" bindtap="starter">{{starter.phase==='summary' ? '回看热身' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
+          <view class="over">{{focus ? (warmup ? '热身完成' : '今天') + '  ·  下一步' : highlight ? '情景热身  ·  2 分钟' : '英语漫游'}}</view>
+          <view class="headline">{{focus ? focus.title : highlight ? starter.title : finished === 3 ? '今天三项都练完了' : warmup ? '情景热身已完成' : '今天也来练一句'}}</view>
+          <view class="hint" wx:if="{{highlight || focus}}">{{focus ? focus.hint : starter.phase === 'answer' ? '上次选过答案了，接着说一句。' : starter.phase === 'recall' ? '换个角色，试试能否接上对话。' : '听一句，接一句。也能静音练习。'}}</view>
+          <button wx:if="{{highlight || focus}}" class="warm" bindtap="resume">{{focus ? focus.action : starter.phase === 'listen' ? '先试一句' : starter.label}}</button>
+          <view wx:else class="hint">{{finished === 3 ? '词汇、听力和阅读都已完成，明天见。' : '下方可以选择想练的内容。'}}</view>
         </view>
         <image class="fox" src="/assets/fox.png" mode="aspectFit" aria-hidden="true"/>
       </view>
-      <view class="row header"><view class="h2">今日三项</view><view class="muted">{{finished ? '已完成 ' + finished + ' / 3' : '任选一项开始'}}</view></view>
+      <view class="row header">
+        <view class="h2">今日三项</view>
+        <view class="row progress"><text class="muted">{{finished ? '已完成 ' + finished + ' / 3' : '任选一项开始'}}</text>
+          <view wx:if="{{finished}}" class="meter" aria-hidden="true"><view wx:for="{{[1, 2, 3]}}" wx:key="*this" class="{{index < finished ? 'filled' : ''}}"></view></view>
+        </view>
+      </view>
       <view class="card tasks">
         <button class="task" bindtap="vocab">
           <image class="icon" src="/assets/vocab-on.png" aria-hidden="true"/>
           <view class="info">
             <view class="title">核心词汇<text wx:if="{{vocab.done}}" class="done">已完成</text></view>
-            <view class="muted">{{vocabCount ? vocab.fresh + ' 个新词' + (vocab.reviews ? ' · ' + vocab.reviews + ' 个待复习' : '') : '已学 ' + vocab.known + ' 词'}}</view>
+            <view class="muted">{{vocabDetail}}</view>
           </view>
-          <text class="go">{{!vocabCount ? '看小结' : studying ? '继续背词' : '开始背词'}}</text>
+          <text class="go">{{vocabAction}}</text>
         </button>
         <button class="task" bindtap="listen">
           <image class="icon sound" src="/assets/listen-on.png" aria-hidden="true"/>
           <view class="info">
             <view class="title">剧集听力<text wx:if="{{listened}}" class="done">已完成</text></view>
-            <view class="muted">{{listen ? listen.story + ' · ' + listen.title : '所有剧集都听完了'}}</view>
+            <view class="muted">{{listen ? (listened ? '接着听 · ' : '') + listen.story + ' · ' + listen.title : '所有剧集都听完了'}}</view>
           </view>
           <text class="go">{{!listen ? '剧集列表' : listen.started ? listen.action : listened ? '再听一集' : '开始听'}}</text>
         </button>
@@ -36,9 +41,9 @@
           <image class="icon read" src="/assets/read-on.png" aria-hidden="true"/>
           <view class="info">
             <view class="title">分级阅读<text wx:if="{{reading.done}}" class="done">{{reading.aloud ? '已朗读' : '已精读'}}</text></view>
-            <view class="muted">《{{reading.title}}》{{samePassage ? ' · 朗读可选' : ''}}</view>
+            <view class="muted">{{reading.id ? (reading.done ? '接着读 · ' : '') + '《' + reading.title + '》' : '全部已读，可选篇重读'}}</view>
           </view>
-          <text class="go">{{samePassage ? '补朗读' : reading.started ? '继续读' : reading.done ? '再读一篇' : '开始读'}}</text>
+          <text class="go">{{!reading.id ? '选文章' : reading.started ? '继续读' : reading.done ? '再读一篇' : '开始读'}}</text>
         </button>
       </view>
       <view wx:if="{{vocab.priority || vocab.pending || vocab.forecast}}" class="muted detail">
@@ -46,9 +51,9 @@
         <view wx:if="{{vocab.pending}}">{{vocab.pending}} 个自评熟词待抽查</view>
         <view wx:if="{{vocab.forecast}}">{{vocab.forecast}}</view>
       </view>
-      <view wx:if="{{reviews.length || (pendingTitle && !samePassage)}}" class="card">
-        <view class="row"><view class="h2">{{reviewLater && (!pendingTitle || samePassage) ? '稍后复习' : '我的待练'}}</view><button class="more" bindtap="me">查看全部</button></view>
-        <view class="option" wx:if="{{pendingTitle && !samePassage}}" bindtap="aloud" aria-role="button">补朗读 · 《{{pendingTitle}}》</view>
+      <view wx:if="{{reviews.length || pendingTitle}}" class="card">
+        <view class="row"><view class="h2">{{reviewLater && !pendingTitle ? '稍后复习' : '我的待练'}}</view><button class="more" bindtap="me">查看全部</button></view>
+        <view class="option" wx:if="{{pendingTitle}}" bindtap="aloud" aria-role="button">补朗读 · 《{{pendingTitle}}》<text class="tag">可选</text></view>
         <block wx:for="{{reviews}}" wx:key="key">
           <view wx:if="{{index < 2 && (reviewLater || index < dueCount)}}" class="option" data-index="{{index}}" bindtap="review" aria-role="button">
             <view class="muted">{{item.source}} · {{item.when}}</view>{{item.label}}
@@ -56,6 +61,7 @@
         </block>
       </view>
       <view class="card extras">
+        <button wx:if="{{!highlight}}" class="extra" bindtap="starter">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
         <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="extra" bindtap="placement">{{draft === total ? '查看定级结果' : draft !== null ? '继续定级 · ' + draft + '/' + total : '选做定级 · ' + total + ' 题约 8 分钟'}}</button>
         <button class="extra" bindtap="scripts">我的讲稿</button>
       </view>

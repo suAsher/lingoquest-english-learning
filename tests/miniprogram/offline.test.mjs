@@ -374,7 +374,7 @@ test("listening rejects empty or partial answers and playback errors, and resume
   assert.deepEqual(state.toast, []);
   assert.equal(remote().progress.listen.episodes[id].done, progress.today());
   assert.equal(next.data.step, "summary");
-  assert.deepEqual(next.data.report.stats, ["第一次盲听答对 2/2"]);
+  assert.deepEqual(next.data.report.stats, ["首次答对 2/2"]);
   next.reader();
   next.scripts();
   assert.deepEqual(state.routes, ["/pages/reader/index?id=new-coworker", "/pages/scripts/index?scene=work"]);
@@ -400,7 +400,7 @@ test("guest storage full blocks a false success and can be retried in place", as
   assert.equal(ep.data.step, "summary");
   assert.equal(ep.data.report.count, 1);
   assert.equal(ep.data.report.when, "明天");
-  assert.deepEqual(ep.data.report.stats, ["第一次盲听答对 1/2"]);
+  assert.deepEqual(ep.data.report.stats, ["首次答对 1/2"]);
   ep.replayNext();
   assert.deepEqual(state.routes, [`/pages/episode/index?id=${id}&review=blind&index=0`]);
   assert.deepEqual(state.toast, []);

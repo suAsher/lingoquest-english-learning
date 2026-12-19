@@ -20,13 +20,23 @@ Page({
       this.setData({ error: error.message });
     }
   },
+  onShow() {
+    const item = this.data.item;
+    if (item?.phase === "summary" && this.day !== core.localDate()) this.select(item.id);
+  },
   select(id) {
     audio.stop();
-    const item = core.starterLesson(this.record.starter, core.localDate(), id);
+    this.day = core.localDate();
+    const item = core.starterLesson(this.record.starter, this.day, id);
+    const entry = this.record.starter?.entries[item.id];
+    const last = entry?.recalled || entry?.finished;
     const draft = this.drafts && this.drafts.get(item.id);
     const restore = draft && draft.phase === item.phase;
     this.setData({
       item,
+      summaryNote: item.phase !== "summary" ? "" : last === this.day
+        ? "今天已打卡。热身与“今日三项”分开记录。"
+        : last + " 已完成，回看不重复打卡。",
       answer: restore ? draft.answer : "",
       reveal: restore ? draft.reveal : false,
       visible: false,

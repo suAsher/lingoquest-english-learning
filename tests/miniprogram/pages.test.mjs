@@ -309,13 +309,13 @@ test("listening: a blind listen, the transcript and a finished episode are saved
   await episode.onLoad({ id });
   await settle();
   assert.equal(episode.data.step, "blind");
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   episode.playAll();
   episode.data.questions.forEach((question, q) =>
     episode.pick({ currentTarget: { dataset: { q, o: question.answer } } }),
   );
   episode.submit();
   assert.equal(episode.data.submitted, false);
-  t.mock.timers.enable({ apis: ["setTimeout"] });
   for (let i = 0; i < episode.data.lines.length; i++) {
     assert.equal(episode.data.playing, i);
     assert.equal(episode.data.plays, 0);

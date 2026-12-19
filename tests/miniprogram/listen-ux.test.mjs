@@ -19,7 +19,7 @@ function page(name) {
 }
 
 // Use the actual player, lesson data, scoring and guest storage code.
-function setup(t) {
+function setup(t, clock = { apis: ["setTimeout"] }) {
   for (const file of Object.keys(require.cache))
     if (file.includes("/miniprogram/")) delete require.cache[file];
   const storage = new Map();
@@ -41,7 +41,7 @@ function setup(t) {
     pageScrollTo({ scrollTop }) { scrolls.push(scrollTop); },
     navigateTo({ url }) { routes.push(url); },
   };
-  t.mock.timers.enable({ apis: ["setTimeout"] });
+  t.mock.timers.enable(clock);
   t.after(() => {
     delete globalThis.wx;
     delete globalThis.Page;
@@ -151,4 +151,236 @@ test("the list names the actual next episode and distinguishes transcript study 
   assert.equal(list.data.resume.action, "开始听");
   assert.match(list.data.resume.source, /第 2 集/);
   list.onUnload();
+});
+
+test("a vocabulary bookmark cannot replace a real blind-listening draft in the list", async (t) => {
+  setup(t, { apis: ["Date"], now: new Date(2026, 11, 15).getTime() });
+  const core = require("../../miniprogram/lib/core");
+  const { draftKey } = require("../../miniprogram/lib/listen-action");
+  const old = "2026-12-12T10:00:00Z";
+  const progress = core.createInitialProgress();
+  progress.listen = core.applyListenEvent(undefined, { type: "open", id: "trip-1" }, old);
+  wx.setStorageSync("lq.guest", core.serializeProgress(progress));
+  wx.setStorageSync(draftKey("", "trip-1"), [-1, 0]);
+  const scene = page("starter");
+  await scene.onLoad({ id: "work" });
+  scene.choose(event({ index: 0 }));
+  scene.bookmark();
+  scene.onUnload();
+  const list = page("listen");
+  await list.onShow();
+  assert.equal(list.data.next, "trip-1");
+  assert.equal(list.data.resume.action, "继续听");
+  assert.equal(list.data.expanded.trip, true);
+  list.onUnload();
+});
+
+test("resume prioritizes this account's latest work and never reads unrelated drafts", (t) => {
+  setup(t);
+  const core = require("../../miniprogram/lib/core");
+  const { draftKey, nextListenId } = require("../../miniprogram/lib/listen-action");
+  let listen;
+  let time = 0;
+  const apply = (e) => {
+    listen = core.applyListenEvent(listen, e, new Date(++time * 1000).toISOString());
+  };
+  const blind = (id) => apply({ type: "blind", id, plays: 1, answered: 2, correct: 1 });
+  const owner = "sam";
+  const keys = [
+    draftKey(owner, "work-1"), draftKey(owner, "work-2"),
+    draftKey(owner, "work-3"), draftKey("", "trip-1"),
+  ];
+  for (const key of keys) wx.setStorageSync(key, [0, -1]);
+  const read = wx.getStorageSync;
+  const reads = [];
+  wx.getStorageSync = (key) => { reads.push(key); return read(key); };
+  wx.getStorageInfoSync = () => ({ keys });
+  assert.equal(nextListenId(owner), "work-1");
+  blind("work-2");
+  apply({ type: "done", id: "work-2", day: "2026-12-12" });
+  blind("work-3");
+  apply({ type: "skip", id: "work-3", day: "2026-12-12" });
+  assert.equal(nextListenId(owner, listen), core.nextEpisodeId(listen));
+  blind("career-1");
+  assert.equal(nextListenId(owner, listen), "career-1");
+  assert.deepEqual(reads, []);
+  apply({ type: "open", id: "work-1" });
+  apply({ type: "open", id: "trip-1" });
+  apply({ type: "favorite", id: "career-2", value: true });
+  assert.equal(nextListenId("alex", listen), "career-1");
+  assert.deepEqual(reads, []);
+  assert.equal(nextListenId(owner, listen), "work-1");
+  assert.deepEqual(reads, [keys[0]]);
+  assert.equal(nextListenId("", listen), "trip-1");
+  assert.deepEqual(reads, [keys[0], keys[3]]);
+  wx.setStorageSync(keys[0], [-1, 999]);
+  assert.equal(nextListenId(owner, listen), "career-1");
+  wx.getStorageInfoSync = () => { throw new Error("unavailable"); };
+  assert.equal(nextListenId("", listen), "trip-1");
+});
+
+test("an old role-swap summary does not claim today's check-in, even after another warm-up", async (t) => {
+  setup(t, { apis: ["Date"], now: new Date(2026, 11, 15, 23, 59).getTime() });
+  const core = require("../../miniprogram/lib/core");
+  const day = core.localDate();
+  const previous = core.addDays(day, -1);
+  const progress = core.createInitialProgress();
+  for (const type of ["choose", "finish", "recall"]) {
+    progress.starter = core.applyStarterEvent(progress.starter, {
+      type, id: "work", choice: 0, day: type === "recall" ? previous : core.addDays(day, -2),
+    });
+  }
+  wx.setStorageSync("lq.guest", core.serializeProgress(progress));
+  const scene = page("starter");
+  await scene.onLoad({ id: "work" });
+  assert.equal(scene.data.item.phase, "summary");
+  assert.ok(scene.data.summaryNote.includes(previous));
+  assert.doesNotMatch(scene.data.summaryNote, /今天已打卡/);
+  scene.change(event({ id: "trip" }));
+  scene.choose(event({ index: 1 }));
+  scene.reveal();
+  scene.finish();
+  assert.match(scene.data.summaryNote, /今天已打卡/);
+  scene.change(event({ id: "work" }));
+  assert.ok(scene.data.summaryNote.includes(previous));
+  assert.doesNotMatch(scene.data.summaryNote, /今天已打卡/);
+  scene.change(event({ id: "trip" }));
+  t.mock.timers.tick(120000);
+  scene.onShow();
+  assert.equal(scene.data.item.phase, "recall");
+  scene.reveal();
+  scene.finish();
+  assert.match(scene.data.summaryNote, /今天已打卡/);
+  t.mock.timers.tick(86400000);
+  scene.onShow();
+  assert.ok(scene.data.summaryNote.includes(core.addDays(day, 1)));
+  assert.doesNotMatch(scene.data.summaryNote, /今天已打卡/);
+  scene.onUnload();
+});
+
+test("after an interruption the offline transcript is optional, unscored, and preserves the cursor and draft", async (t) => {
+  const { player, advance, routes } = setup(t);
+  const ep = page("episode");
+  await ep.onLoad({ id: "work-2" });
+  ep.questionsOnly();
+  assert.equal(ep.data.step, "blind");
+  ep.pick(event({ q: 0, o: 1 }));
+  ep.playAll();
+  advance();
+  const second = player.src;
+  player.fail();
+  assert.equal(ep.data.interrupted, true);
+  ep.readInstead();
+  assert.equal(ep.data.step, "text");
+  assert.equal(ep.data.plays, 0);
+  assert.equal(ep.data.resumeFrom, 1);
+  assert.equal(ep.data.questions[0].picked, 1);
+  ep.pick(event({ q: 1, o: 1 }));
+  assert.equal(ep.data.answered, 1);
+  ep.toggleZh();
+  assert.equal(ep.data.showZh, true);
+  ep.submit();
+  ep.finish();
+  const entry = () => JSON.parse(wx.getStorageSync("lq.guest")).listen.episodes["work-2"];
+  assert.equal(entry().blind, null);
+  assert.ok(!entry().done);
+  assert.deepEqual(wx.getStorageSync(ep.draftKey), [1, -1]);
+  ep.questionsOnly();
+  assert.equal(ep.data.step, "blind");
+  ep.offlineEpisode();
+  assert.deepEqual(routes, ["/pages/episode/index?id=work-1"]);
+  ep.playAll();
+  assert.equal(player.src, second);
+  assert.equal(ep.data.interrupted, false);
+  ep.data.lines.slice(1).forEach(advance);
+  ep.pick(event({ q: 1, o: 0 }));
+  await ep.submit();
+  assert.equal(entry().blind.plays, 1);
+  ep.readInstead();
+  assert.equal(ep.data.step, "blind");
+  ep.onUnload();
+});
+
+test("episode recap links to the same outstanding draft as the home page, without nesting pages", async (t) => {
+  const { advance, routes } = setup(t);
+  const other = page("episode");
+  await other.onLoad({ id: "trip-1" });
+  other.pick(event({ q: 1, o: 0 }));
+  other.onUnload();
+  const ep = page("episode");
+  await ep.onLoad({ id: "work-2" });
+  ep.playAll();
+  ep.data.lines.forEach(advance);
+  ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: question.answer })));
+  await ep.submit();
+  await ep.toStudy();
+  await ep.finish();
+  await ep.refreshReport();
+  assert.equal(ep.data.report.more.id, "trip-1");
+  assert.equal(ep.data.report.more.action, "继续听");
+  const today = page("today");
+  await today.refresh();
+  assert.equal(today.data.listen.id, "trip-1");
+  assert.equal(today.data.focus.target, "listen");
+  today.resume();
+  assert.deepEqual(routes, ["/pages/episode/index?id=trip-1"]);
+  const redirects = [];
+  wx.redirectTo = ({ url }) => redirects.push(url);
+  ep.nextEpisode();
+  assert.deepEqual(redirects, routes);
+  ep.onUnload();
+  today.onUnload();
+});
+
+test("stalled audio times out without scoring or letting an old callback advance a retry", async (t) => {
+  const { player, routes } = setup(t);
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  ep.playAll();
+  const stale = player.end;
+  t.mock.timers.tick(30000);
+  assert.equal(ep.data.interrupted, true);
+  assert.equal(ep.data.plays, 0);
+  ep.offlineEpisode();
+  assert.deepEqual(routes, []);
+  ep.playAll();
+  stale();
+  t.mock.timers.tick(500);
+  assert.equal(ep.data.playing, 0);
+  ep.onHide();
+  t.mock.timers.tick(30000);
+  assert.equal(ep.data.interrupted, false);
+  ep.onUnload();
+});
+
+test("finishing the bundled fallback returns to the interrupted episode and its original cursor", async (t) => {
+  const { advance, player } = setup(t);
+  const pending = page("episode");
+  await pending.onLoad({ id: "work-2" });
+  pending.playAll();
+  advance();
+  player.fail();
+  pending.onHide();
+  const first = page("episode");
+  await first.onLoad({ id });
+  globalThis.getCurrentPages = () => [
+    { route: "pages/episode/index", options: { id: "work-2" } }, first,
+  ];
+  t.after(() => { delete globalThis.getCurrentPages; });
+  first.playAll();
+  first.data.lines.forEach(advance);
+  first.data.questions.forEach(({ answer }, q) => first.pick(event({ q, o: answer })));
+  await first.submit();
+  await first.toStudy();
+  await first.finish();
+  await first.refreshReport();
+  assert.equal(first.data.report.more.id, "work-2");
+  let back = 0;
+  wx.navigateBack = () => back++;
+  wx.redirectTo = () => assert.fail("would duplicate the interrupted screen");
+  first.nextEpisode();
+  assert.equal(back, 1);
+  assert.equal(pending.data.resumeFrom, 1);
+  first.onUnload();
+  pending.onUnload();
 });

@@ -1,4 +1,4 @@
-const { listenAction } = require("../../lib/listen-action");
+const { listenAction, nextListenId } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
@@ -37,7 +37,7 @@ Page({
       this.loading = false;
     }
     const episodes = (listen && listen.episodes) || {};
-    const next = core.nextEpisodeId(listen) || "";
+    const next = nextListenId(this.store.id, listen) || "";
     let resume = null;
     const favorites = [];
     const names = {};

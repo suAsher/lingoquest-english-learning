@@ -1,3 +1,8 @@
 .option.chosen {border-color:var(--primary);background:var(--primary-soft)}
 .list { margin:0!important; padding:20rpx; color:var(--primary); background:transparent; line-height:1.6; width:auto!important; font-size:28rpx; flex-shrink:0; }
 .list::after { border:none; }
+.modes {display:flex; padding:6rpx; border-radius:21rpx; background:#e3ebe4; margin:12rpx 0 24rpx}
+.mode {flex:1; margin:0; padding:18rpx 0; font-size:28rpx; line-height:1.5; color:var(--primary); background:transparent; border-radius:16rpx}
+.mode::after {border:none}
+.mode.selected {background:white; font-weight:650; box-shadow:0 2rpx 6rpx rgba(23,63,42,.1)}
+.paragraph {font-size:33rpx; line-height:1.8; margin-top:24rpx; word-break:normal; overflow-wrap:break-word}

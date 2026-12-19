@@ -8,9 +8,8 @@
 .hint {color:#ecf7ef; font-size:25rpx}
 button {font-size:28rpx; color:var(--primary); line-height:1.5}
 button::after{border:none}
-.warm,.again,.more {width:auto!important; margin:0; display:inline-flex; align-items:center; padding:0 30rpx; min-height:82rpx; border-radius:42rpx}
+.warm,.more {width:auto!important; margin:0; display:inline-flex; align-items:center; padding:0 30rpx; min-height:82rpx; border-radius:42rpx}
 .warm {margin-top:24rpx; background:#ffe1a1; color:#233d30;font-weight:650}
-.again {color:#fff; background:transparent; padding:4rpx 0; text-align:left; font-size:26rpx}
 .more {margin:0!important;background:transparent; padding:0 8rpx}
 .header {margin:32rpx 6rpx 16rpx}
 .h2 {margin-bottom:0}
@@ -26,3 +25,7 @@ button::after{border:none}
 .go {font-size:27rpx;font-weight:600;flex-shrink:0}
 .detail {margin:0 8rpx 24rpx}
 .extra {font-weight:500;justify-content:flex-start;padding:24rpx 0}
+.progress {gap:12rpx}
+.meter {display:flex;gap:6rpx}
+.meter view {width:33rpx;height:10rpx;border-radius:6rpx;background:#d5e2db}
+.meter .filled {background:var(--primary)}
