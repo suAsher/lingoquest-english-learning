@@ -4,6 +4,8 @@
   "version": "0.28.6",
   "type": "module",
   "scripts": {
+    "check:project": "node scripts/check-project.mjs",
+    "check:release": "sh scripts/deploy.sh --check-only",
     "dev": "vite --host 0.0.0.0",
     "build": "node scripts/build-account-runtime.mjs && node scripts/export-conversation-audio.mjs --check && node scripts/export-practice-audio.mjs --check && node scripts/export-reader-audio.mjs --check && node scripts/build-vocab-data.mjs --check && node scripts/build-listen-data.mjs --check && python3 scripts/create-listen-audio.py --check && python3 scripts/create-vocab-audio.py --check && node scripts/check-media.mjs && tsc -b && vite build && node scripts/export-content.mjs && node scripts/build-legal.mjs && node scripts/build-sw.mjs && node scripts/build-miniprogram.mjs",
     "test:miniprogram": "node --test tests/miniprogram/*.test.mjs",

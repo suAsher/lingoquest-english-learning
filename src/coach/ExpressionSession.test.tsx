@@ -73,11 +73,13 @@ function Harness({
   );
 }
 async function write(value: string) {
-  fireEvent.click(screen.getByRole("button", { name: "安静打字" }));
-  await screen.findByRole("textbox", { name: "我的英语回应" });
-  fireEvent.change(screen.getByRole("textbox", { name: "我的英语回应" }), {
-    target: { value },
+  // Let the queued modality change and its draft reset finish before typing.
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "安静打字" }));
   });
+  const input = await screen.findByRole("textbox", { name: "我的英语回应" });
+  fireEvent.change(input, { target: { value } });
+  expect((input as HTMLTextAreaElement).value).toBe(value);
   await waitFor(() =>
     expect(
       (screen.getByRole("button", { name: "提交回应" }) as HTMLButtonElement)

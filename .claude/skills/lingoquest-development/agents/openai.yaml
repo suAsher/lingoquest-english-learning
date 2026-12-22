@@ -1,0 +1,4 @@
+interface:
+  display_name: "LingoQuest 开发与交接"
+  short_description: "核对项目进度和待办，从干净源码完成网页、API 与小程序构建及测试"
+  default_prompt: "用 $lingoquest-development 核对当前项目版本、构建和剩余待办。"

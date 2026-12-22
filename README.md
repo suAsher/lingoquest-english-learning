@@ -2,6 +2,18 @@
 
 给中文初学者的日常英语练习应用。网页版和微信小程序共用账号与学习记录。环境与发布历史见 [维护手册](docs/maintenance.md) 和 [部署记录](docs/deployment.md)。
 
+**接手项目**　先看[版本与待办](docs/maintenance.md#交接快照)、[四个项目技能](docs/maintenance.md#项目技能)和[本地运行与发布](#本地运行与发布)。用 `npm run check:project` 核对本机。确认 origin 指向 `suAsher/lingoquest-english-learning` 后，用 `npm run check:project -- --remote` 只读比对 Git 远端。提交、部署、微信开发版与正式版分别记录。
+
+## v0.28.6 · 小程序续学与中断恢复
+
+- 从「今天」接着读、听或查看已交卷的剧集。阅读支持全文通读、逐句精读和安静精读。
+- 词卡可切换自动发音，重练与首轮自测分开。听力中断时保留已选答案，可重试或先看对话。见[体验复验步骤](miniprogram/README.md#0286-体验复验)。
+
+## v0.28.5 · 找回码保护与提审准备
+
+- 找回码只在当前会话临时传递。补充[隐私指引草稿](docs/miniprogram-privacy.md)和[服务类目清单](docs/miniprogram-category.md)。
+- 配套 API 将小程序三个渠道统一到同一个 AI 功能开关。实际生效取决于服务器版本和配置。
+
 ## v0.28.4 · 小程序今日练习
 
 - 首页把两分钟热身和「今日三项」分开，选做定级和稍后复习放到下方。热身中可以换情景，打到一半的回答只在当前页面暂存。
@@ -237,22 +249,24 @@ v0.14 继续使用 Progress 12 和独立 v12 存档键，优先读取 v11，再�
 
 ## 本地运行与发布
 
-服务器已在 Node.js 22.22.3 验收，本机为24.13.0。账号API还需安装独立后端依赖：`npm ci --prefix server`；先 `npm run build` 生成共用进度验证器。开发页面的 `/api` 代理至127.0.0.1:8787，在另一终端以相同页面Origin启动 `npm run api:dev`，例如 `LINGOQUEST_ORIGIN=http://localhost:5173 npm run api:dev`。正式环境必须使用固定私有密钥，不能沿用开发时的临时密钥。
+在 Git 根目录使用支持直接导入项目 TypeScript 的 Node.js 和 Python 3。本次在 macOS 上使用 Node.js 26.13.0 和 npm 11.20.0。新克隆先安装两套依赖，再构建。构建会生成 API 测试依赖的 `server/runtime/`，并刷新纳入 Git 的小程序课程和共享逻辑。
 
 ```sh
 npm ci
-npm run dev
+npm --prefix server ci
 npm run build
-npm run preview
+git status --short
 ```
 
-开发模式不注册离线服务；生产预览默认 http://localhost:4173。已生成的媒体随构建发布，日常构建不需要 macOS 语音工具。
+在独立的本地测试环境中，一个终端用 `LINGOQUEST_ORIGIN=http://localhost:5173 npm run api:dev`，另一个终端用 `npm run dev -- --host localhost --port 5173 --strictPort`。网页开发服务将 `/api` 代理到 127.0.0.1:8787。开发模式不注册离线服务。预览构建产物用 `npm run preview -- --host localhost`，默认端口 4173。媒体已随项目提供。
+
+本地发版预检用 `npm run check:release`，会重新构建、跑四组测试并检查临时源码包，上传前退出。若需额外生成网页静态包，紧接成功构建执行下列命令。
 
 ```sh
 python3 scripts/package-release.py
 ```
 
-候选版本为 0.16.0 时生成 `release/LingoQuest-PWA-0.16.0.zip`（尚未发布；评测仍需配置与真实验收），这是前端 HTTPS 静态部署包，账号和私人讲稿云端能力需要配套API与数据库。把 `dist/` 部署到 HTTPS 根路径；子目录部署需调整 base、清单和 Service Worker scope。运维及回滚见 [部署说明](docs/deployment.md)。
+静态包 `release/LingoQuest-PWA-版本号.zip` 取根 package.json 版本，内容来自现有 `dist/`，不会自动重新构建。账号、同步和云端讲稿另需 API 与数据库。静态文件按 HTTPS 根路径构建。正式发版见[发布流程](.claude/skills/lingoquest-release/SKILL.md)和[运维与回退](deploy/docker/README.md)。
 
 重新制作训练配音只供维护者使用，需要 macOS 的本机声音与编解码器，无网络 API：
 
@@ -269,22 +283,27 @@ python3 scripts/create-practice-audio.py --manifest scripts/conversation-audio-s
 
 ## 验证
 
+先完成上面的构建。可按变更范围分别复验，账号测试的隔离步骤见[开发技能](.claude/skills/lingoquest-development/SKILL.md)。
+
 ```sh
-npm test
-npm run test:coverage
+NODE_OPTIONS=--no-experimental-webstorage npm test -- --maxWorkers=3
+npm --prefix server test
+npm run test:miniprogram
 npm run test:pwa
+NODE_OPTIONS=--no-experimental-webstorage npm run test:coverage -- --maxWorkers=3
+npm run api:coverage
 npm run test:media
 npm run test:practice-media
 npm run test:conversation-media
 node scripts/export-practice-audio.mjs --check
 node scripts/export-conversation-audio.mjs --check
-npm run build
+unset PLAYWRIGHT_BASE_URL LINGOQUEST_E2E_DIR
 npm run test:e2e
 ```
 
-覆盖率要求至少 80%。线上浏览器验收可设置 `PLAYWRIGHT_BASE_URL=https://111.230.113.212`。实际结果以 [发布验收记录](docs/deployment.md) 为准，不能拿旧版通过数量作为新版结果。
+覆盖率要求至少 80%。浏览器测试需要 Chrome，依赖账号接口的用例还需提供本机测试 API。默认只测本地，线上验证单独授权。实际发布结果见 [发布验收记录](docs/deployment.md)。
 
-手机视口自动化不等于 iOS／Android 真机验收，也不能代替七天真实学习反馈。本地跟读校验提供有限的音素对照；当前没有专业发音评分、开放式 AI 陪聊或考试分数预测。
+手机视口自动化不等于 iOS／Android 真机验收，也不能代替七天真实学习反馈。本地跟读校验提供有限的音素对照。AI 情景练习取决于实际服务和渠道开关，产品不提供专业发音评分或考试分数预测。
 
 ## 项目结构
 

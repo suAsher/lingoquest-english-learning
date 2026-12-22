@@ -1,35 +1,52 @@
 ---
 name: lingoquest-miniprogram
-description: Work on the LingoQuest WeChat mini program (miniprogram/) — build the shared core, test pages in Node, drive the WeChat developer tool by CLI and miniprogram-automator, make preview QR codes, upload a version. Use for anything 小程序.
+description: 用于英语漫游 LingoQuest 微信小程序开发、内置课程和音频构建、Node 测试、微信开发者工具与 miniprogram-automator 走查、预览扫码、域名排查、真机验收、备案类目核对、开发版上传、体验版、提审和发布。
 ---
 
-# LingoQuest mini program
+# 英语漫游 LingoQuest 微信小程序
 
-Native WeChat mini program in `miniprogram/`, AppID `wxafa7d9f901da445b` (personal). It shares accounts and the learning record with the web app.
+从仓库根目录执行命令。先看[维护手册](../../../docs/maintenance.md)的待办、[小程序复验步骤](../../../miniprogram/README.md)和[部署记录](../../../docs/deployment.md)。分别核对源码版本、已部署 API、微信开发版、体验版和正式版。历史记录不能证明当前后台状态，未核实的写明待验。
 
-## How it fits together
-- `lib/core.js` is generated from the web app's TypeScript by `node scripts/build-miniprogram.mjs` (also part of `npm run build`). Never edit it; change the TypeScript.
-- `lib/api.js` sends `X-LingoQuest-Client: miniprogram` and a bearer token (no cookies). `lib/progress.js` reads/writes the same record as the web (`/api/me/progress`, revision check) or, signed out, a guest record on the phone that moves into a new account on first sign-in.
-- `lib/auth.js`: WeChat one-tap (`wx.login` → openid; first visit creates an account). Only openid is used; session_key is discarded. Nickname/avatar only when the learner picks them (`chooseAvatar`, `type="nickname"`).
-- `config.js`: release builds use `https://ashersucloud.xyz`; develop/trial builds use `https://123.57.212.113` and switch on debug mode automatically (IP is only allowed in debug mode).
-- Content is downloaded from `/content/` (words, listening stories) and `/media/` on the server.
+## 开发与构建
 
-## Test
+- 原生项目在 `miniprogram/`。核对 `project.config.json` 的 AppID 与后台账号。三个渠道在 `config.js` 统一使用 `https://ashersucloud.xyz`，保持 `urlCheck: true`。渠道由 `lib/api.js` 通过 `X-LingoQuest-Mp-Env` 发送。版本取自 `config.js`，与根目录及服务端的包版本核对，发版流程见 [lingoquest-release](../lingoquest-release/SKILL.md)。
+- 修改共享规则和课程时改 `src/` 或生成脚本。不要手改生成的 `miniprogram/lib/{core,lessons,first-clips}.js` 和 `miniprogram/pages/drills/lesson-extras.js`。词表、词形与听力课文随包生成，扩展题库在分包。《新工作》首集、热身片段及前五词和例句有内置录音，其余音频或本机写入失败时走 HTTPS 的 `/media/`。
+- 登录后用 Bearer 令牌访问共用 API。`lib/progress.js` 按修订号同步学习记录，仅在账号没有相应学习记录且无待同步操作时转入游客进度。游客讲稿须单独确认保存。不要清理已有本机数据。
+
+使用能直接导入项目 TypeScript 的 Node，先生成再测试。日常只重建小程序可运行 `node scripts/build-miniprogram.mjs`，交付前运行完整构建。
+
 ```sh
-npm run test:miniprogram      # page logic in Node against a real in-memory API (fake wx)
+node -v
+npm run build
+npm run test:miniprogram
+git status --short -- miniprogram
 ```
-In the real simulator (the developer tool must be open with 设置 → 安全 → 服务端口 on):
+
+Node 测试使用模拟微信能力和本地数据。脚本只对 `core.js` 做单文件大小检查，另用开发者工具核对实际主包和分包。0.28.6 临时预览的主包距 2 MiB 仅余 15,575 字节，每次改动后重新测量。
+
+## 隔离走查与临时预览
+
+`miniprogram/app.js` 启动会请求 `/api/config`，回到前台会重试同步。默认用隔离副本、本地 API 和独立游客存储。自动化用 `miniprogram-automator` 启动该副本，点真实控件。不要用所有者微信试一键登录，未绑定的微信可能新建账号。不要把隔离配置带入预览或上传。
+
+仅在获准使用微信工具及相应网络环境后操作。先确认服务端口已启用，按需检查登录和生成临时预览。二维码保存在临时目录，勿提交。需要管理员扫码时停在该步骤。
+
 ```sh
 CLI=/Applications/wechatwebdevtools.app/Contents/MacOS/cli
-$CLI islogin
-$CLI open --project "$PWD/miniprogram"
-$CLI preview --project "$PWD/miniprogram" --qr-format image --qr-output miniprogram-preview.png
+"$CLI" islogin
+qr_dir=$(mktemp -d) && "$CLI" preview --project "$PWD/miniprogram" --qr-format image --qr-output "$qr_dir/preview.png" && printf '%s\n' "$qr_dir/preview.png"
 ```
-For automated walkthroughs, install `miniprogram-automator` in a scratch folder and use `automator.launch({ cliPath, projectPath })`; tap real elements (`page.$$("button")[i].tap()`) rather than `callMethod`. Don't press WeChat one-tap in the simulator: it creates a real account for the owner's WeChat.
 
-## Release
-After the domain filing and the server-domain settings in the mini program console:
+## 分阶段发布
+
+1. **真机预验**　在同一 AppID 核对 request、downloadFile 和 uploadFile 域名，保持调试关闭。用手机在「我的」核对版本及渠道，点「检查连接」分别记录接口和音频下载，再实际播放《新工作》第 2 集。此检查不测 uploadFile，首集可离线播放。头像经 `wx.request` 提交，另用测试账号和无个人信息的图片验证。
+2. **上传开发版**　临时预览不会写入开发版本列表。获得上传授权、核对目标版本后，在当前 shell 设置 `CHANGE_NOTE` 为本次变更说明，执行下方命令，再回读开发版本列表。
+
 ```sh
-$CLI upload --project "$PWD/miniprogram" -v <version> -d "<what changed>"
+CLI=/Applications/wechatwebdevtools.app/Contents/MacOS/cli
+version=$(node -p "require('./miniprogram/config.js').version") &&
+  "$CLI" upload --project "$PWD/miniprogram" -v "${version:?版本为空}" -d "${CHANGE_NOTE:?请填写本次变更说明}"
 ```
-Then the owner submits the uploaded version for review in mp.weixin.qq.com. Privacy guide draft: `docs/miniprogram-privacy.md`. AI conversations stay hidden in the mini program unless `LINGOQUEST_LLM_MINIPROGRAM=true` on the server.
+
+3. **体验版**　按授权选择已上传的目标版本。用体验成员真机复验网络、游客续学、拒绝可选授权、登录、跨端双向同步、前后台切换和断网重试。记录版本、渠道、结果及未验项。
+4. **提审**　在[微信公众平台](https://mp.weixin.qq.com/)核对小程序自身备案、运营主体、[服务类目](../../../docs/miniprogram-category.md)和[隐私指引](../../../docs/miniprogram-privacy.md)。网站备案号不能替代小程序备案。备案服务内容与运营类目分开核验，确认音频和互动评分的适用范围。只公开项目反馈入口。核对实际 API 对三渠道的 AI 开关与页面表现，0.28.4 服务端曾允许开发版和体验版例外，0.28.5 起源码已取消例外。
+5. **正式发布**　按授权分别执行提审与审核通过后的发布，回读后台状态。正式版再验联网、登录、学习与同步。失败时保留证据和上一个可用版本，按后台可用选项评估回退。更新维护手册和部署记录，写明日期、版本、提交、各阶段结果和未完成项。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "LingoQuest 服务器运维"
+  short_description: "核对阿里云容器、域名证书、备份与服务配置，制定验证及回退方案"
+  default_prompt: "用 $lingoquest-server 从仓库核查服务依赖、备份和回退方案。"

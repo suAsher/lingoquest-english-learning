@@ -1,0 +1,4 @@
+interface:
+  display_name: "LingoQuest 版本与发布"
+  short_description: "核对产品版本、提交与推送范围，分开处理 GitHub、网站和微信发版"
+  default_prompt: "用 $lingoquest-release 检查这一版的发版条件，列出尚未验证的环节。"

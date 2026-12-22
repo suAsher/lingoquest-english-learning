@@ -1,6 +1,6 @@
 # 英语漫游 LingoQuest 小程序《用户隐私保护指引》填写草稿
 
-适用于微信小程序 0.28.5 本地预览和提审前核查。已上传的 0.28.4 未含本次修正。2026-12-19 按本地源码核对。尚未读取微信后台当前表单、生产配置或真机授权结果。本文供管理员填写前核对，不会自动更新微信后台或应用内政策。
+按微信小程序 0.28.6 本地源码准备，供管理员在提审前核对。[部署记录](deployment.md)中的 0.28.4 开发版不含后续改动。微信后台当前表单、生产配置和真机授权结果仍需分别核验。本文不会自动更新微信后台或应用内政策。
 
 ## 可按实际字段填写的用途
 
@@ -18,6 +18,7 @@
 
 - **账号与安全**　你可以不登录直接学习。使用账号密码注册时填写账号名和密码，昵称可选。已有账号也可以用原邮箱登录。找回码用于重设密码。服务器保存密码和找回码的哈希值。小程序只在当前登录会话中临时传递新找回码，不写入页面链接或本地存储。登录后，本机保存登录凭证和账号资料。服务器记录设备类型和最近使用时间，用于登录设备管理，并按网络地址限制请求频率。
 - **学习记录**　游客学习进度保存在本机。登录时，如果账号还没有词汇、听力、阅读或情景练习记录，也没有待同步的操作，小程序会自动将本机游客的这四类进度转入账号。转入成功后移除这份游客进度。登录后的学习记录用于安排复习并与网页同步。本机还会缓存学习记录和待同步操作。未完成的定级和盲听答题草稿保存在本机。情景热身中输入的英文只在当前页面暂存。
+- **词汇发音偏好**　默认点按播放。你可以在词汇页开启或关闭自动发音。该设置仅保存在本机，不随学习账号同步。在同一设备的同一微信小程序中切换学习账号时，仍会沿用这项设置。本机保存失败时，更改仅当次生效。
 - **个人讲稿**　编辑草稿和游客讲稿保存在本机。登录后点保存，讲稿标题、正文和随稿练习记录会上传到你的账号。游客讲稿要逐篇预览并确认保存才会复制到账号，本机原稿保留。
 - **声音与图片**　小程序播放课程录音。自行朗读、讲稿核对和听力练习不录制你的声音。微信登录不获取手机号、头像或昵称。只有你另行选择头像或填写昵称时才保存这些资料。持有头像完整链接的人可以查看图片，请避免使用含隐私信息的照片。
 - **查看和修改**　你可以在「我的」更换头像、修改昵称、退出登录。设有密码的账号可解除微信绑定。网页版「账号与安全」可管理账号名、密码和登录设备。退出或解绑后，学习记录和本机草稿仍可能保留。
@@ -40,12 +41,12 @@
 | --- | --- |
 | 原生能力和连接诊断 | [应用配置](../miniprogram/app.json)、[包声明](../miniprogram/package.json)、[启动与网络恢复](../miniprogram/app.js)、[连接检测](../miniprogram/lib/connection-check.js) |
 | 登录、绑定、头像和昵称 | [登录页](../miniprogram/pages/login/index.js)、[登录流程](../miniprogram/lib/auth.js)、[个人页](../miniprogram/pages/me/index.js)、[微信标识](../server/wechat.mjs)、[头像存取](../server/account.mjs) |
-| 学习数据与文本 | [账号与游客同步](../miniprogram/lib/progress.js)、[情景热身](../miniprogram/pages/starter/index.js)、[讲稿](../miniprogram/pages/scripts/index.js)、[朗读](../miniprogram/pages/reader/index.js) |
+| 学习数据与文本 | [账号与游客同步](../miniprogram/lib/progress.js)、[词汇发音偏好](../miniprogram/pages/vocab/index.js)（`lq.vocab.autoRead`）、[情景热身](../miniprogram/pages/starter/index.js)、[讲稿](../miniprogram/pages/scripts/index.js)、[朗读](../miniprogram/pages/reader/index.js) |
 | 复制和反馈 | [找回码](../miniprogram/pages/code/index.js)、[网页地址](../miniprogram/pages/me/index.js)、[政策页](../miniprogram/pages/legal/index.js) |
 | 条件功能、留存及管理 | [对话同意](../miniprogram/pages/ai/index.wxml)、[模型配置](../server/roleplay-config.mjs)、[清理和版本控制](../server/roleplay.mjs)、[删除账号](../server/admin.mjs)、[访问日志](../deploy/docker/site.inc)、[本机备份](../deploy/docker/backup.sh)、[异地备份](../deploy/docker/offsite-backup.sh) |
 
 在仓库根目录执行以下测试，使用模拟微信能力和本地测试数据。测试覆盖页面逻辑与接口，不能验证微信后台审核或手机实际授权。
 
 ```sh
-node --test tests/miniprogram/legal.test.mjs tests/miniprogram/connection-check.test.mjs tests/miniprogram/pages.test.mjs tests/miniprogram/offline.test.mjs server/tests/miniprogram.test.mjs
+node --test tests/miniprogram/legal.test.mjs tests/miniprogram/connection-check.test.mjs tests/miniprogram/pages.test.mjs tests/miniprogram/offline.test.mjs tests/miniprogram/vocab.test.mjs server/tests/miniprogram.test.mjs
 ```

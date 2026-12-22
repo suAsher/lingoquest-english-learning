@@ -1,6 +1,20 @@
 # LingoQuest 维护手册
 
-一页看懂“东西在哪、怎么改、怎么上线、出事怎么办”。细节见各链接。
+从[项目技能](#项目技能)进入各项流程。工作区和 GitHub 以当次查询为准。生产环境默认不连接，核查与变更按授权范围执行。
+
+## 交接快照
+
+2026-12-22 核对。每次交接按下表分开更新，源码、部署和微信发布可能处于不同阶段。
+
+| 范围 | 最后有记录的状态 | 下一步或核对依据 |
+| --- | --- | --- |
+| 源码 | 0.28.6 包含 0.28.5 找回码保护、配套 API 调整及小程序续学体验。 | `npm run check:project` 检查 7 处版本、4 个项目技能入口及工作区。 |
+| GitHub | [main](https://github.com/suAsher/lingoquest-english-learning/tree/main) 与 [开发分支](https://github.com/suAsher/lingoquest-english-learning/tree/feat/ai-roleplay-coach) 独立核对。 | `npm run check:project -- --remote` 只读查询 origin。双分支均有本地引用、4 个分支提交都等于 HEAD 且工作区干净才通过。新克隆可能只建了一个本地分支。 |
+| 网页与 API | [12 月 15 日的 0.28.4 部署记录](deployment.md)是最近一次有证据的上线。网站备案和主域名切换已完成。 | 后续配套 API 尚无部署记录，特别要复验小程序 AI 开关。 |
+| 微信版本 | 12 月 15 日上传开发版 0.28.4。12 月 19 日已做 0.28.6 临时预览。 | 未记录后两版上传、体验版切换、提审或正式发布。按[复验清单](../miniprogram/README.md)复测真机。 |
+| 备案与审核 | 12 月 19 日管理员反馈小程序已补件重提、审核中。 | 单独核对后台结果、[服务类目](miniprogram-category.md)与[隐私指引](miniprogram-privacy.md)，网站备案号不能代替小程序备案。 |
+
+进度以本页[待办](#待办)为主，另看 [GitHub Issues](https://github.com/suAsher/lingoquest-english-learning/issues) 和 PR。公开反馈区只接受一般问题。仓库外的本机报告、备份、凭据和临时二维码不随分支同步。出现新证据时补日期、验证环境、完成项和限制，实际发版另记[部署记录](deployment.md)。
 
 ## 组成
 
@@ -11,7 +25,7 @@
 | 读音校验 | `speech-worker/` | Python（faster-whisper + 音素模型），只在服务器内部 127.0.0.1:8790。 |
 | 小程序 | `miniprogram/` | 原生微信小程序，和网页版共用账号与学习记录。说明见 `miniprogram/README.md`。 |
 | 部署 | `deploy/docker/` | docker compose：api、speech、web(nginx) 三个容器。说明见 `deploy/docker/README.md`。 |
-| 镜像仓库 | registry.cn-shanghai.aliyuncs.com/ashersu | 每次发布推送带版本号的镜像（lingoquest-api、lingoquest-speech）；基础镜像（node、python、nginx）也在这里。回滚就是换回旧版本号。 |
+| 镜像仓库 | registry.cn-shanghai.aliyuncs.com/ashersu | 站点与 API 发布会构建并推送 API 镜像。仅指定 `--speech` 时更新语音镜像。回退前先核对配置及数据库兼容性。 |
 | 内容 | `src/vocab/data`、`src/listen/data`、`public/media` | 3,766 词、9 条故事线 110 集、配音。构建时会校验。 |
 
 ## 地址与账号
@@ -19,19 +33,20 @@
 - [网站](https://ashersucloud.xyz/) · [原 IP 入口](https://123.57.212.113/) · [网站备案查询](https://beian.miit.gov.cn/)（京ICP备2026088986号-1）
 - 服务器：`root@123.57.212.113`（Ubuntu 24.04，阿里云），密钥 `~/.ssh/id_ed25519`
 - 小程序 AppID：`wxafa7d9f901da445b`（个人主体）
-- 代码：github.com/suAsher/lingoquest-english-learning（`main` 与 `feat/ai-roleplay-coach` 同步）
+- 代码见 [GitHub 项目](https://github.com/suAsher/lingoquest-english-learning)。远端核对前确认 origin 指向该仓库。依赖锁文件分别在根目录和 `server/`。
 - 密钥（DeepSeek、微信 AppSecret、会话与加密密钥）只在服务器 `/etc/lingoquest/api.env`，不在代码里。
 
 ## 日常
 
 | 要做的事 | 怎么做 |
 | --- | --- |
-| 改完代码上线 | `sh scripts/deploy.sh`（会先跑全部测试、备份数据库，再发布并核对）。读音校验有改动加 `--speech`。 |
+| 开发和本地发版预检 | 新克隆先 `npm ci` 和 `npm --prefix server ci`。运行 `npm run check:release` 构建，跑 Web、API、小程序及 PWA 测试，检查临时源码包后退出。另测 Playwright 和微信真机。 |
+| 获准上线网页和 API | 见[发版流程](../.claude/skills/lingoquest-release/SKILL.md)。`sh scripts/deploy.sh` 会连接生产、上传、备份、发布并核验。语音服务需更新时加 `--speech`。 |
 | 看服务器状态 | `ssh ... 'cd /opt/lingoquest/compose && docker compose ps'`，日志 `docker compose logs api` |
 | 看 AI 花了多少 | 管理后台 → 概览 → “本月 AI 用量（tokens）”；上限在 `api.env` 的 `LINGOQUEST_LLM_MONTHLY_TOKENS` |
 | 打开/关闭小程序里的 AI | `api.env` 里 `LINGOQUEST_LLM_MINIPROGRAM=true/false`，然后重建 api 容器 |
 | 小程序预览 / 上传 | 见 `.claude/skills/lingoquest-miniprogram/SKILL.md` |
-| 数据库备份 | 每天 03:20 自动，保留 14 份；手动 `systemctl start lingoquest-backup.service` |
+| 数据库备份 | 每天 03:20 起计划执行，保留最近 14 份。查文件和恢复演练结果，详见[备份说明](../deploy/docker/README.md#backups)。 |
 | 证书 | 自动续期（IP 证书只有 6 天有效期，每天检查两次）；出问题先看 `certbot certificates` |
 | 系统自检与告警 | 每 5 分钟自检，结果在管理后台“概览”；出问题时通过 Server酱推送到微信（`/etc/lingoquest/alert.env`） |
 | 异地备份 | 每天 03:50 加密上传到 OSS `ashersu-lingoquest-backup`，保留 30 天；恢复步骤写在 `deploy/docker/offsite-backup.sh` 开头。加密密钥只在服务器上（运营者决定不另存），服务器整机丢失时异地副本无法解密 |
@@ -43,11 +58,17 @@
 | --- | --- |
 | 网站打不开 | `docker compose ps`；`docker compose logs web`；`certbot certificates` 看证书是否过期 |
 | 登录/保存失败 | `docker compose logs api`；`curl http://127.0.0.1:8787/api/health` |
-| 新版本有问题 | 回滚：站点 `ln -sfn` 回 `previous-web.txt` 里的目录；API 把 `previous-api.txt` 里的 `API_TAG` 写回 `compose/.env` 后 `docker compose up -d api` |
-| 数据出错 | 停 api，用 `/var/lib/lingoquest/backups/` 里的备份替换，见 `deploy/docker/README.md` |
+| 新版本有问题 | 核实各组件实际版本、回退点和数据库兼容性，再按[回退手册](../deploy/docker/README.md#rollback)处理。 |
+| 数据出错 | 先查备份可用性、恢复时间点和可能丢失的数据。获准恢复后先停写，保全原库和 WAL、SHM，再按[运维流程](../.claude/skills/lingoquest-server/SKILL.md)处理。 |
 | 读音校验报“暂不可用” | `docker compose logs speech`；内存不足时 `free -h`（speech 约占 0.9GB） |
 
-## 待办（2026-12-15）
+## 待办
+
+**发版准备**
+
+- [x] 2026-12-22 从临时克隆安装两套锁定依赖并完成构建。独立验证 Web 1,549 项、API 150 项、小程序 76 项、PWA 31 项和浏览器账号 4 项。发版复跑时一项表达练习测试偶发失败，调整测试等待模式切换后，单文件连续 3 次通过，全量本地预检和静态 ZIP 校验通过。
+- [ ] 下次部署前复核代码、测试、数据库兼容性和上一版回退点。部署后核对网页哈希与 API 版本、公开反馈、AI 开关和旧账号同步，补部署记录。
+- [ ] 当前微信主包按上次临时预览仅余 15,575 字节。下次发版重新确认主包和分包大小，新增资源优先评估分包。
 
 **网站域名与备案**
 
@@ -67,12 +88,15 @@
 - [x] 2026-12-15 首次提交小程序备案。2026-12-19 管理员确认补件后已重新提交，当前审核中。
 - [ ] 按[服务类目核对清单](miniprogram-category.md)确认个人主体可用范围，特别是听力音频、互动答题和计分。
 - [ ] 跟进原申请，收到核验短信后 24 小时内在[工信部备案系统](https://beian.miit.gov.cn/)完成短信核验，跟进管局审核结果。另行确认小程序运营主体和隐私保护指引。核对公开联系方式，并完成[微信后台配置](miniprogram-privacy.md)。
-- [ ] 设为体验版，真机验收授权登录、资源加载、跨端同步、后台切换和断网重试，再提交审核。上传开发版和正式发布分别记录。
+- [ ] 上传拟提审版本至开发版本列表，核对版本号后设置体验版。
+- [ ] 体验成员真机验收授权登录、资源加载、跨端同步、后台切换和断网重试。
+- [ ] 备案、类目、隐私和体验验收确认后提交代码审核，记录提交版本与返回结果。
+- [ ] 代码审核通过后按授权正式发布，复测正式版并记录版本、时间和回退方案。
 
 **其他事项**
 
 - [ ] 审阅《用户协议》《隐私政策》，确认长期使用的私密联系渠道。公开问题区不收集个人账号或找回信息。
-- [ ] 按管理员 2026-12-19 的决定暂缓密钥轮换。后续单独确认后再处理 DeepSeek key、小程序 AppSecret（自己写进服务器，命令见 `.claude/skills/lingoquest-server`），并在 DeepSeek 控制台设消费上限。
+- [ ] 按管理员 2026-12-19 的决定暂缓密钥轮换。后续单独确认后再按[运维技能](../.claude/skills/lingoquest-server/SKILL.md)处理 DeepSeek、微信密钥和消费上限。
 - [ ] 你的所有者账号：网页版“账号与安全”里设账号名、生成找回码。
 - [ ] 旧腾讯云服务器（只剩搬家提示页和 openclaw、twopurse）：决定到期是否续费。
 
@@ -82,12 +106,16 @@
 - [ ] 产品路线下一步：学术词专项练习（雅思阅读/听力场景）、雅思口语题库、分级朗读补 L3 文章（见 `docs/superpowers/specs/2026-12-01-learning-system-design.md`）。
 - [x] 网页与 API 更新至 v0.28.4。小程序上传、验收与正式提审分别记录，见[部署记录](deployment.md)。
 
-## 给 Claude 的技能
+## 项目技能
 
-仓库里 `.claude/skills/` 有三个技能，在本项目里打开 Claude Code 就会自动加载：
-- `lingoquest-release`：版本号、测试、部署、记录、推送的完整流程
-- `lingoquest-server`：服务器运维、证书、备份、回滚、开关
-- `lingoquest-miniprogram`：小程序构建、测试、开发者工具命令行、预览上传
+在 Git 根目录打开项目。`.claude/skills/` 存放唯一正文，`.agents/skills/` 通过相对符号链接复用。若从仓库上层打开、工具未刷新或系统未检出符号链接，直接使用下列文件。修改正文后运行 `npm run check:project` 核对入口。
+
+| 场景 | 对应技能 |
+| --- | --- |
+| 项目信息、待办、环境、构建和测试 | [lingoquest-development](../.claude/skills/lingoquest-development/SKILL.md) |
+| 升版、打包、GitHub 同步、部署与发布记录 | [lingoquest-release](../.claude/skills/lingoquest-release/SKILL.md) |
+| 小程序预览、真机验收、上传、体验、审核与正式版 | [lingoquest-miniprogram](../.claude/skills/lingoquest-miniprogram/SKILL.md) |
+| 运维、证书、开关、备份和回退 | [lingoquest-server](../.claude/skills/lingoquest-server/SKILL.md) |
 
 ## 历史与设计
 
