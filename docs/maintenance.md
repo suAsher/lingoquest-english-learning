@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 源码 | 0.28.7 调整新词安排和听力选项，修正小程序静音播放，内置录音移到分包。 | `npm run check:project` 检查 7 处版本、4 个项目技能入口及工作区。 |
 | GitHub | [main](https://github.com/suAsher/lingoquest-english-learning/tree/main) 与 [开发分支](https://github.com/suAsher/lingoquest-english-learning/tree/feat/ai-roleplay-coach) 独立核对。 | `npm run check:project -- --remote` 只读查询 origin。双分支均有本地引用、4 个分支提交都等于 HEAD 且工作区干净才通过。新克隆可能只建了一个本地分支。 |
-| 网页与 API | [12 月 23 日已部署 0.28.7](deployment.md)。网站备案和主域名切换已完成。 | 小程序 AI 开关为关闭，三个微信渠道都不显示 AI 对话。 |
+| 网页与 API | [12 月 23 日已部署 0.28.7](deployment.md)。网站备案和主域名切换已完成。 | 小程序 AI 开关于 12 月 23 日打开，供体验成员使用。**提审正式版前必须关闭**，个人主体没有「深度合成」类目。 |
 | 微信版本 | 12 月 23 日上传开发版 0.28.7。 | 未切换体验版、提审或正式发布。按[复验清单](../miniprogram/README.md)复测真机。 |
 | 备案与审核 | 12 月 19 日管理员反馈小程序已补件重提、审核中。 | 单独核对后台结果、[服务类目](miniprogram-category.md)与[隐私指引](miniprogram-privacy.md)，网站备案号不能代替小程序备案。 |
 
