@@ -1528,7 +1528,7 @@
      "promptZh": "梅为什么说四月去不了？",
      "options": [
       "她工作上有个大考试",
-      "她要去看家人",
+      "她要回老家看望家人",
       "她没有钱"
      ],
      "answer": 0,
@@ -1536,7 +1536,7 @@
      "promptEn": "Why can't Mei go in April?",
      "optionsEn": [
       "She has a big test at work",
-      "She will see her family",
+      "She is going home to see her family",
       "She has no money"
      ]
     },
@@ -1670,12 +1670,12 @@
      "promptEn": "How should she take the medicine?",
      "options": [
       "每顿饭后一次，一天三次",
-      "每晚睡前一次",
+      "每晚睡前一次，喝很多水",
       "只在咳嗽时吃"
      ],
      "optionsEn": [
       "After each meal, three times a day",
-      "Once at night before bed",
+      "Once at night before bed, with lots of water",
       "Only when she coughs"
      ],
      "answer": 0,
@@ -1686,12 +1686,12 @@
      "promptEn": "Why does the pharmacist say not to drive?",
      "options": [
       "药会让人犯困",
-      "梅没有驾照",
+      "梅在这里没有驾照",
       "车还没修好"
      ],
      "optionsEn": [
       "The medicine can make her sleepy",
-      "Mei has no licence",
+      "Mei does not have a licence here",
       "The car is not fixed"
      ],
      "answer": 0,

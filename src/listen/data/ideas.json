@@ -119,7 +119,7 @@
           "options": [
             "每天省下将近两个小时的路上时间",
             "可以整天穿睡衣",
-            "老板不会检查他的工作"
+            "老板在家里没办法检查他做了多少工作"
           ],
           "answer": 0,
           "whyZh": "汤姆说 \"One big advantage is that I save nearly two hours of travel.\"。",
@@ -127,7 +127,7 @@
           "optionsEn": [
             "He saves nearly two hours of travel",
             "He can wear pyjamas all day",
-            "His boss never checks his work"
+            "His boss can't check how much work he does at home"
           ]
         },
         {
@@ -354,7 +354,7 @@
           "options": [
             "教学生如何质疑 AI，而不是简单禁止",
             "全面禁止学生使用 AI",
-            "让 AI 代替老师批改作业"
+            "让 AI 代替老师批改作业，节省时间"
           ],
           "answer": 0,
           "whyZh": "阿尔琼说 \"Maybe schools should teach students how to question AI, not just ban it.\"。",
@@ -362,7 +362,7 @@
           "optionsEn": [
             "Teach students to question AI instead of banning it",
             "Ban AI for all students",
-            "Let AI mark homework instead of teachers"
+            "Let AI mark homework instead of teachers to save time"
           ]
         }
       ],
@@ -561,7 +561,7 @@
           "promptZh": "梅芙说她的小镇最大的缺点是什么？",
           "options": [
             "年轻人一毕业就离开",
-            "火车太慢",
+            "火车太慢，而且常晚点",
             "没有咖啡馆"
           ],
           "answer": 0,
@@ -569,7 +569,7 @@
           "promptEn": "What does Maeve say is the main drawback of her town?",
           "optionsEn": [
             "Young people leave after finishing school",
-            "The trains are too slow",
+            "The trains are too slow and often late",
             "There are no cafés"
           ]
         },
@@ -578,7 +578,7 @@
           "options": [
             "搬来了两户在网上工作的新家庭",
             "开了一家新医院",
-            "很多老人搬去了城市"
+            "很多老人搬去了附近的大城市"
           ],
           "answer": 0,
           "whyZh": "梅芙说 \"Two new families moved to our town last year, both working online.\"。",
@@ -586,7 +586,7 @@
           "optionsEn": [
             "Two families who work online moved there",
             "A new hospital opened",
-            "Many old people moved to the city"
+            "Many older people moved to the big city nearby"
           ]
         }
       ],
@@ -780,7 +780,7 @@
           "promptZh": "为什么那些外卖咖啡杯通常没法回收？",
           "options": [
             "杯子里面有一层薄塑料",
-            "汤姆扔错了垃圾桶",
+            "汤姆扔错了回收桶",
             "杯子里还有咖啡"
           ],
           "answer": 0,
@@ -788,7 +788,7 @@
           "promptEn": "Why can't the takeaway cups usually be recycled?",
           "optionsEn": [
             "They have a thin plastic layer inside",
-            "Tom used the wrong bin",
+            "Tom put them in the wrong recycling bin",
             "There is still coffee in them"
           ]
         },
@@ -797,7 +797,7 @@
           "options": [
             "从明天起用可重复使用的杯子",
             "不再喝咖啡",
-            "每天骑车上班"
+            "每天骑车上班，不再开车"
           ],
           "answer": 0,
           "whyZh": "汤姆说 \"All right, I'm convinced. Reusable cup from tomorrow.\"。",
@@ -805,7 +805,7 @@
           "optionsEn": [
             "Use a reusable cup from tomorrow",
             "Stop drinking coffee",
-            "Cycle to work every day"
+            "Cycle to work every day and stop driving"
           ]
         }
       ],
@@ -1009,7 +1009,7 @@
           "promptZh": "佐伊注意到自己有什么变化？",
           "options": [
             "读不了长文章，两段之后就走神",
-            "每天看一百多次手机",
+            "每天看一百多次手机，晚上睡不着",
             "只想看做饭视频"
           ],
           "answer": 0,
@@ -1017,7 +1017,7 @@
           "promptEn": "What change has Zoe noticed in herself?",
           "optionsEn": [
             "She can't read long articles without her mind wandering",
-            "She checks her phone over a hundred times a day",
+            "She checks her phone over a hundred times a day and can't sleep",
             "She only wants to watch cooking videos"
           ]
         },
@@ -1026,7 +1026,7 @@
           "options": [
             "门口放一个篮子让顾客放手机",
             "关掉店里的无线网络",
-            "禁止顾客带手机进店"
+            "在门口贴告示，禁止带手机进店"
           ],
           "answer": 0,
           "whyZh": "梅芙说 \"we've got a basket by the door where people can leave their phones.\"。",
@@ -1034,7 +1034,7 @@
           "optionsEn": [
             "It has a basket by the door for phones",
             "It turns off the Wi-Fi",
-            "It doesn't allow phones inside"
+            "It has a sign by the door that says no phones"
           ]
         }
       ],
@@ -1253,7 +1253,7 @@
           "optionsEn": [
             "A balance of exams and projects",
             "Exams only",
-            "Group projects only"
+            "Group projects with no exams"
           ]
         }
       ],
@@ -1447,7 +1447,7 @@
           "promptZh": "那部电视剧给梅芙的咖啡馆带来了什么变化？",
           "options": [
             "营业额翻倍，但本地人找不到座位",
-            "顾客变少了，生意很差",
+            "顾客越来越少，咖啡馆差点要关门",
             "咖啡馆被改成了纪念品店"
           ],
           "answer": 0,
@@ -1455,7 +1455,7 @@
           "promptEn": "How has the TV show changed Maeve's café?",
           "optionsEn": [
             "Takings have doubled, but locals can't get a table",
-            "There are fewer customers and business is bad",
+            "It lost customers and almost had to close",
             "The café has become a souvenir shop"
           ]
         },
@@ -1464,7 +1464,7 @@
           "options": [
             "限制游客数量或收取少量旅游税",
             "禁止游客周末来访",
-            "关闭所有连锁酒店"
+            "关闭所有连锁酒店，只留小旅馆"
           ],
           "answer": 0,
           "whyZh": "佐伊说 \"Some places limit the number of visitors, or charge a small tourist tax\"。",
@@ -1472,7 +1472,7 @@
           "optionsEn": [
             "Limiting visitors or charging a small tourist tax",
             "Not allowing visitors at weekends",
-            "Closing all hotel chains"
+            "Closing all hotel chains and keeping small guesthouses"
           ]
         }
       ],
@@ -1910,7 +1910,7 @@
           "options": [
             "关掉电脑，第二天早上再回邮件",
             "马上给经理打电话",
-            "熬夜把所有邮件回完"
+            "熬夜把所有邮件回完，第二天晚点起"
           ],
           "answer": 0,
           "whyZh": "汤姆说 \"I'm turning this laptop off and answering in the morning.\"。",
@@ -1918,7 +1918,7 @@
           "optionsEn": [
             "Turn off his laptop and reply in the morning",
             "Phone his manager right away",
-            "Stay up and answer all his emails"
+            "Stay up, answer all his emails and get up late"
           ]
         }
       ],
@@ -2122,7 +2122,7 @@
           "options": [
             "大部分电力会来自太阳能和风能",
             "AI 会取代大部分工作",
-            "人们都会搬到乡下"
+            "人们都会离开城市，搬到乡下"
           ],
           "answer": 0,
           "whyZh": "阿尔琼说 \"In ten years, I think most of our power will come from the sun and wind.\"。",
@@ -2130,7 +2130,7 @@
           "optionsEn": [
             "Most power will come from the sun and wind",
             "AI will replace most jobs",
-            "Everyone will move to the countryside"
+            "People will all leave the cities for the countryside"
           ]
         },
         {

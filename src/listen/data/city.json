@@ -316,7 +316,7 @@
      "promptZh": "Wei 为什么说“Sorry”？",
      "options": [
       "他搬家发出了噪音",
-      "他敲错了门",
+      "他敲错了邻居的门",
       "他来晚了"
      ],
      "answer": 0,
@@ -332,16 +332,16 @@
      "promptZh": "Anna 告诉了 Wei 什么？",
      "options": [
       "附近有一家好超市",
-      "附近有一家银行",
-      "附近有一家医院"
+      "附近新开了一家银行",
+      "附近有一家大医院"
      ],
      "answer": 0,
      "whyZh": "Anna 说 “There's a good supermarket near here.”",
      "promptEn": "What does Anna tell Wei?",
      "optionsEn": [
       "There is a good supermarket near here",
-      "There is a bank near here",
-      "There is a hospital near here"
+      "There is a new bank near here",
+      "There is a big hospital near here"
      ]
     }
    ],
@@ -545,7 +545,7 @@
     {
      "promptZh": "Wei 为什么用现金付款？",
      "options": [
-      "他忘了带银行卡",
+      "他把银行卡忘在家里了",
       "他不喜欢用卡",
       "他还没有银行卡"
      ],
@@ -553,7 +553,7 @@
      "whyZh": "Wei 说 “I don't have a card yet.”",
      "promptEn": "Why does Wei pay with cash?",
      "optionsEn": [
-      "He forgot his bank card",
+      "He forgot his bank card at home",
       "He does not like cards",
       "He does not have a bank card yet"
      ]
@@ -985,7 +985,7 @@
      "promptZh": "Jo 到达之前，让 Wei 做什么？",
      "options": [
       "把水关着，在水龙头下放个桶",
-      "先去买一个新零件",
+      "先去买一个新零件，再量一下水管",
       "把厨房打扫干净"
      ],
      "answer": 0,
@@ -993,7 +993,7 @@
      "promptEn": "What does Jo ask Wei to do before arriving?",
      "optionsEn": [
       "Keep the water off and put a bucket under the tap",
-      "Buy a new part first",
+      "Buy a new part first, then measure the pipe",
       "Clean the kitchen"
      ]
     }
@@ -1415,7 +1415,7 @@
     {
      "promptZh": "包裹为什么没有送到 Wei 手里？",
      "options": [
-      "快递员没有送货",
+      "快递员把包裹送回了公司",
       "地址上的门牌号写反了",
       "Wei 不在家"
      ],
@@ -1423,7 +1423,7 @@
      "whyZh": "Wei 说 “The numbers are the wrong way round.”，包裹上写的是十二号。",
      "promptEn": "Why did the package not reach Wei?",
      "optionsEn": [
-      "The driver did not deliver it",
+      "The driver took it back to the office",
       "The flat number was the wrong way round",
       "Wei was not at home"
      ]
@@ -1432,7 +1432,7 @@
      "promptZh": "Anna 是怎么帮上忙的？",
      "options": [
       "她认识十二号的住户并发短信问",
-      "她自己去把包裹拿了回来",
+      "她自己去十二号把包裹拿了回来",
       "她给快递员打了电话"
      ],
      "answer": 0,
@@ -1440,7 +1440,7 @@
      "promptEn": "How does Anna help?",
      "optionsEn": [
       "She knows the person at number twelve and sends a text",
-      "She goes and gets the package herself",
+      "She goes to number twelve and gets the package herself",
       "She phones the driver"
      ]
     }
@@ -1659,7 +1659,7 @@
     {
      "promptZh": "最后，聚餐的人有谁？",
      "options": [
-      "只有 Wei 和 Anna",
+      "只有 Wei 和楼上的 Anna",
       "Wei、Anna 和房东 Hall 先生",
       "Wei、Anna 和修水管的 Jo"
      ],
@@ -1667,7 +1667,7 @@
      "whyZh": "Wei 对 Hall 说 “Would you like to come too”，Hall 答 “I'd love to!”",
      "promptEn": "Who will come to dinner in the end?",
      "optionsEn": [
-      "Only Wei and Anna",
+      "Only Wei and Anna from upstairs",
       "Wei, Anna and Mr Hall",
       "Wei, Anna and Jo, the pipe worker"
      ]
@@ -2552,12 +2552,12 @@
      "options": [
       "灯亮了，但水不热。",
       "它漏水。",
-      "它根本不亮。"
+      "它根本不亮，也没声音。"
      ],
      "optionsEn": [
       "The light comes on, but the water stays cold.",
       "It leaks water.",
-      "The light never comes on."
+      "The light never comes on, and there is no sound."
      ],
      "answer": 0,
      "whyZh": "Wei 说 “The light comes on, but the water stays cold.”"
@@ -2572,7 +2572,7 @@
      ],
      "optionsEn": [
       "The shop always checks before selling.",
-      "She thinks Wei is lying.",
+      "She thinks Wei is not telling the truth.",
       "Wei wants to pay less."
      ],
      "answer": 0,
@@ -2787,12 +2787,12 @@
      "promptEn": "Why has nobody eaten Mr Hall's sandwiches?",
      "options": [
       "大家更喜欢 Wei 的饺子。",
-      "三明治已经坏了。",
+      "三明治已经放了太久，坏了。",
       "他忘了带来。"
      ],
      "optionsEn": [
       "Everyone likes Wei's dumplings more.",
-      "The sandwiches have gone bad.",
+      "The sandwiches are too old and have gone bad.",
       "He forgot to bring them."
      ],
      "answer": 0,
@@ -2997,12 +2997,12 @@
      "promptEn": "What do they agree on in the end?",
      "options": [
       "房租九百三十，Hall 刷卧室。",
-      "房租不变，租约半年。",
+      "房租不变，重新签半年租约。",
       "房租九百五十，Wei 自己刷墙。"
      ],
      "optionsEn": [
       "Rent of nine hundred and thirty, and Mr Hall paints the bedroom.",
-      "The same rent, with a six-month lease",
+      "The same rent as before, with a new six-month lease",
       "Rent of nine hundred and fifty, and Wei paints the wall."
      ],
      "answer": 0,

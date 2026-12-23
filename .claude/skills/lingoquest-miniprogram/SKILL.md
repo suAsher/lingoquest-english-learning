@@ -10,7 +10,7 @@ description: 用于英语漫游 LingoQuest 微信小程序开发、内置课程�
 ## 开发与构建
 
 - 原生项目在 `miniprogram/`。核对 `project.config.json` 的 AppID 与后台账号。三个渠道在 `config.js` 统一使用 `https://ashersucloud.xyz`，保持 `urlCheck: true`。渠道由 `lib/api.js` 通过 `X-LingoQuest-Mp-Env` 发送。版本取自 `config.js`，与根目录及服务端的包版本核对，发版流程见 [lingoquest-release](../lingoquest-release/SKILL.md)。
-- 修改共享规则和课程时改 `src/` 或生成脚本。不要手改生成的 `miniprogram/lib/{core,lessons,first-clips}.js` 和 `miniprogram/pages/drills/lesson-extras.js`。词表、词形与听力课文随包生成，扩展题库在分包。《新工作》首集、热身片段及前五词和例句有内置录音，其余音频或本机写入失败时走 HTTPS 的 `/media/`。
+- 修改共享规则和课程时改 `src/` 或生成脚本。不要手改生成的 `miniprogram/lib/{core,lessons,clip-list}.js` 和 `miniprogram/pages/drills/{lesson-extras,first-clips}.js`。词表、词形与听力课文随包生成，扩展题库和内置录音在 `pages/drills` 分包，「今天」会预下载。没有页面的分包不能预下载。《新工作》首集、热身片段及前五词和例句有内置录音，其余音频或本机写入失败时走 HTTPS 的 `/media/`。
 - 登录后用 Bearer 令牌访问共用 API。`lib/progress.js` 按修订号同步学习记录，仅在账号没有相应学习记录且无待同步操作时转入游客进度。游客讲稿须单独确认保存。不要清理已有本机数据。
 
 使用能直接导入项目 TypeScript 的 Node，先生成再测试。日常只重建小程序可运行 `node scripts/build-miniprogram.mjs`，交付前运行完整构建。
@@ -22,7 +22,7 @@ npm run test:miniprogram
 git status --short -- miniprogram
 ```
 
-Node 测试使用模拟微信能力和本地数据。脚本只对 `core.js` 做单文件大小检查，另用开发者工具核对实际主包和分包。0.28.6 临时预览的主包距 2 MiB 仅余 15,575 字节，每次改动后重新测量。
+Node 测试使用模拟微信能力和本地数据。构建会检查 `core.js` 和主包源码大小，主包超过 1,900,000 字节即报错，另用开发者工具核对实际主包和分包。录音移到分包后，主包源码约 1,500 KB。每次改动后重新测量。
 
 ## 隔离走查与临时预览
 

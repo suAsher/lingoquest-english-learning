@@ -526,7 +526,7 @@
     {
      "promptZh": "陈遇到了什么小麻烦？",
      "options": [
-      "迟到了",
+      "上课迟到了",
       "没听清作业",
       "忘带书了"
      ],
@@ -534,7 +534,7 @@
      "whyZh": "他说 \"I didn't catch the homework.\"，没听清作业。",
      "promptEn": "What small problem does Chen have?",
      "optionsEn": [
-      "He was late",
+      "He came to class very late",
       "He did not hear the homework",
       "He forgot his book"
      ]
@@ -542,7 +542,7 @@
     {
      "promptZh": "作业的内容是什么？",
      "options": [
-      "做二十道题",
+      "做完第20页的所有题，再写二十个新单词",
       "准备一个小演讲",
       "读第20页，写一页关于来这里第一天的文字"
      ],
@@ -550,7 +550,7 @@
      "whyZh": "教授说读第20页并写一页，安娜说 \"Write about your first day here.\"。",
      "promptEn": "What is the homework?",
      "optionsEn": [
-      "Do twenty questions",
+      "Do all the questions on page 20 and learn twenty words",
       "Prepare a small speech",
       "Read page 20 and write a page about the first day here"
      ]
@@ -755,17 +755,17 @@
     {
      "promptZh": "陈接下来可以怎么看这本书？",
      "options": [
-      "等到下周",
+      "等到下周别人还书",
       "去三楼阅览室看",
-      "在网上买"
+      "在网上买一本二手的"
      ],
      "answer": 1,
      "whyZh": "她说 \"one copy for the reading room. Third floor.\"。",
      "promptEn": "How can Chen read the book next?",
      "optionsEn": [
-      "Wait until next week",
+      "Wait until someone returns it next week",
       "Go to the third floor reading room",
-      "Buy it online"
+      "Buy a second-hand copy online"
      ]
     }
    ],
@@ -968,7 +968,7 @@
     {
      "promptZh": "小组最开始的分歧是什么？",
      "options": [
-      "做什么主题",
+      "本想换主题，安娜不同意",
       "本想做问卷，安娜想做访谈",
       "什么时候交作业"
      ],
@@ -976,7 +976,7 @@
      "whyZh": "本说 \"we should do a survey\"，安娜说 \"I'd prefer interviews\"。",
      "promptEn": "What was the group's first disagreement?",
      "optionsEn": [
-      "What topic to do",
+      "Ben wanted a new topic, Anna did not agree",
       "Ben wanted a survey, Anna wanted interviews",
       "When to hand it in"
      ]
@@ -986,7 +986,7 @@
      "options": [
       "十个访谈加一份简短问卷",
       "只做五十份问卷",
-      "只做十个访谈"
+      "只做十个访谈，不做问卷"
      ],
      "answer": 0,
      "whyZh": "陈提议 \"Ten interviews and a short survey\"，大家同意。",
@@ -994,7 +994,7 @@
      "optionsEn": [
       "Ten interviews and one short survey",
       "Only fifty surveys",
-      "Only ten interviews"
+      "Only ten interviews and no survey at all"
      ]
     }
    ],
@@ -1202,7 +1202,7 @@
     {
      "promptZh": "教授说的 \"Be more direct\" 是什么意思？",
      "options": [
-      "多写几个例子",
+      "多写几个例子，少讲道理",
       "字写得更工整",
       "先说主要观点，再说理由"
      ],
@@ -1210,7 +1210,7 @@
      "whyZh": "她解释 \"we say the main idea first. Then the reasons.\"。",
      "promptEn": "What does the professor mean by \"Be more direct\"?",
      "optionsEn": [
-      "Add more examples",
+      "Add more examples and give fewer reasons",
       "Write more neatly",
       "Say the main point first, then the reasons"
      ]
@@ -1218,7 +1218,7 @@
     {
      "promptZh": "陈在谈话中得知了什么新消息？",
      "options": [
-      "论文要重写",
+      "论文要重写，下周交",
       "下周要做一个简短演讲",
       "教授下周不在"
      ],
@@ -1226,7 +1226,7 @@
      "whyZh": "教授说 \"next week, you'll give a short presentation\"，陈说他之前不知道。",
      "promptEn": "What new thing does Chen learn in the talk?",
      "optionsEn": [
-      "The paper must be rewritten",
+      "He must write the paper again by next week",
       "He must give a short speech next week",
       "The professor is away next week"
      ]
@@ -1454,7 +1454,7 @@
     {
      "promptZh": "安娜教陈怎样少看稿子？",
      "options": [
-      "背下全文",
+      "把全文一字不差背下来",
       "带一张大纸",
       "每张卡片只写三个词"
      ],
@@ -1462,7 +1462,7 @@
      "whyZh": "她说 \"Put just three words on each card.\"。",
      "promptEn": "How does Anna teach Chen to look at his notes less?",
      "optionsEn": [
-      "Remember the whole text",
+      "Remember the whole text word for word",
       "Bring one big paper",
       "Write only three words on each card"
      ]
@@ -1679,7 +1679,7 @@
      "promptZh": "陈假期最后打算怎么过？",
      "options": [
       "回国看家人",
-      "留在宿舍写论文",
+      "留在宿舍写论文，不出门",
       "去本父母家，并查火车时间"
      ],
      "answer": 2,
@@ -1687,7 +1687,7 @@
      "promptEn": "In the end, how will Chen spend his holiday?",
      "optionsEn": [
       "Go home to see his family",
-      "Stay in his room and write a paper",
+      "Stay in his room all week and write a paper",
       "Go to Ben's parents' home and check train times"
      ]
     },
@@ -1695,7 +1695,7 @@
      "promptZh": "教授夸陈哪一点？",
      "options": [
       "主要观点从第一句就很清楚",
-      "说得很慢",
+      "他说得很慢，每个词都清楚",
       "幻灯片很漂亮"
      ],
      "answer": 0,
@@ -1703,7 +1703,7 @@
      "promptEn": "What does the professor praise about Chen?",
      "optionsEn": [
       "His main point is clear from the first sentence",
-      "He speaks slowly",
+      "He speaks slowly and says every word clearly",
       "His slides are beautiful"
      ]
     }
@@ -1917,12 +1917,12 @@
      "options": [
       "它在周五晚上，那是他的茶会之夜",
       "它在很早的早上",
-      "它每周要写长论文"
+      "它每周要写长论文，他没有时间"
      ],
      "optionsEn": [
       "It is on Friday evening, his tea night",
       "It starts very early in the morning",
-      "It needs a long paper every week"
+      "It needs a long paper every week, and he has no time"
      ],
      "answer": 0,
      "whyZh": "希尔说 \"it's on Friday evening\"，陈回答 \"That's tea night at my flat.\""
@@ -1933,12 +1933,12 @@
      "options": [
       "给老师发邮件问上午班的事",
       "替陈选好所有课程",
-      "让陈只选一门课"
+      "让陈下学期只选一门课"
      ],
      "optionsEn": [
       "Email the teacher about the morning group",
       "Choose all the classes for Chen",
-      "Tell Chen to take only one class"
+      "Tell Chen to take only one class next term"
      ],
      "answer": 0,
      "whyZh": "她说 \"I'll email the teacher about moving you to the morning group.\""
@@ -2149,12 +2149,12 @@
      "promptEn": "Why does Chen say he is right for the job?",
      "options": [
       "他喜欢安静的地方，也很会找书",
-      "他以前在图书馆工作过",
+      "他以前在图书馆工作过两年",
       "他是李女士的朋友"
      ],
      "optionsEn": [
       "He likes quiet places and is good at finding books",
-      "He has worked in a library before",
+      "He has worked in a library before for two years",
       "He is a friend of Ms. Lee"
      ],
      "answer": 0,
@@ -2377,12 +2377,12 @@
      "promptEn": "Why is Anna angry?",
      "options": [
       "本没问她就改了文件，她的笔记不见了",
-      "本上课迟到了",
+      "本开会又迟到了，让大家等了一小时",
       "陈弄丢了问卷"
      ],
      "optionsEn": [
       "Ben changed the file without asking, and her notes are gone",
-      "Ben was late for class",
+      "Ben was late again, and everyone had to wait for an hour",
       "Chen lost the survey"
      ],
      "answer": 0,
@@ -2398,7 +2398,7 @@
      ],
      "optionsEn": [
       "Keep two copies with names and the date on them",
-      "Let Ben do all the work from now on",
+      "Let Ben do all the work alone from now on",
       "Stop working together on projects"
      ],
      "answer": 0,
@@ -2851,12 +2851,12 @@
      "promptEn": "What does Professor Hill offer to do for Chen?",
      "options": [
       "写几句话支持他的申请",
-      "替他写整封申请信",
+      "今晚替他写整封申请信",
       "带他去旅行社"
      ],
      "optionsEn": [
       "Write a few words to support his application",
-      "Write the whole letter for him",
+      "Write the whole letter for him tonight",
       "Take him to the travel office"
      ],
      "answer": 0,

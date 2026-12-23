@@ -16,7 +16,7 @@
 
 ## 课程和音频
 
-运行 `node scripts/build-miniprogram.mjs` 会同时生成共享逻辑、词表与故事（`lib/lessons.js`）、扩展题库（`pages/drills/lesson-extras.js`）和首批录音（`lib/first-clips.js`）。新增录音前须核对开发者工具的主包大小。扩展练习位于分包，首次打开可能需要下载。
+运行 `node scripts/build-miniprogram.mjs` 会同时生成共享逻辑、词表与故事（`lib/lessons.js`）、扩展题库（`pages/drills/lesson-extras.js`）、首批录音（`pages/drills/first-clips.js`）和录音清单（`lib/clip-list.js`）。首批录音和扩展练习同在 `pages/drills` 分包。打开「今天」时预下载，未下载完时先等 3 秒，再改用在线录音。主包源码超过 1,900,000 字节时构建报错。
 
 游客可使用内置课程和首集对话，登录、同步和其他音频需要网络。若设备无法保存内置录音，播放器会尝试同一录音的 HTTPS 地址。首次同步账号进度时遇到网络错误，保留本机记录，联网后再试。不要通过清理数据排查连接问题。
 

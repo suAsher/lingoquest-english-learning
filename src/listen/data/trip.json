@@ -311,7 +311,7 @@
      "promptZh": "梅向前台打听什么？前台怎么说？",
      "options": [
       "附近有银行吗；出门右转，很远",
-      "早餐几点开始；七点",
+      "早餐几点开始；早上七点，就在一楼",
       "附近有吃饭的地方吗；出门左转，很近"
      ],
      "answer": 2,
@@ -319,7 +319,7 @@
      "promptEn": "What does Mei ask, and what does the desk say?",
      "optionsEn": [
       "Is there a bank near; turn right, far",
-      "When does breakfast start; seven o'clock",
+      "What time breakfast starts; seven o'clock, on the first floor",
       "Is there food near; turn left, close"
      ]
     },
@@ -525,7 +525,7 @@
      "promptZh": "梅和莉娜为什么向路人问路？",
      "options": [
       "两个人都迷路了，想去老城",
-      "她们想找火车站",
+      "她们想找火车站，怕赶不上火车",
       "她们想找银行"
      ],
      "answer": 0,
@@ -533,14 +533,14 @@
      "promptEn": "Why do Mei and Lena ask someone for the way?",
      "optionsEn": [
       "Both are lost and want to find the old town",
-      "They want to find the train station",
+      "They want the train station and are afraid of being late",
       "They want to find a bank"
      ]
     },
     {
      "promptZh": "路人是怎么指路的？",
      "options": [
-      "左转，然后过河",
+      "先左转，然后过河",
       "往回走，在银行处右转",
       "一直往前走就到"
      ],
@@ -548,7 +548,7 @@
      "whyZh": "路人说 “Go back, then turn right at the bank.”。",
      "promptEn": "How does the person show the way?",
      "optionsEn": [
-      "Turn left, then cross the river",
+      "First turn left, then go across the river",
       "Go back and turn right at the bank",
       "Go straight and you will see it"
      ]
@@ -961,7 +961,7 @@
     {
      "promptZh": "梅的包最后怎么样了？",
      "options": [
-      "她自己在售票机旁找到了",
+      "她自己在售票机旁的地上找到了",
       "有人捡到并交给了问讯处",
       "被人偷走，再也找不回来"
      ],
@@ -969,7 +969,7 @@
      "whyZh": "工作人员说 “Someone gave us a blue bag ten minutes ago.”，并确认 “That's the one!”。",
      "promptEn": "What happened to Mei's bag in the end?",
      "optionsEn": [
-      "She found it by the ticket machine",
+      "She found it on the floor by the ticket machine",
       "Someone found it and gave it to the information desk",
       "It was stolen and never found"
      ]
@@ -979,7 +979,7 @@
      "options": [
       "护照、一些钱和很多巧克力",
       "护照、地图和茶",
-      "手机、钱和火车票"
+      "手机、一些钱和回家的火车票"
      ],
      "answer": 0,
      "whyZh": "梅说 “A passport, some money, and a lot of chocolate.”。",
@@ -987,7 +987,7 @@
      "optionsEn": [
       "Passport, some money and lots of chocolate",
       "Passport, a map and tea",
-      "Phone, money and a train ticket"
+      "Phone, some money and a train ticket home"
      ]
     }
    ],
@@ -1413,7 +1413,7 @@
      "promptZh": "梅为什么差点没赶上大巴？",
      "options": [
       "她早上起晚了",
-      "她又迷路了",
+      "她在路上又迷路了",
       "她的包丢了"
      ],
      "answer": 0,
@@ -1421,7 +1421,7 @@
      "promptEn": "Why did Mei almost miss the bus?",
      "optionsEn": [
       "She got up late in the morning",
-      "She got lost again",
+      "She got lost on the way again",
       "She lost her bag"
      ]
     },
@@ -1430,7 +1430,7 @@
      "options": [
       "她常一个人旅行，但有朋友更有趣",
       "她第一次出远门",
-      "她觉得一个人旅行最好"
+      "她觉得一个人旅行最好，不用等人"
      ],
      "answer": 0,
      "whyZh": "莉娜说 “I travel alone a lot, but it's more fun with a friend.”。",
@@ -1438,7 +1438,7 @@
      "optionsEn": [
       "She often travels alone, but friends are more fun",
       "It is her first long trip",
-      "She thinks travelling alone is best"
+      "She thinks travelling alone is best, with no waiting"
      ]
     }
    ],
@@ -1641,7 +1641,7 @@
     {
      "promptZh": "梅为什么没有买杯子当礼物？",
      "options": [
-      "太重了",
+      "太重了，包里放不下",
       "担心在包里会碎",
       "太贵了"
      ],
@@ -1649,7 +1649,7 @@
      "whyZh": "梅说 “I'm afraid they'll break in my bag.”。",
      "promptEn": "Why didn't Mei buy a cup as a gift?",
      "optionsEn": [
-      "It was too heavy",
+      "It was too heavy and did not fit in her bag",
       "She feared it would break in her bag",
       "It was too expensive"
      ]
@@ -1658,7 +1658,7 @@
      "promptZh": "莉娜临别时对梅说了什么？",
      "options": [
       "到家后发消息，下次一起旅行",
-      "请梅明天留下来",
+      "请梅明天留下来，再一起玩一天",
       "下周去看梅"
      ],
      "answer": 0,
@@ -1666,7 +1666,7 @@
      "promptEn": "What does Lena say to Mei at the end?",
      "optionsEn": [
       "Message when home, travel together next time",
-      "Please stay here tomorrow",
+      "Please stay here tomorrow, for one more day together",
       "I will visit you next week"
      ]
     }
@@ -2771,12 +2771,12 @@
      "promptEn": "What is wrong with the tickets?",
      "options": [
       "日期订错了，订成了明天",
-      "订成了别的博物馆",
+      "订成了另一个博物馆",
       "只订了一张"
      ],
      "optionsEn": [
       "They are for the wrong day",
-      "They are for another museum",
+      "The tickets are for a different museum",
       "Only one ticket was booked"
      ],
      "answer": 0,
@@ -3004,12 +3004,12 @@
      "options": [
       "公交晚点，梅还停下来买巧克力",
       "她们走错了机场",
-      "她们的票订错了日期"
+      "她们的票订错了日期，不能登机"
      ],
      "optionsEn": [
       "The bus was late, and Mei stopped for chocolate",
       "They went to the wrong airport",
-      "Their tickets had the wrong date"
+      "Their tickets had the wrong date, so they could not board"
      ],
      "answer": 0,
      "whyZh": "莉娜说 “That bus was twenty minutes late.”，梅说 “I stopped to buy chocolate.”。"
@@ -3019,12 +3019,12 @@
      "promptEn": "How does Tom help them?",
      "options": [
       "免费改成明天早上的航班",
-      "让她们今晚再飞",
+      "让她们坐今晚的另一趟航班",
       "他让她们自己付改签费"
      ],
      "optionsEn": [
       "He changes it to tomorrow morning for free",
-      "He puts them on a flight tonight",
+      "He puts them on another flight late tonight",
       "He asks them to pay for the change"
      ],
      "answer": 0,

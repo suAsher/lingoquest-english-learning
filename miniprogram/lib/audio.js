@@ -1,42 +1,58 @@
 const content = require("./content");
 
-const bundledClip = require("./local-audio");
+const localAudio = require("./local-audio");
+
+// How long a bundled clip may wait for its subpackage before the website is tried.
+const PACKAGE_WAIT = 3000;
 
 let player = null;
 let playback = 0;
+
+function createPlayer() {
+  // Lessons must be heard on an iPhone in silent mode too. WeChat ignores the
+  // player's own obeyMuteSwitch property since base library 2.3.0.
+  if (wx.setInnerAudioOption) wx.setInnerAudioOption({ obeyMuteSwitch: false });
+  return wx.createInnerAudioContext({ useWebAudioImplement: false });
+}
+
 /** One shared player: starting a new clip stops the previous one. */
 function play(path, onEnd) {
   const ticket = ++playback;
-  if (!player) {
-    player = wx.createInnerAudioContext({ useWebAudioImplement: false });
-    player.obeyMuteSwitch = false;
-  }
+  if (!player) player = createPlayer();
   player.stop();
   player.offEnded();
   player.offError();
-  let local = bundledClip(path);
+  const tried = new Set();
   const finish = (ok) => {
     if (ticket !== playback) return;
     playback += 1;
     if (onEnd) onEnd(ok);
   };
-  const start = () => {
+  // The bundled copy first, then the website. A copy that arrives late still gets a turn.
+  const next = () => {
+    if (ticket !== playback) return;
+    const src = [localAudio.file(path), content.mediaUrl(path)].find((item) => item && !tried.has(item));
+    if (!src) return finish(false);
+    tried.add(src);
     try {
-      player.src = local || content.mediaUrl(path);
+      player.src = src;
       player.play();
-    } catch {
-      failed();
+    } catch (error) {
+      next();
     }
   };
-  const failed = () => {
-    if (ticket !== playback) return;
-    if (!local) return finish(false);
-    local = "";
-    start();
-  };
   player.onEnded(() => finish(true));
-  player.onError(failed);
-  start();
+  player.onError(next);
+  const download = localAudio.pending(path);
+  if (!download) return next();
+  let started = false;
+  const begin = () => {
+    if (started) return;
+    started = true;
+    next();
+  };
+  download.then(begin);
+  setTimeout(begin, PACKAGE_WAIT);
 }
 function stop() {
   playback += 1;

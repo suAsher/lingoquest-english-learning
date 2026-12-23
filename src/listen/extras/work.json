@@ -1400,7 +1400,7 @@
      "options": [
       "打印机不能用，Raj 教 Lin 怎么办",
       "Lin 想借 Raj 的电脑",
-      "Raj 请 Lin 去吃午饭"
+      "Raj 请 Lin 去吃午饭，聊新来的同事"
      ],
      "answer": 0,
      "whyZh": "Lin 说 \"Raj, the printer is not working.\"，之后 Raj 帮她检查并教她换墨水。",
@@ -1408,7 +1408,7 @@
      "optionsEn": [
       "The printer is broken and Raj helps Lin",
       "Lin wants to borrow Raj's computer",
-      "Raj asks Lin to lunch"
+      "Raj asks Lin to lunch, and they talk about a new coworker"
      ]
     },
     {
@@ -1431,7 +1431,7 @@
      "promptZh": "墨水放在哪里？",
      "options": [
       "厨房旁边的小房间",
-      "Raj 的桌子里",
+      "Raj 桌子最下面的抽屉里",
       "前台"
      ],
      "answer": 0,
@@ -1439,7 +1439,7 @@
      "promptEn": "Where is the ink kept?",
      "optionsEn": [
       "In the small room by the kitchen",
-      "In Raj's desk",
+      "In the bottom drawer of Raj's desk",
       "At the front desk"
      ]
     },
@@ -1583,7 +1583,7 @@
      "options": [
       "有没有不收月费的卡",
       "能不能借钱",
-      "哪里可以换钱"
+      "附近哪里可以换到外国钱"
      ],
      "answer": 0,
      "whyZh": "Mark 说 \"And ask them about a card with no monthly fee.\"",
@@ -1591,7 +1591,7 @@
      "optionsEn": [
       "A card with no monthly fee",
       "Whether she can borrow money",
-      "Where to change money"
+      "Where she can change foreign money nearby"
      ]
     }
    ],
@@ -1713,12 +1713,12 @@
      "promptEn": "Why does Lin ask Raj for help?",
      "options": [
       "他住得近，而且会用工具",
-      "他是她的房东",
+      "他是她的房东，有钥匙",
       "他刚好在 Emma 家"
      ],
      "optionsEn": [
       "He lives near her and is good with tools",
-      "He is her landlord",
+      "He is her landlord and has the keys",
       "He is at Emma's house"
      ],
      "answer": 0,

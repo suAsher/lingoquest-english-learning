@@ -8,7 +8,7 @@ const json = (path) => JSON.parse(read(path));
 const content = require("../../miniprogram/lib/content");
 const unpack = require("../../miniprogram/lib/lessons");
 const drills = require("../../miniprogram/pages/drills/lesson-extras");
-const clips = require("../../miniprogram/lib/first-clips");
+const clips = require("../../miniprogram/pages/drills/first-clips");
 
 test("no network or storage is required to open any word or lesson on first launch", async () => {
   for (const name of ["words", "forms"]) {

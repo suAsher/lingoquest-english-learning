@@ -1537,7 +1537,7 @@
      "promptZh": "他们为什么不坐下一班火车？",
      "options": [
       "车很满，可能没有并排的座位",
-      "票已经卖完了",
+      "下一班的票已经全部卖完了",
       "它开得太慢了"
      ],
      "answer": 0,
@@ -1545,7 +1545,7 @@
      "promptEn": "Why don't they take the next train?",
      "optionsEn": [
       "It is full, so no seats together",
-      "The tickets are sold out",
+      "The tickets for it are sold out",
       "It goes too slowly"
      ]
     },
@@ -1561,7 +1561,7 @@
      "promptEn": "Why can't they buy tickets at first?",
      "optionsEn": [
       "The machine will not take Ben's card",
-      "The machine has no paper",
+      "The machine has no paper for tickets",
       "The line at the desk is long"
      ]
     },
@@ -1680,12 +1680,12 @@
      "options": [
       "礼物要赶上父母下周的生日",
       "空运比海运便宜",
-      "箱子太重，海运不收"
+      "箱子太重，海运公司不愿意收"
      ],
      "optionsEn": [
       "The gifts must arrive for his parents' birthdays next week",
       "Air is cheaper than sea",
-      "The box is too heavy to send by sea"
+      "The box is too heavy, and the sea company will not take it"
      ],
      "answer": 0,
      "whyZh": "陈说 \"The gifts are for their birthdays next week.\"，李女士说 \"it arrives in time\"。"

@@ -1661,12 +1661,12 @@
      "promptEn": "What is true when Wei arrives?",
      "options": [
       "他没有预约，需要等。",
-      "他预约好了时间。",
+      "他预约好了，但迟到了。",
       "店里一个人也没有。"
      ],
      "optionsEn": [
       "He has no appointment and must wait.",
-      "He has an appointment.",
+      "He has an appointment, but he is late.",
       "Nobody else is in the shop."
      ],
      "answer": 0,
@@ -1678,12 +1678,12 @@
      "options": [
       "两侧稍短，上面留长",
       "全部剪得很短",
-      "只剪后面"
+      "只剪后面，前面不要动"
      ],
      "optionsEn": [
       "A little shorter on the sides, long on top",
       "All of it very short",
-      "Only the back"
+      "Only the back, and leave the front alone"
      ],
      "answer": 0,
      "whyZh": "Wei 说 “Just a little off the sides, and keep the top long.”"
@@ -1698,7 +1698,7 @@
      ],
      "optionsEn": [
       "His hair was cut too short.",
-      "He waited too long.",
+      "He waited there for too long.",
       "It cost too much."
      ],
      "answer": 0,
@@ -1710,12 +1710,12 @@
      "options": [
       "她会慢慢剪，并用镜子给他看。",
       "她给他打折。",
-      "她请另一位同事来剪。"
+      "她请另一位更有经验的同事来剪。"
      ],
      "optionsEn": [
       "She will go slowly and show him in the mirror.",
       "She gives him a lower price.",
-      "She asks another worker to cut it."
+      "She asks another worker with more experience to cut it."
      ],
      "answer": 0,
      "whyZh": "Jo 说 “I'll go slowly and show you in the mirror.”"

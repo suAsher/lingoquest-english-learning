@@ -93,13 +93,13 @@ describe("scheduling", () => {
     expect(state.log[today]).toEqual({ n: 1, r: 1, c: 1 });
   });
 
-  it("never passes the stable stage and keeps checking it every 60 days", () => {
+  it("never passes the stable stage and keeps checking it every 120 days", () => {
     let state = createVocabState();
     state = { ...state, cards: { 9: { s: STABLE_STAGE, d: today, l: 0 } } };
     state = answer(state, 9, true, today);
     expect(state.cards[9]).toEqual({
       s: STABLE_STAGE,
-      d: addDays(today, 60),
+      d: addDays(today, 120),
       l: 0,
     });
   });
@@ -168,7 +168,7 @@ describe("scheduling", () => {
     ).toThrow();
   });
 
-  it("puts due reviews first and holds back new words on a heavy day", () => {
+  it("puts due reviews first and serves fewer new words on a heavy day", () => {
     let state = createVocabState();
     for (let rank = 1; rank <= 30; rank++)
       state = {
@@ -177,12 +177,57 @@ describe("scheduling", () => {
       };
     const short = buildSession(state, today, 5);
     expect(short.reviews).toHaveLength(20);
-    expect(short.fresh).toEqual([]);
+    expect(short.fresh).toEqual([31, 32]);
     expect(short.remainingDue).toBe(10);
     const long = buildSession(state, today, 20);
     expect(long.reviews).toHaveLength(30);
     expect(long.fresh).toHaveLength(12);
     expect(long.fresh[0]).toBe(31);
+  });
+
+  it("pauses new words only for a backlog of more than two rounds", () => {
+    const backlog = (count: number) => {
+      const state = createVocabState();
+      for (let rank = 1; rank <= count; rank++)
+        state.cards[rank] = { s: 2, d: today, l: 0 };
+      return buildSession(state, today, 10).fresh.length;
+    };
+    expect([30, 31, 80, 81].map(backlog)).toEqual([8, 3, 3, 0]);
+  });
+
+  it("does not reopen a heavy day once its reviews and new words are finished", () => {
+    let state = createVocabState();
+    for (let rank = 1; rank <= 45; rank++)
+      state.cards[rank] = { s: 2, d: today, l: 0 };
+    let introduced = 0;
+    for (let round = 0; round < 2; round++) {
+      const session = buildSession(state, today, 10);
+      for (const { rank } of session.reviews)
+        state = answer(state, rank, rank % 5 > 0, today);
+      for (const rank of session.fresh)
+        state = answer(introduce(state, rank, today), rank, true, today);
+      introduced += session.fresh.length;
+    }
+    expect(introduced).toBe(3);
+    const after = buildSession(state, today, 10);
+    expect([after.reviews, after.fresh]).toEqual([[], []]);
+  });
+
+  it("keeps some new words coming on every day of a steady eight months", () => {
+    let state = createVocabState();
+    let day = today;
+    let dry = 0;
+    for (let n = 0; n < 240; n++) {
+      const session = buildSession(state, day, 10);
+      dry += Number(!session.fresh.length);
+      session.reviews.forEach(({ rank }, i) => {
+        state = answer(state, rank, (i + n) % 10 > 0, day);
+      });
+      for (const rank of session.fresh)
+        state = answer(introduce(state, rank, day), rank, true, day);
+      day = addDays(day, 1);
+    }
+    expect(dry).toBe(0);
   });
 
   it("checks a starred word tomorrow without marking it learned or offering it twice", () => {

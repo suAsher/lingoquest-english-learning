@@ -86,7 +86,12 @@ for (let i = 1; i <= 5; i++) {
   clip(core.exampleAudioUrl(i));
 }
 const audio = header + "module.exports=" + JSON.stringify(clips) + ";\n";
-writeFileSync(resolve(out, "first-clips.js"), audio);
+// The recordings go in a subpackage. The main package only knows which clips exist.
+writeFileSync(resolve(out, "../pages/drills/first-clips.js"), audio);
+writeFileSync(
+  resolve(out, "clip-list.js"),
+  header + "module.exports=" + JSON.stringify(Object.keys(clips)) + ";\n",
+);
 console.log(
   "Packaged",
   Object.keys(data).length,

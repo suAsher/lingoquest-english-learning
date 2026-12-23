@@ -1515,7 +1515,7 @@
      "options": [
       "Ben 下周六搬家，朋友们商量怎么帮忙",
       "Ben 想买一辆新车",
-      "朋友们在计划周末旅行"
+      "朋友们在计划周末去海边玩，商量怎么走"
      ],
      "answer": 0,
      "whyZh": "Ben 说 \"I'm moving to a new apartment next Saturday.\"，其他人都在商量帮忙。",
@@ -1523,7 +1523,7 @@
      "optionsEn": [
       "Ben moves next Saturday and friends plan to help",
       "Ben wants to buy a new car",
-      "Friends are planning a weekend trip"
+      "Friends are planning a weekend trip to the sea"
      ]
     },
     {
@@ -1546,7 +1546,7 @@
      "promptZh": "Yan 打算什么时候带什么？",
      "options": [
       "星期四带一些空箱子",
-      "星期六带午饭",
+      "星期六给大家带午饭",
       "星期四带披萨"
      ],
      "answer": 0,
@@ -1554,7 +1554,7 @@
      "promptEn": "What will Yan bring, and when?",
      "optionsEn": [
       "Some empty boxes on Thursday",
-      "Lunch on Saturday",
+      "Lunch for everyone on Saturday",
       "Pizza on Thursday"
      ]
     },
@@ -1657,12 +1657,12 @@
      "options": [
       "火车晚点，她们可能赶不上音乐会",
       "她们的火车票丢了",
-      "音乐会被取消了"
+      "音乐会临时取消了，她们白跑一趟"
      ],
      "optionsEn": [
       "The train is late, and they may miss the concert",
       "They lost their train tickets",
-      "The concert is cancelled"
+      "The concert is cancelled, and they came for nothing"
      ],
      "answer": 0,
      "whyZh": "Nora 说：Our train is an hour late。Yan 说：We'll miss the beginning."
@@ -1673,12 +1673,12 @@
      "options": [
       "坐五点半的大巴",
       "改天再去",
-      "打车去"
+      "打一辆出租车去"
      ],
      "optionsEn": [
       "Take the bus at five thirty",
       "Go on another day",
-      "Take a taxi"
+      "Take a taxi to the concert"
      ],
      "answer": 0,
      "whyZh": "Mia 说：There's a bus at five thirty."
@@ -1689,12 +1689,12 @@
      "options": [
       "可以用火车票坐大巴",
       "要重新买票",
-      "票已经过期了"
+      "火车票今天已经过期了"
      ],
      "optionsEn": [
       "They can use the train tickets on the bus",
       "They must buy new tickets",
-      "The tickets have expired"
+      "The train tickets have already expired today"
      ],
      "answer": 0,
      "whyZh": "Mia 说：She says we can use our tickets on the bus."

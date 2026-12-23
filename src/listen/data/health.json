@@ -114,7 +114,7 @@
           "options": [
             "Mei 一直很累，而且两年没看过医生",
             "Mei 的脚受伤了",
-            "公司要求每个人都去体检"
+            "公司要求每个人都去体检，而且免费"
           ],
           "answer": 0,
           "whyZh": "Mei 说 “I feel tired all the time these days.”，又说 “I haven't seen one since I moved here.”。",
@@ -122,14 +122,14 @@
           "optionsEn": [
             "Mei always feels tired and hasn't seen a doctor for two years",
             "Mei hurt her foot",
-            "The company makes everyone get a check-up"
+            "The company makes everyone get a check-up and pays for it"
           ]
         },
         {
           "promptZh": "Mei 约了什么时候？",
           "options": [
             "下周二早上九点",
-            "下周二下午",
+            "下周二下午四点",
             "明天早上九点"
           ],
           "answer": 0,
@@ -137,7 +137,7 @@
           "promptEn": "When is Mei's appointment?",
           "optionsEn": [
             "Next Tuesday at nine in the morning",
-            "Next Tuesday afternoon",
+            "Next Tuesday at four in the afternoon",
             "Tomorrow at nine"
           ]
         }
@@ -352,7 +352,7 @@
           "options": [
             "多睡觉，每天活动一下",
             "马上吃药",
-            "每天跑十公里"
+            "每天跑十公里，少吃饭"
           ],
           "answer": 0,
           "whyZh": "Hart 医生说 “try to get seven or eight hours of sleep, and move a bit every day.”。",
@@ -360,7 +360,7 @@
           "optionsEn": [
             "Sleep more and move a bit every day",
             "Take medicine right away",
-            "Run ten kilometres every day"
+            "Run ten kilometres every day and eat less"
           ]
         }
       ],
@@ -561,7 +561,7 @@
           "promptZh": "Mei 有什么不舒服？",
           "options": [
             "喉咙痛，还有点咳嗽",
-            "头疼又发烧",
+            "头疼得厉害，还发着烧",
             "脚踝受伤了"
           ],
           "answer": 0,
@@ -569,7 +569,7 @@
           "promptEn": "What is wrong with Mei?",
           "optionsEn": [
             "She has a sore throat and a little cough",
-            "She has a headache and a fever",
+            "She has a bad headache and a high fever",
             "She hurt her ankle"
           ]
         },
@@ -788,7 +788,7 @@
           "promptZh": "Mei 是怎么受伤的？",
           "options": [
             "打羽毛球时落地姿势不对",
-            "下楼梯时摔倒了",
+            "下楼梯时没看清，摔倒了",
             "跑步时被绊倒了"
           ],
           "answer": 0,
@@ -796,7 +796,7 @@
           "promptEn": "How did Mei get hurt?",
           "optionsEn": [
             "She landed badly while playing badminton",
-            "She fell down the stairs",
+            "She missed a step and fell down the stairs",
             "She tripped while running"
           ]
         },
@@ -805,7 +805,7 @@
           "options": [
             "如果今晚变得更严重",
             "马上就去",
-            "下周再去"
+            "下周放假的时候再去"
           ],
           "answer": 0,
           "whyZh": "Jay 说 “If it gets worse tonight, yes. Otherwise, call Dr Hart tomorrow morning.”。",
@@ -813,7 +813,7 @@
           "optionsEn": [
             "If it gets worse tonight",
             "Right now",
-            "Next week"
+            "Next week, when she has a day off"
           ]
         }
       ],
@@ -1026,7 +1026,7 @@
           "options": [
             "至少一个月以后",
             "三天以后",
-            "两周以后"
+            "两周以后，但要戴护具"
           ],
           "answer": 0,
           "whyZh": "Hart 医生说 “Not for at least a month. Walk first, then jog, then play.”。",
@@ -1034,7 +1034,7 @@
           "optionsEn": [
             "Not for at least a month",
             "After three days",
-            "In two weeks"
+            "In two weeks, but with a support on"
           ]
         }
       ],
@@ -1250,7 +1250,7 @@
           "promptZh": "如果两周后还是睡不着，Nina 建议 Mei 怎么做？",
           "options": [
             "去跟 Hart 医生谈谈",
-            "再来药店买药",
+            "再来药店多买一些药",
             "换一张床"
           ],
           "answer": 0,
@@ -1258,7 +1258,7 @@
           "promptEn": "What should Mei do if she still can't sleep after two weeks?",
           "optionsEn": [
             "Talk to Dr Hart",
-            "Come back and buy medicine",
+            "Come back to the pharmacy and buy more medicine",
             "Buy a new bed"
           ]
         }
@@ -1461,7 +1461,7 @@
           "promptZh": "Mei 为什么开始自己带午饭？",
           "options": [
             "外卖太贵，而且油和盐太多",
-            "公司附近没有餐厅",
+            "公司附近没有餐厅，要走很远",
             "医生让她节食"
           ],
           "answer": 0,
@@ -1469,7 +1469,7 @@
           "promptEn": "Why did Mei start bringing her own lunch?",
           "optionsEn": [
             "Takeaway was expensive and had too much oil and salt",
-            "There are no restaurants near the office",
+            "There are no restaurants near the office, so it's a long walk",
             "The doctor told her to diet"
           ]
         },
@@ -1478,7 +1478,7 @@
           "options": [
             "先每周带两天饭，周日和 Mei 一起做饭",
             "完全不吃外卖",
-            "每天都自己做午饭"
+            "每天都自己做午饭，还要帮 Mei 带一份"
           ],
           "answer": 0,
           "whyZh": "Jay 说 “Two days I can probably manage.”，对周日一起做饭的提议说 “Deal.”。",
@@ -1486,7 +1486,7 @@
           "optionsEn": [
             "Try two days a week and cook with Mei on Sunday",
             "Give up takeaway completely",
-            "Cook his own lunch every day"
+            "Cook his own lunch every day and bring one for Mei"
           ]
         }
       ],
@@ -1697,7 +1697,7 @@
           "options": [
             "经理又让她接了两个新项目",
             "她要搬家了",
-            "她的脚踝又受伤了"
+            "她的脚踝又受伤了，不能上班"
           ],
           "answer": 0,
           "whyZh": "Mei 说 “my manager asked me to take on two new ones. I couldn't say no.”。",
@@ -1705,7 +1705,7 @@
           "optionsEn": [
             "Her manager gave her two new projects",
             "She has to move house",
-            "She hurt her ankle again"
+            "She hurt her ankle again and can't go to work"
           ]
         },
         {
@@ -1713,7 +1713,7 @@
           "options": [
             "说明在做的工作，问哪个任务最重要",
             "要求加薪",
-            "说她想换一个团队"
+            "说她太累了，想换到另一个团队"
           ],
           "answer": 0,
           "whyZh": "Jay 说 “Explain what you're working on and ask which task matters most.”。",
@@ -1721,7 +1721,7 @@
           "optionsEn": [
             "Explain her work and ask which task matters most",
             "Ask for a pay rise",
-            "Say she wants to change teams"
+            "Say she is tired and wants to move to another team"
           ]
         }
       ],
@@ -1928,7 +1928,7 @@
           "options": [
             "身体需要休息日，否则可能再受伤",
             "比赛已经取消了",
-            "她的脚踝还没好"
+            "她的脚踝还没好，现在完全不能跑"
           ],
           "answer": 0,
           "whyZh": "Hart 医生说 “Your body needs rest days to get stronger. Otherwise you could end up injured again.”。",
@@ -1936,7 +1936,7 @@
           "optionsEn": [
             "Her body needs rest days, or she could get injured again",
             "The race has been cancelled",
-            "Her ankle hasn't healed yet"
+            "Her ankle hasn't healed yet, so she can't run at all"
           ]
         },
         {

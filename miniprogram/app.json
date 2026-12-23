@@ -26,6 +26,12 @@
       "pages": ["index"]
     }
   ],
+  "preloadRule": {
+    "pages/today/index": {
+      "network": "all",
+      "packages": ["pages/drills"]
+    }
+  },
   "window": {
     "navigationBarBackgroundColor": "#f5f7f3",
     "navigationBarTextStyle": "black",

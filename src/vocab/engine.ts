@@ -12,7 +12,7 @@ export const CORE_SIZE = 2809;
 export const VOCAB_SIZE = 3766;
 export const STABLE_STAGE = 7;
 /** Days until the next review after reaching each stage. */
-export const STAGE_INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60] as const;
+export const STAGE_INTERVALS = [0, 1, 2, 4, 7, 15, 30, 120] as const;
 export const MAX_BOOK = 500;
 export const MAX_LOG_DAYS = 120;
 export const MAX_PLACEMENTS = 10;
@@ -77,11 +77,25 @@ export function addDays(day: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-const plan: Record<MinutesChoice, { reviews: number; fresh: number }> = {
-  5: { reviews: 20, fresh: 5 },
-  10: { reviews: 40, fresh: 8 },
-  20: { reviews: 70, fresh: 12 },
+/** `floor` is the smaller helping of new words served on a heavy review day. */
+const plan: Record<
+  MinutesChoice,
+  { reviews: number; fresh: number; floor: number }
+> = {
+  5: { reviews: 20, fresh: 5, floor: 2 },
+  10: { reviews: 40, fresh: 8, floor: 3 },
+  20: { reviews: 70, fresh: 12, floor: 5 },
 };
+
+/**
+ * New words for the whole day. Easing off before reviews reach the limit keeps them
+ * from crowding new words out; only a backlog of two full rounds pauses them.
+ */
+function freshQuota(minutes: MinutesChoice, reviewsToday: number): number {
+  const { reviews, fresh, floor } = plan[minutes];
+  if (reviewsToday > reviews * 2) return 0;
+  return reviewsToday > reviews * 0.75 ? floor : fresh;
+}
 
 /** Later stages rotate between exercise kinds so a word is never drilled one way only. */
 export function exerciseFor(rank: number, stage: number): ExerciseKind {
@@ -167,9 +181,11 @@ export function buildSession(
   }));
   const log = state.log[today];
   const startedToday = (log?.n ?? 0) + (log?.k ?? 0);
-  // A heavy review day leaves less room for new words; a finished quota adds none.
-  const room = Math.max(0, limit.fresh - startedToday);
-  const fresh = due.length > limit.reviews ? [] : nextNewRanks(state, room);
+  // Count reviews already answered today as well, so finishing them does not raise
+  // the quota and reopen a completed day. New words' own checks are left out.
+  const reviewsToday = due.length + (log?.r ?? 0) - (log?.n ?? 0);
+  const quota = freshQuota(minutes, reviewsToday);
+  const fresh = nextNewRanks(state, Math.max(0, quota - startedToday));
   return {
     reviews,
     fresh,

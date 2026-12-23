@@ -1222,7 +1222,7 @@
           "promptZh": "Jay 现在对自己做午饭是什么态度？",
           "options": [
             "他接受了，现在每周做两次",
-            "他还是每天点外卖",
+            "他还是每天点外卖，不想改变",
             "他每天都自己做饭"
           ],
           "answer": 0,
@@ -1230,7 +1230,7 @@
           "promptEn": "How does Jay feel about cooking lunch now?",
           "optionsEn": [
             "He's come round to it and cooks twice a week",
-            "He still orders takeaway every day",
+            "He still orders takeaway every day and won't change",
             "He cooks every single day"
           ]
         }

@@ -970,7 +970,7 @@
      "promptZh": "程序为什么一直停止运行？",
      "options": [
       "电脑坏了",
-      "Lin 的密码错了",
+      "Lin 的密码错了，打不开程序",
       "文件夹改了名字，找不到文件"
      ],
      "answer": 2,
@@ -978,7 +978,7 @@
      "promptEn": "Why does the program keep stopping?",
      "optionsEn": [
       "The computer is broken",
-      "Lin's password is wrong",
+      "Lin's password is wrong, so the program won't open",
       "A folder was renamed, so the file can't be found"
      ]
     },
@@ -1213,7 +1213,7 @@
     {
      "promptZh": "Mark 对这个错误的态度是什么？",
      "options": [
-      "非常生气，要扣工资",
+      "非常生气，要扣她这个月的工资",
       "假装没发生",
       "不责怪，要求下次小心并补救"
      ],
@@ -1221,7 +1221,7 @@
      "whyZh": "Mark 说 “Everyone makes mistakes. What matters is how you fix them.”。",
      "promptEn": "How does Mark feel about the mistake?",
      "optionsEn": [
-      "Very angry, will cut her pay",
+      "Very angry, and will cut her pay for this month",
       "Pretends nothing happened",
       "No blame, but be careful next time and fix it"
      ]
@@ -1433,7 +1433,7 @@
      "options": [
       "旧测试工具运行太久",
       "没有电脑",
-      "同事不帮忙"
+      "同事都很忙，没人帮忙"
      ],
      "answer": 0,
      "whyZh": "Lin 说 “the old test tool. It takes almost an hour to run.”。",
@@ -1441,7 +1441,7 @@
      "optionsEn": [
       "The old test tool takes too long",
       "She has no computer",
-      "Coworkers do not help"
+      "Her coworkers are busy and do not help"
      ]
     },
     {
@@ -1449,7 +1449,7 @@
      "options": [
       "休假回国",
       "多写测试并学习支付部分",
-      "换一个新团队"
+      "换一个新团队，学习做设计"
      ],
      "answer": 1,
      "whyZh": "Lin 说 “I want to write more tests, and learn the payment part.”。",
@@ -1457,7 +1457,7 @@
      "optionsEn": [
       "Take a holiday and go to China",
       "Write more tests and learn the payment part",
-      "Move to a new team"
+      "Move to a new team and learn to do design"
      ]
     }
    ],
@@ -1664,7 +1664,7 @@
     {
      "promptZh": "Lin 回想第一天的感受是什么？",
      "options": [
-      "很无聊",
+      "很无聊，没事可做",
       "很开心很放松",
       "很紧张，手在发抖"
      ],
@@ -1672,7 +1672,7 @@
      "whyZh": "Emma 说 “You looked so nervous.”，Lin 说 “My hands were shaking”。",
      "promptEn": "How does Lin remember her first day?",
      "optionsEn": [
-      "Very boring",
+      "Very bored, with nothing to do",
       "Very happy and relaxed",
       "Very nervous, her hands shaking"
      ]
@@ -1681,16 +1681,16 @@
      "promptZh": "这顿晚餐谁来付钱？",
      "options": [
       "公司",
-      "Lin",
-      "Raj"
+      "Lin 自己",
+      "Raj 自己"
      ],
      "answer": 0,
      "whyZh": "Mark 说 “The company is.”。",
      "promptEn": "Who pays for this dinner?",
      "optionsEn": [
       "The company",
-      "Lin",
-      "Raj"
+      "Lin herself",
+      "Raj himself"
      ]
     }
    ],
@@ -2354,12 +2354,12 @@
      "promptEn": "Why does Lin turn off her camera?",
      "options": [
       "网速慢，画面卡住",
-      "她还没有换好衣服",
+      "她还没起床，也没换好衣服",
       "摄像头坏了"
      ],
      "optionsEn": [
       "Her internet is slow and the picture freezes",
-      "She is not dressed yet",
+      "She is still in bed and is not dressed yet",
       "The camera is broken"
      ],
      "answer": 0,
@@ -2371,12 +2371,12 @@
      "options": [
       "把电脑搬到厨房，靠近路由器",
       "换了一台新电脑",
-      "打电话给 Raj"
+      "打电话给 Raj，请他过来修电脑"
      ],
      "optionsEn": [
       "She moves her laptop to the kitchen near the router",
       "She gets a new laptop",
-      "She calls Raj"
+      "She calls Raj and asks him to come and fix it"
      ],
      "answer": 0,
      "whyZh": "Lin 说：\"I'm sitting in the kitchen now.\" 路由器就在厨房里。"
@@ -2588,7 +2588,7 @@
      ],
      "optionsEn": [
       "Speak up sooner in meetings",
-      "Finish tests faster",
+      "Finish her tests much faster",
       "Write longer emails"
      ],
      "answer": 0,
@@ -2599,12 +2599,12 @@
      "promptEn": "How will Mark help Lin with the payment part?",
      "options": [
       "请 Emma 每周四和她一起工作",
-      "让 Raj 给她上课",
+      "让 Raj 每周给她上两次课",
       "给她一周的假"
      ],
      "optionsEn": [
       "Ask Emma to work with her every Thursday",
-      "Ask Raj to teach her",
+      "Ask Raj to teach her twice every week",
       "Give her a week off"
      ],
      "answer": 0,
@@ -3047,12 +3047,12 @@
      "promptEn": "What does Lin say she has learned?",
      "options": [
       "犯错没关系，求助很正常",
-      "要比别人工作得更晚",
+      "要比办公室里所有人都晚下班",
       "不要接客户电话"
      ],
      "optionsEn": [
       "Mistakes are fine, and asking for help is normal",
-      "To work later than everyone",
+      "To work later than everyone else in the office",
       "Not to answer customer calls"
      ],
      "answer": 0,

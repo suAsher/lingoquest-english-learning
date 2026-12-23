@@ -1009,13 +1009,13 @@
           "promptEn": "What is Grace's good news?",
           "options": [
             "有一家人想领养 Biscuit",
-            "收容所来了一只新狗",
-            "Hao 被选为组长"
+            "收容所来了一只很小的新狗",
+            "Hao 被选为志愿者组长"
           ],
           "optionsEn": [
             "A family wants to adopt Biscuit",
-            "A new dog has arrived at the shelter",
-            "Hao has been chosen as team leader"
+            "A very small new dog has come to the shelter",
+            "Hao has been chosen as volunteer team leader"
           ],
           "answer": 0,
           "whyZh": "Grace 说 \"A family wants to adopt Biscuit!\"。"
@@ -1150,12 +1150,12 @@
           "promptEn": "Why doesn't Margaret want two fun runs?",
           "options": [
             "她怀疑找不到两次那么多的志愿者",
-            "她觉得跑步太危险",
+            "她觉得跑步对老年人来说太危险了",
             "她秋天要出远门"
           ],
           "optionsEn": [
             "She doubts they'd find enough volunteers twice",
-            "She thinks running is dangerous",
+            "She thinks running is too dangerous for older people",
             "She will be away in autumn"
           ],
           "answer": 0,
@@ -1183,12 +1183,12 @@
           "options": [
             "配大图的简单指南",
             "饼干",
-            "活动海报"
+            "贴在路边的活动海报"
           ],
           "optionsEn": [
             "Simple guides with big pictures",
             "Biscuits",
-            "Posters for the event"
+            "Posters for the event along the road"
           ],
           "answer": 0,
           "whyZh": "Hao 说 \"I'll put together some simple guides with big pictures\"。"

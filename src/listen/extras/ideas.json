@@ -1084,7 +1084,7 @@
           "options": [
             "这周已经第三次了，花钱太多",
             "她想自己做中餐",
-            "外卖送得太慢"
+            "外卖送得太慢，每次都是凉的"
           ],
           "answer": 0,
           "whyZh": "佐伊说 \"That's the third time this week. It's costing us a fortune.\"。",
@@ -1092,7 +1092,7 @@
           "optionsEn": [
             "It's the third time this week and it costs too much",
             "She wants to cook Chinese food",
-            "Delivery is too slow"
+            "Delivery is too slow, and the food is always cold"
           ]
         },
         {
@@ -1100,7 +1100,7 @@
           "options": [
             "盐和油太多，对健康不好",
             "分量太少",
-            "塑料袋太多"
+            "塑料袋太多，对环境不好"
           ],
           "answer": 0,
           "whyZh": "阿尔琼说 \"it isn't great for our health. Most takeaway food is full of salt and oil.\"。",
@@ -1108,14 +1108,14 @@
           "optionsEn": [
             "Too much salt and oil, which is bad for health",
             "The portions are too small",
-            "There are too many plastic bags"
+            "Too many plastic bags, which is bad for nature"
           ]
         },
         {
           "promptZh": "梅芙上学时是怎么解决吃饭问题的？",
           "options": [
             "周日轮流做一大顿饭，剩下的冻起来",
-            "每天都去学校食堂吃",
+            "每天都去学校食堂吃，周末才自己做饭",
             "大家轮流请客吃外卖"
           ],
           "answer": 0,
@@ -1123,7 +1123,7 @@
           "promptEn": "How did Maeve and her friends manage meals when she was a student?",
           "optionsEn": [
             "They took turns cooking big Sunday meals and froze the rest",
-            "They ate in the canteen every day",
+            "They ate in the canteen every day and only cooked at weekends",
             "They took turns paying for takeaways"
           ]
         },
@@ -1209,7 +1209,7 @@
           "options": [
             "给佐伊发了一条语音消息",
             "买了一部新手机",
-            "去银行开了户"
+            "去银行给佐伊开了一个户头"
           ],
           "answer": 0,
           "whyZh": "佐伊说 \"My grandma just sent me a voice message!\"。",
@@ -1217,7 +1217,7 @@
           "optionsEn": [
             "Sent Zoe a voice message",
             "Bought a new phone",
-            "Opened a bank account"
+            "She went to the bank and opened an account for Zoe"
           ]
         },
         {
@@ -1225,7 +1225,7 @@
           "options": [
             "不收现金时，有些老顾客没法付款",
             "老顾客不会用菜单",
-            "网络太慢，无法付款"
+            "网络太慢，顾客排队一个小时才能付款"
           ],
           "answer": 0,
           "whyZh": "梅芙说 \"some older customers couldn't pay when we stopped taking cash for a while.\"。",
@@ -1233,7 +1233,7 @@
           "optionsEn": [
             "Some older customers couldn't pay when it stopped taking cash",
             "Older customers couldn't read the menu",
-            "The internet was too slow to pay"
+            "The internet was too slow, so people queued for an hour to pay"
           ]
         },
         {
@@ -1241,7 +1241,7 @@
           "options": [
             "不是每个人都有能力或钱使用新技术",
             "线下服务更便宜",
-            "老年人不喜欢和年轻人交流"
+            "老年人不喜欢和年轻的店员交流"
           ],
           "answer": 0,
           "whyZh": "阿尔琼说 \"Not everyone has the skills or the money for new technology.\"。",
@@ -1249,7 +1249,7 @@
           "optionsEn": [
             "Not everyone has the skills or money for new technology",
             "Offline services are cheaper",
-            "Older people don't like talking to young people"
+            "Older people don't like talking to young people who work in shops"
           ]
         },
         {

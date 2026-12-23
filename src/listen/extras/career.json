@@ -1047,12 +1047,12 @@
      "promptEn": "Why is the tablet version harder for Fiona to give up?",
      "options": [
       "温泉酒店在前台用平板",
-      "她的董事会喜欢平板",
+      "比起手机，她的董事会更喜欢平板",
       "客人只用平板订房"
      ],
      "optionsEn": [
       "Her spa hotels use tablets at reception",
-      "Her board likes tablets",
+      "Her board likes tablets more than phones",
       "Guests only book on tablets"
      ],
      "answer": 0,
@@ -1064,12 +1064,12 @@
      "options": [
       "保留旧支付模块的安全性",
       "上线日期",
-      "项目团队人太少"
+      "项目团队人太少，做不完"
      ],
      "optionsEn": [
       "Whether keeping the old payment module is safe",
       "The launch date",
-      "The team being too small"
+      "The team being too small to finish on time"
      ],
      "answer": 0,
      "whyZh": "Fiona 说 “My only real worry is the old payment module. Is it safe to keep it?”"
@@ -1079,13 +1079,13 @@
      "promptEn": "How will the test results be shared?",
      "options": [
       "Arjun 每周五发给 Fiona 的 IT 团队",
-      "Chen Yu 每月开一次会讲",
-      "只在上线后发一份报告"
+      "Chen Yu 每个月开一次会，当面讲给大家",
+      "只在上线以后写一份完整的报告"
      ],
      "optionsEn": [
       "Arjun will send them to Fiona's IT team every Friday",
-      "Chen Yu will present them once a month",
-      "One report after the launch"
+      "Chen Yu will present them at a meeting once a month",
+      "One full report after the launch"
      ],
      "answer": 0,
      "whyZh": "Chen Yu 说 “Arjun will send them every Friday”。"
@@ -1167,12 +1167,12 @@
      "promptEn": "What feature does Chen Yu want to add?",
      "options": [
       "一个简单的客人反馈表",
-      "应用内聊天",
+      "客人可以用的应用内聊天",
       "会员积分"
      ],
      "optionsEn": [
       "A simple feedback form for guests",
-      "In-app chat",
+      "In-app chat that guests can use",
       "Loyalty points"
      ],
      "answer": 0,

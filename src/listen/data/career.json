@@ -345,12 +345,12 @@
      "options": [
       "月底前拿到客户的最终需求",
       "客户多付一笔钱",
-      "推广活动改到四月"
+      "推广活动改到四月以后再开始"
      ],
      "optionsEn": [
       "The client's final requirements by the end of the month",
       "Extra money from the client",
-      "The campaign moved to April"
+      "The campaign moved to a date some time after April"
      ],
      "answer": 0,
      "whyZh": "Chen Yu 说 “provided we get your final requirements by the end of this month.”"
@@ -551,12 +551,12 @@
      "promptEn": "Why was Chen Yu late for the call?",
      "options": [
       "当地调了时间，她记错了时间",
-      "她的电脑坏了",
+      "她的电脑坏了，重启了很久",
       "她在开另一个会"
      ],
      "optionsEn": [
       "The clocks changed and she got the time wrong",
-      "Her computer broke",
+      "Her computer broke and took ages to restart",
       "She was in another meeting"
      ],
      "answer": 0,
@@ -568,12 +568,12 @@
      "options": [
       "他们从截图才知道新的登录页面",
       "测试结果很差",
-      "会议总是太长"
+      "每周的项目会议总是开得太长"
      ],
      "optionsEn": [
       "They learned about the new login screen from a screenshot",
       "The test results were bad",
-      "Meetings are always too long"
+      "The weekly project meetings always run for far too long"
      ],
      "answer": 0,
      "whyZh": "Fiona 说团队总是最后知道，“They only found out about it from a screenshot.”"
@@ -774,12 +774,12 @@
      "promptEn": "What is the main problem Chen Yu talks about?",
      "options": [
       "报告晚交了，而且没有提前告诉她",
-      "报告里的数据有错误",
+      "报告里的数据有错误，要全部重做",
       "报告写得太短了"
      ],
      "optionsEn": [
       "It was late and Arjun didn't warn her",
-      "The data in it was wrong",
+      "The data in it was wrong and had to be redone",
       "It was too short"
      ],
      "answer": 0,
@@ -791,12 +791,12 @@
      "options": [
       "一觉得可能延误就提前告诉她",
       "每天加班完成工作",
-      "只交完全完成的工作"
+      "只交完全完成的工作，不提前说"
      ],
      "optionsEn": [
       "Tell her early if something might slip",
       "Work late every day",
-      "Only hand in finished work"
+      "Only hand in work that is fully finished"
      ],
      "answer": 0,
      "whyZh": "她说 “could you give me a heads-up as soon as you think something might slip?”"
@@ -1001,12 +1001,12 @@
      "promptEn": "What bad news does Helen bring?",
      "options": [
       "预算被削减了百分之二十",
-      "客户要取消项目",
+      "客户下个月要取消项目",
       "上线时间提前了"
      ],
      "optionsEn": [
       "The budget has been cut by twenty percent",
-      "The client wants to cancel the project",
+      "The client will cancel the project next month",
       "The launch date has moved earlier"
      ],
      "answer": 0,
@@ -1017,12 +1017,12 @@
      "promptEn": "What does Arjun suggest?",
      "options": [
       "保留旧的支付模块，只做整理",
-      "砍掉会员积分功能",
+      "砍掉会员积分功能，以后再做",
       "多招两个开发人员"
      ],
      "optionsEn": [
       "Keep the old payment module and clean it up",
-      "Drop the loyalty points",
+      "Drop the loyalty points and add them later",
       "Hire two more developers"
      ],
      "answer": 0,
@@ -1224,7 +1224,7 @@
      ],
      "optionsEn": [
       "They went up by thirty-five percent",
-      "They fell by twelve percent",
+      "They fell by about twelve percent",
       "They stayed about the same"
      ],
      "answer": 0,
@@ -1235,12 +1235,12 @@
      "promptEn": "How does Chen Yu respond to Helen's tough question?",
      "options": [
       "说出推测，并承诺周五前核对数据后答复",
-      "说取消量不重要",
+      "说取消量不重要，然后马上换了个话题",
       "请 Arjun 来回答"
      ],
      "optionsEn": [
       "She gives a theory and promises to check the data by Friday",
-      "She says cancellations don't matter",
+      "She says cancellations don't matter and changes the subject",
       "She asks Arjun to answer"
      ],
      "answer": 0,
@@ -1443,12 +1443,12 @@
      "options": [
       "应用宕机了三小时，而且没人通知她",
       "新应用的设计不好看",
-      "项目超了预算"
+      "项目超了预算，而且还要再加人"
      ],
      "optionsEn": [
       "The app was down for three hours and nobody told her",
       "The new app doesn't look good",
-      "The project went over budget"
+      "The project went over budget and still needs more people"
      ],
      "answer": 0,
      "whyZh": "Fiona 说 “The app was down for three hours”，还说 “why nobody called me”。"
@@ -1459,12 +1459,12 @@
      "options": [
       "周五和周末不再发布更新",
       "每天晚上都发布更新",
-      "只在周六发布更新"
+      "只在周六上午发布更新"
      ],
      "optionsEn": [
       "No updates on Fridays or weekends",
       "Updates every night",
-      "Updates only on Saturdays"
+      "Updates only on Saturday mornings"
      ],
      "answer": 0,
      "whyZh": "Chen Yu 说 “from now on there'll be no updates on Fridays or weekends.”"
@@ -1691,12 +1691,12 @@
      "options": [
       "旁听明年的规划会议，积累业务经验",
       "马上加薪",
-      "调到另一个团队"
+      "调到另一个团队，专门负责海外客户"
      ],
      "optionsEn": [
       "To join next year's planning meetings and learn the business side",
       "A pay rise right away",
-      "A move to another team"
+      "A move to another team that looks only after overseas clients"
      ],
      "answer": 0,
      "whyZh": "她说 “Would it be possible to join the planning meetings for next year, even just as an observer?”"
@@ -1901,12 +1901,12 @@
      "promptEn": "Why does Chen Yu want to change jobs?",
      "options": [
       "她想从一开始就塑造产品，而不只是交付",
-      "她和 Helen 关系不好",
+      "她和 Helen 关系不好，不想再一起共事",
       "她想要更少的出差"
      ],
      "optionsEn": [
       "She wants to shape a product from the start, not just deliver it",
-      "She doesn't get on with Helen",
+      "She doesn't get on with Helen and wants to work for someone else",
       "She wants to travel less"
      ],
      "answer": 0,
@@ -1917,12 +1917,12 @@
      "promptEn": "What does Chen Yu say is her biggest weakness?",
      "options": [
       "容易自己揽太多事",
-      "不喜欢出差",
+      "不喜欢为工作出差",
       "不擅长和客户沟通"
      ],
      "optionsEn": [
       "She tends to take on too much herself",
-      "She doesn't like travelling",
+      "She doesn't like travelling for work",
       "She isn't good with clients"
      ],
      "answer": 0,
@@ -2129,12 +2129,12 @@
      "options": [
       "Chen Yu 离职前把工作交接给 Arjun 并道别",
       "Arjun 第一天入职",
-      "Helen 宣布项目取消"
+      "Helen 宣布项目取消，给大家重新分配工作"
      ],
      "optionsEn": [
       "Chen Yu hands over her work to Arjun and says goodbye",
       "It's Arjun's first day",
-      "Helen cancels the project"
+      "Helen cancels the project and gives everyone new work"
      ],
      "answer": 0,
      "whyZh": "Chen Yu 说 “this is the last item on the handover list”，最后大家互相道别。"

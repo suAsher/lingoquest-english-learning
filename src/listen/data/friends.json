@@ -324,7 +324,7 @@
     {
      "promptZh": "Nora 对 Yan 提出了什么邀请？",
      "options": [
-      "请她吃饭",
+      "请她周末去家里吃饭",
       "请她去画展",
       "请她去家里学吉他"
      ],
@@ -332,7 +332,7 @@
      "whyZh": "Nora 说：Come to my house. I can teach you.",
      "promptEn": "What does Nora ask Yan to do?",
      "optionsEn": [
-      "Have dinner with her",
+      "She invites her to dinner at home this weekend",
       "Go to an art show",
       "Learn guitar at her home"
      ]
@@ -740,7 +740,7 @@
      "options": [
       "在树下一边等一边聊天",
       "马上回家",
-      "继续往山上走"
+      "继续往山上走，到山顶再休息"
      ],
      "answer": 0,
      "whyZh": "Nora 说去大树下，Mia 说：We can wait here and talk.",
@@ -748,7 +748,7 @@
      "optionsEn": [
       "Wait under a tree and talk",
       "Go home at once",
-      "Keep walking up the hill"
+      "Keep walking up and rest at the top"
      ]
     }
    ],
@@ -941,7 +941,7 @@
     {
      "promptZh": "赢下一轮的条件是什么？",
      "options": [
-      "先把牌全部出完",
+      "比别人先把牌全部出完",
       "抽到最大的牌",
       "手里有三张一样的牌"
      ],
@@ -949,7 +949,7 @@
      "whyZh": "Yan 说：If you get three cards that match, you win the round.",
      "promptEn": "What do you need to win a round?",
      "optionsEn": [
-      "Play all your cards first",
+      "Play all your cards before the others do",
       "Get the biggest card",
       "Have three cards that are the same"
      ]
@@ -1164,7 +1164,7 @@
      "options": [
       "Nora 的生日其实在下周六",
       "蛋糕被人吃掉了",
-      "Nora 没有来"
+      "Nora 有事，最后没有来"
      ],
      "answer": 0,
      "whyZh": "Nora 说：my birthday is next Saturday.",
@@ -1172,14 +1172,14 @@
      "optionsEn": [
       "Nora's birthday is actually next Saturday",
       "Someone ate the cake",
-      "Nora did not come"
+      "Nora was busy and did not come in the end"
      ]
     },
     {
      "promptZh": "最后大家决定怎么做？",
      "options": [
       "把蛋糕扔掉",
-      "以后再也不庆祝",
+      "把蛋糕扔掉，以后不再办派对",
       "现在吃蛋糕，下周再办派对"
      ],
      "answer": 2,
@@ -1187,7 +1187,7 @@
      "promptEn": "What do they decide to do in the end?",
      "optionsEn": [
       "Throw the cake away",
-      "Never celebrate again",
+      "Throw the cake away and have no more parties",
       "Eat cake now, have a party next week"
      ]
     }
@@ -1840,12 +1840,12 @@
      "promptEn": "Why does Nora feel sick at the start?",
      "options": [
       "她的第一次画展马上要开幕了",
-      "她昨晚没有睡好",
+      "她昨晚一直在画画，没有睡好",
       "她不喜欢自己的画"
      ],
      "optionsEn": [
       "Her first show is about to open",
-      "She did not sleep well last night",
+      "She was painting all night and did not sleep well",
       "She does not like her paintings"
      ],
      "answer": 0,
@@ -1857,12 +1857,12 @@
      "options": [
       "一位女士买下了 Nora 的一幅画",
       "Ben 把画弄坏了",
-      "Nora 决定不开画展了"
+      "Nora 决定不开画展，提前回家了"
      ],
      "optionsEn": [
       "A woman buys one of Nora's paintings",
       "Ben breaks a painting",
-      "Nora decides to close the show"
+      "Nora decided to close the show and went home early"
      ],
      "answer": 0,
      "whyZh": "Nora 说：She bought it! My very first sale!"
@@ -2069,12 +2069,12 @@
      "options": [
       "米饭烧焦了，汤里把盐放成了糖",
       "菜不够吃，大家来晚了",
-      "锅坏了，汤洒了"
+      "锅突然坏了，汤也洒了一地"
      ],
      "optionsEn": [
       "The rice burns and the soup has sugar",
       "There is not enough food and people are late",
-      "The pot breaks and the soup spills"
+      "The pot broke, and the soup went all over the floor"
      ],
      "answer": 0,
      "whyZh": "Ben 说 I forgot to turn down the heat，Yan 说 I think I added sugar!"
@@ -2303,12 +2303,12 @@
      "options": [
       "她看到 Ben 在群里说她什么都自己决定",
       "Ben 忘了她的生日",
-      "Ben 没来参加聚会"
+      "Ben 答应了要来，最后却没参加聚会"
      ],
      "optionsEn": [
       "She saw Ben's message saying she decides everything",
       "Ben forgot her birthday",
-      "Ben did not come to the meeting"
+      "Ben said he would come but did not come to the meeting"
      ],
      "answer": 0,
      "whyZh": "Nora 提到那条消息：Mia always decides everything，Yan 说 she's upset。"
@@ -2533,12 +2533,12 @@
      "options": [
       "Leo 声音很小，别人听不清",
       "Leo 不会说英语",
-      "Leo 不想和大家说话"
+      "Leo 心情不好，不想和大家说话"
      ],
      "optionsEn": [
       "Leo is so quiet that others cannot hear",
       "Leo cannot speak English",
-      "Leo does not want to talk to anyone"
+      "Leo is in a bad mood and does not want to talk"
      ],
      "answer": 0,
      "whyZh": "Ben 说：I didn't hear him，Yan 回答：he's very quiet。"
@@ -2548,12 +2548,12 @@
      "promptEn": "What role does Yan have in this story?",
      "options": [
       "她帮助新人，教他玩游戏",
-      "她第一次参加聚会",
+      "她第一次参加聚会，谁也不认识",
       "她负责准备零食"
      ],
      "optionsEn": [
       "She helps the new person and teaches him the game",
-      "She joins the group for the first time",
+      "She joins the group for the first time and knows nobody",
       "She prepares the snacks"
      ],
      "answer": 0,
@@ -2774,12 +2774,12 @@
      "options": [
       "感谢大家耐心等她、不笑话她",
       "她要离开小组",
-      "她想让大家多做饭"
+      "她想让大家多做饭，少出去吃"
      ],
      "optionsEn": [
       "She thanks everyone for being patient and kind",
       "She is leaving the group",
-      "She wants everyone to cook more"
+      "She wants everyone to cook more and eat out less"
      ],
      "answer": 0,
      "whyZh": "Yan 说：You waited for me, and you never laughed at my mistakes. 还说 Thank you for being my friends。"
@@ -2989,12 +2989,12 @@
      "options": [
       "策划一次大的露营旅行",
       "搬到新城市",
-      "办一次画展"
+      "在新的画廊办一次画展"
      ],
      "optionsEn": [
       "Plan a big camping trip",
       "Move to a new city",
-      "Have an art show"
+      "Have an art show in a new gallery"
      ],
      "answer": 0,
      "whyZh": "Mia 说：Next year, I'm going to plan a big camping trip."
@@ -3004,12 +3004,12 @@
      "promptEn": "What does Ben promise for next year?",
      "options": [
       "至少周六十点前起床",
-      "每周都去徒步",
+      "每周末都和大家去徒步",
       "不再睡觉"
      ],
      "optionsEn": [
       "To get up before ten, at least on Saturdays",
-      "To go hiking every week",
+      "To go hiking with everyone every weekend",
       "To stop sleeping"
      ],
      "answer": 0,

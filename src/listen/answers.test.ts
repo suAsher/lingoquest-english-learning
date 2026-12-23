@@ -9,6 +9,34 @@ import {
   recordCheck,
   removeWordReviews,
 } from "./state";
+import type { ListenExtras, ListenStory } from "./types";
+
+describe("listening questions", () => {
+  it("cannot be answered by picking the longest option", () => {
+    const stories = import.meta.glob<ListenStory>("./data/*.json", {
+      eager: true,
+      import: "default",
+    });
+    const extras = import.meta.glob<ListenExtras>("./extras/*.json", {
+      eager: true,
+      import: "default",
+    });
+    const questions = [
+      ...Object.values(stories).flatMap((story) => story.episodes),
+      ...Object.values(extras).flatMap((extra) => extra.checks),
+    ].flatMap((part) => part.questions);
+    expect(questions).toHaveLength(312);
+    for (const key of ["options", "optionsEn"] as const) {
+      const longest = questions.filter((question) => {
+        const lengths = (question[key] ?? []).map((option) => option.length);
+        const [answer] = lengths.splice(question.answer, 1);
+        return answer > Math.max(...lengths);
+      });
+      // Three options, so chance is one in three.
+      expect(longest.length / questions.length, key).toBeLessThan(0.4);
+    }
+  });
+});
 
 describe("compareToReference", () => {
   it("expands contractions but keeps negation, roles, word order and amounts", () => {

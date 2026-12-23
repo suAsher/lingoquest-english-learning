@@ -357,12 +357,12 @@
           "promptEn": "What is true about Biscuit?",
           "options": [
             "它平时怕生，但好像喜欢 Hao",
-            "它是收容所里最大的狗",
+            "它是收容所里个头最大的狗",
             "它昨天才来到收容所"
           ],
           "optionsEn": [
             "He is usually shy, but he seems to like Hao",
-            "He is the biggest dog at the shelter",
+            "He is the biggest dog in the whole shelter",
             "He only arrived yesterday"
           ],
           "answer": 0,
@@ -793,12 +793,12 @@
           "promptEn": "Why is Hao so fast at sorting?",
           "options": [
             "他妈妈开小店，他做过很多次",
-            "他以前在食物银行工作过",
+            "他以前在老家的食物银行工作过",
             "他个子高，够得着架子"
           ],
           "optionsEn": [
             "His mum runs a shop, so he has done it many times",
-            "He used to work at a food bank",
+            "He used to work at a food bank in his home city",
             "He is tall and can reach the shelves"
           ],
           "answer": 0,
@@ -988,12 +988,12 @@
           "promptEn": "What is Hao worried about before story time?",
           "options": [
             "孩子们听不懂他的口音",
-            "孩子们不喜欢小熊",
+            "孩子们不喜欢小熊的故事",
             "没有孩子来"
           ],
           "optionsEn": [
             "The children can't understand his accent",
-            "The children don't like bears",
+            "The children don't like stories about bears",
             "No children will come"
           ],
           "answer": 0,
@@ -1004,12 +1004,12 @@
           "promptEn": "What did Hao teach the children?",
           "options": [
             "用中文说“你好”",
-            "一首中文歌",
+            "一首关于小熊的中文歌",
             "怎么画小熊"
           ],
           "optionsEn": [
             "How to say \"ni hao\" in Chinese",
-            "A Chinese song",
+            "A Chinese song about a little bear",
             "How to draw a bear"
           ],
           "answer": 0,
@@ -1429,12 +1429,12 @@
           "promptEn": "Who does Margaret want to video call?",
           "options": [
             "她的女儿和外孙",
-            "她的妹妹",
+            "她的妹妹和侄子",
             "她以前的同事"
           ],
           "optionsEn": [
             "Her daughter and grandson",
-            "Her sister",
+            "Her sister and her nephew",
             "Her old coworkers"
           ],
           "answer": 0,
@@ -1661,12 +1661,12 @@
           "promptEn": "What does Hao say the shop will get in return?",
           "options": [
             "店名会出现在海报上，约三百名跑者能看到",
-            "店铺可以免费参加比赛",
+            "店铺可以免费派人参加比赛，还能拿到奖牌",
             "志愿者会去店里帮忙"
           ],
           "optionsEn": [
             "Its name on the posters, seen by about 300 runners",
-            "A free place in the race",
+            "A free place in the race and a medal for the shop",
             "Volunteers will help in the shop"
           ],
           "answer": 0,
@@ -1879,12 +1879,12 @@
           "options": [
             "对大多数人和带小孩的家庭来说太长了",
             "河边的风景不好看",
-            "那天河边要施工"
+            "那天河边要施工，跑步的人过不去"
           ],
           "optionsEn": [
             "It's too long for most people and families with children",
             "The river is not pretty",
-            "There is building work by the river that day"
+            "There is building work by the river, so runners can't get past"
           ],
           "answer": 0,
           "whyZh": "Margaret 说 \"ten kilometres is far too long for most of us\"，又问 \"What about families with small children?\"。"
@@ -1894,12 +1894,12 @@
           "promptEn": "What does Hao suggest?",
           "options": [
             "设两条路线：十公里跑步和两公里步行",
-            "把比赛改成五公里",
+            "把比赛改成五公里，并且多收一点报名费",
             "把活动推迟到明年"
           ],
           "optionsEn": [
             "Two routes: a 10 km run and a 2 km walk",
-            "Make the race five kilometres",
+            "Make the race five kilometres and raise the entry fee",
             "Move the event to next year"
           ],
           "answer": 0,

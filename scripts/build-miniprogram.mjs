@@ -1,6 +1,12 @@
 /** Bundles the web app's own learning rules for the mini program, so both write identical records. */
 import { build } from "esbuild";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { roleplayScenarios } from "../src/roleplay/scenarios.ts";
@@ -84,3 +90,28 @@ process.stdout.write(
 );
 
 await import("./build-mini-lessons.mjs");
+
+// WeChat refuses a main package over 2 MiB. Source sizes track its own figure closely,
+// so stop here while there is still room rather than when an upload fails.
+const app = resolve(root, "miniprogram");
+const { subPackages } = JSON.parse(
+  readFileSync(resolve(app, "app.json"), "utf8"),
+);
+const separate = subPackages.map((item) => resolve(app, item.root));
+const sizeOf = (path) =>
+  separate.includes(path)
+    ? 0
+    : statSync(path).isDirectory()
+      ? readdirSync(path).reduce(
+          (sum, name) => sum + sizeOf(resolve(path, name)),
+          0,
+        )
+      : statSync(path).size;
+const mainBytes = sizeOf(app);
+if (mainBytes > 1_900_000)
+  throw new Error(
+    `Mini program main package is ${mainBytes} bytes; move content into a subpackage.`,
+  );
+process.stdout.write(
+  `Mini program main package: ${(mainBytes / 1024).toFixed(0)} KB.\n`,
+);
