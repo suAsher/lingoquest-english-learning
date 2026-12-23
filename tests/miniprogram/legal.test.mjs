@@ -77,3 +77,12 @@ for (const doc of ["privacy", "terms"]) {
     }
   });
 }
+
+test("terms and privacy say where AI conversation is offered", async () => {
+  const { text: terms } = await open("terms", "");
+  assert.ok(terms.includes("微信小程序正式版目前不提供这项功能"));
+  assert.ok(terms.includes("AI 生成"));
+  const { text: privacy } = await open("privacy", "");
+  assert.ok(privacy.includes("仅在你使用 AI 口语对话时收集"));
+  assert.ok(privacy.includes("DeepSeek"));
+});
