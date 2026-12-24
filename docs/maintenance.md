@@ -11,7 +11,7 @@
 | 源码 | 0.28.8 在协议和隐私政策中写明小程序正式版不提供 AI 对话，功能同 0.28.7。 | `npm run check:project` 检查 7 处版本、4 个项目技能入口及工作区。 |
 | GitHub | [main](https://github.com/suAsher/lingoquest-english-learning/tree/main) 与 [开发分支](https://github.com/suAsher/lingoquest-english-learning/tree/feat/ai-roleplay-coach) 独立核对。 | `npm run check:project -- --remote` 只读查询 origin。双分支均有本地引用、4 个分支提交都等于 HEAD 且工作区干净才通过。新克隆可能只建了一个本地分支。 |
 | 网页与 API | [12 月 23 日已部署 0.28.8](deployment.md)。网站备案和主域名切换已完成。 | 小程序 AI 开关于 12 月 23 日打开，供体验成员使用。**提审正式版前必须关闭**，个人主体没有「深度合成」类目。 |
-| 微信版本 | 12 月 23 日上传开发版 0.28.8。 | 未切换体验版、提审或正式发布。按[复验清单](../miniprogram/README.md)复测真机。 |
+| 微信版本 | 12 月 23 日上传开发版 0.28.8，12 月 24 日管理员确认已选为体验版。 | 未提审，未正式发布。按[复验清单](../miniprogram/README.md)复测真机。 |
 | 备案与审核 | 12 月 19 日管理员反馈小程序已补件重提、审核中。 | 单独核对后台结果、[服务类目](miniprogram-category.md)与[隐私指引](miniprogram-privacy.md)，网站备案号不能代替小程序备案。 |
 
 进度以本页[待办](#待办)为主，另看 [GitHub Issues](https://github.com/suAsher/lingoquest-english-learning/issues) 和 PR。公开反馈区只接受一般问题。仓库外的本机报告、备份、凭据和临时二维码不随分支同步。出现新证据时补日期、验证环境、完成项和限制，实际发版另记[部署记录](deployment.md)。
