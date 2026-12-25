@@ -24,7 +24,11 @@ test("a first visit, a reload, a script and tomorrow's role reversal", async ({
   await page.getByRole("button", { name: "看看一种说法" }).click();
   await page.screenshot({ path: info.outputPath("starter.png") });
   await page.getByRole("button", { name: "我已练过，查看小结" }).click();
-  await page.getByRole("button", { name: "改成我的讲稿" }).click();
+  // With an answer of one's own, the summary offers it beside the sample.
+  await expect(
+    page.getByRole("button", { name: "用我的回答写讲稿" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "看范文，写讲稿" }).click();
   await expect(page.getByLabel("英文原稿")).toHaveValue(
     /Thanks for showing me around/,
   );
