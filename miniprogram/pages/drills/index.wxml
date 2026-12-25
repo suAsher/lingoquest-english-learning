@@ -13,7 +13,7 @@
       <textarea wx:else class="input answer" maxlength="1000" value="{{text}}" bindinput="input" placeholder="{{kind === 'dictation' ? '按顺序写出缺少的词' : '先开口说，再输入英文或用键盘语音输入'}}" />
       <view wx:if="{{unfinished}}" class="notice">{{unfinished}}</view>
       <button class="btn" disabled="{{!ready}}" bindtap="submit">核对</button>
-      <button class="btn ghost" bindtap="reveal">没想出来，先看参考</button>
+      <button class="btn ghost" disabled="{{board && ready}}" bindtap="reveal">没想出来，先看参考</button>
     </block>
     <block wx:else>
       <view wx:if="{{text}}" class="prompt">{{text}}</view>

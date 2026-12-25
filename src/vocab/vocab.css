@@ -201,13 +201,30 @@
   padding-left: 20px;
   line-height: 1.9;
 }
-.vocab-built,
+.vocab-row,
 .vocab-bank {
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   gap: 8px;
+}
+.vocab-built,
+.vocab-bank {
   min-height: 48px;
   margin: 10px 0;
+}
+.vocab-built {
+  display: grid;
+}
+.vocab-built .vocab-row {
+  grid-area: 1 / 1;
+}
+.vocab-row.is-ghost {
+  visibility: hidden;
+}
+.vocab-studio .vocab-token.is-used,
+.vocab-token.is-used {
+  opacity: 0.25;
 }
 .vocab-built {
   border-bottom: 2px solid var(--lq-line);

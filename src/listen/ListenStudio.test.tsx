@@ -441,18 +441,51 @@ describe("ListenStudio", () => {
     const listen = applyListenEvent(undefined, { type: "review", ...retry });
     render(<Harness listen={listen} />);
     fireEvent.click(screen.getByRole("button", { name: /复述这一集/ }));
-    fireEvent.change(await screen.findByLabelText("你的复述"), {
+    const box = await screen.findByLabelText("你的复述");
+    // Prompt words alone are not a retelling, and the box stays open.
+    fireEvent.change(box, { target: { value: "first day nervous boss" } });
+    fireEvent.click(screen.getByRole("button", { name: "核对" }));
+    expect(screen.getByText(/现在还只是提示词/)).toBeTruthy();
+    fireEvent.change(box, {
       target: {
         value:
           "Lin starts a new job. A colleague gives her a tour. Then she sees her boss.",
       },
     });
     fireEvent.click(screen.getByRole("button", { name: "核对" }));
-    expect(screen.getByText(/复述可以换词/)).toBeTruthy();
+    expect(screen.getByText(/对照故事自查/)).toBeTruthy();
     expect(screen.queryByText(/用到关键词|没用到/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "我说出来了" }));
     expect(latest.listen!.episodes[id].reviews).toBeUndefined();
     expect(latest.listen!.episodes[id].speak).toBeNull();
+  });
+
+  it("follows a discussion episode with questions that are never stored", async () => {
+    const id = "ideas-1";
+    let listen = applyListenEvent(undefined, {
+      type: "blind",
+      id,
+      plays: 1,
+      answered: 2,
+      correct: 2,
+      day: localDate(),
+    } as Parameters<typeof applyListenEvent>[1]);
+    listen = applyListenEvent(listen, { type: "step", id, step: "summary" });
+    render(<Harness listen={listen} initialEpisode={id} />);
+    fireEvent.click(await screen.findByRole("button", { name: /追问/ }));
+    const before = JSON.stringify(latest.listen);
+    fireEvent.click(screen.getByRole("button", { name: "想不起来，看原话" }));
+    expect(screen.getByText(/heating every flat all day/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "下一个追问" }));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "I think nurses can't, because they touch patients." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "看看还缺什么" }));
+    expect(screen.getByText(/✓ 观点.*✓ 理由.*○ 例子/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "下一个追问" }));
+    fireEvent.click(screen.getByRole("button", { name: "完成追问" }));
+    expect(screen.getByRole("button", { name: /追问/ })).toBeTruthy();
+    expect(JSON.stringify(latest.listen)).toBe(before);
   });
 
   it("walks an episode: blind listening, study, dictation, shadowing, summary", async () => {

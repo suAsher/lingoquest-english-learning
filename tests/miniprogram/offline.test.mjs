@@ -27,7 +27,7 @@ function listenThrough(t, ep) {
 function page(name) {
   let definition;
   globalThis.Page = (value) => { definition = value; };
-  const file = require.resolve("../../miniprogram/pages/" + name + "/index.js");
+  const file = require.resolve("../../miniprogram/pages/" + (name.includes("/") ? name : name + "/index") + ".js");
   delete require.cache[file];
   require(file);
   return { ...definition, data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } };
@@ -531,6 +531,49 @@ test("a half sentence stays open and a different wording is saved only as the le
   assert.equal(saved().reviews.length, 2);
   assert.equal(d.tally.firstTry, 1);
   d.onUnload();
+  ep.onUnload();
+});
+
+test("a retelling of prompt words asks for sentences, and follow-up questions store nothing", async (t) => {
+  const { progress, remote } = fixture(t);
+  const ep = page("episode");
+  await ep.onLoad({ id: "ideas-1" });
+  listenThrough(t, ep);
+  ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: question.answer })));
+  await ep.submit();
+  await ep.toStudy();
+  const d = page("drills");
+  await d.onLoad({ id: "ideas-1", kind: "speak" });
+  while (d.data.index + 1 < d.data.total) {
+    d.reveal();
+    d.next(event({ ok: "0" }));
+  }
+  d.input(input(d.data.card.keywords.join(" ")));
+  d.submit();
+  assert.equal(d.data.result, null);
+  assert.match(d.data.unfinished, /提示词/);
+  d.input(input("Tom works from home. He saves two hours. They agree a mix is best."));
+  d.submit();
+  assert.match(d.data.result.message, /对照故事自查/);
+  d.onUnload();
+  await progress.retry();
+  const before = JSON.stringify(remote().progress);
+  ep.discuss();
+  const talk = page("drills/discuss");
+  await talk.onLoad({ id: "ideas-1" });
+  assert.equal(talk.data.error, "");
+  assert.match(talk.data.evidence.en, /heating every flat/);
+  talk.reveal();
+  talk.next();
+  talk.input(input("I think nurses can't, because they touch patients."));
+  talk.submit();
+  assert.deepEqual(talk.data.check.parts.map((p) => p.found), [true, true, false]);
+  talk.next();
+  talk.next();
+  assert.equal(talk.data.done, true);
+  await progress.retry();
+  assert.equal(JSON.stringify(remote().progress), before);
+  talk.onUnload();
   ep.onUnload();
 });
 

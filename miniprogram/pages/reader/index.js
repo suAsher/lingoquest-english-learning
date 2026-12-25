@@ -49,7 +49,7 @@ Page({
       paragraphs: passage.checkSegments.map((group) =>
         group.map((i) => passage.sentences[i].en).join(" ")),
       failedLine: -1,
-      next: titles.find((p) => p.id !== id && !entries[p.id]) || null,
+      next: titles.find((p) => p.id === core.nextPassage(this.record.reader, id)?.id) || null,
       quietDay: choices && !entry.checks.length && !entry.quietDays?.length &&
         core.localDate(new Date(entry.openedAt)) === day ? day : "",
       step,

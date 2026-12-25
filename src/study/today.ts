@@ -11,7 +11,7 @@ import {
   reviewPreview,
 } from "../vocab/engine";
 import type { MinutesChoice } from "../vocab/types";
-import { starterLesson } from "./starter";
+import { scenes, starterLesson } from "./starter";
 
 const kinds = {
   blind: "盲听",
@@ -41,6 +41,8 @@ export function studyToday(
   record: Progress,
   today: string,
   minutes: MinutesChoice,
+  /** The series a new learner chose. It only decides the very first warm-up. */
+  goal?: string,
 ) {
   const state = record.vocab ?? createVocabState();
   const plan = buildSession(state, today, minutes);
@@ -61,7 +63,11 @@ export function studyToday(
     (e) => e.done === today,
   );
   const reading = readerToday(record.reader, today);
-  const starter = starterLesson(record.starter, today);
+  const chosen =
+    !record.starter && scenes.some((scene) => scene.id === goal)
+      ? goal
+      : undefined;
+  const starter = starterLesson(record.starter, today, chosen);
   const reviews = listenReviews(record.listen, "9999-12-31").map((r) =>
     reviewDetails(r, today),
   );

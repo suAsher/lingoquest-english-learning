@@ -108,7 +108,10 @@ export type PlacementAnswer = boolean | null;
 const wordsPerPart = PLACEMENT_PER_BAND * vocabBands.length;
 export const placementTotal =
   2 * wordsPerPart + placementListening.length + placementSentences.length;
+/** Questions that need no sound: words by eye and sentences to arrange. */
+export const placementTextTotal = wordsPerPart + placementSentences.length;
 const phases = ["sound", "sight", "listening", "sentences"] as const;
+const textFirst = ["sight", "sentences", "sound", "listening"] as const;
 
 export interface PlacementDraft {
   seed: number;
@@ -119,6 +122,27 @@ export interface PlacementDraft {
   listening: PlacementAnswer[];
   sentences: boolean[];
   built: number[];
+  /** Started where sound could not be played: the listening half waits. */
+  order?: "text";
+  /** The learner has chosen to go on with the listening half. */
+  audio?: boolean;
+}
+
+/** Only the reading half is answered. Listening is untested, not failed. */
+export const readingOnly = (draft: PlacementDraft) =>
+  draft.order === "text" && !draft.sound.length && !draft.audio;
+
+/** How the entry to the level test should describe a saved draft. */
+export function placementLabel(draft: PlacementDraft | null): string {
+  if (!draft) return `选做定级 · ${placementTotal} 题约 8 分钟，可先做文字题`;
+  const answered = draftAnswered(draft);
+  if (draft.order === "text" && answered === placementTextTotal)
+    return draft.audio
+      ? `补测听力 · ${placementTotal - placementTextTotal} 题`
+      : "查看文字部分的结果";
+  if (answered === placementTotal) return "查看定级结果";
+  const total = readingOnly(draft) ? placementTextTotal : placementTotal;
+  return `继续定级 · ${answered}/${total}`;
 }
 
 export const draftAnswered = (draft: PlacementDraft) =>
@@ -132,19 +156,21 @@ export function loadDraftAnswers(value: unknown): PlacementDraft | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as PlacementDraft;
   if (!Number.isSafeInteger(raw.seed)) return null;
-  const lengths = [
-    wordsPerPart,
-    wordsPerPart,
-    placementListening.length,
-    placementSentences.length,
-  ];
+  const lengths = {
+    sound: wordsPerPart,
+    sight: wordsPerPart,
+    listening: placementListening.length,
+    sentences: placementSentences.length,
+  };
+  const order = raw.order === "text" ? textFirst : phases;
+  const audio = raw.order === "text" && raw.audio === true;
   let phase: PlacementDraft["phase"] = "result";
   let index = 0;
-  for (const [part, name] of phases.entries()) {
+  for (const name of order) {
     const answers = raw[name];
     if (
       !Array.isArray(answers) ||
-      answers.length > lengths[part] ||
+      answers.length > lengths[name] ||
       answers.some(
         (answer) =>
           typeof answer !== "boolean" &&
@@ -153,7 +179,14 @@ export function loadDraftAnswers(value: unknown): PlacementDraft | null {
     )
       return null;
     if (phase !== "result" && answers.length) return null;
-    if (phase === "result" && answers.length < lengths[part]) {
+    if (phase === "result" && answers.length < lengths[name]) {
+      // The reading half ends in its own result until listening is chosen.
+      const waits =
+        raw.order === "text" && name === "sound" && !answers.length && !audio;
+      if (waits)
+        return raw.listening?.length || raw.built?.length
+          ? null
+          : textResult(raw);
       phase = name;
       index = answers.length;
     }
@@ -170,8 +203,35 @@ export function loadDraftAnswers(value: unknown): PlacementDraft | null {
   )
     return null;
   const { seed, sound, sight, listening, sentences } = raw;
-  return { seed, phase, index, sound, sight, listening, sentences, built };
+  return {
+    seed,
+    phase,
+    index,
+    sound,
+    sight,
+    listening,
+    sentences,
+    built,
+    ...(raw.order === "text" ? { order: "text" as const } : {}),
+    ...(audio ? { audio } : {}),
+  };
 }
+
+const textResult = ({
+  seed,
+  sight,
+  sentences,
+}: PlacementDraft): PlacementDraft => ({
+  seed,
+  phase: "result",
+  index: 0,
+  sound: [],
+  sight,
+  listening: [],
+  sentences,
+  built: [],
+  order: "text",
+});
 
 export const placementDraftKey = (accountId?: string) =>
   accountId

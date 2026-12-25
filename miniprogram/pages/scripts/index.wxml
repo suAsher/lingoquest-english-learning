@@ -15,6 +15,7 @@
   </view>
   <view class="card" wx:elif="{{view==='edit'}}">
     <view class="h2">准备自己的讲稿</view>
+    <view wx:if="{{sample}}" class="notice">这是示例。里面的人名、日期和承诺都不是你的，请改成自己的再保存。</view>
     <input class="input" placeholder="讲稿标题" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
     <textarea class="input" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" data-field="text" bindinput="input" disabled="{{busy}}"/>
     <view class="note">改动正文后从头练习。{{cloud?'保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。':'讲稿只保存在本机。'}}</view>

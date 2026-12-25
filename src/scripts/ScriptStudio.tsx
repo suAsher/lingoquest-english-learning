@@ -27,12 +27,15 @@ const marked = (
 export default function ScriptStudio({
   profileId,
   initialScene,
+  initialText,
   api,
   suspended = false,
   notify,
 }: {
   profileId: string;
   initialScene?: string;
+  /** The learner's own words. Without them the scene's sample opens. */
+  initialText?: string;
   api?: ApiCall;
   suspended?: boolean;
   notify: (message: string) => void;
@@ -50,12 +53,12 @@ export default function ScriptStudio({
     ) {
       started.current = true;
       studio.importInput({
-        text: scene.text,
+        text: initialText || scene.text,
         title: scene.title,
         study: emptyStudy(),
       });
     }
-  }, [initialScene, studio, suspended]);
+  }, [initialScene, initialText, studio, suspended]);
   const [deleting, setDeleting] = useState(false),
     [draftDelete, setDraftDelete] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);

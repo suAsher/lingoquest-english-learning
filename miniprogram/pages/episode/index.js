@@ -12,7 +12,7 @@ const wordsIn = (line) => line.split(/([A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z
 Page({
   data: {
     loading: true, error: "", step: "blind", episode: null, lines: [], questions: [],
-    interrupted: false, plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, showZh: false,
+    interrupted: false, plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, guessed: 0, discuss: false, showZh: false,
     storyTitle: "", review: null, favorite: false, completed: false, report: null, action: "",
   },
   async onLoad(query) {
@@ -45,6 +45,8 @@ Page({
       const draft = !review && !resume ? readDraft(this.draftKey) : null;
       const seed = (draft && draft.seed) || 1 + (Date.now() % 9973);
       this.seed = seed;
+      // Questions answered before any sound played. A lucky guess is not listening.
+      this.early = new Set(draft ? draft.early : []);
       const questions = episode.questions.map((question, qi) => ({
         prompt: question.promptZh,
         why: question.whyZh,
@@ -64,6 +66,7 @@ Page({
         loading: false, storyTitle: story.titleZh, bundled: this.id === "work-1", completed, favorite: Boolean(entry && entry.favorite),
         episode: { titleZh: episode.titleZh, titleEn: episode.titleEn, scene: episode.sceneZh, level: episode.level },
         lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh, parts: wordsIn(line.en) })),
+        discuss: !review && Boolean(core.discussionFor(this.id)),
         scene, wordLine: review && review.kind === "word" ? episode.lines[review.line] || null : null,
         questions: review ? (review.kind === "blind" ? [questions[review.index]] : []) : questions,
         answered: questions.filter((question) => question.picked >= 0).length,
@@ -98,6 +101,9 @@ Page({
   retry() {
     return progress.retry(this.store);
   },
+  discuss() {
+    wx.navigateTo({ url: "/pages/drills/discuss?id=" + this.id });
+  },
   reader() {
     wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.scene.reader });
   },
@@ -128,14 +134,18 @@ Page({
       const next = reviews.slice().sort((a, b) => a.due.localeCompare(b.due))[0];
       const today = progress.today();
       const when = !next ? "" : next.due <= today ? "今天" : next.due === core.addDays(today, 1) ? "明天" : next.due;
-      const more = listenCard(this.store.id, saved.listen);
-      this.setData({ report: { stats, count: reviews.length, next: next || null, when, more } });
+      // Follow this course first. Something left half-heard elsewhere stays one tap away.
+      const paused = listenCard(this.store.id, saved.listen);
+      const following = core.nextInStory(saved.listen, this.id);
+      const more = following ? listenCard(this.store.id, saved.listen, following) : paused;
+      const other = more && paused && paused.started && paused.id !== more.id ? paused : null;
+      this.setData({ report: { stats, count: reviews.length, next: next || null, when, more, other } });
     } catch (error) {
       if (!this.unloaded) this.setData({ error: error.message });
     }
   },
-  nextEpisode() {
-    const more = this.data.report?.more;
+  nextEpisode(event) {
+    const more = event?.currentTarget.dataset.other ? this.data.report?.other : this.data.report?.more;
     if (!more || more.id === this.id || this.data.step !== "summary") return;
     // A bundled detour can be stacked directly above the interrupted page.
     const stack = typeof getCurrentPages === "function" ? getCurrentPages() : [];
@@ -241,6 +251,8 @@ Page({
     const questions = this.data.questions;
     if (!questions[q] || !questions[q].options.some((option) => option.index === Number(o))) return;
     questions[q].picked = Number(o);
+    const { plays, playing, resumeFrom } = this.data;
+    this.early[!plays && playing < 0 && resumeFrom < 0 ? "add" : "delete"](Number(q));
     this.setData({ questions, answered: questions.filter((question) => question.picked >= 0).length });
     this.saveDraft();
   },
@@ -249,7 +261,7 @@ Page({
     if (review || submitted || !["blind", "text"].includes(step)) return;
     try {
       wx.setStorageSync(this.draftKey, {
-        picks: questions.map((question) => question.picked), line: resumeFrom, plays, seed: this.seed,
+        picks: questions.map((question) => question.picked), line: resumeFrom, plays, seed: this.seed, early: [...this.early],
       });
       if (this.data.draftError) this.setData({ draftError: false });
     } catch (error) {
@@ -273,7 +285,8 @@ Page({
         option.state = option.index === question.answer ? "right" : option.index === question.picked ? "wrong" : "";
       });
     });
-    this.setData({ questions, submitted: true, correct, resumeFrom: -1, interrupted: false, error: "" });
+    const guessed = review ? 0 : questions.filter((question, i) => this.early.has(i) && question.picked === question.answer).length;
+    this.setData({ questions, submitted: true, correct, guessed, resumeFrom: -1, interrupted: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     if (!review) {
       const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);

@@ -14,6 +14,8 @@ import {
   buildSession,
   createVocabState,
   distractors,
+  needsContext,
+  sameSense,
   dueRanks,
   exerciseFor,
   introduce,
@@ -26,11 +28,14 @@ import {
 import {
   PLACEMENT_PER_BAND,
   loadDraftAnswers,
+  placementLabel,
   placementListening,
   placementSentences,
+  readingOnly,
   samplePlacement,
   scorePlacement,
   sentenceTokens,
+  type PlacementDraft,
 } from "./placement-model";
 import { parseVocabState, recordPlacement } from "./state";
 import type { VocabTuple } from "./types";
@@ -325,6 +330,25 @@ describe("scheduling", () => {
     }
   });
 
+  it("never offers a second gloss that also fits, for any word", () => {
+    const gloss = (item: number) => data[item - 1][2] as string;
+    expect(sameSense("在…里；在…期间", "在（地点/时间）")).toBe(true);
+    expect(sameSense("在…里；在…期间", "一；一个")).toBe(false);
+    expect(sameSense("大的", "小的")).toBe(false);
+    for (let rank = 1; rank <= data.length; rank++) {
+      const picks = distractors(rank, 42, gloss, gloss);
+      if (
+        picks.length !== 3 ||
+        picks.some((p) => sameSense(gloss(rank), gloss(p)))
+      )
+        throw new Error(
+          `${data[rank - 1][0]}: ${picks.map(gloss).join(" / ")}`,
+        );
+    }
+    expect(needsContext("in")).toBe(true);
+    expect(needsContext("nervous")).toBe(false);
+  });
+
   it("counts band progress and caps the word book", () => {
     let state = createVocabState();
     state = {
@@ -468,5 +492,59 @@ describe("saved state", () => {
     ).toThrow();
     expect(broken((v) => (v.book = [3, 3]))).toThrow();
     expect(broken((v) => (v.list = "other"))).toThrow();
+  });
+});
+
+describe("the level test without sound", () => {
+  const start = { seed: 7, sound: [], sight: [], listening: [], sentences: [] };
+  const answered = (draft: PlacementDraft, name: "sight" | "sentences") => ({
+    ...draft,
+    [name]: Array(name === "sight" ? 24 : 6).fill(true),
+  });
+  it("asks for words and sentences first and gives a reading result", () => {
+    let draft = loadDraftAnswers({ ...start, order: "text" })!;
+    expect(draft.phase).toBe("sight");
+    draft = loadDraftAnswers(answered(draft, "sight"))!;
+    expect([draft.phase, draft.index]).toEqual(["sentences", 0]);
+    draft = loadDraftAnswers(answered(draft, "sentences"))!;
+    expect(draft.phase).toBe("result");
+    expect(readingOnly(draft)).toBe(true);
+    expect(placementLabel(draft)).toBe("查看文字部分的结果");
+    const result = scorePlacement({
+      ...draft,
+      sample: samplePlacement(draft.seed),
+      at: "2026-12-26T00:00:00.000Z",
+    });
+    // Untested listening is recorded as no answers, never as wrong ones.
+    expect(result.listening).toEqual({ answered: 0, correct: 0 });
+    expect(result.seen).toBeGreaterThan(2000);
+  });
+  it("adds the listening half later and then matches a full test", () => {
+    const reading = loadDraftAnswers({
+      ...start,
+      order: "text",
+      audio: true,
+      sight: Array(24).fill(true),
+      sentences: Array(6).fill(true),
+    })!;
+    expect([reading.phase, reading.index]).toEqual(["sound", 0]);
+    expect(placementLabel(reading)).toBe("补测听力 · 28 题");
+    const full = loadDraftAnswers({
+      ...reading,
+      sound: Array(24).fill(null),
+      listening: Array(4).fill(false),
+    })!;
+    expect(full.phase).toBe("result");
+    expect(readingOnly(full)).toBe(false);
+    expect(placementLabel(full)).toBe("查看定级结果");
+  });
+  it("rejects answers out of order in either mode", () => {
+    expect(loadDraftAnswers({ ...start, sight: [true] })).toBeNull();
+    expect(
+      loadDraftAnswers({ ...start, order: "text", sentences: [true] }),
+    ).toBeNull();
+    expect(
+      loadDraftAnswers({ ...start, order: "text", sound: [true] }),
+    ).toBeNull();
   });
 });

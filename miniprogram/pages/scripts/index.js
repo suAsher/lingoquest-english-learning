@@ -6,6 +6,13 @@ const readGuest = () => {
   if (!Array.isArray(rows)) throw new Error("本机讲稿无法读取，原稿已保留。");
   return rows.map(core.parseScriptDocument);
 };
+const decode = (value) => {
+  try {
+    return decodeURIComponent(value || "").trim();
+  } catch {
+    return String(value).trim();
+  }
+};
 Page({
   data: {
     view: "list",
@@ -16,7 +23,7 @@ Page({
     draft: false,
     guestItems: null,
   },
-  async onLoad({ scene } = {}) {
+  async onLoad({ scene, mine } = {}) {
     const { token, user } = api.session();
     this.token = token;
     this.owner = token && user && user.id;
@@ -27,12 +34,16 @@ Page({
       draft: Boolean(wx.getStorageSync(this.key)),
     });
     const lesson = core.scenes.find((s) => s.id === scene);
-    if (lesson && !this.data.draft)
+    if (lesson && !this.data.draft) {
+      // Nothing is stored until the learner edits or saves.
+      const own = decode(mine);
       this.edit({
         title: lesson.title,
-        text: lesson.text,
+        text: own || lesson.text,
         study: core.emptyStudy(),
       });
+      this.setData({ sample: !own });
+    }
     if (lesson && this.data.draft)
       this.setData({ error: "本机有未保存的讲稿，请先恢复或丢弃草稿。" });
     await this.load();
@@ -83,6 +94,7 @@ Page({
       view: "edit",
       title: item.title,
       text: item.text,
+      sample: false,
       error: "",
     });
   },

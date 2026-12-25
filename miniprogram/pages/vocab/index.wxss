@@ -11,6 +11,7 @@
 .usage { border-top: 2rpx solid var(--line); padding: 24rpx 0 12rpx; }
 .zh { font-size: 34rpx; margin: 20rpx 0; }
 .example { font-size: 30rpx; margin: 20rpx 0 6rpx; color: var(--ink); }
+.keyword { font-weight: 700; color: var(--primary); }
 .listen { margin: 28rpx 0; font-size: 34rpx; color: var(--primary); }
 .answer { margin-top: 24rpx; font-weight: 600; }
 .hit { color: var(--ok); }

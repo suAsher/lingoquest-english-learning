@@ -67,7 +67,7 @@ Page({
     this.play(this.data.result ? this.data.card.sample : this.data.card.clip);
   },
   toggleToken(event) {
-    if (this.data.result) return;
+    if (this.data.result || event.currentTarget.dataset.used) return;
     const id = Number(event.currentTarget.dataset.id);
     const ids = this.data.board.built.map((t) => t.id);
     const built = ids.includes(id) ? ids.filter((token) => token !== id) : [...ids, id];
@@ -83,7 +83,7 @@ Page({
     this.check(this.data.text.trim());
   },
   reveal() {
-    if (!this.data.result) this.check("");
+    if (!this.data.result && !(this.data.board && this.data.ready)) this.check("");
   },
   check(text) {
     const { card, kind } = this.data;

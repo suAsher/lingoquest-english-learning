@@ -6,9 +6,35 @@ import {
 import { lineAudioUrl } from "../listen/catalog";
 import { findPassage } from "../reader/content";
 import { addDays } from "../vocab/engine";
+import type { Route } from "./directions";
+
+export interface Scene {
+  id: string;
+  title: string;
+  line: number;
+  phrase: string;
+  word: string;
+  rank: number;
+  meaning: string;
+  question: string;
+  options: string[];
+  answer: number;
+  cue: string;
+  model: string;
+  hint: string;
+  swap: string;
+  reply: string;
+  tip: string;
+  reader: string;
+  /** A sample to imitate. Its dates and promises are not the learner's. */
+  text: string;
+  /** Directions with one right order, for the answer and for the swapped role. */
+  route?: Route;
+  swapRoute?: Route;
+}
 
 // References are checked against the published media and vocabulary in starter.test.ts.
-export const scenes = [
+export const scenes: Scene[] = [
   {
     id: "work",
     title: "第一天见同事",
@@ -38,6 +64,8 @@ export const scenes = [
     rank: 1072,
     meaning: "径直向前",
     question: "去 5 号登机口应怎么走？",
+    route: { steps: ["straight", "left"], gate: 5 },
+    swapRoute: { steps: ["straight", "right"], gate: 7 },
     options: ["先左转再直走", "直走再左转", "一直向右走"],
     answer: 1,
     cue: "你赶着登机，重复一遍走法，向工作人员确认。",

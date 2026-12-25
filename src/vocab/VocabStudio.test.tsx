@@ -81,9 +81,22 @@ function playThrough(miss?: string) {
       fireEvent.click(learn);
       continue;
     }
-    const word = document.querySelector(
-      ".vocab-card h2[lang=en]",
-    )!.textContent!;
+    const heading = document.querySelector(".vocab-card h2[lang=en]");
+    if (!heading) {
+      // A missed grammar word comes back as a blank in its own example.
+      const text = document.querySelector(".vocab-example p")!.textContent!;
+      const tuple = words.find(
+        (item) =>
+          text.includes("＿＿＿") &&
+          item[3].replace(new RegExp(`\\b${item[4]}\\b`), "＿＿＿") === text,
+      )!;
+      fireEvent.click(
+        screen.getByRole("button", { name: tuple[4].toLowerCase() }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: /下一个/ }));
+      continue;
+    }
+    const word = heading.textContent!;
     if (word === miss && !missed) {
       missed = true;
       fireEvent.click(screen.getByRole("button", { name: "不认识" }));
@@ -216,6 +229,45 @@ describe("VocabStudio", () => {
     });
     expect(latest.vocab!.startRank).toBe(2001);
     expect(screen.queryByText("先花 8 分钟定级")).toBeNull();
+  });
+
+  it("tests reading first without sound and keeps the listening half for later", async () => {
+    render(<Harness startPlacement />);
+    fireEvent.click(await screen.findByRole("button", { name: "先做文字题" }));
+    expect(screen.getByText("第 1 / 30 题")).toBeTruthy();
+    for (let i = 0; i < 24; i++)
+      fireEvent.click(screen.getByRole("button", { name: "不认识" }));
+    for (let i = 0; i < 6; i++)
+      fireEvent.click(screen.getByRole("button", { name: "不会，跳过" }));
+    expect(screen.getByText(/听力还没有测/)).toBeTruthy();
+    expect(screen.queryByText("听一段话")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "按这个结果开始" }));
+    await screen.findByRole("button", { name: "学这个词" });
+    expect(latest.vocab!.placements[0].listening).toEqual({
+      answered: 0,
+      correct: 0,
+    });
+    expect(loadPlacementDraft()).toMatchObject({ phase: "sound", audio: true });
+    cleanup();
+    render(<Harness vocab={latest.vocab} />);
+    fireEvent.click(await screen.findByRole("button", { name: "开始补测" }));
+    expect(screen.getByText("第 31 / 58 题")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "没听出来" })).toBeTruthy();
+  });
+
+  it("shows a grammar word in its sentence and retries it as a blank", async () => {
+    render(<Harness vocab={placed} startPractice />);
+    fireEvent.click(await screen.findByRole("button", { name: "学这个词" }));
+    while (screen.queryByRole("button", { name: "我已经会了" }))
+      fireEvent.click(screen.getByRole("button", { name: "我已经会了" }));
+    const example = document.querySelector(".vocab-example")!;
+    expect(example.querySelector("strong")!.textContent!.toLowerCase()).toBe(
+      "the",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "不认识" }));
+    fireEvent.click(screen.getByRole("button", { name: "记住了，下一个" }));
+    expect(screen.getByLabelText("听句填词").textContent).toContain("＿＿＿");
+    expect(screen.getByRole("button", { name: "the" })).toBeTruthy();
   });
 
   it("turns a later review into listening and arranging the example sentence", async () => {

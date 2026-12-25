@@ -300,7 +300,7 @@ test("pauses and resumes the 58-question test including a sentence in progress",
   const skip = () => page.pickPlacement(event({ id: -1 }));
   skip();
   page.pausePlacement();
-  assert.match(page.data.placementLabel, /已答 1\/58/);
+  assert.match(page.data.placementLabel, /继续定级 · 1\/58/);
   await page.start();
   page.openPlacement();
   assert.equal(page.data.placement.number, 2);
@@ -609,4 +609,62 @@ test("Today offers to finish a correction before opening the actual recap", asyn
   assert.equal(today.data.vocabAction, "看小结");
   assert.equal(today.data.vocabDetail, "新学 1 个 · 自评已会 4 个");
   today.onUnload();
+});
+
+test("without sound the level test gives a reading result, then adds listening later", async (t) => {
+  const { page, cache } = await setup(t);
+  page.openPlacement();
+  page.beginPlacement(event({ order: "text" }));
+  assert.equal(page.data.placement.phase, "sight");
+  assert.equal(page.data.placement.total, 30);
+  const plays = wx.plays;
+  for (let i = 0; i < 24; i++) page.pickPlacement(event({ id: i < 6 ? page.sample.sight[i] : -1 }));
+  for (let i = 0; i < 6; i++) page.pickPlacement(event({ id: -1 }));
+  assert.equal(page.data.placement.reading, true);
+  assert.equal(page.data.placement.result.startRank, 301);
+  assert.equal(wx.plays, plays, "no sound may be needed");
+  await page.applyPlacement();
+  assert.equal(page.data.current.rank, 301);
+  assert.equal(page.data.placementLabel, "补测听力 · 28 题");
+  page.openPlacement();
+  assert.equal(page.data.placement.phase, "sound");
+  assert.equal(page.data.placement.number, 31);
+  for (let i = 0; i < 28; i++) {
+    page.setData({ heard: true });
+    page.pickPlacement(event({ id: -1 }));
+  }
+  assert.equal(page.data.placement.reading, false);
+  await page.applyPlacement();
+  assert.equal(cache.has(core.placementDraftKey()), false);
+  const { progress: saved } = await progress.load();
+  assert.deepEqual(saved.vocab.placements.map((p) => p.listening.answered), [0, 4]);
+});
+
+test("grammar words are asked in their example, retried as a blank, and known words offer a test", async (t) => {
+  const { page } = await setup(t);
+  page.learn(event({ known: "0" }));
+  for (let i = 0; i < 4; i++) page.learn(event({ known: "1" }));
+  assert.equal(page.data.easy, true);
+  const card = page.data.current;
+  assert.equal(card.word.word, "the");
+  assert.equal(card.context.filter((part) => part.hit).length, 1);
+  assert.equal(card.context.map((part) => part.text).join(""), card.word.example);
+  page.pick(event({ rank: -1 }));
+  page.next(event({}));
+  assert.equal(page.data.current.retry, true);
+  assert.equal(page.data.current.showWord, false);
+  assert.match(page.data.current.sentence, /_____/);
+  assert.ok(page.data.current.options.some((option) => option.text === "the"));
+  page.skipAhead();
+  assert.equal(page.data.easy, false);
+  assert.equal(page.data.placement.phase, "sight");
+});
+
+test("a used word keeps its slot and cannot be tapped by accident", () => {
+  const { sentenceBoard } = require("../../miniprogram/pages/vocab/board");
+  const empty = sentenceBoard("My name is Lin.", 3);
+  const one = sentenceBoard("My name is Lin.", 3, [empty.slots[0].id]);
+  assert.deepEqual(one.slots.map((s) => s.id), empty.slots.map((s) => s.id));
+  assert.deepEqual(one.slots.map((s) => s.used), [true, false, false, false]);
+  assert.equal(one.bank.length, 3);
 });

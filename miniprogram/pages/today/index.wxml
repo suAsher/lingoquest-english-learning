@@ -14,6 +14,14 @@
         </view>
         <image class="fox" src="/assets/fox.png" mode="aspectFit" aria-hidden="true"/>
       </view>
+      <view wx:if="{{askGoal}}" class="card goals">
+        <view class="h2">先选个起点</view>
+        <view class="muted">最想练哪种场景？听力会从对应的课程开始，以后随时能换。</view>
+        <view class="chips"><view wx:for="{{goals}}" wx:key="id" class="goal" data-id="{{item.id}}" bindtap="chooseGoal" aria-role="button">{{item.label}}</view></view>
+        <view class="muted">学过一些英语？先测一测，背词就不用从 the 开始。</view>
+        <button class="btn secondary" bindtap="placement">测一测水平 · 可先做文字题</button>
+        <button class="btn ghost" data-id="skip" bindtap="chooseGoal">不用，按顺序学</button>
+      </view>
       <view class="row header">
         <view class="h2">今日三项</view>
         <view class="row progress"><text class="muted">{{finished ? '已完成 ' + finished + ' / 3' : '任选一项开始'}}</text>
@@ -63,7 +71,7 @@
       </view>
       <view class="card extras">
         <button wx:if="{{!highlight}}" class="extra" bindtap="starter">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
-        <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="extra" bindtap="placement">{{draft === total ? '查看定级结果' : draft !== null ? '继续定级 · ' + draft + '/' + total : '选做定级 · ' + total + ' 题约 8 分钟'}}</button>
+        <button wx:if="{{draft !== null || (!placed && !vocab.done && !askGoal)}}" class="extra" bindtap="placement">{{placementLabel}}</button>
         <button class="extra" bindtap="scripts">我的讲稿</button>
       </view>
     </block>

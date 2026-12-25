@@ -94,6 +94,7 @@ export default function StudyPages({
     return (
       <ScriptStudio
         initialScene={launch?.script}
+        initialText={launch?.scriptText}
         key={profileId}
         profileId={profileId}
         api={scriptsApi}

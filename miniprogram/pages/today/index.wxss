@@ -29,3 +29,7 @@ button::after{border:none}
 .meter {display:flex;gap:6rpx}
 .meter view {width:33rpx;height:10rpx;border-radius:6rpx;background:#d5e2db}
 .meter .filled {background:var(--primary)}
+.goals {margin-top:24rpx;margin-bottom:0}
+.goals .h2 {margin-bottom:8rpx}
+.chips {display:flex;flex-wrap:wrap;gap:16rpx;margin:20rpx 0 24rpx}
+.goal {padding:16rpx 26rpx;border-radius:36rpx;background:var(--primary-soft);color:var(--primary);font-size:27rpx;font-weight:600}

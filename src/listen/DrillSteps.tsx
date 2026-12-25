@@ -7,6 +7,7 @@ import SentenceBuilder from "../vocab/SentenceBuilder";
 import {
   answerTokens,
   checkPattern,
+  checkRetelling,
   isPersonalQuestion,
   keywordCoverage,
 } from "./answers";
@@ -503,7 +504,11 @@ export function SpeakStep({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
+  const [unfinished, setUnfinished] = useState("");
   const submit = (keywords: string[]) => (text: string) => {
+    const retold = retelling && text ? checkRetelling(keywords, text) : null;
+    if (retold?.incomplete) return setUnfinished(retold.message);
+    setUnfinished("");
     const check = keywordCoverage(keywords, text, same);
     if (text) tally.current.answers += 1;
     tally.current.keywordHits += check.hit.length;
@@ -609,6 +614,7 @@ export function SpeakStep({
         label={retelling ? "你的复述" : "你的回答"}
         rows={retelling ? 5 : 2}
         disabled={answer !== null}
+        notice={unfinished}
         sessionKey={`${sessionKey}:q${index}`}
         notify={notify}
         onBeforeSpeech={onStop}
@@ -623,7 +629,7 @@ export function SpeakStep({
               : personal
                 ? "这是开放题。说出自己的想法就好，可以和示例完全不同。"
                 : retelling
-                  ? "复述可以换词。对照故事，看看人物、主要事件和结果有没有说清楚。"
+                  ? checkRetelling(keywords, answer.text).message
                   : "对照参考，检查有没有答到问题的重点。不同说法也可以。"}
           </p>
           {answer.text && !personal && answer.hit.length > 0 && (

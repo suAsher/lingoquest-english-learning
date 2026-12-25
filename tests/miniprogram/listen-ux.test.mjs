@@ -152,6 +152,47 @@ test("leaving at sentence seven, returning and finishing counts as one complete 
   third.onUnload();
 });
 
+test("answers chosen before any sound are pointed out, and changing one after listening clears it", async (t) => {
+  const { advance } = setup(t);
+  const ep = page("episode");
+  await ep.onLoad({ id: "ideas-1" });
+  const right = (q) => ep.pick(event({ q, o: ep.data.questions[q].answer }));
+  right(0);
+  right(1);
+  ep.onUnload();
+  const again = page("episode");
+  await again.onLoad({ id: "ideas-1" });
+  again.playAll();
+  again.data.lines.forEach(advance);
+  again.pick(event({ q: 1, o: again.data.questions[1].answer }));
+  await again.submit();
+  assert.equal(again.data.correct, 2);
+  assert.equal(again.data.guessed, 1);
+  assert.equal(again.data.discuss, true);
+  again.onUnload();
+});
+
+test("a new learner's purpose picks the first course only until something is started", async (t) => {
+  setup(t);
+  const today = page("today");
+  await today.refresh();
+  assert.equal(today.data.askGoal, true);
+  await today.chooseGoal(event({ id: "nowhere" }));
+  assert.equal(today.data.askGoal, true);
+  await today.chooseGoal(event({ id: "trip" }));
+  assert.equal(today.data.askGoal, false);
+  assert.equal(today.data.listen.id, "trip-1");
+  assert.equal(today.data.starter.id, "trip");
+  const ep = page("episode");
+  await ep.onLoad({ id: "career-1" });
+  ep.pick(event({ q: 0, o: 0 }));
+  ep.onUnload();
+  await today.refresh();
+  assert.equal(today.data.listen.id, "career-1");
+  assert.equal(today.data.askGoal, false);
+  today.onUnload();
+});
+
 test("choices saved by 0.28.8 still open, and a damaged draft starts over", async (t) => {
   setup(t);
   wx.setStorageSync("lq.blind.guest." + id, [2, -1]);
@@ -251,6 +292,8 @@ test("resume prioritizes this account's latest work and never reads unrelated dr
   wx.getStorageSync = (key) => { reads.push(key); return read(key); };
   wx.getStorageInfoSync = () => ({ keys });
   assert.equal(nextListenId(owner), "work-1");
+  // Before any episode only the chosen purpose is looked up, never another draft.
+  assert.deepEqual(reads.splice(0), ["lq.goal.sam"]);
   blind("work-2");
   apply({ type: "done", id: "work-2", day: "2026-12-12" });
   blind("work-3");
@@ -356,7 +399,7 @@ test("after an interruption the offline transcript is optional, unscored, and pr
   ep.onUnload();
 });
 
-test("episode recap links to the same outstanding draft as the home page, without nesting pages", async (t) => {
+test("episode recap follows the same course and keeps the paused draft of another one close", async (t) => {
   const { advance, routes } = setup(t);
   const other = page("episode");
   await other.onLoad({ id: "trip-1" });
@@ -371,8 +414,9 @@ test("episode recap links to the same outstanding draft as the home page, withou
   await ep.toStudy();
   await ep.finish();
   await ep.refreshReport();
-  assert.equal(ep.data.report.more.id, "trip-1");
-  assert.equal(ep.data.report.more.action, "继续听");
+  assert.equal(ep.data.report.more.id, "work-3");
+  assert.equal(ep.data.report.other.id, "trip-1");
+  assert.equal(ep.data.report.other.action, "继续听");
   const today = page("today");
   await today.refresh();
   assert.equal(today.data.listen.id, "trip-1");
@@ -381,8 +425,10 @@ test("episode recap links to the same outstanding draft as the home page, withou
   assert.deepEqual(routes, ["/pages/episode/index?id=trip-1"]);
   const redirects = [];
   wx.redirectTo = ({ url }) => redirects.push(url);
-  ep.nextEpisode();
+  ep.nextEpisode(event({ other: "1" }));
   assert.deepEqual(redirects, routes);
+  ep.nextEpisode(event({}));
+  assert.equal(redirects.at(-1), "/pages/episode/index?id=work-3");
   ep.onUnload();
   today.onUnload();
 });

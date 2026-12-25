@@ -164,6 +164,16 @@ test("full-text reading preserves every sentence, translation and question witho
   assert.equal(today().finished, 0);
 });
 
+test("the next text stays at the same level before moving on", async (t) => {
+  const { open } = setup(t);
+  const stage = (id) => core.findPassage(id).stage;
+  const page = await open({ id: "project-update" });
+  assert.equal(stage("project-update"), "connected");
+  assert.equal(stage(page.data.next.id), "connected");
+  const first = await open({ id });
+  assert.equal(stage(first.data.next.id), stage(id));
+});
+
 test("wrong answers stay in the review list after another text, and are corrected on their own", async (t) => {
   // From the 2026-12-25 experience report: 0/2 on one text, then 2/2 on a later one.
   const { open, entry, nextDay, today } = setup(t);

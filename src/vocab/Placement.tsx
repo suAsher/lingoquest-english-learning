@@ -8,6 +8,8 @@ import {
   savePlacementDraft,
   placementListening,
   placementSentences,
+  placementTextTotal,
+  placementTotal,
   samplePlacement,
   scorePlacement,
   sentenceTokens,
@@ -15,6 +17,7 @@ import {
   type PlacementDraft,
 } from "./placement-model";
 import type { PlacementResult, VocabWord } from "./types";
+import WordBoard from "./WordBoard";
 
 type Phase = "intro" | PlacementDraft["phase"];
 
@@ -42,6 +45,9 @@ export default function Placement({
     return saved?.seed === seed ? saved : null;
   });
   const [phase, setPhase] = useState<Phase>(draft?.phase ?? "intro");
+  /** "text": reading first, with listening left untested until it can be played. */
+  const [order, setOrder] = useState(draft?.order);
+  const [audio, setAudio] = useState(Boolean(draft?.audio));
   const [index, setIndex] = useState(draft?.index ?? 0);
   const [sound, setSound] = useState<PlacementAnswer[]>(draft?.sound ?? []);
   const [sight, setSight] = useState<PlacementAnswer[]>(draft?.sight ?? []);
@@ -76,11 +82,8 @@ export default function Placement({
     [phase, sample, sound, sight, listening, sentences],
   );
 
-  const total =
-    sample.sound.length +
-    sample.sight.length +
-    placementListening.length +
-    placementSentences.length;
+  const reading = order === "text" && !audio;
+  const total = reading ? placementTextTotal : placementTotal;
   const done =
     sound.length + sight.length + listening.length + sentences.length;
 
@@ -93,7 +96,12 @@ export default function Placement({
   const word = rank ? words[rank - 1] : undefined;
   const options = useMemo(() => {
     if (!rank) return [];
-    const others = distractors(rank, seed, (item) => words[item - 1].zh);
+    const others = distractors(
+      rank,
+      seed,
+      (item) => words[item - 1].zh,
+      (item) => words[item - 1].zh,
+    );
     return shuffled([rank, ...others], seed + rank);
   }, [rank, seed, words]);
 
@@ -140,6 +148,8 @@ export default function Placement({
           listening,
           sentences,
           built,
+          ...(order ? { order } : {}),
+          ...(audio ? { audio } : {}),
         },
         accountId,
       ),
@@ -154,6 +164,8 @@ export default function Placement({
     listening,
     sentences,
     built,
+    order,
+    audio,
   ]);
 
   const exit = () => {
@@ -207,8 +219,11 @@ export default function Placement({
   if (phase === "intro")
     return (
       <section className="vocab-card" aria-label="定级测试">
-        <h2>定级测试 · {total} 题，约 8 分钟</h2>
-        <p>可分几次完成，在这台设备上继续答题。</p>
+        <h2>定级测试 · {placementTotal} 题，约 8 分钟</h2>
+        <p>
+          可分几次完成，在这台设备上继续答题。现在不方便放声音，可以先做{" "}
+          {placementTextTotal} 道文字题，听力以后再补。
+        </p>
         <ol className="vocab-steps">
           <li>只听声音选意思（24 个词）</li>
           <li>看单词选意思（24 个词）</li>
@@ -227,6 +242,15 @@ export default function Placement({
           >
             开始
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOrder("text");
+              setPhase("sight");
+            }}
+          >
+            先做文字题
+          </button>
           <button type="button" onClick={exit}>
             以后再测
           </button>
@@ -238,19 +262,17 @@ export default function Placement({
     const pick = (value: PlacementAnswer) => {
       if (phase === "sound") {
         setSound((list) => [...list, value]);
-        advance(sample.sound.length, "sight");
+        advance(sample.sound.length, order ? "listening" : "sight");
       } else {
         setSight((list) => [...list, value]);
-        advance(sample.sight.length, "listening");
+        advance(sample.sight.length, order ? "sentences" : "listening");
       }
     };
     return (
       <section className="vocab-card" aria-label="定级测试">
         {bar}
         <header>
-          <small>
-            {phase === "sound" ? "第 1 部分 · 只听声音" : "第 2 部分 · 看单词"}
-          </small>
+          <small>{phase === "sound" ? "只听声音" : "看单词"}</small>
         </header>
         {phase === "sound" ? (
           <div className="vocab-listen">
@@ -298,13 +320,13 @@ export default function Placement({
     const item = placementListening[index];
     const pick = (value: PlacementAnswer) => {
       setListening((list) => [...list, value]);
-      advance(placementListening.length, "sentences");
+      advance(placementListening.length, order ? "result" : "sentences");
     };
     return (
       <section className="vocab-card" aria-label="定级测试">
         {bar}
         <header>
-          <small>第 3 部分 · 听一段话（{index + 1}/4）</small>
+          <small>听一段话（{index + 1}/4）</small>
         </header>
         <div className="vocab-listen">
           <button
@@ -355,52 +377,21 @@ export default function Placement({
       const next = [...sentences, correct];
       setSentences(next);
       setBuilt([]);
-      if (index + 1 < placementSentences.length) setIndex(index + 1);
-      else setPhase("result");
+      advance(placementSentences.length, "result");
     };
     return (
       <section className="vocab-card" aria-label="定级测试">
         {bar}
         <header>
-          <small>第 4 部分 · 排出句子（{index + 1}/6）</small>
+          <small>排出句子（{index + 1}/6）</small>
         </header>
         <p className="vocab-question">{sentence.zh}</p>
-        <div className="vocab-built" lang="en" aria-label="你排的句子">
-          {built.length === 0 && (
-            <span className="vocab-placeholder">点下面的词</span>
-          )}
-          {built.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className="vocab-token"
-              onClick={() =>
-                setBuilt((list) => list.filter((item) => item !== id))
-              }
-            >
-              {tokens.find((t) => t.id === id)!.text}
-            </button>
-          ))}
-        </div>
-        <div
-          className="vocab-bank"
-          lang="en"
-          role="group"
-          aria-label="可用的词"
-        >
-          {tokens
-            .filter((token) => !built.includes(token.id))
-            .map((token) => (
-              <button
-                key={token.id}
-                type="button"
-                className="vocab-token"
-                onClick={() => setBuilt((list) => [...list, token.id])}
-              >
-                {token.text}
-              </button>
-            ))}
-        </div>
+        <WordBoard
+          tokens={tokens}
+          built={built}
+          placeholder="点下面的词"
+          onChange={setBuilt}
+        />
         <div className="lq-actions">
           <button
             type="button"
@@ -410,7 +401,11 @@ export default function Placement({
           >
             确定
           </button>
-          <button type="button" onClick={() => submit(true)}>
+          <button
+            type="button"
+            disabled={built.length === tokens.length}
+            onClick={() => submit(true)}
+          >
             不会，跳过
           </button>
         </div>
@@ -424,20 +419,24 @@ export default function Placement({
       <section className="vocab-card" aria-label="定级结果">
         <h2>定级结果</h2>
         <ul className="vocab-result">
-          <li>
-            <strong>约 {result.heard}</strong>
-            <span>听得出（最常用 {CORE_SIZE} 词里）</span>
-          </li>
+          {!reading && (
+            <li>
+              <strong>约 {result.heard}</strong>
+              <span>听得出（最常用 {CORE_SIZE} 词里）</span>
+            </li>
+          )}
           <li>
             <strong>约 {result.seen}</strong>
             <span>看得懂（最常用 {CORE_SIZE} 词里）</span>
           </li>
-          <li>
-            <strong>
-              {result.listening.correct}/{result.listening.answered}
-            </strong>
-            <span>听一段话</span>
-          </li>
+          {!reading && (
+            <li>
+              <strong>
+                {result.listening.correct}/{result.listening.answered}
+              </strong>
+              <span>听一段话</span>
+            </li>
+          )}
           <li>
             <strong>
               {result.sentences.correct}/{result.sentences.answered}
@@ -445,7 +444,12 @@ export default function Placement({
             <span>排句子</span>
           </li>
         </ul>
-        {result.seen - result.heard >= 200 && (
+        {reading && (
+          <p className="script-note">
+            听力还没有测。方便放声音时，可以从词汇页接着测。
+          </p>
+        )}
+        {!reading && result.seen - result.heard >= 200 && (
           <p className="script-note">
             你看得懂的词比听得出的多约 {result.seen - result.heard}{" "}
             个——这就是“看得懂、听不懂”。之后的词汇练习会先放声音、后给文字。
@@ -475,6 +479,19 @@ export default function Placement({
           >
             {saving ? "正在保存…" : "按这个结果开始"}
           </button>
+          {reading && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setAudio(true);
+                setIndex(0);
+                setPhase("sound");
+              }}
+            >
+              现在接着测听力 · {placementTotal - placementTextTotal} 题
+            </button>
+          )}
         </div>
       </section>
     );

@@ -22,9 +22,11 @@ import { readMinutes, writeMinutes } from "./minutes";
 import Placement from "./Placement";
 import {
   clearPlacementDraft,
-  draftAnswered,
   loadPlacementDraft,
   placementTotal,
+  placementLabel,
+  readingOnly,
+  savePlacementDraft,
 } from "./placement-model";
 import { recordPlacement } from "./state";
 import type { MinutesChoice, VocabState, VocabWord } from "./types";
@@ -164,7 +166,11 @@ export default function VocabStudio({
           onFinish={async (result) => {
             if (!(await change((current) => recordPlacement(current, result))))
               return false;
-            clearPlacementDraft(accountId);
+            // The listening half stays ready for a time when sound can be played.
+            const saved = loadPlacementDraft(accountId);
+            if (saved && readingOnly(saved))
+              savePlacementDraft({ ...saved, audio: true }, accountId);
+            else clearPlacementDraft(accountId);
             const nextPlan = buildSession(
               recordPlacement(state, result),
               today,
@@ -303,6 +309,8 @@ export default function VocabStudio({
 
   const placement = state.placements.at(-1);
   const placementDraft = loadPlacementDraft(accountId);
+  const waiting =
+    placementDraft?.audio === true && !placementDraft.sound.length;
   const stats = bandStats(state);
   const sessionSize = plan.reviews.length + plan.fresh.length;
   const todayLog = state.log[today];
@@ -329,11 +337,14 @@ export default function VocabStudio({
           <h2>
             {placementDraft.phase === "result"
               ? "定级结果待确认"
-              : "定级测试还没做完"}
+              : waiting
+                ? "还可以补测听力"
+                : "定级测试还没做完"}
           </h2>
           <p>
-            已答 {draftAnswered(placementDraft)} / {placementTotal}{" "}
-            题，进度保存在当前浏览器。
+            {waiting
+              ? "文字部分已完成。方便放声音时，再测听得懂多少。"
+              : `${placementLabel(placementDraft)}，进度保存在当前浏览器。`}
           </p>
           <div className="lq-actions">
             <button
@@ -343,7 +354,11 @@ export default function VocabStudio({
                 setView({ kind: "placement", seed: placementDraft.seed })
               }
             >
-              {placementDraft.phase === "result" ? "查看定级结果" : "继续定级"}
+              {placementDraft.phase === "result"
+                ? "查看定级结果"
+                : waiting
+                  ? "开始补测"
+                  : "继续定级"}
             </button>
           </div>
         </section>
@@ -353,7 +368,7 @@ export default function VocabStudio({
           <h2>先花 8 分钟定级</h2>
           <p>
             共 {placementTotal}{" "}
-            题，可分次完成。测一测你听得出、看得懂多少词，找到适合你的起点。也可以直接练今天的词。
+            题，可分次完成，不方便听时能先做文字题。测一测你听得出、看得懂多少词，找到适合你的起点。也可以直接练今天的词。
           </p>
           <div className="lq-actions">
             <button

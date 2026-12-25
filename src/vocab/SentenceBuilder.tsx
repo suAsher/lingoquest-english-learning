@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { shuffled } from "./engine";
 import { sentenceTokens } from "./placement-model";
+import WordBoard from "./WordBoard";
 
 /** Tap the words into order. Comparison ignores case and punctuation. */
 export default function SentenceBuilder({
@@ -35,39 +36,13 @@ export default function SentenceBuilder({
 
   return (
     <>
-      <div className="vocab-built" lang="en" aria-label="你排的句子">
-        {built.length === 0 && (
-          <span className="vocab-placeholder">按听到的顺序点下面的词</span>
-        )}
-        {built.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className="vocab-token"
-            disabled={disabled}
-            onClick={() =>
-              setBuilt((list) => list.filter((item) => item !== id))
-            }
-          >
-            {text(id)}
-          </button>
-        ))}
-      </div>
-      <div className="vocab-bank" lang="en" role="group" aria-label="可用的词">
-        {tokens
-          .filter((token) => !built.includes(token.id))
-          .map((token) => (
-            <button
-              key={token.id}
-              type="button"
-              className="vocab-token"
-              disabled={disabled}
-              onClick={() => setBuilt((list) => [...list, token.id])}
-            >
-              {token.text}
-            </button>
-          ))}
-      </div>
+      <WordBoard
+        tokens={tokens}
+        built={built}
+        placeholder="按听到的顺序点下面的词"
+        disabled={disabled}
+        onChange={setBuilt}
+      />
       {!disabled && (
         <div className="lq-actions">
           <button
@@ -78,7 +53,11 @@ export default function SentenceBuilder({
           >
             确定
           </button>
-          <button type="button" onClick={() => submit(true)}>
+          <button
+            type="button"
+            disabled={built.length === tokens.length}
+            onClick={() => submit(true)}
+          >
             排不出来
           </button>
         </div>

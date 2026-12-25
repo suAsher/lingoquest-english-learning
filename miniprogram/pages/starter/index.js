@@ -37,6 +37,8 @@ Page({
       summaryNote: item.phase !== "summary" ? "" : last === this.day
         ? "今天已打卡。热身与“今日三项”分开记录。"
         : last + " 已完成，回看不重复打卡。",
+      mine: (this.mine && this.mine[item.id]) || "",
+      check: "",
       answer: restore ? draft.answer : "",
       reveal: restore ? draft.reveal : false,
       visible: false,
@@ -108,20 +110,32 @@ Page({
     this.setData({ answer: e.detail.value });
   },
   reveal() {
-    this.setData({ reveal: true });
+    const { item, answer } = this.data;
+    const route = item.phase === "recall" ? item.swapRoute : item.route;
+    this.setData({ reveal: true, check: (route && core.checkRoute(route, answer)) || "" });
+  },
+  retryAnswer() {
+    this.setData({ reveal: false, check: "" });
   },
   finish() {
     const { id, phase } = this.data.item;
     if (!this.data.reveal || !["answer", "recall"].includes(phase)) return;
     if (this.drafts) this.drafts.delete(id);
+    // Kept until this page closes, so the summary can offer it as a draft script.
+    const answer = this.data.answer.trim();
+    if (answer) this.mine = { ...this.mine, [id]: answer };
     this.submit({
       id,
       day: core.localDate(),
       type: phase === "recall" ? "recall" : "finish",
     });
   },
-  scripts() {
-    wx.navigateTo({ url: "/pages/scripts/index?scene=" + this.data.item.id });
+  scripts(event) {
+    const { item, mine } = this.data;
+    const own = mine && event && event.currentTarget.dataset.own;
+    wx.navigateTo({
+      url: "/pages/scripts/index?scene=" + item.id + (own ? "&mine=" + encodeURIComponent(mine) : ""),
+    });
   },
   reader() {
     wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.item.reader });

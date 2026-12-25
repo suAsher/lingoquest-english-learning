@@ -7,6 +7,7 @@ import { findPassage, isPassageId, readerPassages } from "./content";
 import {
   READER_STEPS,
   type ReaderCheckRecord,
+  type ReaderPassage,
   type ReaderPassageProgress,
   type ReaderState,
   type ReaderStep,
@@ -253,6 +254,22 @@ export function currentPassageId(
 export function aloudDays(entry: ReaderPassageProgress): string[] {
   return (
     entry.readDays ?? entry.checks.map((check) => localDate(new Date(check.at)))
+  );
+}
+
+/** The next unread text: the same level first, then harder ones, then what was skipped. */
+export function nextPassage(state: ReaderState | undefined, id: string) {
+  const at = readerPassages.findIndex((passage) => passage.id === id);
+  const unread = (passage: ReaderPassage) =>
+    passage.id !== id && !state?.passages[passage.id];
+  const level = readerPassages.filter(
+    (passage) => passage.stage === readerPassages[at]?.stage,
+  );
+  return (
+    level.find(unread) ??
+    readerPassages.slice(at + 1).find(unread) ??
+    readerPassages.slice(0, at).reverse().find(unread) ??
+    null
   );
 }
 

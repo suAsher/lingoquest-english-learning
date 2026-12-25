@@ -1,3 +1,8 @@
-.tokens { display: flex; flex-wrap: wrap; gap: 12rpx; padding: 20rpx 0; }
-.tokens.built { border-bottom: 2rpx solid var(--line); min-height: 70rpx; }
+.tokens { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12rpx; padding: 20rpx 0; }
 .token { background: var(--primary-soft); border-radius: 12rpx; padding: 12rpx 20rpx; }
+/* Used words keep their place, and the finished sentence already has its height,
+   so nothing below moves while a word is being tapped. */
+.token.used { opacity: 0.25; }
+.built { display: grid; border-bottom: 2rpx solid var(--line); }
+.built .tokens { grid-area: 1 / 1; }
+.tokens.reserve { visibility: hidden; }

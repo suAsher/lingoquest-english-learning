@@ -7,6 +7,7 @@ import {
   distractors,
   introduce,
   markKnown,
+  needsContext,
   requeueMiss,
   scoreAnswer,
   sessionQueue,
@@ -79,7 +80,12 @@ export default function VocabSession({
       });
   }, [picked]);
 
-  const item = queue[position];
+  // "in" fits several glosses alone. Ask it in its example, and retry it as a blank.
+  const queued = queue[position];
+  const grammar =
+    queued?.kind === "sight" && needsContext(words[queued.rank - 1].word);
+  const item: SessionItem | undefined =
+    grammar && queued.retry ? { ...queued, kind: "cloze" } : queued;
   const word = item ? words[item.rank - 1] : undefined;
 
   const options = useMemo(() => {
@@ -95,9 +101,15 @@ export default function VocabSession({
         : english
           ? words[rank - 1].def
           : words[rank - 1].zh;
-    const others = distractors(item.rank, seed + position, keyOf);
+    const others = distractors(
+      item.rank,
+      seed + position,
+      keyOf,
+      (rank) => words[rank - 1].zh,
+    );
     return shuffled([item.rank, ...others], seed + position * 31 + item.rank);
-  }, [item, word, words, seed, position, english]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queued, word, words, seed, position, english]);
 
   // Sound-first: the audio plays before anything can be read.
   useEffect(() => {
@@ -286,6 +298,15 @@ export default function VocabSession({
             <Volume2 size={18} aria-hidden="true" />
           </button>
         </h2>
+      )}
+      {item.kind === "sight" && grammar && (
+        <div className="vocab-example">
+          <p lang="en">
+            {exampleParts.map((part, index) =>
+              part === word.form ? <strong key={index}>{part}</strong> : part,
+            )}
+          </p>
+        </div>
       )}
       {item.kind === "sound" && (
         <div className="vocab-listen">

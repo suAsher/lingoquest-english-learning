@@ -17,11 +17,7 @@ import { studyToday } from "../study/today";
 import Starter, { type ContinueTo, type SaveStudy } from "./Starter";
 import ReviewList from "./ReviewList";
 
-import {
-  loadPlacementDraft,
-  draftAnswered,
-  placementTotal,
-} from "../vocab/placement-model";
+import { loadPlacementDraft, placementLabel } from "../vocab/placement-model";
 import { addDays } from "../vocab/engine";
 import { readMinutes } from "../vocab/minutes";
 import "./home.css";
@@ -230,11 +226,7 @@ export default function HomeToday({
               className="text-button"
               onClick={() => open({ exercise: "placement" })}
             >
-              {draft
-                ? draftAnswered(draft) === placementTotal
-                  ? "查看定级结果"
-                  : `继续定级 · ${draftAnswered(draft)}/${placementTotal}`
-                : `选做定级 · ${placementTotal} 题约 8 分钟`}
+              {placementLabel(draft)}
             </button>
           )}
         </div>

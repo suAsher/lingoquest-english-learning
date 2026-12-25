@@ -1,4 +1,10 @@
-import { episodeId, isCheckId, isEpisodeId, listenCatalog } from "./catalog";
+import {
+  episodeId,
+  isCheckId,
+  isEpisodeId,
+  listenCatalog,
+  parseEpisodeId,
+} from "./catalog";
 import { MAX_BOOK, VOCAB_SIZE } from "../vocab/engine";
 import { addActivityDay, parseActivityDays } from "../learning/activity-dates";
 import {
@@ -452,6 +458,20 @@ export function nextEpisodeId(state: ListenState | undefined): string | null {
       if (!episodes[id]) return id;
     }
   return Object.entries(episodes).find(([, entry]) => !entry.done)?.[0] ?? null;
+}
+
+/** The next episode of the same series that is still open, so a course can be followed on. */
+export function nextInStory(
+  state: ListenState | undefined,
+  id: string,
+): string | null {
+  const { storyId, n } = parseEpisodeId(id);
+  const story = listenCatalog.find((item) => item.id === storyId);
+  const next = story?.episodes.find((episode) => {
+    const entry = state?.episodes[episodeId(storyId, episode.n)];
+    return episode.n > n && !entry?.done && !entry?.skipped;
+  });
+  return next ? episodeId(storyId, next.n) : null;
 }
 
 export const doneCount = (state: ListenState | undefined, storyId?: string) =>

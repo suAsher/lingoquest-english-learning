@@ -9,6 +9,7 @@ const { sentenceBoard } = require("./board");
 
 const MINUTES = [5, 10, 20];
 const SAVE_EVERY = 8;
+const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
 
 function needsAudio(item) {
@@ -36,16 +37,20 @@ function task(item, words, seed) {
   if (item.kind === "build") {
     return { ...card, prompt: "听句排词", board: sentenceBoard(word.example, seed) };
   }
-  const cloze = item.kind === "cloze";
+  // "in" fits several glosses alone. Ask it in its example, and retry it as a blank.
+  const grammar = item.kind === "sight" && core.needsContext(word.word);
+  const cloze = item.kind === "cloze" || (grammar && item.retry);
   const english = cloze || item.kind === "recall";
   const key = (rank) => {
     if (cloze && rank === item.rank) return word.form.toLowerCase();
     return english ? words[rank - 1].word : words[rank - 1].zh;
   };
-  const ranks = core.shuffled([item.rank, ...core.distractors(item.rank, seed, key)], seed + item.rank);
-  const prompt = item.kind === "sound" ? "听音选义" : cloze ? "听句填词" : english ? "看义选词" : "看词选义";
+  const ranks = core.shuffled([item.rank, ...core.distractors(item.rank, seed, key, (rank) => words[rank - 1].zh)], seed + item.rank);
+  const prompt = item.kind === "sound" ? "听音选义" : item.kind === "cloze" ? "听句填词" : cloze ? "读句填词" : english ? "看义选词" : grammar ? "看例句选义" : "看词选义";
   const sentence = cloze ? word.example.replace(new RegExp("\\b" + word.form + "\\b"), "_____") : "";
-  return { ...card, prompt, sentence, options: ranks.map((rank) => ({ rank, text: key(rank), state: "" })) };
+  const context = grammar && !cloze ? word.example.split(new RegExp("\\b(" + word.form + ")\\b"))
+    .map((text) => ({ text, hit: text === word.form })) : null;
+  return { ...card, prompt, sentence, context, showWord: item.kind === "sight" && !cloze, options: ranks.map((rank) => ({ rank, text: key(rank), state: "" })) };
 }
 
 Page({
@@ -65,7 +70,7 @@ Page({
       wx.showToast({ title: "发音偏好仅本次生效", icon: "none" });
     }
   },
-  data: { signedIn: false, loading: true, error: "", minutes: 10, minuteChoices: MINUTES, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
+  data: { signedIn: false, loading: true, error: "", easy: false, minutes: 10, minuteChoices: MINUTES, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
     return this.start(true);
   },
@@ -120,6 +125,7 @@ Page({
       this.planMinutes = this.data.minutes;
       this.quiet = false;
       this.tally = core.sessionTally();
+      this.knownRun = 0;
       this.deferred = [];
       this.vocab = vocab;
       const plan = core.buildSession(vocab, today, this.planMinutes);
@@ -252,6 +258,9 @@ Page({
     this.record({ t: known ? "known" : "intro", rank, day });
     this.vocab = (known ? core.markKnown : core.introduce)(this.vocab, rank, day);
     this.tally[known ? "known" : "fresh"] += 1;
+    // Several known words in a row suggest a later start than the first band.
+    this.knownRun = known ? this.knownRun + 1 : 0;
+    if (this.knownRun === EASY_RUN && !this.vocab.placements.length && !this.draft) this.setData({ easy: true });
     if (known) {
       // A word marked as known skips today's quick check.
       const queue = this.data.queue.filter((item, i) => i <= this.data.index || !(item.fresh && item.rank === rank));
@@ -279,6 +288,13 @@ Page({
     const queue = right || current.retry ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
     this.setData({ current, queue, answered: true });
     if (current.kind !== "sound" && !this.quiet && this.data.autoRead) this.playWord();
+  },
+  skipAhead() {
+    this.setData({ easy: false });
+    this.beginPlacement({ currentTarget: { dataset: { order: "text" } } });
+  },
+  stay() {
+    this.setData({ easy: false });
   },
   summary() {
     // Only first attempts and word counts survive a relaunch.

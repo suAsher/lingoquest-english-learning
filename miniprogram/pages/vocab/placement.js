@@ -6,12 +6,13 @@ const methods = {
   placementStatus() {
     this.draftKey = core.placementDraftKey(this.store.id);
     this.draft = core.loadDraftAnswers(wx.getStorageSync(this.draftKey));
-    const count = this.draft && core.draftAnswered(this.draft);
     const previous = this.vocab.placements.length > 0;
-    const label = count === core.placementTotal
-      ? "查看定级结果"
-      : count ? `继续定级 · 已答 ${count}/${core.placementTotal}` : previous ? "重新定级" : "定级测试 · 可分次完成";
-    this.setData({ placement: null, placementLabel: label, placementTotal: core.placementTotal, draftError: "" });
+    const label = this.draft && core.draftAnswered(this.draft)
+      ? core.placementLabel(this.draft) : previous ? "重新定级" : "定级测试 · 可先做文字题";
+    this.setData({
+      placement: null, placementLabel: label, placementTotal: core.placementTotal,
+      placementTextTotal: core.placementTextTotal, draftError: "",
+    });
   },
   openPlacement() {
     this.stopClip();
@@ -23,11 +24,19 @@ const methods = {
     this.sample = core.samplePlacement(this.draft.seed);
     this.showPlacement();
   },
-  beginPlacement() {
+  beginPlacement(event) {
+    const text = event && event.currentTarget.dataset.order === "text";
     this.draft = core.loadDraftAnswers({
       seed: Date.now() % 1000000, sound: [], sight: [], listening: [], sentences: [],
+      ...(text ? { order: "text" } : {}),
     });
     this.openPlacement();
+  },
+  // Listening that could not be played is untested. It is asked when sound is possible.
+  continueListening() {
+    if (!this.draft || !core.readingOnly(this.draft)) return;
+    this.draft = core.loadDraftAnswers({ ...this.draft, audio: true });
+    if (this.saveDraft()) this.showPlacement();
   },
   saveDraft() {
     try {
@@ -49,7 +58,11 @@ const methods = {
     this.stopClip();
     const draft = this.draft;
     const { phase, index, seed } = draft;
-    const card = { phase, number: core.draftAnswered(draft) + 1 };
+    const reading = core.readingOnly(draft);
+    const card = {
+      phase, number: core.draftAnswered(draft) + 1, reading,
+      total: reading ? core.placementTextTotal : core.placementTotal,
+    };
     if (phase === "result") {
       card.result = core.scorePlacement({ ...draft, sample: this.sample, at: new Date().toISOString() });
       const band = core.vocabBands.find((item) => item.from === card.result.startRank);
@@ -67,7 +80,7 @@ const methods = {
     } else {
       const rank = this.sample[phase][index];
       const meaning = (id) => this.words[id - 1].zh;
-      const ranks = core.shuffled([rank, ...core.distractors(rank, seed, meaning)], seed + rank);
+      const ranks = core.shuffled([rank, ...core.distractors(rank, seed, meaning, meaning)], seed + rank);
       card.options = ranks.map((id) => ({ id, text: meaning(id) }));
       card.skip = phase === "sound" ? "没听出来" : "不认识";
       if (phase === "sound") card.audio = core.wordAudioUrl(rank);
@@ -109,7 +122,8 @@ const methods = {
         if (!await this.flush()) return;
       }
       this.pendingPlacement = null;
-      wx.removeStorageSync(this.draftKey);
+      if (core.readingOnly(this.draft)) wx.setStorageSync(this.draftKey, { ...this.draft, audio: true });
+      else wx.removeStorageSync(this.draftKey);
       await this.flush();
       await this.start();
     } finally {
@@ -117,7 +131,7 @@ const methods = {
     }
   },
   toggleToken(event) {
-    if (this.data.answered && !this.data.placement) return;
+    if (event.currentTarget.dataset.used || (this.data.answered && !this.data.placement)) return;
     const id = Number(event.currentTarget.dataset.id);
     const board = (this.data.placement || this.data.current).board;
     if (!board || ![...board.bank, ...board.built].some((token) => token.id === id)) return;

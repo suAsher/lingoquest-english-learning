@@ -48,7 +48,8 @@ async function find(selector, words) {
         if (words && !(await element.text()).includes(words)) continue;
         // DevTools reports the attribute as text, so "false" has to be compared, not coerced.
         const disabled = String(await element.attribute("disabled")) === "true";
-        if (parseFloat((await element.size()).height) > 0 && !disabled)
+        const seen = (await element.style("visibility")) !== "hidden";
+        if (parseFloat((await element.size()).height) > 0 && !disabled && seen)
           return element;
       }
     },
@@ -90,6 +91,10 @@ test("四个标签页都能打开，且没有 AI 入口", async () => {
   }
   await openTab("today");
   assert.ok(!(await data()).ai, "小程序不应显示 AI 口语对话");
+  // A new learner is asked once where to start.
+  await tap(".goal", "刚入职场");
+  await has("askGoal", false);
+  assert.equal((await data()).listen.id, "work-1");
 });
 
 test("首课：看原句、作答、对照说法，小结改成讲稿并保存", async () => {
@@ -239,6 +244,28 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
     "首页没有显示阅读已完成",
   );
   await shot("today-progress");
+});
+
+test("追问：无提示挑战和理由检查", async () => {
+  await session.mini.navigateTo("/pages/drills/discuss?id=ideas-1");
+  await until(
+    async () =>
+      (await current())?.path === "pages/drills/discuss" &&
+      !(await data()).loading,
+    "没有打开追问页",
+  );
+  await tap("button", "看原话");
+  await tap("button", "继续追问");
+  const box = await (await current()).$("textarea");
+  await box.input("I think nurses can't, because they touch patients.");
+  await tap("button", "看看还缺什么");
+  await until(async () => (await data()).check, "没有出现检查结果");
+  assert.deepEqual(
+    (await data()).check.parts.map((part) => part.found),
+    [true, true, false],
+  );
+  await shot("discuss");
+  await openTab("today");
 });
 
 test("我的：连接检查通过，协议能打开", async () => {

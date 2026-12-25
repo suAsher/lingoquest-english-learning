@@ -2,7 +2,15 @@ const core = require("./core");
 
 const draftKey = (owner, id) => "lq.blind." + (owner || "guest") + "." + id;
 
-const EMPTY = { picks: [], line: -1, plays: 0, seed: 0 };
+const EMPTY = { picks: [], line: -1, plays: 0, seed: 0, early: [] };
+
+const goalKey = (owner) => "lq.goal." + (owner || "guest");
+
+/** The series a new learner chose, "skip" when they passed, or "" before the question. */
+function readGoal(owner) {
+  const goal = wx.getStorageSync(goalKey(owner));
+  return goal === "skip" || core.listenCatalog.some((story) => story.id === goal) ? goal : "";
+}
 
 /**
  * The unfinished first listen of one episode, kept on this phone only: choices, the sentence to
@@ -23,6 +31,7 @@ function readDraft(key) {
     line: count(saved.line, -1),
     plays: count(saved.plays, 0),
     seed: count(saved.seed, 0),
+    early: Array.isArray(saved.early) ? saved.early : [],
   };
 }
 
@@ -46,7 +55,10 @@ function nextListenId(owner, listen) {
   const open = Object.entries(listen?.episodes || {})
     .filter(([, e]) => !e.done && !e.skipped)
     .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
-  if (!open.length) return core.nextEpisodeId(listen);
+  if (!open.length) {
+    const goal = Object.keys(listen?.episodes || {}).length ? "" : readGoal(owner);
+    return goal && goal !== "skip" ? core.episodeId(goal, 1) : core.nextEpisodeId(listen);
+  }
   if (open.length === 1 || core.canFinishEpisode(open[0][1])) return open[0][0];
   let keys;
   try {
@@ -62,8 +74,7 @@ function nextListenId(owner, listen) {
   return open[0][0];
 }
 
-function listenCard(owner, listen) {
-  const id = nextListenId(owner, listen);
+function listenCard(owner, listen, id = nextListenId(owner, listen)) {
   if (!id) return null;
   const { storyId, n } = core.parseEpisodeId(id);
   const story = core.listenCatalog.find((item) => item.id === storyId);
@@ -76,4 +87,4 @@ function listenCard(owner, listen) {
   };
 }
 
-module.exports = { draftKey, readDraft, listenAction, nextListenId, listenCard };
+module.exports = { goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };

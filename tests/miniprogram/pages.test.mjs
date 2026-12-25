@@ -507,6 +507,41 @@ test("Me: the learner's chosen avatar and nickname are saved to the account", as
   assert.equal(me.data.user.name, "小苏");
 });
 
+test("airport directions are corrected and the learner's own sentence becomes the script", async (t) => {
+  const { storage, navigations } = await fixture(t);
+  const at = (dataset) => ({ currentTarget: { dataset } });
+  const page = loadPage("starter");
+  await page.onLoad({ id: "trip" });
+  page.choose(at({ index: page.data.item.answer }));
+  page.input({ detail: { value: "Turn left, then go straight." } });
+  page.reveal();
+  assert.match(page.data.check, /顺序反了/);
+  page.retryAnswer();
+  assert.equal(page.data.reveal, false);
+  const own = "Go straight, then left. Is that 100% right?";
+  page.input({ detail: { value: own } });
+  page.reveal();
+  assert.equal(page.data.check, "");
+  page.finish();
+  assert.equal(page.data.mine, own);
+  page.scripts(at({ own: "1" }));
+  const query = Object.fromEntries(
+    navigations.at(-1).split("?")[1].split("&").map((pair) => pair.split("=")),
+  );
+  page.scripts(at({}));
+  assert.equal(navigations.at(-1), "/pages/scripts/index?scene=trip");
+  page.onUnload();
+  const mine = loadPage("scripts");
+  await mine.onLoad(query);
+  assert.equal(mine.data.text, own);
+  assert.equal(mine.data.sample, false);
+  const sample = loadPage("scripts");
+  await sample.onLoad({ scene: "trip" });
+  assert.equal(sample.data.sample, true);
+  assert.notEqual(sample.data.text, own);
+  assert.equal(storage.has("lq.scriptDraft.guest"), false, "opening must not save a draft");
+});
+
 test("a scene resumes, schedules its original line and carries quiet reading into the account, separately from scripts", async (t) => {
   const { storage, app, navigations } = await fixture(t, {
     LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",

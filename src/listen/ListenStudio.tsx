@@ -15,6 +15,8 @@ import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import PronunciationPractice from "../pronunciation/PronunciationPractice";
 import { findPassage } from "../reader/content";
+import DiscussStep from "./DiscussStep";
+import { discussionFor } from "./discuss";
 import { phraseTokens } from "./phrases";
 import { scenes } from "../study/starter";
 import { tokenize } from "../reader/text";
@@ -642,6 +644,8 @@ function EpisodeView({
   const english = useSupport() === "en";
   const extra = story.extras?.episodes.find((item) => item.n === episode.n);
   const [speakDone, setSpeakDone] = useState(false);
+  const [discussing, setDiscussing] = useState(false);
+  const discussion = discussionFor(id);
   const stepsNav = useRef<HTMLElement | null>(null);
   // Keep the current step visible in the horizontally scrolling step bar (no page jump).
   useEffect(() => {
@@ -659,6 +663,7 @@ function EpisodeView({
     stop();
     setReview(undefined);
     setSpeakDone(false);
+    setDiscussing(false);
     setStepState(next);
     dispatch({ type: "step", id, step: next });
     window.scrollTo?.({ top: 0, behavior: "instant" });
@@ -979,7 +984,18 @@ function EpisodeView({
         />
       )}
 
-      {step === "summary" && (
+      {step === "summary" && discussing && discussion && (
+        <DiscussStep
+          discussion={discussion}
+          evidence={episode.lines[discussion.challenge.line]}
+          onPlay={() => void play([discussion.challenge.line])}
+          onClose={() => {
+            stop();
+            setDiscussing(false);
+          }}
+        />
+      )}
+      {step === "summary" && !discussing && (
         <section className="lq-card listen-summary" aria-label="小结">
           <h2>{entry?.done ? "这集已完成" : "这一集的记录"}</h2>
           {!entry?.done && !canFinishEpisode(entry) && (
@@ -1086,6 +1102,15 @@ function EpisodeView({
                 >
                   练开口回答
                 </button>
+                {discussion && (
+                  <button
+                    type="button"
+                    className="lq-secondary"
+                    onClick={() => setDiscussing(true)}
+                  >
+                    追问 · 说出你的理由
+                  </button>
+                )}
                 {onReadNext && (
                   <button
                     type="button"

@@ -464,14 +464,43 @@ export function seeded(seed: number): () => number {
   };
 }
 
+const senses = (gloss: string) =>
+  gloss
+    .replace(/[（(][^）)]*[）)]/g, "")
+    .replace(/…|\.{3}|\s/g, "")
+    .split(/[；;，,、/]/)
+    .filter(Boolean);
+
+/** Two Chinese glosses that could both describe the word: "在…里" and "在（地点/时间）". */
+export function sameSense(a: string, b: string): boolean {
+  const right = senses(b);
+  return senses(a).some((x) =>
+    right.some((y) => x.includes(y) || y.includes(x)),
+  );
+}
+
+const CONTEXT_WORDS = new Set(
+  (
+    "the a an of to in on at for with from by about into over after before under between through during without within against " +
+    "and or but if so as than because while though although that which who whose what this these those it its there " +
+    "be is are was were am been do does did have has had will would can could may might must shall should " +
+    "not no any some each every both either neither such own just also still yet even only very too"
+  ).split(" "),
+);
+/** Grammar words mean little alone, so they are asked with their example sentence. */
+export const needsContext = (word: string) =>
+  CONTEXT_WORDS.has(word.toLowerCase());
+
 /**
  * Three wrong options from nearby ranks (similar difficulty), never sharing the target's
- * gloss or spelling. `keyOf` returns what is shown as an option for a rank.
+ * gloss or spelling. `keyOf` returns what is shown as an option for a rank. With `glossOf`,
+ * words that could also be right are left out.
  */
 export function distractors(
   rank: number,
   seed: number,
   keyOf: (rank: number) => string,
+  glossOf?: (rank: number) => string,
   count = 3,
 ): number[] {
   const random = seeded(rank * 7919 + seed);
@@ -488,6 +517,7 @@ export function distractors(
       if (!valid(candidate) || candidate === rank) continue;
       const key = keyOf(candidate);
       if (used.has(key)) continue;
+      if (glossOf && sameSense(glossOf(rank), glossOf(candidate))) continue;
       used.add(key);
       picked.push(candidate);
     }

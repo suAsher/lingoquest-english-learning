@@ -1,9 +1,12 @@
 <template name="board">
-  <view class="tokens built">
-    <text wx:if="{{!board.built.length}}" class="muted">依次点词排句，点已选的词可撤回。</text>
-    <view wx:for="{{board.built}}" wx:key="id" class="token" data-id="{{item.id}}" bindtap="toggleToken">{{item.text}}</view>
+  <view class="built">
+    <view class="tokens reserve" aria-hidden="true"><view wx:for="{{board.answer}}" wx:key="id" class="token">{{item.text}}</view></view>
+    <view class="tokens">
+      <text wx:if="{{!board.built.length}}" class="muted">依次点词排句，点已选的词可撤回。</text>
+      <view wx:for="{{board.built}}" wx:key="id" class="token" data-id="{{item.id}}" bindtap="toggleToken">{{item.text}}</view>
+    </view>
   </view>
   <view class="tokens">
-    <view wx:for="{{board.bank}}" wx:key="id" class="token" data-id="{{item.id}}" bindtap="toggleToken">{{item.text}}</view>
+    <view wx:for="{{board.slots}}" wx:key="id" class="token {{item.used ? 'used' : ''}}" data-id="{{item.id}}" data-used="{{item.used}}" bindtap="toggleToken">{{item.text}}</view>
   </view>
 </template>

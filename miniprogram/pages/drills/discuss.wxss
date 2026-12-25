@@ -1,0 +1,5 @@
+.answer { min-height: 180rpx; }
+.parts { display: flex; gap: 16rpx; margin: 16rpx 0; }
+.part { padding: 8rpx 22rpx; border-radius: 28rpx; background: #eef1ee; color: var(--muted); font-size: 26rpx; }
+.part.found { background: var(--primary-soft); color: var(--primary); }
+.question { font-size: 32rpx; font-weight: 600; margin: 12rpx 0 6rpx; }

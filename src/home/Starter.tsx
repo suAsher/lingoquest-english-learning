@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Headphones, Bookmark } from "lucide-react";
 import { localDate } from "../learning/activity-dates";
+import { checkRoute } from "../study/directions";
 import type { Progress } from "../learning/types";
 import { applyListenEvent } from "../listen/state";
 import {
@@ -21,6 +22,8 @@ export type ContinueTo = {
   passage?: string;
   episode?: string;
   script?: string;
+  /** The learner's own answer, used in place of the sample script. */
+  scriptText?: string;
   review?: import("../listen/types").ListenReview;
 };
 export type SaveStudy = (
@@ -45,6 +48,7 @@ export default function Starter({
   const [visible, setVisible] = useState(false);
   const [reveal, setReveal] = useState(false);
   const [answer, setAnswer] = useState("");
+  const [check, setCheck] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const today = localDate();
@@ -191,12 +195,31 @@ export default function Starter({
             {!reveal ? (
               <button
                 className="primary-button"
-                onClick={() => setReveal(true)}
+                onClick={() => {
+                  const route = recall ? item.swapRoute : item.route;
+                  setCheck(route ? checkRoute(route, answer) : null);
+                  setReveal(true);
+                }}
               >
                 看看一种说法
               </button>
             ) : (
               <>
+                {check && (
+                  <p role="alert">
+                    {check}{" "}
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setReveal(false);
+                        setCheck(null);
+                      }}
+                    >
+                      改一改再核对
+                    </button>
+                  </p>
+                )}
                 <strong lang="en">{recall ? item.reply : item.model}</strong>
                 <p>{recall ? item.tip : item.hint}</p>
                 <button
@@ -226,11 +249,20 @@ export default function Starter({
                 : "两种角色都练过了，可以换成自己的说法。"}
             </p>
             <small>已计入学习日。热身和每天的三步分开记录。</small>
+            {answer.trim() && (
+              <button
+                className="primary-button"
+                onClick={() => open({ script: id, scriptText: answer.trim() })}
+              >
+                用我的回答写讲稿 <ArrowRight size={16} />
+              </button>
+            )}
             <button
-              className="primary-button"
+              className={answer.trim() ? undefined : "primary-button"}
               onClick={() => open({ script: id })}
             >
-              改成我的讲稿 <ArrowRight size={16} />
+              {answer.trim() ? "看范文，写讲稿" : "改成我的讲稿"}{" "}
+              <ArrowRight size={16} />
             </button>
             <button onClick={() => open({ episode: item.episode })}>
               听完整一集

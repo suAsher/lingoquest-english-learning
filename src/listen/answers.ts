@@ -84,6 +84,27 @@ export function checkFrame(frame: string[], sample: string, answer: string) {
   };
 }
 
+/** Whether a retelling is still a list of prompt words, or how many sentences it has. */
+export function checkRetelling(keywords: readonly string[], answer: string) {
+  const prompts = new Set(keywords.flatMap(answerTokens));
+  const added = answerTokens(answer).filter((word) => !prompts.has(word));
+  const sentences = answer
+    .split(/[.!?]+(?:\s|$)|\n+/)
+    .filter((part) => answerTokens(part).length > 1).length;
+  if (added.length < 3)
+    return {
+      incomplete: true,
+      message: "现在还只是提示词。用完整的句子说说谁、做了什么、结果怎样。",
+    };
+  return {
+    incomplete: false,
+    message:
+      sentences < 3
+        ? `你写了 ${sentences || 1} 句。看看经过和结果有没有说到，可以再补一两句。`
+        : "对照故事自查：人物、经过和结果都说清楚了吗？",
+  };
+}
+
 /** A learner's own preference or experience need not share a single sample word. */
 export function isPersonalQuestion(prompt: string) {
   return /\b(?:you|your|yourself|yours)\b/i.test(prompt);

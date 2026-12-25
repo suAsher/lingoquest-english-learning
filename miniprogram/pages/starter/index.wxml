@@ -26,6 +26,7 @@
       <view class="note">自己对照表达，不录音。输入只在当前页显示。</view>
       <button class="btn" wx:if="{{!reveal}}" bindtap="reveal">看看一种说法</button>
       <block wx:else>
+        <view wx:if="{{check}}" class="error">{{check}}<button class="btn ghost" bindtap="retryAnswer">改一改再核对</button></view>
         <view class="notice">{{item.phase === 'answer'?item.model:item.reply}}</view>
         <view>{{item.phase === 'answer'?item.hint:item.tip}}</view>
         <button class="btn" bindtap="finish">我已练过，查看小结</button>
@@ -38,7 +39,8 @@
       <view>{{item.due?item.due+' 回来换个角色，不看提示再说一次。':'两种角色都练过了，可以换成自己的说法。'}}</view>
       <view class="note">{{summaryNote}}</view>
       <button class="btn" bindtap="listen">听完整一集</button>
-      <button class="btn secondary" bindtap="scripts">改成我的讲稿</button>
+      <button wx:if="{{mine}}" class="btn secondary" data-own="1" bindtap="scripts">用我的回答写讲稿</button>
+      <button class="btn secondary" bindtap="scripts">{{mine ? '看范文，写讲稿' : '改成我的讲稿'}}</button>
       <button class="btn secondary" bindtap="reader">读《{{item.readerTitle}}》</button>
       <button class="btn ghost" bindtap="today">回到今天</button>
     </view>

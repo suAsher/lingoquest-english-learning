@@ -15,7 +15,7 @@
   "subPackages": [
     {
       "root": "pages/drills",
-      "pages": ["index"]
+      "pages": ["index", "discuss"]
     },
     {
       "root": "pages/ai",

@@ -54,9 +54,11 @@ function feedback(card, text) {
   if (!text) return { ok: false, message: "先跟读例句，明天再练一次。" };
   if (card.keywords) {
     if (card.personal) return { message: "这是开放题。说说自己的感受，可以和例句完全不同。" };
+    const retelling = card.retell && core.checkRetelling(card.keywords, text);
+    if (retelling && retelling.incomplete) return { incomplete: true, message: retelling.message };
     const { hit } = core.keywordCoverage(card.keywords, text);
     const used = hit.length ? "你用到了 " + hit.join("、") + "。" : "";
-    return { hit, message: used + (card.retell ? "对照故事，看看经过和结果有没有说清楚。" : "对照参考，看看是否答到了重点。也可以用近义词。") };
+    return { hit, message: used + (retelling ? retelling.message : "对照参考，看看是否答到了重点。也可以用近义词。") };
   }
   if (card.check) {
     const { outcome, message } = core.checkPattern(card.check, card.frame, card.reference, text);

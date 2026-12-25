@@ -1,4 +1,4 @@
-const { listenCard } = require("../../lib/listen-action");
+const { goalKey, listenCard, readGoal } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
@@ -53,8 +53,23 @@ function suggestion(dashboard, listen, studying, record, correcting) {
   return null;
 }
 
+// Series that suit a purpose. The last two use natural speed throughout.
+const GOALS = [
+  { id: "city", label: "日常生活" },
+  { id: "work", label: "刚入职场" },
+  { id: "trip", label: "出国旅行" },
+  { id: "campus", label: "留学" },
+  { id: "career", label: "职场沟通 · 较难" },
+  { id: "ideas", label: "表达观点 · 较难" },
+];
+
+const untouched = (record) => !Object.keys(record.vocab?.cards || {}).length &&
+  !record.vocab?.placements?.length && !record.listen && !record.starter && !record.reader;
+
 Page({
   data: {
+    goals: GOALS,
+    askGoal: false,
     user: null,
     loading: true,
     error: "",
@@ -114,7 +129,8 @@ Page({
       const { progress: record } = await progress.load(force, store);
       if (store !== this.store || request !== this.request) return;
       const day = progress.today();
-      const dashboard = core.studyToday(record, day, minutes());
+      const goal = readGoal(store.id);
+      const dashboard = core.studyToday(record, day, minutes(), goal);
       dashboard.reading = readingCard(dashboard.reading, record.reader?.passages);
       const { starter, reviews, vocab } = dashboard;
       const studiedWords = record.vocab?.log?.[day];
@@ -145,7 +161,8 @@ Page({
           key: [r.id, r.kind, r.index].join("-"),
         })),
         draft: draft ? core.draftAnswered(draft) : null,
-        total: core.placementTotal,
+        placementLabel: core.placementLabel(draft),
+        askGoal: !goal && !draft && untouched(record),
         listen,
       });
     } catch (error) {
@@ -178,12 +195,18 @@ Page({
   login() {
     wx.navigateTo({ url: "/pages/login/index" });
   },
+  chooseGoal(event) {
+    const { id } = event.currentTarget.dataset;
+    if (id !== "skip" && !GOALS.some((goal) => goal.id === id)) return;
+    wx.setStorageSync(goalKey(this.store.id), id);
+    return this.refresh();
+  },
   placement() {
     wx.setStorageSync("lq.startPlacement", true);
     this.vocab();
   },
   starter() {
-    wx.navigateTo({ url: "/pages/starter/index" });
+    wx.navigateTo({ url: "/pages/starter/index?id=" + this.data.starter.id });
   },
   resume() {
     const { focus } = this.data;
