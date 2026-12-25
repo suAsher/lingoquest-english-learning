@@ -6,13 +6,24 @@
 - v0.28.0 配套 API 通过 `GET /api/me/progress?sync=1` 确认支持完整进度和回执。旧 API 只保留本机待同步操作。本版已配套发布 `/content/vocab/forms.json` 和 `/content/listen/extras/`，详见 [验证记录](../docs/validation-0.28.0.md)。
 - `lib/core.js` 由 `node scripts/build-miniprogram.mjs` 从网页版的 TypeScript 生成（`npm run build` 会自动生成），记录格式与网页版完全一致。不要手改。
 - 开发版、体验版和正式版统一使用 `https://ashersucloud.xyz`。配置位于 `config.js`。
-- 测试：`npm run test:miniprogram`（在 Node 里用真实 API 跑页面逻辑；界面效果需在微信开发者工具里看）。
+- 测试：`npm run test:miniprogram`（在 Node 里用真实 API 跑页面逻辑）。
+- 界面走查：`npm run test:miniprogram:ui`，见下方[自动界面走查](#自动界面走查)。
 
 ## 界面和进度
 
 - 底部导航和首页图标来自项目已有的 Lucide。要在有 Chrome 的开发机上重新生成 PNG，运行 `node scripts/build-mini-icons.mjs`。首页小狐狸与网站共用 `public/icon-192.png` 的图案。
 - 热身切换情景时只在当前页面暂存回答。换词汇标签保留同一计划的练习卡。盲听答题草稿按账号与剧集保存，暂停位置只在本页保留。首页和剧集列表用 `lib/listen-action.js` 判断「开始听」「继续听」和「继续看原文」。
 - 词汇、听力、阅读、热身和讲稿在主包。扩展练习、AI 对话入口和聊天页分别放入分包。AI 可用范围仍由服务端控制。
+
+## 自动界面走查
+
+`npm run test:miniprogram:ui` 在微信开发者工具里打开一份临时副本，自动点真实控件，约 2 分钟。先运行 `npm run build`，并在开发者工具的「设置 → 安全设置」开启服务端口，保持已登录。
+
+- **覆盖**　四个标签页、情景热身、保存讲稿、学词和进入自测、首集完整播放与答题查词、分级阅读、连接检查、协议页、注册带入游客进度、退出登录。出现脚本错误也算失败。
+- **隔离**　副本改用本地接口和内存数据库，存储键另加前缀，微信登录改为直接失败。结束后清除测试记录和副本。不访问正式服务器，不影响已有学习记录。
+- **结果**　每步截图存到 `test-results/miniprogram-ui/`（不提交）。自动检查只核对内容和流程，布局是否好看仍要看截图。运行时会播放首集声音。
+- **不能代替真机**　模拟器不能证明 iPhone 静音播放、微信登录、真实域名放行、切后台和断网重连正常。原生底部标签用接口切换，未模拟手指点按。
+- 若提示连接断开（Connection closed），重新运行一次。开发者工具不在默认位置时，用 `WECHAT_DEVTOOLS_CLI` 指定 cli 路径。
 
 ## 课程和音频
 

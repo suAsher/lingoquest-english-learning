@@ -1,0 +1,270 @@
+/**
+ * Walks through the mini program in WeChat DevTools by tapping its real controls.
+ * The steps share one guest record and run in order. Screenshots go to test-results/miniprogram-ui.
+ */
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { shots, sleep, start } from "./harness.mjs";
+
+let session;
+before(
+  async () => {
+    session = await start();
+  },
+  { timeout: 120000 },
+);
+after(() => session?.close());
+
+async function until(check, message, timeout = 10000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const value = await check();
+    if (value) return value;
+    if (Date.now() > end)
+      throw new Error(
+        typeof message === "function" ? await message() : message,
+      );
+    await sleep(200);
+  }
+}
+const current = () => session.mini.currentPage();
+const data = async () => (await current()).data();
+
+async function onPage(name) {
+  await until(
+    async () => (await current())?.path === `pages/${name}/index`,
+    async () => `应打开 ${name}，实际是 ${(await current())?.path}`,
+  );
+  await until(async () => !(await data()).loading, `${name} 一直在加载`);
+}
+
+/** Finds a rendered, enabled control by its visible words. */
+async function find(selector, words) {
+  return until(
+    async () => {
+      for (const element of await (await current()).$$(selector)) {
+        if (words && !(await element.text()).includes(words)) continue;
+        // DevTools reports the attribute as text, so "false" has to be compared, not coerced.
+        const disabled = String(await element.attribute("disabled")) === "true";
+        if (parseFloat((await element.size()).height) > 0 && !disabled)
+          return element;
+      }
+    },
+    async () =>
+      `页面 ${(await current()).path} 上没有可点的「${words || selector}」`,
+  );
+}
+const tap = async (selector, words) => (await find(selector, words)).tap();
+const has = async (key, value, timeout) =>
+  until(
+    async () => (await data())[key] === value,
+    async () =>
+      `${key} 应为 ${value}，实际是 ${JSON.stringify((await data())[key])}`,
+    timeout,
+  );
+const shot = (name) =>
+  session.mini.screenshot({ path: join(shots, `${name}.png`) });
+
+async function noError() {
+  const { error, saveError } = await data();
+  assert.equal(error || saveError || "", "");
+}
+async function openTab(name) {
+  await session.mini.switchTab(`/pages/${name}/index`);
+  await onPage(name);
+}
+
+test("四个标签页都能打开，且没有 AI 入口", async () => {
+  for (const [name, selector, words] of [
+    ["today", "button", "先试一句"],
+    ["vocab", "button", "学这个词"],
+    ["listen", ".continue", "第一天"],
+    ["me", "button", "检查连接"],
+  ]) {
+    await openTab(name);
+    await find(selector, words);
+    await noError();
+    await shot(`tab-${name}`);
+  }
+  await openTab("today");
+  assert.ok(!(await data()).ai, "小程序不应显示 AI 口语对话");
+});
+
+test("首课：看原句、作答、对照说法，小结改成讲稿并保存", async () => {
+  await openTab("today");
+  await tap(".warm");
+  await onPage("starter");
+  await tap("button", "看原句");
+  await has("visible", true);
+  const { item } = await data();
+  await tap(".option", item.options[item.answer]);
+  await until(
+    async () => (await data()).item.phase === "answer",
+    "选择后没有进入回答步骤",
+  );
+  await tap("button", "看看一种说法");
+  await tap("button", "我已练过，查看小结");
+  await until(
+    async () => (await data()).item.phase === "summary",
+    "没有出现小结",
+  );
+  await shot("starter-summary");
+  await tap("button", "改成我的讲稿");
+  await onPage("scripts");
+  await tap("button", "保存到本机");
+  await find("view", "点击一句练习");
+  await noError();
+  await shot("script");
+  await openTab("today");
+  await has("warmup", true);
+});
+
+test("词汇：学一个新词，其余标为已会，进入自测", async () => {
+  await openTab("vocab");
+  await tap("button", "学这个词");
+  for (let step = 0; step < 40; step += 1) {
+    const { current: card } = await data();
+    if (card?.type !== "intro") break;
+    await tap("button", "我已经会了");
+    await until(
+      async () => (await data()).current?.rank !== card.rank,
+      "标记已会后没有换到下一张卡",
+    );
+  }
+  const { current: quiz, done } = await data();
+  assert.ok(!done && quiz && quiz.type !== "intro", "学过的词应进入自测");
+  await noError();
+  await shot("vocab-quiz");
+});
+
+test(
+  "听力：完整播放首集、答题、逐句查词并完成",
+  { timeout: 120000 },
+  async () => {
+    await openTab("listen");
+    await tap(".continue");
+    await onPage("episode");
+    await tap("button", "开始播放");
+    await until(async () => (await data()).playing >= 0, "点了播放但没有开始");
+    await has("plays", 1, 70000);
+    for (const question of (await data()).questions)
+      await tap(
+        ".option",
+        question.options.find((option) => option.index === question.answer)
+          .text,
+      );
+    await tap("button", "提交");
+    await has("submitted", true);
+    const { correct, questions } = await data();
+    assert.equal(correct, questions.length);
+    await shot("listen-answered");
+    await tap("button", "看原文，逐句听");
+    await has("step", "study");
+    await tap(".en text", "Welcome");
+    await until(
+      async () => (await data()).selection?.word,
+      "点单词没有查到释义",
+    );
+    await shot("listen-word");
+    await tap(".toggle", "关闭");
+    await tap("button", "听懂了，完成这一集");
+    await has("step", "summary");
+    await noError();
+    await openTab("today");
+    await has("listened", true);
+  },
+);
+
+test("阅读：看翻译、答理解题、完成精读", async () => {
+  await openTab("today");
+  await tap(".task", "分级阅读");
+  await onPage("reader");
+  await tap("button", "开始精读");
+  await find("button", "全文通读");
+  await shot("reader");
+  await tap("button", "逐句听，查看翻译");
+  await tap("button", "看翻译");
+  await tap("button", "阅读理解");
+  const { passage } = await data();
+  for (const question of passage.questions)
+    await tap(".option", question.options[question.answer]);
+  await tap("button", "核对答案");
+  await has("submitted", true);
+  await tap("button", "安静精读，稍后补朗读");
+  await has("step", "summary");
+  await noError();
+  await tap("button", "返回今日三项");
+  await onPage("today");
+  await until(
+    async () => (await data()).reading.done,
+    "首页没有显示阅读已完成",
+  );
+  await shot("today-progress");
+});
+
+test("我的：连接检查通过，协议能打开", async () => {
+  await openTab("me");
+  await tap("button", "检查连接");
+  const connection = await until(
+    async () => (await data()).connection,
+    "连接检查没有结果",
+    20000,
+  );
+  assert.deepEqual(
+    [connection.health.ok, connection.audio.ok],
+    [true, true],
+    JSON.stringify(connection),
+  );
+  for (const words of ["用户协议", "隐私政策"]) {
+    await openTab("me");
+    await tap(".link", words);
+    await onPage("legal");
+    await until(
+      async () => (await data()).doc?.sections.length,
+      `${words} 没有正文`,
+    );
+  }
+  await shot("privacy");
+});
+
+test("账号：注册后带入游客进度，退出后回到游客", async () => {
+  await openTab("today");
+  const { finished } = await data();
+  assert.ok(finished >= 2, `前面的练习应已计入今日，实际 ${finished}`);
+  await openTab("me");
+  await tap("button", "用账号密码登录");
+  await onPage("login");
+  await tap(".switch view", "注册");
+  await has("mode", "register");
+  const fields = await (await current()).$$("input");
+  const account = `ui_${randomBytes(4).toString("hex")}`;
+  await fields[0].input(account);
+  await fields[2].input(`River-${randomBytes(6).toString("hex")}`);
+  await tap("button", "创建账号");
+  await until(
+    async () => /用户协议/.test((await data()).error),
+    "没有勾选协议时应提示",
+  );
+  await tap(".agree");
+  await has("agreed", true);
+  await tap("button", "创建账号");
+  await onPage("code");
+  await tap(".kept");
+  await has("kept", true);
+  await tap("button", "进入学习");
+  await onPage("today");
+  await has("finished", finished);
+  await openTab("me");
+  assert.equal((await data()).user.username, account);
+  await tap("button", "退出登录");
+  await until(async () => !(await data()).user, "退出后仍显示账号");
+  await openTab("today");
+  await has("finished", 0);
+});
+
+test("全程没有脚本错误，注册请求只到本地服务", () => {
+  assert.deepEqual(session.problems, []);
+  assert.ok(session.server.requests.includes("/api/auth/register"));
+});

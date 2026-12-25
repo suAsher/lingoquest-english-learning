@@ -45,6 +45,7 @@
 | 看服务器状态 | `ssh ... 'cd /opt/lingoquest/compose && docker compose ps'`，日志 `docker compose logs api` |
 | 看 AI 花了多少 | 管理后台 → 概览 → “本月 AI 用量（tokens）”；上限在 `api.env` 的 `LINGOQUEST_LLM_MONTHLY_TOKENS` |
 | 打开/关闭小程序里的 AI | `api.env` 里 `LINGOQUEST_LLM_MINIPROGRAM=true/false`，然后重建 api 容器 |
+| 小程序界面走查 | 本机装有微信开发者工具时运行 `npm run test:miniprogram:ui`，见 `miniprogram/README.md` |
 | 小程序预览 / 上传 | 见 `.claude/skills/lingoquest-miniprogram/SKILL.md` |
 | 数据库备份 | 每天 03:20 起计划执行，保留最近 14 份。查文件和恢复演练结果，详见[备份说明](../deploy/docker/README.md#backups)。 |
 | 证书 | 自动续期（IP 证书只有 6 天有效期，每天检查两次）；出问题先看 `certbot certificates` |

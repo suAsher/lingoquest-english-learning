@@ -301,6 +301,7 @@ python3 scripts/create-practice-audio.py --manifest scripts/conversation-audio-s
 NODE_OPTIONS=--no-experimental-webstorage npm test -- --maxWorkers=3
 npm --prefix server test
 npm run test:miniprogram
+npm run test:miniprogram:ui  # 需要微信开发者工具，见 miniprogram/README.md
 npm run test:pwa
 NODE_OPTIONS=--no-experimental-webstorage npm run test:coverage -- --maxWorkers=3
 npm run api:coverage
