@@ -44,7 +44,8 @@
       <button class="btn ghost" wx:if="{{step==='check' && quietDay}}" bindtap="quiet">安静精读，稍后补朗读</button>
     </block>
     <block wx:if="{{step==='questions'}}">
-      <view class="card" wx:for="{{passage.questions}}" wx:key="promptZh" wx:for-item="q" wx:for-index="qi">
+      <view wx:if="{{retry && !submitted}}" class="notice">只列出上次答错的题。拿不准时可以先回到原文。</view>
+      <view class="card" wx:for="{{passage.questions}}" wx:key="promptZh" wx:for-item="q" wx:for-index="qi" hidden="{{retry && !retry[qi]}}">
         <view class="h2">{{q.promptZh}}</view>
         <view wx:for="{{q.options}}" wx:key="*this" class="option {{submitted && index === q.answer ? 'right' : choices[qi]===index ? submitted ? 'wrong' : 'chosen' : ''}}" bindtap="choose" data-q="{{qi}}" data-o="{{index}}" aria-role="button" aria-pressed="{{choices[qi]===index}}">{{item}}<text wx:if="{{submitted && index === q.answer}}"> · {{choices[qi]===index ? '答对了' : '正确答案'}}</text><text wx:elif="{{choices[qi]===index}}"> · {{submitted ? '我的选择' : '已选'}}</text></view>
         <view class="note" wx:if="{{submitted}}">{{q.whyZh}}</view>
@@ -52,18 +53,21 @@
       <button wx:if="{{!submitted}}" disabled="{{!canSubmit}}" class="btn" bindtap="check">核对答案</button>
       <block wx:else>
         <button wx:if="{{quietDay}}" class="btn" bindtap="quiet">安静精读，稍后补朗读</button>
+        <button wx:elif="{{retry && finished}}" class="btn" bindtap="go" data-step="summary">看小结</button>
         <view wx:else class="note">上次的答案已保留。想再精读一次，可以重做理解题。</view>
+        <button wx:if="{{mistakes}}" class="btn secondary" bindtap="redoWrong">只练错题 · {{mistakes}} 题</button>
         <button class="btn secondary" bindtap="go" data-step="check">自行朗读</button>
-        <button class="btn ghost" bindtap="again">重做理解题</button>
+        <button class="btn ghost" bindtap="again">重做全部理解题</button>
       </block>
       <button class="btn ghost" bindtap="go" data-step="read">回到原文</button>
     </block>
     <view wx:if="{{step==='summary'}}" class="card">
       <view class="h2">{{pendingAloud?'精读完成':'阅读小结'}}</view>
-      <view wx:if="{{questions}}">理解题答对 {{questions.correct}}/{{questions.answered}}</view>
+      <view wx:if="{{questions}}">理解题答对 {{questions.correct}}/{{questions.answered}}{{first ? '，首次 ' + first.correct + '/' + first.answered : ''}}</view>
       <view wx:if="{{pendingAloud}}" class="note">已记入精读。朗读可选，随时可以回来练。</view>
       <view wx:for="{{passage.questions}}" wx:key="promptZh" class="notice">{{item.promptZh}} {{item.whyZh}}</view>
-      <button class="btn" bindtap="today">返回今日三项</button>
+      <button wx:if="{{mistakes}}" class="btn" bindtap="redoWrong">只练错题 · {{mistakes}} 题</button>
+      <button class="btn {{mistakes ? 'secondary' : ''}}" bindtap="today">返回今日三项</button>
       <button class="btn secondary" bindtap="go" data-step="check">{{pendingAloud?'补朗读':'再朗读一遍'}}</button>
       <button class="btn secondary" bindtap="go" data-step="read">再读原文</button>
       <button class="btn ghost" bindtap="nextPassage">{{next ? '接着读《' + next.titleZh + '》' : '选其他文章'}}</button>

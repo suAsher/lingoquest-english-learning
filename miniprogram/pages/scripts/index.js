@@ -184,11 +184,11 @@ Page({
   },
   marks(item) {
     return core
-      .splitScript(item.text)
-      .map((_, i) =>
+      .scriptSentences(item.text)
+      .map((sentence) =>
         [
-          item.study.sentenceChecks.includes(i) ? "已自查" : "",
-          item.study.focusSentences.includes(i) ? "重点" : "",
+          core.hasPiece(item.study.sentenceChecks, sentence) ? "已自查" : "",
+          core.hasPiece(item.study.focusSentences, sentence) ? "重点" : "",
         ]
           .filter(Boolean)
           .join(" · "),
@@ -202,12 +202,10 @@ Page({
     try {
       this.guard();
       const item = this.current;
-      const selected = new Set(item.study[field]);
-      if (selected.has(this.data.index)) selected.delete(this.data.index);
-      else selected.add(this.data.index);
+      const sentence = core.scriptSentences(item.text)[this.data.index];
       const study = {
         ...item.study,
-        [field]: Array.from(selected).sort((a, b) => a - b),
+        [field]: core.togglePieces(item.study[field], sentence),
       };
       const clean = core.normalizeScriptInput({ ...item, study });
       let next;
@@ -251,7 +249,7 @@ Page({
       view: "practice",
       marks: this.marks(item),
       title: item.title,
-      lines: core.splitScript(item.text),
+      lines: core.scriptSentences(item.text).map((sentence) => sentence.text),
       index: 0,
       answer: "",
       feedback: "",

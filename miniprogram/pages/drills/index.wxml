@@ -11,6 +11,7 @@
     <block wx:if="{{!result}}">
       <template wx:if="{{board}}" is="board" data="{{board: board}}" />
       <textarea wx:else class="input answer" maxlength="1000" value="{{text}}" bindinput="input" placeholder="{{kind === 'dictation' ? '按顺序写出缺少的词' : '先开口说，再输入英文或用键盘语音输入'}}" />
+      <view wx:if="{{unfinished}}" class="notice">{{unfinished}}</view>
       <button class="btn" disabled="{{!ready}}" bindtap="submit">核对</button>
       <button class="btn ghost" bindtap="reveal">没想出来，先看参考</button>
     </block>
@@ -21,8 +22,8 @@
       <view class="prompt">{{card.reference}}</view>
       <view wx:if="{{card.explanation}}" class="muted">{{card.explanation}}</view>
       <button class="btn ghost" bindtap="replay">听参考说法</button>
-      <block wx:if="{{kind === 'speak'}}">
-        <button wx:if="{{text}}" class="btn" data-ok="1" bindtap="next">我能说清楚</button>
+      <block wx:if="{{judge}}">
+        <button wx:if="{{text}}" class="btn" data-ok="1" bindtap="next">{{kind === 'speak' ? '我能说清楚' : '意思对，算会了'}}</button>
         <button class="btn secondary" data-ok="0" bindtap="next">明天再练这题</button>
       </block>
       <button wx:else class="btn" bindtap="next">{{review || index + 1 === total ? '看小结' : '下一题'}}</button>

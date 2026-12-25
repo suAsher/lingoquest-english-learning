@@ -64,6 +64,7 @@ Page({
     aiLeft: 0,
     busy: false,
     reviews: [],
+    mistakes: [],
   },
   onShow() {
     this.refresh();
@@ -98,6 +99,7 @@ Page({
           reading: null,
           reviews: [],
           pendingTitle: null,
+          mistakes: [],
           draft: null,
           finished: 0,
           warmup: false,
@@ -132,6 +134,7 @@ Page({
         loading: false,
         ...dashboard,
         focus,
+        mistakes: dashboard.readingTasks.mistakes,
         highlight: !focus && starter.phase !== "summary" && (starter.phase !== "listen" || !dashboard.finished && !dashboard.warmup),
         dueCount: reviews.filter((r) => r.due <= day).length,
         vocabAction: correcting ? "继续重练" : !count ? "看小结" : studying ? "继续背词" : "开始背词",
@@ -196,6 +199,9 @@ Page({
   aloud() {
     const id = this.data.reading?.pending;
     if (id) wx.navigateTo({ url: "/pages/reader/index?id=" + id + "&aloud=1" });
+  },
+  mistake(event) {
+    wx.navigateTo({ url: "/pages/reader/index?id=" + event.currentTarget.dataset.id + "&retry=1" });
   },
   me() {
     wx.switchTab({ url: "/pages/me/index" });

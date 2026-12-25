@@ -76,9 +76,8 @@ function isAbbreviation(text: string, index: number): boolean {
     next.length > 0
   );
 }
-/** Deterministic across browser and server; preserves the original sentence text. */
-export function splitScript(text: string): string[] {
-  const source = text.replace(/\r\n?/g, "\n");
+/** Where the stored numbering breaks the text. Saved marks and attempts depend on it. */
+function scriptBreaks(source: string): number[] {
   const breaks = Array.from(source.matchAll(/[.!?]+["'”’\])]*|\n+/g)).filter(
     (match) => {
       if (match[0].startsWith("\n")) return true;
@@ -87,15 +86,90 @@ export function splitScript(text: string): string[] {
       return !(match[0] === "." && isAbbreviation(source, match.index));
     },
   );
-  const endpoints = [
+  return [
     ...breaks.map((match) => match.index + match[0].length),
     source.length,
   ];
-  return endpoints
-    .map((end, index) =>
-      source.slice(index ? endpoints[index - 1] : 0, end).trim(),
+}
+
+/**
+ * The saved numbering of a script. Published clients validate cloud records against
+ * exactly these pieces, so do not change it. Show learners `scriptSentences` instead.
+ */
+export function splitScript(text: string): string[] {
+  return scriptSentences(text).flatMap((sentence) => sentence.parts);
+}
+
+const CALENDAR =
+  /^(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b|^(?:January|February|March|April|May|June|July|August|September|October|November|December)\b|^(?:EST|EDT|CST|PST|PDT|GMT|UTC)\b/;
+
+/** A full stop that belongs to "9:30 a.m." or "No. 3" rather than ending the sentence. */
+function continues(before: string, after: string): boolean {
+  const next = after.trimStart();
+  if (!next || after.slice(0, after.length - next.length).includes("\n"))
+    return false;
+  const small = /^[a-z(]/.test(next);
+  const number = /^\d/.test(next);
+  if (/\b[ap]\.m\.$/i.test(before))
+    return small || number || CALENDAR.test(next);
+  if (/\b(?:No|Nos|Fig|Vol|Ch|pp?|approx|ext)\.$/i.test(before)) return number;
+  if (/\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.$/.test(before))
+    return number || small;
+  return (
+    small &&
+    /\b(?:etc|Inc|Ltd|Co|Corp|dept|approx|est|Ph\.D|M\.D|B\.A|M\.A|M\.B\.A)\.$/i.test(
+      before,
     )
-    .filter(Boolean);
+  );
+}
+
+export interface ScriptSentence {
+  text: string;
+  /** Stored piece numbers. Usually one, more when an old rule cut the sentence. */
+  pieces: number[];
+  parts: string[];
+}
+
+/** The sentences a learner practises, each with the stored pieces it covers. */
+export function scriptSentences(text: string): ScriptSentence[] {
+  const source = text.replace(/\r\n?/g, "\n");
+  const sentences: (ScriptSentence & { start: number })[] = [];
+  let piece = 0;
+  let start = 0;
+  let open = false;
+  for (const end of scriptBreaks(source)) {
+    const part = source.slice(start, end).trim();
+    if (part) {
+      const current = sentences.at(-1);
+      if (open && current) {
+        current.pieces.push(piece);
+        current.parts.push(part);
+        current.text = source.slice(current.start, end).trim();
+      } else
+        sentences.push({ start, text: part, pieces: [piece], parts: [part] });
+      piece += 1;
+      open = continues(source.slice(0, end), source.slice(end));
+    }
+    start = end;
+  }
+  return sentences.map(({ text: sentence, pieces, parts }) => ({
+    text: sentence,
+    pieces,
+    parts,
+  }));
+}
+
+export const hasPiece = (marks: readonly number[], sentence: ScriptSentence) =>
+  sentence.pieces.some((piece) => marks.includes(piece));
+
+/** Marks or clears a whole sentence in the stored numbering. */
+export function togglePieces(
+  marks: readonly number[],
+  sentence: ScriptSentence,
+  on = !hasPiece(marks, sentence),
+): number[] {
+  const rest = marks.filter((piece) => !sentence.pieces.includes(piece));
+  return (on ? [...rest, ...sentence.pieces] : rest).sort((a, b) => a - b);
 }
 function indices(value: unknown, size: number): number[] {
   if (!Array.isArray(value) || value.length > MAX_SCRIPT_SENTENCES) invalid();

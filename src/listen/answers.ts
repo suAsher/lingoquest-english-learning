@@ -108,3 +108,130 @@ export function keywordCoverage(
     ).push(keyword);
   return { hit, missed };
 }
+
+const list = (words: string) => new Set(words.split(" "));
+/** Facts a rewording must keep. Everything else is left to the learner's own judgement. */
+const FACTS = [
+  list("monday tuesday wednesday thursday friday saturday sunday"),
+  list(
+    "january february april june july august september october november december",
+  ),
+  list("today tomorrow yesterday tonight"),
+  list("morning afternoon evening"),
+  list(
+    "two three four five six seven eight nine ten eleven twelve fifteen twenty thirty forty fifty sixty hundred thousand",
+  ),
+];
+const NUMBERS = FACTS[4];
+/** A sentence never stops at the first group. The second can end a full one: "I'd like to." */
+const NEVER_LAST = list(
+  "a an the my your our their and or but if because of than into from i we they",
+);
+const RARELY_LAST = list("could would should will must might may shall can to");
+const SHORT = 3;
+const FUNCTION_WORDS = list(
+  "a an the this that these those i you he she it we they me him her us them my your our their its to of in on at for with from by and or but if so is am are was were be been do does did have has had will would can could should just really very there here some any not",
+);
+
+const plain = (word: string) => word.replace(/'s$|'$/, "");
+function factOf(word: string, group: number): string | null {
+  const base = plain(word);
+  if (FACTS[group].has(base)) return base;
+  if (group === 0 && FACTS[0].has(base.replace(/s$/, "")))
+    return base.replace(/s$/, "");
+  return FACTS[group] === NUMBERS && /^\d+$/.test(base) ? base : null;
+}
+const factsIn = (words: string[], group: number) => [
+  ...new Set(words.flatMap((word) => factOf(word, group) ?? [])),
+];
+const capital = (word: string) =>
+  FACTS[0].has(word) || FACTS[1].has(word)
+    ? word[0].toUpperCase() + word.slice(1)
+    : word;
+
+export interface PatternCheck {
+  /** `self` asks the learner, `incomplete` lets them finish the same sentence. */
+  outcome: "match" | "wrong" | "self" | "incomplete";
+  message: string;
+}
+
+/**
+ * Feedback for a sentence built on a pattern. A translation has a fixed meaning, while a
+ * situation is open, so a different day is an error in the first and a question in the second.
+ */
+export function checkPattern(
+  kind: "translate" | "situation",
+  frame: string[],
+  reference: string,
+  answer: string,
+): PatternCheck {
+  const expected = answerTokens(expandedSentence(reference));
+  const given = answerTokens(expandedSentence(answer));
+  if (expandedSentence(reference) === expandedSentence(answer))
+    return { outcome: "match", message: "和例句一致。" };
+
+  const used = checkFrame(frame, reference, answer);
+  // Every published reference uses its frame; skip the hint if one ever does not.
+  if (
+    used.missed.length &&
+    !checkFrame(frame, reference, reference).missed.length
+  )
+    return {
+      outcome: "wrong",
+      message: `还没用上句型，按顺序用上这些词：${used.missed.join("、")}。`,
+    };
+  const frameWords = answerTokens(expandedSentence(frame.join(" ")));
+  const last = given[given.length - 1];
+  const added = given.length - frameWords.length;
+  if (
+    added <= 0 ||
+    NEVER_LAST.has(last) ||
+    (RARELY_LAST.has(last) && added <= SHORT)
+  )
+    return {
+      outcome: "incomplete",
+      message: "这句话还没说完。想表达什么？接着写完再核对。",
+    };
+  if (used.negated)
+    return {
+      outcome: kind === "translate" ? "wrong" : "self",
+      message: "肯定和否定与参考不同，检查一下有没有改变原意。",
+    };
+
+  for (const group of FACTS.keys()) {
+    const wanted = factsIn(expected, group);
+    const written = factsIn(given, group);
+    const missing = wanted.filter((fact) => !written.includes(fact));
+    const other = written.filter((fact) => !wanted.includes(fact));
+    if (!missing.length) continue;
+    if (other.length)
+      return {
+        outcome: kind === "translate" ? "wrong" : "self",
+        message: `参考里是 ${missing.map(capital).join("、")}，你写的是 ${other.map(capital).join("、")}，请核对。`,
+      };
+    if (kind === "translate" && group < 2)
+      return {
+        outcome: "wrong",
+        message: `还没说出 ${missing.map(capital).join("、")}。`,
+      };
+  }
+  if (kind === "situation")
+    return {
+      outcome: "self",
+      message: "句型用上了。意思说完整了吗，符合这个情境吗？",
+    };
+  const words = new Set(given.map(plain));
+  const absent = [
+    ...new Set(
+      expected.filter(
+        (word) => !FUNCTION_WORDS.has(word) && !words.has(plain(word)),
+      ),
+    ),
+  ];
+  return {
+    outcome: "self",
+    message: absent.length
+      ? `和例句说法不同。例句还用了 ${absent.slice(0, 4).join("、")}，你的句子也说清这层意思了吗？`
+      : "和例句说法不同，关键信息都在。意思一样吗？",
+  };
+}

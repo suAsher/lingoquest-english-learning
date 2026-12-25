@@ -14,7 +14,8 @@ import type { ApiCall } from "../account/api";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import PronunciationPractice from "../pronunciation/PronunciationPractice";
-import { findPassage, glossSpans } from "../reader/content";
+import { findPassage } from "../reader/content";
+import { phraseTokens } from "./phrases";
 import { scenes } from "../study/starter";
 import { tokenize } from "../reader/text";
 import {
@@ -1008,7 +1009,7 @@ function EpisodeView({
                 <strong>
                   {entry.pattern.firstTry}/{entry.pattern.items}
                 </strong>
-                <span>句型首次匹配</span>
+                <span>句型第一次就做对</span>
               </li>
             )}
             {entry?.speak && (
@@ -1427,28 +1428,26 @@ function StudyStep({
         </div>
         <ol className="listen-lines">
           {episode.lines.map((line, index) => {
-            const spans = glossSpans(line.en, episode.glossary);
+            const phrases = phraseTokens(line.en, episode.glossary);
             const tokens = tokenize(line.en);
             const parts: React.ReactNode[] = [];
             let cursor = 0;
             tokens.forEach((token, ti) => {
               if (token.start > cursor)
                 parts.push(line.en.slice(cursor, token.start));
-              const span = spans.find(
-                (item) => ti >= item.start && ti < item.end,
-              );
+              const phrase = phrases.get(ti);
               parts.push(
                 <button
                   type="button"
                   key={ti}
-                  className={`listen-word${span ? " has-gloss" : ""}`}
+                  className={`listen-word${phrase ? " has-gloss" : ""}`}
                   onClick={() => {
                     onAid("lookup");
                     setSheetZh(false);
                     setPick({
                       line: index,
-                      text: span ? span.entry.term : token.text,
-                      gloss: span ? span.entry.zh : null,
+                      text: phrase ? phrase.term : token.text,
+                      gloss: phrase ? phrase.zh : null,
                       token: token.text,
                     });
                   }}
@@ -1518,9 +1517,13 @@ function StudyStep({
             <strong lang="en">{pick.text}</strong>
             {pick.word &&
               pick.word.word.toLowerCase() !== pick.text.toLowerCase() && (
-                <small lang="en">原形 {pick.word.word}</small>
+                <small lang="en">
+                  {/\s/.test(pick.text)
+                    ? `单词 ${pick.word.word} · ${pick.word.zh}`
+                    : `原形 ${pick.word.word}`}
+                </small>
               )}
-            {english && pick.word?.def && !sheetZh ? (
+            {english && pick.word?.def && !pick.gloss && !sheetZh ? (
               <>
                 <span lang="en">{pick.word.def}</span>
                 <button

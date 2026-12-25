@@ -14,7 +14,8 @@ import PronunciationPractice from "../pronunciation/PronunciationPractice";
 import type { ApiCall } from "../account/api";
 import { saveRecording } from "../recordings/storage";
 import { compareScript } from "./compare";
-import { countWords, splitScript } from "./model";
+import { countWords, hasPiece, scriptSentences, togglePieces } from "./model";
+import { attemptHistory, sentenceAttempts } from "./practice";
 import useScriptPlayback from "./useScriptPlayback";
 import { useScriptVoices } from "./useScriptVoices";
 import ScriptRecognition from "./ScriptRecognition";
@@ -54,7 +55,11 @@ export default function ScriptTraining({
   onSave: (input: ScriptInput) => Promise<boolean>;
   notify: (message: string) => void;
 }) {
-  const sentences = useMemo(() => splitScript(input.text), [input.text]);
+  const practice = useMemo(() => scriptSentences(input.text), [input.text]);
+  const sentences = useMemo(
+    () => practice.map((sentence) => sentence.text),
+    [practice],
+  );
   const [index, setIndex] = useState(0),
     [scope, setScope] = useState<"sentence" | "full">("sentence"),
     [slow, setSlow] = useState(false),
@@ -162,11 +167,12 @@ export default function ScriptTraining({
     result?: ScriptComparison,
     completed = false,
   ) => {
-    const attempt: ScriptAttempt = {
+    const at = new Date().toISOString();
+    const whole: ScriptAttempt = {
       id: crypto.randomUUID(),
-      at: new Date().toISOString(),
-      scope,
-      index: scope === "sentence" ? index : null,
+      at,
+      scope: "full",
+      index: null,
       source,
       expectedWords: countWords(target),
       matchedWords: result?.matchedWords ?? 0,
@@ -181,14 +187,21 @@ export default function ScriptTraining({
     );
     const focus =
       difference && scope === "sentence"
-        ? [...new Set([...input.study.focusSentences, index])]
+        ? togglePieces(input.study.focusSentences, practice[index], true)
         : input.study.focusSentences;
     const success = await onSave({
       ...input,
       study: {
         ...input.study,
         focusSentences: focus,
-        attempts: [...input.study.attempts, attempt].slice(-20),
+        attempts: [
+          ...input.study.attempts,
+          ...(scope === "full"
+            ? [whole]
+            : sentenceAttempts(practice[index], source, at, result, () =>
+                crypto.randomUUID(),
+              )),
+        ].slice(-20),
       },
     });
     if (success)
@@ -214,14 +227,11 @@ export default function ScriptTraining({
     }
   };
   const mark = async (kind: "sentenceChecks" | "focusSentences") => {
-    const previous = input.study[kind];
     await onSave({
       ...input,
       study: {
         ...input.study,
-        [kind]: previous.includes(index)
-          ? previous.filter((value) => value !== index)
-          : [...previous, index],
+        [kind]: togglePieces(input.study[kind], practice[index]),
       },
     });
   };
@@ -493,20 +503,26 @@ export default function ScriptTraining({
               <div className="script-actions">
                 <button
                   disabled={busy}
-                  aria-pressed={input.study.sentenceChecks.includes(index)}
+                  aria-pressed={hasPiece(
+                    input.study.sentenceChecks,
+                    practice[index],
+                  )}
                   onClick={() => void mark("sentenceChecks")}
                 >
                   <Check size={15} />
-                  {input.study.sentenceChecks.includes(index)
+                  {hasPiece(input.study.sentenceChecks, practice[index])
                     ? "已自查读完这一句"
                     : "自查：这一句读完了"}
                 </button>
                 <button
                   disabled={busy}
-                  aria-pressed={input.study.focusSentences.includes(index)}
+                  aria-pressed={hasPiece(
+                    input.study.focusSentences,
+                    practice[index],
+                  )}
                   onClick={() => void mark("focusSentences")}
                 >
-                  {input.study.focusSentences.includes(index)
+                  {hasPiece(input.study.focusSentences, practice[index])
                     ? "取消重点练习"
                     : "加入重点练习"}
                 </button>
@@ -518,17 +534,20 @@ export default function ScriptTraining({
       {input.study.focusSentences.length > 0 && (
         <div className="script-focus">
           <strong>重点重练</strong>
-          {input.study.focusSentences.map((n) => (
-            <button
-              key={n}
-              onClick={() => {
-                switchScope("sentence");
-                move(n);
-              }}
-            >
-              第 {n + 1} 句
-            </button>
-          ))}
+          {practice.map(
+            (sentence, n) =>
+              hasPiece(input.study.focusSentences, sentence) && (
+                <button
+                  key={n}
+                  onClick={() => {
+                    switchScope("sentence");
+                    move(n);
+                  }}
+                >
+                  第 {n + 1} 句
+                </button>
+              ),
+          )}
         </div>
       )}
       <section className="script-response">
@@ -747,7 +766,7 @@ export default function ScriptTraining({
             <p>先练一句，留下你的第一条记录。</p>
           ) : (
             <ol>
-              {[...input.study.attempts].reverse().map((attempt) => (
+              {attemptHistory(practice, input.study.attempts).map((attempt) => (
                 <li key={attempt.id}>
                   <strong>
                     {attempt.scope === "full"

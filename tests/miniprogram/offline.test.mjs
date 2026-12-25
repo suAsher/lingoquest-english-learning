@@ -454,7 +454,8 @@ test("a transcript bookmark retains its source line and a word review never comp
   ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: question.answer })));
   await ep.submit();
   await ep.toStudy();
-  await ep.lookup(event({ token: "nervous", line: 3 }));
+  const tapped = ep.data.lines[3].parts.find((part) => part.text === "nervous");
+  await ep.lookup(event({ token: "nervous", line: 3, at: tapped.at }));
   assert.equal(ep.data.selection.word.rank, 2078);
   await ep.starWord();
   const saved = () => remote().progress.listen.episodes[id];
@@ -473,6 +474,64 @@ test("a transcript bookmark retains its source line and a word review never comp
   assert.equal(saved().done, null);
   assert.deepEqual(remote().progress.vocab.book, [2078]);
   review.onUnload();
+});
+
+test("tapping part of a phrase shows its meaning in this dialogue before the single word", async (t) => {
+  fixture(t);
+  const ep = page("episode");
+  await ep.onLoad({ id: "career-1" });
+  const tap = async (word) => {
+    const line = ep.data.lines.find((item) => item.parts.some((part) => part.text === word));
+    const { at } = line.parts.find((part) => part.text === word);
+    await ep.lookup(event({ token: word, line: line.index, at }));
+    return ep.data.selection;
+  };
+  const held = await tap("held");
+  assert.equal(held.token, "hold up");
+  assert.equal(held.definition, "拖延，耽误");
+  assert.match(held.wordZh, /拿着/);
+  assert.equal((await tap("into")).definition, "调查，研究");
+  const plain = await tap("system");
+  assert.equal(plain.token, "system");
+  assert.equal(plain.wordZh, "");
+  ep.onUnload();
+});
+
+test("a half sentence stays open and a different wording is saved only as the learner judges it", async (t) => {
+  const { progress, remote } = fixture(t);
+  const saved = () => remote().progress.listen.episodes[id];
+  const ep = page("episode");
+  await ep.onLoad({ id });
+  listenThrough(t, ep);
+  ep.data.questions.forEach((question, q) => ep.pick(event({ q, o: question.answer })));
+  await ep.submit();
+  await ep.toStudy();
+  const d = page("drills");
+  await d.onLoad({ id, kind: "pattern" });
+  d.reveal();
+  d.next(event({}));
+  d.input(input("Let me show you the"));
+  d.submit();
+  assert.equal(d.data.result, null);
+  assert.match(d.data.unfinished, /还没说完/);
+  d.input(input("Let me show you the best way there."));
+  assert.equal(d.data.unfinished, "");
+  d.submit();
+  assert.equal(d.data.result.self, true);
+  assert.equal(d.data.judge, true);
+  await progress.retry();
+  assert.deepEqual(saved().reviews.map((r) => r.index), [0]);
+  d.next(event({ ok: "0" }));
+  await progress.retry();
+  assert.deepEqual(saved().reviews.map((r) => r.index).sort(), [0, 1]);
+  d.input(input("Let me show you how it all works."));
+  d.submit();
+  d.next(event({ ok: "1" }));
+  await progress.retry();
+  assert.equal(saved().reviews.length, 2);
+  assert.equal(d.tally.firstTry, 1);
+  d.onUnload();
+  ep.onUnload();
 });
 
 test("dictation, all nine pattern tasks, independent answers and retell share review indices with web", async (t) => {

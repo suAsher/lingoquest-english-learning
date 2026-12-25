@@ -163,3 +163,55 @@ test("full-text reading preserves every sentence, translation and question witho
   assert.equal(entry().translations, 1);
   assert.equal(today().finished, 0);
 });
+
+test("wrong answers stay in the review list after another text, and are corrected on their own", async (t) => {
+  // From the 2026-12-25 experience report: 0/2 on one text, then 2/2 on a later one.
+  const { open, entry, nextDay, today } = setup(t);
+  let page = await open();
+  page.go(event({ step: "questions" }));
+  page.data.passage.questions.forEach(({ answer, options }, q) =>
+    page.choose(event({ q, o: (answer + 1) % options.length })));
+  page.check();
+  const total = page.data.passage.questions.length;
+  assert.equal(page.data.mistakes, total);
+  page.quiet();
+  assert.equal(page.data.step, "summary");
+  page.back();
+  assert.equal(page.data.list.find((p) => p.id === id).status, total + " 题待巩固");
+  page = await open({ id: second.id });
+  answer(page);
+  page.quiet();
+  assert.equal(page.data.mistakes, 0);
+
+  let tasks = today().readingTasks;
+  assert.deepEqual(tasks.mistakes.map((m) => [m.id, m.wrong]), [[id, total]]);
+  assert.deepEqual(tasks.aloud.map((m) => m.id).sort(), [second.id, id].sort());
+
+  nextDay();
+  const days = entry().quietDays;
+  page = await open({ id, retry: "1" });
+  assert.equal(page.data.step, "questions");
+  assert.deepEqual(page.data.retry, page.data.passage.questions.map(() => true));
+  assert.equal(entry().step, "summary", "leaving now must not reopen a finished text");
+  const [first, ...rest] = page.data.passage.questions;
+  page.choose(event({ q: 0, o: first.answer }));
+  rest.forEach(({ answer, options }, i) => page.choose(event({ q: i + 1, o: (answer + 1) % options.length })));
+  page.check();
+  assert.equal(page.data.step, "questions");
+  assert.equal(page.data.submitted, true);
+  assert.equal(page.data.quietDay, "", "a correction is not another reading day");
+  page.redoWrong();
+  assert.deepEqual(page.data.retry, page.data.passage.questions.map((_, i) => i > 0));
+  assert.equal(page.data.choices[0], first.answer);
+  rest.forEach(({ answer }, i) => page.choose(event({ q: i + 1, o: answer })));
+  page.check();
+  page.go(event({ step: "summary" }));
+  assert.deepEqual(page.data.questions, { answered: total, correct: total });
+  assert.deepEqual(page.data.first, { answered: total, correct: 0 });
+  assert.deepEqual(entry().firstQuestions, { answered: total, correct: 0 });
+  assert.deepEqual(entry().quietDays, days);
+  tasks = today().readingTasks;
+  assert.deepEqual(tasks.mistakes, []);
+  page = await open({ id, retry: "1" });
+  assert.equal(page.data.step, "summary", "an old link cannot restart corrected questions");
+});

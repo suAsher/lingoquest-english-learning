@@ -5,6 +5,7 @@ import type { ApiCall } from "../account/api";
 import { createInitialProgress } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import type { PronunciationResult } from "../pronunciation/types";
+import { findPassage } from "./content";
 import ReaderStudio from "./ReaderStudio";
 import { tokenize } from "./text";
 
@@ -140,6 +141,39 @@ describe("ReaderStudio", () => {
       source: "transcript",
       segments: 1,
       matched: 0,
+    });
+  });
+
+  it("corrects only the wrong question and keeps the first result", async () => {
+    render(<Harness />);
+    await openMorningAndReachCheck();
+    fireEvent.click(
+      screen.getByRole("button", { name: "现在不方便开口，保存精读小结" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "只练错题 · 1 题" }),
+    );
+    const shown = [...document.querySelectorAll("fieldset")].filter(
+      (item) => !item.hidden,
+    );
+    expect(shown).toHaveLength(1);
+    const passage = findPassage("my-morning")!;
+    const before = latest.reader!.passages["my-morning"].choices!;
+    const wrong = passage.questions.findIndex((q, i) => before[i] !== q.answer);
+    expect(shown[0].textContent).toContain(passage.questions[wrong].promptZh);
+    fireEvent.click(
+      screen.getByLabelText(
+        passage.questions[wrong].options[passage.questions[wrong].answer],
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "核对答案" }));
+    fireEvent.click(await screen.findByRole("button", { name: "看小结" }));
+    expect(screen.queryByRole("button", { name: /只练错题/ })).toBeNull();
+    expect(screen.getByText(/首次 1\/2/)).toBeTruthy();
+    expect(latest.reader!.passages["my-morning"]).toMatchObject({
+      questions: { answered: 2, correct: 2 },
+      firstQuestions: { answered: 2, correct: 1 },
+      pendingAloud: true,
     });
   });
 

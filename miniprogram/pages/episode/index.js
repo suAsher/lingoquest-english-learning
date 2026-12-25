@@ -1,12 +1,12 @@
-const { draftKey, listenCard } = require("../../lib/listen-action");
+const { draftKey, listenCard, readDraft } = require("../../lib/listen-action");
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
 const core = require("../../lib/core");
 
 const confirmation = { skip: "已跳过本集", reviewed: "复习完成", review: "明天再练" };
-const wordsIn = (line) => line.split(/([A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*)/).map((text, i) => ({
-  text, i, word: i % 2 === 1,
+const wordsIn = (line) => line.split(/([A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z0-9\u00C0-\u024F]+)*)/).map((text, i) => ({
+  text, i, word: i % 2 === 1, at: (i - 1) / 2,
 }));
 
 Page({
@@ -38,7 +38,13 @@ Page({
         return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` });
       }
       const names = Object.fromEntries(story.characters.map((c) => [c.id, c.name]));
-      const seed = Date.now() % 9973;
+      const completed = Boolean(entry && entry.done);
+      const resume = completed || core.canFinishEpisode(entry);
+      // An unfinished first listen is a local draft: same choices, order and sentence.
+      this.draftKey = draftKey(this.store.id, this.id);
+      const draft = !review && !resume ? readDraft(this.draftKey) : null;
+      const seed = (draft && draft.seed) || 1 + (Date.now() % 9973);
+      this.seed = seed;
       const questions = episode.questions.map((question, qi) => ({
         prompt: question.promptZh,
         why: question.whyZh,
@@ -47,14 +53,10 @@ Page({
         line: core.questionLine(episode, question),
         options: core.shuffled(question.options.map((text, index) => ({ index, text, state: "" })), seed + qi * 31),
       }));
-      const completed = Boolean(entry && entry.done);
-      const resume = completed || core.canFinishEpisode(entry);
-      // Unsubmitted choices are local drafts. Reopening still requires a listen.
-      this.draftKey = draftKey(this.store.id, this.id);
-      const draft = !review && !resume && wx.getStorageSync(this.draftKey);
-      if (Array.isArray(draft)) questions.forEach((question, i) => {
-        if (question.options.some((item) => item.index === draft[i])) question.picked = draft[i];
+      if (draft) questions.forEach((question, i) => {
+        if (question.options.some((item) => item.index === draft.picks[i])) question.picked = draft.picks[i];
       });
+      const resumeFrom = draft && draft.line < episode.lines.length ? draft.line : -1;
       const pending = this.store.ops.find((op) => op.t === "listen" && op.event.id === this.id &&
         (op.event.type === "done" || op.event.type === "skip"));
       wx.setNavigationBarTitle({ title: `第 ${n} 集 · ${episode.titleZh}` });
@@ -68,6 +70,7 @@ Page({
         review: review || null,
         step: !review && resume ? "study" : "blind",
         action: !review && pending ? pending.event.type : "",
+        resumeFrom, plays: draft ? draft.plays : 0,
       });
       this.unsubscribe = progress.watch(this.store, (patch) => {
         this.setData(patch);
@@ -120,7 +123,7 @@ Page({
       const stats = [];
       if (blind) stats.push(`首次答对 ${blind.correct}/${blind.answered}`);
       if (dictation) stats.push(`听写一次写对 ${dictation.firstTry}/${dictation.total}`);
-      if (pattern) stats.push(`句型首次匹配 ${pattern.firstTry}/${pattern.items}`);
+      if (pattern) stats.push(`句型第一次就做对 ${pattern.firstTry}/${pattern.items}`);
       if (speak) stats.push(`自评能独立说出 ${speak.selfOk} 题`);
       const next = reviews.slice().sort((a, b) => a.due.localeCompare(b.due))[0];
       const today = progress.today();
@@ -193,8 +196,8 @@ Page({
     if (this.cancel || this.data.playing >= 0) return this.stop();
     const { review, questions, lines } = this.data;
     const line = review && (review.kind === "blind" ? questions[0].line : review.line);
-    // Only full, in-page playback advances this cursor. Repeat the interrupted
-    // sentence in full. A single-line replay or a saved draft never advances it.
+    // Only full playback advances this cursor, and it is saved for the next visit.
+    // Repeat the interrupted sentence in full. A single-line replay never advances it.
     const selected = review && lines[line] ? [lines[line]] : lines.slice(Math.max(0, this.data.resumeFrom));
     this.setData({ error: "", interrupted: false });
     let finished = false;
@@ -203,6 +206,7 @@ Page({
       (index) => {
         const playing = selected[index].index;
         this.setData({ playing, resumeFrom: review ? -1 : playing });
+        this.saveDraft();
         // A stalled download can leave the native player without an end or error event.
         clearTimeout(this.lineTimeout);
         this.lineTimeout = setTimeout(() => {
@@ -215,7 +219,9 @@ Page({
         this.cancel = null;
         clearTimeout(this.lineTimeout);
         if (!ok) return this.playbackFailed();
-        if (!this.unloaded) this.setData({ playing: -1, resumeFrom: -1, plays: this.data.plays + 1 });
+        if (this.unloaded) return;
+        this.setData({ playing: -1, resumeFrom: -1, plays: this.data.plays + 1 });
+        this.saveDraft();
       },
     );
     if (!finished) this.cancel = cancel;
@@ -236,13 +242,18 @@ Page({
     if (!questions[q] || !questions[q].options.some((option) => option.index === Number(o))) return;
     questions[q].picked = Number(o);
     this.setData({ questions, answered: questions.filter((question) => question.picked >= 0).length });
-    if (!this.data.review) {
-      try {
-        wx.setStorageSync(this.draftKey, questions.map((question) => question.picked));
-        if (this.data.draftError) this.setData({ draftError: false });
-      } catch (error) {
-        this.setData({ draftError: true });
-      }
+    this.saveDraft();
+  },
+  saveDraft() {
+    const { questions, resumeFrom, plays, review, submitted, step } = this.data;
+    if (review || submitted || !["blind", "text"].includes(step)) return;
+    try {
+      wx.setStorageSync(this.draftKey, {
+        picks: questions.map((question) => question.picked), line: resumeFrom, plays, seed: this.seed,
+      });
+      if (this.data.draftError) this.setData({ draftError: false });
+    } catch (error) {
+      this.setData({ draftError: true });
     }
   },
   submit() {
@@ -282,20 +293,22 @@ Page({
     if (this.data.showZh && this.data.step !== "text") return this.save({ type: "aid", aid: "reveal" });
   },
   async lookup(event) {
-    const { token, line } = event.currentTarget.dataset;
-    const glossary = this.glossary.find((item) => item.term.toLowerCase() === token.toLowerCase());
-    const selection = { token, line: Number(line) };
+    const { token, line, at } = event.currentTarget.dataset;
+    // The meaning used in this line comes first, "look into" before "look".
+    const phrase = core.phraseTokens(this.data.lines[line].en, this.glossary).get(Number(at));
+    const selection = { token: phrase ? phrase.term : token, line: Number(line) };
     this.selection = selection;
     this.setData({ selection: { ...selection, definition: "正在查词…" } });
     this.save({ type: "aid", aid: "lookup" });
     try {
       const word = await content.lookupWord(token);
       if (this.selection !== selection || this.unloaded) return;
-      const definition = glossary ? glossary.zh : word ? word.zh : "词表未收录，可以对照整句中文理解。";
-      this.setData({ selection: { ...selection, definition, word, starred: Boolean(word && this.book.includes(word.rank)) } });
+      const definition = phrase ? phrase.zh : word ? word.zh : "词表未收录，可以对照整句中文理解。";
+      this.setData({ selection: { ...selection, definition, word,
+        wordZh: phrase && word && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "", starred: Boolean(word && this.book.includes(word.rank)) } });
     } catch (error) {
       if (this.selection === selection && !this.unloaded)
-        this.setData({ selection: { ...selection, definition: glossary ? glossary.zh : "词表加载失败，请联网后重试。" } });
+        this.setData({ selection: { ...selection, definition: phrase ? phrase.zh : "词表加载失败，请联网后重试。" } });
     }
   },
   closeWord() {

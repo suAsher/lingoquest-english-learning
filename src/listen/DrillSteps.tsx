@@ -6,12 +6,9 @@ import { loadLookup } from "../vocab/lookup";
 import SentenceBuilder from "../vocab/SentenceBuilder";
 import {
   answerTokens,
-  changedNegation,
-  checkFrame,
-  compareToReference,
+  checkPattern,
   isPersonalQuestion,
   keywordCoverage,
-  type Verdict,
 } from "./answers";
 import type { ListenEpisode, ListenEpisodeExtra, ListenReview } from "./types";
 
@@ -60,6 +57,7 @@ function AnswerBox({
   label,
   rows = 2,
   disabled,
+  notice = "",
   sessionKey,
   notify,
   onBeforeSpeech,
@@ -68,6 +66,8 @@ function AnswerBox({
   label: string;
   rows?: number;
   disabled: boolean;
+  /** Asks for the rest of an unfinished answer. */
+  notice?: string;
   sessionKey: string;
   notify: (message: string) => void;
   onBeforeSpeech: () => void;
@@ -109,6 +109,11 @@ function AnswerBox({
               }}
             />
           </details>
+          {notice && (
+            <p role="status" className="lq-note">
+              {notice}
+            </p>
+          )}
           <div className="lq-actions">
             <button
               type="button"
@@ -131,12 +136,6 @@ function AnswerBox({
     </div>
   );
 }
-
-const verdictText: Record<Verdict, string> = {
-  match: "和参考说法一致。",
-  close: "部分用词相同，请对照参考检查词序和意思。",
-  differs: "用词和参考不同，请对照情境自查。",
-};
 
 interface ReviewProps {
   review?: ListenReview;
@@ -182,6 +181,9 @@ export function PatternStep({
   );
   const [index, setIndex] = useState(review?.index ?? 0);
   const [result, setResult] = useState<ReactNode | null>(null);
+  // Another wording can be just as good, so the learner decides before it is saved.
+  const [judge, setJudge] = useState<string | null>(null);
+  const [unfinished, setUnfinished] = useState("");
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const firstTry = useRef(0);
   const reveal = useReveal(result !== null);
@@ -209,12 +211,35 @@ export function PatternStep({
   const next = () => {
     onStop();
     setResult(null);
+    setJudge(null);
     if (!review && index + 1 < items.length) setIndex(index + 1);
     else onFinish(items.length, firstTry.current);
   };
   const record = (ok: boolean, label: string) => {
     if (ok) firstTry.current += 1;
     onResult(index, label, ok);
+  };
+  /** Shows feedback, or keeps the box open while the sentence is unfinished. */
+  const answer = (
+    kind: "translate" | "situation",
+    text: string,
+    sample: string,
+    zh: string,
+    shown: ReactNode,
+  ) => {
+    const check = text
+      ? checkPattern(kind, drill.frame, sample, text)
+      : { outcome: "wrong", message: "没关系，先看参考说法。" };
+    if (check.outcome === "incomplete") return setUnfinished(check.message);
+    setUnfinished("");
+    if (check.outcome === "self") setJudge(zh);
+    else record(check.outcome === "match", zh);
+    setResult(
+      <>
+        <p role="status">{check.message}</p>
+        {shown}
+      </>,
+    );
   };
   const reference = (text: string, zh: string, audio: string) => (
     <p className="listen-reference">
@@ -334,36 +359,20 @@ export function PatternStep({
             sessionKey={`${sessionKey}:p${index}`}
             notify={notify}
             onBeforeSpeech={onStop}
-            onSubmit={(text) => {
-              const check = compareToReference(pattern.examples[1].en, text);
-              record(check.verdict === "match", pattern.examples[1].zh);
-              const negated = changedNegation(pattern.examples[1].en, text);
-              setResult(
-                <>
-                  <p role="status">
-                    {!text
-                      ? "没关系，先看参考说法。"
-                      : negated
-                        ? "肯定和否定不同，请检查否定词是否改变了原意。"
-                        : verdictText[check.verdict]}
-                    {text && !negated && check.missing.length > 0 && (
-                      <> 没用到：{check.missing.join("、")}</>
-                    )}
-                    {text && !negated && check.extra.length > 0 && (
-                      <> 多用了：{check.extra.join("、")}</>
-                    )}
-                  </p>
-                  {reference(
-                    pattern.examples[1].en,
-                    pattern.examples[1].zh,
-                    exampleAudio(1),
-                  )}
-                  <p className="lq-note">
-                    这里只对比用词；意思相同的其他说法也可能是对的。
-                  </p>
-                </>,
-              );
-            }}
+            notice={unfinished}
+            onSubmit={(text) =>
+              answer(
+                "translate",
+                text,
+                pattern.examples[1].en,
+                pattern.examples[1].zh,
+                reference(
+                  pattern.examples[1].en,
+                  pattern.examples[1].zh,
+                  exampleAudio(1),
+                ),
+              )
+            }
           />
         </>
       )}
@@ -383,29 +392,16 @@ export function PatternStep({
             sessionKey={`${sessionKey}:s${index}`}
             notify={notify}
             onBeforeSpeech={onStop}
-            onSubmit={(text) => {
-              const check = checkFrame(drill.frame, situation.sample, text);
-              record(check.matched, situation.zh);
-              setResult(
-                <>
-                  <p role="status">
-                    {!text
-                      ? "没关系，先看一种说法："
-                      : check.missed.length
-                        ? `还没用上句型里的固定词，或顺序不同。检查 ${check.missed.join("、")}。`
-                        : check.negated
-                          ? "你的肯定或否定表达与参考不同，请核对情境。"
-                          : check.matched
-                            ? "用到了句型里的固定词。再看看是否说清了想表达的意思。"
-                            : "句型有了，再补充具体内容试试。"}
-                  </p>
-                  {reference(situation.sample, "", situationAudio)}
-                  <p className="lq-note">
-                    情境题有多种说法。这里能核对固定词和顺序，意思是否合适请自己判断。
-                  </p>
-                </>,
-              );
-            }}
+            notice={unfinished}
+            onSubmit={(text) =>
+              answer(
+                "situation",
+                text,
+                situation.sample,
+                situation.zh,
+                reference(situation.sample, "", situationAudio),
+              )
+            }
           />
         </>
       )}
@@ -414,13 +410,38 @@ export function PatternStep({
         <div className="listen-result" ref={reveal}>
           {result}
           <div className="lq-actions">
-            <button type="button" className="lq-primary" onClick={next}>
-              {review
-                ? "返回小结"
-                : index + 1 < items.length
-                  ? "下一项"
-                  : "去开口回答"}
-            </button>
+            {judge !== null ? (
+              <>
+                <button
+                  type="button"
+                  className="lq-primary"
+                  onClick={() => {
+                    record(true, judge);
+                    next();
+                  }}
+                >
+                  意思对，算会了
+                </button>
+                <button
+                  type="button"
+                  className="lq-secondary"
+                  onClick={() => {
+                    record(false, judge);
+                    next();
+                  }}
+                >
+                  明天再练这题
+                </button>
+              </>
+            ) : (
+              <button type="button" className="lq-primary" onClick={next}>
+                {review
+                  ? "返回小结"
+                  : index + 1 < items.length
+                    ? "下一项"
+                    : "去开口回答"}
+              </button>
+            )}
           </div>
         </div>
       )}

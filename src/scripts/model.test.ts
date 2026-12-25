@@ -3,8 +3,11 @@ import {
   countWords,
   emptyStudy,
   normalizeScriptInput,
+  hasPiece,
   parseScriptDocument,
+  scriptSentences,
   splitScript,
+  togglePieces,
 } from "./model";
 
 const id = "01234567-89ab-4def-8123-0123456789ab";
@@ -43,6 +46,44 @@ describe("private script model", () => {
       "Good morning!",
     ]);
     expect(countWords("I'm a part-time TAM at GMI Cloud.")).toBe(9);
+  });
+  it("practises whole sentences without renumbering saved records", () => {
+    // The script from the 2026-12-25 experience report.
+    const text =
+      "Hi, I'm Alex. I work with Dr. Lee on the U.S. team. Our first meeting starts at 9:30 a.m. in Room 3. Could you show me around the office?";
+    const sentences = scriptSentences(text);
+    expect(sentences.map((item) => item.text)).toEqual([
+      "Hi, I'm Alex.",
+      "I work with Dr. Lee on the U.S. team.",
+      "Our first meeting starts at 9:30 a.m. in Room 3.",
+      "Could you show me around the office?",
+    ]);
+    // 0.28.8 reads and writes these five pieces, so they must stay as they were.
+    expect(splitScript(text)).toHaveLength(5);
+    expect(sentences.map((item) => item.pieces)).toEqual([
+      [0],
+      [1],
+      [2, 3],
+      [4],
+    ]);
+    expect(togglePieces([0], sentences[2])).toEqual([0, 2, 3]);
+    expect(togglePieces([0, 3], sentences[2])).toEqual([0]);
+    expect(hasPiece([3], sentences[2])).toBe(true);
+    const study = { ...emptyStudy(), focusSentences: [2, 3, 4] };
+    expect(normalizeScriptInput({ title: "T", text, study }).study).toEqual(
+      study,
+    );
+  });
+  it("still ends a sentence at a.m., p.m., etc. and line breaks", () => {
+    const lines = (text: string) => scriptSentences(text).map((s) => s.text);
+    expect(lines("We start at 9:30 a.m. We need to prepare.")).toHaveLength(2);
+    expect(lines("It ends at 5 p.m.\nin the hall")).toHaveLength(2);
+    expect(lines("Bring water, etc. It helps.")).toHaveLength(2);
+    expect(lines("I may come. i like it. He sat. 5 people came.")).toHaveLength(
+      4,
+    );
+    expect(lines("Meet at 5 p.m. Friday in Room No. 3.")).toHaveLength(1);
+    expect(lines("Bring pens, etc. for the class.")).toHaveLength(1);
   });
   it("requires bounded title, English text, words, sentences and valid objects", () => {
     for (const value of [

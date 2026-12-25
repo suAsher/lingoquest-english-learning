@@ -186,10 +186,9 @@ test("Today keeps an unfinished passage separate from narration due on Today and
   assert.equal(resumed.data.step, "read");
   const me = page("me");
   await me.onShow();
-  assert.equal(me.data.pendingId, quietId);
-  assert.equal(me.data.pendingTitle, today.data.pendingTitle);
+  assert.deepEqual(me.data.aloudList, [{ id: quietId, title: today.data.pendingTitle }]);
   for (const source of [today, me]) {
-    source.aloud();
+    source.aloud(event({ id: quietId }));
     const pending = await followReaderLink(`id=${quietId}&aloud=1`);
     assert.equal(pending.data.step, "check");
     assert.equal(pending.data.pendingAloud, true);

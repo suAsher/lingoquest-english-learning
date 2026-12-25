@@ -21,7 +21,12 @@ import { countMarks } from "./align";
 import { findPassage, passageWords, readerPassages } from "./content";
 import ReaderCheck, { type SegmentResult } from "./ReaderCheck";
 import ReaderText, { markKey, markLabel, type WordPick } from "./ReaderText";
-import { applyReaderEvent, currentPassageId, type ReaderEvent } from "./state";
+import {
+  applyReaderEvent,
+  currentPassageId,
+  wrongQuestions,
+  type ReaderEvent,
+} from "./state";
 import { tokenize } from "./text";
 import {
   READER_STEPS,
@@ -137,6 +142,7 @@ export default function ReaderStudio({
               .map((item) => {
                 const entry = state?.passages[item.id];
                 const checks = entry?.checks.length ?? 0;
+                const wrong = wrongQuestions(item.id, entry).length;
                 return (
                   <li key={item.id}>
                     <button
@@ -154,11 +160,13 @@ export default function ReaderStudio({
                         段朗读 ·{" "}
                         {!entry
                           ? "未开始"
-                          : entry.pendingAloud
-                            ? "已精读 · 待补朗读"
-                            : checks
-                              ? `朗读过 ${checks} 次`
-                              : `读到「${stepLabel[entry.step]}」`}
+                          : wrong
+                            ? `${wrong} 题待巩固`
+                            : entry.pendingAloud
+                              ? "已精读 · 待补朗读"
+                              : checks
+                                ? `朗读过 ${checks} 次`
+                                : `读到「${stepLabel[entry.step]}」`}
                       </small>
                     </button>
                   </li>
@@ -204,6 +212,23 @@ function PassageView({
     entry?.choices ?? passage.questions.map(() => null),
   );
   const [submitted, setSubmitted] = useState(Boolean(entry?.choices));
+  /** Question numbers shown while correcting earlier mistakes. */
+  const [retry, setRetry] = useState<number[] | null>(null);
+  const wrong = wrongQuestions(passage.id, entry);
+  const finished = Boolean(entry?.checks.length || entry?.quietDays?.length);
+  const redoWrong = () => {
+    stop();
+    setRetry(wrong);
+    setAnswers(
+      (entry?.choices ?? []).map((choice, i) =>
+        wrong.includes(i) ? null : choice,
+      ),
+    );
+    setSubmitted(false);
+    // The passage stays finished in the record while its mistakes are corrected.
+    setStepState("questions");
+    window.scrollTo?.({ top: 0, behavior: "instant" });
+  };
   const quiet = async () => {
     if (await dispatch({ type: "quiet", id: passage.id })) {
       stop();
@@ -217,6 +242,7 @@ function PassageView({
   const setStep = (next: ReaderStep) => {
     stop();
     setPick(null);
+    setRetry(null);
     setStepState(next);
     void dispatch({ type: "step", id: passage.id, step: next });
     window.scrollTo?.({ top: 0, behavior: "instant" });
@@ -529,8 +555,13 @@ function PassageView({
 
       {step === "questions" && (
         <section aria-label="理解题" className="reader-questions">
+          {retry && !submitted && (
+            <p className="script-note">
+              只列出上次答错的题。拿不准时可以先回到“精读”。
+            </p>
+          )}
           {passage.questions.map((question, qi) => (
-            <fieldset key={qi}>
+            <fieldset key={qi} hidden={retry !== null && !retry.includes(qi)}>
               <legend>
                 {qi + 1}. {question.promptZh}
               </legend>
@@ -592,23 +623,41 @@ function PassageView({
               </button>
             ) : (
               <>
-                <button
-                  type="button"
-                  className="primary-button"
-                  onClick={() => setStep("check")}
-                >
-                  开始朗读校验
-                </button>
-                <button
-                  type="button"
-                  disabled={!entry?.questions}
-                  onClick={() => void quiet()}
-                >
-                  安静精读，稍后补朗读
-                </button>
+                {retry && finished ? (
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => setStep("summary")}
+                  >
+                    看小结
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => setStep("check")}
+                    >
+                      开始朗读校验
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!entry?.questions}
+                      onClick={() => void quiet()}
+                    >
+                      安静精读，稍后补朗读
+                    </button>
+                  </>
+                )}
+                {wrong.length > 0 && (
+                  <button type="button" onClick={redoWrong}>
+                    只练错题 · {wrong.length} 题
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
+                    setRetry(null);
                     setSubmitted(false);
                     setAnswers(passage.questions.map(() => null));
                   }}
@@ -658,6 +707,8 @@ function PassageView({
           <h2>精读完成 · 待补朗读</h2>
           <p>
             理解题答对 {entry.questions?.correct}/{entry.questions?.answered}
+            {entry.firstQuestions &&
+              `，首次 ${entry.firstQuestions.correct}/${entry.firstQuestions.answered}`}
             。已计入学习日，未增加朗读次数。
           </p>
           {passage.questions.map((q, i) => (
@@ -668,9 +719,18 @@ function PassageView({
             </p>
           ))}
           <div className="lq-actions">
+            {wrong.length > 0 && (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={redoWrong}
+              >
+                只练错题 · {wrong.length} 题
+              </button>
+            )}
             <button
               type="button"
-              className="primary-button"
+              className={wrong.length ? undefined : "primary-button"}
               onClick={() => setStep("check")}
             >
               补朗读
@@ -680,6 +740,13 @@ function PassageView({
             </button>
           </div>
         </section>
+      )}
+      {step === "summary" && !entry?.pendingAloud && wrong.length > 0 && (
+        <div className="lq-actions">
+          <button type="button" className="primary-button" onClick={redoWrong}>
+            只练错题 · {wrong.length} 题
+          </button>
+        </div>
       )}
       {step === "summary" && !entry?.pendingAloud && (
         <Summary

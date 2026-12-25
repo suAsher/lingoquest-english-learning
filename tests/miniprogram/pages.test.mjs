@@ -593,8 +593,30 @@ test("a scene resumes, schedules its original line and carries quiet reading int
   assert.equal(scripts.data.error, "");
   assert.equal((await cloud("scripts")).items[0].text, draft.data.text);
   assert.equal(storage.get("lq.guestScripts.v1").length, 1);
+  // A time inside a sentence no longer cuts it, and one mark covers the whole sentence.
+  scripts.back();
+  scripts.create();
+  scripts.input({ ...at({ field: "title" }), detail: { value: "First Day at Work" } });
+  scripts.input({
+    ...at({ field: "text" }),
+    detail: { value: "Hi, I'm Alex. Our first meeting starts at 9:30 a.m. in Room 3. Bye." },
+  });
+  await scripts.save();
+  assert.equal(scripts.data.error, "");
+  assert.equal(scripts.data.lines.length, 3);
+  scripts.change(at({ index: 1 }));
+  scripts.answer({ detail: { value: "Our first meeting starts at 9:30 a.m. in Room 3" } });
+  scripts.check();
+  assert.doesNotMatch(scripts.data.feedback, /多了|少了/);
+  await scripts.mark(at({ field: "focusSentences" }));
+  const own = (await cloud("scripts")).items.find((row) => row.title === "First Day at Work");
+  assert.deepEqual(own.study.focusSentences, [1, 2]);
+  assert.deepEqual(scripts.data.marks, ["", "重点", ""]);
+  await scripts.mark(at({ field: "focusSentences" }));
+  assert.deepEqual(scripts.data.marks, ["", "", ""]);
+  scripts.pick(at({ index: scripts.items.findIndex((row) => row.title !== "First Day at Work") }));
   await scripts.mark(at({ field: "sentenceChecks" }));
-  const shared = (await cloud("scripts")).items[0].study;
+  const shared = (await cloud("scripts")).items.find((row) => row.title !== "First Day at Work").study;
   assert.deepEqual(shared.focusSentences, [0]);
   assert.deepEqual(shared.sentenceChecks, [0]);
   assert.deepEqual(

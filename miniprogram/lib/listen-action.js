@@ -2,19 +2,42 @@ const core = require("./core");
 
 const draftKey = (owner, id) => "lq.blind." + (owner || "guest") + "." + id;
 
-function hasDraft(key) {
+const EMPTY = { picks: [], line: -1, plays: 0, seed: 0 };
+
+/**
+ * The unfinished first listen of one episode, kept on this phone only: choices, the sentence to
+ * continue from, complete listens and the option order. Up to 0.28.8 it was the choices alone.
+ */
+function readDraft(key) {
+  let saved;
   try {
-    const draft = wx.getStorageSync(key);
-    // The catalogue validates two questions with three choices each.
-    return Array.isArray(draft) && draft.some((x, i) => i < 2 && [0, 1, 2].includes(x));
+    saved = wx.getStorageSync(key);
   } catch {
-    return false;
+    return EMPTY;
   }
+  if (Array.isArray(saved)) return { ...EMPTY, picks: saved };
+  if (!saved || !Array.isArray(saved.picks)) return EMPTY;
+  const count = (value, fallback) => (Number.isInteger(value) && value >= 0 ? value : fallback);
+  return {
+    picks: saved.picks,
+    line: count(saved.line, -1),
+    plays: count(saved.plays, 0),
+    seed: count(saved.seed, 0),
+  };
+}
+
+function hasDraft(key) {
+  const { picks, line, plays } = readDraft(key);
+  // The catalogue validates two questions with three choices each.
+  return line > 0 || plays > 0 || picks.some((x, i) => i < 2 && [0, 1, 2].includes(x));
 }
 
 function listenAction(owner, id, entry) {
   if (core.canFinishEpisode(entry)) return "继续看原文";
-  return hasDraft(draftKey(owner, id)) ? "继续听" : "开始听";
+  const key = draftKey(owner, id);
+  if (!hasDraft(key)) return "开始听";
+  const { line, plays } = readDraft(key);
+  return plays && line < 0 ? "继续答题" : "继续听";
 }
 
 // Saving a warm-up word also creates an episode. Prefer real work over
@@ -53,4 +76,4 @@ function listenCard(owner, listen) {
   };
 }
 
-module.exports = { draftKey, listenAction, nextListenId, listenCard };
+module.exports = { draftKey, readDraft, listenAction, nextListenId, listenCard };

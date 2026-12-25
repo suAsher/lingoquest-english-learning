@@ -12,11 +12,18 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { ApiCall } from "../account/api";
-import { countWords, splitScript } from "./model";
+import { countWords, hasPiece, scriptSentences } from "./model";
 import { downloadScript } from "./studio-drafts";
 import { useScriptStudio } from "./useScriptStudio";
 import ScriptTraining from "./ScriptTraining";
+import type { ScriptInput } from "./types";
 import "./studio.css";
+
+const marked = (
+  { text, study }: ScriptInput,
+  kind: "sentenceChecks" | "focusSentences",
+) => scriptSentences(text).filter((item) => hasPiece(study[kind], item)).length;
+
 export default function ScriptStudio({
   profileId,
   initialScene,
@@ -216,8 +223,8 @@ export default function ScriptStudio({
           <div className="script-title">
             <h2>{input.title}</h2>
             <p>
-              {splitScript(input.text).length} 句 · {countWords(input.text)} 词
-              · 已自查 {input.study.sentenceChecks.length} 句
+              {scriptSentences(input.text).length} 句 · {countWords(input.text)}{" "}
+              词 · 已自查 {marked(input, "sentenceChecks")} 句
             </p>
             <span role="status">
               {studio.busy
@@ -361,9 +368,9 @@ export default function ScriptStudio({
                     <h2>{item.title}</h2>
                     <p lang="en">{item.text.slice(0, 140)}</p>
                     <span>
-                      {splitScript(item.text).length} 句 · 自查{" "}
-                      {item.study.sentenceChecks.length} 句 ·{" "}
-                      {item.study.focusSentences.length} 句待重练
+                      {scriptSentences(item.text).length} 句 · 自查{" "}
+                      {marked(item, "sentenceChecks")} 句 ·{" "}
+                      {marked(item, "focusSentences")} 句待重练
                     </span>
                   </div>
                 </button>

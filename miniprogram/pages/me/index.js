@@ -21,6 +21,8 @@ Page({
     password: "",
     busy: false,
     reviews: [],
+    mistakes: [],
+    aloudList: [],
     bookCount: 0,
   },
   async checkConnection() {
@@ -40,8 +42,11 @@ Page({
       url: `/pages/episode/index?id=${r.id}&review=${r.kind}&index=${r.index}`,
     });
   },
-  aloud() {
-    wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.pendingId + "&aloud=1" });
+  aloud(event) {
+    wx.navigateTo({ url: "/pages/reader/index?id=" + event.currentTarget.dataset.id + "&aloud=1" });
+  },
+  mistake(event) {
+    wx.navigateTo({ url: "/pages/reader/index?id=" + event.currentTarget.dataset.id + "&retry=1" });
   },
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index" });
@@ -59,8 +64,8 @@ Page({
       wechat: null,
       error: "",
       reviews: [],
-      pendingTitle: null,
-      pendingId: null,
+      mistakes: [],
+      aloudList: [],
       bookCount: 0,
       username: user && user.passwordSet === false ? user.username : "",
       avatarSrc: user && user.avatarUrl ? config.apiBase + user.avatarUrl : "",
@@ -69,7 +74,7 @@ Page({
       const store = progress.open();
       const { progress: record } = await progress.load(false, store);
       if (this.request !== request) return;
-      const { reviews, pendingTitle, reading } = core.studyToday(
+      const { reviews, readingTasks } = core.studyToday(
         record,
         progress.today(),
         10,
@@ -79,8 +84,8 @@ Page({
           ...r,
           key: [r.id, r.kind, r.index].join("-"),
         })),
-        pendingTitle,
-        pendingId: reading.pending,
+        mistakes: readingTasks.mistakes,
+        aloudList: readingTasks.aloud,
         bookCount: record.vocab ? record.vocab.book.length : 0,
       });
     } catch (error) {
@@ -237,7 +242,8 @@ Page({
           username: "",
           avatarSrc: "",
           reviews: [],
-          pendingTitle: null,
+          mistakes: [],
+          aloudList: [],
           pendingId: null,
           bookCount: 0,
         });

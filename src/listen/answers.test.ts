@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { checkFrame, compareToReference, keywordCoverage } from "./answers";
+import {
+  checkFrame,
+  checkPattern,
+  compareToReference,
+  keywordCoverage,
+} from "./answers";
+import { listenCatalog } from "./catalog";
+import { loadStory } from "./stories";
 import { checkId, episodeId } from "./catalog";
 import {
   MAX_CHECK_ATTEMPTS,
@@ -209,5 +216,82 @@ describe("drill and check records", () => {
       ],
     };
     expect(() => parseListenState(worse)).toThrow();
+  });
+});
+
+describe("checkPattern", () => {
+  // Sentences from the 2026-12-25 experience report.
+  const frame = ["i", "was", "wondering", "if"];
+  const call = "I was wondering if you could join the call on Thursday.";
+  const translate = (text: string) =>
+    checkPattern("translate", frame, call, text);
+
+  it("does not call the same day a missing word", () => {
+    const check = translate(
+      "I was wondering if you could join us for Thursday’s conference call.",
+    );
+    expect(check.outcome).toBe("self");
+    expect(check.message).not.toMatch(/thursday/i);
+  });
+  it("names a different or missing day, and a changed negation", () => {
+    const tuesday = translate(
+      "I was wondering if you could join the call on Tuesday.",
+    );
+    expect(tuesday.outcome).toBe("wrong");
+    expect(tuesday.message).toMatch(/Thursday.*Tuesday/);
+    expect(
+      translate("I was wondering if you could join the call.").message,
+    ).toBe("还没说出 Thursday。");
+    expect(
+      translate("I was wondering if you could not join the call on Thursday.")
+        .outcome,
+    ).toBe("wrong");
+  });
+  it("asks for the rest of a half sentence instead of accepting it", () => {
+    const sample =
+      "I was wondering if you could run tomorrow's meeting for me.";
+    for (const text of [
+      "I was wondering if",
+      "I was wondering if you could",
+      "I was wondering if you could run the",
+    ])
+      expect(checkPattern("situation", frame, sample, text).outcome).toBe(
+        "incomplete",
+      );
+    expect(
+      checkPattern(
+        "situation",
+        frame,
+        sample,
+        "I was wondering if you could chair the meeting for me.",
+      ).outcome,
+    ).toBe("self");
+    expect(
+      checkPattern("situation", frame, sample, "Can you run it?").outcome,
+    ).toBe("wrong");
+  });
+  it("accepts every published reference and never calls one unfinished", async () => {
+    let checked = 0;
+    for (const item of listenCatalog) {
+      const story = await loadStory(item.id);
+      for (const episode of story.episodes)
+        episode.patterns.forEach((pattern, i) => {
+          const drill = story.extras!.episodes.find((e) => e.n === episode.n)!
+            .patterns[i];
+          for (const [kind, text] of [
+            ["translate", pattern.examples[1].en],
+            ["situation", drill.situations[0].sample],
+            ["situation", drill.situations[1].sample],
+          ] as const) {
+            checked += 1;
+            expect(checkPattern(kind, drill.frame, text, text).outcome).toBe(
+              "match",
+            );
+            const own = checkPattern(kind, drill.frame, `Well ${text}`, text);
+            expect([text, own.outcome]).toEqual([text, "self"]);
+          }
+        });
+    }
+    expect(checked).toBe(990);
   });
 });

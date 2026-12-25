@@ -15,6 +15,7 @@ import {
   applyReaderEvent,
   currentPassageId,
   parseReaderState,
+  readerTasks,
 } from "./state";
 
 const word = (
@@ -242,6 +243,60 @@ describe("reader state", () => {
       "2026-11-28T03:00:00.000Z",
     );
     expect(currentPassageId(state)).toBe(id);
+  });
+});
+
+describe("reading mistakes", () => {
+  const answer = (
+    state: Parameters<typeof applyReaderEvent>[0],
+    id: string,
+    choices: number[],
+    correct: number,
+    now: string,
+  ) =>
+    applyReaderEvent(
+      state,
+      { type: "questions", id, choices, answered: 2, correct },
+      now,
+    );
+  it("keeps an earlier text with mistakes after a later one is read", () => {
+    let state = answer(
+      undefined,
+      "asking-the-way",
+      [1, 2],
+      0,
+      "2026-12-25T01:00:00.000Z",
+    );
+    state = answer(
+      state,
+      "project-update",
+      [1, 1],
+      2,
+      "2026-12-25T02:00:00.000Z",
+    );
+    expect(readerTasks(state).mistakes).toEqual([
+      { id: "asking-the-way", title: "问路", wrong: 2 },
+    ]);
+  });
+  it("keeps the first result through later attempts and the parser", () => {
+    let state = answer(
+      undefined,
+      "my-morning",
+      [9, 9],
+      0,
+      "2026-12-25T01:00:00.000Z",
+    );
+    expect(state.passages["my-morning"].firstQuestions).toBeUndefined();
+    state = answer(state, "my-morning", [0, 0], 1, "2026-12-25T02:00:00.000Z");
+    state = answer(state, "my-morning", [0, 1], 2, "2026-12-25T03:00:00.000Z");
+    const saved = parseReaderState(JSON.parse(JSON.stringify(state)));
+    expect(saved.passages["my-morning"].firstQuestions).toEqual({
+      answered: 2,
+      correct: 0,
+    });
+    const broken = JSON.parse(JSON.stringify(state));
+    broken.passages["my-morning"].firstQuestions.correct = 3;
+    expect(() => parseReaderState(broken)).toThrow();
   });
 });
 

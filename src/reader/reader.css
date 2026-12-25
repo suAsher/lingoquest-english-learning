@@ -271,6 +271,9 @@
   display: grid;
   gap: 6px;
 }
+.reader-questions fieldset[hidden] {
+  display: none;
+}
 .reader-questions legend {
   font-weight: 600;
   padding: 0 4px;

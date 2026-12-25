@@ -541,17 +541,25 @@ describe("ListenStudio", () => {
     episode.patterns.forEach((pattern, index) => {
       fireEvent.click(screen.getByRole("button", { name: "排不出来" }));
       fireEvent.click(screen.getByRole("button", { name: "下一项" }));
-      answerWith(pattern.examples[1].en);
-      expect(screen.getByText("和参考说法一致。")).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "下一项" }));
+      if (index === 0) {
+        // An unfinished sentence stays open. A different wording is the learner's call.
+        answerWith("Let me show you the");
+        expect(screen.getByText(/还没说完/)).toBeTruthy();
+        answerWith("Let me show you the best way there.");
+        expect(screen.getByText(/和例句说法不同/)).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "意思对，算会了" }));
+      } else {
+        answerWith(pattern.examples[1].en);
+        expect(screen.getByText("和例句一致。")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "下一项" }));
+      }
       // A wrong pattern on the last situation is reported, not accepted.
       answerWith(
         index === 2
           ? "I do not know"
           : extra.patterns[index].situations[0].sample,
       );
-      if (index === 2)
-        expect(screen.getByText(/还没用上句型里的/)).toBeTruthy();
+      if (index === 2) expect(screen.getByText(/还没用上句型/)).toBeTruthy();
       fireEvent.click(
         screen.getByRole("button", { name: /下一项|去开口回答/ }),
       );

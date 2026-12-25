@@ -28,8 +28,8 @@ function cards(kind, episode, extra, entry, review) {
       items.push(
         { ...hint, arrange: true, prompt: "先听例句，再按顺序点词。", label: first.zh, explanation: first.zh,
           reference: first.en, clip: `p${n}-${i}-0`, sample: `p${n}-${i}-0` },
-        { ...hint, prompt: second.zh, label: second.zh, reference: second.en, sample: `p${n}-${i}-1` },
-        { ...hint, prompt: situation.zh, label: situation.zh, reference: situation.sample, frame: drill.frame, sample: `s${n}-${i}-${variant}` },
+        { ...hint, prompt: second.zh, label: second.zh, reference: second.en, check: "translate", frame: drill.frame, sample: `p${n}-${i}-1` },
+        { ...hint, prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", frame: drill.frame, sample: `s${n}-${i}-${variant}` },
       );
     });
     return items;
@@ -58,12 +58,11 @@ function feedback(card, text) {
     const used = hit.length ? "你用到了 " + hit.join("、") + "。" : "";
     return { hit, message: used + (card.retell ? "对照故事，看看经过和结果有没有说清楚。" : "对照参考，看看是否答到了重点。也可以用近义词。") };
   }
-  if (card.frame) {
-    const { matched, missed, negated } = core.checkFrame(card.frame, card.reference, text);
-    const message = negated ? "请检查否定词有没有改变原意。"
-      : matched ? "句型用上了，再核对意思是否符合情境。"
-      : missed.length ? "按顺序用上这些词 " + missed.join(" · ") : "请把句型补成完整的一句话。";
-    return { ok: matched, message };
+  if (card.check) {
+    const { outcome, message } = core.checkPattern(card.check, card.frame, card.reference, text);
+    if (outcome === "incomplete") return { incomplete: true, message };
+    // Another wording can be just as good, so the learner decides.
+    return outcome === "self" ? { self: true, message } : { ok: outcome === "match", message };
   }
   const expected = card.answer || card.reference;
   const check = core.compareToReference(expected, text);

@@ -51,8 +51,9 @@
         <view wx:if="{{vocab.pending}}">{{vocab.pending}} 个自评熟词待抽查</view>
         <view wx:if="{{vocab.forecast}}">{{vocab.forecast}}</view>
       </view>
-      <view wx:if="{{reviews.length || pendingTitle}}" class="card">
-        <view class="row"><view class="h2">{{reviewLater && !pendingTitle ? '稍后复习' : '我的待练'}}</view><button class="more" bindtap="me">查看全部</button></view>
+      <view wx:if="{{reviews.length || pendingTitle || mistakes.length}}" class="card">
+        <view class="row"><view class="h2">{{reviewLater && !pendingTitle && !mistakes.length ? '稍后复习' : '我的待练'}}</view><button class="more" bindtap="me">查看全部</button></view>
+        <view class="option" wx:if="{{mistakes.length}}" data-id="{{mistakes[0].id}}" bindtap="mistake" aria-role="button">阅读错题 · 《{{mistakes[0].title}}》<text class="tag">{{mistakes[0].wrong}} 题</text></view>
         <view class="option" wx:if="{{pendingTitle}}" bindtap="aloud" aria-role="button">补朗读 · 《{{pendingTitle}}》<text class="tag">可选</text></view>
         <block wx:for="{{reviews}}" wx:key="key">
           <view wx:if="{{index < 2 && (reviewLater || index < dueCount)}}" class="option" data-index="{{index}}" bindtap="review" aria-role="button">

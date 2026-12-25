@@ -48,20 +48,28 @@ async function screenshot(page: Page, name: string, mobile = false) {
     animations: "disabled",
   });
 }
+/** The account name for an address made from a prefix and the current time. */
+const handle = (email: string) => {
+  const [prefix, stamp] = email.split("@")[0].split(/-(?=\d+$)/);
+  return `${prefix.replace(/\W/g, "_").slice(0, 8)}_${stamp.slice(-8)}`;
+};
 async function register(page: Page, email: string, name: string) {
   await page.goto("/");
   await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
-  await page.getByRole("button", { name: "注册新账号", exact: true }).click();
-  await page.getByLabel("邮箱", { exact: true }).fill(email);
-  await page.getByLabel("称呼", { exact: true }).fill(name);
-  await page.getByLabel("密码", { exact: true }).fill(PASSWORD);
+  await page.getByRole("tab", { name: "注册", exact: true }).click();
+  await page.getByLabel("账号名", { exact: true }).fill(handle(email));
+  await page.getByLabel("昵称（可不填）", { exact: true }).fill(name);
+  await page.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
+  await page.getByRole("checkbox", { name: /我已阅读并同意/ }).check();
   await page.getByRole("button", { name: "创建账号", exact: true }).click();
+  await page.getByRole("checkbox", { name: /保存/ }).check();
+  await page.getByRole("button", { name: /进入学习|继续|完成/ }).click();
   await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
 }
 async function login(page: Page, email: string) {
   await page.goto("/");
   await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
-  await page.getByLabel("邮箱", { exact: true }).fill(email);
+  await page.getByLabel("账号", { exact: true }).fill(handle(email));
   await page.getByLabel("密码", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();

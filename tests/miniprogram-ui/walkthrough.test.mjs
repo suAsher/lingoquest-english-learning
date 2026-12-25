@@ -123,15 +123,14 @@ test("首课：看原句、作答、对照说法，小结改成讲稿并保存",
 
 test("词汇：学一个新词，其余标为已会，进入自测", async () => {
   await openTab("vocab");
-  await tap("button", "学这个词");
   for (let step = 0; step < 40; step += 1) {
     const { current: card } = await data();
     if (card?.type !== "intro") break;
-    await tap("button", "我已经会了");
-    await until(
-      async () => (await data()).current?.rank !== card.rank,
-      "标记已会后没有换到下一张卡",
-    );
+    await tap("button", step ? "我已经会了" : "学这个词");
+    await until(async () => {
+      const { current: next } = await data();
+      return next?.type !== "intro" || next.rank !== card.rank;
+    }, "点完后没有换到下一张卡");
   }
   const { current: quiz, done } = await data();
   assert.ok(!done && quiz && quiz.type !== "intro", "学过的词应进入自测");
@@ -147,7 +146,22 @@ test(
     await tap(".continue");
     await onPage("episode");
     await tap("button", "开始播放");
-    await until(async () => (await data()).playing >= 0, "点了播放但没有开始");
+    await until(async () => (await data()).playing >= 2, "没有连续播放", 20000);
+    // Leaving in the middle keeps the sentence and the choices.
+    const [chosen] = (await data()).questions;
+    await tap(
+      ".option",
+      chosen.options.find((option) => option.index === chosen.answer).text,
+    );
+    await has("answered", 1);
+    await openTab("listen");
+    await tap(".continue", "继续听");
+    await onPage("episode");
+    const { resumeFrom, answered } = await data();
+    assert.ok(resumeFrom >= 2, `应接着听，实际从第 ${resumeFrom + 1} 句开始`);
+    assert.equal(answered, 1);
+    await shot("listen-resume");
+    await tap("button", `从第 ${resumeFrom + 1} 句继续听`);
     await has("plays", 1, 70000);
     for (const question of (await data()).questions)
       await tap(
@@ -177,7 +191,7 @@ test(
   },
 );
 
-test("阅读：看翻译、答理解题、完成精读", async () => {
+test("阅读：看翻译、答错一题，再从待练只重做错题", async () => {
   await openTab("today");
   await tap(".task", "分级阅读");
   await onPage("reader");
@@ -188,8 +202,13 @@ test("阅读：看翻译、答理解题、完成精读", async () => {
   await tap("button", "看翻译");
   await tap("button", "阅读理解");
   const { passage } = await data();
-  for (const question of passage.questions)
-    await tap(".option", question.options[question.answer]);
+  for (const [i, question] of passage.questions.entries())
+    await tap(
+      ".option",
+      question.options[
+        i ? question.answer : (question.answer + 1) % question.options.length
+      ],
+    );
   await tap("button", "核对答案");
   await has("submitted", true);
   await tap("button", "安静精读，稍后补朗读");
@@ -197,6 +216,24 @@ test("阅读：看翻译、答理解题、完成精读", async () => {
   await noError();
   await tap("button", "返回今日三项");
   await onPage("today");
+  await openTab("me");
+  await shot("me-mistakes");
+  await tap(".option", "1 题待巩固");
+  await onPage("reader");
+  await until(async () => (await data()).retry, "没有进入错题重做");
+  const visible = [];
+  for (const card of await (await current()).$$(".card"))
+    if (parseFloat((await card.size()).height) > 0) visible.push(card);
+  assert.equal(visible.length, 1, "只应显示答错的那一题");
+  await shot("reader-mistake");
+  const [first] = passage.questions;
+  await tap(".option", first.options[first.answer]);
+  await tap("button", "核对答案");
+  await tap("button", "看小结");
+  await has("mistakes", 0);
+  assert.deepEqual((await data()).first, { answered: 2, correct: 1 });
+  await shot("reader-corrected");
+  await openTab("today");
   await until(
     async () => (await data()).reading.done,
     "首页没有显示阅读已完成",

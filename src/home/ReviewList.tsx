@@ -2,8 +2,7 @@ import type { Progress } from "../learning/types";
 import { localDate } from "../learning/activity-dates";
 import { listenReviews } from "../listen/state";
 import { reviewDetails } from "../study/today";
-import { findPassage } from "../reader/content";
-import { readerToday } from "../reader/state";
+import { readerTasks } from "../reader/state";
 import type { ContinueTo } from "./Starter";
 export default function ReviewList({
   progress,
@@ -18,9 +17,9 @@ export default function ReviewList({
   const items = listenReviews(progress.listen, "9999-12-31").map((r) =>
     reviewDetails(r, today),
   );
-  const pending = readerToday(progress.reader, today).pending;
+  const { mistakes, aloud } = readerTasks(progress.reader);
   const due = items.filter((r) => r.due <= today);
-  if (!pending && !items.length) return null;
+  if (!mistakes.length && !aloud.length && !items.length) return null;
   const rows = items.map((r) => (
     <button
       key={r.id + r.kind + r.index}
@@ -37,12 +36,23 @@ export default function ReviewList({
   return (
     <section className="lq-card home-review" aria-label="我的待练">
       <h2>我的待练{due.length > 0 ? " · 今天 " + due.length + " 项" : ""}</h2>
-      {pending && (
-        <button type="button" onClick={() => open({ passage: pending })}>
-          <strong>补朗读 · 《{findPassage(pending)?.titleZh}》</strong>
+      {mistakes.slice(0, all ? undefined : 1).map(({ id, title, wrong }) => (
+        <button key={id} type="button" onClick={() => open({ passage: id })}>
+          <span>
+            <small>阅读错题</small>
+            <strong>
+              《{title}》{wrong} 题待巩固
+            </strong>
+          </span>
+          <span>现在练 ›</span>
+        </button>
+      ))}
+      {aloud.slice(0, all ? undefined : 1).map(({ id, title }) => (
+        <button key={id} type="button" onClick={() => open({ passage: id })}>
+          <strong>补朗读 · 《{title}》</strong>
           <span>继续 ›</span>
         </button>
-      )}
+      ))}
       {rows.slice(0, all ? 5 : 1)}
       {rows.length > (all ? 5 : 1) && (
         <details>

@@ -74,6 +74,8 @@ export interface ReaderPassageProgress {
   translations: number;
   lookups: number;
   questions: { answered: number; correct: number } | null;
+  /** The first result, kept once the questions have been answered again. */
+  firstQuestions?: { answered: number; correct: number };
   checks: ReaderCheckRecord[];
   /** History survives the cap on detailed reading checks. */
   readDays?: string[];

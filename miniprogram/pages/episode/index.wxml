@@ -81,7 +81,7 @@
       <view class="muted">点人名听原句，点单词查词。{{completed ? '' : '听懂后在文末完成本集。'}}</view>
       <view wx:for="{{lines}}" wx:key="index" class="line {{playing === item.index ? 'on' : ''}}" data-index="{{item.index}}" bindtap="playLine">
         <view class="who">▶ {{item.who}}</view>
-        <view class="en"><block wx:for="{{item.parts}}" wx:for-item="part" wx:for-index="pi" wx:key="i"><text wx:if="{{part.word}}" catchtap="lookup" data-line="{{item.index}}" data-token="{{part.text}}">{{part.text}}</text><text wx:else>{{part.text}}</text></block></view>
+        <view class="en"><block wx:for="{{item.parts}}" wx:for-item="part" wx:for-index="pi" wx:key="i"><text wx:if="{{part.word}}" catchtap="lookup" data-line="{{item.index}}" data-token="{{part.text}}" data-at="{{part.at}}">{{part.text}}</text><text wx:else>{{part.text}}</text></block></view>
         <view class="zh" wx:if="{{showZh}}">{{item.zh}}</view>
       </view>
       <button class="btn" wx:if="{{!completed}}" disabled="{{action && !saveError}}" bindtap="finish">{{action ? (saveError ? '重试保存' : '正在保存…') : '听懂了，完成这一集'}}</button>
@@ -121,8 +121,9 @@
           <view class="h2">{{selection.token}}</view>
           <text class="toggle" bindtap="closeWord">关闭</text>
         </view>
-        <view wx:if="{{selection.word}}" class="muted" bindtap="playWord">▶ {{selection.word.word}} {{selection.word.ipa}}</view>
-        <view>{{selection.definition}}</view>
+        <view wx:if="{{selection.wordZh}}">{{selection.definition}}</view>
+        <view wx:if="{{selection.word}}" class="muted" bindtap="playWord">▶ {{selection.word.word}} {{selection.word.ipa}}{{selection.wordZh ? ' · ' + selection.wordZh : ''}}</view>
+        <view wx:if="{{!selection.wordZh}}">{{selection.definition}}</view>
         <button class="btn secondary" data-index="{{selection.line}}" bindtap="playLine">重听原句</button>
         <button wx:if="{{selection.word}}" class="btn" bindtap="starWord">{{selection.starred ? '取消收藏' : '收藏，明天重听原句'}}</button>
         <view class="note" wx:if="{{saveError}}">{{saveError}}</view>

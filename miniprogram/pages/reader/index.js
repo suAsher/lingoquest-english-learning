@@ -12,13 +12,14 @@ const scrollToStart = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, d
 Page({
   ...study,
   data: { list: [], passage: null },
-  async onLoad({ id, aloud } = {}) {
+  async onLoad({ id, aloud, retry } = {}) {
     try {
       await this.initStudy();
       if (id && core.findPassage(id)) this.open(id);
       else this.back();
       if (aloud === "1" && this.data.pendingAloud)
         this.dispatch({ type: "step", step: "check" });
+      if (retry === "1" && this.data.mistakes) this.redoWrong();
     } catch (error) {
       this.setData({ error: error.message });
     }
@@ -57,14 +58,23 @@ Page({
       choices: choices || passage.questions.map(() => -1),
       submitted: Boolean(choices),
       canSubmit: Boolean(choices),
-      questions: (entry && entry.questions) || null,
-      pendingAloud: Boolean(entry && entry.pendingAloud),
+      retry: null,
+      ...this.results(entry, id),
       checks: entry ? entry.checks.length : 0,
       lines: passage.sentences.map((s) => s.chunks.join(" / ")),
       preview: passage.glossary.filter((g) => passage.preview.includes(g.term)),
     });
     this.dispatch({ type: "open" });
     scrollToStart();
+  },
+  results(entry, id) {
+    return {
+      questions: (entry && entry.questions) || null,
+      first: (entry && entry.firstQuestions) || null,
+      mistakes: core.wrongQuestions(id, entry).length,
+      pendingAloud: Boolean(entry && entry.pendingAloud),
+      finished: Boolean(entry && (entry.checks.length || (entry.quietDays || []).length)),
+    };
   },
   today() {
     wx.switchTab({ url: "/pages/today/index" });
@@ -73,7 +83,8 @@ Page({
     audio.stop();
     const list = titles.map((p) => {
       const e = this.record.reader?.passages[p.id];
-      return { ...p, status: !e ? "" : e.pendingAloud ? "待补朗读" : e.step === "summary" ? "已读" : "继续读" };
+      const wrong = core.wrongQuestions(p.id, e).length;
+      return { ...p, status: !e ? "" : wrong ? wrong + " 题待巩固" : e.pendingAloud ? "待补朗读" : e.step === "summary" ? "已读" : "继续读" };
     });
     this.setData({ passage: null, list });
     scrollToStart();
@@ -101,8 +112,7 @@ Page({
     const entry = this.record.reader.passages[this.data.passage.id];
     this.setData({
       step: entry.step,
-      questions: entry.questions,
-      pendingAloud: Boolean(entry.pendingAloud),
+      ...this.results(entry, this.data.passage.id),
       checks: entry.checks.length,
     });
   },
@@ -115,7 +125,7 @@ Page({
   },
   go(e) {
     audio.stop();
-    this.setData({ failedLine: -1 });
+    this.setData({ failedLine: -1, retry: null });
     this.dispatch({ type: "step", step: e.currentTarget.dataset.step });
     scrollToStart();
   },
@@ -152,11 +162,30 @@ Page({
       correct: passage.questions.filter((q, i) => q.answer === choices[i])
         .length,
     });
-    this.setData({ submitted: true, quietDay: core.localDate() });
+    // Correcting an answer later is not another day of reading.
+    const retrying = Boolean(this.data.retry && this.data.finished);
+    this.setData({ submitted: true, step: "questions", quietDay: retrying ? "" : core.localDate() });
+    scrollToStart();
+  },
+  /** Shows the wrong questions alone. Right answers stay as they are. */
+  redoWrong() {
+    const { passage, choices } = this.data;
+    const wrong = passage.questions.map((q, i) => choices[i] !== q.answer);
+    if (!this.data.mistakes) return;
+    audio.stop();
+    this.setData({
+      step: "questions",
+      retry: wrong,
+      choices: choices.map((choice, i) => (wrong[i] ? -1 : choice)),
+      submitted: false,
+      canSubmit: false,
+      quietDay: "",
+    });
     scrollToStart();
   },
   again() {
     this.setData({
+      retry: null,
       choices: this.data.passage.questions.map(() => -1),
       submitted: false,
       quietDay: "",

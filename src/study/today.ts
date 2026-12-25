@@ -1,7 +1,7 @@
 import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { listenReviews, type ListenReview } from "../listen/state";
-import { readerToday } from "../reader/state";
+import { readerTasks, readerToday } from "../reader/state";
 import { findPassage } from "../reader/content";
 import {
   addDays,
@@ -74,6 +74,7 @@ export function studyToday(
     reviews,
     warmup,
     placed: state.placements.length > 0,
+    readingTasks: readerTasks(record.reader),
     pendingTitle: reading.pending
       ? findPassage(reading.pending)?.titleZh
       : null,

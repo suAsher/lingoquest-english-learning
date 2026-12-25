@@ -51,9 +51,10 @@ Page({
   },
   show(index) {
     const card = this.deck[index];
+    const { kind } = this.data;
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
-    this.setData({ card, index, board, text: "", ready: false, result: null, error: "" });
+    this.setData({ card, index, board, text: "", ready: false, result: null, judge: kind === "speak", unfinished: "", error: "" });
     if (card.clip) this.play(card.clip);
   },
   play(clip) {
@@ -75,7 +76,7 @@ Page({
   },
   input(event) {
     const text = event.detail.value;
-    this.setData({ text, ready: /[A-Za-z]/.test(text) });
+    this.setData({ text, ready: /[A-Za-z]/.test(text), unfinished: "" });
   },
   submit() {
     if (!this.data.ready || this.data.result) return;
@@ -87,8 +88,10 @@ Page({
   check(text) {
     const { card, kind } = this.data;
     const result = feedback(card, text);
+    if (result.incomplete) return this.setData({ unfinished: result.message });
     audio.stop();
-    this.setData({ result, text });
+    this.setData({ result, text, unfinished: "", judge: kind === "speak" || Boolean(result.self) });
+    if (result.self) return;
     if (kind === "speak") {
       this.tally.answers += Number(Boolean(text));
       this.tally.keywordTotal += card.keywords.length;
@@ -122,6 +125,10 @@ Page({
       ok = Boolean(text) && event.currentTarget.dataset.ok === "1";
       tally.selfOk += Number(ok);
       this.recordResult(ok);
+    } else if (result.self) {
+      ok = event.currentTarget.dataset.ok === "1";
+      tally.firstTry += Number(ok);
+      this.recordResult(ok);
     }
     if (!review && index + 1 < total) return this.show(index + 1);
     if (!review) {
@@ -133,7 +140,7 @@ Page({
     }
     const summary = review ? (ok ? "这道题练过了。" : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
-      : `首次与参考相符 ${tally.firstTry} / ${total}。未掌握的题明天再练。`;
+      : `第一次就做对 ${tally.firstTry} / ${total}。其余的题明天再练。`;
     this.setData({ done: true, card: null, summary });
   },
   back() {

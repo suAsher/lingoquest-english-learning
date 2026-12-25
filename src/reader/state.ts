@@ -72,15 +72,16 @@ function parsePassage(value: unknown, id: string): ReaderPassageProgress {
   const raw = object(value);
   if (!Array.isArray(raw.checks) || raw.checks.length > MAX_READER_CHECKS)
     fail();
-  let questions: ReaderPassageProgress["questions"] = null;
-  if (raw.questions !== null) {
-    const q = object(raw.questions);
-    questions = {
+  const score = (value: unknown) => {
+    const q = object(value);
+    const result = {
       answered: count(q.answered, 20),
       correct: count(q.correct, 20),
     };
-    if (questions.correct > questions.answered) fail();
-  }
+    if (result.correct > result.answered) fail();
+    return result;
+  };
+  const questions = raw.questions === null ? null : score(raw.questions);
   const items = findPassage(id)!.questions;
   const choices = raw.choices;
   if (
@@ -117,6 +118,9 @@ function parsePassage(value: unknown, id: string): ReaderPassageProgress {
     translations: count(raw.translations),
     lookups: count(raw.lookups),
     questions,
+    ...(raw.firstQuestions === undefined
+      ? {}
+      : { firstQuestions: score(raw.firstQuestions) }),
     checks: raw.checks.map(parseCheck),
     selfSmooth: raw.selfSmooth === null ? null : timestamp(raw.selfSmooth),
   };
@@ -201,6 +205,9 @@ export function applyReaderEvent(
       case "questions":
         return {
           ...entry,
+          ...(entry.questions && !entry.firstQuestions
+            ? { firstQuestions: entry.questions }
+            : {}),
           choices: event.choices,
           questions: {
             answered: Math.min(event.answered, 20),
@@ -247,6 +254,35 @@ export function aloudDays(entry: ReaderPassageProgress): string[] {
   return (
     entry.readDays ?? entry.checks.map((check) => localDate(new Date(check.at)))
   );
+}
+
+/** Question numbers of a passage whose latest answer is still wrong. */
+export function wrongQuestions(
+  id: string,
+  entry: ReaderPassageProgress | undefined,
+): number[] {
+  const questions = findPassage(id)?.questions ?? [];
+  if (!entry?.choices) return [];
+  return questions.flatMap((question, index) =>
+    entry.choices![index] === question.answer ? [] : [index],
+  );
+}
+
+/** Everything left to do in passages already read, most recent first. */
+export function readerTasks(state: ReaderState | undefined) {
+  const entries = Object.entries(state?.passages ?? {}).sort((a, b) =>
+    b[1].lastAt.localeCompare(a[1].lastAt),
+  );
+  const named = (id: string) => ({ id, title: findPassage(id)!.titleZh });
+  return {
+    mistakes: entries.flatMap(([id, entry]) => {
+      const wrong = wrongQuestions(id, entry).length;
+      return wrong ? [{ ...named(id), wrong }] : [];
+    }),
+    aloud: entries.flatMap(([id, entry]) =>
+      entry.pendingAloud ? [named(id)] : [],
+    ),
+  };
 }
 
 /** The home card always opens the passage described on it. */

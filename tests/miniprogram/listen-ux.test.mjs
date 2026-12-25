@@ -93,7 +93,7 @@ test("interruptions replay the whole current sentence without skipping any part 
   ep.onUnload();
 });
 
-test("restarting and reopening discard the play cursor while preserving pending choices", async (t) => {
+test("restarting goes back to the first line, and reopening continues from the saved one", async (t) => {
   const { advance, entry } = setup(t);
   const ep = page("episode");
   await ep.onLoad({ id });
@@ -107,12 +107,67 @@ test("restarting and reopening discard the play cursor while preserving pending 
   ep.onUnload();
   const reopened = page("episode");
   await reopened.onLoad({ id });
-  assert.equal(reopened.data.resumeFrom, -1);
+  assert.equal(reopened.data.resumeFrom, 1);
   assert.equal(reopened.data.answered, 1);
+  assert.deepEqual(reopened.data.questions.map((q) => q.options), ep.data.questions.map((q) => q.options));
   reopened.playAll();
-  assert.equal(reopened.data.playing, 0);
+  assert.equal(reopened.data.playing, 1);
   assert.equal(entry().blind, null);
   reopened.onUnload();
+});
+
+test("leaving at sentence seven, returning and finishing counts as one complete listen", async (t) => {
+  const { advance, entry } = setup(t);
+  const first = page("episode");
+  await first.onLoad({ id });
+  first.data.questions.forEach((question, q) => first.pick(event({ q, o: question.answer })));
+  first.playAll();
+  for (let i = 0; i < 6; i++) advance();
+  first.onUnload();
+  const list = page("listen");
+  await list.onShow();
+  assert.equal(list.data.resume.action, "继续听");
+
+  const second = page("episode");
+  await second.onLoad({ id });
+  assert.equal(second.data.resumeFrom, 6);
+  await second.submit();
+  assert.equal(second.data.submitted, false, "the rest has not been heard yet");
+  second.playAll();
+  assert.equal(second.data.playing, 6);
+  for (let i = 6; i < second.data.lines.length; i++) advance();
+  assert.equal(second.data.plays, 1);
+  second.onUnload();
+  await list.onShow();
+  assert.equal(list.data.resume.action, "继续答题");
+
+  const third = page("episode");
+  await third.onLoad({ id });
+  assert.equal(third.data.plays, 1);
+  assert.equal(third.data.resumeFrom, -1);
+  const key = third.draftKey;
+  await third.submit();
+  assert.deepEqual(entry().blind, { plays: 1, answered: 2, correct: 2 });
+  assert.equal(wx.getStorageSync(key), "");
+  third.onUnload();
+});
+
+test("choices saved by 0.28.8 still open, and a damaged draft starts over", async (t) => {
+  setup(t);
+  wx.setStorageSync("lq.blind.guest." + id, [2, -1]);
+  const old = page("episode");
+  await old.onLoad({ id });
+  assert.equal(old.data.questions[0].picked, 2);
+  assert.equal(old.data.resumeFrom, -1);
+  assert.equal(old.data.plays, 0);
+  old.onUnload();
+  wx.setStorageSync("lq.blind.guest." + id, { picks: [9], line: 999, plays: "x", seed: -1 });
+  const damaged = page("episode");
+  await damaged.onLoad({ id });
+  assert.equal(damaged.data.answered, 0);
+  assert.equal(damaged.data.resumeFrom, -1);
+  assert.equal(damaged.data.plays, 0);
+  damaged.onUnload();
 });
 
 test("the list names the actual next episode and distinguishes transcript study from a new listen", async (t) => {
@@ -284,7 +339,7 @@ test("after an interruption the offline transcript is optional, unscored, and pr
   const entry = () => JSON.parse(wx.getStorageSync("lq.guest")).listen.episodes["work-2"];
   assert.equal(entry().blind, null);
   assert.ok(!entry().done);
-  assert.deepEqual(wx.getStorageSync(ep.draftKey), [1, -1]);
+  assert.deepEqual(wx.getStorageSync(ep.draftKey).picks, [1, -1]);
   ep.questionsOnly();
   assert.equal(ep.data.step, "blind");
   ep.offlineEpisode();
