@@ -78,6 +78,7 @@
       <view class="card extras">
         <button wx:if="{{!highlight}}" class="extra" bindtap="starter">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
         <button wx:if="{{draft !== null || (!placed && !vocab.done && !askGoal)}}" class="extra" bindtap="placement">{{placementLabel}}</button>
+        <button class="extra" bindtap="route">职场路线 · {{routeNote}}</button>
         <button class="extra" bindtap="growth">我的成长{{growthLine ? ' · ' + growthLine : ''}}</button>
         <button class="extra" bindtap="scripts">我的讲稿</button>
       </view>

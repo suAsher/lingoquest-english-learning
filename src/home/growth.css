@@ -179,3 +179,48 @@
   margin: 0;
   padding: 0;
 }
+.route-list {
+  margin-top: 12px;
+  padding-inline-start: 20px;
+  list-style: none;
+}
+.route-list li > button > span {
+  flex: 1;
+}
+.route-list i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #eef2ff;
+  font-style: normal;
+  font-weight: 600;
+}
+.route-list i.is-done {
+  background: #2f9e6e;
+  color: #fff;
+}
+.route-list i.is-skipped {
+  border: 1px dashed #a9b2c6;
+  background: none;
+}
+.route-field {
+  display: grid;
+  gap: 6px;
+}
+.route-part {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lq-line, #e2e6ef);
+}
+.route-points {
+  margin: 0;
+  padding-left: 20px;
+}
+.challenge-task [aria-pressed="true"] {
+  border-color: #3f5efb;
+  background: #eef2ff;
+}

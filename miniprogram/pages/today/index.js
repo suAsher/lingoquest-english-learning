@@ -169,6 +169,7 @@ Page({
         placementLabel: core.placementLabel(draft),
         askGoal: !goal && !draft && untouched(record),
         growthLine: growthLine(record, day),
+        routeNote: core.routeNote(record),
         challenge: (core.offerChallenge(record, day) || {}).to || "",
         listen,
       });
@@ -230,6 +231,9 @@ Page({
     const r = this.data.reviews[event.currentTarget.dataset.index];
     if (!r) return;
     wx.navigateTo({ url: reviewUrl(r) });
+  },
+  route() {
+    wx.navigateTo({ url: "/pages/route/index" });
   },
   challenge() {
     wx.navigateTo({ url: "/pages/challenge/index" });

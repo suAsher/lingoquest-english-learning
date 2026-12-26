@@ -352,3 +352,54 @@ test("another account signing in meanwhile refuses the answer and keeps the text
   assert.match(challenge.data.saveError, /登录状态已变化/);
   challenge.onUnload();
 });
+
+test("the workplace route keeps its place, its hints and three separate results", async (t) => {
+  const { core, page, saved, storage, urls } = await setup(t);
+  globalThis.wx.showModal = ({ success }) => success({ confirm: true });
+  const visitStep = async (id) => {
+    const step = page("route");
+    await step.onLoad(id ? { id } : {});
+    assert.equal(step.data.error, "");
+    return step;
+  };
+  const list = await visitStep();
+  assert.equal(list.data.report.current.id, "first-day");
+  const first = await visitStep("first-day");
+  first.input({ currentTarget: { dataset: { index: 0 } }, ...typed("Hi, I'm Wei. zebra") });
+  first.submit();
+  assert.equal(first.data.short, 1);
+  assert.equal(first.data.result, null);
+  assert.ok(!JSON.stringify([...storage]).includes("zebra"), "unsent text is not stored");
+  first.submit();
+  assert.ok(first.data.result);
+  first.judge(event({ ok: "1" }));
+  assert.equal(saved().route.items["first-day"].self, true);
+  first.nextStep();
+  assert.equal(urls.at(-1), "/pages/route/index?id=colleagues");
+
+  const second = await visitStep("colleagues");
+  second.skip();
+  assert.equal(urls.at(-1), "/pages/route/index?id=meeting");
+
+  const final = await visitStep("final");
+  const write = (texts) => texts.forEach((text, index) => final.input({ currentTarget: { dataset: { index } }, ...typed(text) }));
+  await final.showHint();
+  const samples = core.routeParts.map((part) => part.sample);
+  write([samples[0], "We could launch on June 13.", samples[2]]);
+  final.submit();
+  assert.equal(final.data.result.passed, 2);
+  assert.equal(final.data.result.parts[1].verdict, "conflict");
+  final.change();
+  write(samples);
+  final.submit();
+  assert.equal(final.data.result.all, true);
+  const entry = saved().route.items.final;
+  assert.equal(entry.first.hint, true);
+  assert.deepEqual(entry.first.parts, ["pass", "conflict", "pass"]);
+
+  await list.onShow();
+  assert.equal(list.data.report.done, 2);
+  assert.match(list.data.report.steps[6].text, /看了提示，说对 2\/3 项，已订正/);
+  assert.equal(list.data.report.current.id, "meeting", "a skipped task waits until the rest is done");
+  for (const p of [list, first, second, final]) p.onUnload();
+});

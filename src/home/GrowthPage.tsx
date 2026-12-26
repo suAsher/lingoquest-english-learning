@@ -18,7 +18,9 @@ import { loadWords } from "../vocab/words";
 import { readKept } from "../study/kept-store";
 import { challengeNote } from "../study/challenge";
 import ChallengePage from "./ChallengePage";
+import { routeNote } from "../study/route";
 import KeptList from "./KeptList";
+import RoutePage from "./RoutePage";
 import type { ContinueTo, SaveStudy } from "./Starter";
 import WeekPage from "./WeekPage";
 import "./growth.css";
@@ -29,13 +31,14 @@ type List =
   | "kept"
   | "challenge"
   | "week"
+  | "route"
   | WordStage;
 /** Kept by the caller, so that returning from a question finds the same place again. */
 export interface GrowthPlace {
   range: GrowthRange;
   list: List | null;
   shown: number;
-  /** The row that was opened last. */
+  /** The row that was opened last, or the open task of the workplace route. */
   row?: string;
 }
 const PAGE = 30;
@@ -155,6 +158,19 @@ export default function GrowthPage({
         profileId={profileId}
         update={update}
         back={() => go(null)}
+      />
+    );
+  if (list === "route")
+    return (
+      <RoutePage
+        progress={progress}
+        profileId={profileId}
+        update={update}
+        open={open}
+        stepId={place.row}
+        go={(row) => setPlace({ ...place, row })}
+        back={() => go(null)}
+        onChallenge={() => go("challenge")}
       />
     );
   if (list === "week")
@@ -392,6 +408,15 @@ export default function GrowthPage({
             <span>
               <strong>每周小结</strong>
               <small>上周和本周练了什么</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </li>
+        <li>
+          <button type="button" onClick={() => go("route")}>
+            <span>
+              <strong>职场路线</strong>
+              <small>{routeNote(progress)}</small>
             </span>
             <ArrowRight size={18} aria-hidden="true" />
           </button>

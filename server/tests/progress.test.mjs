@@ -170,7 +170,7 @@ test("legacy writes can update old records but cannot strip newer fields at the 
 test("an older app keeps first tries and extra saved meanings it does not know", async (t) => {
   const { call } = fixture(t);
   const url = "/api/me/progress";
-  const knows = ["evidence", "bookMore", "challenge"];
+  const knows = ["evidence", "bookMore", "challenge", "route"];
   const put = (expectedRevision, progress, more) =>
     call("PUT", url, {
       expectedRevision,
@@ -198,6 +198,15 @@ test("an older app keeps first tries and extra saved meanings it does not know",
       },
     },
   };
+  const route = {
+    at: "scope",
+    items: {
+      "first-day": {
+        first: { at: "2026-12-26T10:00:00.000Z", rules: 1 },
+        tries: 1,
+      },
+    },
+  };
   const vocab = {
     list: "ngsl-1.2",
     startRank: 1,
@@ -209,8 +218,13 @@ test("an older app keeps first tries and extra saved meanings it does not know",
     placements: [],
   };
   assert.equal(
-    (await put(0, { ...initial(), evidence, challenge, vocab }, { knows }))
-      .statusCode,
+    (
+      await put(
+        0,
+        { ...initial(), evidence, challenge, route, vocab },
+        { knows },
+      )
+    ).statusCode,
     200,
   );
 
@@ -242,11 +256,13 @@ test("an older app keeps first tries and extra saved meanings it does not know",
     ),
   );
   assert.deepEqual(partly.progress.challenge, challenge);
+  assert.deepEqual(partly.progress.route, route);
 
   // An app that knows the fields can really clear them, as when starting over.
   const cleared = read(await put(4, initial(), { knows }));
   assert.equal(cleared.progress.evidence, undefined);
   assert.equal(cleared.progress.challenge, undefined);
+  assert.equal(cleared.progress.route, undefined);
 });
 test("a retried upload keeps later web edits and its receipt belongs to one account", async (t) => {
   const { call, db, advance } = fixture(t);

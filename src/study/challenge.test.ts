@@ -223,7 +223,7 @@ describe("weekReport", () => {
     const last = weekReport(progress, "2026-12-16", "last");
     expect([last.from, last.to]).toEqual(["2026-12-07", "2026-12-13"]);
     expect(last.solid).toEqual([10]);
-    expect(last.scenes.map(({ task }) => task.id)).toEqual([b.id]);
+    expect(last.scenes.map(({ id }) => id)).toEqual([b.id]);
     expect(last.days).toBe(1);
     expect(last.pair?.headline).toContain("上次日期有误");
     const now = weekReport(progress, "2026-12-16", "this");

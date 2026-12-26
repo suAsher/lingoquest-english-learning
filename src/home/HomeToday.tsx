@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookA,
   BookOpen,
+  BriefcaseBusiness,
   Check,
   Headphones,
   Play,
@@ -14,6 +15,7 @@ import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
 import { applyChallenge, offerChallenge, weekStart } from "../study/challenge";
+import { routeNote } from "../study/route";
 import { studyToday } from "../study/today";
 import Starter, { type ContinueTo, type SaveStudy } from "./Starter";
 import ReviewList from "./ReviewList";
@@ -329,6 +331,15 @@ export default function HomeToday({
           每天的主线是上面三步；下面是选做练习，做了同样算进学习天数。
         </p>
         <div className="home-tiles">
+          {open && (
+            <button type="button" onClick={() => open({ route: true })}>
+              <BriefcaseBusiness size={20} aria-hidden="true" />
+              <span>
+                <strong>职场路线</strong>
+                <small>{routeNote(progress)}</small>
+              </span>
+            </button>
+          )}
           <button type="button" onClick={() => navigate("feed")}>
             <Play size={20} aria-hidden="true" />
             <span>

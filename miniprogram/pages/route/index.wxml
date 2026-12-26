@@ -1,0 +1,91 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在打开路线…</view>
+  <include src="../../lib/pending.wxml"/>
+
+  <block wx:if="{{report}}">
+    <view class="h1">从入职第一天，到和客户协商</view>
+    <view class="muted under">七次任务，每次听或读一点，再自己说一件事。做完就能往下走，也可以先跳过。</view>
+    <view class="card">
+      <view class="row"><view class="h2">{{report.finished ? '七次任务都做完了' : '已完成 ' + report.done + ' / ' + total}}</view></view>
+      <block wx:if="{{report.finished}}">
+        <view>{{report.closing}}</view>
+        <view class="note">做完路线不等于都记住了。过几天再做一道「换个情境试试」，看看还能不能自己说。</view>
+        <button class="btn secondary" bindtap="invite">换个情境试试</button>
+      </block>
+      <button wx:else class="btn" data-id="{{report.current.id}}" bindtap="go">{{report.done || report.started ? '接着做' : '从第一次开始'}}：{{report.current.title}}</button>
+    </view>
+    <view class="card rows">
+      <view wx:for="{{report.steps}}" wx:key="id" class="line" data-id="{{item.id}}" bindtap="go" aria-role="button">
+        <view class="badge {{item.status}}">{{item.status === 'done' ? '✓' : index + 1}}</view>
+        <view class="info"><view class="name">{{item.title}}</view><view>{{item.goal}}</view><view class="muted">{{item.text}}</view></view>
+        <text class="go">›</text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:if="{{step}}">
+    <view class="eyebrow">第 {{index + 1}} / {{total}} 次</view>
+    <view class="h1">{{step.title}}</view>
+    <view class="muted under">{{step.goal}}</view>
+
+    <view wx:if="{{step.inputs.length && !result}}" class="card rows">
+      <view wx:for="{{inputs}}" wx:key="id" class="line" data-index="{{index}}" bindtap="material" aria-role="button">
+        <view class="info"><view class="muted">{{item.type === 'episode' ? '先听' : '先读'}}</view><view class="name">《{{item.title}}》</view></view>
+        <text class="go">{{item.done ? '已完成 ›' : '›'}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{step.kind === 'invite'}}" class="card">
+      <view class="eyebrow">再说</view>
+      <view class="prompt">{{step.prompt}}</view>
+      <view wx:if="{{status === 'done'}}" class="notice">{{statusText}}</view>
+      <button class="btn {{status === 'done' ? 'secondary' : ''}}" bindtap="invite">{{status === 'done' ? '看结果' : '去写邀约'}}</button>
+      <button wx:if="{{status === 'done' && next}}" class="btn" bindtap="nextStep">下一次：{{next}}</button>
+      <button wx:if="{{status === 'todo'}}" class="btn ghost" bindtap="skip">先跳过</button>
+    </view>
+
+    <view wx:elif="{{!result}}" class="card">
+      <view class="eyebrow">{{again ? '再做一次 · 不改变第一次的结果' : '再说'}}</view>
+      <view class="prompt">{{step.prompt}}</view>
+      <block wx:for="{{fields}}" wx:key="id">
+        <view wx:if="{{item.cue}}" class="label">{{index + 1}}. {{item.cue}}</view>
+        <textarea class="input {{fields.length > 1 ? 'small' : ''}}" maxlength="{{fields.length > 1 ? 300 : 900}}" value="{{texts[index]}}" data-index="{{index}}" bindinput="input" placeholder="{{item.label || '用英文写下你会怎么说'}}" />
+      </block>
+      <view wx:if="{{hint}}" class="notice">{{step.hint}}</view>
+      <view wx:if="{{short}}" class="notice">题目要 {{step.sentences}} 句左右，还差 {{short}} 句。可以补上，也可以直接再点一次提交。</view>
+      <button class="btn" disabled="{{!filled}}" bindtap="submit">提交</button>
+      <button wx:if="{{!hint}}" class="btn ghost" bindtap="showHint">给我提示</button>
+      <button wx:if="{{status === 'todo'}}" class="btn ghost" bindtap="skip">先跳过</button>
+      <view class="note">只看文字，不录音。写的内容默认不保存。</view>
+    </view>
+
+    <view wx:else class="card">
+      <block wx:if="{{result.parts}}">
+        <view class="h2">说清了 {{result.passed}} / {{result.parts.length}} 项</view>
+        <view wx:for="{{result.parts}}" wx:key="label" class="part">
+          <view class="check {{item.verdict === 'pass' ? 'ok' : item.verdict === 'unsure' ? '' : 'miss'}}">{{item.verdict === 'pass' ? '✓ ' : item.verdict === 'unsure' ? '待确认：' : '要改：'}}{{item.label}}</view>
+          <view class="name own">{{item.text}}</view>
+          <view>{{item.message}}</view>
+          <view class="muted">一种说法：{{item.sample}}</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="eyebrow">你写的</view>
+        <view class="name own">{{result.answer}}</view>
+        <view class="eyebrow gap">自己对照一下</view>
+        <view wx:for="{{step.points}}" wx:key="*this">· {{item}}</view>
+        <view class="eyebrow gap">一种说法</view>
+        <view>{{step.sample}}</view>
+        <view class="row judge">
+          <button class="btn secondary {{self === 'yes' ? 'on' : ''}}" data-ok="1" bindtap="judge">都说到了</button>
+          <button class="btn secondary {{self === 'no' ? 'on' : ''}}" data-ok="0" bindtap="judge">还要改</button>
+        </view>
+        <view class="note">这是开放题，由你自己判断，不算作独立达标。</view>
+      </block>
+      <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+      <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
+      <button class="btn" bindtap="nextStep">{{next ? '下一次：' + next : '回到路线'}}</button>
+      <button wx:if="{{!result.all}}" class="btn ghost" bindtap="change">改一改再提交</button>
+    </view>
+  </block>
+</view>

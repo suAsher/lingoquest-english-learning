@@ -108,8 +108,8 @@ export default function WeekPage({
             <h2>
               独立做到的新情境 <b>{report.scenes.length}</b>
             </h2>
-            {report.scenes.map(({ task }) => (
-              <p key={task.id}>{task.prompt}</p>
+            {report.scenes.map(({ id, prompt }) => (
+              <p key={id}>{prompt}</p>
             ))}
             {!report.pair && <p className="lq-note">还没有可对照的新题。</p>}
             <button type="button" className="text-button" onClick={onChallenge}>

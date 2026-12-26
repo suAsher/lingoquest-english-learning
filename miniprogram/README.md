@@ -19,6 +19,7 @@
 - 词汇、听力、阅读、热身和讲稿在主包。扩展练习放在分包。
 - 点词释义用 `src/listen/senses.ts`。课程词表没有收录、常见词义又会误导的用法写在里面，测试会找出对话里已经没有的条目。收藏短语时，`book` 操作带 `as`，记录在 `vocab.bookAs`，需要 0.30.0 或更新的 API。
 - `pages/growth` 是成长页。总览和每个明细都是这个页面的一次打开，参数为 `range` 加 `view` 或 `stage`，所以返回时保留时间范围。统计来自 `src/study/growth.ts`。
+- `pages/route` 是职场路线。列表和每次任务是同一页面的不同打开，参数为 `id`，下一次用 `redirectTo`，所以返回总是回到列表。规则来自 `src/study/route.ts` 和 `negotiate-check.ts`。
 - `pages/challenge` 是新情境挑战，`pages/week` 是每周小结，规则来自 `src/study/challenge.ts`、`invite-check.ts` 和 `week.ts`。未提交的文字只放在内存里。`lib/growth-links.js` 决定成长页和周报里的记录打开哪一页。
 - `lib/kept.js` 存放用户选择保留的英文回答，键为 `lq.kept.<账号或 guest>`，只在本机，不写入学习记录，也不上传。规则来自 `src/study/kept.ts`。
 - `lib/evidence.js` 记录首次作答和提示，对应 `progress.evidence`。上传时用 `knows` 说明本版认识哪些新字段，服务器据此保留旧版漏掉的内容。以后新增可选字段时，同时更新 `src/learning/storage.ts` 的 `KNOWN_FIELDS` 和 `server/progress.mjs` 的 `carryOver`。

@@ -28,6 +28,9 @@ export function mainLineDays(progress: Progress): Set<string> {
   for (const { first, last } of Object.values(progress.challenge?.items ?? {}))
     for (const attempt of [first, last])
       if (attempt) days.add(localDate(new Date(attempt.at)));
+  for (const { first, last } of Object.values(progress.route?.items ?? {}))
+    for (const attempt of [first, last])
+      if (attempt) days.add(localDate(new Date(attempt.at)));
   mainLineCache.set(progress, days);
   return days;
 }

@@ -52,6 +52,9 @@
       <view class="line" bindtap="week" aria-role="button">
         <view class="info"><view class="name">每周小结</view><view class="muted">上周和本周练了什么</view></view><text class="go">›</text>
       </view>
+      <view class="line" bindtap="route" aria-role="button">
+        <view class="info"><view class="name">职场路线</view><view class="muted">{{routeNote}}</view></view><text class="go">›</text>
+      </view>
       <view class="line" bindtap="challenge" aria-role="button">
         <view class="info"><view class="name">换个情境试试</view><view class="muted">{{challengeNote}}</view></view><text class="go">›</text>
       </view>

@@ -27,6 +27,8 @@ export type ContinueTo = {
   episode?: string;
   /** The weekly task in a new situation, on the growth page. */
   challenge?: true;
+  /** The seven workplace tasks, on the growth page. */
+  route?: true;
   script?: string;
   /** The learner's own answer, used in place of the sample script. */
   scriptText?: string;

@@ -59,6 +59,7 @@ Page({
       solid: report.stages.find((item) => item.id === "solid").count,
       count: rows.length,
       keptNote: view ? "" : this.keptNote(),
+      routeNote: view ? "" : core.routeNote(this.record),
       challengeNote: view ? "" : core.challengeNote(this.record.challenge, today),
       items: rows.slice(0, this.data.shown),
     });
@@ -129,6 +130,9 @@ Page({
   },
   nextStep() {
     nextStep(this.data.next, this.record);
+  },
+  route() {
+    wx.navigateTo({ url: "/pages/route/index" });
   },
   challenge() {
     wx.navigateTo({ url: "/pages/challenge/index" });

@@ -60,6 +60,7 @@ function apply(progress, ops) {
     else if (op.t === "starter") next.starter = core.applyStarterEvent(next.starter, op.event);
     else if (op.t === "evidence") next.evidence = core.applyEvidence(next.evidence, op.event, op.now);
     else if (op.t === "challenge") next.challenge = core.applyChallenge(next.challenge, op.event, op.now);
+    else if (op.t === "route") next.route = core.applyRoute(next.route, op.event, op.now);
     else if (op.t === "phrases") Object.assign(next, core.applyPhraseMerges(next, op.id, op.merges, op.now));
     else {
       const state = next.vocab || core.createVocabState();
@@ -119,9 +120,9 @@ function remember(store, data) {
   const progress = data.progress ? core.parseProgress(JSON.stringify(data.progress)) : core.createInitialProgress();
   if (store.cloud && store.cloud.revision > data.revision) return store.cloud;
   store.cloud = { revision: data.revision, progress, requestRevision: data.requestRevision, syncVersion: data.syncVersion };
-  const { vocab, listen, reader, starter, evidence, challenge } = progress;
+  const { vocab, listen, reader, starter, evidence, challenge, route } = progress;
   try {
-    wx.setStorageSync("lq.study." + store.id, JSON.stringify({ vocab, listen, reader, starter, evidence, challenge }));
+    wx.setStorageSync("lq.study." + store.id, JSON.stringify({ vocab, listen, reader, starter, evidence, challenge, route }));
   } catch (error) {
     // Space for pending actions takes priority over this optional cache.
   }
@@ -157,6 +158,7 @@ function fingerprint(progress, ops) {
       : progress.vocab && progress.vocab.book.includes(op.rank);
     else if (op.t === "evidence") changed["evidence." + op.event.id] = progress.evidence && progress.evidence.items[op.event.id];
     else if (op.t === "challenge") changed.challenge = progress.challenge;
+    else if (op.t === "route") changed.route = progress.route;
     else if (op.t === "phrases") changed["phrases." + op.id] = op.merges.map((merge) => core.savedMeanings(progress.vocab, merge.to));
     else if (op.t === "placement") changed.placements = progress.vocab && progress.vocab.placements;
     else changed[op.rank] = progress.vocab && progress.vocab.cards[op.rank];
@@ -270,7 +272,7 @@ const studied = (record) =>
   Object.keys((record.vocab && record.vocab.cards) || {}).length ||
   Object.keys((record.listen && record.listen.episodes) || {}).length ||
   Object.keys((record.reader && record.reader.passages) || {}).length ||
-  record.starter || Object.keys((record.challenge && record.challenge.items) || {}).length || (record.vocab && (record.vocab.placements.length || record.vocab.book.length));
+  record.starter || Object.keys((record.route && record.route.items) || {}).length || Object.keys((record.challenge && record.challenge.items) || {}).length || (record.vocab && (record.vocab.placements.length || record.vocab.book.length));
 
 // A first sign-in can adopt guest work. Never replace concurrent or pending account work.
 async function adoptGuest() {
@@ -283,7 +285,7 @@ async function adoptGuest() {
   check(store);
   if (store.ops.length || studied(cloud.progress)) return "kept";
   const progress = { ...cloud.progress };
-  for (const key of ["vocab", "listen", "reader", "starter", "evidence", "challenge"]) if (guest[key]) progress[key] = guest[key];
+  for (const key of ["vocab", "listen", "reader", "starter", "evidence", "challenge", "route"]) if (guest[key]) progress[key] = guest[key];
   await upload(store, cloud, JSON.parse(core.serializeProgress(progress)), api.uuid());
   wx.removeStorageSync(GUEST);
   return "adopted";

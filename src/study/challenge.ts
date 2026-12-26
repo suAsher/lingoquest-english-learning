@@ -7,6 +7,7 @@ import { localDate } from "../learning/activity-dates";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { addDays } from "../vocab/engine";
+import { addAttempt, validTime, validTries, type Attempts } from "./attempts";
 import {
   checkInvite,
   dayZh,
@@ -67,10 +68,7 @@ export interface ChallengeTry {
   hint?: true;
   rules: number;
 }
-export interface ChallengeEntry {
-  first?: ChallengeTry;
-  last?: ChallengeTry;
-  tries?: number;
+export interface ChallengeEntry extends Attempts<ChallengeTry> {
   hint?: true;
 }
 export interface ChallengeState {
@@ -104,9 +102,7 @@ function parseTry(value: unknown): ChallengeTry {
   const raw = object(value);
   const miss = raw.miss ?? [];
   if (
-    typeof raw.at !== "string" ||
-    raw.at.length > 40 ||
-    Number.isNaN(Date.parse(raw.at)) ||
+    !validTime(raw.at) ||
     !VERDICTS.includes(raw.verdict as InviteVerdict) ||
     !Array.isArray(miss) ||
     miss.length > 20 ||
@@ -115,7 +111,7 @@ function parseTry(value: unknown): ChallengeTry {
     fail();
   const kept = CONDITIONS.filter((id) => (miss as unknown[]).includes(id));
   return {
-    at: raw.at,
+    at: raw.at as string,
     verdict: raw.verdict as InviteVerdict,
     ...(kept.length ? { miss: kept } : {}),
     ...(raw.hint === true ? { hint: true as const } : {}),
@@ -137,12 +133,8 @@ export function parseChallengeState(value: unknown): ChallengeState {
         .filter(([id]) => known(id))
         .map(([id, value]) => {
           const entry = object(value);
-          const tries = entry.tries ?? 0;
           if (
-            typeof tries !== "number" ||
-            !Number.isSafeInteger(tries) ||
-            tries < 0 ||
-            tries > 9_999 ||
+            !validTries(entry.tries) ||
             (entry.last !== undefined && entry.first === undefined)
           )
             fail();
@@ -155,7 +147,7 @@ export function parseChallengeState(value: unknown): ChallengeState {
               ...(entry.last === undefined
                 ? {}
                 : { last: parseTry(entry.last) }),
-              ...(tries ? { tries } : {}),
+              ...(entry.tries ? { tries: entry.tries as number } : {}),
               ...(entry.hint === true ? { hint: true as const } : {}),
             },
           ];
@@ -183,25 +175,14 @@ export function applyChallenge(
   });
   if (event.type === "hint")
     return entry.hint || entry.first ? base : save({ ...entry, hint: true });
-  const { first, last, hint, tries = 0 } = entry;
-  // A resent or doubly tapped submission carries the same time.
-  if (now === first?.at || now === last?.at) return base;
-  const attempt: ChallengeTry = {
+  const next = addAttempt<ChallengeTry, ChallengeEntry>(entry, {
     at: now,
     verdict: event.verdict,
     ...(event.miss.length ? { miss: event.miss } : {}),
-    ...(hint ? { hint } : {}),
+    ...(entry.hint ? { hint: true as const } : {}),
     rules: CHALLENGE_RULES,
-  };
-  const more = {
-    tries: Math.min(tries + 1, 9_999),
-    ...(hint ? { hint } : {}),
-  };
-  if (!first) return save({ first: attempt, ...more });
-  // Another device answered earlier and has only now come online.
-  if (now < first.at)
-    return save({ first: attempt, last: last ?? first, ...more });
-  return save({ first, last: last && now < last.at ? last : attempt, ...more });
+  });
+  return next === entry ? base : save(next);
 }
 
 /** Judges an answer and gives the event to save. The text itself goes no further. */

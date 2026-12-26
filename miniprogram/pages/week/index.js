@@ -36,7 +36,6 @@ Page({
         ...report,
         words: report.solid.map((rank) => words[rank - 1]).filter(Boolean).map(({ word, zh }) => ({ word, zh })),
         corrected: report.corrected.map(({ key, title, label, day }) => ({ key, title, label, day })),
-        scenes: report.scenes.map(({ task, day }) => ({ id: task.id, prompt: task.prompt, day })),
         pair: report.pair && report.pair.headline,
         next: { text: report.next.text, action: report.next.action },
       },

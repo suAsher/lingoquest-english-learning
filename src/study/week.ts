@@ -2,6 +2,7 @@
  * One calendar week, Monday to Sunday, from the same saved results as the growth page. Each
  * number comes with what it counts, and two weeks are only compared when both have enough.
  */
+import { localDate } from "../learning/activity-dates";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { addDays, STAGE_INTERVALS } from "../vocab/engine";
@@ -12,7 +13,6 @@ import {
   offerChallenge,
   weekStart,
   type ChallengePair,
-  type ChallengeRecord,
   type ChallengeTask,
 } from "./challenge";
 import {
@@ -23,6 +23,7 @@ import {
   type GrowthItem,
   type NextStep,
 } from "./growth";
+import { finalAlone, routeSteps } from "./route";
 
 export type WeekChoice = "this" | "last";
 export const WEEK_CHOICES = [
@@ -44,7 +45,7 @@ export interface WeekReport {
   solid: number[];
   corrected: GrowthItem[];
   /** New situations handled alone. */
-  scenes: ChallengeRecord[];
+  scenes: { id: string; prompt: string }[];
   pair: ChallengePair | null;
   /** First tries right in both weeks, where each has at least five. */
   changes: string[];
@@ -85,9 +86,16 @@ export function weekReport(
     )
     .map(([rank]) => Number(rank))
     .sort((a, b) => a - b);
-  const scenes = challengeRecords(progress.challenge).filter(
-    (record) => within(record.day) && alone(record.entry),
-  );
+  const last = routeSteps[routeSteps.length - 1];
+  const final = progress.route?.items[last.id];
+  const scenes = [
+    ...challengeRecords(progress.challenge)
+      .filter((record) => within(record.day) && alone(record.entry))
+      .map(({ task }) => ({ id: task.id, prompt: task.prompt })),
+    ...(finalAlone(final) && within(localDate(new Date(final!.first!.at)))
+      ? [{ id: last.id, prompt: `职场路线 · ${last.title}：${last.goal}` }]
+      : []),
+  ];
   const pair = challengePair(progress.challenge, within);
   const changes = GROWTH_GROUPS.flatMap(({ id, label }) => {
     const now = firstTries(items, id, within);

@@ -1,0 +1,229 @@
+/**
+ * Checks the last workplace task: a client asks for an earlier launch, and the learner explains
+ * why not, offers a date and asks whether it is acceptable. Each part is checked on its own.
+ * As with the invitation, only sentences that are understood as a whole can pass.
+ */
+import { expandedSentence } from "./answer-key";
+import type { InviteVerdict } from "./invite-check";
+
+export const NEGOTIATION = {
+  /** Launch dates in June. */
+  planned: 20,
+  asked: 13,
+  offer: 17,
+  tested: 16,
+  prompt:
+    "客户 Fiona 发来消息：原定 6 月 20 日上线，她想提前一周，改到 6 月 13 日。测试要到 6 月 16 日才能做完，你最早能在 6 月 17 日上线。回复她。",
+  parts: [
+    {
+      id: "reason",
+      label: "说明原因",
+      cue: "为什么不能提前到 6 月 13 日？",
+      sample: "I'm sorry, but the testing won't be finished until June 16.",
+    },
+    {
+      id: "date",
+      label: "提出日期",
+      cue: "你能做到的是哪一天？",
+      sample: "We could launch on June 17.",
+    },
+    {
+      id: "accept",
+      label: "询问是否接受",
+      cue: "问问她这样行不行。",
+      sample: "Would that work for you?",
+    },
+  ],
+} as const;
+export type NegotiationPart = (typeof NEGOTIATION)["parts"][number]["id"];
+export interface PartCheck {
+  verdict: InviteVerdict;
+  message: string;
+}
+
+const MONTH = "(?:june|jun)";
+/** "June 17th", "the 17th", "17 June" and "6/17" all become "d17". */
+function normalize(text: string): string {
+  return expandedSentence(
+    text
+      .replace(/\b0?6\s*[/.-]\s*(\d{1,2})\b/g, " d$1 ")
+      .replace(/\b(\d{1,2})\s*[/.-]\s*0?6\b/g, " d$1 "),
+  )
+    .replace(
+      new RegExp(`\\b${MONTH} (?:the )?(\\d{1,2})(?:st|nd|rd|th)?\\b`, "g"),
+      "d$1",
+    )
+    .replace(
+      new RegExp(
+        `\\b(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b`,
+        "g",
+      ),
+      "d$1",
+    )
+    .replace(/\b(?:the )?(\d{1,2})(?:st|nd|rd|th)\b/g, "d$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+const sentencesOf = (text: string) =>
+  text
+    .split(/[.!?;\n]+(?=\s|$)/)
+    .map(normalize)
+    .filter(Boolean);
+const whole = (source: string) => new RegExp(`^(?:${source})$`);
+
+const HELLO =
+  "(?:hi|hello|dear)(?: fiona)?|fiona|thanks|thank you|thank you for (?:your message|asking|letting (?:me|us) know|the update)|thanks for (?:your message|asking|letting (?:me|us) know|the update)|i understand(?: your (?:request|situation))?|i understand (?:why )?(?:that|this) (?:is important|matters)(?: to you)?";
+const SORRY =
+  "(?:(?:hi|hello|dear) fiona )?(?:(?:i am|we are) (?:very |really |so )?sorry|sorry|unfortunately|i am afraid|to be honest)(?: (?:but|that))?";
+const OFTEN = "(?:please|fiona|thanks|thank you)";
+const DANGLING =
+  /\b(?:because|since|as|but|and|or|if|to|the|a|an|on|by|until|is|are|not|can|could|would|will|we|for|with)$/;
+
+const EARLY =
+  "(?:(?:on|by|for|before) d13|(?:a|one) week early|(?:a|one) week earlier|(?:that|so) (?:early|soon)|earlier|then)";
+const REFUSE = `(?:(?:we|i) (?:can not|could not|will not be able to|are not able to|would not be able to) (?:launch|go live|release(?: it)?|deliver(?: it)?|finish|make it|do (?:it|that|this)|make d13|do d13)(?: ${EARLY})?|d13 is (?:not possible|too (?:early|soon|tight))(?: for us)?)`;
+
+const TEST =
+  "(?:(?:the|our) )?(?:(?:final|system|full) )?(?:testing|tests|test)";
+const DONE = "(?:finished|done|complete|completed|ready|over)";
+const BEFORE = "(?:until|till|before|by) (?:d16|d13|then|that (?:day|date))";
+const REASON = [
+  `${TEST} (?:is|are) (?:still )?not (?:yet )?${DONE}(?: yet)?`,
+  `${TEST} will not be ${DONE} ${BEFORE}`,
+  `${TEST} will (?:only )?be ${DONE} on d16`,
+  `${TEST} (?:will )?(?:ends?|finish(?:es)?) on d16`,
+  `${TEST} (?:will )?(?:takes?|lasts?|runs?|continues?) until d16`,
+  `(?:we|the team|our team) (?:have|has|are|is) (?:still )?not (?:yet )?(?:finished|completed|done with|finishing) ${TEST}(?: yet)?`,
+  `(?:we|the team|our team) (?:can not|will not|could not) (?:finish|complete) ${TEST} ${BEFORE}`,
+  `(?:we|the team|our team) (?:still )?needs? (?:(?:a few|some|three|two|\\d) )?(?:more )?(?:days|time) (?:to (?:finish|complete)|for) ${TEST}`,
+  `(?:we|the team|our team) (?:still )?needs? until d16 (?:to (?:finish|complete)|for) ${TEST}`,
+  "(?:we|the team|our team) (?:are|is) still (?:testing|running tests)(?: (?:it|the (?:app|system|website|site|product)))?(?: until d16)?",
+].join("|");
+const REASON_LINE = whole(
+  [
+    `(?:(?:${SORRY}) )?(?:(?:because|since|as) )?(?:${REASON})(?: so ${REFUSE})?(?: ${OFTEN})?`,
+    `(?:(?:${SORRY}) )?${REFUSE} (?:because|since|as) (?:${REASON})(?: ${OFTEN})?`,
+  ].join("|"),
+);
+const REASON_FILL = whole(`${HELLO}|${SORRY}|(?:(?:${SORRY}) )?${REFUSE}`);
+
+const LAUNCH =
+  "(?:launch(?: (?:it|the (?:app|product|website|site)))?|go live|release (?:it|the (?:app|product))|deliver(?: it)?|finish(?: it)?|do(?: it)?|make(?: it)?|have it ready|get it ready|be ready|start|manage)";
+const LAUNCHING =
+  "(?:launching(?: it)?|going live|releasing it|delivering it|moving it to|a launch)";
+const AT = "(?:on |by |for |to )?";
+const INSTEAD =
+  "(?:instead(?: of (?:d13|d20))?|rather than (?:d13|d20)|at the earliest|if (?:that|it) (?:works|is (?:ok|okay|all right))(?: (?:for|with) you)?)";
+const OFFER = whole(
+  `(?:(?:${SORRY}|so|but|however) )?(?:${[
+    `(?:we|i) (?:can|could|would be able to|are able to|am able to|will be able to) ${LAUNCH} ${AT}d17`,
+    `(?:how|what) about (?:${LAUNCHING} )?${AT}d17`,
+    `(?:could|can|shall|may) we ${LAUNCH} ${AT}d17`,
+    `(?:the |our )?(?:earliest|soonest|best)(?: possible)?(?: (?:date|day))?(?: (?:that )?(?:we|i) (?:can|could) (?:${LAUNCH}|offer))? (?:is|would be) d17`,
+    `(?:i|we) (?:would )?(?:like to )?(?:suggest|propose|recommend) (?:that we )?(?:(?:${LAUNCHING}|${LAUNCH}) )?${AT}d17`,
+    `(?:let us|we should) ${LAUNCH} ${AT}d17`,
+    `(?:my|our) (?:suggestion|proposal) is d17`,
+    `d17 (?:is|would be) (?:the earliest(?: (?:date|day))?(?: (?:that )?(?:we|i) can (?:${LAUNCH}|offer))?|possible(?: for us)?|our earliest (?:date|day))`,
+    "it (?:can|could|will) be ready (?:on |by )?d17",
+  ].join("|")})(?: ${INSTEAD})?(?: ${OFTEN})?`,
+);
+
+const NEW = "(?:that|this|it|d17|(?:the|this) (?:new )?(?:date|day|plan))";
+const FINE =
+  "(?:ok|okay|all right|alright|fine|good|acceptable|possible|convenient|reasonable)";
+const YOU = "(?: (?:for|with|to|by) (?:you|your team|you and your team))?";
+const ACCEPT = whole(
+  `(?:(?:so|and|fiona) )?(?:${[
+    `(?:would|does|will|could|can|do) ${NEW} (?:work|suit you|be ${FINE}|sound ${FINE}|works)${YOU}`,
+    `(?:is|would) ${NEW} (?:be )?${FINE}${YOU}`,
+    `(?:can|could|would) you (?:please )?(?:accept|agree to|agree with|live with|be (?:ok|okay|happy|fine) with) ${NEW}`,
+    `(?:are you|would you be) (?:ok|okay|happy|fine|comfortable) with ${NEW}`,
+    "what do you think(?: (?:about|of) (?:that|this|it|d17))?",
+    `how (?:does|do) ${NEW} sound(?: to you)?`,
+    `do you think ${NEW} (?:would |will |could )?(?:works?|be ${FINE}|is ${FINE})${YOU}`,
+    `(?:please )?let me know (?:if|whether) ${NEW} (?:works|would work|is ${FINE}|suits you)${YOU}`,
+  ].join("|")})(?: ${OFTEN})?`,
+);
+const ORDER =
+  /\b(?:you (?:must|have to|need to|should) (?:accept|agree)|take it or leave it|(?:^|please )accept (?:it|this|that))\b/;
+
+const unsure = (message: string): PartCheck => ({ verdict: "unsure", message });
+const incomplete = (message: string): PartCheck => ({
+  verdict: "incomplete",
+  message,
+});
+const conflict = (message: string): PartCheck => ({
+  verdict: "conflict",
+  message,
+});
+
+function checkReason(lines: string[], text: string): PartCheck {
+  if (
+    /\b(?:we|i) (?:can|could|will) (?:launch|go live|make it|do it) (?:on|by) d13\b/.test(
+      text,
+    )
+  )
+    return conflict("这是答应了 6 月 13 日。先说明为什么做不到。");
+  if (
+    new RegExp(`\\b${TEST} (?:is|are) (?:already )?${DONE}\\b(?! on| by)`).test(
+      text,
+    )
+  )
+    return conflict("测试还没有做完，这句说成已经做完了。");
+  if (
+    lines.some((line) => REASON_LINE.test(line)) &&
+    lines.every((line) => REASON_LINE.test(line) || REASON_FILL.test(line))
+  )
+    return { verdict: "pass", message: "原因说清楚了。" };
+  if (lines.every((line) => REASON_FILL.test(line)))
+    return incomplete("拒绝了，但还没说原因。测试什么时候能做完？");
+  return unsure("说清是测试还没做完了吗？");
+}
+
+function checkDate(lines: string[], text: string): PartCheck {
+  const dates = [...new Set(text.match(/\bd\d{1,2}\b/g) ?? [])];
+  const fill = whole(HELLO);
+  if (dates.length && !dates.includes("d17"))
+    return conflict(
+      `你能做到的是 6 月 17 日，你写的是 6 月 ${dates.map((day) => day.slice(1)).join("、")} 日。`,
+    );
+  if (
+    lines.some((line) => OFFER.test(line)) &&
+    lines.every((line) => OFFER.test(line) || fill.test(line))
+  )
+    return { verdict: "pass", message: "日期和做法都说清楚了。" };
+  if (!dates.length) return incomplete("还没说是哪一天。");
+  return unsure("看得出这是你提议的上线日期吗？");
+}
+
+function checkAccept(lines: string[], text: string): PartCheck {
+  if (ORDER.test(text)) return incomplete("像是要求对方接受。换成询问的说法。");
+  const fill = whole(HELLO);
+  if (
+    lines.some((line) => ACCEPT.test(line)) &&
+    lines.every((line) => ACCEPT.test(line) || fill.test(line))
+  )
+    return { verdict: "pass", message: "问得清楚，也有礼貌。" };
+  return unsure("对方读了，知道你在问行不行吗？");
+}
+
+export function checkNegotiation(
+  part: NegotiationPart,
+  answer: string,
+): PartCheck {
+  if (!/[A-Za-z]/.test(answer)) return incomplete("用英文写这一句。");
+  const lines = sentencesOf(answer);
+  const text = lines.join(" ");
+  const check =
+    part === "reason"
+      ? checkReason(lines, text)
+      : part === "date"
+        ? checkDate(lines, text)
+        : checkAccept(lines, text);
+  // A clear mistake says more than "unfinished", and a match is never unfinished.
+  return check.verdict !== "pass" &&
+    check.verdict !== "conflict" &&
+    (text.split(" ").length < 3 || DANGLING.test(lines[lines.length - 1]))
+    ? incomplete("这句话还没说完，接着写完。")
+    : check;
+}

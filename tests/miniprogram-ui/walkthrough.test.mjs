@@ -372,6 +372,61 @@ test("新情境：写错星期再订正，第一次的结果不变，每周小�
   await noError();
   await shot("week");
 });
+test("职场路线：做第一次、跳过一次，综合挑战按三项给反馈", async () => {
+  await openTab("today");
+  await tap(".extra", "职场路线");
+  await onPage("route");
+  await until(async () => (await data()).report, "没有打开路线");
+  await shot("route");
+  await tap("button", "第一天");
+  await until(
+    async () => (await data()).step?.id === "first-day",
+    "没有打开第一次",
+  );
+  await (await find("textarea")).input("Hi, I'm Wei. I'm the new designer.");
+  await has("filled", true);
+  await tap("button", "提交");
+  await until(async () => (await data()).result, "提交后没有结果");
+  await shot("route-own");
+  await tap("button", "都说到了");
+  await has("self", "yes");
+  await tap("button", "下一次：认识同事");
+  await until(
+    async () => (await data()).step?.id === "colleagues",
+    "没有进入下一次",
+  );
+  await tap("button", "先跳过");
+  // The invitation was already written in an earlier step.
+  await until(
+    async () => (await data()).step?.id === "scope",
+    "跳过后没有往下走",
+  );
+  await session.mini.navigateBack();
+  await until(async () => (await data()).report?.done === 2, "路线进度不对");
+  await tap(".line", "综合挑战");
+  await until(
+    async () => (await data()).step?.id === "final",
+    "没有打开综合挑战",
+  );
+  const boxes = await (await current()).$$("textarea");
+  const texts = [
+    "The testing isn't finished yet.",
+    "We could launch on June 13.",
+    "Would that work for you?",
+  ];
+  for (const [i, text] of texts.entries()) await boxes[i].input(text);
+  await has("filled", true);
+  await shot("route-final");
+  await tap("button", "提交");
+  await until(async () => (await data()).result, "提交后没有结果");
+  const { result } = await data();
+  assert.deepEqual(
+    result.parts.map(({ verdict }) => verdict),
+    ["pass", "conflict", "pass"],
+  );
+  await noError();
+  await shot("route-final-result");
+});
 test("追问：无提示挑战和理由检查", async () => {
   await session.mini.navigateTo("/pages/drills/discuss?id=ideas-1");
   await until(

@@ -1,0 +1,165 @@
+const core = require("../../lib/core");
+const study = require("../../lib/study-page");
+const progress = require("../../lib/progress");
+const kept = require("../../lib/kept");
+
+// Unsent text stays in memory for this run of the app. It is never written to storage.
+const drafts = new Map();
+const LAST = core.routeSteps.length;
+
+// The list and each task are separate visits, so going back returns to the list.
+Page({
+  ...study,
+  data: { loading: true, error: "", total: LAST, report: null, step: null, texts: [""], result: null, keep: "" },
+  async onLoad({ id } = {}) {
+    this.id = id;
+    try {
+      await this.initStudy();
+      this.setData({ loading: false });
+      if (core.routeSteps.some((step) => step.id === id)) this.open();
+      else this.list();
+    } catch (error) {
+      this.setData({ loading: false, error: error.message });
+    }
+  },
+  /** Listening, reading and the invitation happen on other pages. */
+  async onShow() {
+    if (!this.record || this.data.loading || this.data.result) return;
+    try {
+      this.record = (await progress.load(false, this.store)).progress;
+      if (this.data.step) this.inputs();
+      else this.list();
+    } catch (error) {
+      this.setData({ error: error.message });
+    }
+  },
+  list() {
+    const report = core.routeReport(this.record);
+    const final = report.steps[LAST - 1];
+    this.setData({
+      report: {
+        done: report.done, finished: report.finished, started: report.started,
+        current: report.current && { id: report.current.step.id, title: report.current.step.title },
+        steps: report.steps.map(({ step, status, text }) => ({ id: step.id, title: step.title, goal: step.goal, status, text })),
+        closing: report.finished
+          ? `没看提示完成 ${report.done - report.hinted} 次${report.hinted ? `，看了提示 ${report.hinted} 次` : ""}。综合挑战：${final.text}。`
+          : "",
+      },
+    });
+  },
+  key() {
+    return this.store.id + ":" + this.data.step.id;
+  },
+  open() {
+    const index = core.routeSteps.findIndex((step) => step.id === this.id);
+    const step = core.routeSteps[index];
+    const entry = (this.record.route && this.record.route.items[step.id]) || {};
+    const fields = step.kind === "parts" ? core.routeParts.map(({ id, cue, label }) => ({ id, cue, label })) : [{ id: "own", cue: "" }];
+    this.setData({ step, index, fields, again: Boolean(entry.first), hint: Boolean(entry.hint && !entry.first), result: null, keep: "", short: 0 });
+    this.setData({ texts: drafts.get(this.key()) || fields.map(() => "") });
+    this.ready();
+    this.inputs();
+    if (!entry.first) this.save({ type: "open", id: step.id });
+  },
+  inputs() {
+    const { step } = this.data;
+    const { listen, reader } = this.record;
+    const done = ({ type, id }) => type === "episode"
+      ? Boolean(listen && listen.episodes[id] && listen.episodes[id].done)
+      : Boolean(reader && reader.passages[id] && reader.passages[id].step === "summary");
+    const view = core.routeReport(this.record).steps[this.data.index];
+    this.setData({ inputs: step.inputs.map((input) => ({ ...input, done: done(input) })), status: view.status, statusText: view.text, next: this.nextTitle() });
+  },
+  nextTitle() {
+    const next = core.nextRouteStep(this.record, this.id);
+    this.next = next && next.step.id;
+    return next ? next.step.title : "";
+  },
+  /** Only a changed account refuses an event. With a full phone it waits, and "重试保存" shows above. */
+  save(event, now = new Date().toISOString()) {
+    if (!progress.record(this.store, [{ t: "route", event, now }]) && !this.store.dirty) return false;
+    this.record.route = core.applyRoute(this.record.route, event, now);
+    progress.retry(this.store);
+    return true;
+  },
+  ready() {
+    this.setData({ filled: this.data.texts.every((text) => /[A-Za-z]/.test(text)) });
+  },
+  input(event) {
+    const texts = [...this.data.texts];
+    texts[event.currentTarget.dataset.index] = event.detail.value;
+    drafts.set(this.key(), texts);
+    this.setData({ texts, short: 0 });
+    this.ready();
+  },
+  async showHint() {
+    const { step, again, hint } = this.data;
+    if (hint) return;
+    if (!again) {
+      if (!(await kept.confirm({ title: "看提示", content: core.CHALLENGE_HINT_NOTICE, confirmText: "看提示", cancelText: "先不看" }))) return;
+      if (!this.save({ type: "hint", id: step.id })) return;
+    }
+    this.setData({ hint: true });
+  },
+  submit() {
+    const { step, texts, filled, result, short } = this.data;
+    if (!filled || result) return;
+    const written = texts.map((text) => text.trim());
+    const parts = step.kind === "parts" ? core.answerFinal(written) : null;
+    if (!parts && !short) {
+      // Said once. A shorter answer can still be handed in.
+      const missing = core.sentencesShort(step, written[0]);
+      if (missing) return this.setData({ short: missing });
+    }
+    if (!this.save(parts ? parts.event : { type: "answer", id: step.id })) return;
+    drafts.delete(this.key());
+    const answer = written.join(" ");
+    this.entry = core.routeKept(step, answer);
+    const passed = parts ? parts.checks.filter((check) => check.verdict === "pass").length : 0;
+    this.setData({
+      keep: kept.offer(this.entry), error: "", short: 0,
+      result: {
+        answer, passed, all: Boolean(parts) && passed === parts.checks.length,
+        parts: parts && parts.checks.map((check, i) => ({ ...check, label: core.routeParts[i].label, text: written[i], sample: core.routeParts[i].sample })),
+      },
+    });
+    this.inputs();
+    wx.pageScrollTo({ scrollTop: 0 });
+  },
+  judge(event) {
+    const ok = event.currentTarget.dataset.ok === "1";
+    if (this.save({ type: "self", id: this.data.step.id, ok })) this.setData({ self: ok ? "yes" : "no" });
+  },
+  change() {
+    const { texts } = this.data;
+    this.entry = null;
+    this.setData({ result: null, keep: "", again: true, hint: false, self: "", texts });
+  },
+  async keepAnswer() {
+    const { entry } = this;
+    try {
+      const keep = await kept.keep(entry);
+      if (this.entry === entry) this.setData({ keep, error: "" });
+    } catch (error) {
+      if (this.entry === entry) this.setData({ error: error.message });
+    }
+  },
+  skip() {
+    if (this.save({ type: "skip", id: this.data.step.id })) this.nextStep();
+  },
+  nextStep() {
+    this.nextTitle();
+    if (this.next) wx.redirectTo({ url: "/pages/route/index?id=" + this.next });
+    else wx.navigateBack();
+  },
+  go(event) {
+    wx.navigateTo({ url: "/pages/route/index?id=" + event.currentTarget.dataset.id });
+  },
+  material(event) {
+    const { type, id } = this.data.inputs[event.currentTarget.dataset.index];
+    wx.navigateTo({ url: `/pages/${type === "episode" ? "episode" : "reader"}/index?id=${id}` });
+  },
+  invite() {
+    wx.navigateTo({ url: "/pages/challenge/index" });
+  },
+});
