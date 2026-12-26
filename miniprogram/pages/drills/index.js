@@ -108,6 +108,7 @@ Page({
       this.tally.firstTry += Number(result.ok);
       if (!text) this.tally.shown += 1;
       if (text) this.answered(result.ok);
+      if (text && result.cause) this.mistake(result.cause);
       this.recordResult(result.ok);
     }
   },
@@ -125,6 +126,12 @@ Page({
     const { kind, index, card } = this.data;
     const slot = core.evidenceSlot(kind, index, card.variant);
     this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot, ok, again: this.doneBefore, ...more }]);
+  },
+  /** Two different questions with the same clear mistake lead to a suggestion on Today. */
+  mistake(cause) {
+    const { kind, index, card } = this.data;
+    const key = this.id + ":" + core.evidenceSlot(kind, index, card.variant);
+    progress.record(this.store, [{ t: "focus", event: { type: "mistake", key, cause } }]);
   },
   recordResult(ok) {
     const { kind, card, index } = this.data;

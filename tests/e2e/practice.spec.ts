@@ -1,3 +1,4 @@
+import { openLearners } from "./helpers/navigation";
 import { syntheticMicrophone } from "./helpers/microphone";
 import { test, expect, type Page } from "@playwright/test";
 import { practiceUnits, getPracticeUnit } from "../../src/practice/content";
@@ -407,10 +408,7 @@ test("saved speech audio survives reload, stays in its learner profile and expor
   const download = page.waitForEvent("download");
   await library.getByRole("button", { name: "下载录音", exact: true }).click();
   expect((await download).suggestedFilename()).toMatch(/\.wav$/);
-  await page
-    .getByRole("button", { name: "切换学习档案", exact: true })
-    .first()
-    .click();
+  await openLearners(page);
   await page.getByLabel("新档案的称呼").fill("录音隔离测试");
   await page.getByRole("button", { name: /创建并开始/ }).click();
   await expect(page.getByRole("dialog", { name: "本机学习档案" })).toHaveCount(
@@ -420,10 +418,7 @@ test("saved speech audio survives reload, stays in its learner profile and expor
   await expect(library).toContainText("还没有保存录音");
   expect((await state(page)).attempts).toEqual([]);
   await expect(library.locator(".recording-item")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "切换学习档案", exact: true })
-    .first()
-    .click();
+  await openLearners(page);
   await page.getByRole("button", { name: "切换到旅行者", exact: true }).click();
   await navigate(page, "我的");
   await expect(library.locator(".recording-item")).toHaveCount(1);

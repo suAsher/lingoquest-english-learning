@@ -1,0 +1,35 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在整理学习记录…</view>
+  <include src="../../lib/pending.wxml"/>
+  <block wx:if="{{!loading}}">
+    <view class="h1">同样的难度，现在能做到哪一步</view>
+    <view class="muted under">每满一个月开放一次。新的听力、阅读和表达各一项，可以分几次做，也可以不做。</view>
+
+    <view wx:if="{{none}}" class="card">
+      <view>从第一道「换个情境试试」算起，满 30 天后开放。</view>
+      <button class="btn" bindtap="challenge">去做第一道</button>
+    </view>
+    <view wx:elif="{{report && !report.open}}" class="card">第一次月度挑战 {{report.opens}}开放。这之前照常学就好。</view>
+    <block wx:elif="{{report}}">
+      <view wx:if="{{!report.started}}" class="card">
+        <view class="h2">第 {{report.month}} 个月</view>
+        <view class="muted">会挑和你最早的记录难度相近、还没做过的内容。</view>
+        <button class="btn" bindtap="start">选好这个月的三项</button>
+        <button wx:if="{{!report.skipped}}" class="btn ghost" bindtap="skip">这个月先不做</button>
+      </view>
+      <block wx:else>
+        <view class="card">
+          <view class="h2">{{report.finished ? '这个月的都做完了' : report.status}}</view>
+          <view class="muted">{{report.finished ? '下一次 ' + report.opens + '开放。' : '每一项单独记录，不算总分，也不代表英语等级。'}}</view>
+        </view>
+        <view wx:for="{{report.parts}}" wx:key="part" class="card">
+          <view class="row"><view class="eyebrow">{{item.label}}</view><text class="tag">{{item.done ? '已记录' : '待做'}}</text></view>
+          <view class="name">{{item.title}}</view>
+          <view wx:if="{{item.done}}">{{item.text}}</view>
+          <view wx:if="{{item.change}}" class="notice">{{item.change}}</view>
+          <button class="btn {{item.done ? 'ghost' : 'secondary'}}" data-index="{{index}}" bindtap="open">{{item.done ? '再看看' : item.part === 'listen' ? '去听' : item.part === 'read' ? '去读' : '去写'}}</button>
+        </view>
+      </block>
+    </block>
+  </block>
+</view>

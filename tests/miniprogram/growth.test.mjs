@@ -476,3 +476,111 @@ test("a due word is reviewed once in the three-minute set, even on a full phone"
   assert.deepEqual(saved().evidence.items["work-1"].p1.first.aids, ["answer"]);
   short.onUnload();
 });
+
+const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
+/** Words studied on two earlier days, so that this is not a first visit. */
+const visits = (core) => ({
+  ...core.createVocabState(),
+  log: Object.fromEntries([1, 2].map((n) => [core.addDays(core.localDate(), -n), { n: 1, r: 0, c: 0 }])),
+});
+async function openToday(page) {
+  const today = page("today");
+  await today.refresh();
+  assert.equal(today.data.error, "");
+  return today;
+}
+
+test("the same clear mistake in two pattern questions becomes one suggestion on Today", async (t) => {
+  const { core, page, saved, urls } = await setup(t, (core) => ({ vocab: visits(core) }));
+  // Two questions with a day in their answer, each answered with another day.
+  const { loadStory } = require("../../miniprogram/lib/content");
+  const DAY = /\b(Mon|Tues|Wednes|Thurs|Fri)day\b/;
+  const chosen = [];
+  for (const story of core.listenCatalog) {
+    const { episodes } = await loadStory(story.id);
+    for (const episode of episodes)
+      episode.patterns.forEach(({ examples }, i) => {
+        if (chosen.length < 2 && DAY.test(examples[1].en)) chosen.push([core.episodeId(story.id, episode.n), i * 3 + 1, examples[1].en]);
+      });
+  }
+  assert.equal(chosen.length, 2);
+  for (const [id, index, text] of chosen) {
+    const drills = page("drills");
+    await drills.onLoad({ id, kind: "pattern", index: String(index), practice: "1" });
+    assert.equal(drills.data.error, "");
+    drills.input(typed(text.replace(DAY, "Sunday")));
+    drills.submit();
+    assert.equal(drills.data.result.cause, "time");
+    drills.onUnload();
+  }
+  assert.equal(saved().focus.mistakes.length, 2);
+  assert.ok(!JSON.stringify(saved().focus).includes("Sunday"));
+
+  // Wrong answers are due tomorrow, so nothing is due yet and the suggestion may speak.
+  const today = await openToday(page);
+  assert.equal(today.data.suggestion.kind, "focus");
+  assert.match(today.data.suggestion.title, /2 道题把时间弄错了/);
+  today.takeSuggestion();
+  assert.equal(urls.at(-1), "/pages/challenge/index");
+  today.otherSuggestion();
+  today.takeSuggestion();
+  assert.match(urls.at(-1), /review=pattern&.*practice=1|kind=pattern&.*practice=1/);
+  await today.laterSuggestion();
+  assert.equal(saved().focus.later.time, core.localDate());
+  today.onUnload();
+  const again = await openToday(page);
+  assert.notEqual(again.data.suggestion?.kind, "focus");
+  again.onUnload();
+});
+
+test("the monthly set is chosen once, each part leads to its page, and it can wait", async (t) => {
+  const { core, page, saved, urls } = await setup(t, (core) => ({
+    challenge: core.applyChallenge(undefined, core.answerChallenge(core.challengeTasks[0], core.challengeTasks[0].sample).event, daysAgo(31)),
+  }));
+  const today = await openToday(page);
+  assert.equal(today.data.suggestion.kind, "month");
+  assert.match(today.data.foxLine, /五项都说对了/);
+  today.hideFox();
+  today.takeSuggestion();
+  assert.equal(urls.at(-1), "/pages/month/index");
+  const month = page("month");
+  await month.onLoad();
+  month.start();
+  assert.equal(month.data.report.parts.length, 3);
+  assert.equal(month.data.report.status, "听力、阅读、表达待做");
+  month.open(event({ index: 0 }));
+  assert.match(urls.at(-1), /^\/pages\/episode\/index\?id=/);
+  month.open(event({ index: 1 }));
+  assert.match(urls.at(-1), /^\/pages\/reader\/index\?id=/);
+  assert.equal(saved().month.items[1].day, core.localDate());
+  month.onUnload();
+  await today.refresh();
+  assert.equal(today.data.foxLine, "", "the fox stays hidden");
+  await today.laterSuggestion();
+  assert.equal(saved().month.skipped, 1);
+  today.onUnload();
+});
+
+test("the map opens a place, and the preferences switch both extras", async (t) => {
+  const { page, visit, saved, storage, urls } = await setup(t);
+  const map = page("map");
+  map.onLoad({});
+  await map.onShow();
+  assert.equal(map.data.report.places.length, 9);
+  map.visit(event({ id: "trip" }));
+  assert.equal(urls.at(-1), "/pages/map/index?place=trip");
+  const trip = page("map");
+  trip.onLoad({ place: "trip" });
+  await trip.onShow();
+  assert.equal(trip.data.place.episodes.length, 14);
+  trip.episode(event({ id: trip.data.place.next }));
+  assert.equal(urls.at(-1), "/pages/episode/index?id=trip-1");
+  const growth = await visit();
+  assert.match(growth.data.monthNote, /满 30 天/);
+  await growth.switchFocus(typed(false));
+  assert.equal(saved().focus.off, true);
+  await growth.switchFocus(typed(true));
+  assert.equal(saved().focus.off, undefined);
+  growth.switchFox(typed(false));
+  assert.equal(storage.get("lq.fox.off"), true);
+});

@@ -51,12 +51,16 @@ function needsExactClient({
   evidence,
   challenge,
   route,
+  focus,
+  month,
 }) {
   return (
     starter !== undefined ||
     evidence !== undefined ||
     challenge !== undefined ||
     route !== undefined ||
+    focus !== undefined ||
+    month !== undefined ||
     vocab?.bookDue !== undefined ||
     vocab?.bookAs !== undefined ||
     Object.values(vocab?.cards ?? {}).some((card) => card.pending) ||
@@ -82,7 +86,7 @@ function carryOver(json, stored, knows) {
   const previous = JSON.parse(stored);
   const next = JSON.parse(json);
   let carried = false;
-  for (const field of ["evidence", "challenge", "route"])
+  for (const field of ["evidence", "challenge", "route", "focus", "month"])
     if (!knows.includes(field) && previous[field] && !next[field]) {
       next[field] = previous[field];
       carried = true;

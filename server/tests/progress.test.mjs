@@ -170,7 +170,14 @@ test("legacy writes can update old records but cannot strip newer fields at the 
 test("an older app keeps first tries and extra saved meanings it does not know", async (t) => {
   const { call } = fixture(t);
   const url = "/api/me/progress";
-  const knows = ["evidence", "bookMore", "challenge", "route"];
+  const knows = [
+    "evidence",
+    "bookMore",
+    "challenge",
+    "route",
+    "focus",
+    "month",
+  ];
   const put = (expectedRevision, progress, more) =>
     call("PUT", url, {
       expectedRevision,
@@ -207,6 +214,12 @@ test("an older app keeps first tries and extra saved meanings it does not know",
       },
     },
   };
+  const focus = {
+    mistakes: [
+      { at: "2026-12-26T10:00:00.000Z", key: "work-1:p1", cause: "time" },
+    ],
+  };
+  const month = { items: { 1: { day: "2026-12-26", listen: "work-2" } } };
   const vocab = {
     list: "ngsl-1.2",
     startRank: 1,
@@ -221,7 +234,7 @@ test("an older app keeps first tries and extra saved meanings it does not know",
     (
       await put(
         0,
-        { ...initial(), evidence, challenge, route, vocab },
+        { ...initial(), evidence, challenge, route, focus, month, vocab },
         { knows },
       )
     ).statusCode,
@@ -257,12 +270,16 @@ test("an older app keeps first tries and extra saved meanings it does not know",
   );
   assert.deepEqual(partly.progress.challenge, challenge);
   assert.deepEqual(partly.progress.route, route);
+  assert.deepEqual(partly.progress.focus, focus);
+  assert.deepEqual(partly.progress.month, month);
 
   // An app that knows the fields can really clear them, as when starting over.
   const cleared = read(await put(4, initial(), { knows }));
   assert.equal(cleared.progress.evidence, undefined);
   assert.equal(cleared.progress.challenge, undefined);
   assert.equal(cleared.progress.route, undefined);
+  assert.equal(cleared.progress.focus, undefined);
+  assert.equal(cleared.progress.month, undefined);
 });
 test("a retried upload keeps later web edits and its receipt belongs to one account", async (t) => {
   const { call, db, advance } = fixture(t);

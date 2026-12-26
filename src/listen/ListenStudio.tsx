@@ -31,7 +31,8 @@ import {
   newAids,
   type EvidenceEvent,
 } from "../learning/evidence";
-import { spellingHint } from "./spelling";
+import { dictationCause, spellingHint } from "./spelling";
+import { applyFocus } from "../study/causes";
 import { scenes } from "../study/starter";
 import { tokenize } from "../reader/text";
 import {
@@ -756,7 +757,7 @@ function EpisodeView({
   };
   const tried =
     (kind: "dictation" | "pattern" | "speak"): OnTry =>
-    (index, ok, { variant, ...more } = {}) =>
+    (index, ok, { variant, cause, ...more } = {}) => {
       note([
         {
           type: "answer",
@@ -767,6 +768,14 @@ function EpisodeView({
           ...more,
         },
       ]);
+      if (!cause) return;
+      const now = new Date().toISOString();
+      const key = `${id}:${evidenceSlot(kind, index, variant)}`;
+      void update((latest) => ({
+        ...latest,
+        focus: applyFocus(latest.focus, { type: "mistake", key, cause }, now),
+      }));
+    };
   const result =
     (kind: ListenReview["kind"]) =>
     (index: number, label: string, ok: boolean) => {
@@ -1932,7 +1941,12 @@ function DictationStep({
               onClick={() => {
                 tries.current += 1;
                 setChecked(true);
-                onTry(index, allRight);
+                onTry(index, allRight, {
+                  cause: dictationCause(
+                    item.blanks.map(clean).join(" "),
+                    item.blanks.map((word) => clean(values[word])).join(" "),
+                  ),
+                });
                 if (tries.current === 1) {
                   if (allRight) tally.current.firstTry += 1;
                   onResult(index, label, allRight);

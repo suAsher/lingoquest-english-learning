@@ -81,6 +81,11 @@ Page({
     if (result.incomplete) return this.setData({ unfinished: result.message });
     // Another wording can be just as good, so the learner decides before it is saved.
     if (!result.self && !this.answered(text ? result.ok : false, text ? {} : { aids: ["answer"] })) return;
+    if (text && result.cause) {
+      const key = this.set.id + ":" + core.evidenceSlot("pattern", core.patternIndex(this.set.pattern));
+      progress.record(this.store, [{ t: "focus", event: { type: "mistake", key, cause: result.cause } }]);
+      progress.retry(this.store);
+    }
     this.entry = text ? { title: "句型 · " + this.card.title, prompt: this.card.prompt, answer: text, sample: this.card.reference } : null;
     this.setData({ result, text, unfinished: "", reference: this.card.reference, keep: kept.offer(this.entry) });
   },

@@ -3,6 +3,7 @@ import { Volume2 } from "lucide-react";
 import type { Aid } from "../learning/evidence";
 import SpeechDraft from "../conversation/SpeechDraft";
 import KeepAnswer from "../study/KeepAnswer";
+import type { Cause } from "../study/causes";
 import type { KeptEntry } from "../study/kept";
 import { useSupport } from "../study/support";
 import { loadLookup } from "../vocab/lookup";
@@ -13,6 +14,7 @@ import {
   checkRetelling,
   isPersonalQuestion,
   keywordCoverage,
+  type PatternCheck,
 } from "./answers";
 import { orderFeedback } from "./spelling";
 import type { ListenEpisode, ListenEpisodeExtra, ListenReview } from "./types";
@@ -146,7 +148,7 @@ function AnswerBox({
 export type OnTry = (
   index: number,
   ok: boolean | null,
-  more?: { self?: boolean; aids?: Aid[]; variant?: number },
+  more?: { self?: boolean; aids?: Aid[]; variant?: number; cause?: Cause },
 ) => void;
 
 interface ReviewProps {
@@ -237,9 +239,18 @@ export function PatternStep({
   };
   const slot = item.kind === "situation" ? { variant } : {};
   /** The app compared the answer. An empty one means the reference was shown first. */
-  const record = (ok: boolean, label: string, given: boolean) => {
+  const record = (
+    ok: boolean,
+    label: string,
+    given: boolean,
+    cause?: Cause,
+  ) => {
     if (ok) firstTry.current += 1;
-    onTry(index, ok, { ...slot, ...(given ? {} : { aids: ["answer"] }) });
+    onTry(index, ok, {
+      ...slot,
+      ...(given ? {} : { aids: ["answer"] }),
+      ...(cause ? { cause } : {}),
+    });
     onResult(index, label, ok);
   };
   /** The learner compared it. That is worth keeping, but it is not a checked answer. */
@@ -256,13 +267,13 @@ export function PatternStep({
     zh: string,
     shown: ReactNode,
   ) => {
-    const check = text
+    const check: PatternCheck = text
       ? checkPattern(kind, drill.frame, sample, text)
       : { outcome: "wrong", message: "没关系，先看参考说法。" };
     if (check.outcome === "incomplete") return setUnfinished(check.message);
     setUnfinished("");
     if (check.outcome === "self") setJudge(zh);
-    else record(check.outcome === "match", zh, Boolean(text));
+    else record(check.outcome === "match", zh, Boolean(text), check.cause);
     if (text)
       setWritten({
         title: `句型 · ${pattern.en}`,
@@ -342,7 +353,12 @@ export function PatternStep({
             seed={seed + index}
             disabled={result !== null}
             onSubmit={(correct, text) => {
-              record(correct, pattern.examples[0].zh, Boolean(text));
+              record(
+                correct,
+                pattern.examples[0].zh,
+                Boolean(text),
+                correct || !text ? undefined : "order",
+              );
               setResult(
                 <>
                   <p role="status">

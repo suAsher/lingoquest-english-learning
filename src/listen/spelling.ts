@@ -42,6 +42,24 @@ export function spellingHint(target: string, written: string): string | null {
   return null;
 }
 
+/** Whether every wrong gap was clearly heard and only misspelled, or the words were swapped. */
+export function dictationCause(
+  expected: string,
+  answer: string,
+): "spelling" | "order" | undefined {
+  const words = answerTokens(expected);
+  const typed = answerTokens(answer);
+  if (words.length !== typed.length || words.join(" ") === typed.join(" "))
+    return undefined;
+  if ([...words].sort().join(" ") === [...typed].sort().join(" "))
+    return "order";
+  return words.every(
+    (word, i) => word === typed[i] || spellingHint(word, typed[i]),
+  )
+    ? "spelling"
+    : undefined;
+}
+
 /** What to fix in the typed gaps, in the order of the sentence. */
 export function checkDictation(
   expected: string,

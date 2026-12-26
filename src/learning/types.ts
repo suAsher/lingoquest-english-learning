@@ -65,6 +65,8 @@ export interface Progress {
   evidence?: import("./evidence").EvidenceState;
   challenge?: import("../study/challenge").ChallengeState;
   route?: import("../study/route").RouteState;
+  focus?: import("../study/causes").FocusState;
+  month?: import("../study/month").MonthState;
   reader?: import("../reader/types").ReaderState;
   vocab?: import("../vocab/types").VocabState;
   listen?: import("../listen/types").ListenState;

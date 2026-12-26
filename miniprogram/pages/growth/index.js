@@ -3,6 +3,7 @@ const content = require("../../lib/content");
 const core = require("../../lib/core");
 const { openItem, nextStep } = require("../../lib/growth-links");
 const kept = require("../../lib/kept");
+const fox = require("../../lib/fox");
 
 const TITLES = { listen: "听力", read: "阅读", write: "听写、句型和开口", corrected: "已订正的题", kept: "我保留的回答" };
 const PAGE = 30;
@@ -60,6 +61,10 @@ Page({
       count: rows.length,
       keptNote: view ? "" : this.keptNote(),
       routeNote: view ? "" : core.routeNote(this.record),
+      monthNote: view ? "" : core.monthNote(this.record, today),
+      mapNote: view ? "" : core.mapNote(this.record),
+      focusOff: Boolean(this.record.focus && this.record.focus.off),
+      foxOff: fox.off(),
       challengeNote: view ? "" : core.challengeNote(this.record.challenge, today),
       items: rows.slice(0, this.data.shown),
     });
@@ -133,6 +138,22 @@ Page({
   },
   route() {
     wx.navigateTo({ url: "/pages/route/index" });
+  },
+  month() {
+    wx.navigateTo({ url: "/pages/month/index" });
+  },
+  map() {
+    wx.navigateTo({ url: "/pages/map/index" });
+  },
+  switchFocus(event) {
+    const op = { t: "focus", event: { type: "off", value: !event.detail.value } };
+    const store = progress.open();
+    if (!progress.record(store, [op]) && !store.dirty) return this.setData({ error: store.saveError });
+    this.record.focus = core.applyFocus(this.record.focus, op.event);
+    return progress.retry(store);
+  },
+  switchFox(event) {
+    fox.setOff(!event.detail.value);
   },
   challenge() {
     wx.navigateTo({ url: "/pages/challenge/index" });

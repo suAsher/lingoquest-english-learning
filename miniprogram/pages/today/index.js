@@ -5,6 +5,8 @@ const progress = require("../../lib/progress");
 const core = require("../../lib/core");
 const update = require("../../lib/update");
 const short = require("../../lib/short");
+const fox = require("../../lib/fox");
+const { practiceUrl } = require("../../lib/listen-action");
 
 const minutes = () => {
   const value = Number(wx.getStorageSync("lq.minutes"));
@@ -172,9 +174,11 @@ Page({
         growthLine: growthLine(record, day),
         routeNote: core.routeNote(record),
         shortNote: core.shortNote(record, day, short.read(store.id)),
-        challenge: (core.offerChallenge(record, day) || {}).to || "",
+        foxLine: fox.line(store.id, record, listen, day),
         listen,
       });
+      this.record = record;
+      this.suggest();
     } catch (error) {
       if (this.request !== request) return;
       this.setData({ loading: false, error: error.message });
@@ -240,14 +244,36 @@ Page({
   route() {
     wx.navigateTo({ url: "/pages/route/index" });
   },
-  challenge() {
-    wx.navigateTo({ url: "/pages/challenge/index" });
+  /** One suggestion at most. "换一个" only turns to the next question of the same kind. */
+  suggest() {
+    this.suggestion = core.suggestion(this.record, progress.today(), this.turn || 0);
+    const { kind, small, title, action, focus } = this.suggestion || {};
+    this.setData({ suggestion: kind ? { kind, small, title, action, others: focus ? focus.others : 0 } : null });
   },
-  skipChallenge() {
-    const week = core.weekStart(progress.today());
-    if (!progress.record(this.store, [{ t: "challenge", event: { type: "skip", week } }]) && !this.store.dirty) return;
-    this.setData({ challenge: "" });
+  takeSuggestion() {
+    const { kind, focus } = this.suggestion;
+    if (kind === "month") return wx.navigateTo({ url: "/pages/month/index" });
+    if (kind === "challenge" || focus.target.type === "challenge") return wx.navigateTo({ url: "/pages/challenge/index" });
+    wx.navigateTo({ url: practiceUrl(focus.target.review, this.record.listen) });
+  },
+  otherSuggestion() {
+    this.turn = (this.turn || 0) + 1;
+    this.suggest();
+  },
+  laterSuggestion() {
+    const { kind, focus } = this.suggestion;
+    const day = progress.today();
+    const op = kind === "focus" ? { t: "focus", event: { type: "later", cause: focus.cause, day } }
+      : kind === "month" ? { t: "month", event: { type: "skip", month: core.monthReport(this.record, day).month } }
+      : { t: "challenge", event: { type: "skip", week: core.weekStart(day) } };
+    if (!progress.record(this.store, [op]) && !this.store.dirty) return;
+    this.setData({ suggestion: null });
     return progress.retry(this.store);
+  },
+  hideFox() {
+    fox.setOff(true);
+    this.setData({ foxLine: "" });
+    wx.showToast({ title: "已关闭，可在「我的成长」里打开", icon: "none" });
   },
   growth() {
     wx.navigateTo({ url: "/pages/growth/index" });

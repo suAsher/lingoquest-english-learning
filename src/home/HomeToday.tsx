@@ -15,9 +15,14 @@ import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
-import { applyChallenge, offerChallenge, weekStart } from "../study/challenge";
+import { applyFocus } from "../study/causes";
+import { applyChallenge, weekStart } from "../study/challenge";
+import { foxLine } from "../study/fox";
+import { foxOff, setFoxOff } from "../study/fox-choice";
+import { applyMonth, monthReport } from "../study/month";
 import { routeNote } from "../study/route";
 import { SHORT_TITLE, shortNote } from "../study/short";
+import { suggestion } from "../study/suggest";
 import { studyToday } from "../study/today";
 import Starter, { type ContinueTo, type SaveStudy } from "./Starter";
 import ReviewList from "./ReviewList";
@@ -56,6 +61,9 @@ export default function HomeToday({
   const today = localDate();
   const [scene, setScene] = useState<string | null>(null);
   const [short, setShort] = useState(false);
+  /** How often another question was asked for. */
+  const [turn, setTurn] = useState(0);
+  const [quietFox, setQuietFox] = useState(foxOff);
   const showShort = (open: boolean) => {
     setShort(open);
     window.scrollTo?.({ top: 0, behavior: "instant" });
@@ -157,7 +165,47 @@ export default function HomeToday({
     },
   ];
   const next = steps.find((step) => !step.done);
-  const challenge = open && update ? offerChallenge(progress, today) : null;
+  const offered = open && update ? suggestion(progress, today, turn) : null;
+  const unfinished =
+    nextId && progress.listen?.episodes[nextId] && !listenDone && episode
+      ? { title: episode.titleZh }
+      : null;
+  const fox = quietFox ? "" : foxLine(progress, today, unfinished);
+  const take = () => {
+    if (!offered || !open) return;
+    if (offered.kind === "month") return open({ month: true });
+    if (offered.kind === "focus" && offered.focus.target.type === "review")
+      return open({ review: offered.focus.target.review });
+    open({ challenge: true });
+  };
+  const later = () =>
+    offered &&
+    void update?.((latest) =>
+      offered.kind === "focus"
+        ? {
+            ...latest,
+            focus: applyFocus(latest.focus, {
+              type: "later",
+              cause: offered.focus.cause,
+              day: today,
+            }),
+          }
+        : offered.kind === "month"
+          ? {
+              ...latest,
+              month: applyMonth(latest.month, {
+                type: "skip",
+                month: monthReport(latest, today)?.month ?? 0,
+              }),
+            }
+          : {
+              ...latest,
+              challenge: applyChallenge(latest.challenge, {
+                type: "skip",
+                week: weekStart(today),
+              }),
+            },
+    );
 
   const active = activeDays(progress);
   const week = Array.from({ length: 7 }, (_, index) =>
@@ -187,6 +235,23 @@ export default function HomeToday({
         </p>
       </header>
 
+      {fox && (
+        <div className="home-fox">
+          <img src="/art/fox.png" alt="" width={36} height={36} />
+          <span>{fox}</span>
+          <button
+            type="button"
+            className="text-button"
+            aria-label="不再显示狐狸的话"
+            onClick={() => {
+              setFoxOff(true);
+              setQuietFox(true);
+            }}
+          >
+            不再显示
+          </button>
+        </div>
+      )}
       {lead ? (
         <button
           type="button"
@@ -297,32 +362,29 @@ export default function HomeToday({
         ))}
       </ol>
 
-      {challenge && open && update && (
-        <section className="lq-card home-challenge" aria-label="每周一题">
-          <small>每周一题 · 约 1 分钟</small>
-          <strong>换个情境：邀请 {challenge.to} 参加会议</strong>
+      {offered && (
+        <section className="lq-card home-challenge" aria-label="建议">
+          <small>{offered.small}</small>
+          <strong>{offered.title}</strong>
           <div className="lq-actions">
-            <button
-              type="button"
-              className="lq-secondary"
-              onClick={() => open({ challenge: true })}
-            >
-              去试试
+            <button type="button" className="lq-secondary" onClick={take}>
+              {offered.action}
             </button>
-            <button
-              type="button"
-              className="text-button"
-              onClick={() =>
-                void update((latest) => ({
-                  ...latest,
-                  challenge: applyChallenge(latest.challenge, {
-                    type: "skip",
-                    week: weekStart(today),
-                  }),
-                }))
-              }
-            >
-              这周先不做
+            {offered.kind === "focus" && offered.focus.others > 0 && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setTurn(turn + 1)}
+              >
+                换一个
+              </button>
+            )}
+            <button type="button" className="text-button" onClick={later}>
+              {offered.kind === "focus"
+                ? "稍后"
+                : offered.kind === "month"
+                  ? "这个月先不做"
+                  : "这周先不做"}
             </button>
           </div>
         </section>

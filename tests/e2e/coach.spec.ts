@@ -159,7 +159,10 @@ test("an expression returns in a different context on the next day with spoken a
     animations: "disabled",
   });
   await card.scrollIntoViewIfNeeded();
-  await page.screenshot({path:`test-results/${info.project.name}-coach-evidence.png`,animations:"disabled"});
+  await page.screenshot({
+    path: `test-results/${info.project.name}-coach-evidence.png`,
+    animations: "disabled",
+  });
   const records = (await learnerProgress(page)).coach!.evidence;
   await page.reload();
   expect((await learnerProgress(page)).coach!.evidence).toEqual(records);
@@ -189,11 +192,11 @@ test("storage failure retains the exact draft and unknown wording remains unveri
   await page.evaluate(() => {
     (window as unknown as { coachFailSave: boolean }).coachFailSave = true;
   });
-  await input.fill("May I get a glass of water?");
+  await input.fill("Any chance of some water for me?");
   await expect(
     dialog.getByRole("button", { name: "重试保存这一步", exact: true }),
   ).toBeVisible();
-  await expect(input).toHaveValue("May I get a glass of water?");
+  await expect(input).toHaveValue("Any chance of some water for me?");
   await expect(dialog).not.toHaveAttribute("inert", "");
   await page.evaluate(() => {
     (window as unknown as { coachFailSave: boolean }).coachFailSave = false;
@@ -203,7 +206,7 @@ test("storage failure retains the exact draft and unknown wording remains unveri
     .click();
   await expect
     .poll(async () => (await learnerProgress(page)).coach!.active!.draft)
-    .toBe("May I get a glass of water?");
+    .toBe("Any chance of some water for me?");
   await dialog
     .getByRole("button", { name: "保存并退出表达练习", exact: true })
     .click();
@@ -211,7 +214,7 @@ test("storage failure retains the exact draft and unknown wording remains unveri
   await page
     .getByRole("button", { name: "继续上次的表达", exact: true })
     .click();
-  await expect(input).toHaveValue("May I get a glass of water?");
+  await expect(input).toHaveValue("Any chance of some water for me?");
   await dialog.getByRole("button", { name: "提交回应", exact: true }).click();
   await expect
     .poll(
@@ -319,6 +322,7 @@ test("v11 migration deduplicates existing responses and coach progress remains i
   await expect(page.getByRole("dialog", { name: "本机学习档案" })).toHaveCount(
     0,
   );
+  await navigate(page, "今天");
   await page.getByRole("button", { name: "2 分钟", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "2 分钟", exact: true }),

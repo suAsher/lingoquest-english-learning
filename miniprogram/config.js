@@ -10,6 +10,6 @@ try {
 module.exports = {
   apiBase: base,
   webUrl: `${base}/`,
-  version: "0.36.0",
+  version: "0.37.0",
   env,
 };

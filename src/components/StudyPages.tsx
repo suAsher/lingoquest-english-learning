@@ -74,10 +74,10 @@ export default function StudyPages({
   >(null);
   const [growth, setGrowth] = useState<GrowthPlace>(growthStart);
   const open = (item: ContinueTo) => {
-    if (item.challenge || item.route) {
+    if (item.challenge || item.route || item.month) {
       setGrowth({
         ...growthStart,
-        list: item.route ? "route" : "challenge",
+        list: item.route ? "route" : item.month ? "month" : "challenge",
       });
       return navigate("progress");
     }

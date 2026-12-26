@@ -13,6 +13,8 @@
     "pages/challenge/index",
     "pages/route/index",
     "pages/week/index",
+    "pages/month/index",
+    "pages/map/index",
     "pages/scripts/index",
     "pages/legal/index"
   ],

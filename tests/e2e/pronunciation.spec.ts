@@ -144,13 +144,18 @@ async function setup(
   });
   await page.goto("/");
   await page.getByRole("button", { name: "登录 / 注册", exact: true }).click();
-  await page.getByRole("button", { name: "注册新账号", exact: true }).click();
+  await page.getByRole("tab", { name: "注册", exact: true }).click();
   await page
-    .getByLabel("邮箱", { exact: true })
-    .fill(`assessment-${suffix}@example.test`);
-  await page.getByLabel("称呼", { exact: true }).fill("Assessment learner");
-  await page.getByLabel("密码", { exact: true }).fill(PASSWORD);
+    .getByLabel("账号名", { exact: true })
+    .fill(`say_${suffix.replace(/\W/g, "_")}`.slice(0, 20));
+  await page.getByLabel("设置密码", { exact: true }).fill(PASSWORD);
+  await page.getByRole("checkbox", { name: /我已阅读并同意/ }).check();
   await page.getByRole("button", { name: "创建账号", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "请保存你的找回码" }),
+  ).toBeVisible();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "进入学习", exact: true }).click();
   await expect(page.getByText("云端已同步", { exact: true })).toBeVisible();
   await page
     .getByRole("button", { name: "我的讲稿", exact: true })

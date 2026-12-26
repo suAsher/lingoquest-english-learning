@@ -1,4 +1,10 @@
-import { currentXP, historicalSettings } from "./helpers/navigation";
+import {
+  currentXP,
+  historicalSettings,
+  learnerName,
+  navigate,
+  openLearners,
+} from "./helpers/navigation";
 import { waitForOfflineReady } from "./helpers/offline";
 import { test, expect, type Page } from "@playwright/test";
 import {
@@ -8,23 +14,17 @@ import {
 import { STORAGE_KEY } from "../../src/learning/storage";
 import { clips } from "../../src/experience/content";
 
-async function manage(page: Page) {
-  await page.locator("header .avatar").click();
-}
 async function addLearner(page: Page, name: string) {
-  await manage(page);
+  await openLearners(page);
   await page.getByLabel("新档案的称呼").fill(name);
   await page.getByRole("button", { name: /创建并开始/ }).click();
   await expect(page.getByRole("dialog", { name: "本机学习档案" })).toHaveCount(
     0,
   );
-  await expect(page.locator("header .avatar")).toHaveAttribute(
-    "title",
-    `当前档案：${name}`,
-  );
+  await expect.poll(() => learnerName(page)).toBe(name);
 }
 async function choose(page: Page, name: string) {
-  await manage(page);
+  await openLearners(page);
   await page
     .getByRole("button", { name: `切换到${name}`, exact: true })
     .click();
@@ -33,6 +33,7 @@ async function choose(page: Page, name: string) {
   );
 }
 async function learnClip(page: Page) {
+  await navigate(page, "随心刷");
   const quiz = page.locator(".quick-challenge");
   await quiz
     .getByRole("button", { name: clips[0].challenge.answer, exact: true })
@@ -78,7 +79,7 @@ test("separate learners retain original progress and resume their own saved work
       STORAGE_KEY,
     ),
   ).toEqual(original);
-  await manage(page);
+  await openLearners(page);
   await expect(page.getByRole("dialog")).toContainText("不是带密码的账户");
   expect(
     await page.evaluate(
@@ -112,20 +113,14 @@ test("two tabs can study as different learners and keep their selection after re
     )
     .toBe(60);
   await page.reload();
-  await expect(page.locator("header .avatar")).toHaveAttribute(
-    "title",
-    "当前档案：旅行者",
-  );
+  await expect.poll(() => learnerName(page)).toBe("旅行者");
   await growth(page);
   await expect(page.getByRole("button", { name: /60 XP/ })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await second.reload();
-  await expect(second.locator("header .avatar")).toHaveAttribute(
-    "title",
-    "当前档案：远行",
-  );
+  await expect.poll(() => learnerName(second)).toBe("远行");
   await growth(second);
   await expect(second.getByRole("button", { name: /30 XP/ })).toHaveAttribute(
     "aria-pressed",
@@ -197,9 +192,9 @@ test("installation reports the actual complete offline cache, including when dis
     page.getByText("离线内容尚未准备完整", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "重新下载离线内容" }).click();
-  await expect(page.getByText("应用和课程已可离线打开", { exact: true })).toBeVisible(
-    { timeout: process.env.PLAYWRIGHT_BASE_URL ? 120000 : 5000 },
-  );
+  await expect(
+    page.getByText("应用和课程已可离线打开", { exact: true }),
+  ).toBeVisible({ timeout: process.env.PLAYWRIGHT_BASE_URL ? 120000 : 5000 });
   await context.setOffline(true);
   await page.reload();
   await page.getByRole("button", { name: "安装应用", exact: true }).click();

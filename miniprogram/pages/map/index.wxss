@@ -1,0 +1,18 @@
+.under { margin-bottom: 24rpx; }
+.name { font-weight: 600; }
+.info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.go { color: var(--muted); font-size: 36rpx; }
+.badge-card { display: flex; align-items: center; gap: 24rpx; }
+.medal { flex: none; width: 88rpx; height: 88rpx; line-height: 84rpx; box-sizing: border-box; border-radius: 50%; text-align: center; font-size: 34rpx; font-weight: 700; border: 4rpx dashed var(--line); color: var(--muted); }
+.medal.earned { border: 4rpx solid #e0b354; background: #fff4d9; color: #8a6112; }
+.trail { position: relative; padding-left: 44rpx; }
+.trail::before { content: ""; position: absolute; left: 13rpx; top: 40rpx; bottom: 60rpx; border-left: 4rpx dashed #c5d6cc; }
+.stop { position: relative; }
+.dot { position: absolute; left: -44rpx; top: 42rpx; width: 30rpx; height: 30rpx; box-sizing: border-box; border-radius: 50%; background: #f5f7f3; border: 5rpx solid #c5d6cc; }
+.dot.some { border-color: var(--primary); }
+.dot.full { border-color: var(--primary); background: var(--primary); }
+.place .bar { height: 10rpx; border-radius: 6rpx; background: #e4ece7; margin: 16rpx 0 12rpx; overflow: hidden; }
+.place .bar view { height: 100%; border-radius: 6rpx; background: var(--primary); }
+.rows { margin-top: 24rpx; padding-top: 8rpx; padding-bottom: 8rpx; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; padding: 24rpx 0; }
+.line + .line { border-top: 2rpx solid var(--line); }

@@ -1,3 +1,4 @@
+import { openLearners } from "./helpers/navigation";
 import { currentXP } from "./helpers/navigation";
 import { navigate } from "./helpers/navigation";
 import { waitForOfflineReady } from "./helpers/offline";
@@ -218,7 +219,7 @@ test("a saved path dialogue resumes offline and remains isolated from another lo
   );
   await finishScenario(page, 1);
   await expect.poll(() => currentXP(page)).toBe("20");
-  await page.locator("header .avatar").click();
+  await openLearners(page);
   await page.getByLabel("新档案的称呼").fill("新学习者");
   await page.getByRole("button", { name: /创建并开始/ }).click();
   await expect.poll(() => currentXP(page)).toBe("0");

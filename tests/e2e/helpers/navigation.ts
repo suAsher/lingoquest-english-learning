@@ -23,6 +23,26 @@ export async function currentXP(page: Page): Promise<string> {
     return "0";
   });
 }
+/** Device-only learners. Since 0.27.1 a visitor's avatar leads to sign-in instead. */
+export async function openLearners(page: Page) {
+  await navigate(page, "我的");
+  await historicalSettings(page);
+  await page
+    .getByRole("button", { name: "切换学习档案", exact: true })
+    .first()
+    .click();
+}
+export async function learnerName(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const id =
+      sessionStorage.getItem("lingoquest.profile.current") ?? "default";
+    const key =
+      id === "default"
+        ? "lingoquest.progress.v12"
+        : `lingoquest.profile.${id}.progress.v12`;
+    return JSON.parse(localStorage.getItem(key) ?? "{}").name ?? "旅行者";
+  });
+}
 export async function navigate(page: Page, name: string) {
   const direct: Record<string, string> = {
     今日探索: "发现",

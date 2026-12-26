@@ -1,3 +1,4 @@
+import { openLearners } from "./helpers/navigation";
 import { test, expect, type Page } from "@playwright/test";
 import {
   createInitialProgress,
@@ -217,7 +218,7 @@ test("v6 migration preserves old bytes, a frozen battle resumes paused, and lear
   await page
     .getByRole("button", { name: "保存并退出星语守城", exact: true })
     .click();
-  await page.locator("header .avatar").click();
+  await openLearners(page);
   await page.getByLabel("新档案的称呼").fill("星河");
   await page.getByRole("button", { name: /创建并开始/ }).click();
   await expect(page.getByRole("dialog", { name: "本机学习档案" })).toHaveCount(

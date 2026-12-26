@@ -224,3 +224,107 @@
   border-color: #3f5efb;
   background: #eef2ff;
 }
+.growth-choices {
+  display: grid;
+  gap: 16px;
+}
+.growth-choices label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.growth-choices input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+}
+.growth-choices small {
+  display: block;
+  opacity: 0.72;
+}
+.map-episodes {
+  margin-top: 16px;
+}
+.map-badge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 12px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.map-badge > span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.map-badge i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px dashed #c3cad9;
+  border-radius: 50%;
+}
+.map-badge .is-earned {
+  border: 2px solid #e0b354;
+  background: #fff4d9;
+  color: #8a6112;
+}
+.map-trail {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0 9px;
+  padding: 0 0 0 26px;
+  border-left: 2px dashed #c3cad9;
+  list-style: none;
+}
+.map-trail li {
+  position: relative;
+}
+.map-trail li::before {
+  position: absolute;
+  top: 24px;
+  left: -35px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #c3cad9;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+.map-trail .is-some::before,
+.map-trail .is-full::before {
+  border-color: #3f5efb;
+}
+.map-trail .is-full::before {
+  background: #3f5efb;
+}
+.map-trail button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.map-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e8ecf5;
+}
+.map-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #3f5efb;
+}

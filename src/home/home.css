@@ -444,3 +444,19 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.home-fox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #fff6e2;
+  color: #5b4a22;
+}
+.home-fox span {
+  flex: 1;
+}
+.home-fox img {
+  border-radius: 50%;
+}

@@ -1,5 +1,7 @@
 import { parseEvidenceState } from "./evidence";
 import { parseChallengeState } from "../study/challenge";
+import { parseFocusState } from "../study/causes";
+import { parseMonthState } from "../study/month";
 import { parseRouteState } from "../study/route";
 import { parseStarterState } from "../study/starter";
 import { allClips as clips } from "./content-registry";
@@ -371,6 +373,8 @@ export function parseProgressData(data: unknown): Progress {
       ? {}
       : { challenge: parseChallengeState(data.challenge) }),
     ...(data.route === undefined ? {} : { route: parseRouteState(data.route) }),
+    ...(data.focus === undefined ? {} : { focus: parseFocusState(data.focus) }),
+    ...(data.month === undefined ? {} : { month: parseMonthState(data.month) }),
     ...(data.reader === undefined
       ? {}
       : { reader: parseReaderState(data.reader) }),

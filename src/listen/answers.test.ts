@@ -322,6 +322,7 @@ describe("checkPattern", () => {
     expect(check("we need three more testers.")).toEqual({
       outcome: "wrong",
       message: "数量变了。参考是再要 1 个，你写的是再要 3 个。",
+      cause: "number",
     });
     for (const same of [
       "we need another tester.",

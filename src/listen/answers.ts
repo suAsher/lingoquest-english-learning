@@ -232,10 +232,14 @@ const capital = (word: string) =>
     ? word[0].toUpperCase() + word.slice(1)
     : word;
 
+const GROUP_CAUSES = ["time", "time", "time", "time", "number"] as const;
+
 export interface PatternCheck {
   /** `self` asks the learner, `incomplete` lets them finish the same sentence. */
   outcome: "match" | "wrong" | "self" | "incomplete";
   message: string;
+  /** The kind of mistake, given only with "wrong". */
+  cause?: import("../study/causes").Cause;
 }
 
 /**
@@ -275,11 +279,19 @@ export function checkPattern(
       outcome: "incomplete",
       message: "这句话还没说完。想表达什么？接着写完再核对。",
     };
+  /** A situation is open, so there the learner decides and no mistake is noted. */
+  const differs = (
+    message: string,
+    cause: NonNullable<PatternCheck["cause"]>,
+  ): PatternCheck =>
+    kind === "translate"
+      ? { outcome: "wrong", message, cause }
+      : { outcome: "self", message };
   if (used.negated)
-    return {
-      outcome: kind === "translate" ? "wrong" : "self",
-      message: "肯定和否定与参考不同，检查一下有没有改变原意。",
-    };
+    return differs(
+      "肯定和否定与参考不同，检查一下有没有改变原意。",
+      "negation",
+    );
 
   for (const group of FACTS.keys()) {
     const wanted = factsIn(expected, group);
@@ -288,23 +300,24 @@ export function checkPattern(
     const other = written.filter((fact) => !wanted.includes(fact));
     if (!missing.length) continue;
     if (other.length)
-      return {
-        outcome: kind === "translate" ? "wrong" : "self",
-        message: `参考里是 ${missing.map(capital).join("、")}，你写的是 ${other.map(capital).join("、")}，请核对。`,
-      };
+      return differs(
+        `参考里是 ${missing.map(capital).join("、")}，你写的是 ${other.map(capital).join("、")}，请核对。`,
+        GROUP_CAUSES[group],
+      );
     if (kind === "translate" && group < 2)
       return {
         outcome: "wrong",
         message: `还没说出 ${missing.map(capital).join("、")}。`,
+        cause: GROUP_CAUSES[group],
       };
   }
   const wantedMore = amountMore(expected);
   const writtenMore = amountMore(given);
   if (wantedMore && writtenMore && wantedMore !== writtenMore)
-    return {
-      outcome: kind === "translate" ? "wrong" : "self",
-      message: `数量变了。参考是再要 ${digit(wantedMore)} 个，你写的是再要 ${digit(writtenMore)} 个。`,
-    };
+    return differs(
+      `数量变了。参考是再要 ${digit(wantedMore)} 个，你写的是再要 ${digit(writtenMore)} 个。`,
+      "number",
+    );
   const who = whoActs(reference, answer);
   if (kind === "situation")
     return {

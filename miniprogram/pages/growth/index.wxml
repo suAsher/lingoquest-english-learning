@@ -58,8 +58,25 @@
       <view class="line" bindtap="challenge" aria-role="button">
         <view class="info"><view class="name">换个情境试试</view><view class="muted">{{challengeNote}}</view></view><text class="go">›</text>
       </view>
+      <view class="line" bindtap="month" aria-role="button">
+        <view class="info"><view class="name">月度挑战</view><view class="muted">{{monthNote}}</view></view><text class="go">›</text>
+      </view>
+      <view class="line" bindtap="map" aria-role="button">
+        <view class="info"><view class="name">漫游地图</view><view class="muted">{{mapNote}}</view></view><text class="go">›</text>
+      </view>
       <view class="line" data-view="kept" bindtap="open" aria-role="button">
         <view class="info"><view class="name">我保留的回答</view><view class="muted">{{keptNote}}</view></view><text class="go">›</text>
+      </view>
+    </view>
+    <view class="h2 section">学习偏好</view>
+    <view class="card rows">
+      <view class="line">
+        <view class="info"><view class="name">按错题推荐练习</view><view class="muted">两道不同的题犯同一类错时，在「今天」推荐一题。</view></view>
+        <switch checked="{{!focusOff}}" color="#215d49" bindchange="switchFocus" aria-label="按错题推荐练习" />
+      </view>
+      <view class="line">
+        <view class="info"><view class="name">狐狸的话</view><view class="muted">在「今天」说一句和你的练习有关的话。</view></view>
+        <switch checked="{{!foxOff}}" color="#215d49" bindchange="switchFox" aria-label="狐狸的话" />
       </view>
     </view>
   </block>

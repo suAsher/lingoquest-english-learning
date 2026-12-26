@@ -1,0 +1,39 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在打开地图…</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <block wx:if="{{report}}">
+    <view class="h1">去过哪里，还能去哪里</view>
+    <view class="muted under">每个地方是一套剧集，都可以直接去。隔一阵再来，走过的不会消失。</view>
+    <view class="card badge-card" bindtap="route" aria-role="button">
+      <view class="medal {{report.badge.earned ? 'earned' : ''}}">{{report.badge.earned ? '✓' : '职'}}</view>
+      <view class="info"><view class="name">{{report.badge.earned ? '职场路线 · 参与纪念章' : '职场路线纪念章'}}</view><view class="muted">{{report.badge.text}}</view></view>
+      <text class="go">›</text>
+    </view>
+    <view wx:if="{{report.abilities.length}}" class="card">
+      <view class="eyebrow">独立做到的事</view>
+      <view wx:for="{{report.abilities}}" wx:key="*this">{{item}}</view>
+    </view>
+    <view class="trail">
+      <view wx:for="{{report.places}}" wx:key="id" class="stop" data-id="{{item.id}}" bindtap="visit" aria-role="button">
+        <view class="dot {{item.left === 0 ? 'full' : item.heard ? 'some' : ''}}"></view>
+        <view class="card place">
+          <view class="row"><view class="name">{{item.title}}</view><text class="go">›</text></view>
+          <view class="bar" aria-hidden="true"><view style="width: {{item.heard * 100 / item.total}}%"></view></view>
+          <view class="muted">听过 {{item.heard}}/{{item.total}} · 独立听懂 {{item.alone}} · 还没听 {{item.left}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:if="{{place}}">
+    <view class="h1">{{place.title}}</view>
+    <view class="muted under">听过 {{place.heard}}/{{place.total}} 集，第一次就独立听懂 {{place.alone}} 集</view>
+    <button wx:if="{{place.next}}" class="btn" data-id="{{place.next}}" bindtap="episode">{{place.heard ? '接着往下走' : '从第一集开始'}}</button>
+    <view class="card rows">
+      <view wx:for="{{place.episodes}}" wx:key="id" class="line" data-id="{{item.id}}" bindtap="episode" aria-role="button">
+        <view class="info"><view class="name">{{item.n}}. {{item.title}}</view><view class="muted">{{item.text}}</view></view><text class="go">›</text>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createInitialProgress } from "../learning/engine";
-import { getProfileStorageKey } from "../learning/storage";
+import { getProfileStorageKey, KNOWN_FIELDS } from "../learning/storage";
 import { CloudSync, hasPendingAccountDraft } from "./cloud-sync";
 let id = "11111111-1111-4111-8111-111111111111";
 const progress = (name = "Cloud") => ({ ...createInitialProgress(), name });
@@ -620,7 +620,7 @@ it("sends exact canonical records, including drafts recovered from memory", asyn
   expect(cloud.api.mock.calls[1][1]?.body).toEqual({
     expectedRevision: 1,
     requireExact: true,
-    knows: ["evidence", "bookMore", "challenge", "route"],
+    knows: KNOWN_FIELDS,
     progress: { ...progress("Trimmed"), starter: { entries: {}, days: [] } },
   });
   expect(hasPendingAccountDraft(id)).toBe(false);

@@ -427,6 +427,31 @@ test("职场路线：做第一次、跳过一次，综合挑战按三项给反�
   await noError();
   await shot("route-final-result");
 });
+test("地图和月度挑战：能进一个地方，未到时间写明哪天开放", async () => {
+  await openTab("today");
+  await tap(".extra", "我的成长");
+  await onPage("growth");
+  await tap(".line", "漫游地图");
+  await onPage("map");
+  await until(async () => (await data()).report, "没有打开地图");
+  await shot("map");
+  await tap(".stop", "一个人的旅行");
+  await until(async () => (await data()).place?.id === "trip", "没有进入地点");
+  await shot("map-place");
+  await session.mini.navigateBack();
+  await session.mini.navigateBack();
+  await onPage("growth");
+  await tap(".line", "月度挑战");
+  await onPage("month");
+  const { report } = await data();
+  assert.equal(report.open, false, "刚做完第一道，月度挑战不应开放");
+  await find(".card", "开放");
+  await noError();
+  await shot("month");
+  await session.mini.navigateBack();
+  await onPage("growth");
+  await shot("growth-preferences");
+});
 test("追问：无提示挑战和理由检查", async () => {
   await session.mini.navigateTo("/pages/drills/discuss?id=ideas-1");
   await until(

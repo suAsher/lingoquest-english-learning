@@ -8,6 +8,7 @@ import { parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
 import { loadStory } from "../listen/stories";
 import type { ListenPattern } from "../listen/types";
+import { applyFocus, type Cause } from "../study/causes";
 import KeepAnswer from "../study/KeepAnswer";
 import {
   openShort,
@@ -171,7 +172,7 @@ export default function ShortPractice({
   /** The same question as in the pattern drills, so it is recorded in the same place. */
   const record = (
     ok: boolean | null,
-    more: { self?: boolean; aids?: Aid[] } = {},
+    { cause, ...more }: { self?: boolean; aids?: Aid[]; cause?: Cause } = {},
   ) => {
     const now = new Date().toISOString();
     const { id, pattern } = material!.set;
@@ -183,6 +184,15 @@ export default function ShortPractice({
         { type: "answer", id, slot, ok, ...more },
         now,
       ),
+      ...(cause
+        ? {
+            focus: applyFocus(
+              latest.focus,
+              { type: "mistake", key: `${id}:${slot}`, cause },
+              now,
+            ),
+          }
+        : {}),
     }));
   };
   const check = async (answer: string) => {
@@ -202,7 +212,7 @@ export default function ShortPractice({
       outcome.outcome !== "self" &&
       !(await record(
         outcome.outcome === "match",
-        answer ? {} : { aids: ["answer"] },
+        answer ? { cause: outcome.cause } : { aids: ["answer"] },
       ))
     )
       return;

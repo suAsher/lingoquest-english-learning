@@ -18,8 +18,14 @@ import { loadWords } from "../vocab/words";
 import { readKept } from "../study/kept-store";
 import { challengeNote } from "../study/challenge";
 import ChallengePage from "./ChallengePage";
+import { applyFocus } from "../study/causes";
+import { foxOff, setFoxOff } from "../study/fox-choice";
+import { mapNote } from "../study/map";
+import { monthNote } from "../study/month";
 import { routeNote } from "../study/route";
 import KeptList from "./KeptList";
+import MapPage from "./MapPage";
+import MonthPage from "./MonthPage";
 import RoutePage from "./RoutePage";
 import type { ContinueTo, SaveStudy } from "./Starter";
 import WeekPage from "./WeekPage";
@@ -32,13 +38,15 @@ type List =
   | "challenge"
   | "week"
   | "route"
+  | "month"
+  | "map"
   | WordStage;
 /** Kept by the caller, so that returning from a question finds the same place again. */
 export interface GrowthPlace {
   range: GrowthRange;
   list: List | null;
   shown: number;
-  /** The row that was opened last, or the open task of the workplace route. */
+  /** The row opened last, or the open task of the route or place on the map. */
   row?: string;
 }
 const PAGE = 30;
@@ -107,6 +115,7 @@ export default function GrowthPage({
   const stage = WORD_STAGES.find((item) => item.id === list);
   const [words, setWords] = useState<VocabWord[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [quietFox, setQuietFox] = useState(foxOff);
   useEffect(() => {
     if (!stage || words) return;
     let active = true;
@@ -171,6 +180,27 @@ export default function GrowthPage({
         go={(row) => setPlace({ ...place, row })}
         back={() => go(null)}
         onChallenge={() => go("challenge")}
+      />
+    );
+  if (list === "month")
+    return (
+      <MonthPage
+        progress={progress}
+        update={update}
+        open={open}
+        onChallenge={() => go("challenge")}
+        back={() => go(null)}
+      />
+    );
+  if (list === "map")
+    return (
+      <MapPage
+        progress={progress}
+        placeId={place.row}
+        go={(row) => setPlace({ ...place, row })}
+        open={open}
+        onRoute={() => go("route")}
+        back={() => go(null)}
       />
     );
   if (list === "week")
@@ -431,6 +461,24 @@ export default function GrowthPage({
           </button>
         </li>
         <li>
+          <button type="button" onClick={() => go("month")}>
+            <span>
+              <strong>月度挑战</strong>
+              <small>{monthNote(progress, today)}</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </li>
+        <li>
+          <button type="button" onClick={() => go("map")}>
+            <span>
+              <strong>漫游地图</strong>
+              <small>{mapNote(progress)}</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </li>
+        <li>
           <button type="button" onClick={() => go("kept")}>
             <span>
               <strong>我保留的回答</strong>
@@ -440,6 +488,40 @@ export default function GrowthPage({
           </button>
         </li>
       </ul>
+      <h2 className="home-section-title">学习偏好</h2>
+      <section className="lq-card growth-choices" aria-label="学习偏好">
+        <label>
+          <input
+            type="checkbox"
+            checked={!progress.focus?.off}
+            onChange={(event) => {
+              const value = !event.target.checked;
+              void update((latest) => ({
+                ...latest,
+                focus: applyFocus(latest.focus, { type: "off", value }),
+              }));
+            }}
+          />
+          <span>
+            按错题推荐练习
+            <small>两道不同的题犯同一类错时，在「今天」推荐一题。</small>
+          </span>
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={!quietFox}
+            onChange={(event) => {
+              setFoxOff(!event.target.checked);
+              setQuietFox(foxOff());
+            }}
+          />
+          <span>
+            狐狸的话
+            <small>在「今天」说一句和你的练习有关的话。</small>
+          </span>
+        </label>
+      </section>
     </div>
   );
 }
