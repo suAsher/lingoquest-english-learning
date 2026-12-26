@@ -173,6 +173,14 @@ describe("ReaderStudio", () => {
       ),
     );
     fireEvent.click(screen.getByRole("button", { name: "核对答案" }));
+    const { q0, q1 } = latest.evidence!.items["my-morning"];
+    const [fixed, untouched] = wrong ? [q1, q0] : [q0, q1];
+    expect([fixed.first?.ok, fixed.last?.ok, fixed.tries]).toEqual([
+      false,
+      true,
+      2,
+    ]);
+    expect([untouched.first?.ok, untouched.tries]).toEqual([true, 1]);
     fireEvent.click(await screen.findByRole("button", { name: "看小结" }));
     expect(screen.queryByRole("button", { name: /只练错题/ })).toBeNull();
     expect(screen.getByText(/首次 1\/2/)).toBeTruthy();

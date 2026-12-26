@@ -204,3 +204,167 @@ test("a level test begun with sound can go on with its reading half", async (t) 
   words.onUnload();
   await settle();
 });
+
+// First tries and help, from the product requirements of 2026-12-26.
+test("the first listen keeps its result, and answers chosen early or after reading are marked", async (t) => {
+  const { page, saved } = setup(t);
+  const first = page("episode");
+  await first.onLoad({ id: "career-2" });
+  const [one, two] = first.data.questions;
+  first.pick(event({ q: 0, o: one.answer }));
+  first.setData({ interrupted: true, plays: 0 });
+  first.readInstead();
+  first.onUnload();
+  // Leaving after reading the transcript does not clear the mark.
+  const again = page("episode");
+  await again.onLoad({ id: "career-2" });
+  again.setData({ plays: 1 });
+  again.pick(event({ q: 1, o: (two.answer + 1) % 3 }));
+  again.submit();
+  let { b0, b1 } = saved().evidence.items["career-2"];
+  assert.deepEqual([b0.first.ok, b0.first.aids], [true, ["early", "text"]]);
+  assert.deepEqual([b1.first.ok, b1.first.aids, b1.tries], [false, ["text"], 1]);
+  again.onUnload();
+
+  const review = page("episode");
+  await review.onLoad({ id: "career-2", review: "blind", index: "1" });
+  review.setData({ plays: 1 });
+  review.pick(event({ q: 0, o: two.answer }));
+  review.submit();
+  ({ b0, b1 } = saved().evidence.items["career-2"]);
+  assert.deepEqual([b1.first.ok, b1.last.ok, b1.tries], [false, true, 2]);
+  assert.equal(b0.tries, 1);
+  review.onUnload();
+});
+
+test("a pattern the learner judged right is not counted as checked", async (t) => {
+  const { core, page, saved } = setup(t);
+  wx.setStorageSync("lq.guest", core.serializeProgress({ ...core.createInitialProgress(), listen: studied(core, "work-1") }));
+  const drills = page("drills");
+  await drills.onLoad({ id: "work-1", kind: "pattern" });
+  for (let i = 0; i < 9; i++) {
+    const { card } = drills.data;
+    if (i === 1) {
+      drills.input({ detail: { value: "Let me show you the best way there." } });
+      drills.submit();
+      assert.equal(drills.data.result.self, true);
+      drills.next(event({ ok: "1" }));
+    } else if (!card.arrange && i !== 2) {
+      drills.input({ detail: { value: card.reference } });
+      drills.submit();
+      drills.next(event({}));
+    } else {
+      drills.reveal();
+      drills.next(event({}));
+    }
+  }
+  assert.match(drills.data.summary, /第一次就做对 4 \/ 9，另有 1 题你判断意思对/);
+  const { pattern } = saved().listen.episodes["work-1"];
+  assert.deepEqual(pattern, { items: 9, firstTry: 4, self: 1 });
+  const { p0, p1, p2, p4 } = saved().evidence.items["work-1"];
+  assert.deepEqual([p0.first.ok, p0.first.aids], [false, ["answer"]]);
+  assert.deepEqual([p1.first.ok, p1.first.self], [null, true]);
+  assert.deepEqual(p2.first.aids, ["answer"]);
+  assert.deepEqual([p4.first.ok, p4.first.aids], [true, undefined]);
+  drills.onUnload();
+});
+
+test("the single word can be saved next to its phrase and is reviewed with its own meaning", async (t) => {
+  const { core, page, saved } = setup(t);
+  wx.setStorageSync("lq.guest", core.serializeProgress({ ...core.createInitialProgress(), listen: studied(core, "career-1") }));
+  const episode = page("episode");
+  await episode.onLoad({ id: "career-1" });
+  const held = await tap(episode, "held everything up", "held");
+  assert.deepEqual([held.inPhrase, held.common], [true, false]);
+  episode.starWord();
+  episode.starWord(event({ plain: "1" }));
+  assert.deepEqual([episode.data.selection.starred, episode.data.selection.wordStarred], [true, true]);
+  const common = await tap(episode, "held everything up", "payment");
+  assert.equal(common.common, true);
+  assert.match(common.zh, /支付那部分/);
+  episode.onUnload();
+
+  const me = page("me");
+  await me.onShow();
+  const waiting = me.data.reviews.filter((item) => item.kind === "word");
+  assert.deepEqual(waiting.map((item) => item.label), ["hold up", "hold"]);
+  const urls = [];
+  wx.navigateTo = ({ url }) => urls.push(url);
+  for (const item of waiting) me.review(event({ index: me.data.reviews.indexOf(item) }));
+  const meanings = [];
+  for (const url of urls) {
+    const review = page("episode");
+    await review.onLoad(Object.fromEntries([...new URL("https://x" + url).searchParams].map(([k, v]) => [k, encodeURIComponent(v)])));
+    review.setData({ plays: 1 });
+    await review.showMeaning();
+    meanings.push([review.data.reviewTitle, review.data.meaning]);
+    review.finishReview();
+    review.onUnload();
+  }
+  assert.deepEqual(meanings, [["hold up", "拖延，耽误"], ["hold", "拿着；握住"]]);
+  assert.deepEqual(core.episodeReviews("career-1", saved().listen.episodes["career-1"]), []);
+  // Both stay in the word book, and removing one leaves the other.
+  const words = page("vocab");
+  await words.start();
+  words.openBook();
+  assert.deepEqual(words.data.bookRows.map((row) => row.word), ["hold up", "hold"]);
+  const [phrase] = words.data.bookRows;
+  words.toggleBook(event({ rank: phrase.rank, key: phrase.key }));
+  assert.deepEqual(words.data.bookRows.map((row) => row.word), ["hold"]);
+  words.onUnload();
+});
+
+test("a word saved under another entry before 0.30 can still be finished", async (t) => {
+  const { core, page, saved } = setup(t);
+  const find = await require("../../miniprogram/lib/content").wordFinder();
+  const { rank, word } = find("willing");
+  const lines = require("../../src/listen/data/career.json").episodes[1].lines;
+  const listen = core.applyListenEvent(studied(core, "career-2"), {
+    type: "review", kind: "word", id: "career-2", index: rank, label: word, due: "2026-12-26",
+    line: lines.findIndex((line) => line.en.includes("be willing")),
+  });
+  wx.setStorageSync("lq.guest", core.serializeProgress({
+    ...core.createInitialProgress(), listen, vocab: core.saveToBook(core.createVocabState(), rank),
+  }));
+  const review = page("episode");
+  await review.onLoad({ id: "career-2", review: "word", index: String(rank) });
+  assert.equal(review.data.reviewTitle, "willing");
+  review.setData({ plays: 1 });
+  await review.showMeaning();
+  assert.equal(review.data.meaning, "愿意的");
+  review.finishReview();
+  review.onUnload();
+  assert.equal(saved().listen.episodes["career-2"].reviews, undefined);
+});
+
+test("answers chosen while correcting are still there after leaving", async (t) => {
+  const { page, saved } = setup(t);
+  let reader = page("reader");
+  await reader.onLoad({ id: "my-morning" });
+  reader.go(event({ step: "read" }));
+  reader.translate(event({ index: 0 }));
+  reader.go(event({ step: "questions" }));
+  const [first, second] = reader.data.passage.questions;
+  const miss = (q) => (q.answer + 1) % q.options.length;
+  reader.choose(event({ q: 0, o: miss(first) }));
+  reader.onUnload?.();
+  // An unfinished first attempt comes back too.
+  reader = page("reader");
+  await reader.onLoad({ id: "my-morning" });
+  assert.deepEqual(reader.data.choices, [miss(first), -1]);
+  reader.choose(event({ q: 1, o: miss(second) }));
+  reader.check();
+  reader.redoWrong();
+  reader.choose(event({ q: 1, o: second.answer }));
+  reader.onUnload?.();
+
+  reader = page("reader");
+  await reader.onLoad({ id: "my-morning", retry: "1" });
+  assert.deepEqual([reader.data.choices, reader.data.canSubmit], [[-1, second.answer], false]);
+  reader.choose(event({ q: 0, o: first.answer }));
+  reader.check();
+  const { q0, q1 } = saved().evidence.items["my-morning"];
+  for (const entry of [q0, q1])
+    assert.deepEqual([entry.first.ok, entry.first.aids, entry.last.ok, entry.tries], [false, ["translation"], true, 2]);
+  reader.onUnload?.();
+});

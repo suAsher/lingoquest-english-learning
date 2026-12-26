@@ -16,6 +16,7 @@ import {
   type SessionItem,
   type SessionPlan,
   type SessionTally,
+  isSavedAs,
 } from "./engine";
 import type { Support } from "../study/support";
 import type { ExerciseKind, VocabState, VocabWord } from "./types";
@@ -145,7 +146,7 @@ export default function VocabSession({
     if (item.kind !== "sound") playWord(word, notify);
   };
 
-  const starred = state.book.includes(item.rank);
+  const starred = isSavedAs(state, item.rank);
   const star = (
     <button
       type="button"

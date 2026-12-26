@@ -62,6 +62,7 @@ export interface Progress {
   practice?: import("../practice/types").PracticeState;
   harbor?: import("../harbor/types").HarborState;
   starter?: import("../study/starter").StarterState;
+  evidence?: import("./evidence").EvidenceState;
   reader?: import("../reader/types").ReaderState;
   vocab?: import("../vocab/types").VocabState;
   listen?: import("../listen/types").ListenState;

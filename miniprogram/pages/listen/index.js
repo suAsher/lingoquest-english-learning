@@ -1,4 +1,4 @@
-const { listenAction, nextListenId } = require("../../lib/listen-action");
+const { listenAction, nextListenId, reviewUrl } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
@@ -75,7 +75,7 @@ Page({
       this.opened = true;
     }
     const reviews = core.listenReviews(listen, progress.today()).map((item) => ({
-      ...item, key: item.id + item.kind + item.index, source: names[item.id],
+      ...item, key: item.id + item.kind + item.index + item.label, source: names[item.id],
     }));
     this.setData({ signedIn, stories, next, expanded, resume, reviews, favorites });
   },
@@ -96,7 +96,7 @@ Page({
   },
   review(event) {
     const item = this.data.reviews[event.currentTarget.dataset.index];
-    wx.navigateTo({ url: `/pages/episode/index?id=${item.id}&review=${item.kind}&index=${item.index}` });
+    wx.navigateTo({ url: reviewUrl(item) });
   },
   toggle(event) {
     const id = event.currentTarget.dataset.story;

@@ -198,7 +198,8 @@ test(
     await tap(".en text", "worry");
     await until(async () => (await data()).selection?.word, "短语没有查到释义");
     assert.equal((await data()).selection.definition, "别担心");
-    await tap("button", "收藏，明天重听原句");
+    await tap("button", "收藏短语 Don't worry");
+    await tap("button", "只收藏单词 worry");
     await tap(".toggle", "关闭");
     await tap(".en text", "Don't");
     await until(
@@ -325,7 +326,10 @@ test("复测：生词本显示短语，进行中的定级能改做文字题", as
   await until(async () => (await data()).bookRows, "没有打开生词本");
   assert.deepEqual(
     (await data()).bookRows.map((row) => [row.word, row.zh, row.base]),
-    [["Don't worry", "别担心", "worry"]],
+    [
+      ["Don't worry", "别担心", "worry"],
+      ["worry", "担心", ""],
+    ],
   );
   await shot("word-book");
   await openTab("today");

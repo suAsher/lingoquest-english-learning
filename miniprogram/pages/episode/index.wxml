@@ -36,7 +36,7 @@
       </block>
       <block wx:elif="{{review}}">
         <view class="h2">再听一次</view>
-        <view class="muted">{{review.kind === 'blind' ? '重听原句，再答一次。不会改变第一次的成绩。' : review.label}}</view>
+        <view class="muted">{{review.kind === 'blind' ? '重听原句，再答一次。不会改变第一次的成绩。' : reviewTitle}}</view>
       </block>
       <block wx:else>
         <view class="h2">第一步 · 听对话，答问题</view>
@@ -128,8 +128,10 @@
         <view wx:if="{{selection.wordZh}}">{{selection.definition}}</view>
         <view wx:if="{{selection.word}}" class="muted" bindtap="playWord">▶ {{selection.word.word}} {{selection.word.ipa}}{{selection.wordZh ? ' · ' + selection.wordZh : ''}}</view>
         <view wx:if="{{!selection.wordZh}}">{{selection.definition}}</view>
+        <view wx:if="{{selection.common}}" class="note">{{selection.word ? '这是常见义，请结合本句：' : '本句：'}}{{selection.zh}}</view>
         <button class="btn secondary" data-index="{{selection.line}}" bindtap="playLine">重听原句</button>
-        <button wx:if="{{selection.word}}" class="btn" bindtap="starWord">{{selection.starred ? '取消收藏' : '收藏，明天重听原句'}}</button>
+        <button wx:if="{{selection.word}}" class="btn" bindtap="starWord">{{selection.inPhrase ? (selection.starred ? '取消收藏短语' : '收藏短语 ' + selection.token) : selection.starred ? '取消收藏' : '收藏，明天重听原句'}}</button>
+        <button wx:if="{{selection.inPhrase}}" class="link" data-plain="1" bindtap="starWord">{{selection.wordStarred ? '取消收藏单词 ' : '只收藏单词 '}}{{selection.word.word}}</button>
         <view class="note" wx:if="{{saveError}}">{{saveError}}</view>
       </view>
     </block>

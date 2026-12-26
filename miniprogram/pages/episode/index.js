@@ -1,7 +1,8 @@
-const { draftKey, listenCard, readDraft } = require("../../lib/listen-action");
+const { draftKey, listenCard, readDraft, reviewUrl } = require("../../lib/listen-action");
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
+const note = require("../../lib/evidence");
 const core = require("../../lib/core");
 
 const confirmation = { skip: "已跳过本集", reviewed: "复习完成", review: "明天再练" };
@@ -30,18 +31,28 @@ Page({
       const scene = n === 1 && core.scenes.some((item) => item.id === storyId)
         ? core.starterLesson(undefined, progress.today(), storyId) : null;
       const entry = saved.listen && saved.listen.episodes[this.id];
-      const review = query.review && entry && (entry.reviews || []).find(
-        (item) => item.kind === query.review && item.index === Number(query.index),
-      );
+      const label = query.label && decodeURIComponent(query.label);
+      const same = core.episodeReviews(this.id, entry).filter((item) => item.kind === query.review && item.index === Number(query.index));
+      let review = query.review && (same.find((item) => item.label === label && Boolean(item.plain) === (query.plain === "1")) || same[0]);
       if (query.review && !review) throw new Error("这道题已从复习清单移除。");
       if (review && ["dictation", "pattern", "speak"].includes(review.kind)) {
         return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` });
       }
+      this.evidence = saved.evidence;
+      const find = await content.wordFinder().catch(() => null);
+      if (this.unloaded) return;
+      // Words saved one by one from a phrase become that phrase the next time the episode opens.
+      const merges = find ? core.phraseMerges(this.id, episode, core.episodeReviews(this.id, entry), find) : [];
+      const merged = review && merges.find((item) => item.from === review.index && item.label === review.label);
+      if (merges.length) {
+        progress.record(this.store, [{ t: "phrases", id: this.id, merges }]);
+        this.vocab = core.applyPhraseMerges({ vocab: this.vocab, listen: saved.listen }, this.id, merges).vocab;
+      }
+      if (merged) review = { ...review, index: merged.to, label: merged.term };
       const wordLine = (review && review.kind === "word" && episode.lines[review.line]) || null;
       // "hold up" is reviewed as that phrase, also when only "hold" was saved before.
-      const phrase = wordLine && await content.wordFinder().then((find) =>
-        core.savedMeaning(wordLine.en, core.lineMeanings(this.id, wordLine.en, this.glossary), review, find)).catch(() => null);
-      if (this.unloaded) return;
+      const phrase = wordLine && find &&
+        core.savedMeaning(wordLine.en, core.lineMeanings(this.id, wordLine.en, this.glossary), review, find);
       this.phrase = phrase;
       const names = Object.fromEntries(story.characters.map((c) => [c.id, c.name]));
       const completed = Boolean(entry && entry.done);
@@ -76,7 +87,7 @@ Page({
         scene, wordLine,
         questions: review ? (review.kind === "blind" ? [questions[review.index]] : []) : questions,
         answered: questions.filter((question) => question.picked >= 0).length,
-        review: review ? { ...review, label: phrase ? phrase.term : review.label } : null,
+        review: review || null, reviewTitle: phrase ? phrase.term : review ? review.label : "",
         step: !review && resume ? "study" : "blind",
         action: !review && pending ? pending.event.type : "",
         resumeFrom, plays: draft ? draft.plays : 0,
@@ -103,6 +114,13 @@ Page({
   save(...events) {
     progress.record(this.store, events.map((event) => ({ t: "listen", event: { id: this.id, ...event } })));
     return this.retry();
+  },
+  /** The first try at each question is kept with the help that was on screen before it. */
+  note(events) {
+    this.evidence = note(this.store, this.evidence, events);
+  },
+  noteAid(aid) {
+    this.note(core.newAids(this.evidence, this.id, ["b0", "b1"], aid));
   },
   retry() {
     return progress.retry(this.store);
@@ -131,11 +149,12 @@ Page({
       if (this.unloaded || this.data.step !== "summary") return;
       const entry = saved.listen && saved.listen.episodes[this.id];
       if (!entry || !entry.done) return;
-      const { blind, dictation, pattern, speak, reviews = [] } = entry;
+      const { blind, dictation, pattern, speak } = entry;
+      const reviews = core.episodeReviews(this.id, entry);
       const stats = [];
       if (blind) stats.push(`首次答对 ${blind.correct}/${blind.answered}`);
       if (dictation) stats.push(`听写一次写对 ${dictation.firstTry}/${dictation.total}`);
-      if (pattern) stats.push(`句型第一次就做对 ${pattern.firstTry}/${pattern.items}`);
+      if (pattern) stats.push(`句型第一次就做对 ${pattern.firstTry}/${pattern.items}` + (pattern.self ? `，自己判断会了 ${pattern.self} 题` : ""));
       if (speak) stats.push(`自评能独立说出 ${speak.selfOk} 题`);
       const next = reviews.slice().sort((a, b) => a.due.localeCompare(b.due))[0];
       const today = progress.today();
@@ -162,7 +181,7 @@ Page({
   },
   replayNext() {
     const next = this.data.report && this.data.report.next;
-    if (next) wx.navigateTo({ url: `/pages/episode/index?id=${this.id}&review=${next.kind}&index=${next.index}` });
+    if (next) wx.navigateTo({ url: reviewUrl({ ...next, id: this.id }) });
   },
   onHide() {
     this.stop();
@@ -187,6 +206,7 @@ Page({
   readInstead() {
     if (!this.data.interrupted || this.data.step !== "blind" || this.data.review || this.data.submitted) return;
     this.stop();
+    this.noteAid("text");
     this.setData({ step: "text", showZh: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
@@ -295,6 +315,10 @@ Page({
     const guessed = early.filter((question) => question.picked === question.answer).length;
     this.setData({ questions, submitted: true, correct, early: early.length, guessed, resumeFrom: -1, interrupted: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    this.note(questions.map((question, i) => ({
+      type: "answer", id: this.id, slot: core.evidenceSlot("blind", review ? review.index : i),
+      ok: question.picked === question.answer, ...(!review && this.early.has(i) ? { aids: ["early"] } : {}),
+    })));
     if (!review) {
       const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);
       if (!this.store.dirty) wx.removeStorageSync(this.draftKey);
@@ -328,11 +352,21 @@ Page({
       const definition = phrase ? phrase.zh : word ? word.zh : "词表未收录，可以对照整句中文理解。";
       this.setData({ selection: { ...selection, definition, word, as: phrase && { term: phrase.term, zh: phrase.zh },
         wordZh: phrase && word && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "",
-        starred: Boolean(word && core.isSavedAs(this.vocab, word.rank, phrase)) } });
+        // Without a note for this line the card shows the usual meaning, so the sentence goes with it.
+        common: !phrase, zh: this.data.lines[line].zh, ...this.stars(word, phrase) } });
     } catch (error) {
       if (this.selection === selection && !this.unloaded)
         this.setData({ selection: { ...selection, definition: phrase ? phrase.zh : "词表加载失败，请联网后重试。" } });
     }
+  },
+  /** What is saved: the phrase of this line, and separately the single word inside it. */
+  stars(word, phrase) {
+    const inPhrase = Boolean(word && phrase && /\s/.test(phrase.term));
+    return {
+      inPhrase,
+      starred: Boolean(word && core.isSavedAs(this.vocab, word.rank, phrase)),
+      wordStarred: inPhrase && core.isSavedAs(this.vocab, word.rank),
+    };
   },
   closeWord() {
     this.selection = null;
@@ -342,19 +376,22 @@ Page({
     this.stop();
     audio.play(core.wordAudioUrl(this.data.selection.word.rank));
   },
-  starWord() {
-    const { word, line, starred, as } = this.data.selection;
+  starWord(event) {
+    const { word, line, as } = this.data.selection;
     if (!word) return;
-    const { book } = this.vocab;
-    if (!book.includes(word.rank) && book.length >= core.MAX_BOOK)
-      return wx.showToast({ title: "生词本已满，请先整理", icon: "none" });
-    this.vocab = starred ? core.toggleBook(this.vocab, word.rank) : core.saveToBook(this.vocab, word.rank, as);
-    const ops = [{ t: "book", rank: word.rank, value: !starred, ...(as && !starred ? { as } : {}) }];
-    if (!starred) ops.push({ t: "listen", event: {
-      type: "review", kind: "word", id: this.id, index: word.rank, line, label: as ? as.term : word.word, due: core.addDays(progress.today(), 1),
+    const plain = Boolean(event && event.currentTarget.dataset.plain);
+    const meaning = plain ? null : as || null;
+    const before = this.vocab;
+    const saved = core.isSavedAs(before, word.rank, meaning);
+    this.vocab = saved ? core.removeFromBook(before, word.rank, meaning) : core.saveToBook(before, word.rank, meaning);
+    if (this.vocab === before) return wx.showToast({ title: "生词本已满，请先整理", icon: "none" });
+    const ops = [{ t: "book", rank: word.rank, value: !saved, as: meaning }];
+    if (!saved) ops.push({ t: "listen", event: {
+      type: "review", kind: "word", id: this.id, index: word.rank, line, due: core.addDays(progress.today(), 1),
+      label: meaning ? meaning.term : word.word, ...(plain ? { plain: true } : {}),
     } });
     progress.record(this.store, ops);
-    this.setData({ selection: { ...this.data.selection, starred: !starred } });
+    this.setData({ selection: { ...this.data.selection, ...this.stars(word, as) } });
     return this.retry();
   },
   favorite() {
@@ -407,6 +444,7 @@ Page({
       questions[0].options.forEach((o) => { o.state = ""; });
       return this.setData({ questions, submitted: false, plays: 0, answered: 0 });
     }
-    return this.complete({ type: "reviewed", kind: review.kind, index: review.index });
+    const { kind, index, label, plain } = review;
+    return this.complete({ type: "reviewed", kind, index, ...(kind === "word" ? { label, ...(plain ? { plain } : {}) } : {}) });
   },
 });

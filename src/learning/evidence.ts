@@ -1,0 +1,194 @@
+/**
+ * What a learner managed on the first try, kept apart from later corrections and from their own
+ * judgement. Only results, times and the help used are stored, never the learner's words.
+ */
+import { isEpisodeId } from "../listen/catalog";
+import { findPassage } from "../reader/content";
+
+/** Help that was on screen before an answer. */
+export const AIDS = ["early", "text", "translation", "answer"] as const;
+export type Aid = (typeof AIDS)[number];
+
+export interface Try {
+  at: string;
+  /** `null` when the text cannot be judged reliably. */
+  ok: boolean | null;
+  /** The learner's own verdict. It never counts as a right answer. */
+  self?: boolean;
+  aids?: Aid[];
+}
+
+export interface Evidence {
+  /** Never replaced by practice, only by a try that was in fact earlier. */
+  first?: Try;
+  last?: Try;
+  tries?: number;
+  /** Help seen since the last answer, so that leaving and returning does not clear it. */
+  aids?: Aid[];
+}
+
+export interface EvidenceState {
+  /** By episode or passage, then by question: "b0", "d1", "p5", "p5.1", "s2", "q0". */
+  items: Record<string, Record<string, Evidence>>;
+}
+
+export type EvidenceEvent = { id: string; slot: string } & (
+  | { type: "aid"; aid: Aid }
+  | { type: "answer"; ok: boolean | null; self?: boolean; aids?: Aid[] }
+);
+
+const KINDS = {
+  blind: "b",
+  dictation: "d",
+  pattern: "p",
+  speak: "s",
+  reader: "q",
+} as const;
+export const evidenceSlot = (
+  kind: keyof typeof KINDS,
+  index: number,
+  variant = 0,
+) => `${KINDS[kind]}${index}${variant ? `.${variant}` : ""}`;
+
+const SLOT = /^[bdpsq]\d{1,2}(?:\.\d)?$/;
+const MAX_TRIES = 9_999;
+const known = (id: string) => isEpisodeId(id) || Boolean(findPassage(id));
+
+function fail(): never {
+  throw new Error("作答记录格式无效，请保留备份后重试。");
+}
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail();
+  return value as Record<string, unknown>;
+}
+function parseAids(value: unknown): Aid[] {
+  if (!Array.isArray(value) || value.length > AIDS.length) fail();
+  // Kinds added by a later version are ignored rather than losing the whole record.
+  return AIDS.filter((aid) => value.includes(aid));
+}
+function parseTry(value: unknown): Try {
+  const raw = object(value);
+  if (
+    typeof raw.at !== "string" ||
+    raw.at.length > 40 ||
+    Number.isNaN(Date.parse(raw.at)) ||
+    (raw.ok !== null && typeof raw.ok !== "boolean") ||
+    (raw.self !== undefined && typeof raw.self !== "boolean")
+  )
+    fail();
+  const aids = raw.aids === undefined ? [] : parseAids(raw.aids);
+  return {
+    at: raw.at,
+    ok: raw.ok,
+    ...(raw.self === undefined ? {} : { self: raw.self }),
+    ...(aids.length ? { aids } : {}),
+  };
+}
+function parseEvidence(value: unknown): Evidence {
+  const raw = object(value);
+  const aids = raw.aids === undefined ? [] : parseAids(raw.aids);
+  const tries = raw.tries ?? 0;
+  if (
+    typeof tries !== "number" ||
+    !Number.isSafeInteger(tries) ||
+    tries < 0 ||
+    tries > MAX_TRIES ||
+    (raw.last !== undefined && raw.first === undefined)
+  )
+    fail();
+  return {
+    ...(raw.first === undefined ? {} : { first: parseTry(raw.first) }),
+    ...(raw.last === undefined ? {} : { last: parseTry(raw.last) }),
+    ...(tries ? { tries } : {}),
+    ...(aids.length ? { aids } : {}),
+  };
+}
+
+export function parseEvidenceState(value: unknown): EvidenceState {
+  const items = Object.entries(object(object(value).items));
+  if (items.length > 3_000) fail();
+  return {
+    items: Object.fromEntries(
+      items
+        // Retired episodes and texts are dropped instead of failing the backup.
+        .filter(([id]) => known(id))
+        .map(([id, slots]) => {
+          const entries = Object.entries(object(slots));
+          if (entries.length > 60) fail();
+          return [
+            id,
+            Object.fromEntries(
+              entries.map(([slot, entry]) => {
+                if (!SLOT.test(slot)) fail();
+                return [slot, parseEvidence(entry)];
+              }),
+            ),
+          ];
+        }),
+    ),
+  };
+}
+
+const union = (a: readonly Aid[] = [], b: readonly Aid[] = []) =>
+  AIDS.filter((aid) => a.includes(aid) || b.includes(aid));
+
+function answered(
+  entry: Evidence,
+  event: Extract<EvidenceEvent, { type: "answer" }>,
+  at: string,
+): Evidence {
+  const { first, last, tries = 0 } = entry;
+  // A resent or doubly tapped submission carries the same time.
+  if (at === first?.at || at === last?.at) return entry;
+  const aids = union(entry.aids, event.aids);
+  const attempt: Try = {
+    at,
+    ok: event.ok,
+    ...(event.self === undefined ? {} : { self: event.self }),
+    ...(aids.length ? { aids } : {}),
+  };
+  const count = { tries: Math.min(tries + 1, MAX_TRIES) };
+  if (!first) return { first: attempt, ...count };
+  // Another device answered earlier and has only now come online.
+  if (at < first.at) return { first: attempt, last: last ?? first, ...count };
+  return { first, last: last && at < last.at ? last : attempt, ...count };
+}
+
+export function applyEvidence(
+  state: EvidenceState | undefined,
+  event: EvidenceEvent,
+  now = new Date().toISOString(),
+): EvidenceState {
+  const base = state ?? { items: {} };
+  if (!known(event.id) || !SLOT.test(event.slot)) return base;
+  const slots = base.items[event.id] ?? {};
+  const entry = slots[event.slot] ?? {};
+  const next =
+    event.type === "answer"
+      ? answered(entry, event, now)
+      : entry.aids?.includes(event.aid)
+        ? entry
+        : { ...entry, aids: union(entry.aids, [event.aid]) };
+  if (next === entry) return base;
+  return {
+    items: { ...base.items, [event.id]: { ...slots, [event.slot]: next } },
+  };
+}
+
+/** Help to note before the first answer. Later practice may use any help freely. */
+export const newAids = (
+  state: EvidenceState | undefined,
+  id: string,
+  slots: string[],
+  aid: Aid,
+): EvidenceEvent[] =>
+  slots
+    .filter((slot) => {
+      const entry = state?.items[id]?.[slot];
+      return !entry?.first && !entry?.aids?.includes(aid);
+    })
+    .map((slot) => ({ type: "aid", id, slot, aid }));
+
+/** Right on the first try, judged by the app, without any help. */
+export const firstTryAlone = (entry: Evidence | undefined) =>
+  entry?.first?.ok === true && !entry.first.aids?.length;

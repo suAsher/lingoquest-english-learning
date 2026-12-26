@@ -18,6 +18,7 @@ function setup(t) {
   globalThis.wx = {
     getStorageSync: (key) => storage.get(key) ?? "",
     setStorageSync: (key, value) => storage.set(key, structuredClone(value)),
+    removeStorageSync: (key) => storage.delete(key),
     navigateTo: ({ url }) => routes.push(url),
   };
   t.after(() => {

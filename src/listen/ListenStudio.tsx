@@ -17,18 +17,29 @@ import PronunciationPractice from "../pronunciation/PronunciationPractice";
 import { findPassage } from "../reader/content";
 import DiscussStep from "./DiscussStep";
 import { discussionFor } from "./discuss";
-import { lineMeanings, savedWord, type Meaning } from "./senses";
+import {
+  applyPhraseMerges,
+  lineMeanings,
+  phraseMerges,
+  removeSaved,
+  savedWord,
+  type Meaning,
+} from "./senses";
+import {
+  applyEvidence,
+  evidenceSlot,
+  newAids,
+  type EvidenceEvent,
+} from "../learning/evidence";
 import { spellingHint } from "./spelling";
 import { scenes } from "../study/starter";
 import { tokenize } from "../reader/text";
 import {
   addDays,
   createVocabState,
-  MAX_BOOK,
   shuffled,
   isSavedAs,
   saveToBook,
-  toggleBook,
 } from "../vocab/engine";
 import { loadLookup } from "../vocab/lookup";
 import type { VocabWord } from "../vocab/types";
@@ -40,7 +51,7 @@ import {
   listenCatalog,
   parseEpisodeId,
 } from "./catalog";
-import { PatternStep, SpeakStep } from "./DrillSteps";
+import { PatternStep, SpeakStep, type OnTry } from "./DrillSteps";
 import { questionLine } from "./answers";
 import { Explanation, ReviewList, WordReview } from "./ReviewCards";
 import StageCheck from "./StageCheck";
@@ -52,7 +63,7 @@ import {
   doneCount,
   listenReviews,
   nextEpisodeId,
-  removeWordReviews,
+  episodeReviews,
   recordCheck,
   type ListenEvent,
 } from "./state";
@@ -603,10 +614,43 @@ function EpisodeView({
   const entry = progress.listen?.episodes[id];
   const scene = scenes.find((item) => item.id + "-1" === id);
   const reading = scene && findPassage(scene.reader);
-  const queue = (entry?.reviews ?? [])
-    .map((item) => ({ ...item, id }))
-    .sort((a, b) => a.due.localeCompare(b.due));
+  const queue = episodeReviews(id, entry).sort((a, b) =>
+    a.due.localeCompare(b.due),
+  );
   const [review, setReview] = useState(initialReview);
+  // Words saved one by one from a phrase become that phrase the next time the episode opens.
+  useEffect(() => {
+    let active = true;
+    void loadLookup()
+      .then((find) => {
+        const merges = phraseMerges(
+          id,
+          episode,
+          episodeReviews(id, entry),
+          find,
+        );
+        if (!active || !merges.length) return;
+        void update((latest) => applyPhraseMerges(latest, id, merges));
+        setReview((current) => {
+          const merge = merges.find(
+            (item) =>
+              current?.kind === "word" &&
+              item.from === current.index &&
+              item.label === current.label,
+          );
+          return merge && current
+            ? { ...current, index: merge.to, label: merge.term }
+            : current;
+        });
+      })
+      .catch(() => {
+        // Offline the entries simply stay apart until the next visit.
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
   const [step, setStepState] = useState<ListenStep>(
     review ? reviewStep(review) : (entry?.step ?? "blind"),
   );
@@ -692,6 +736,30 @@ function EpisodeView({
           ...(review?.line !== undefined ? { line: review.line } : {}),
         };
   };
+  /** Keeps the first try at each question, with the help seen before it. */
+  const note = (events: EvidenceEvent[]) => {
+    if (!events.length) return;
+    const now = new Date().toISOString();
+    void update((latest) => ({
+      ...latest,
+      evidence: events.reduce(
+        (state, event) => applyEvidence(state, event, now),
+        latest.evidence,
+      ),
+    }));
+  };
+  const tried =
+    (kind: "dictation" | "pattern" | "speak"): OnTry =>
+    (index, ok, { variant, ...more } = {}) =>
+      note([
+        {
+          type: "answer",
+          id,
+          slot: evidenceSlot(kind, index, variant),
+          ok,
+          ...more,
+        },
+      ]);
   const result =
     (kind: ListenReview["kind"]) =>
     (index: number, label: string, ok: boolean) => {
@@ -829,6 +897,20 @@ function EpisodeView({
           }
           onStop={stop}
           onAnswered={(plays, wrong) => {
+            note(
+              episode.questions.flatMap((_, i): EvidenceEvent[] =>
+                review && i !== review.index
+                  ? []
+                  : [
+                      {
+                        type: "answer",
+                        id,
+                        slot: evidenceSlot("blind", i),
+                        ok: !wrong.includes(i),
+                      },
+                    ],
+              ),
+            );
             if (review) {
               result("blind")(review.index, review.label, wrong.length === 0);
               return;
@@ -858,7 +940,25 @@ function EpisodeView({
           review={review}
           onLine={(index) => void play([index])}
           onResult={(ok) => {
-            result("word")(review.index, review.label, ok);
+            const { kind, index, label, plain } = review;
+            dispatch(
+              ok
+                ? {
+                    type: "reviewed",
+                    id,
+                    kind,
+                    index,
+                    label,
+                    ...(plain ? { plain } : {}),
+                    day: localDate(),
+                  }
+                : {
+                    ...review,
+                    type: "review",
+                    day: localDate(),
+                    due: addDays(localDate(), 1),
+                  },
+            );
             reviewItem();
           }}
         />
@@ -874,35 +974,40 @@ function EpisodeView({
           progress={progress}
           onPlay={(indexes) => void play(indexes)}
           onStop={stop}
-          onAid={(aid) => dispatch({ type: "aid", id, aid })}
-          onStar={(word, line, meaning) => {
+          onAid={(aid) => {
+            dispatch({ type: "aid", id, aid });
+            // Reading the transcript first is help for questions not answered yet.
+            if (aid === "reveal")
+              note(newAids(progress.evidence, id, ["b0", "b1"], "text"));
+          }}
+          onStar={(word, line, meaning, plain) => {
             const index = word.rank;
-            const book = progress.vocab?.book ?? [];
-            if (!book.includes(index) && book.length >= MAX_BOOK) {
+            const held = progress.vocab ?? createVocabState();
+            if (
+              !isSavedAs(held, index, meaning) &&
+              saveToBook(held, index, meaning) === held
+            ) {
               notify("生词本已满，整理后再收藏。");
               return;
             }
             const due = addDays(localDate(), 1);
             void update((latest) => {
               const before = latest.vocab ?? createVocabState();
-              const vocab = isSavedAs(before, index, meaning)
-                ? toggleBook(before, index)
-                : saveToBook(before, index, meaning);
-              const listen = vocab.book.includes(index)
-                ? applyListenEvent(latest.listen, {
-                    type: "review",
-                    kind: "word",
-                    id,
-                    index,
-                    line,
-                    label: meaning?.term ?? word.word,
-                    due,
-                  })
-                : removeWordReviews(latest.listen, index);
+              if (isSavedAs(before, index, meaning))
+                return removeSaved(latest, index, meaning);
               return {
                 ...latest,
-                vocab,
-                listen,
+                vocab: saveToBook(before, index, meaning),
+                listen: applyListenEvent(latest.listen, {
+                  type: "review",
+                  kind: "word",
+                  id,
+                  index,
+                  line,
+                  label: meaning?.term ?? word.word,
+                  due,
+                  ...(plain ? { plain } : {}),
+                }),
               };
             });
           }}
@@ -915,6 +1020,7 @@ function EpisodeView({
           key={review ? "review" : "all"}
           reviewIndex={review?.index}
           onResult={result("dictation")}
+          onTry={tried("dictation")}
           episode={episode}
           onPlay={(index, slow) => void play([index], slow ? 0.8 : rate)}
           onFinish={(firstTry, shown) => {
@@ -937,6 +1043,7 @@ function EpisodeView({
             key={review ? "review" : "all"}
             review={review}
             onResult={result("pattern")}
+            onTry={tried("pattern")}
             episode={episode}
             extra={extra}
             repeat={Boolean(entry?.pattern)}
@@ -944,9 +1051,9 @@ function EpisodeView({
             notify={notify}
             onPlay={playClip}
             onStop={stop}
-            onFinish={(items, firstTry) => {
+            onFinish={(items, firstTry, self) => {
               if (review) return reviewItem();
-              dispatch({ type: "pattern", id, items, firstTry });
+              dispatch({ type: "pattern", id, items, firstTry, self });
               setStep("speak");
             }}
           />
@@ -959,6 +1066,7 @@ function EpisodeView({
           key={review ? "review" : "all"}
           review={review}
           onResult={result("speak")}
+          onTry={tried("speak")}
           episode={episode}
           extra={extra}
           sessionKey={id}
@@ -1029,6 +1137,9 @@ function EpisodeView({
               <li>
                 <strong>
                   {entry.pattern.firstTry}/{entry.pattern.items}
+                  {entry.pattern.self
+                    ? `，自己判断会了 ${entry.pattern.self} 题`
+                    : ""}
                 </strong>
                 <span>句型第一次就做对</span>
               </li>
@@ -1384,7 +1495,13 @@ function StudyStep({
   onPlay: (indexes: number[]) => void;
   onStop: () => void;
   onAid: (aid: "reveal" | "lookup") => void;
-  onStar: (word: VocabWord, line: number, meaning: Meaning | null) => void;
+  onStar: (
+    word: VocabWord,
+    line: number,
+    meaning: Meaning | null,
+    /** The single word was chosen although the line uses a phrase. */
+    plain?: true,
+  ) => void;
   onNext: () => void;
 }) {
   const [shown, setShown] = useState<Set<number>>(new Set());
@@ -1421,9 +1538,10 @@ function StudyStep({
       meaning,
       word,
       text: meaning?.term ?? selection.token,
-      starred: Boolean(
-        word && isSavedAs(progress.vocab ?? undefined, word.rank, meaning),
-      ),
+      starred: Boolean(word && isSavedAs(progress.vocab, word.rank, meaning)),
+      /** Offers the single word next to the phrase it belongs to. */
+      inPhrase: Boolean(word && meaning && /\s/.test(meaning.term)),
+      wordStarred: Boolean(word && isSavedAs(progress.vocab, word.rank)),
     };
   };
   const pick = selection && opened(selection);
@@ -1597,6 +1715,12 @@ function StudyStep({
                       : "正在查词…")}
               </span>
             )}
+            {!pick.meaning && (
+              <small>
+                {pick.word ? "这是常见义，请结合本句：" : "本句："}
+                {episode.lines[pick.line].zh}
+              </small>
+            )}
             {pick.word &&
               pick.starred &&
               reviews.some(
@@ -1617,7 +1741,22 @@ function StudyStep({
                   aria-hidden="true"
                   fill={pick.starred ? "currentColor" : "none"}
                 />
-                {pick.starred ? "已在生词本" : "加入生词本"}
+                {pick.starred
+                  ? "已在生词本"
+                  : pick.inPhrase
+                    ? `收藏短语 ${pick.text}`
+                    : "加入生词本"}
+              </button>
+            )}
+            {pick.word && pick.inPhrase && (
+              <button
+                type="button"
+                className="lq-secondary"
+                aria-pressed={pick.wordStarred}
+                onClick={() => onStar(pick.word!, pick.line, null, true)}
+              >
+                {pick.wordStarred ? "已收藏单词 " : "只收藏单词 "}
+                {pick.word.word}
               </button>
             )}
             <button
@@ -1646,12 +1785,14 @@ function DictationStep({
   episode,
   reviewIndex,
   onResult,
+  onTry,
   onPlay,
   onFinish,
 }: {
   episode: ListenEpisode;
   reviewIndex?: number;
   onResult: (index: number, label: string, ok: boolean) => void;
+  onTry: OnTry;
   onPlay: (line: number, slow: boolean) => void;
   onFinish: (firstTry: number, shown: number) => void;
 }) {
@@ -1778,6 +1919,7 @@ function DictationStep({
               onClick={() => {
                 tries.current += 1;
                 setChecked(true);
+                onTry(index, allRight);
                 if (tries.current === 1) {
                   if (allRight) tally.current.firstTry += 1;
                   onResult(index, label, allRight);
@@ -1791,6 +1933,7 @@ function DictationStep({
               className="lq-secondary"
               onClick={() => {
                 tally.current.shown += 1;
+                onTry(index, false, { aids: ["answer"] });
                 if (tries.current === 0) onResult(index, label, false);
                 setRevealed(true);
               }}

@@ -4,6 +4,7 @@ const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const config = require("../../config");
+const { reviewUrl } = require("../../lib/listen-action");
 const checkConnection = require("../../lib/connection-check");
 const recovery = require("../../lib/recovery-code");
 
@@ -39,9 +40,7 @@ Page({
   review(event) {
     const r = this.data.reviews[event.currentTarget.dataset.index];
     if (!r) return;
-    wx.navigateTo({
-      url: `/pages/episode/index?id=${r.id}&review=${r.kind}&index=${r.index}`,
-    });
+    wx.navigateTo({ url: reviewUrl(r) });
   },
   aloud(event) {
     wx.navigateTo({ url: "/pages/reader/index?id=" + event.currentTarget.dataset.id + "&aloud=1" });
@@ -84,11 +83,11 @@ Page({
       this.setData({
         reviews: reviews.map((r) => ({
           ...r,
-          key: [r.id, r.kind, r.index].join("-"),
+          key: [r.id, r.kind, r.index, r.label].join("-"),
         })),
         mistakes: readingTasks.mistakes,
         aloudList: readingTasks.aloud,
-        bookCount: record.vocab ? record.vocab.book.length : 0,
+        bookCount: core.savedCount(record.vocab),
       });
     } catch (error) {
       if (this.request !== request) return;

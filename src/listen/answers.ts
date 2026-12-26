@@ -181,6 +181,10 @@ function amountMore(words: string[]): string | null {
   }
   return null;
 }
+const digit = (word: string) => {
+  const at = DIGITS.indexOf(word);
+  return at < 0 ? word : String(at);
+};
 const MORE = list("one more another extra additional");
 
 const NAME = /\b[A-Z][a-z]+\b/g;
@@ -299,7 +303,7 @@ export function checkPattern(
   if (wantedMore && writtenMore && wantedMore !== writtenMore)
     return {
       outcome: kind === "translate" ? "wrong" : "self",
-      message: `数量变了。参考是再要 ${wantedMore}，你写的是再要 ${writtenMore}。`,
+      message: `数量变了。参考是再要 ${digit(wantedMore)} 个，你写的是再要 ${digit(writtenMore)} 个。`,
     };
   const who = whoActs(reference, answer);
   if (kind === "situation")

@@ -529,7 +529,8 @@ test("a half sentence stays open and a different wording is saved only as the le
   d.next(event({ ok: "1" }));
   await progress.retry();
   assert.equal(saved().reviews.length, 2);
-  assert.equal(d.tally.firstTry, 1);
+  // Their own verdict is counted apart from answers the app could check.
+  assert.deepEqual([d.tally.firstTry, d.tally.self], [0, 1]);
   d.onUnload();
   ep.onUnload();
 });

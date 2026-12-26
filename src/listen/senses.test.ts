@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { tokenize } from "../reader/text";
 import { loadLookup } from "../vocab/lookup";
 import { listenCatalog } from "./catalog";
-import { lineMeanings, savedMeaning, savedWord, unusedSenses } from "./senses";
+import { createVocabState, savedMeanings, saveToBook } from "../vocab/engine";
+import { applyListenEvent, episodeReviews, parseListenState } from "./state";
+import type { ListenState } from "./types";
+import {
+  applyPhraseMerges,
+  phraseMerges,
+  lineMeanings,
+  savedMeaning,
+  savedWord,
+  unusedSenses,
+} from "./senses";
 import { loadStory } from "./stories";
 
 const stories = await Promise.all(
@@ -88,5 +98,87 @@ describe("meanings in a dialogue line", () => {
   });
   it("has no use that the published dialogues never say", () => {
     expect(unusedSenses(lines)).toEqual([]);
+  });
+});
+
+describe("entries saved word by word before 0.30", () => {
+  const id = "career-1";
+  const episode = stories.find((story) => story.id === "career")!.episodes[0];
+  const line = episode.lines.findIndex((item) =>
+    item.en.includes("held everything up"),
+  );
+  const saved = (word: string, due: string, more = {}) => ({
+    type: "review" as const,
+    kind: "word" as const,
+    id,
+    index: find(word)!.rank,
+    label: word,
+    line,
+    due,
+    ...more,
+  });
+  const record = (...events: ReturnType<typeof saved>[]) => ({
+    vocab: events.reduce(
+      (state, event) => saveToBook(state, event.index),
+      createVocabState(),
+    ),
+    listen: events.reduce<ListenState | undefined>(
+      (state, event) => applyListenEvent(state, event),
+      undefined,
+    ),
+  });
+  const merge = (before: ReturnType<typeof record>) => {
+    const reviews = episodeReviews(id, before.listen?.episodes[id]);
+    return applyPhraseMerges(
+      before,
+      id,
+      phraseMerges(id, episode, reviews, find),
+    );
+  };
+  const tasks = (after: ReturnType<typeof record>) =>
+    episodeReviews(id, after.listen?.episodes[id]).map(({ label, due }) => [
+      label,
+      due,
+    ]);
+
+  it("become one phrase with the earliest date", () => {
+    const after = merge(
+      record(saved("hold", "2026-12-28"), saved("up", "2026-12-27")),
+    );
+    expect(tasks(after)).toEqual([["hold up", "2026-12-27"]]);
+    expect(after.vocab.book).toEqual([find("hold")!.rank]);
+    expect(savedMeanings(after.vocab, find("hold")!.rank)).toEqual([
+      { term: "hold up", zh: "拖延，耽误" },
+    ]);
+    // Opening the episode again changes nothing.
+    expect(merge(after)).toEqual(after);
+  });
+  it("stay when the word was chosen on purpose or is also learnt elsewhere", () => {
+    const chosen = record(saved("hold", "2026-12-28", { plain: true }));
+    expect(merge(chosen)).toEqual(chosen);
+    const both = record(saved("hold", "2026-12-28"));
+    both.vocab = {
+      ...both.vocab,
+      bookDue: { [find("hold")!.rank]: "2026-12-30" },
+    };
+    const after = merge(both);
+    expect(savedMeanings(after.vocab, find("hold")!.rank)).toEqual([
+      null,
+      { term: "hold up", zh: "拖延，耽误" },
+    ]);
+  });
+  it("can still be read by 0.30, which sees the first task", () => {
+    const listen = applyListenEvent(
+      applyListenEvent(undefined, saved("hold", "2026-12-28")),
+      { ...saved("hold", "2026-12-28"), label: "hold up" },
+    );
+    const [stored] = listen.episodes[id].reviews!;
+    expect(stored.label).toBe("hold");
+    expect(stored.also).toEqual([
+      { label: "hold up", due: "2026-12-28", line },
+    ]);
+    expect(parseListenState(JSON.parse(JSON.stringify(listen)))).toEqual(
+      listen,
+    );
   });
 });

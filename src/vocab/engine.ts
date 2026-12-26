@@ -15,6 +15,8 @@ export const STABLE_STAGE = 7;
 /** Days until the next review after reaching each stage. */
 export const STAGE_INTERVALS = [0, 1, 2, 4, 7, 15, 30, 120] as const;
 export const MAX_BOOK = 500;
+/** Meanings of one word that can be saved side by side. */
+export const MAX_MEANINGS = 6;
 export const MAX_LOG_DAYS = 120;
 export const MAX_PLACEMENTS = 10;
 
@@ -122,7 +124,7 @@ function scheduledCards(state: VocabState): VocabState["cards"] {
 const missedLastTime = (card?: VocabCard) => card?.s === 1 && card.l > 0;
 
 export function dueRanks(state: VocabState, today: string): number[] {
-  const saved = new Set(state.book);
+  const saved = new Set(state.book.filter((rank) => isSavedAs(state, rank)));
   const priority = (rank: string) =>
     missedLastTime(state.cards[rank]) ? 0 : saved.has(Number(rank)) ? 1 : 2;
   return Object.entries(scheduledCards(state))
@@ -177,7 +179,7 @@ export function buildSession(
   const reviews: SessionItem[] = due.slice(0, limit.reviews).map((rank) => ({
     rank,
     kind: exerciseFor(rank, state.cards[rank]?.s ?? 0),
-    ...(state.book.includes(rank) ? { fromBook: true } : {}),
+    ...(isSavedAs(state, rank) ? { fromBook: true } : {}),
     ...(missedLastTime(state.cards[rank]) ? { missed: true } : {}),
   }));
   const log = state.log[today];
@@ -397,60 +399,111 @@ function clearBookCheck(state: VocabState, rank: number): VocabState {
   return next;
 }
 
-export function toggleBook(
+/** The meanings a word is saved for, oldest first. `null` is the plain word. */
+export const savedMeanings = (
+  state: Pick<VocabState, "book" | "bookAs" | "bookMore"> | undefined,
+  rank: number,
+): (SavedAs | null)[] =>
+  state?.book.includes(rank)
+    ? [state.bookAs?.[rank] ?? null, ...(state.bookMore?.[rank] ?? [])]
+    : [];
+
+const sameMeaning = (a?: SavedAs | null, b?: SavedAs | null) =>
+  (a?.term ?? "") === (b?.term ?? "");
+
+/** Whether this very meaning is saved: a phrase, or the plain word when none is given. */
+export const isSavedAs = (
+  state: Pick<VocabState, "book" | "bookAs" | "bookMore"> | undefined,
+  rank: number,
+  as?: SavedAs | null,
+) => savedMeanings(state, rank).some((item) => sameMeaning(item, as));
+
+/** Every saved entry, a word with two meanings counting twice. */
+export const savedCount = (state: VocabState | undefined) =>
+  (state?.book ?? []).reduce(
+    (sum, rank) => sum + savedMeanings(state, rank).length,
+    0,
+  );
+
+function without<T>(record: Record<string, T> | undefined, rank: number) {
+  const kept = Object.entries(record ?? {}).filter(
+    ([key]) => key !== String(rank),
+  );
+  return kept.length ? Object.fromEntries(kept) : undefined;
+}
+
+function withMeanings(
   state: VocabState,
   rank: number,
-  today?: string,
+  meanings: (SavedAs | null)[],
 ): VocabState {
-  if (!valid(rank)) return state;
+  const { bookAs, bookMore, ...rest } = state;
+  const [first, ...more] = meanings;
+  const as = {
+    ...without(bookAs, rank),
+    ...(first ? { [rank]: { term: first.term, zh: first.zh } } : {}),
+  };
+  const others = {
+    ...without(bookMore, rank),
+    ...(more.length ? { [rank]: more } : {}),
+  };
   const has = state.book.includes(rank);
-  if (!has && state.book.length >= MAX_BOOK) return state;
   return {
-    ...(has ? withoutSavedAs(clearBookCheck(state, rank), rank) : state),
-    ...(!has && today
-      ? { bookDue: { ...state.bookDue, [rank]: addDays(today, 1) } }
-      : {}),
-    book: has
+    ...rest,
+    book: !meanings.length
       ? state.book.filter((item) => item !== rank)
-      : [...state.book, rank],
+      : has
+        ? state.book
+        : [...state.book, rank],
+    ...(Object.keys(as).length ? { bookAs: as } : {}),
+    ...(Object.keys(others).length ? { bookMore: others } : {}),
   };
 }
 
-function withoutSavedAs(state: VocabState, rank: number): VocabState {
-  if (!state.bookAs?.[rank]) return state;
-  const { bookAs, ...rest } = state;
-  const kept = Object.entries(bookAs).filter(([key]) => key !== String(rank));
-  return kept.length ? { ...rest, bookAs: Object.fromEntries(kept) } : rest;
-}
-
-/** Whether the word is saved for this very meaning, or for its plain one when there is none. */
-export const isSavedAs = (
-  state: Pick<VocabState, "book" | "bookAs"> | undefined,
-  rank: number,
-  as?: SavedAs | null,
-) =>
-  Boolean(state?.book.includes(rank)) &&
-  (state?.bookAs?.[rank]?.term ?? "") === (as?.term ?? "");
-
-/** Saves a word from an episode with the phrase it belongs to. The latest use is kept. */
+/** Saves one meaning next to any others of the word. The plain word can get a check tomorrow. */
 export function saveToBook(
   state: VocabState,
   rank: number,
   as?: SavedAs | null,
   today?: string,
 ): VocabState {
-  const saved = state.book.includes(rank)
-    ? state
-    : toggleBook(state, rank, today);
-  if (!saved.book.includes(rank) || isSavedAs(saved, rank, as)) return saved;
-  const plain = withoutSavedAs(saved, rank);
-  return as
-    ? {
-        ...plain,
-        bookAs: { ...plain.bookAs, [rank]: { term: as.term, zh: as.zh } },
-      }
-    : plain;
+  const meanings = savedMeanings(state, rank);
+  if (
+    !valid(rank) ||
+    isSavedAs(state, rank, as) ||
+    meanings.length >= MAX_MEANINGS ||
+    (!meanings.length && state.book.length >= MAX_BOOK)
+  )
+    return state;
+  const next = withMeanings(state, rank, [...meanings, as ?? null]);
+  return today && !as
+    ? { ...next, bookDue: { ...next.bookDue, [rank]: addDays(today, 1) } }
+    : next;
 }
+
+/** Removes one meaning and leaves the others. */
+export function removeFromBook(
+  state: VocabState,
+  rank: number,
+  as?: SavedAs | null,
+): VocabState {
+  if (!isSavedAs(state, rank, as)) return state;
+  return withMeanings(
+    as ? state : clearBookCheck(state, rank),
+    rank,
+    savedMeanings(state, rank).filter((item) => !sameMeaning(item, as)),
+  );
+}
+
+/** Adds the plain word, or removes the word with everything saved under it. */
+export const toggleBook = (
+  state: VocabState,
+  rank: number,
+  today?: string,
+): VocabState =>
+  state.book.includes(rank)
+    ? withMeanings(clearBookCheck(state, rank), rank, [])
+    : saveToBook(state, rank, null, today);
 
 export interface BandStats {
   band: VocabBand;

@@ -123,7 +123,14 @@ export interface ListenReview {
   due: string;
   /** Preserve the original sentence when a word occurs more than once. */
   line?: number;
+  /** The single word was chosen on purpose, although the line uses a phrase. */
+  plain?: true;
 }
+
+/** A second meaning of the same word waiting in the same episode. */
+export type AlsoReview = Pick<ListenReview, "label" | "due" | "line" | "plain">;
+/** Older versions read only the first meaning, so the others travel in a field of their own. */
+export type StoredReview = Omit<ListenReview, "id"> & { also?: AlsoReview[] };
 
 export interface ListenEpisodeProgress {
   openedAt: string;
@@ -135,8 +142,8 @@ export interface ListenEpisodeProgress {
   reveals: number;
   lookups: number;
   dictation: { total: number; firstTry: number; shown: number } | null;
-  /** Pattern drills: items done and how many were right on the first check. */
-  pattern: { items: number; firstTry: number } | null;
+  /** Pattern drills: items done, right on the first check, and judged right by the learner. */
+  pattern: { items: number; firstTry: number; self?: number } | null;
   /**
    * Speaking: keyword coverage is a text check of typed or transcribed answers, and
    * `selfOk` is the learner's own judgement — neither is a speaking score.
@@ -152,7 +159,7 @@ export interface ListenEpisodeProgress {
   skipped?: string;
   favorite?: boolean;
   /** Only authored prompts or headwords are stored, never a learner's answer. */
-  reviews?: Omit<ListenReview, "id">[];
+  reviews?: StoredReview[];
   /** Local dates on which the learner answered again, independent of initial completion. */
   reviewDays?: string[];
 }

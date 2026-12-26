@@ -16,6 +16,8 @@ import { loadStory } from "./stories";
 import { playLines } from "./player";
 import { checkFrame, questionLine } from "./answers";
 import { addDays } from "../vocab/engine";
+import { savedCount } from "../vocab/engine";
+import { episodeReviews } from "./state";
 import ListenStudio from "./ListenStudio";
 import {
   applyListenEvent,
@@ -391,7 +393,9 @@ describe("ListenStudio", () => {
     fireEvent.click(await screen.findByRole("button", { name: /精听/ }));
     fireEvent.click(screen.getByRole("button", { name: "全部显示" }));
     fireEvent.click(screen.getByText("held"));
-    fireEvent.click(await screen.findByRole("button", { name: "加入生词本" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "收藏短语 hold up" }),
+    );
     // The other word of the phrase shares the saved state.
     fireEvent.click(screen.getByRole("button", { name: "关闭释义" }));
     fireEvent.click(screen.getByText("everything").nextElementSibling!);
@@ -407,6 +411,38 @@ describe("ListenStudio", () => {
     fireEvent.click(screen.getByRole("button", { name: /hold up.*再练/ }));
     fireEvent.click(screen.getByRole("button", { name: "对照释义" }));
     expect(await screen.findByText("拖延，耽误")).toBeTruthy();
+  });
+
+  it("saves the single word next to its phrase, and removes each alone", async () => {
+    const id = "career-1";
+    render(<Harness initialEpisode={id} />);
+    fireEvent.click(await screen.findByRole("button", { name: /精听/ }));
+    fireEvent.click(screen.getByRole("button", { name: "全部显示" }));
+    fireEvent.click(screen.getByText("held"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "收藏短语 hold up" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "只收藏单词 hold" }));
+    const waiting = () =>
+      episodeReviews(id, latest.listen!.episodes[id]).map((r) => r.label);
+    expect(waiting()).toEqual(["hold up", "hold"]);
+    expect(savedCount(latest.vocab)).toBe(2);
+    fireEvent.click(screen.getByRole("button", { name: "已在生词本" }));
+    expect(waiting()).toEqual(["hold"]);
+    expect(savedCount(latest.vocab)).toBe(1);
+    expect(
+      screen.getByRole("button", { name: "收藏短语 hold up" }),
+    ).toBeTruthy();
+  });
+
+  it("marks a usual meaning as such and shows the sentence with it", async () => {
+    render(<Harness initialEpisode="career-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /精听/ }));
+    fireEvent.click(screen.getByRole("button", { name: "全部显示" }));
+    fireEvent.click(screen.getByText("payment"));
+    expect(
+      await screen.findByText(/这是常见义，请结合本句：支付那部分/),
+    ).toBeTruthy();
   });
 
   it("keeps a starred word in the book after contextual recall", async () => {
@@ -623,7 +659,8 @@ describe("ListenStudio", () => {
     });
     expect(latest.listen!.episodes[id].pattern).toEqual({
       items: 9,
-      firstTry: 5,
+      firstTry: 4,
+      self: 1,
     });
 
     // Speaking: two questions answered, the retelling skipped.

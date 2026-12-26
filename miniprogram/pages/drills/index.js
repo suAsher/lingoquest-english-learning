@@ -5,6 +5,7 @@ const core = require("../../lib/core");
 const { sentenceBoard } = require("../vocab/board");
 const { cards, feedback } = require("./tasks");
 const extraFor = require("./lesson-extras");
+const note = require("../../lib/evidence");
 
 const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
 
@@ -25,11 +26,12 @@ Page({
       const extra = extras && extras.episodes.find((item) => item.n === n);
       const entry = saved.listen && saved.listen.episodes[id];
       this.reviews = (entry && entry.reviews) || [];
+      this.evidence = saved.evidence;
       const review = this.reviews.find((r) => r.index === Number(index) && r.kind === kind);
       if (index !== undefined && !review) throw new Error("这道题已从复习清单移除。");
       if (!review && !core.canFinishEpisode(entry) && !(entry && entry.done)) throw new Error("请先完成本集盲听。");
       this.deck = cards(kind, episode, extra, entry, review);
-      this.tally = { shown: 0, firstTry: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0 };
+      this.tally = { shown: 0, firstTry: 0, self: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0 };
       this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
       wx.setNavigationBarTitle({ title: titles[kind] });
       this.setData({ loading: false, kind, title: titles[kind], total: this.deck.length, review: Boolean(review) });
@@ -91,6 +93,7 @@ Page({
     if (result.incomplete) return this.setData({ unfinished: result.message });
     audio.stop();
     this.setData({ result, text, unfinished: "", judge: kind === "speak" || Boolean(result.self) });
+    if (!text) this.answered(false, { aids: ["answer"] });
     if (result.self) return;
     if (kind === "speak") {
       this.tally.answers += Number(Boolean(text));
@@ -99,8 +102,15 @@ Page({
     } else {
       this.tally.firstTry += Number(result.ok);
       if (!text) this.tally.shown += 1;
+      if (text) this.answered(result.ok);
       this.recordResult(result.ok);
     }
+  },
+  /** `ok` is null where only the learner can judge. Their verdict is kept as such. */
+  answered(ok, more = {}) {
+    const { kind, index, card } = this.data;
+    const slot = core.evidenceSlot(kind, index, card.variant);
+    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot, ok, ...more }]);
   },
   recordResult(ok) {
     const { kind, card, index } = this.data;
@@ -124,23 +134,27 @@ Page({
     if (kind === "speak") {
       ok = Boolean(text) && event.currentTarget.dataset.ok === "1";
       tally.selfOk += Number(ok);
+      if (text) this.answered(null, { self: ok });
       this.recordResult(ok);
     } else if (result.self) {
       ok = event.currentTarget.dataset.ok === "1";
-      tally.firstTry += Number(ok);
+      tally.self += Number(ok);
+      this.answered(null, { self: ok });
       this.recordResult(ok);
     }
     if (!review && index + 1 < total) return this.show(index + 1);
     if (!review) {
       if (kind === "dictation") this.save({ type: kind, total, firstTry: tally.firstTry, shown: tally.shown });
-      if (kind === "pattern") this.save({ type: kind, items: total, firstTry: tally.firstTry });
+      if (kind === "pattern") this.save({ type: kind, items: total, firstTry: tally.firstTry, self: tally.self });
       if (kind === "speak") this.save({
         type: kind, answers: tally.answers, selfOk: tally.selfOk, keywordHits: tally.keywordHits, keywordTotal: tally.keywordTotal,
       });
     }
     const summary = review ? (ok ? "这道题练过了。" : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
-      : `第一次就做对 ${tally.firstTry} / ${total}。其余的题明天再练。`;
+      : `第一次就做对 ${tally.firstTry} / ${total}` +
+        (tally.self ? `，另有 ${tally.self} 题你判断意思对` : "") +
+        (tally.firstTry + tally.self < total ? "。其余的题明天再练。" : "。");
     this.setData({ done: true, card: null, summary });
   },
   back() {

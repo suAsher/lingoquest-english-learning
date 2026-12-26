@@ -55,6 +55,12 @@ export function parseProgress(json: string): Progress {
   return normalized;
 }
 
+/**
+ * Optional fields newer than 0.30 that this version reads. Uploads name them, so that the server
+ * can tell "removed" from "not known to an older app" and keep the latter.
+ */
+export const KNOWN_FIELDS = ["evidence", "bookMore"];
+
 /** A saved profile and its backup use the exact same validated compact format. */
 export function serializeProgress(progress: Progress): string {
   const normalized = parseProgress(JSON.stringify(progress));

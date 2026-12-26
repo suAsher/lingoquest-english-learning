@@ -1,6 +1,7 @@
 const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
+const note = require("../../lib/evidence");
 const narration = new Map(core.readerAudio.entries.map((r) => [r.text, r.url]));
 const levels = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读" };
 const titles = core.readerPassages.map((p) => ({
@@ -8,6 +9,15 @@ const titles = core.readerPassages.map((p) => ({
   level: levels[p.stage], words: core.passageWords(p),
 }));
 const scrollToStart = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+
+/** Answers chosen but not yet checked, kept on this phone until they are. */
+const draftKey = (store, id) => `lq.reading.${store.id || "guest"}.${id}`;
+function readDraft(key, passage) {
+  const draft = wx.getStorageSync(key);
+  const valid = draft && Array.isArray(draft.choices) && draft.choices.length === passage.questions.length &&
+    draft.choices.every((choice, i) => Number.isInteger(choice) && choice >= -1 && choice < passage.questions[i].options.length);
+  return valid ? draft : null;
+}
 
 Page({
   ...study,
@@ -55,9 +65,7 @@ Page({
       step,
       error: "",
       revealed: [],
-      choices: choices || passage.questions.map(() => -1),
-      submitted: Boolean(choices),
-      canSubmit: Boolean(choices),
+      ...this.answers(passage, choices),
       retry: null,
       ...this.results(entry, id),
       checks: entry ? entry.checks.length : 0,
@@ -66,6 +74,25 @@ Page({
     });
     this.dispatch({ type: "open" });
     scrollToStart();
+  },
+  answers(passage, choices) {
+    this.draftKey = draftKey(this.store, passage.id);
+    const draft = choices ? null : readDraft(this.draftKey, passage);
+    const list = choices || (draft && !draft.retry ? draft.choices : passage.questions.map(() => -1));
+    return { choices: list, submitted: Boolean(choices), canSubmit: !list.includes(-1) };
+  },
+  saveDraft() {
+    try {
+      wx.setStorageSync(this.draftKey, { choices: this.data.choices, retry: Boolean(this.data.retry) });
+    } catch (error) {
+      // The answers stay on the page. Only leaving now would lose them.
+    }
+  },
+  note(events) {
+    this.record.evidence = note(this.store, this.record.evidence, events);
+  },
+  slots() {
+    return this.data.passage.questions.map((_, i) => core.evidenceSlot("reader", i));
   },
   results(entry, id) {
     return {
@@ -146,7 +173,9 @@ Page({
     const revealed = this.data.revealed.slice();
     revealed[i] = !revealed[i];
     this.setData({ revealed });
-    if (revealed[i]) this.dispatch({ type: "aid", aid: "translation" });
+    if (!revealed[i]) return;
+    this.note(core.newAids(this.record.evidence, this.data.passage.id, this.slots(), "translation"));
+    this.dispatch({ type: "aid", aid: "translation" });
   },
   choose(e) {
     if (this.data.submitted) return;
@@ -154,10 +183,17 @@ Page({
     const choices = this.data.choices.slice();
     choices[q] = Number(o);
     this.setData({ choices, canSubmit: !choices.includes(-1) });
+    this.saveDraft();
   },
   check() {
     const { choices, passage } = this.data;
     if (this.data.step !== "questions" || this.data.submitted || choices.includes(-1)) return;
+    // Right answers left alone during a correction are not another try.
+    const { retry } = this.data;
+    this.note(passage.questions.flatMap((question, i) => retry && !retry[i] ? [] : [{
+      type: "answer", id: passage.id, slot: core.evidenceSlot("reader", i), ok: question.answer === choices[i],
+    }]));
+    wx.removeStorageSync(this.draftKey);
     this.dispatch({
       type: "questions",
       choices,
@@ -176,13 +212,16 @@ Page({
     const wrong = passage.questions.map((q, i) => choices[i] !== q.answer);
     if (!this.data.mistakes) return;
     audio.stop();
+    const draft = readDraft(this.draftKey, passage);
+    const kept = draft && draft.retry ? draft.choices : null;
+    const next = choices.map((choice, i) => (!wrong[i] ? choice : kept ? kept[i] : -1));
     this.setData({
       step: "questions",
       retry: wrong,
       retryCount: wrong.filter(Boolean).length,
-      choices: choices.map((choice, i) => (wrong[i] ? -1 : choice)),
+      choices: next,
       submitted: false,
-      canSubmit: false,
+      canSubmit: !next.includes(-1),
       quietDay: "",
     });
     scrollToStart();

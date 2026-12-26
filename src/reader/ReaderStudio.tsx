@@ -35,6 +35,13 @@ import {
   type ReaderStep,
   type WordMark,
 } from "./types";
+import {
+  applyEvidence,
+  evidenceSlot,
+  newAids,
+  type EvidenceEvent,
+} from "../learning/evidence";
+import { loadReaderDraft, saveReaderDraft } from "./draft";
 import { getSupport } from "../study/support";
 import { loadLookup } from "../vocab/lookup";
 import type { VocabWord } from "../vocab/types";
@@ -58,6 +65,8 @@ interface Props {
   notify: (message: string) => void;
   suspended?: boolean;
   initialPassage?: string | null;
+  /** Keeps unchecked answers of several learners in one browser apart. */
+  accountId?: string;
 }
 
 export default function ReaderStudio({
@@ -67,6 +76,7 @@ export default function ReaderStudio({
   notify,
   suspended = false,
   initialPassage = null,
+  accountId = "default",
 }: Props) {
   const [openId, setOpenId] = useState<string | null>(initialPassage);
   const dispatch = useCallback(
@@ -75,6 +85,21 @@ export default function ReaderStudio({
         ...latest,
         reader: applyReaderEvent(latest.reader, event),
       })),
+    [update],
+  );
+  /** Keeps the first try at each question, with the help seen before it. */
+  const note = useCallback(
+    (events: EvidenceEvent[]) => {
+      if (!events.length) return;
+      const now = new Date().toISOString();
+      void update((latest) => ({
+        ...latest,
+        evidence: events.reduce(
+          (state, event) => applyEvidence(state, event, now),
+          latest.evidence,
+        ),
+      }));
+    },
     [update],
   );
   useEffect(() => {
@@ -90,6 +115,8 @@ export default function ReaderStudio({
         passage={passage}
         progress={progress}
         dispatch={dispatch}
+        note={note}
+        accountId={accountId}
         api={api}
         notify={notify}
         suspended={suspended}
@@ -186,6 +213,8 @@ function PassageView({
   passage,
   progress,
   dispatch,
+  note,
+  accountId,
   api,
   notify,
   suspended,
@@ -194,6 +223,8 @@ function PassageView({
   passage: ReaderPassage;
   progress: Progress;
   dispatch: (event: ReaderEvent) => Promise<boolean>;
+  note: (events: EvidenceEvent[]) => void;
+  accountId: string;
   api?: ApiCall;
   notify: (message: string) => void;
   suspended: boolean;
@@ -208,9 +239,13 @@ function PassageView({
   const [slow, setSlow] = useState(false);
   const [segment, setSegment] = useState(0);
   const [results, setResults] = useState<Record<number, SegmentResult>>({});
-  const [answers, setAnswers] = useState<(number | null)[]>(
-    entry?.choices ?? passage.questions.map(() => null),
-  );
+  const [answers, setAnswers] = useState<(number | null)[]>(() => {
+    if (entry?.choices) return entry.choices;
+    const draft = loadReaderDraft(accountId, passage);
+    return draft && !draft.retry
+      ? draft.choices
+      : passage.questions.map(() => null);
+  });
   const [submitted, setSubmitted] = useState(Boolean(entry?.choices));
   /** Question numbers shown while correcting earlier mistakes. */
   const [retry, setRetry] = useState<number[] | null>(null);
@@ -219,15 +254,28 @@ function PassageView({
   const redoWrong = () => {
     stop();
     setRetry(wrong);
+    const draft = loadReaderDraft(accountId, passage);
     setAnswers(
       (entry?.choices ?? []).map((choice, i) =>
-        wrong.includes(i) ? null : choice,
+        wrong.includes(i) ? (draft?.retry ? draft.choices[i] : null) : choice,
       ),
     );
     setSubmitted(false);
     // The passage stays finished in the record while its mistakes are corrected.
     setStepState("questions");
     window.scrollTo?.({ top: 0, behavior: "instant" });
+  };
+  /** Reading a translation first is help for questions not answered yet. */
+  const translated = () => {
+    note(
+      newAids(
+        progress.evidence,
+        passage.id,
+        passage.questions.map((_, i) => evidenceSlot("reader", i)),
+        "translation",
+      ),
+    );
+    void dispatch({ type: "aid", id: passage.id, aid: "translation" });
   };
   const quiet = async () => {
     if (await dispatch({ type: "quiet", id: passage.id })) {
@@ -497,11 +545,7 @@ function PassageView({
                       if (next.has(index)) next.delete(index);
                       else {
                         next.add(index);
-                        void dispatch({
-                          type: "aid",
-                          id: passage.id,
-                          aid: "translation",
-                        });
+                        translated();
                       }
                       return next;
                     });
@@ -584,11 +628,16 @@ function PassageView({
                     name={`q${qi}`}
                     checked={answers[qi] === oi}
                     disabled={submitted}
-                    onChange={() =>
-                      setAnswers((list) =>
-                        list.map((value, index) => (index === qi ? oi : value)),
-                      )
-                    }
+                    onChange={() => {
+                      const choices = answers.map((value, index) =>
+                        index === qi ? oi : value,
+                      );
+                      setAnswers(choices);
+                      saveReaderDraft(accountId, passage.id, {
+                        choices,
+                        retry: retry !== null,
+                      });
+                    }}
                   />
                   {option}
                 </label>
@@ -611,6 +660,22 @@ function PassageView({
                 disabled={answers.some((a) => a === null)}
                 onClick={() => {
                   setSubmitted(true);
+                  saveReaderDraft(accountId, passage.id, null);
+                  // Right answers left alone during a correction are not another try.
+                  note(
+                    passage.questions.flatMap((question, i): EvidenceEvent[] =>
+                      retry && !retry.includes(i)
+                        ? []
+                        : [
+                            {
+                              type: "answer",
+                              id: passage.id,
+                              slot: evidenceSlot("reader", i),
+                              ok: answers[i] === question.answer,
+                            },
+                          ],
+                    ),
+                  );
                   void dispatch({
                     type: "questions",
                     id: passage.id,

@@ -1,5 +1,6 @@
 import {
   MAX_BOOK,
+  MAX_MEANINGS,
   MAX_LOG_DAYS,
   MAX_PLACEMENTS,
   STABLE_STAGE,
@@ -105,6 +106,32 @@ function parsePlacement(value: unknown): PlacementResult {
   };
 }
 
+function parseMore(
+  value: unknown,
+  book: number[],
+  bookAs: Record<string, SavedAs>,
+): Record<string, (SavedAs | null)[]> {
+  return Object.fromEntries(
+    Object.entries(object(value)).map(([key, list]) => {
+      const id = rank(key);
+      if (
+        !book.includes(id) ||
+        String(id) !== key ||
+        !Array.isArray(list) ||
+        !list.length ||
+        list.length >= MAX_MEANINGS
+      )
+        fail();
+      const meanings = list.map((item) =>
+        item === null ? null : parseSavedAs(item),
+      );
+      const terms = [bookAs[key], ...meanings].map((item) => item?.term ?? "");
+      if (new Set(terms).size !== terms.length) fail();
+      return [key, meanings];
+    }),
+  );
+}
+
 function parseSavedAs(value: unknown): SavedAs {
   const raw = object(value);
   const text = (input: unknown) => {
@@ -134,10 +161,17 @@ export function parseVocabState(value: unknown): VocabState {
     raw.bookDue === undefined ? {} : object(raw.bookDue),
   );
   if (bookDue.length > book.length) fail();
-  const bookAs = Object.entries(
-    raw.bookAs === undefined ? {} : object(raw.bookAs),
+  const bookAs = Object.fromEntries(
+    Object.entries(raw.bookAs === undefined ? {} : object(raw.bookAs)).map(
+      ([key, value]) => {
+        const id = rank(key);
+        if (!book.includes(id) || String(id) !== key) fail();
+        return [key, parseSavedAs(value)];
+      },
+    ),
   );
-  if (bookAs.length > book.length) fail();
+  const bookMore =
+    raw.bookMore === undefined ? {} : parseMore(raw.bookMore, book, bookAs);
   return {
     list: "ngsl-1.2",
     startRank: rank(raw.startRank),
@@ -159,17 +193,8 @@ export function parseVocabState(value: unknown): VocabState {
           ),
         }
       : {}),
-    ...(bookAs.length
-      ? {
-          bookAs: Object.fromEntries(
-            bookAs.map(([key, value]) => {
-              const id = rank(key);
-              if (!book.includes(id) || String(id) !== key) fail();
-              return [key, parseSavedAs(value)];
-            }),
-          ),
-        }
-      : {}),
+    ...(Object.keys(bookAs).length ? { bookAs } : {}),
+    ...(Object.keys(bookMore).length ? { bookMore } : {}),
     placements: raw.placements.map(parsePlacement),
   };
 }

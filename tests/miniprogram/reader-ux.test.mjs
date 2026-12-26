@@ -17,6 +17,7 @@ function setup(t) {
   globalThis.wx = {
     getStorageSync: (key) => storage.get(key) ?? "",
     setStorageSync: (key, value) => storage.set(key, structuredClone(value)),
+    removeStorageSync: (key) => storage.delete(key),
   };
   let definition;
   globalThis.Page = (value) => { definition = value; };

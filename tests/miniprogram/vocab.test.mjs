@@ -139,7 +139,7 @@ test("an episode star keeps one original sentence review until removed in the wo
   assert.equal(today.data.vocab.forecast, "");
   today.review(event({ index: 0 }));
   assert.deepEqual(navigations, [
-    "/pages/episode/index?id=work-1&review=word&index=2078",
+    "/pages/episode/index?id=work-1&review=word&index=2078&label=nervous",
   ]);
   await page.start();
   page.openBook();

@@ -1,4 +1,4 @@
-const { goalKey, listenCard, readGoal } = require("../../lib/listen-action");
+const { goalKey, listenCard, readGoal, reviewUrl } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
@@ -157,7 +157,7 @@ Page({
         reviewLater: Boolean(reviews.length && reviews[0].due > day),
         reviews: dashboard.reviews.map((r) => ({
           ...r,
-          key: [r.id, r.kind, r.index].join("-"),
+          key: [r.id, r.kind, r.index, r.label].join("-"),
         })),
         draft: draft ? core.draftAnswered(draft) : null,
         placementLabel: core.placementLabel(draft),
@@ -221,9 +221,7 @@ Page({
   review(event) {
     const r = this.data.reviews[event.currentTarget.dataset.index];
     if (!r) return;
-    wx.navigateTo({
-      url: `/pages/episode/index?id=${r.id}&review=${r.kind}&index=${r.index}`,
-    });
+    wx.navigateTo({ url: reviewUrl(r) });
   },
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index" });

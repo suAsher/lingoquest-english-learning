@@ -1,5 +1,6 @@
 import { createInitialProgress } from "../learning/engine";
 import {
+  KNOWN_FIELDS,
   getProfileStorageKey,
   getProfileLockName,
   SaveConflictError,
@@ -270,6 +271,7 @@ export class CloudSync {
             body: {
               expectedRevision: this.base.revision,
               requireExact: true,
+              knows: KNOWN_FIELDS,
               progress: JSON.parse(sent),
             },
           }),

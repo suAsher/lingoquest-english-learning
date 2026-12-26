@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookA, Search, Star, Volume2 } from "lucide-react";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
-import { removeWordReviews } from "../listen/state";
+import { removeSaved } from "../listen/senses";
 import { playWord, stopVocabAudio } from "./audio";
 import {
   CORE_SIZE,
@@ -13,7 +13,10 @@ import {
   cardStatus,
   createVocabState,
   reviewPreview,
-  toggleBook,
+  isSavedAs,
+  saveToBook,
+  savedCount,
+  savedMeanings,
   vocabBands,
   type SessionPlan,
   type SessionTally,
@@ -29,7 +32,7 @@ import {
   savePlacementDraft,
 } from "./placement-model";
 import { recordPlacement } from "./state";
-import type { MinutesChoice, VocabState, VocabWord } from "./types";
+import type { MinutesChoice, SavedAs, VocabState, VocabWord } from "./types";
 import VocabSession from "./VocabSession";
 import { loadWords } from "./words";
 import "./vocab.css";
@@ -116,20 +119,17 @@ export default function VocabStudio({
     [update, notify],
   );
 
-  const onStar = (rank: number) => {
-    const adding = !state.book.includes(rank);
-    if (adding && state.book.length >= MAX_BOOK)
+  /** A star is about the plain word. Rows of the word book name their own meaning. */
+  const onStar = (rank: number, as?: SavedAs | null) => {
+    const adding = !isSavedAs(state, rank, as);
+    if (adding && saveToBook(state, rank, as) === state)
       return notify("生词本已满，请先整理收藏。");
     void update((latest) => {
       const vocab = latest.vocab ?? createVocabState();
-      if (vocab.book.includes(rank) === adding) return latest;
-      return {
-        ...latest,
-        vocab: toggleBook(vocab, rank, today),
-        ...(!adding && latest.listen
-          ? { listen: removeWordReviews(latest.listen, rank) }
-          : {}),
-      };
+      if (isSavedAs(vocab, rank, as) === adding) return latest;
+      return adding
+        ? { ...latest, vocab: saveToBook(vocab, rank, as, today) }
+        : removeSaved(latest, rank, as);
     }).then((ok) => {
       if (!ok) notify("生词本没有保存成功，请重试。");
       else if (adding) notify("已加入生词本，明天复习。");
@@ -542,7 +542,7 @@ function WordBrowser({
   state: VocabState;
   notify: (message: string) => void;
   support: Support;
-  onStar: (rank: number) => void;
+  onStar: (rank: number, as?: SavedAs | null) => void;
 }) {
   const [filter, setFilter] = useState<string>("L0");
   const [query, setQuery] = useState("");
@@ -550,15 +550,22 @@ function WordBrowser({
 
   const list = useMemo(() => {
     const text = query.trim().toLowerCase();
+    const plain = (word: VocabWord) => ({ word, as: null });
     if (text)
-      return words.filter(
-        (word) =>
-          word.word.toLowerCase().startsWith(text) || word.zh.includes(text),
+      return words
+        .filter(
+          (word) =>
+            word.word.toLowerCase().startsWith(text) || word.zh.includes(text),
+        )
+        .map(plain);
+    // A phrase saved from an episode has a row of its own, with the meaning it had there.
+    if (filter === "book")
+      return state.book.flatMap((rank) =>
+        savedMeanings(state, rank).map((as) => ({ word: words[rank - 1], as })),
       );
-    if (filter === "book") return state.book.map((rank) => words[rank - 1]);
     const band = vocabBands.find((item) => item.id === filter)!;
-    return words.slice(band.from - 1, band.to);
-  }, [words, state.book, filter, query]);
+    return words.slice(band.from - 1, band.to).map(plain);
+  }, [words, state, filter, query]);
   useEffect(() => setPage(0), [filter, query]);
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
@@ -574,7 +581,7 @@ function WordBrowser({
         <div role="group" aria-label="筛选">
           {[
             ...vocabBands.map((band) => [band.id, `${band.id} ${band.title}`]),
-            ["book", `生词本 · ${state.book.length}`],
+            ["book", `生词本 · ${savedCount(state)}`],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -610,14 +617,11 @@ function WordBrowser({
         </p>
       ) : (
         <ul className="vocab-list">
-          {shown.map((word) => {
-            // A phrase saved from an episode keeps the meaning it had there.
-            const as =
-              filter === "book" && !query
-                ? state.bookAs?.[word.rank]
-                : undefined;
+          {shown.map(({ word, as }) => {
+            const name = as?.term ?? word.word;
+            const starred = isSavedAs(state, word.rank, as);
             return (
-              <li key={word.rank}>
+              <li key={word.rank + name}>
                 <button
                   type="button"
                   className="vocab-icon"
@@ -627,7 +631,7 @@ function WordBrowser({
                   <Volume2 size={16} aria-hidden="true" />
                 </button>
                 <span className="vocab-list-word">
-                  <strong lang="en">{as?.term ?? word.word}</strong>
+                  <strong lang="en">{name}</strong>
                   <small lang="en">
                     {as ? `单词 ${word.word}` : `/${word.ipa}/`}
                   </small>
@@ -647,20 +651,16 @@ function WordBrowser({
                 <button
                   type="button"
                   className="vocab-star"
-                  aria-pressed={state.book.includes(word.rank)}
+                  aria-pressed={starred}
                   aria-label={
-                    state.book.includes(word.rank)
-                      ? `把 ${word.word} 移出生词本`
-                      : `把 ${word.word} 加入生词本`
+                    starred ? `把 ${name} 移出生词本` : `把 ${name} 加入生词本`
                   }
-                  onClick={() => onStar(word.rank)}
+                  onClick={() => onStar(word.rank, as)}
                 >
                   <Star
                     size={16}
                     aria-hidden="true"
-                    fill={
-                      state.book.includes(word.rank) ? "currentColor" : "none"
-                    }
+                    fill={starred ? "currentColor" : "none"}
                   />
                 </button>
               </li>

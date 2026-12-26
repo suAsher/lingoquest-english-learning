@@ -620,6 +620,7 @@ it("sends exact canonical records, including drafts recovered from memory", asyn
   expect(cloud.api.mock.calls[1][1]?.body).toEqual({
     expectedRevision: 1,
     requireExact: true,
+    knows: ["evidence", "bookMore"],
     progress: { ...progress("Trimmed"), starter: { entries: {}, days: [] } },
   });
   expect(hasPendingAccountDraft(id)).toBe(false);

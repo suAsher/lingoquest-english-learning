@@ -23,6 +23,9 @@ import {
   nextNewRanks,
   reviewPreview,
   isSavedAs,
+  removeFromBook,
+  savedCount,
+  savedMeanings,
   saveToBook,
   toggleBook,
   vocabBands,
@@ -587,11 +590,6 @@ describe("words saved with the phrase they belong to", () => {
     expect(isSavedAs(state, 24)).toBe(false);
     expect(saveToBook(state, 24, holdUp)).toBe(state);
     expect(parseVocabState(JSON.parse(JSON.stringify(state)))).toEqual(state);
-    // Saving the plain word replaces the phrase, and removing leaves nothing behind.
-    expect(saveToBook(state, 24)).toEqual({
-      ...createVocabState(),
-      book: [24],
-    });
     state = toggleBook(state, 24);
     expect(state).toEqual(createVocabState());
   });
@@ -605,5 +603,39 @@ describe("words saved with the phrase they belong to", () => {
       { 24: { term: "x".repeat(81), zh: "x" } },
     ])
       expect(() => parseVocabState({ ...plain, bookAs })).toThrow();
+  });
+});
+
+describe("several meanings of one word", () => {
+  const holdUp = { term: "hold up", zh: "拖延，耽误" };
+  const holdOn = { term: "hold on", zh: "等一下" };
+  it("keeps the word and its phrases as separate entries", () => {
+    let state = saveToBook(createVocabState(), 24, holdUp);
+    state = saveToBook(state, 24, null, "2026-12-26");
+    state = saveToBook(state, 24, holdOn);
+    expect(state.book).toEqual([24]);
+    expect(savedMeanings(state, 24)).toEqual([holdUp, null, holdOn]);
+    expect(savedCount(state)).toBe(3);
+    expect(state.bookDue).toEqual({ 24: "2026-12-27" });
+    expect(parseVocabState(JSON.parse(JSON.stringify(state)))).toEqual(state);
+    // Removing one leaves the others, and the next one becomes the first.
+    state = removeFromBook(state, 24, holdUp);
+    expect(savedMeanings(state, 24)).toEqual([null, holdOn]);
+    expect(state.bookAs).toBeUndefined();
+    state = removeFromBook(state, 24);
+    expect(savedMeanings(state, 24)).toEqual([holdOn]);
+    expect(state.bookDue).toBeUndefined();
+    expect(removeFromBook(state, 24, holdOn)).toEqual(createVocabState());
+  });
+  it("can be read by 0.30, which keeps the first meaning", () => {
+    const state = saveToBook(saveToBook(createVocabState(), 24, holdUp), 24);
+    const { bookMore, ...old } = state;
+    expect(bookMore).toEqual({ 24: [null] });
+    expect(parseVocabState(old).bookAs).toEqual({ 24: holdUp });
+  });
+  it("rejects damaged extra meanings", () => {
+    const state = saveToBook(createVocabState(), 24, holdUp);
+    for (const bookMore of [{ 25: [null] }, { 24: [] }, { 24: [holdUp] }])
+      expect(() => parseVocabState({ ...state, bookMore })).toThrow();
   });
 });

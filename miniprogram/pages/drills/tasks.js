@@ -29,7 +29,7 @@ function cards(kind, episode, extra, entry, review) {
         { ...hint, arrange: true, prompt: "先听例句，再按顺序点词。", label: first.zh, explanation: first.zh,
           reference: first.en, clip: `p${n}-${i}-0`, sample: `p${n}-${i}-0` },
         { ...hint, prompt: second.zh, label: second.zh, reference: second.en, check: "translate", frame: drill.frame, sample: `p${n}-${i}-1` },
-        { ...hint, prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", frame: drill.frame, sample: `s${n}-${i}-${variant}` },
+        { ...hint, prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", variant, frame: drill.frame, sample: `s${n}-${i}-${variant}` },
       );
     });
     return items;

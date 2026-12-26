@@ -87,4 +87,9 @@ function listenCard(owner, listen, id = nextListenId(owner, listen)) {
   };
 }
 
-module.exports = { goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };
+/** A word can wait with more than one meaning, so its label is part of the address. */
+const reviewUrl = ({ id, kind, index, label, plain }) =>
+  `/pages/episode/index?id=${id}&review=${kind}&index=${index}` +
+  (kind === "word" ? `&label=${encodeURIComponent(label)}${plain ? "&plain=1" : ""}` : "");
+
+module.exports = { reviewUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };

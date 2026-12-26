@@ -24,7 +24,7 @@ function round(item) {
 
 // Parsing a saved record normalizes property order (notably bookDue).
 function stamp(v) {
-  return JSON.stringify([v.startRank, v.cards, v.book, v.bookDue, v.log, v.placements]);
+  return JSON.stringify([v.startRank, v.cards, v.book, v.bookAs, v.bookMore, v.bookDue, v.log, v.placements]);
 }
 
 function task(item, words, seed) {
@@ -131,7 +131,7 @@ Page({
       const plan = core.buildSession(vocab, today, this.planMinutes);
       this.seed = Date.now() % 100000;
       const queue = core.sessionQueue(plan);
-      this.setData({ loading: false, queue, index: 0, done: queue.length === 0, summary: null, remainingDue: plan.remainingDue, bookCount: this.vocab.book.length });
+      this.setData({ loading: false, queue, index: 0, done: queue.length === 0, summary: null, remainingDue: plan.remainingDue, bookCount: core.savedCount(this.vocab) });
       this.placementStatus();
       if (placement) wx.removeStorageSync("lq.startPlacement");
       if (book) wx.removeStorageSync("lq.openBook");
@@ -199,7 +199,7 @@ Page({
     current.step = group.indexOf(item) + 1;
     current.steps = group.length;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
-    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: this.vocab.book.includes(current.rank) });
+    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
     if (silent || this.quiet || !this.data.autoRead) return;
     if (item.kind === "sound" || item.kind === "intro") this.playWord();
     else if (item.kind === "build" || item.kind === "cloze") this.playExample();
@@ -218,15 +218,15 @@ Page({
   openBook() {
     this.stopClip();
     this.setData({ audioFailed: false });
-    const bookRows = this.vocab.book.map((rank) => {
+    const bookRows = this.vocab.book.flatMap((rank) => core.savedMeanings(this.vocab, rank).map((as) => {
       const { word, zh } = this.words[rank - 1];
-      const episode = this.wordReviews.find((item) => item.index === rank);
-      const due = this.vocab.bookDue && this.vocab.bookDue[rank];
+      const episode = this.wordReviews.find((item) => item.index === rank &&
+        (as ? item.label === as.term && !item.plain : item.plain || item.label === word));
+      const due = !as && this.vocab.bookDue && this.vocab.bookDue[rank];
       const reminder = episode ? "原句重听 · " + episode.due : due ? "词汇复习 · " + due : "";
       // A phrase saved from an episode keeps the meaning it had there.
-      const as = this.vocab.bookAs && this.vocab.bookAs[rank];
-      return { rank, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word ? word : "", reminder };
-    });
+      return { key: rank + (as ? as.term : ""), rank, as, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word ? word : "", reminder };
+    }));
     this.setData({ bookRows });
   },
   closeBook() {
@@ -234,17 +234,21 @@ Page({
     this.setData({ bookRows: null, audioFailed: false });
     if (this.bookChanged && !this.data.done) return this.start();
   },
+  // The star on a card is about the plain word. A row of the word book names its own meaning.
   toggleBook(event) {
     const rank = Number(event.currentTarget.dataset.rank);
-    const value = !this.vocab.book.includes(rank);
+    const row = this.data.bookRows && this.data.bookRows.find((item) => item.key === event.currentTarget.dataset.key);
+    const as = (row && row.as) || null;
+    const value = !core.isSavedAs(this.vocab, rank, as);
     const day = progress.today();
-    const vocab = core.toggleBook(this.vocab, rank, day);
+    const vocab = value ? core.saveToBook(this.vocab, rank, as, day) : core.removeFromBook(this.vocab, rank, as);
     if (vocab === this.vocab) return wx.showToast({ title: "生词本已满，请先整理收藏", icon: "none" });
-    const saved = this.record({ t: "book", rank, value, day });
+    const saved = this.record({ t: "book", rank, value, day, as });
     this.vocab = vocab;
-    if (!value) this.wordReviews = this.wordReviews.filter((item) => item.index !== rank);
-    const starred = Boolean(this.data.current && vocab.book.includes(this.data.current.rank));
-    this.setData({ starred, bookCount: vocab.book.length, summary: this.data.done ? this.summary() : null });
+    if (!value) this.wordReviews = this.wordReviews.filter((item) => item.index !== rank ||
+      (as ? item.label !== as.term : core.savedMeanings(vocab, rank).some((kept) => kept && kept.term === item.label) && !item.plain));
+    const starred = Boolean(this.data.current && core.isSavedAs(vocab, this.data.current.rank));
+    this.setData({ starred, bookCount: core.savedCount(vocab), summary: this.data.done ? this.summary() : null });
     if (this.data.bookRows) {
       this.bookChanged = true;
       this.openBook();

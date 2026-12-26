@@ -43,7 +43,7 @@ Page({
       reveal: restore ? draft.reveal : false,
       visible: false,
       saved: Boolean(
-        this.record.vocab && this.record.vocab.book.includes(item.rank),
+        core.isSavedAs(this.record.vocab, item.rank),
       ),
       error: "",
     });
@@ -86,7 +86,7 @@ Page({
     const { id, word, rank, line, episode } = this.data.item;
     if (this.data.saved) return;
     const before = this.record.vocab || core.createVocabState();
-    this.record.vocab = core.toggleBook(before, rank);
+    this.record.vocab = core.saveToBook(before, rank);
     if (before === this.record.vocab)
       return this.setData({ error: "生词本已满，请先整理收藏。" });
     this.saveStudy([

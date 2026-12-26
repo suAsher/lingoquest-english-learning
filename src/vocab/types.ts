@@ -97,6 +97,8 @@ export interface VocabState {
   bookDue?: Record<string, string>;
   /** The phrase or meaning a word was saved for in an episode: "hold up", not "hold". */
   bookAs?: Record<string, SavedAs>;
+  /** Further meanings saved for the same word. `null` is the plain word. */
+  bookMore?: Record<string, (SavedAs | null)[]>;
   placements: PlacementResult[];
 }
 

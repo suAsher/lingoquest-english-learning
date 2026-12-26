@@ -1,3 +1,4 @@
+import { parseEvidenceState } from "./evidence";
 import { parseStarterState } from "../study/starter";
 import { allClips as clips } from "./content-registry";
 import { allExperiencePhrases as experiencePhrases } from "./content-registry";
@@ -359,6 +360,9 @@ export function parseProgressData(data: unknown): Progress {
       ? {}
       : { harbor: parseHarborState(data.harbor) }),
     ...(data.starter === undefined ? {} : {starter:parseStarterState(data.starter)}),
+    ...(data.evidence === undefined
+      ? {}
+      : { evidence: parseEvidenceState(data.evidence) }),
     ...(data.reader === undefined
       ? {}
       : { reader: parseReaderState(data.reader) }),

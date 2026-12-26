@@ -62,7 +62,7 @@ export function ReviewList({
         const { source, when } = reviewDetails(item, today);
         return (
           <button
-            key={item.id + item.kind + item.index}
+            key={item.id + item.kind + item.index + item.label}
             type="button"
             className="listen-episode"
             onClick={() => onOpen(item)}

@@ -14,7 +14,8 @@ import {
   addDays,
   createVocabState,
   MAX_BOOK,
-  toggleBook,
+  isSavedAs,
+  saveToBook,
 } from "../vocab/engine";
 
 export type ContinueTo = {
@@ -54,7 +55,7 @@ export default function Starter({
   const today = localDate();
   const item = starterLesson(progress.starter, today, id);
   const recall = item.phase === "recall";
-  const saved = progress.vocab?.book.includes(item.rank);
+  const saved = isSavedAs(progress.vocab, item.rank);
   const save = async (change: (latest: Progress) => Progress) => {
     if (busy) return;
     setBusy(true);
@@ -75,8 +76,8 @@ export default function Starter({
   const bookmark = () =>
     save((latest) => {
       const vocab = latest.vocab ?? createVocabState();
-      if (vocab.book.includes(item.rank)) return latest;
-      const changed = toggleBook(vocab, item.rank);
+      if (isSavedAs(vocab, item.rank)) return latest;
+      const changed = saveToBook(vocab, item.rank);
       if (changed === vocab) return latest;
       return {
         ...latest,

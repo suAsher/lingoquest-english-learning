@@ -58,6 +58,8 @@ function apply(progress, ops) {
     if (op.t === "listen") next.listen = core.applyListenEvent(next.listen, op.event, op.now);
     else if (op.t === "reader") next.reader = core.applyReaderEvent(next.reader, op.event, op.now);
     else if (op.t === "starter") next.starter = core.applyStarterEvent(next.starter, op.event);
+    else if (op.t === "evidence") next.evidence = core.applyEvidence(next.evidence, op.event, op.now);
+    else if (op.t === "phrases") Object.assign(next, core.applyPhraseMerges(next, op.id, op.merges, op.now));
     else {
       const state = next.vocab || core.createVocabState();
       if (op.t === "intro") next.vocab = core.introduce(state, op.rank, op.day);
@@ -66,8 +68,12 @@ function apply(progress, ops) {
       else if (op.t === "placement") next.vocab = core.recordPlacement(state, op.result);
       else if (op.t === "book") {
         if (op.value) next.vocab = core.saveToBook(state, op.rank, op.as, op.day);
-        else next.vocab = state.book.includes(op.rank) ? core.toggleBook(state, op.rank, op.day) : state;
-        if (!op.value && next.listen) next.listen = core.removeWordReviews(next.listen, op.rank);
+        // Removals queued by an earlier version name no meaning and clear the whole word.
+        else if ("as" in op) Object.assign(next, core.removeSaved({ vocab: state, listen: next.listen }, op.rank, op.as));
+        else {
+          next.vocab = state.book.includes(op.rank) ? core.toggleBook(state, op.rank, op.day) : state;
+          if (next.listen) next.listen = core.removeWordReviews(next.listen, op.rank);
+        }
       } else throw new Error("请升级小程序后同步学习记录。");
     }
   }
@@ -112,9 +118,9 @@ function remember(store, data) {
   const progress = data.progress ? core.parseProgress(JSON.stringify(data.progress)) : core.createInitialProgress();
   if (store.cloud && store.cloud.revision > data.revision) return store.cloud;
   store.cloud = { revision: data.revision, progress, requestRevision: data.requestRevision, syncVersion: data.syncVersion };
-  const { vocab, listen, reader, starter } = progress;
+  const { vocab, listen, reader, starter, evidence } = progress;
   try {
-    wx.setStorageSync("lq.study." + store.id, JSON.stringify({ vocab, listen, reader, starter }));
+    wx.setStorageSync("lq.study." + store.id, JSON.stringify({ vocab, listen, reader, starter, evidence }));
   } catch (error) {
     // Space for pending actions takes priority over this optional cache.
   }
@@ -130,7 +136,7 @@ async function fetchCloud(store, requestId) {
 async function upload(store, current, progress, requestId) {
   if (current.syncVersion !== 1) throw new Error(UPGRADE);
   const saved = await api.request(PATH, {
-    method: "PUT", data: { requestId, requireExact: true, expectedRevision: current.revision, progress },
+    method: "PUT", data: { requestId, requireExact: true, knows: core.KNOWN_FIELDS, expectedRevision: current.revision, progress },
   });
   const result = remember(store, { ...saved, syncVersion: 1 });
   if (result.revision === current.revision + 1 && JSON.stringify(result.progress) !== JSON.stringify(progress))
@@ -145,9 +151,11 @@ function fingerprint(progress, ops) {
     if (op.t === "listen") changed[op.event.id] = progress.listen && progress.listen.episodes[op.event.id];
     else if (op.t === "reader") changed["reader." + op.event.id] = progress.reader && progress.reader.passages[op.event.id];
     else if (op.t === "starter") changed.starter = progress.starter;
-    else if (op.t === "book") changed["book." + op.rank] = op.as && progress.vocab
-      ? core.isSavedAs(progress.vocab, op.rank, op.as)
+    else if (op.t === "book") changed["book." + op.rank] = "as" in op && progress.vocab
+      ? core.savedMeanings(progress.vocab, op.rank)
       : progress.vocab && progress.vocab.book.includes(op.rank);
+    else if (op.t === "evidence") changed["evidence." + op.event.id] = progress.evidence && progress.evidence.items[op.event.id];
+    else if (op.t === "phrases") changed["phrases." + op.id] = op.merges.map((merge) => core.savedMeanings(progress.vocab, merge.to));
     else if (op.t === "placement") changed.placements = progress.vocab && progress.vocab.placements;
     else changed[op.rank] = progress.vocab && progress.vocab.cards[op.rank];
   }
@@ -273,7 +281,7 @@ async function adoptGuest() {
   check(store);
   if (store.ops.length || studied(cloud.progress)) return "kept";
   const progress = { ...cloud.progress };
-  for (const key of ["vocab", "listen", "reader", "starter"]) if (guest[key]) progress[key] = guest[key];
+  for (const key of ["vocab", "listen", "reader", "starter", "evidence"]) if (guest[key]) progress[key] = guest[key];
   await upload(store, cloud, JSON.parse(core.serializeProgress(progress)), api.uuid());
   wx.removeStorageSync(GUEST);
   return "adopted";

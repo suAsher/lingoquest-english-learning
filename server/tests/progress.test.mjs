@@ -167,6 +167,61 @@ test("legacy writes can update old records but cannot strip newer fields at the 
   });
   assert.deepEqual(read(restored).progress, initial());
 });
+test("an older app keeps first tries and extra saved meanings it does not know", async (t) => {
+  const { call } = fixture(t);
+  const url = "/api/me/progress";
+  const knows = ["evidence", "bookMore"];
+  const put = (expectedRevision, progress, more) =>
+    call("PUT", url, {
+      expectedRevision,
+      progress,
+      requireExact: true,
+      ...more,
+    });
+  const evidence = {
+    items: {
+      "work-1": {
+        b0: { first: { at: "2026-12-26T10:00:00.000Z", ok: false }, tries: 1 },
+      },
+    },
+  };
+  const vocab = {
+    list: "ngsl-1.2",
+    startRank: 1,
+    cards: {},
+    log: {},
+    book: [7, 24],
+    bookAs: { 24: { term: "hold up", zh: "拖延" } },
+    bookMore: { 24: [null] },
+    placements: [],
+  };
+  assert.equal(
+    (await put(0, { ...initial(), evidence, vocab }, { knows })).statusCode,
+    200,
+  );
+
+  // What 0.30 sends back after practising: the same record without the newer parts.
+  const { bookMore, ...older } = vocab;
+  const synced = read(
+    await put(1, { ...initial("Old app"), vocab: { ...older, startRank: 9 } }),
+  );
+  assert.deepEqual(synced.progress.evidence, evidence);
+  assert.deepEqual(synced.progress.vocab.bookMore, bookMore);
+  assert.equal(synced.progress.vocab.startRank, 9, "its own changes are saved");
+
+  // A word removed there takes its other meanings along.
+  const { bookAs, ...plain } = older;
+  const removed = read(
+    await put(2, { ...initial(), vocab: { ...plain, book: [7] } }),
+  );
+  assert.equal(removed.progress.vocab.bookMore, undefined);
+  assert.deepEqual(removed.progress.evidence, evidence);
+  assert.ok(bookAs);
+
+  // An app that knows the fields can really clear them, as when starting over.
+  const cleared = read(await put(3, initial(), { knows }));
+  assert.equal(cleared.progress.evidence, undefined);
+});
 test("a retried upload keeps later web edits and its receipt belongs to one account", async (t) => {
   const { call, db, advance } = fixture(t);
   const url = "/api/me/progress";

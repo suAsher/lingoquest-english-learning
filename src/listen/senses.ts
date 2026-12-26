@@ -4,7 +4,11 @@
  * door" is not about the left side. The course glossary comes first, then the uses below.
  */
 import { normalizeWord, tokenize } from "../reader/text";
+import { removeFromBook, savedMeanings, saveToBook } from "../vocab/engine";
+import type { SavedAs, VocabState } from "../vocab/types";
 import { phraseTokens, type PhraseEntry } from "./phrases";
+import { applyListenEvent, episodeReviews, removeWordReviews } from "./state";
+import type { ListenEpisode, ListenReview, ListenState } from "./types";
 
 export interface Meaning extends PhraseEntry {
   /** The dictionary word to show and save. `null` when the list has no fitting one. */
@@ -267,9 +271,10 @@ export function savedWord<T extends SavedWord>(
 export function savedMeaning(
   line: string,
   meanings: Map<number, Meaning>,
-  saved: { index: number; label: string },
+  saved: { index: number; label: string; plain?: boolean },
   find: (word: string) => SavedWord | null,
 ): Meaning | null {
+  if (saved.plain) return null;
   const byTerm = [...meanings.values()].find(
     (meaning) => meaning.term === saved.label,
   );
@@ -279,4 +284,126 @@ export function savedMeaning(
       meanings.has(index) && find(token.text)?.rank === saved.index,
   );
   return at < 0 ? null : (meanings.get(at) ?? null);
+}
+
+/** One word saved from inside a phrase, and the entry it belongs to. */
+export interface PhraseMerge {
+  from: number;
+  label: string;
+  to: number;
+  term: string;
+  zh: string;
+  line: number;
+}
+
+/**
+ * Before 0.30 each word of a phrase was saved on its own. Finds the entries of an episode whose
+ * line shows which phrase was meant. Words chosen on purpose and unclear ones are left alone.
+ */
+export function phraseMerges(
+  id: string,
+  episode: Pick<ListenEpisode, "lines" | "glossary">,
+  reviews: readonly ListenReview[],
+  find: (word: string) => SavedWord | null,
+): PhraseMerge[] {
+  return reviews.flatMap((review) => {
+    const { kind, index, label, line, plain } = review;
+    const text = line === undefined ? undefined : episode.lines[line]?.en;
+    if (kind !== "word" || plain || line === undefined || !text) return [];
+    const meanings = lineMeanings(id, text, episode.glossary);
+    const meaning = savedMeaning(text, meanings, review, find);
+    if (!meaning || meaning.term === label || !/\s/.test(meaning.term))
+      return [];
+    const at = [...meanings].find(([, item]) => item === meaning)![0];
+    const word = savedWord(text, meanings, at, find);
+    return word
+      ? [
+          {
+            from: index,
+            label,
+            to: word.rank,
+            term: meaning.term,
+            zh: meaning.zh,
+            line,
+          },
+        ]
+      : [];
+  });
+}
+
+/** Removes one saved meaning together with its waiting sentence, and leaves the others. */
+export function removeSaved<
+  T extends { vocab?: VocabState; listen?: ListenState },
+>(record: T, rank: number, as?: SavedAs | null): T {
+  if (!record.vocab) return record;
+  const vocab = removeFromBook(record.vocab, rank, as);
+  const phrases = savedMeanings(vocab, rank).map((item) => item?.term);
+  return {
+    ...record,
+    vocab,
+    ...(record.listen
+      ? {
+          listen: removeWordReviews(record.listen, rank, ({ label, plain }) =>
+            as
+              ? label === as.term && !plain
+              : Boolean(plain) || !phrases.includes(label),
+          ),
+        }
+      : {}),
+  };
+}
+
+/** Replaces the single words by their phrase and keeps the earliest date. */
+export function applyPhraseMerges<
+  T extends { vocab?: VocabState; listen?: ListenState },
+>(record: T, id: string, merges: readonly PhraseMerge[], now?: string): T {
+  return merges.reduce<T>((latest, merge) => {
+    const waiting = episodeReviews(id, latest.listen?.episodes[id]);
+    const old = waiting.find(
+      (item) =>
+        item.kind === "word" &&
+        item.index === merge.from &&
+        item.label === merge.label &&
+        !item.plain,
+    );
+    if (!old || !latest.vocab) return latest;
+    const same = waiting.find(
+      (item) => item.index === merge.to && item.label === merge.term,
+    );
+    let listen = removeWordReviews(
+      latest.listen,
+      merge.from,
+      (item) => item.label === old.label && !item.plain,
+    );
+    listen = applyListenEvent(
+      listen,
+      {
+        type: "review",
+        kind: "word",
+        id,
+        index: merge.to,
+        label: merge.term,
+        line: merge.line,
+        due: same && same.due < old.due ? same.due : old.due,
+      },
+      now,
+    );
+    // The word stays when something else still needs it.
+    const needed =
+      latest.vocab.bookDue?.[merge.from] !== undefined ||
+      Object.entries(listen.episodes).some(([key, entry]) =>
+        episodeReviews(key, entry).some(
+          (item) =>
+            item.kind === "word" &&
+            item.index === merge.from &&
+            item.label === merge.label,
+        ),
+      );
+    const vocab = saveToBook(
+      needed ? latest.vocab : removeFromBook(latest.vocab, merge.from),
+      merge.to,
+      { term: merge.term, zh: merge.zh },
+    );
+    return { ...latest, vocab, listen };
+  }, record);
 }

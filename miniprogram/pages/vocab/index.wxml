@@ -52,13 +52,13 @@
       <view class="row"><view class="h2">生词本 · {{bookCount}} 个词</view><text class="pause" bindtap="closeBook">返回词汇</text></view>
       <view class="note">在练习卡上收藏，次日复习。情景和听力里收藏的词可在“我的待练”中重听原句。</view>
       <view wx:if="{{!bookCount}}" class="note">还没有收藏的词。</view>
-      <view class="row correction" wx:for="{{bookRows}}" wx:key="rank">
+      <view class="row correction" wx:for="{{bookRows}}" wx:key="key">
         <view class="book-word" data-rank="{{item.rank}}" bindtap="playMiss">
           <view>{{item.base ? '' : '▶ '}}{{item.word}} · {{item.zh}}</view>
           <view wx:if="{{item.base}}" class="muted">▶ 单词 {{item.base}}</view>
           <view wx:if="{{item.reminder}}" class="muted">{{item.reminder}}</view>
         </view>
-        <text class="pause" data-rank="{{item.rank}}" bindtap="toggleBook">移除</text>
+        <text class="pause" data-rank="{{item.rank}}" data-key="{{item.key}}" bindtap="toggleBook">移除</text>
       </view>
     </view>
     <block wx:elif="{{!error}}">

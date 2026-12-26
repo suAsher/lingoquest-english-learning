@@ -9,11 +9,13 @@ import { MAX_BOOK, VOCAB_SIZE } from "../vocab/engine";
 import { addActivityDay, parseActivityDays } from "../learning/activity-dates";
 import {
   LISTEN_STEPS,
+  type AlsoReview,
   type ListenCheckResult,
   type ListenEpisodeProgress,
   type ListenReview,
   type ListenState,
   type ListenStep,
+  type StoredReview,
 } from "./types";
 
 export type { ListenReview } from "./types";
@@ -58,7 +60,8 @@ function validDay(value: unknown): value is string {
   );
 }
 
-type ReviewItem = Omit<ListenReview, "id">;
+type ReviewItem = StoredReview;
+const MAX_ALSO = 5;
 // All series share the same template: 2 gist, 3 dictations, 3 × 3 drills, 2 answers + retell.
 const LAST_INDEX = {
   blind: 1,
@@ -86,14 +89,73 @@ function parseReview(value: unknown): ReviewItem {
     !validDay(item.due)
   )
     fail();
+  const also = item.also === undefined ? [] : parseAlso(kind, index, item.also);
   return {
     kind,
     index,
     label: item.label,
     due: item.due,
     ...(item.line === undefined ? {} : { line: count(item.line, 200) }),
+    ...(item.plain === true ? { plain: true as const } : {}),
+    ...(also.length ? { also } : {}),
   };
 }
+
+function parseAlso(
+  kind: ListenReview["kind"],
+  index: number,
+  value: unknown,
+): AlsoReview[] {
+  if (kind !== "word" || !Array.isArray(value) || value.length > MAX_ALSO)
+    fail();
+  return value.map((entry) => {
+    const { label, due, line, plain } = parseReview({
+      ...object(entry),
+      kind,
+      index,
+      also: undefined,
+    });
+    return {
+      label,
+      due,
+      ...(line === undefined ? {} : { line }),
+      ...(plain ? { plain } : {}),
+    };
+  });
+}
+
+/** Two meanings of one word are separate tasks. */
+const sameTask = (
+  a: Pick<ListenReview, "label" | "plain">,
+  b: Pick<ListenReview, "label" | "plain">,
+) => a.label === b.label && Boolean(a.plain) === Boolean(b.plain);
+
+const tasksOf = ({ also = [], ...item }: ReviewItem): ReviewItem[] => [
+  item,
+  ...also.map((other) => ({ kind: item.kind, index: item.index, ...other })),
+];
+const packed = ([first, ...others]: ReviewItem[]): ReviewItem[] =>
+  first
+    ? [
+        {
+          ...first,
+          ...(others.length
+            ? {
+                also: others
+                  .slice(0, MAX_ALSO)
+                  .map(({ kind: _kind, index: _index, ...other }) => other),
+              }
+            : {}),
+        },
+      ]
+    : [];
+
+/** All waiting tasks of an episode, one entry per meaning. */
+export const episodeReviews = (
+  id: string,
+  entry: ListenEpisodeProgress | undefined,
+): ListenReview[] =>
+  (entry?.reviews ?? []).flatMap(tasksOf).map((item) => ({ ...item, id }));
 
 export function listenReviews(
   state: ListenState | undefined,
@@ -101,9 +163,7 @@ export function listenReviews(
 ): ListenReview[] {
   return Object.entries(state?.episodes ?? {})
     .flatMap(([id, entry]) =>
-      (entry.reviews ?? [])
-        .filter((item) => item.due <= today)
-        .map((item) => ({ ...item, id })),
+      episodeReviews(id, entry).filter((item) => item.due <= today),
     )
     .sort((a, b) => a.due.localeCompare(b.due));
 }
@@ -112,15 +172,23 @@ export function listenReviews(
 export function removeWordReviews(
   state: ListenState | undefined,
   rank: number,
+  /** Which of the word's tasks to remove. All of them when left out. */
+  only: (task: Pick<ListenReview, "label" | "plain">) => boolean = () => true,
 ): ListenState | undefined {
   if (!state) return state;
   let episodes = state.episodes;
   for (const [id, entry] of Object.entries(state.episodes)) {
     if (!entry.reviews) continue;
-    const reviews = entry.reviews.filter(
-      (item) => item.kind !== "word" || item.index !== rank,
-    );
-    if (reviews.length === entry.reviews.length) continue;
+    let changed = false;
+    const reviews = entry.reviews.flatMap((item) => {
+      if (item.kind !== "word" || item.index !== rank) return [item];
+      const tasks = tasksOf(item);
+      const kept = tasks.filter((task) => !only(task));
+      if (kept.length === tasks.length) return [item];
+      changed = true;
+      return packed(kept);
+    });
+    if (!changed) continue;
     if (episodes === state.episodes) episodes = { ...episodes };
     episodes[id] = { ...entry };
     if (reviews.length) episodes[id].reviews = reviews;
@@ -166,8 +234,9 @@ function parseEpisode(value: unknown): ListenEpisodeProgress {
     pattern = {
       items: count(item.items, 30),
       firstTry: count(item.firstTry, 30),
+      ...(item.self === undefined ? {} : { self: count(item.self, 30) }),
     };
-    if (pattern.firstTry > pattern.items) fail();
+    if (pattern.firstTry + (pattern.self ?? 0) > pattern.items) fail();
   }
   let speak: ListenEpisodeProgress["speak"] = null;
   if (raw.speak !== null && raw.speak !== undefined) {
@@ -260,7 +329,8 @@ export type ListenEvent =
   | ({ type: "reviewed"; day?: string } & Pick<
       ListenReview,
       "id" | "kind" | "index"
-    >)
+    > &
+      Partial<Pick<ListenReview, "label" | "plain">>)
   | { type: "step"; id: string; step: ListenStep }
   | {
       type: "blind";
@@ -278,7 +348,13 @@ export type ListenEvent =
       firstTry: number;
       shown: number;
     }
-  | { type: "pattern"; id: string; items: number; firstTry: number }
+  | {
+      type: "pattern";
+      id: string;
+      items: number;
+      firstTry: number;
+      self?: number;
+    }
   | {
       type: "speak";
       id: string;
@@ -332,11 +408,25 @@ export function applyListenEvent(
       const remaining = reviews.filter(
         (item) => item.kind !== event.kind || item.index !== event.index,
       );
-      if (remaining.length < reviews.length) reviewDay = event.day;
+      const waiting = reviews.find((item) => !remaining.includes(item));
+      const tasks = waiting ? tasksOf(waiting) : [];
+      // Only words can have several meanings. Older events name no meaning and mean the first.
+      const label = event.kind === "word" ? event.label : undefined;
+      const task = label
+        ? tasks.find((item) => sameTask(item, { ...event, label }))
+        : tasks[0];
+      if (task) reviewDay = event.day;
+      const others = tasks.filter((item) => item !== task);
       if (event.type === "review") {
-        if (remaining.length >= MAX_REVIEWS) return base;
-        remaining.push(parseReview(event));
-      } else if (remaining.length === reviews.length) return base;
+        if (remaining.length >= MAX_REVIEWS || others.length > MAX_ALSO)
+          return base;
+        const { also: _also, ...added } = parseReview({
+          ...event,
+          also: undefined,
+        });
+        remaining.push(...packed([...others, added]));
+      } else if (!task) return base;
+      else remaining.push(...packed(others));
       next = { ...previous };
       if (remaining.length) next.reviews = remaining;
       else delete next.reviews;
@@ -386,6 +476,15 @@ export function applyListenEvent(
         pattern: {
           items: Math.min(event.items, 30),
           firstTry: Math.min(event.firstTry, event.items, 30),
+          ...(event.self
+            ? {
+                self: Math.min(
+                  event.self,
+                  Math.max(0, event.items - event.firstTry),
+                  30,
+                ),
+              }
+            : {}),
         },
       };
       break;

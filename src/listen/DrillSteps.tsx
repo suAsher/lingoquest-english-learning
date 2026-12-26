@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Volume2 } from "lucide-react";
+import type { Aid } from "../learning/evidence";
 import SpeechDraft from "../conversation/SpeechDraft";
 import { useSupport } from "../study/support";
 import { loadLookup } from "../vocab/lookup";
@@ -139,7 +140,15 @@ function AnswerBox({
   );
 }
 
+/** One submission. `ok` is null where only the learner can judge, with their verdict in `self`. */
+export type OnTry = (
+  index: number,
+  ok: boolean | null,
+  more?: { self?: boolean; aids?: Aid[]; variant?: number },
+) => void;
+
 interface ReviewProps {
+  onTry: OnTry;
   review?: ListenReview;
   onResult: (index: number, label: string, ok: boolean) => void;
 }
@@ -154,6 +163,7 @@ export function PatternStep({
   extra,
   review,
   onResult,
+  onTry,
   repeat,
   sessionKey,
   notify,
@@ -169,7 +179,7 @@ export function PatternStep({
   notify: (message: string) => void;
   onPlay: (name: string, text: string, slow?: boolean) => void;
   onStop: () => void;
-  onFinish: (items: number, firstTry: number) => void;
+  onFinish: (items: number, firstTry: number, self: number) => void;
 }) {
   const items = useMemo<DrillItem[]>(
     () =>
@@ -188,6 +198,7 @@ export function PatternStep({
   const [unfinished, setUnfinished] = useState("");
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const firstTry = useRef(0);
+  const selfJudged = useRef(0);
   const reveal = useReveal(result !== null);
   const english = useSupport() === "en";
 
@@ -215,10 +226,19 @@ export function PatternStep({
     setResult(null);
     setJudge(null);
     if (!review && index + 1 < items.length) setIndex(index + 1);
-    else onFinish(items.length, firstTry.current);
+    else onFinish(items.length, firstTry.current, selfJudged.current);
   };
-  const record = (ok: boolean, label: string) => {
+  const slot = item.kind === "situation" ? { variant } : {};
+  /** The app compared the answer. An empty one means the reference was shown first. */
+  const record = (ok: boolean, label: string, given: boolean) => {
     if (ok) firstTry.current += 1;
+    onTry(index, ok, { ...slot, ...(given ? {} : { aids: ["answer"] }) });
+    onResult(index, label, ok);
+  };
+  /** The learner compared it. That is worth keeping, but it is not a checked answer. */
+  const judged = (ok: boolean, label: string) => {
+    if (ok) selfJudged.current += 1;
+    onTry(index, null, { ...slot, self: ok });
     onResult(index, label, ok);
   };
   /** Shows feedback, or keeps the box open while the sentence is unfinished. */
@@ -235,7 +255,7 @@ export function PatternStep({
     if (check.outcome === "incomplete") return setUnfinished(check.message);
     setUnfinished("");
     if (check.outcome === "self") setJudge(zh);
-    else record(check.outcome === "match", zh);
+    else record(check.outcome === "match", zh, Boolean(text));
     setResult(
       <>
         <p role="status">{check.message}</p>
@@ -308,7 +328,7 @@ export function PatternStep({
             seed={seed + index}
             disabled={result !== null}
             onSubmit={(correct, text) => {
-              record(correct, pattern.examples[0].zh);
+              record(correct, pattern.examples[0].zh, Boolean(text));
               setResult(
                 <>
                   <p role="status">
@@ -422,7 +442,7 @@ export function PatternStep({
                   type="button"
                   className="lq-primary"
                   onClick={() => {
-                    record(true, judge);
+                    judged(true, judge);
                     next();
                   }}
                 >
@@ -432,7 +452,7 @@ export function PatternStep({
                   type="button"
                   className="lq-secondary"
                   onClick={() => {
-                    record(false, judge);
+                    judged(false, judge);
                     next();
                   }}
                 >
@@ -460,6 +480,7 @@ export function SpeakStep({
   extra,
   review,
   onResult,
+  onTry,
   sessionKey,
   notify,
   shadow,
@@ -518,10 +539,12 @@ export function SpeakStep({
     if (text) tally.current.answers += 1;
     tally.current.keywordHits += check.hit.length;
     tally.current.keywordTotal += keywords.length;
+    if (!text) onTry(index, false, { aids: ["answer"] });
     setAnswer({ text, ...check });
   };
   const rate = (ok: boolean) => {
     if (ok && answer?.text) tally.current.selfOk += 1;
+    if (answer?.text) onTry(index, null, { self: ok });
     onResult(
       index,
       retelling ? "用自己的话复述这一集" : question.qZh,

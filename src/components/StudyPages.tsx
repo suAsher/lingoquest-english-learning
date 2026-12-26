@@ -116,6 +116,7 @@ export default function StudyPages({
     return (
       <Suspense fallback={<p className="script-note">正在打开分级朗读…</p>}>
         <ReaderStudio
+          accountId={profileId}
           initialPassage={launch?.passage}
           key={profileId}
           progress={progress}

@@ -43,9 +43,10 @@ function normalize(progress) {
 }
 // v0.27 clients silently omit these fields even when they read the latest
 // revision. CAS alone cannot protect a newer record from a full legacy PUT.
-function needsExactClient({ starter, vocab, listen, reader }) {
+function needsExactClient({ starter, vocab, listen, reader, evidence }) {
   return (
     starter !== undefined ||
+    evidence !== undefined ||
     vocab?.bookDue !== undefined ||
     vocab?.bookAs !== undefined ||
     Object.values(vocab?.cards ?? {}).some((card) => card.pending) ||
@@ -62,6 +63,35 @@ function needsExactClient({ starter, vocab, listen, reader }) {
         entry.pendingAloud,
     )
   );
+}
+/**
+ * Phones update days apart. An app from before 0.31 reads a record, leaves out what it does not
+ * know and uploads the rest, so those parts are taken from the stored record instead of lost.
+ */
+function carryOver(json, stored, knows) {
+  const previous = JSON.parse(stored);
+  const next = JSON.parse(json);
+  let carried = false;
+  if (!knows.includes("evidence") && previous.evidence && !next.evidence) {
+    next.evidence = previous.evidence;
+    carried = true;
+  }
+  if (!knows.includes("bookMore") && previous.vocab?.bookMore && next.vocab) {
+    const kept = Object.entries(previous.vocab.bookMore).filter(([rank]) =>
+      next.vocab.book.includes(Number(rank)),
+    );
+    if (kept.length) {
+      next.vocab.bookMore = Object.fromEntries(kept);
+      carried = true;
+    }
+  }
+  if (!carried) return json;
+  try {
+    return normalize(next);
+  } catch {
+    // The upload itself is valid. Never refuse it over an old extra.
+    return json;
+  }
 }
 function entitlement(ctx, user) {
   const membership = ctx.memberships.get(user);
@@ -149,7 +179,7 @@ export function initializeProgress(app, ctx) {
     user,
     revision,
     json,
-    { backupBefore = false, id, exact = false } = {},
+    { backupBefore = false, id, exact = false, knows } = {},
   ) {
     const digest = id && createHash("sha256").update(json).digest();
     return db.transaction(() => {
@@ -186,6 +216,8 @@ export function initializeProgress(app, ctx) {
           "PROGRESS_CLIENT_OUTDATED",
           "云端有新版学习记录，本次未同步。请刷新网页或更新小程序后重试。",
         );
+      if (knows && current)
+        json = carryOver(json, current.progress_json, knows);
       if (backupBefore && current) snapshot(user, current.progress_json);
       const stamp = ctx.now().toISOString();
       db.prepare(
@@ -226,7 +258,8 @@ export function initializeProgress(app, ctx) {
         "PROGRESS_UNSUPPORTED",
         "云端暂不支持这份完整记录，请更新后重试。",
       );
-    return ok(write(user, revision, json, { id, exact }));
+    const knows = Array.isArray(req.body.knows) ? req.body.knows : [];
+    return ok(write(user, revision, json, { id, exact, knows }));
   });
   app.get("/api/me/snapshots", (req) => {
     const user = userFor(req);
