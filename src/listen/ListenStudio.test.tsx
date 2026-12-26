@@ -385,6 +385,30 @@ describe("ListenStudio", () => {
     expect(onScriptNext).toHaveBeenCalledWith(id);
   });
 
+  it("saves a phrase once and reviews it with the meaning it had", async () => {
+    const id = "career-1";
+    render(<Harness initialEpisode={id} />);
+    fireEvent.click(await screen.findByRole("button", { name: /精听/ }));
+    fireEvent.click(screen.getByRole("button", { name: "全部显示" }));
+    fireEvent.click(screen.getByText("held"));
+    fireEvent.click(await screen.findByRole("button", { name: "加入生词本" }));
+    // The other word of the phrase shares the saved state.
+    fireEvent.click(screen.getByRole("button", { name: "关闭释义" }));
+    fireEvent.click(screen.getByText("everything").nextElementSibling!);
+    expect(
+      await screen.findByRole("button", { name: "已在生词本" }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "关闭释义" }));
+    expect(latest.vocab!.book).toHaveLength(1);
+    expect(Object.values(latest.vocab!.bookAs!)).toEqual([
+      { term: "hold up", zh: "拖延，耽误" },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: /小结/ }));
+    fireEvent.click(screen.getByRole("button", { name: /hold up.*再练/ }));
+    fireEvent.click(screen.getByRole("button", { name: "对照释义" }));
+    expect(await screen.findByText("拖延，耽误")).toBeTruthy();
+  });
+
   it("keeps a starred word in the book after contextual recall", async () => {
     const id = "work-1";
     render(<Harness initialEpisode={id} />);

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { localDate } from "../learning/activity-dates";
 import { reviewDetails } from "../study/today";
+import { loadLookup } from "../vocab/lookup";
 import { loadWords } from "../vocab/words";
+import { lineMeanings, savedMeaning, type Meaning } from "./senses";
 import type { VocabWord } from "../vocab/types";
 import type { ListenEpisode, ListenQuestion, ListenReview } from "./types";
 import { useSupport } from "../study/support";
@@ -90,11 +92,13 @@ export function ReviewList({
 }
 
 export function WordReview({
+  id,
   review,
   episode,
   onLine,
   onResult,
 }: {
+  id: string;
   review: ListenReview;
   episode: ListenEpisode;
   onLine: (index: number) => void;
@@ -122,9 +126,32 @@ export function WordReview({
       line.en.toLowerCase().includes(review.label.toLowerCase()),
     );
   const line = episode.lines[index];
+  const [meaning, setMeaning] = useState<Meaning | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (line)
+      void loadLookup()
+        .then((find) => {
+          if (active)
+            setMeaning(
+              savedMeaning(
+                line.en,
+                lineMeanings(id, line.en, episode.glossary),
+                review,
+                find,
+              ),
+            );
+        })
+        .catch(() => {
+          // The failed word list is already reported above.
+        });
+    return () => {
+      active = false;
+    };
+  }, [id, line, episode.glossary, review]);
   return (
     <section className="lq-card" aria-label="生词复习">
-      <h2 lang="en">{review.label}</h2>
+      <h2 lang="en">{meaning?.term ?? review.label}</h2>
       <p className="lq-note">先回想这个词在对话中的意思。</p>
       {line && (
         <button
@@ -142,7 +169,7 @@ export function WordReview({
             {line?.en ?? word?.example}
             <small lang="zh">{line?.zh ?? word?.exampleZh}</small>
           </p>
-          <p>{word?.zh}</p>
+          <p>{meaning?.zh ?? word?.zh}</p>
           <div className="lq-actions">
             <button
               type="button"

@@ -253,8 +253,8 @@
    "titleZh": "和客户谈截止日期",
    "titleEn": "Negotiating the Deadline",
    "level": "L3",
-   "sceneZh": "客户项目经理 Fiona 打来电话，说董事会想加一个会员积分功能，但上线日期不变。Chen Yu 需要和她谈判。",
-   "sceneEn": "Fiona, the client's project manager, calls to say her board wants a loyalty points feature without moving the launch date. Chen Yu has to negotiate.",
+   "sceneZh": "客户项目经理 Fiona 打来电话，提出了新的要求，双方要谈上线时间。",
+   "sceneEn": "Fiona, the client's project manager, calls with a new request, and they need to talk about the launch date.",
    "lines": [
     {
      "who": "fiona",
@@ -471,8 +471,8 @@
    "titleZh": "跨时区的电话会",
    "titleEn": "A Call Across Time Zones",
    "level": "L3",
-   "sceneZh": "Chen Yu 在伦敦，Fiona 在多伦多。因为夏令时调整，Chen Yu 记错了时间，电话会一开始就很不顺。",
-   "sceneEn": "Chen Yu is in London and Fiona is in Toronto. The clocks have just changed, Chen Yu gets the time wrong, and the call starts badly.",
+   "sceneZh": "Chen Yu 在伦敦，Fiona 在多伦多。两人开电话会，一开始就不太顺。",
+   "sceneEn": "Chen Yu is in London and Fiona is in Toronto. Their call gets off to a difficult start.",
    "lines": [
     {
      "who": "fiona",
@@ -694,8 +694,8 @@
    "titleZh": "给新人反馈",
    "titleEn": "Giving Feedback",
    "level": "L3",
-   "sceneZh": "Arjun 的支付问题报告写得很好，但晚交了两天，而且没有提前说。Chen Yu 找他单独谈谈。",
-   "sceneEn": "Arjun's payment report is excellent, but it came in two days late without warning. Chen Yu has a one-to-one chat with him.",
+   "sceneZh": "Chen Yu 找 Arjun 单独谈谈他写的支付问题报告。",
+   "sceneEn": "Chen Yu has a one-to-one chat with Arjun about his payment report.",
    "lines": [
     {
      "who": "chenyu",
@@ -918,11 +918,11 @@
   },
   {
    "n": 5,
-   "titleZh": "预算被砍了",
-   "titleEn": "The Budget Cut",
+   "titleZh": "Helen 带来的消息",
+   "titleEn": "Bad News from Helen",
    "level": "L3",
-   "sceneZh": "Helen 带来坏消息：项目预算被削减了百分之二十。她和 Chen Yu、Arjun 一起讨论哪些功能可以砍掉。",
-   "sceneEn": "Helen brings bad news: the project budget has been cut by twenty percent. She, Chen Yu and Arjun discuss what they can drop.",
+   "sceneZh": "Helen 带来一个坏消息。她和 Chen Yu、Arjun 一起讨论接下来怎么办。",
+   "sceneEn": "Helen brings bad news. She, Chen Yu and Arjun discuss what to do next.",
    "lines": [
     {
      "who": "helen",
@@ -1144,8 +1144,8 @@
    "titleZh": "向总监们汇报",
    "titleEn": "Presenting the Results",
    "level": "L3",
-   "sceneZh": "试点结束后，Chen Yu 向总监们汇报结果。数据很漂亮，但 Helen 提出了一个尖锐的问题。",
-   "sceneEn": "After the pilot, Chen Yu presents the results to the directors. The numbers look good, but Helen asks a tough question.",
+   "sceneZh": "试点结束后，Chen Yu 向总监们汇报结果，Helen 提出了一个尖锐的问题。",
+   "sceneEn": "After the pilot, Chen Yu presents the results to the directors, and Helen asks a tough question.",
    "lines": [
     {
      "who": "chenyu",
@@ -1362,8 +1362,8 @@
    "titleZh": "客户投诉",
    "titleEn": "A Client Complaint",
    "level": "L3",
-   "sceneZh": "应用全面上线后，周六晚上宕机了三个小时。Fiona 很生气地打来电话，Chen Yu 需要冷静地道歉并给出解决方案。",
-   "sceneEn": "After the full launch, the app went down for three hours on Saturday night. Fiona calls, angry, and Chen Yu has to apologise calmly and offer solutions.",
+   "sceneZh": "应用全面上线后，Fiona 很生气地打来电话，Chen Yu 需要冷静地回应。",
+   "sceneEn": "After the full launch, Fiona calls, angry, and Chen Yu has to stay calm.",
    "lines": [
     {
      "who": "fiona",
@@ -2048,8 +2048,8 @@
    "titleZh": "交接与告别",
    "titleEn": "Handing Over",
    "level": "L3",
-   "sceneZh": "Chen Yu 接受了新工作。离开前的最后一天，她把项目交接给 Arjun，并和 Helen 道别。",
-   "sceneEn": "Chen Yu has accepted the new job. On her last day, she hands the project over to Arjun and says goodbye to Helen.",
+   "sceneZh": "Chen Yu 和 Arjun 在办公室逐项核对一张清单，Helen 也过来了。",
+   "sceneEn": "Chen Yu and Arjun go through a list at the office, and Helen joins them.",
    "lines": [
     {
      "who": "chenyu",

@@ -1,6 +1,7 @@
 import type {
   ExerciseKind,
   MinutesChoice,
+  SavedAs,
   VocabBand,
   VocabCard,
   VocabState,
@@ -405,7 +406,7 @@ export function toggleBook(
   const has = state.book.includes(rank);
   if (!has && state.book.length >= MAX_BOOK) return state;
   return {
-    ...(has ? clearBookCheck(state, rank) : state),
+    ...(has ? withoutSavedAs(clearBookCheck(state, rank), rank) : state),
     ...(!has && today
       ? { bookDue: { ...state.bookDue, [rank]: addDays(today, 1) } }
       : {}),
@@ -413,6 +414,42 @@ export function toggleBook(
       ? state.book.filter((item) => item !== rank)
       : [...state.book, rank],
   };
+}
+
+function withoutSavedAs(state: VocabState, rank: number): VocabState {
+  if (!state.bookAs?.[rank]) return state;
+  const { bookAs, ...rest } = state;
+  const kept = Object.entries(bookAs).filter(([key]) => key !== String(rank));
+  return kept.length ? { ...rest, bookAs: Object.fromEntries(kept) } : rest;
+}
+
+/** Whether the word is saved for this very meaning, or for its plain one when there is none. */
+export const isSavedAs = (
+  state: Pick<VocabState, "book" | "bookAs"> | undefined,
+  rank: number,
+  as?: SavedAs | null,
+) =>
+  Boolean(state?.book.includes(rank)) &&
+  (state?.bookAs?.[rank]?.term ?? "") === (as?.term ?? "");
+
+/** Saves a word from an episode with the phrase it belongs to. The latest use is kept. */
+export function saveToBook(
+  state: VocabState,
+  rank: number,
+  as?: SavedAs | null,
+  today?: string,
+): VocabState {
+  const saved = state.book.includes(rank)
+    ? state
+    : toggleBook(state, rank, today);
+  if (!saved.book.includes(rank) || isSavedAs(saved, rank, as)) return saved;
+  const plain = withoutSavedAs(saved, rank);
+  return as
+    ? {
+        ...plain,
+        bookAs: { ...plain.bookAs, [rank]: { term: as.term, zh: as.zh } },
+      }
+    : plain;
 }
 
 export interface BandStats {

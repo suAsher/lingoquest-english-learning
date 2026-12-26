@@ -476,8 +476,8 @@
       "titleZh": "社区花园种番茄",
       "titleEn": "The Community Garden",
       "level": "L2",
-      "sceneZh": "周日下午，Hao 在社区花园帮忙，遇到了住在同一条街的老太太 Margaret。",
-      "sceneEn": "On Sunday afternoon, Hao helps in the community garden and meets Margaret, an older woman who lives on his street.",
+      "sceneZh": "周日下午，Hao 在社区花园帮忙，遇到了老太太 Margaret。",
+      "sceneEn": "On Sunday afternoon, Hao helps in the community garden and meets an older woman, Margaret.",
       "lines": [
         {
           "who": "margaret",
@@ -1344,8 +1344,8 @@
       "titleZh": "教邻居视频通话",
       "titleEn": "Video Calls for Margaret",
       "level": "L2",
-      "sceneZh": "Hao 来到邻居 Margaret 家，帮她用新平板电脑和家人视频通话。",
-      "sceneEn": "Hao visits his neighbour Margaret to help her make video calls to her family on a new tablet.",
+      "sceneZh": "Hao 来到邻居 Margaret 家，教她用新平板电脑。",
+      "sceneEn": "Hao visits his neighbour Margaret to help her with a new tablet.",
       "lines": [
         {
           "who": "margaret",
@@ -2022,8 +2022,8 @@
       "titleZh": "年终感谢会",
       "titleEn": "The Thank-You Party",
       "level": "L3",
-      "sceneZh": "年底的志愿者感谢晚会上，Grace 宣布年度志愿者奖，Hao 被请上台讲几句话。",
-      "sceneEn": "At the end-of-year thank-you party, Grace announces the Volunteer of the Year award, and Hao is asked to say a few words.",
+      "sceneZh": "年底的志愿者感谢晚会上，Grace 要宣布年度志愿者奖。",
+      "sceneEn": "At the end-of-year thank-you party, Grace is about to announce the Volunteer of the Year award.",
       "lines": [
         {
           "who": "grace",

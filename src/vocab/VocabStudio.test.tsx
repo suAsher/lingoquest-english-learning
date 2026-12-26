@@ -194,6 +194,27 @@ describe("VocabStudio", () => {
     expect(screen.getByText("第 2 / 58 题")).toBeTruthy();
   });
 
+  it("puts listening off in a test already under way", async () => {
+    render(<Harness />);
+    fireEvent.click(await screen.findByRole("button", { name: "开始定级" }));
+    fireEvent.click(screen.getByRole("button", { name: "开始" }));
+    fireEvent.click(screen.getByRole("button", { name: "没听出来" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "现在不方便听，先做文字题" }),
+    );
+    expect(screen.getByText("第 1 / 30 题")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /不方便听/ })).toBeNull();
+    for (let i = 0; i < 24; i++)
+      fireEvent.click(screen.getByRole("button", { name: "不认识" }));
+    for (let i = 0; i < 6; i++)
+      fireEvent.click(screen.getByRole("button", { name: "不会，跳过" }));
+    expect(screen.getByText(/听力还没有测/)).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "现在接着测听力 · 27 题" }),
+    );
+    expect(screen.getByText("第 32 / 58 题")).toBeTruthy();
+  });
+
   it("runs the level test and starts new words where sight knowledge ends", async () => {
     render(<Harness />);
     fireEvent.click(await screen.findByRole("button", { name: "开始定级" }));

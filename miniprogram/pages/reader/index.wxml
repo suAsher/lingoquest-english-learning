@@ -40,7 +40,7 @@
       </view>
       </block>
       <button class="btn" wx:if="{{step==='check'}}" bindtap="aloud">我已经朗读全文（自评）</button>
-      <button class="btn {{step==='check' ? 'secondary' : ''}}" bindtap="go" data-step="questions">{{submitted ? '查看理解题' : '阅读理解 · ' + passage.questions.length + ' 题'}}</button>
+      <button class="btn {{step==='check' ? 'secondary' : ''}}" bindtap="go" data-step="questions">{{submitted ? '查看理解题' : retry ? '回到错题 · ' + retryCount + ' 题' : '阅读理解 · ' + passage.questions.length + ' 题'}}</button>
       <button class="btn ghost" wx:if="{{step==='check' && quietDay}}" bindtap="quiet">安静精读，稍后补朗读</button>
     </block>
     <block wx:if="{{step==='questions'}}">

@@ -35,7 +35,7 @@
       "titleZh": "该体检了",
       "titleEn": "Time for a Check-up",
       "level": "L2",
-      "sceneZh": "午休时，Mei 跟同事 Jay 说自己总是很累。Jay 建议她去做个年度体检。",
+      "sceneZh": "午休时，Mei 和同事 Jay 聊起最近的身体状况，Jay 给了她一个建议。",
       "lines": [
         {
           "who": "jay",
@@ -250,7 +250,7 @@
           "zh": "紧张的"
         }
       ],
-      "sceneEn": "At lunch, Mei tells her coworker Jay that she always feels tired. Jay suggests a yearly check-up."
+      "sceneEn": "At lunch, Mei and her coworker Jay talk about how she has been feeling, and Jay makes a suggestion."
     },
     {
       "n": 2,
@@ -478,7 +478,7 @@
       "titleZh": "在药店",
       "titleEn": "At the Pharmacy",
       "level": "L2",
-      "sceneZh": "Mei 喉咙痛、有点咳嗽，下班后去街角的药店找药剂师 Nina 咨询。",
+      "sceneZh": "下班后，Mei 去街角的药店找药剂师 Nina 咨询。",
       "lines": [
         {
           "who": "nina",
@@ -698,14 +698,14 @@
           "zh": "不舒服的"
         }
       ],
-      "sceneEn": "Mei has a sore throat and a little cough, so she visits Nina, the pharmacist at the corner pharmacy, after work."
+      "sceneEn": "After work, Mei visits Nina, the pharmacist at the corner pharmacy."
     },
     {
       "n": 4,
       "titleZh": "扭伤脚踝",
       "titleEn": "A Bad Landing",
       "level": "L2",
-      "sceneZh": "Mei 第一次跟 Jay 去打羽毛球。她跳起来接球，落地时扭到了脚踝。",
+      "sceneZh": "Mei 第一次跟 Jay 去打羽毛球，打到一半受了伤。",
       "lines": [
         {
           "who": "jay",
@@ -924,7 +924,7 @@
           "zh": "靠着，倚着"
         }
       ],
-      "sceneEn": "Mei plays badminton with Jay for the first time. She jumps for a shot and lands badly on her ankle."
+      "sceneEn": "Mei plays badminton with Jay for the first time and gets hurt."
     },
     {
       "n": 5,
@@ -1156,7 +1156,7 @@
       "titleZh": "睡不好",
       "titleEn": "Trouble Sleeping",
       "level": "L2",
-      "sceneZh": "Mei 的脚好多了，可最近晚上总睡不着。她去药店问 Nina 有没有好办法。",
+      "sceneZh": "Mei 的脚好多了，可她又有了新的烦恼，去药店问 Nina 有没有好办法。",
       "lines": [
         {
           "who": "nina",
@@ -1371,14 +1371,14 @@
           "zh": "有道理。"
         }
       ],
-      "sceneEn": "Mei's ankle is much better, but she can't sleep at night. She asks Nina at the pharmacy for ideas."
+      "sceneEn": "Mei's ankle is much better, but she has a new problem and asks Nina at the pharmacy for ideas."
     },
     {
       "n": 7,
       "titleZh": "重新安排午餐",
       "titleEn": "Rethinking Lunch",
       "level": "L3",
-      "sceneZh": "Mei 开始自己带午饭。Jay 每天都点外卖，两人聊起谁的方法更好。",
+      "sceneZh": "Mei 开始自己带午饭，Jay 很好奇，两人聊起谁的方法更好。",
       "lines": [
         {
           "who": "jay",
@@ -1606,14 +1606,14 @@
           "zh": "一言为定。"
         }
       ],
-      "sceneEn": "Mei has started bringing her own lunch. Jay orders takeaway every day, and they talk about whose way is better."
+      "sceneEn": "Mei has started bringing her own lunch. Jay is curious, and they talk about whose way is better."
     },
     {
       "n": 8,
       "titleZh": "工作压力大",
       "titleEn": "Too Much on My Plate",
       "level": "L3",
-      "sceneZh": "晚上散步时，Mei 跟 Jay 说起最近工作太多、压力很大。Jay 鼓励她跟经理谈谈。",
+      "sceneZh": "晚上散步时，Mei 跟 Jay 说起最近的工作压力，Jay 给她出主意。",
       "lines": [
         {
           "who": "jay",
@@ -1837,7 +1837,7 @@
           "zh": "与此同时"
         }
       ],
-      "sceneEn": "On an evening walk, Mei tells Jay that she has too much work and feels stressed. Jay encourages her to talk to her manager."
+      "sceneEn": "On an evening walk, Mei tells Jay that work is stressful, and Jay gives her some advice."
     },
     {
       "n": 9,
@@ -2075,7 +2075,7 @@
       "titleZh": "冲过终点",
       "titleEn": "Crossing the Finish Line",
       "level": "L3",
-      "sceneZh": "趣味跑当天，Jay 陪 Mei 一起跑。药剂师 Nina 在终点做志愿者，给他们递水。",
+      "sceneZh": "趣味跑当天，Jay 陪 Mei 一起跑，在终点见到了药剂师 Nina。",
       "lines": [
         {
           "who": "jay",
@@ -2299,7 +2299,7 @@
           "zh": "喘口气"
         }
       ],
-      "sceneEn": "On race day, Jay runs with Mei. Nina, the pharmacist, is volunteering at the finish line and hands out water."
+      "sceneEn": "On race day, Jay runs with Mei, and they see Nina, the pharmacist, at the finish line."
     }
   ]
 }

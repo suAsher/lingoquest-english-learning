@@ -13,7 +13,7 @@
       <block wx:if="{{placement.phase === 'intro'}}">
         <view class="h2">定级测试 · 看看从哪里学起</view>
         <view>完整测试 {{placementTotal}} 题，约 8 分钟，要放声音。现在不方便听，可以先做 {{placementTextTotal}} 道文字题，约 4 分钟，听力以后再补。</view>
-        <view class="note">不知道就选“不认识”或跳过，不要猜。可分次完成，进度保存在这台手机上。</view>
+        <view class="note">不知道就选“不认识”或跳过，不要猜。可分次完成，进度保存在本机。</view>
         <button class="btn" bindtap="beginPlacement">开始完整测试</button>
         <button class="btn secondary" data-order="text" bindtap="beginPlacement">先做文字题</button>
         <button class="btn ghost" bindtap="pausePlacement">以后再测</button>
@@ -25,7 +25,7 @@
         <view class="note">{{placement.reading ? '' : '听一段话 ' + placement.result.listening.correct + '/' + placement.result.listening.answered + ' · '}}排句子 {{placement.result.sentences.correct}}/{{placement.result.sentences.answered}}</view>
         <view class="note">结果来自抽样，仅供选择新词起点。已学的词会按原计划复习。</view>
         <button class="btn" bindtap="applyPlacement">按这个结果开始</button>
-        <button wx:if="{{placement.reading}}" class="btn secondary" bindtap="continueListening">现在接着测听力 · {{placementTotal - placementTextTotal}} 题</button>
+        <button wx:if="{{placement.reading}}" class="btn secondary" bindtap="continueListening">现在接着测听力 · {{placement.listeningLeft}} 题</button>
         <button class="btn ghost" bindtap="pausePlacement">稍后确认</button>
       </block>
       <block wx:else>
@@ -44,6 +44,7 @@
         <block wx:else>
           <view wx:for="{{placement.options}}" wx:key="id" class="option {{placement.audio && !heard ? 'waiting' : ''}}" data-id="{{item.id}}" bindtap="pickPlacement">{{item.text}}</view>
           <button class="btn ghost" disabled="{{placement.audio && !heard}}" data-id="-1" bindtap="pickPlacement">{{placement.skip}}</button>
+          <button wx:if="{{placement.audio && placement.canSwitch}}" class="btn secondary" bindtap="readFirst">现在不方便听，先做文字题</button>
         </block>
       </block>
     </view>
@@ -53,7 +54,8 @@
       <view wx:if="{{!bookCount}}" class="note">还没有收藏的词。</view>
       <view class="row correction" wx:for="{{bookRows}}" wx:key="rank">
         <view class="book-word" data-rank="{{item.rank}}" bindtap="playMiss">
-          <view>▶ {{item.word}} · {{item.zh}}</view>
+          <view>{{item.base ? '' : '▶ '}}{{item.word}} · {{item.zh}}</view>
+          <view wx:if="{{item.base}}" class="muted">▶ 单词 {{item.base}}</view>
           <view wx:if="{{item.reminder}}" class="muted">{{item.reminder}}</view>
         </view>
         <text class="pause" data-rank="{{item.rank}}" bindtap="toggleBook">移除</text>
@@ -128,7 +130,7 @@
         <view class="note">{{summary.preview}}</view>
         <button wx:if="{{remainingDue}}" class="btn" bindtap="start">继续复习</button>
         <button class="btn {{remainingDue ? 'secondary' : ''}}" bindtap="listen">去练听力</button>
-        <view wx:if="{{!saveError}}" class="note">{{saving || pending ? '正在保存…' : (signedIn ? '已同步到你的账号' : '已保存在这台手机上')}}</view>
+        <view wx:if="{{!saveError}}" class="note">{{saving || pending ? '正在保存…' : (signedIn ? '已同步到你的账号' : '已保存在本机')}}</view>
       </view>
       <view class="row" wx:if="{{done || (index === 0 && !answered)}}">
         <text class="pause" bindtap="openPlacement">{{placementLabel}}</text>

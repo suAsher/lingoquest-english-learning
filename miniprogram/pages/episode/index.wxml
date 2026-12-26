@@ -32,7 +32,7 @@
           <text class="toggle" aria-role="button" bindtap="toStudy">看原文 →</text>
         </view>
         <view class="muted">{{correct === questions.length ? '全对了！可以逐句听原文了。' : '下方有解析，明天可在「今天」重练错题。'}}</view>
-        <view wx:if="{{guessed}}" class="note">其中 {{guessed}} 题在播放前就选好了，答对不一定是听懂了。{{discuss ? '听完可以试试没有选项的「追问」。' : '可以点「重听原句」确认一下。'}}</view>
+        <view wx:if="{{guessed}}" class="note">播放前就选好了 {{early}} 题，其中 {{guessed}} 题答对。答对不一定是听懂了。{{discuss ? '听完可以试试没有选项的「追问」。' : '可以点「重听原句」确认一下。'}}</view>
       </block>
       <block wx:elif="{{review}}">
         <view class="h2">再听一次</view>

@@ -161,6 +161,12 @@ describe("ReaderStudio", () => {
     const before = latest.reader!.passages["my-morning"].choices!;
     const wrong = passage.questions.findIndex((q, i) => before[i] !== q.answer);
     expect(shown[0].textContent).toContain(passage.questions[wrong].promptZh);
+    // Looking the answer up in the text keeps practising that one question.
+    fireEvent.click(screen.getByRole("button", { name: /精读$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "回到错题 · 1 题" }));
+    expect(
+      [...document.querySelectorAll("fieldset")].filter((item) => !item.hidden),
+    ).toHaveLength(1);
     fireEvent.click(
       screen.getByLabelText(
         passage.questions[wrong].options[passage.questions[wrong].answer],

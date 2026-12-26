@@ -47,6 +47,7 @@ function needsExactClient({ starter, vocab, listen, reader }) {
   return (
     starter !== undefined ||
     vocab?.bookDue !== undefined ||
+    vocab?.bookAs !== undefined ||
     Object.values(vocab?.cards ?? {}).some((card) => card.pending) ||
     Object.values(vocab?.log ?? {}).some((day) => day.k !== undefined) ||
     Object.values(listen?.episodes ?? {}).some(

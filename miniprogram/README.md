@@ -17,6 +17,7 @@
 - `pages/drills/discuss` 是《聊聊大话题》的追问页，内容在 `src/listen/discuss.ts`。输入只留在当前页面，不写学习记录。
 - `pages/vocab/board.wxss` 会被练习页引用，类名不要和 `app.wxss` 的 `btn ghost` 等重名。
 - 词汇、听力、阅读、热身和讲稿在主包。扩展练习放在分包。
+- 点词释义用 `src/listen/senses.ts`。课程词表没有收录、常见词义又会误导的用法写在里面，测试会找出对话里已经没有的条目。收藏短语时，`book` 操作带 `as`，记录在 `vocab.bookAs`，需要 0.30.0 或更新的 API。
 - `lib/update.js` 在微信下载好新版后询问是否重启，只在「今天」和「我的」弹出。它装在旧版里才起作用，所以从 0.29.2 之后的下一次发布开始生效。
 - 0.29.1 起包里不再有 AI 页面。审核员会按路径直接打开页面，只隐藏入口没有用，`tests/miniprogram/no-ai.test.mjs` 会检查。
 

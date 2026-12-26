@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Headphones, Bookmark } from "lucide-react";
 import { localDate } from "../learning/activity-dates";
-import { checkRoute } from "../study/directions";
+import { checkScene } from "../study/directions";
 import type { Progress } from "../learning/types";
 import { applyListenEvent } from "../listen/state";
 import {
@@ -196,8 +196,7 @@ export default function Starter({
               <button
                 className="primary-button"
                 onClick={() => {
-                  const route = recall ? item.swapRoute : item.route;
-                  setCheck(route ? checkRoute(route, answer) : null);
+                  setCheck(checkScene(item, recall, answer));
                   setReveal(true);
                 }}
               >

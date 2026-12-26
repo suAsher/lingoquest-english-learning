@@ -13,7 +13,8 @@ export default function SentenceBuilder({
   sentence: string;
   seed: number;
   disabled?: boolean;
-  onSubmit: (correct: boolean) => void;
+  /** `text` is what was built, or empty when the learner gave up. */
+  onSubmit: (correct: boolean, text: string) => void;
 }) {
   const answer = useMemo(() => sentenceTokens(sentence), [sentence]);
   const tokens = useMemo(() => {
@@ -27,12 +28,10 @@ export default function SentenceBuilder({
   const [built, setBuilt] = useState<number[]>([]);
   const text = (id: number) => tokens.find((token) => token.id === id)!.text;
 
-  const submit = (skip: boolean) =>
-    onSubmit(
-      !skip &&
-        built.map(text).join(" ").toLowerCase() ===
-          answer.join(" ").toLowerCase(),
-    );
+  const submit = (skip: boolean) => {
+    const attempt = skip ? "" : built.map(text).join(" ");
+    onSubmit(attempt.toLowerCase() === answer.join(" ").toLowerCase(), attempt);
+  };
 
   return (
     <>

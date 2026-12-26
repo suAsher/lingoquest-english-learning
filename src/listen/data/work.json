@@ -668,7 +668,7 @@
    "titleZh": "和同事吃午饭",
    "titleEn": "Lunch with Emma",
    "level": "L1",
-   "sceneZh": "Emma 带 Lin 去楼下咖啡厅吃午饭，聊起家乡的味道。",
+   "sceneZh": "Emma 带 Lin 去楼下咖啡厅吃午饭，两人边吃边聊。",
    "lines": [
     {
      "who": "emma",
@@ -875,7 +875,7 @@
      "zh": "我来做饭"
     }
    ],
-   "sceneEn": "Emma takes Lin downstairs to the coffee shop for lunch, and they talk about the taste of home."
+   "sceneEn": "Emma takes Lin downstairs to the coffee shop for lunch, and they talk."
   },
   {
    "n": 5,
@@ -2045,8 +2045,8 @@
    "titleZh": "演示出状况",
    "titleEn": "The Demo Breaks",
    "level": "L2",
-   "sceneZh": "团队给客户演示新的登录页面，演示到一半页面卡住了。",
-   "sceneEn": "The team shows the new login page to a customer, but the page stops working in the middle.",
+   "sceneZh": "团队给客户演示新的登录页面，演示到一半出了状况。",
+   "sceneEn": "The team shows the new login page to a customer, but something goes wrong in the middle.",
    "lines": [
     {
      "who": "mark",
@@ -2269,8 +2269,8 @@
    "titleZh": "在家办公",
    "titleEn": "Working from Home",
    "level": "L2",
-   "sceneZh": "Lin 在家办公，视频会议时网络很差，画面一直卡住。",
-   "sceneEn": "Lin works from home today, and her slow internet makes the video call hard.",
+   "sceneZh": "Lin 今天在家办公，和同事们开视频会议。",
+   "sceneEn": "Lin works from home today and joins a video call with the team.",
    "lines": [
     {
      "who": "mark",
@@ -2941,8 +2941,8 @@
    "titleZh": "休假与收获",
    "titleEn": "Time Off and Lessons",
    "level": "L2",
-   "sceneZh": "Lin 向 Mark 申请休假回国，大家聊起她这几个月的变化。",
-   "sceneEn": "Lin asks Mark for time off to visit home, and the team talks about how she has changed.",
+   "sceneZh": "Lin 有件事想跟 Mark 商量，大家也聊起她这几个月的变化。",
+   "sceneEn": "Lin asks Mark for something, and the team talks about how she has changed.",
    "lines": [
     {
      "who": "lin",

@@ -1,0 +1,116 @@
+/** Feedback for dictation: tells a slip of spelling from a word that was not heard. */
+import { answerTokens } from "./answers";
+
+/** Where two spellings first and last differ, once equal ends are set aside. */
+function difference(target: string, written: string) {
+  let start = 0;
+  while (
+    start < target.length &&
+    start < written.length &&
+    target[start] === written[start]
+  )
+    start++;
+  let end = 0;
+  while (
+    end < target.length - start &&
+    end < written.length - start &&
+    target.at(-1 - end) === written.at(-1 - end)
+  )
+    end++;
+  return {
+    start,
+    wanted: target.slice(start, target.length - end),
+    typed: written.slice(start, written.length - end),
+  };
+}
+
+/** Points at one slip in a word that was clearly heard, or null when it is another word. */
+export function spellingHint(target: string, written: string): string | null {
+  const word = target.toLowerCase();
+  const typed = written.toLowerCase();
+  if (word === typed || word.length < 4 || !typed) return null;
+  const at = difference(word, typed);
+  const you = `你写的是 ${typed}，原词是 ${word}`;
+  if (at.wanted.length === 2 && at.typed === at.wanted[1] + at.wanted[0])
+    return `拼写差一点：${you}，看看 ${[...at.wanted].join(" 和 ")} 的顺序。`;
+  if (at.wanted.length === 1 && !at.typed)
+    return `拼写差一点：${you}，少了一个字母 ${at.wanted}。`;
+  if (!at.wanted && at.typed.length === 1)
+    return `拼写差一点：${you}，多了一个字母 ${at.typed}。`;
+  if (at.wanted.length === 1 && at.typed.length === 1)
+    return `拼写差一点：${you}，第 ${at.start + 1} 个字母不对。`;
+  return null;
+}
+
+/** What to fix in the typed gaps, in the order of the sentence. */
+export function checkDictation(
+  expected: string,
+  answer: string,
+): { ok: boolean; message: string } {
+  const words = answerTokens(expected);
+  const typed = answerTokens(answer);
+  if (words.join(" ") === typed.join(" "))
+    return { ok: true, message: "听写正确。" };
+  if (words.length === typed.length) {
+    if ([...words].sort().join(" ") === [...typed].sort().join(" "))
+      return { ok: false, message: "单词都听对了，检查一下填写的顺序。" };
+    const wrong = words.flatMap((word, i) =>
+      word === typed[i]
+        ? []
+        : [
+            spellingHint(word, typed[i]) ??
+              `第 ${i + 1} 个空是 ${word}，你写的是 ${typed[i]}。`,
+          ],
+    );
+    return { ok: false, message: wrong.join("") };
+  }
+  // A slip in one word must not be reported as a missing one.
+  const left = [...typed];
+  const missing = words.filter((word) => {
+    const at = left.findIndex(
+      (item) => item === word || spellingHint(word, item),
+    );
+    if (at < 0) return true;
+    left.splice(at, 1);
+    return false;
+  });
+  const counted = `一共 ${words.length} 个空，你写了 ${typed.length} 个词。`;
+  if (missing.length)
+    return { ok: false, message: `${counted}漏了 ${missing.join("、")}。` };
+  return {
+    ok: false,
+    message: left.length ? `${counted}多了 ${left.join("、")}。` : counted,
+  };
+}
+
+const PRONOUN = /^(?:it|them|him|her|me|us|you|this|that)$/;
+/** Verbs in the published examples whose particle may stand before or after the object. */
+const SEPARABLE = [
+  { verb: /^put(?:s|ting)?$/, particle: "together" },
+  { verb: /^put(?:s|ting)?$/, particle: "away" },
+  { verb: /^slow(?:s|ed|ing)?$/, particle: "down" },
+];
+
+/** Feedback for words put in an order other than the recording's. */
+export function orderFeedback(reference: string, answer: string): string {
+  const said = answerTokens(reference);
+  const built = answerTokens(answer);
+  for (const { verb, particle } of SEPARABLE) {
+    const from = said.indexOf(particle);
+    const to = built.indexOf(particle);
+    const at = said.findIndex((word) => verb.test(word));
+    if (at < 0 || from < 0 || to < 0 || from === to) continue;
+    const rest = (words: string[], skip: number) =>
+      words.filter((_, i) => i !== skip).join(" ");
+    const adjacent = Math.min(from, to) === at + 1;
+    const object = (from < to ? built : said).slice(at + 1, Math.max(from, to));
+    if (
+      rest(said, from) === rest(built, to) &&
+      adjacent &&
+      object.length > 0 &&
+      !PRONOUN.test(object[0])
+    )
+      return `${said[at]} … ${particle} 这样排，英语里也说得通。这题要照原音还原，再听一遍，看 ${particle} 放在哪里。`;
+  }
+  return "单词都用上了，顺序和原音不同。这题要照原音还原，再听一遍对照。";
+}

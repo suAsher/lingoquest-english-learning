@@ -111,8 +111,7 @@ Page({
   },
   reveal() {
     const { item, answer } = this.data;
-    const route = item.phase === "recall" ? item.swapRoute : item.route;
-    this.setData({ reveal: true, check: (route && core.checkRoute(route, answer)) || "" });
+    this.setData({ reveal: true, check: core.checkScene(item, item.phase === "recall", answer) || "" });
   },
   retryAnswer() {
     this.setData({ reveal: false, check: "" });

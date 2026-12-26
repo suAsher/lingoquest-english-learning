@@ -11,6 +11,7 @@ import {
   isPersonalQuestion,
   keywordCoverage,
 } from "./answers";
+import { orderFeedback } from "./spelling";
 import type { ListenEpisode, ListenEpisodeExtra, ListenReview } from "./types";
 
 type Source = "typed" | "transcript";
@@ -306,12 +307,16 @@ export function PatternStep({
             sentence={pattern.examples[0].en}
             seed={seed + index}
             disabled={result !== null}
-            onSubmit={(correct) => {
+            onSubmit={(correct, text) => {
               record(correct, pattern.examples[0].zh);
               setResult(
                 <>
                   <p role="status">
-                    {correct ? "排对了。" : "顺序不对，看看参考："}
+                    {correct
+                      ? "排对了。"
+                      : text
+                        ? orderFeedback(pattern.examples[0].en, text)
+                        : "没关系，对照参考再听一遍。"}
                   </p>
                   {reference(
                     pattern.examples[0].en,

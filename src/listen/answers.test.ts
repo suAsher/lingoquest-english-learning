@@ -294,4 +294,50 @@ describe("checkPattern", () => {
     }
     expect(checked).toBe(990);
   });
+  it("asks who acts when the learner hands the action to somebody else", () => {
+    const tom = translate(
+      "I was wondering if you could ask Tom to join the call on Thursday.",
+    );
+    expect(tom.outcome).toBe("self");
+    expect(tom.message).toContain("让 Tom 去做");
+    expect(
+      translate(
+        "I was wondering if you and Ana could join the call on Thursday.",
+      ).message,
+    ).toContain("多了 Ana");
+    expect(
+      translate("I was wondering if you could cancel the call on Thursday.")
+        .message,
+    ).toContain("join");
+    const plain = translate(
+      "I was wondering if you could join us for Thursday’s conference call.",
+    );
+    expect(plain.message).not.toMatch(/多了|让/);
+  });
+  it("compares how many more are asked for, not the words for it", () => {
+    const view = ["from", "my", "point", "of", "view"];
+    const one = "From my point of view, we need one more tester.";
+    const check = (text: string) =>
+      checkPattern("translate", view, one, `From my point of view, ${text}`);
+    expect(check("we need three more testers.")).toEqual({
+      outcome: "wrong",
+      message: "数量变了。参考是再要 one，你写的是再要 three。",
+    });
+    for (const same of [
+      "we need another tester.",
+      "we need an extra tester.",
+      "we need 1 more tester.",
+    ])
+      expect(check(same).message, same).not.toMatch(/one|more|数量/);
+    expect(check("we no longer need another tester.").outcome).toBe("wrong");
+    const weeks = "To sum up, we need two more weeks.";
+    expect(
+      checkPattern(
+        "translate",
+        ["to", "sum", "up"],
+        weeks,
+        "To sum up, we need another 2 weeks.",
+      ).message,
+    ).not.toMatch(/two|数量|核对/);
+  });
 });

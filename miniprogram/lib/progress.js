@@ -65,7 +65,8 @@ function apply(progress, ops) {
       else if (op.t === "answer") next.vocab = core.answer(state, op.rank, op.correct, op.day);
       else if (op.t === "placement") next.vocab = core.recordPlacement(state, op.result);
       else if (op.t === "book") {
-        next.vocab = state.book.includes(op.rank) === op.value ? state : core.toggleBook(state, op.rank, op.day);
+        if (op.value) next.vocab = core.saveToBook(state, op.rank, op.as, op.day);
+        else next.vocab = state.book.includes(op.rank) ? core.toggleBook(state, op.rank, op.day) : state;
         if (!op.value && next.listen) next.listen = core.removeWordReviews(next.listen, op.rank);
       } else throw new Error("请升级小程序后同步学习记录。");
     }
@@ -144,7 +145,9 @@ function fingerprint(progress, ops) {
     if (op.t === "listen") changed[op.event.id] = progress.listen && progress.listen.episodes[op.event.id];
     else if (op.t === "reader") changed["reader." + op.event.id] = progress.reader && progress.reader.passages[op.event.id];
     else if (op.t === "starter") changed.starter = progress.starter;
-    else if (op.t === "book") changed["book." + op.rank] = progress.vocab && progress.vocab.book.includes(op.rank);
+    else if (op.t === "book") changed["book." + op.rank] = op.as && progress.vocab
+      ? core.isSavedAs(progress.vocab, op.rank, op.as)
+      : progress.vocab && progress.vocab.book.includes(op.rank);
     else if (op.t === "placement") changed.placements = progress.vocab && progress.vocab.placements;
     else changed[op.rank] = progress.vocab && progress.vocab.cards[op.rank];
   }

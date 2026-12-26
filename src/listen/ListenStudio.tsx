@@ -17,7 +17,8 @@ import PronunciationPractice from "../pronunciation/PronunciationPractice";
 import { findPassage } from "../reader/content";
 import DiscussStep from "./DiscussStep";
 import { discussionFor } from "./discuss";
-import { phraseTokens } from "./phrases";
+import { lineMeanings, savedWord, type Meaning } from "./senses";
+import { spellingHint } from "./spelling";
 import { scenes } from "../study/starter";
 import { tokenize } from "../reader/text";
 import {
@@ -25,6 +26,8 @@ import {
   createVocabState,
   MAX_BOOK,
   shuffled,
+  isSavedAs,
+  saveToBook,
   toggleBook,
 } from "../vocab/engine";
 import { loadLookup } from "../vocab/lookup";
@@ -850,6 +853,7 @@ function EpisodeView({
 
       {review?.kind === "word" && (
         <WordReview
+          id={id}
           episode={episode}
           review={review}
           onLine={(index) => void play([index])}
@@ -861,6 +865,7 @@ function EpisodeView({
       )}
       {step === "study" && !review && (
         <StudyStep
+          id={id}
           reviews={queue}
           episode={episode}
           nameOf={nameOf}
@@ -870,7 +875,7 @@ function EpisodeView({
           onPlay={(indexes) => void play(indexes)}
           onStop={stop}
           onAid={(aid) => dispatch({ type: "aid", id, aid })}
-          onStar={(word, line) => {
+          onStar={(word, line, meaning) => {
             const index = word.rank;
             const book = progress.vocab?.book ?? [];
             if (!book.includes(index) && book.length >= MAX_BOOK) {
@@ -879,10 +884,10 @@ function EpisodeView({
             }
             const due = addDays(localDate(), 1);
             void update((latest) => {
-              const vocab = toggleBook(
-                latest.vocab ?? createVocabState(),
-                index,
-              );
+              const before = latest.vocab ?? createVocabState();
+              const vocab = isSavedAs(before, index, meaning)
+                ? toggleBook(before, index)
+                : saveToBook(before, index, meaning);
               const listen = vocab.book.includes(index)
                 ? applyListenEvent(latest.listen, {
                     type: "review",
@@ -890,7 +895,7 @@ function EpisodeView({
                     id,
                     index,
                     line,
-                    label: word.word,
+                    label: meaning?.term ?? word.word,
                     due,
                   })
                 : removeWordReviews(latest.listen, index);
@@ -1356,6 +1361,7 @@ function BlindStep({
 }
 
 function StudyStep({
+  id,
   reviews,
   episode,
   nameOf,
@@ -1368,6 +1374,7 @@ function StudyStep({
   onStar,
   onNext,
 }: {
+  id: string;
   episode: ListenEpisode;
   reviews: ListenReview[];
   nameOf: (who: string) => string;
@@ -1377,15 +1384,15 @@ function StudyStep({
   onPlay: (indexes: number[]) => void;
   onStop: () => void;
   onAid: (aid: "reveal" | "lookup") => void;
-  onStar: (word: VocabWord, line: number) => void;
+  onStar: (word: VocabWord, line: number, meaning: Meaning | null) => void;
   onNext: () => void;
 }) {
   const [shown, setShown] = useState<Set<number>>(new Set());
   const [translated, setTranslated] = useState<Set<number>>(new Set());
   const [selection, setPick] = useState<{
     line: number;
-    text: string;
-    gloss: string | null;
+    /** The tapped token of that line. */
+    at: number;
     token: string;
   } | null>(null);
   const english = useSupport() === "en";
@@ -1394,10 +1401,32 @@ function StudyStep({
     ((text: string) => VocabWord | null) | null
   >(null);
   const [lookupFailed, setLookupFailed] = useState(false);
-  const pick = selection && {
-    ...selection,
-    word: lookup?.(selection.token) ?? null,
+  const meanings = useMemo(
+    () =>
+      episode.lines.map((line) => lineMeanings(id, line.en, episode.glossary)),
+    [id, episode],
+  );
+  const opened = (selection: { line: number; at: number; token: string }) => {
+    const meaning = meanings[selection.line].get(selection.at) ?? null;
+    const word =
+      lookup &&
+      savedWord(
+        episode.lines[selection.line].en,
+        meanings[selection.line],
+        selection.at,
+        lookup,
+      );
+    return {
+      ...selection,
+      meaning,
+      word,
+      text: meaning?.term ?? selection.token,
+      starred: Boolean(
+        word && isSavedAs(progress.vocab ?? undefined, word.rank, meaning),
+      ),
+    };
   };
+  const pick = selection && opened(selection);
   useEffect(() => {
     let active = true;
     void loadLookup()
@@ -1453,14 +1482,13 @@ function StudyStep({
         </div>
         <ol className="listen-lines">
           {episode.lines.map((line, index) => {
-            const phrases = phraseTokens(line.en, episode.glossary);
             const tokens = tokenize(line.en);
             const parts: React.ReactNode[] = [];
             let cursor = 0;
             tokens.forEach((token, ti) => {
               if (token.start > cursor)
                 parts.push(line.en.slice(cursor, token.start));
-              const phrase = phrases.get(ti);
+              const phrase = meanings[index].get(ti);
               parts.push(
                 <button
                   type="button"
@@ -1471,8 +1499,7 @@ function StudyStep({
                     setSheetZh(false);
                     setPick({
                       line: index,
-                      text: phrase ? phrase.term : token.text,
-                      gloss: phrase ? phrase.zh : null,
+                      at: ti,
                       token: token.text,
                     });
                   }}
@@ -1548,7 +1575,7 @@ function StudyStep({
                     : `原形 ${pick.word.word}`}
                 </small>
               )}
-            {english && pick.word?.def && !pick.gloss && !sheetZh ? (
+            {english && pick.word?.def && !pick.meaning && !sheetZh ? (
               <>
                 <span lang="en">{pick.word.def}</span>
                 <button
@@ -1561,7 +1588,7 @@ function StudyStep({
               </>
             ) : (
               <span>
-                {pick.gloss ??
+                {pick.meaning?.zh ??
                   pick.word?.zh ??
                   (lookupFailed
                     ? "词表加载失败，请联网后重新进入精听。"
@@ -1571,7 +1598,7 @@ function StudyStep({
               </span>
             )}
             {pick.word &&
-              progress.vocab?.book.includes(pick.word.rank) &&
+              pick.starred &&
               reviews.some(
                 (item) =>
                   item.kind === "word" && item.index === pick.word?.rank,
@@ -1582,23 +1609,15 @@ function StudyStep({
               <button
                 type="button"
                 className="lq-secondary"
-                aria-pressed={(progress.vocab?.book ?? []).includes(
-                  pick.word.rank,
-                )}
-                onClick={() => onStar(pick.word!, pick.line)}
+                aria-pressed={pick.starred}
+                onClick={() => onStar(pick.word!, pick.line, pick.meaning)}
               >
                 <Star
                   size={15}
                   aria-hidden="true"
-                  fill={
-                    (progress.vocab?.book ?? []).includes(pick.word.rank)
-                      ? "currentColor"
-                      : "none"
-                  }
+                  fill={pick.starred ? "currentColor" : "none"}
                 />
-                {(progress.vocab?.book ?? []).includes(pick.word.rank)
-                  ? "已在生词本"
-                  : "加入生词本"}
+                {pick.starred ? "已在生词本" : "加入生词本"}
               </button>
             )}
             <button
@@ -1733,7 +1752,18 @@ function DictationStep({
           {item.blanks
             .flatMap((word, i) => (correct(word) ? [] : [i + 1]))
             .join("、")}{" "}
-          个空还不对。试试慢速重听，这句已加入明天的练习。
+          个空还不对。
+          {item.blanks.map(
+            (word) =>
+              !correct(word) && spellingHint(clean(word), clean(values[word])),
+          )}
+          {item.blanks.every(
+            (word) =>
+              correct(word) || spellingHint(clean(word), clean(values[word])),
+          )
+            ? "改好再检查，"
+            : "试试慢速重听，"}
+          这句已加入明天的练习。
         </p>
       )}
       <div className="lq-actions">

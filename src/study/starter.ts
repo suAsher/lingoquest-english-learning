@@ -6,7 +6,7 @@ import {
 import { lineAudioUrl } from "../listen/catalog";
 import { findPassage } from "../reader/content";
 import { addDays } from "../vocab/engine";
-import type { Route } from "./directions";
+import type { Deadline, Route } from "./directions";
 
 export interface Scene {
   id: string;
@@ -31,6 +31,8 @@ export interface Scene {
   /** Directions with one right order, for the answer and for the swapped role. */
   route?: Route;
   swapRoute?: Route;
+  /** A promise in the swapped role that must keep its deadline. */
+  swapPromise?: Deadline;
 }
 
 // References are checked against the published media and vocabulary in starter.test.ts.
@@ -86,6 +88,7 @@ export const scenes: Scene[] = [
     rank: 2559,
     meaning: "工作范围",
     question: "同事担心进度，想先弄清什么？",
+    swapPromise: { verb: "confirm", by: "friday" },
     options: ["谁订酒店", "谁负责付款", "项目范围是否已确定"],
     answer: 2,
     cue: "客户希望三月上线。你担心工期，想先确认工作范围。",

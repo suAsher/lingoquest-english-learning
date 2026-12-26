@@ -79,6 +79,11 @@ export interface PlacementResult {
   startRank: number;
 }
 
+export interface SavedAs {
+  term: string;
+  zh: string;
+}
+
 export interface VocabState {
   /** Word-list revision the ranks refer to. */
   list: "ngsl-1.2";
@@ -90,6 +95,8 @@ export interface VocabState {
   book: number[];
   /** One-off checks for words saved from vocabulary. Episode stars use their original audio. */
   bookDue?: Record<string, string>;
+  /** The phrase or meaning a word was saved for in an episode: "hold up", not "hold". */
+  bookAs?: Record<string, SavedAs>;
   placements: PlacementResult[];
 }
 

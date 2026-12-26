@@ -610,51 +610,62 @@ function WordBrowser({
         </p>
       ) : (
         <ul className="vocab-list">
-          {shown.map((word) => (
-            <li key={word.rank}>
-              <button
-                type="button"
-                className="vocab-icon"
-                aria-label={`听 ${word.word}`}
-                onClick={() => playWord(word, notify)}
-              >
-                <Volume2 size={16} aria-hidden="true" />
-              </button>
-              <span className="vocab-list-word">
-                <strong lang="en">{word.word}</strong>
-                <small lang="en">/{word.ipa}/</small>
-              </span>
-              <span className="vocab-list-zh">
-                {support === "en" && word.def ? (
-                  <span lang="en">{word.def}</span>
-                ) : (
-                  word.zh
-                )}
-              </span>
-              <small className="vocab-list-status">
-                {cardStatus(state.cards[word.rank])}
-              </small>
-              <button
-                type="button"
-                className="vocab-star"
-                aria-pressed={state.book.includes(word.rank)}
-                aria-label={
-                  state.book.includes(word.rank)
-                    ? `把 ${word.word} 移出生词本`
-                    : `把 ${word.word} 加入生词本`
-                }
-                onClick={() => onStar(word.rank)}
-              >
-                <Star
-                  size={16}
-                  aria-hidden="true"
-                  fill={
-                    state.book.includes(word.rank) ? "currentColor" : "none"
+          {shown.map((word) => {
+            // A phrase saved from an episode keeps the meaning it had there.
+            const as =
+              filter === "book" && !query
+                ? state.bookAs?.[word.rank]
+                : undefined;
+            return (
+              <li key={word.rank}>
+                <button
+                  type="button"
+                  className="vocab-icon"
+                  aria-label={`听 ${word.word}`}
+                  onClick={() => playWord(word, notify)}
+                >
+                  <Volume2 size={16} aria-hidden="true" />
+                </button>
+                <span className="vocab-list-word">
+                  <strong lang="en">{as?.term ?? word.word}</strong>
+                  <small lang="en">
+                    {as ? `单词 ${word.word}` : `/${word.ipa}/`}
+                  </small>
+                </span>
+                <span className="vocab-list-zh">
+                  {as ? (
+                    as.zh
+                  ) : support === "en" && word.def ? (
+                    <span lang="en">{word.def}</span>
+                  ) : (
+                    word.zh
+                  )}
+                </span>
+                <small className="vocab-list-status">
+                  {cardStatus(state.cards[word.rank])}
+                </small>
+                <button
+                  type="button"
+                  className="vocab-star"
+                  aria-pressed={state.book.includes(word.rank)}
+                  aria-label={
+                    state.book.includes(word.rank)
+                      ? `把 ${word.word} 移出生词本`
+                      : `把 ${word.word} 加入生词本`
                   }
-                />
-              </button>
-            </li>
-          ))}
+                  onClick={() => onStar(word.rank)}
+                >
+                  <Star
+                    size={16}
+                    aria-hidden="true"
+                    fill={
+                      state.book.includes(word.rank) ? "currentColor" : "none"
+                    }
+                  />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
       {pages > 1 && (

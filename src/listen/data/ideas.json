@@ -1592,7 +1592,7 @@
       "titleZh": "买车还是坐公交",
       "titleEn": "Car or Bus?",
       "level": "L3",
-      "sceneZh": "公交车又晚点了，汤姆气呼呼地说想买车，佐伊和阿尔琼跟他算了一笔账。",
+      "sceneZh": "汤姆气呼呼地说想买车，佐伊和阿尔琼跟他算了一笔账。",
       "lines": [
         {
           "who": "tom",
@@ -1808,7 +1808,7 @@
           "zh": "堵塞的"
         }
       ],
-      "sceneEn": "The bus is late again, and an annoyed Tom says he wants to buy a car. Zoe and Arjun help him think through the costs."
+      "sceneEn": "An annoyed Tom says he wants to buy a car. Zoe and Arjun help him think through the costs."
     },
     {
       "n": 9,

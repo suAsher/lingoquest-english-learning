@@ -125,8 +125,11 @@ Page({
   },
   go(e) {
     audio.stop();
-    this.setData({ failedLine: -1, retry: null });
-    this.dispatch({ type: "step", step: e.currentTarget.dataset.step });
+    const { step } = e.currentTarget.dataset;
+    // Looking something up in the text does not widen the set of questions being corrected.
+    const correcting = this.data.retry && !this.data.submitted && ["read", "questions"].includes(step);
+    this.setData({ failedLine: -1, ...(correcting ? {} : { retry: null }) });
+    this.dispatch({ type: "step", step });
     scrollToStart();
   },
   play(e) {
@@ -176,6 +179,7 @@ Page({
     this.setData({
       step: "questions",
       retry: wrong,
+      retryCount: wrong.filter(Boolean).length,
       choices: choices.map((choice, i) => (wrong[i] ? -1 : choice)),
       submitted: false,
       canSubmit: false,

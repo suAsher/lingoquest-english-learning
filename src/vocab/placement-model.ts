@@ -130,19 +130,36 @@ export interface PlacementDraft {
 
 /** Only the reading half is answered. Listening is untested, not failed. */
 export const readingOnly = (draft: PlacementDraft) =>
-  draft.order === "text" && !draft.sound.length && !draft.audio;
+  draft.order === "text" && !draft.audio;
+
+export const placementTextAnswered = (
+  draft: Pick<PlacementDraft, "sight" | "sentences">,
+) => draft.sight.length + draft.sentences.length;
+
+/** Puts listening off in a test already under way. Its answers so far are kept for later. */
+export function switchToText(draft: PlacementDraft): PlacementDraft | null {
+  if (draft.phase !== "sound" && draft.phase !== "listening") return null;
+  return loadDraftAnswers({
+    ...draft,
+    order: "text",
+    audio: undefined,
+    built: [],
+  });
+}
 
 /** How the entry to the level test should describe a saved draft. */
 export function placementLabel(draft: PlacementDraft | null): string {
   if (!draft) return `选做定级 · ${placementTotal} 题约 8 分钟，可先做文字题`;
   const answered = draftAnswered(draft);
-  if (draft.order === "text" && answered === placementTextTotal)
-    return draft.audio
-      ? `补测听力 · ${placementTotal - placementTextTotal} 题`
-      : "查看文字部分的结果";
+  const text = placementTextAnswered(draft);
   if (answered === placementTotal) return "查看定级结果";
-  const total = readingOnly(draft) ? placementTextTotal : placementTotal;
-  return `继续定级 · ${answered}/${total}`;
+  if (draft.order === "text" && text === placementTextTotal)
+    return draft.audio
+      ? `补测听力 · ${placementTotal - answered} 题`
+      : "查看文字部分的结果";
+  return readingOnly(draft)
+    ? `继续定级 · ${text}/${placementTextTotal}`
+    : `继续定级 · ${answered}/${placementTotal}`;
 }
 
 export const draftAnswered = (draft: PlacementDraft) =>
@@ -178,13 +195,18 @@ export function loadDraftAnswers(value: unknown): PlacementDraft | null {
       )
     )
       return null;
-    if (phase !== "result" && answers.length) return null;
+    // Listening answered before switching to the reading half waits for its turn.
+    const early =
+      raw.order === "text" &&
+      (name === "sound" ||
+        (name === "listening" && raw.sound.length === lengths.sound));
+    if (phase !== "result" && answers.length && !early) return null;
     if (phase === "result" && answers.length < lengths[name]) {
       // The reading half ends in its own result until listening is chosen.
-      const waits =
-        raw.order === "text" && name === "sound" && !answers.length && !audio;
-      if (waits)
-        return raw.listening?.length || raw.built?.length
+      const listens = name === "sound" || name === "listening";
+      if (raw.order === "text" && listens && !audio)
+        return raw.built?.length ||
+          (raw.listening?.length && raw.sound.length < lengths.sound)
           ? null
           : textResult(raw);
       phase = name;
@@ -219,15 +241,17 @@ export function loadDraftAnswers(value: unknown): PlacementDraft | null {
 
 const textResult = ({
   seed,
+  sound,
   sight,
+  listening,
   sentences,
 }: PlacementDraft): PlacementDraft => ({
   seed,
   phase: "result",
   index: 0,
-  sound: [],
+  sound,
   sight,
-  listening: [],
+  listening,
   sentences,
   built: [],
   order: "text",

@@ -194,6 +194,19 @@ test(
     );
     await shot("listen-word");
     await tap(".toggle", "关闭");
+    // Either word of a phrase opens it, and saving one marks both.
+    await tap(".en text", "worry");
+    await until(async () => (await data()).selection?.word, "短语没有查到释义");
+    assert.equal((await data()).selection.definition, "别担心");
+    await tap("button", "收藏，明天重听原句");
+    await tap(".toggle", "关闭");
+    await tap(".en text", "Don't");
+    await until(
+      async () => (await data()).selection?.starred,
+      "同一短语的另一个词没有显示已收藏",
+    );
+    await shot("listen-phrase");
+    await tap(".toggle", "关闭");
     await tap("button", "听懂了，完成这一集");
     await has("step", "summary");
     await noError();
@@ -239,6 +252,12 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
   await shot("reader-mistake");
   const [first] = passage.questions;
   await tap(".option", first.options[first.answer]);
+  // Looking something up in the text keeps the single question.
+  await tap("button", "回到原文");
+  await find("button", "回到错题 · 1 题");
+  await shot("reader-back-to-mistake");
+  await tap("button", "回到错题 · 1 题");
+  await has("canSubmit", true);
   await tap("button", "核对答案");
   await tap("button", "看小结");
   await has("mistakes", 0);
@@ -297,6 +316,33 @@ test("我的：连接检查通过，协议能打开", async () => {
     );
   }
   await shot("privacy");
+});
+
+test("复测：生词本显示短语，进行中的定级能改做文字题", async () => {
+  await openTab("me");
+  await tap("button", "生词本");
+  await onPage("vocab");
+  await until(async () => (await data()).bookRows, "没有打开生词本");
+  assert.deepEqual(
+    (await data()).bookRows.map((row) => [row.word, row.zh, row.base]),
+    [["Don't worry", "别担心", "worry"]],
+  );
+  await shot("word-book");
+  await openTab("today");
+  await tap(".extra", "定级");
+  await onPage("vocab");
+  await tap("button", "开始完整测试");
+  await find("button", "现在不方便听");
+  await shot("placement-sound");
+  await tap("button", "现在不方便听");
+  await until(
+    async () => (await data()).placement?.phase === "sight",
+    "没有换到文字题",
+  );
+  assert.equal((await data()).placement.total, 30);
+  await shot("placement-text");
+  await tap(".pause", "暂停测试");
+  await noError();
 });
 
 test("账号：注册后带入游客进度，退出后回到游客", async () => {

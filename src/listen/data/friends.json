@@ -657,10 +657,10 @@
   },
   {
    "n": 4,
-   "titleZh": "天气变了",
-   "titleEn": "The Weather Changes",
+   "titleZh": "山路上",
+   "titleEn": "On the Mountain Road",
    "level": "L1",
-   "sceneZh": "周六在山路上，天色突然暗了下来。",
+   "sceneZh": "周六，大家在山路上徒步，Nora 发现情况有点不对。",
    "lines": [
     {
      "who": "yan",
@@ -857,7 +857,7 @@
      "zh": "别担心"
     }
    ],
-   "sceneEn": "On Saturday on the mountain road, the sky suddenly gets dark."
+   "sceneEn": "On Saturday the friends are walking in the mountains when Nora notices something."
   },
   {
    "n": 5,
@@ -1752,11 +1752,11 @@
   },
   {
    "n": 9,
-   "titleZh": "Nora 的第一次画展",
-   "titleEn": "Nora's First Art Show",
+   "titleZh": "Nora 的画展",
+   "titleEn": "Nora's Art Show",
    "level": "L2",
-   "sceneZh": "周六下午，Nora 的第一次小型画展马上开幕，朋友们都来支持她。",
-   "sceneEn": "On Saturday afternoon, Nora's first small art show is about to open, and her friends come to support her.",
+   "sceneZh": "周六下午，朋友们来给 Nora 加油，她却说自己不太舒服。",
+   "sceneEn": "On Saturday afternoon, the friends come to support Nora, but she does not feel well.",
    "lines": [
     {
      "who": "nora",
@@ -2217,8 +2217,8 @@
    "titleZh": "一条群消息",
    "titleEn": "A Joke That Hurt",
    "level": "L2",
-   "sceneZh": "周三晚上，Ben 在群里的一句玩笑让 Mia 很不开心，朋友们想办法解决。",
-   "sceneEn": "On Wednesday evening, a joke in the group chat upsets Mia, and her friends try to fix it.",
+   "sceneZh": "周三晚上，Mia 很不开心，朋友们想办法解决。",
+   "sceneEn": "On Wednesday evening Mia is upset, and her friends try to fix it.",
    "lines": [
     {
      "who": "nora",
@@ -2447,8 +2447,8 @@
    "titleZh": "新成员 Leo",
    "titleEn": "The New Member",
    "level": "L2",
-   "sceneZh": "周六早上，一位叫 Leo 的新成员第一次来，他很害羞，Yan 主动照顾他。",
-   "sceneEn": "On Saturday morning, a shy new member named Leo comes for the first time, and Yan looks after him.",
+   "sceneZh": "周六早上，一位叫 Leo 的新成员第一次来参加活动。",
+   "sceneEn": "On Saturday morning, a new member named Leo comes for the first time.",
    "lines": [
     {
      "who": "mia",
@@ -2677,8 +2677,8 @@
    "titleZh": "Yan 的祝酒词",
    "titleEn": "Yan's Toast",
    "level": "L2",
-   "sceneZh": "周五晚上，小组庆祝成立一周年，Mia 请 Yan 用英语说几句祝酒词。",
-   "sceneEn": "On Friday evening, the group celebrates its first birthday, and Mia asks Yan to give a short toast in English.",
+   "sceneZh": "周五晚上，小组聚在一起庆祝，Mia 请 Yan 用英语说几句祝酒词。",
+   "sceneEn": "On Friday evening the group is celebrating, and Mia asks Yan to give a short toast in English.",
    "lines": [
     {
      "who": "mia",

@@ -223,7 +223,9 @@ Page({
       const episode = this.wordReviews.find((item) => item.index === rank);
       const due = this.vocab.bookDue && this.vocab.bookDue[rank];
       const reminder = episode ? "原句重听 · " + episode.due : due ? "词汇复习 · " + due : "";
-      return { rank, word, zh, reminder };
+      // A phrase saved from an episode keeps the meaning it had there.
+      const as = this.vocab.bookAs && this.vocab.bookAs[rank];
+      return { rank, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word ? word : "", reminder };
     });
     this.setData({ bookRows });
   },

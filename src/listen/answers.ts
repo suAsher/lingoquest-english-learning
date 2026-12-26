@@ -154,7 +154,65 @@ const FUNCTION_WORDS = list(
   "a an the this that these those i you he she it we they me him her us them my your our their its to of in on at for with from by and or but if so is am are was were be been do does did have has had will would can could should just really very there here some any not",
 );
 
-const plain = (word: string) => word.replace(/'s$|'$/, "");
+const DIGITS = [
+  "zero one two three four five six seven eight nine ten eleven twelve",
+].flatMap((words) => words.split(" "));
+/** "3" and "three" are the same number. */
+const plain = (word: string) =>
+  /^\d+$/.test(word)
+    ? (DIGITS[Number(word)] ?? word)
+    : word.replace(/'s$|'$/, "");
+
+/** How many more are asked for: "one more tester", "another tester" and "an extra tester" agree. */
+function amountMore(words: string[]): string | null {
+  const value = (word: string | undefined) => {
+    const base = plain(word ?? "");
+    return base === "a" || base === "an"
+      ? "one"
+      : base === "one" || NUMBERS.has(base) || /^\d+$/.test(base)
+        ? base
+        : null;
+  };
+  for (const [i, word] of words.entries()) {
+    if (word === "another") return value(words[i + 1]) ?? "one";
+    if (word === "more" && value(words[i - 1])) return value(words[i - 1]);
+    if (word === "extra" || word === "additional")
+      return value(words[i - 1]) ?? value(words[i + 1]);
+  }
+  return null;
+}
+const MORE = list("one more another extra additional");
+
+const NAME = /\b[A-Z][a-z]+\b/g;
+const NOT_NAMES =
+  /^(?:I|Mr|Mrs|Ms|Dr|English|Chinese|January|February|March|April|May|June|July|August|September|October|November|December|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?)$/;
+/** People named inside a sentence. A capital at its start proves nothing. */
+const namesIn = (text: string) =>
+  [...text.matchAll(NAME)]
+    .filter(
+      ({ 0: word, index }) =>
+        !NOT_NAMES.test(word) && !/(?:^|[.!?]\s*)$/.test(text.slice(0, index)),
+    )
+    .map(([word]) => word);
+/** "ask Tom to join" hands the action to somebody else. */
+const HAND_OVER =
+  /\b(?:ask|tell|get|want|invite|remind)(?:s|ed|ing)?\s+(?!me\b|us\b)(\w+)\s+to\s+\w+/i;
+
+/** A question about who acts, when that seems to have changed. */
+function whoActs(reference: string, answer: string): string | null {
+  const known = new Set(namesIn(reference));
+  const added = namesIn(answer).find((name) => !known.has(name));
+  const asked = !HAND_OVER.test(reference) && HAND_OVER.exec(answer)?.[1];
+  if (asked) return `你写的是让 ${asked} 去做。原来的意思是谁来做这件事？`;
+  if (added)
+    return `你的句子里多了 ${added}，参考里没有提到。这件事原来是谁来做？`;
+  const missing = [...known].find(
+    (name) =>
+      !namesIn(answer).includes(name) &&
+      !new RegExp(`\\b${name}\\b`, "i").test(answer),
+  );
+  return missing ? `参考里提到了 ${missing}，你的句子里说清是谁了吗？` : null;
+}
 function factOf(word: string, group: number): string | null {
   const base = plain(word);
   if (FACTS[group].has(base)) return base;
@@ -236,16 +294,31 @@ export function checkPattern(
         message: `还没说出 ${missing.map(capital).join("、")}。`,
       };
   }
+  const wantedMore = amountMore(expected);
+  const writtenMore = amountMore(given);
+  if (wantedMore && writtenMore && wantedMore !== writtenMore)
+    return {
+      outcome: kind === "translate" ? "wrong" : "self",
+      message: `数量变了。参考是再要 ${wantedMore}，你写的是再要 ${writtenMore}。`,
+    };
+  const who = whoActs(reference, answer);
   if (kind === "situation")
     return {
       outcome: "self",
-      message: "句型用上了。意思说完整了吗，符合这个情境吗？",
+      message: who
+        ? `句型用上了。${who}`
+        : "句型用上了。意思说完整了吗，符合这个情境吗？",
     };
+  if (who) return { outcome: "self", message: `和例句说法不同。${who}` };
+  const sameAmount = wantedMore !== null && wantedMore === writtenMore;
   const words = new Set(given.map(plain));
   const absent = [
     ...new Set(
       expected.filter(
-        (word) => !FUNCTION_WORDS.has(word) && !words.has(plain(word)),
+        (word) =>
+          !FUNCTION_WORDS.has(word) &&
+          !words.has(plain(word)) &&
+          !(sameAmount && MORE.has(word)),
       ),
     ),
   ];
@@ -253,6 +326,6 @@ export function checkPattern(
     outcome: "self",
     message: absent.length
       ? `和例句说法不同。例句还用了 ${absent.slice(0, 4).join("、")}，你的句子也说清这层意思了吗？`
-      : "和例句说法不同，关键信息都在。意思一样吗？",
+      : "和例句说法不同，但用词都对得上。再看看是谁做、做什么，意思一样吗？",
   };
 }

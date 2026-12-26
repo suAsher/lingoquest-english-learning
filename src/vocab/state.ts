@@ -7,6 +7,7 @@ import {
 } from "./engine";
 import type {
   PlacementResult,
+  SavedAs,
   VocabCard,
   VocabDayLog,
   VocabState,
@@ -104,6 +105,15 @@ function parsePlacement(value: unknown): PlacementResult {
   };
 }
 
+function parseSavedAs(value: unknown): SavedAs {
+  const raw = object(value);
+  const text = (input: unknown) => {
+    if (typeof input !== "string" || !input.trim() || input.length > 80) fail();
+    return input;
+  };
+  return { term: text(raw.term), zh: text(raw.zh) };
+}
+
 export function parseVocabState(value: unknown): VocabState {
   const raw = object(value);
   if (raw.list !== "ngsl-1.2") fail();
@@ -124,6 +134,10 @@ export function parseVocabState(value: unknown): VocabState {
     raw.bookDue === undefined ? {} : object(raw.bookDue),
   );
   if (bookDue.length > book.length) fail();
+  const bookAs = Object.entries(
+    raw.bookAs === undefined ? {} : object(raw.bookAs),
+  );
+  if (bookAs.length > book.length) fail();
   return {
     list: "ngsl-1.2",
     startRank: rank(raw.startRank),
@@ -141,6 +155,17 @@ export function parseVocabState(value: unknown): VocabState {
               const id = rank(key);
               if (!book.includes(id) || String(id) !== key) fail();
               return [key, day(value)];
+            }),
+          ),
+        }
+      : {}),
+    ...(bookAs.length
+      ? {
+          bookAs: Object.fromEntries(
+            bookAs.map(([key, value]) => {
+              const id = rank(key);
+              if (!book.includes(id) || String(id) !== key) fail();
+              return [key, parseSavedAs(value)];
             }),
           ),
         }

@@ -35,7 +35,7 @@
    "titleZh": "机场值机",
    "titleEn": "Check-in",
    "level": "L1",
-   "sceneZh": "梅第一次一个人出国，在机场柜台办理登机手续。",
+   "sceneZh": "梅在机场柜台办理登机手续。",
    "lines": [
     {
      "who": "tom",
@@ -236,7 +236,7 @@
      "zh": "明白了"
     }
    ],
-   "sceneEn": "Mei is travelling abroad alone for the first time and checks in at the airport desk."
+   "sceneEn": "Mei checks in at the airport desk."
   },
   {
    "n": 2,
@@ -457,7 +457,7 @@
    "titleZh": "有点迷路",
    "titleEn": "A Little Lost",
    "level": "L1",
-   "sceneZh": "梅拿着地图找老城，却越走越迷糊，遇到了另一位游客。",
+   "sceneZh": "梅拿着地图走在街上，遇到了另一位游客。",
    "lines": [
     {
      "who": "mei",
@@ -659,7 +659,7 @@
      "zh": "顺便说一下"
     }
    ],
-   "sceneEn": "Mei looks for the old town with a map but gets more and more lost, and meets another visitor."
+   "sceneEn": "Mei is walking with a map when she meets another visitor."
   },
   {
    "n": 4,
@@ -1105,10 +1105,10 @@
   },
   {
    "n": 6,
-   "titleZh": "买票与晚点",
-   "titleEn": "Tickets and a Delay",
+   "titleZh": "买票去海边",
+   "titleEn": "Tickets to the Coast",
    "level": "L2",
-   "sceneZh": "梅和莉娜在售票窗口买去海边的车票，却听说火车晚点了。",
+   "sceneZh": "梅和莉娜在售票窗口买去海边的车票，却遇到了一点麻烦。",
    "lines": [
     {
      "who": "mei",
@@ -1328,7 +1328,7 @@
      "zh": "游览；观光"
     }
    ],
-   "sceneEn": "Mei and Lena buy tickets to the beach at the ticket window, but hear that the train is late."
+   "sceneEn": "Mei and Lena buy tickets to the coast at the ticket window, but there is a small problem."
   },
   {
    "n": 7,
@@ -2239,11 +2239,11 @@
   },
   {
    "n": 11,
-   "titleZh": "乡间公路上的爆胎",
-   "titleEn": "A Flat Tyre",
+   "titleZh": "乡间公路上",
+   "titleEn": "On a Country Road",
    "level": "L2",
-   "sceneZh": "在乡间公路上，车胎突然爆了，两个人向路过的陌生人求助。",
-   "sceneEn": "On a quiet country road, the car gets a flat tyre, and a stranger stops to help.",
+   "sceneZh": "在安静的乡间公路上，车子出了问题，一位陌生人停下来帮忙。",
+   "sceneEn": "On a quiet country road, something goes wrong with the car, and a stranger stops to help.",
    "lines": [
     {
      "who": "lena",
@@ -2696,8 +2696,8 @@
    "titleZh": "博物馆门票的误会",
    "titleEn": "The Ticket Mix-up",
    "level": "L2",
-   "sceneZh": "在博物馆门口，梅和莉娜发现网上订的票日期不对。",
-   "sceneEn": "At the museum door, Mei and Lena find that their online tickets are for the wrong day.",
+   "sceneZh": "在博物馆门口，梅和莉娜发现网上订的票有问题。",
+   "sceneEn": "At the museum door, Mei and Lena find a problem with their online tickets.",
    "lines": [
     {
      "who": "mei",
@@ -2918,7 +2918,7 @@
    "titleZh": "错过的航班",
    "titleEn": "Missing the Flight",
    "level": "L2",
-   "sceneZh": "她们在机场错过了回家的航班，只好改签。",
+   "sceneZh": "梅和莉娜没赶上回家的航班，去柜台求助。",
    "sceneEn": "Mei and Lena miss their flight home and ask the airline desk for help.",
    "lines": [
     {

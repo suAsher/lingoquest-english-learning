@@ -1114,7 +1114,7 @@
    "titleZh": "感冒看医生",
    "titleEn": "Seeing the Doctor",
    "level": "L2",
-   "sceneZh": "Wei 感冒了几天，去诊所看医生。",
+   "sceneZh": "Wei 不舒服好几天了，去诊所看医生。",
    "lines": [
     {
      "who": "jo",
@@ -1326,7 +1326,7 @@
      "zh": "更糟"
     }
    ],
-   "sceneEn": "Wei has had a cold for several days, so he goes to see a doctor at the clinic."
+   "sceneEn": "Wei has felt unwell for several days, so he goes to see a doctor at the clinic."
   },
   {
    "n": 7,
@@ -1561,7 +1561,7 @@
    "titleZh": "请邻居吃饭",
    "titleEn": "Dinner for the Neighbour",
    "level": "L2",
-   "sceneZh": "Wei 想请 Anna 来家里吃饭，房东 Hall 先生正好路过。",
+   "sceneZh": "Wei 遇到邻居 Anna，聊起周末的安排。",
    "lines": [
     {
      "who": "wei",
@@ -1783,7 +1783,7 @@
      "zh": "我很乐意"
     }
    ],
-   "sceneEn": "Wei wants Anna to come to dinner, and his landlord Mr Hall walks by."
+   "sceneEn": "Wei meets his neighbour Anna, and they talk about the weekend."
   },
   {
    "n": 9,
@@ -2471,8 +2471,8 @@
    "titleZh": "退换坏水壶",
    "titleEn": "Returning the Kettle",
    "level": "L2",
-   "sceneZh": "Wei 上周买的水壶不能烧水，他拿回商店找店员 Jo。",
-   "sceneEn": "Wei takes a faulty kettle back to the shop, where Jo is working.",
+   "sceneZh": "Wei 上周买的水壶有问题，他拿回商店找店员 Jo。",
+   "sceneEn": "Wei takes a kettle back to the shop, where Jo is working.",
    "lines": [
     {
      "who": "wei",

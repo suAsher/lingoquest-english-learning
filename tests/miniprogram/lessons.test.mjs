@@ -23,7 +23,7 @@ test("no network or storage is required to open any word or lesson on first laun
     ),
   );
   assert.equal(
-    (await content.lookupWord(words.at(-1).word)).word,
+    (await content.wordFinder())(words.at(-1).word).word,
     words.at(-1).word,
   );
   const files = readdirSync(

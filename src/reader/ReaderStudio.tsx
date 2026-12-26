@@ -242,7 +242,8 @@ function PassageView({
   const setStep = (next: ReaderStep) => {
     stop();
     setPick(null);
-    setRetry(null);
+    // Looking something up in the text does not widen the set of questions being corrected.
+    if (submitted || !["read", "questions"].includes(next)) setRetry(null);
     setStepState(next);
     void dispatch({ type: "step", id: passage.id, step: next });
     window.scrollTo?.({ top: 0, behavior: "instant" });
@@ -547,7 +548,9 @@ function PassageView({
               className="primary-button"
               onClick={() => setStep("questions")}
             >
-              读懂了，做两道题
+              {retry && !submitted
+                ? `回到错题 · ${retry.length} 题`
+                : "读懂了，做两道题"}
             </button>
           </div>
         </>

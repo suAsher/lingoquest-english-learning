@@ -22,6 +22,8 @@ import {
   markKnown,
   nextNewRanks,
   reviewPreview,
+  isSavedAs,
+  saveToBook,
   toggleBook,
   vocabBands,
 } from "./engine";
@@ -32,6 +34,7 @@ import {
   placementListening,
   placementSentences,
   readingOnly,
+  switchToText,
   samplePlacement,
   scorePlacement,
   sentenceTokens,
@@ -544,7 +547,63 @@ describe("the level test without sound", () => {
       loadDraftAnswers({ ...start, order: "text", sentences: [true] }),
     ).toBeNull();
     expect(
-      loadDraftAnswers({ ...start, order: "text", sound: [true] }),
+      loadDraftAnswers({ ...start, order: "text", listening: [true] }),
     ).toBeNull();
+  });
+  it("lets a test already under way put listening off and keeps its answers", () => {
+    const old = loadDraftAnswers({ ...start, sound: [true, false] })!;
+    expect(placementLabel(old)).toBe("继续定级 · 2/58");
+    const text = switchToText(old)!;
+    expect([text.phase, text.index]).toEqual(["sight", 0]);
+    expect(placementLabel(text)).toBe("继续定级 · 0/30");
+    const read = loadDraftAnswers(
+      answered(loadDraftAnswers(answered(text, "sight"))!, "sentences"),
+    )!;
+    expect([read.phase, read.sound]).toEqual(["result", [true, false]]);
+    expect(placementLabel(read)).toBe("查看文字部分的结果");
+    const later = loadDraftAnswers({ ...read, audio: true })!;
+    expect([later.phase, later.index]).toEqual(["sound", 2]);
+    expect(placementLabel(later)).toBe("补测听力 · 26 题");
+    // Half-way through the four passages, only the sentences are left to read.
+    const passages = switchToText(
+      loadDraftAnswers({
+        ...start,
+        sound: Array(24).fill(true),
+        sight: Array(24).fill(true),
+        listening: [true],
+      })!,
+    )!;
+    expect([passages.phase, passages.listening]).toEqual(["sentences", [true]]);
+    expect(switchToText(passages)).toBeNull();
+  });
+});
+
+describe("words saved with the phrase they belong to", () => {
+  const holdUp = { term: "hold up", zh: "拖延，耽误" };
+  it("keeps one entry whose meaning is the phrase", () => {
+    let state = saveToBook(createVocabState(), 24, holdUp);
+    expect(state.book).toEqual([24]);
+    expect(isSavedAs(state, 24, holdUp)).toBe(true);
+    expect(isSavedAs(state, 24)).toBe(false);
+    expect(saveToBook(state, 24, holdUp)).toBe(state);
+    expect(parseVocabState(JSON.parse(JSON.stringify(state)))).toEqual(state);
+    // Saving the plain word replaces the phrase, and removing leaves nothing behind.
+    expect(saveToBook(state, 24)).toEqual({
+      ...createVocabState(),
+      book: [24],
+    });
+    state = toggleBook(state, 24);
+    expect(state).toEqual(createVocabState());
+  });
+  it("reads records without phrases and rejects damaged ones", () => {
+    const plain = toggleBook(createVocabState(), 24);
+    expect(parseVocabState(plain)).toEqual(plain);
+    expect(isSavedAs(plain, 24)).toBe(true);
+    for (const bookAs of [
+      { 25: holdUp },
+      { 24: { term: "", zh: "x" } },
+      { 24: { term: "x".repeat(81), zh: "x" } },
+    ])
+      expect(() => parseVocabState({ ...plain, bookAs })).toThrow();
   });
 });

@@ -456,10 +456,10 @@
   },
   {
    "n": 3,
-   "titleZh": "没听清的作业",
-   "titleEn": "Missing the Homework",
+   "titleZh": "第一堂课之后",
+   "titleEn": "After the First Class",
    "level": "L1",
-   "sceneZh": "第一堂课结束，陈没听清楚作业是什么。",
+   "sceneZh": "第一堂课刚结束，陈有件事没弄明白，去问希尔教授。",
    "lines": [
     {
      "who": "hill",
@@ -665,7 +665,7 @@
      "zh": "友善的"
     }
    ],
-   "sceneEn": "The first class is over, and Chen did not hear what the homework is."
+   "sceneEn": "The first class is over. Chen is not sure about something, so he asks Professor Hill."
   },
   {
    "n": 4,
@@ -886,7 +886,7 @@
    "titleZh": "小组意见不同",
    "titleEn": "Different Ideas",
    "level": "L2",
-   "sceneZh": "小组项目会议上，大家对做问卷还是做访谈意见不一。",
+   "sceneZh": "小组项目会议上，大家商量怎么收集资料。",
    "lines": [
     {
      "who": "anna",
@@ -1108,7 +1108,7 @@
      "zh": "清楚的"
     }
    ],
-   "sceneEn": "At the group project meeting, people disagree about doing a survey or interviews."
+   "sceneEn": "At the group project meeting, everyone discusses how to collect information."
   },
   {
    "n": 6,
@@ -2292,8 +2292,8 @@
    "titleZh": "数据文件风波",
    "titleEn": "The Missing Notes",
    "level": "L2",
-   "sceneZh": "小组项目里，本改了共用文件，安娜的笔记不见了，两人吵了起来。",
-   "sceneEn": "In the study group, Ben changes a shared file and Anna's notes disappear, so they argue.",
+   "sceneZh": "小组的共用文件出了问题，安娜很生气，和本吵了起来。",
+   "sceneEn": "Something is wrong with the group's shared file. Anna is angry, and she and Ben argue.",
    "lines": [
     {
      "who": "anna",
@@ -2521,8 +2521,8 @@
    "titleZh": "生病请延期",
    "titleEn": "Too Sick to Write",
    "level": "L2",
-   "sceneZh": "陈生病了，论文明天交，他去求教授宽限几天。",
-   "sceneEn": "Chen is sick and his paper is due tomorrow, so he asks Professor Hill for more time.",
+   "sceneZh": "陈生病了，可还有一件要紧的事，本劝他去找希尔教授。",
+   "sceneEn": "Chen is sick, but something important can't wait, so Ben tells him to see Professor Hill.",
    "lines": [
     {
      "who": "ben",

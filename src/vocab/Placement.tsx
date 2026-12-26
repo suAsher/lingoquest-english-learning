@@ -67,25 +67,26 @@ export default function Placement({
   const [storage, setStorage] = useState<
     "localStorage" | "sessionStorage" | null
   >(null);
+  const reading = order === "text" && !audio;
   const result = useMemo(
     () =>
       phase === "result"
         ? scorePlacement({
             sample,
-            sound,
+            // A few words heard before switching say nothing about listening yet.
+            sound: reading ? [] : sound,
             sight,
-            listening,
+            listening: reading ? [] : listening,
             sentences,
             at: new Date().toISOString(),
           })
         : null,
-    [phase, sample, sound, sight, listening, sentences],
+    [phase, sample, sound, sight, listening, sentences, reading],
   );
 
-  const reading = order === "text" && !audio;
   const total = reading ? placementTextTotal : placementTotal;
-  const done =
-    sound.length + sight.length + listening.length + sentences.length;
+  const heard = sound.length + listening.length;
+  const done = sight.length + sentences.length + (reading ? 0 : heard);
 
   const rank =
     phase === "sound"
@@ -170,7 +171,7 @@ export default function Placement({
 
   const exit = () => {
     stopVocabAudio();
-    if (!done || !storage) clearPlacementDraft(accountId);
+    if (!(done + heard) || !storage) clearPlacementDraft(accountId);
     onCancel();
   };
   const bar = (
@@ -213,6 +214,24 @@ export default function Placement({
           {done ? "暂停测试" : "退出测试"}
         </button>
       )}
+    </div>
+  );
+
+  /** Leaves listening for later, also in a test begun some time ago. */
+  const later = !order && (phase === "sound" || phase === "listening") && (
+    <div className="lq-actions">
+      <button
+        type="button"
+        onClick={() => {
+          stopVocabAudio();
+          const words = sight.length < sample.sight.length;
+          setOrder("text");
+          setIndex(words ? sight.length : sentences.length);
+          setPhase(words ? "sight" : "sentences");
+        }}
+      >
+        现在不方便听，先做文字题
+      </button>
     </div>
   );
 
@@ -312,6 +331,7 @@ export default function Placement({
             {phase === "sound" ? "没听出来" : "不认识"}
           </button>
         </div>
+        {later}
       </section>
     );
   }
@@ -363,6 +383,7 @@ export default function Placement({
             没听懂
           </button>
         </div>
+        {later}
       </section>
     );
   }
@@ -485,11 +506,12 @@ export default function Placement({
               disabled={saving}
               onClick={() => {
                 setAudio(true);
-                setIndex(0);
-                setPhase("sound");
+                const words = sound.length < sample.sound.length;
+                setIndex(words ? sound.length : listening.length);
+                setPhase(words ? "sound" : "listening");
               }}
             >
-              现在接着测听力 · {placementTotal - placementTextTotal} 题
+              现在接着测听力 · {placementTotal - placementTextTotal - heard} 题
             </button>
           )}
         </div>

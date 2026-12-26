@@ -66,14 +66,11 @@ function feedback(card, text) {
     // Another wording can be just as good, so the learner decides.
     return outcome === "self" ? { self: true, message } : { ok: outcome === "match", message };
   }
-  const expected = card.answer || card.reference;
-  const check = core.compareToReference(expected, text);
-  if (check.verdict === "match") return { ok: true, message: card.answer ? "听写正确。" : "和例句一致。" };
-  const message = core.changedNegation(expected, text) ? "肯定和否定不同，请检查原意。"
-    : !check.missing.length && !check.extra.length ? "单词都有了，检查一下语序。"
-    : check.missing.length ? "和参考相比少了 " + check.missing.join("、") + "。"
-    : "和参考相比多了 " + check.extra.join("、") + "。";
-  return { ok: false, message };
+  if (card.answer) return core.checkDictation(card.answer, text);
+  // The tiles hold exactly the words of the recording, so only their order can differ.
+  return core.compareToReference(card.reference, text).verdict === "match"
+    ? { ok: true, message: "和原音一致。" }
+    : { ok: false, message: core.orderFeedback(card.reference, text) };
 }
 
 module.exports = { cards, feedback };

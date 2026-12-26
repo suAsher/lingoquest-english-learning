@@ -12,7 +12,7 @@ const wordsIn = (line) => line.split(/([A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z
 Page({
   data: {
     loading: true, error: "", step: "blind", episode: null, lines: [], questions: [],
-    interrupted: false, plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, guessed: 0, discuss: false, showZh: false,
+    interrupted: false, plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, early: 0, guessed: 0, discuss: false, showZh: false,
     storyTitle: "", review: null, favorite: false, completed: false, report: null, action: "",
   },
   async onLoad(query) {
@@ -26,7 +26,7 @@ Page({
       if (this.unloaded) return;
       const episode = story.episodes.find((item) => item.n === n);
       this.glossary = episode.glossary;
-      this.book = (saved.vocab && saved.vocab.book) || [];
+      this.vocab = saved.vocab || core.createVocabState();
       const scene = n === 1 && core.scenes.some((item) => item.id === storyId)
         ? core.starterLesson(undefined, progress.today(), storyId) : null;
       const entry = saved.listen && saved.listen.episodes[this.id];
@@ -37,6 +37,12 @@ Page({
       if (review && ["dictation", "pattern", "speak"].includes(review.kind)) {
         return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` });
       }
+      const wordLine = (review && review.kind === "word" && episode.lines[review.line]) || null;
+      // "hold up" is reviewed as that phrase, also when only "hold" was saved before.
+      const phrase = wordLine && await content.wordFinder().then((find) =>
+        core.savedMeaning(wordLine.en, core.lineMeanings(this.id, wordLine.en, this.glossary), review, find)).catch(() => null);
+      if (this.unloaded) return;
+      this.phrase = phrase;
       const names = Object.fromEntries(story.characters.map((c) => [c.id, c.name]));
       const completed = Boolean(entry && entry.done);
       const resume = completed || core.canFinishEpisode(entry);
@@ -67,10 +73,10 @@ Page({
         episode: { titleZh: episode.titleZh, titleEn: episode.titleEn, scene: episode.sceneZh, level: episode.level },
         lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh, parts: wordsIn(line.en) })),
         discuss: !review && Boolean(core.discussionFor(this.id)),
-        scene, wordLine: review && review.kind === "word" ? episode.lines[review.line] || null : null,
+        scene, wordLine,
         questions: review ? (review.kind === "blind" ? [questions[review.index]] : []) : questions,
         answered: questions.filter((question) => question.picked >= 0).length,
-        review: review || null,
+        review: review ? { ...review, label: phrase ? phrase.term : review.label } : null,
         step: !review && resume ? "study" : "blind",
         action: !review && pending ? pending.event.type : "",
         resumeFrom, plays: draft ? draft.plays : 0,
@@ -285,8 +291,9 @@ Page({
         option.state = option.index === question.answer ? "right" : option.index === question.picked ? "wrong" : "";
       });
     });
-    const guessed = review ? 0 : questions.filter((question, i) => this.early.has(i) && question.picked === question.answer).length;
-    this.setData({ questions, submitted: true, correct, guessed, resumeFrom: -1, interrupted: false, error: "" });
+    const early = review ? [] : questions.filter((question, i) => this.early.has(i));
+    const guessed = early.filter((question) => question.picked === question.answer).length;
+    this.setData({ questions, submitted: true, correct, early: early.length, guessed, resumeFrom: -1, interrupted: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     if (!review) {
       const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);
@@ -308,17 +315,20 @@ Page({
   async lookup(event) {
     const { token, line, at } = event.currentTarget.dataset;
     // The meaning used in this line comes first, "look into" before "look".
-    const phrase = core.phraseTokens(this.data.lines[line].en, this.glossary).get(Number(at));
+    const { en } = this.data.lines[line];
+    const meanings = core.lineMeanings(this.id, en, this.glossary);
+    const phrase = meanings.get(Number(at)) || null;
     const selection = { token: phrase ? phrase.term : token, line: Number(line) };
     this.selection = selection;
     this.setData({ selection: { ...selection, definition: "正在查词…" } });
     this.save({ type: "aid", aid: "lookup" });
     try {
-      const word = await content.lookupWord(token);
+      const word = core.savedWord(en, meanings, Number(at), await content.wordFinder());
       if (this.selection !== selection || this.unloaded) return;
       const definition = phrase ? phrase.zh : word ? word.zh : "词表未收录，可以对照整句中文理解。";
-      this.setData({ selection: { ...selection, definition, word,
-        wordZh: phrase && word && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "", starred: Boolean(word && this.book.includes(word.rank)) } });
+      this.setData({ selection: { ...selection, definition, word, as: phrase && { term: phrase.term, zh: phrase.zh },
+        wordZh: phrase && word && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "",
+        starred: Boolean(word && core.isSavedAs(this.vocab, word.rank, phrase)) } });
     } catch (error) {
       if (this.selection === selection && !this.unloaded)
         this.setData({ selection: { ...selection, definition: phrase ? phrase.zh : "词表加载失败，请联网后重试。" } });
@@ -333,14 +343,15 @@ Page({
     audio.play(core.wordAudioUrl(this.data.selection.word.rank));
   },
   starWord() {
-    const { word, line, starred } = this.data.selection;
+    const { word, line, starred, as } = this.data.selection;
     if (!word) return;
-    if (!starred && this.book.length >= core.MAX_BOOK)
+    const { book } = this.vocab;
+    if (!book.includes(word.rank) && book.length >= core.MAX_BOOK)
       return wx.showToast({ title: "生词本已满，请先整理", icon: "none" });
-    this.book = starred ? this.book.filter((rank) => rank !== word.rank) : [...this.book, word.rank];
-    const ops = [{ t: "book", rank: word.rank, value: !starred }];
+    this.vocab = starred ? core.toggleBook(this.vocab, word.rank) : core.saveToBook(this.vocab, word.rank, as);
+    const ops = [{ t: "book", rank: word.rank, value: !starred, ...(as && !starred ? { as } : {}) }];
     if (!starred) ops.push({ t: "listen", event: {
-      type: "review", kind: "word", id: this.id, index: word.rank, line, label: word.word, due: core.addDays(progress.today(), 1),
+      type: "review", kind: "word", id: this.id, index: word.rank, line, label: as ? as.term : word.word, due: core.addDays(progress.today(), 1),
     } });
     progress.record(this.store, ops);
     this.setData({ selection: { ...this.data.selection, starred: !starred } });
@@ -372,6 +383,7 @@ Page({
   async showMeaning() {
     const { review, plays } = this.data;
     if (!plays || !review || review.kind !== "word") return;
+    if (this.phrase) return this.setData({ meaning: this.phrase.zh });
     try {
       const word = (await content.loadWords())[review.index - 1];
       if (!this.unloaded) this.setData({ meaning: word.zh });

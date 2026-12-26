@@ -38,6 +38,14 @@ const methods = {
     this.draft = core.loadDraftAnswers({ ...this.draft, audio: true });
     if (this.saveDraft()) this.showPlacement();
   },
+  // No sound right now: leave listening for later, also in a test begun some time ago.
+  readFirst() {
+    const draft = this.draft && core.switchToText(this.draft);
+    if (!draft) return;
+    this.draft = draft;
+    this.saveDraft();
+    this.showPlacement();
+  },
   saveDraft() {
     try {
       wx.setStorageSync(this.draftKey, this.draft);
@@ -60,11 +68,14 @@ const methods = {
     const { phase, index, seed } = draft;
     const reading = core.readingOnly(draft);
     const card = {
-      phase, number: core.draftAnswered(draft) + 1, reading,
+      phase, reading, canSwitch: !draft.order,
+      number: (reading ? core.placementTextAnswered(draft) : core.draftAnswered(draft)) + 1,
       total: reading ? core.placementTextTotal : core.placementTotal,
+      listeningLeft: core.placementTotal - core.placementTextTotal - draft.sound.length - draft.listening.length,
     };
     if (phase === "result") {
-      card.result = core.scorePlacement({ ...draft, sample: this.sample, at: new Date().toISOString() });
+      // A few words heard before switching say nothing about listening yet.
+      card.result = core.scorePlacement({ ...draft, ...(reading ? { sound: [], listening: [] } : {}), sample: this.sample, at: new Date().toISOString() });
       const band = core.vocabBands.find((item) => item.from === card.result.startRank);
       card.band = band.id + " " + band.title;
     } else if (phase === "sentences") {
