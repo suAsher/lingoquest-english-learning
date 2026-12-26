@@ -8,6 +8,7 @@ import {
   Headphones,
   Play,
   RotateCcw,
+  Timer,
 } from "lucide-react";
 import { localDate } from "../learning/engine";
 import { getLearningDays } from "../learning/learning-days";
@@ -16,9 +17,11 @@ import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
 import { applyChallenge, offerChallenge, weekStart } from "../study/challenge";
 import { routeNote } from "../study/route";
+import { SHORT_TITLE, shortNote } from "../study/short";
 import { studyToday } from "../study/today";
 import Starter, { type ContinueTo, type SaveStudy } from "./Starter";
 import ReviewList from "./ReviewList";
+import ShortPractice, { readShort } from "./ShortPractice";
 
 import { loadPlacementDraft, placementLabel } from "../vocab/placement-model";
 import { addDays } from "../vocab/engine";
@@ -52,6 +55,11 @@ export default function HomeToday({
 }) {
   const today = localDate();
   const [scene, setScene] = useState<string | null>(null);
+  const [short, setShort] = useState(false);
+  const showShort = (open: boolean) => {
+    setShort(open);
+    window.scrollTo?.({ top: 0, behavior: "instant" });
+  };
   const choose = (id: string | null) => {
     setScene(id);
     window.scrollTo?.({ top: 0, behavior: "instant" });
@@ -76,6 +84,15 @@ export default function HomeToday({
         open={open}
         select={choose}
         close={() => choose(null)}
+      />
+    );
+  if (short && update && profileId)
+    return (
+      <ShortPractice
+        progress={progress}
+        profileId={profileId}
+        update={update}
+        close={() => showShort(false)}
       />
     );
   const draft = loadPlacementDraft(profileId);
@@ -235,6 +252,22 @@ export default function HomeToday({
             </button>
           )}
         </div>
+      )}
+      {update && profileId && (
+        <button
+          type="button"
+          className="lq-card home-short"
+          onClick={() => showShort(true)}
+        >
+          <Timer size={20} aria-hidden="true" />
+          <span>
+            <strong>{SHORT_TITLE}</strong>
+            <small>
+              {shortNote(progress, today, readShort(profileId, today))}
+            </small>
+          </span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
       )}
       {open && <ReviewList progress={progress} open={open} />}
       <ol className="home-steps" aria-label="今天的三步">

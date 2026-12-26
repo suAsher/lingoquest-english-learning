@@ -29,7 +29,7 @@ async function setup(t, build) {
   const page = (name) => {
     let definition;
     globalThis.Page = (value) => { definition = value; };
-    const file = require.resolve("../../miniprogram/pages/" + name + "/index.js");
+    const file = require.resolve("../../miniprogram/pages/" + (name.endsWith(".js") ? name : name + "/index.js"));
     delete require.cache[file];
     require(file);
     return { ...definition, data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } };
@@ -402,4 +402,77 @@ test("the workplace route keeps its place, its hints and three separate results"
   assert.match(list.data.report.steps[6].text, /看了提示，说对 2\/3 项，已订正/);
   assert.equal(list.data.report.current.id, "meeting", "a skipped task waits until the rest is done");
   for (const p of [list, first, second, final]) p.onUnload();
+});
+
+async function openShort(page) {
+  const short = page("drills/short.js");
+  await short.onLoad();
+  assert.equal(short.data.error, "");
+  return short;
+}
+const pickRight = (short) => short.pick(event({ id: short.data.choice.answer }));
+
+test("the three-minute set goes on where it stopped and changes none of the three parts", async (t) => {
+  const { core, page, saved, storage, urls } = await setup(t);
+  const first = await openShort(page);
+  assert.equal(first.data.step, 1);
+  assert.match(first.data.first, /看懂/);
+  pickRight(first);
+  assert.equal(first.data.right, true);
+  first.onUnload();
+
+  const second = await openShort(page);
+  assert.equal(second.data.step, 2, "the first step is not asked again");
+  second.input(typed("zebra crossing"));
+  assert.ok(!JSON.stringify([...storage]).includes("zebra"));
+  second.input(typed("Let me show you the"));
+  second.submit();
+  assert.equal(second.data.result, null, "half a sentence stays open");
+  assert.ok(second.data.unfinished);
+  second.input(typed(second.card.reference));
+  second.submit();
+  assert.equal(second.data.result.ok, true);
+  second.finish(event({}));
+  assert.equal(second.data.step, 3);
+  assert.equal(second.data.finished, 0);
+  const record = saved();
+  assert.equal(record.evidence.items["work-1"].p1.first.ok, true);
+  assert.equal(record.listen, undefined);
+  assert.equal(core.studyToday(record, core.localDate(), 10).finished, 0);
+
+  await second.more();
+  assert.equal(second.data.step, 1);
+  assert.notEqual(second.card.title, undefined);
+  assert.equal(second.set.pattern, 1, "the next set uses another pattern");
+  second.onUnload();
+
+  // Its record can be opened from the growth page although the episode was never heard.
+  const drills = page("drills");
+  await drills.onLoad({ id: "work-1", kind: "pattern", index: "1", practice: "1" });
+  assert.equal(drills.data.error, "");
+  assert.equal(drills.data.review, true);
+  drills.onUnload();
+  assert.deepEqual(urls, []);
+});
+
+test("a due word is reviewed once in the three-minute set, even on a full phone", async (t) => {
+  const { core, page, saved } = await setup(t, (core) => ({
+    vocab: core.introduce(core.createVocabState(), 9, core.localDate()),
+  }));
+  const short = await openShort(page);
+  assert.match(short.data.first, /复习/);
+  const write = globalThis.wx.setStorageSync;
+  globalThis.wx.setStorageSync = () => { throw new Error("full"); };
+  pickRight(short);
+  pickRight(short);
+  assert.match(short.data.saveError, /请勿退出/);
+  await new Promise((done) => setTimeout(done, 10));
+  globalThis.wx.setStorageSync = write;
+  assert.equal(await short.retry(), true);
+  assert.equal(saved().vocab.log[core.localDate()].r, 1);
+  assert.equal(saved().vocab.cards[9].s, 1);
+  short.write();
+  short.reveal();
+  assert.deepEqual(saved().evidence.items["work-1"].p1.first.aids, ["answer"]);
+  short.onUnload();
 });

@@ -40,6 +40,7 @@ const result = await build({
       'export { challengeTasks, CHALLENGE_GOAL, CHALLENGE_HINT, CHALLENGE_HINT_NOTICE, applyChallenge, answerChallenge, nextChallenge, offerChallenge, challengeRecords, challengePair, tryText, alone, weekStart, challengeNote, challengeKept } from "./src/study/challenge.ts";',
       'export { INVITE_CONDITIONS, checkInvite, dayZh } from "./src/study/invite-check.ts";',
       'export { ROUTE_TITLE, routeSteps, routeParts, applyRoute, answerFinal, sentencesShort, routeReport, nextRouteStep, routeNote, routeKept } from "./src/study/route.ts";',
+      'export { SHORT_TITLE, patternIndex, savedShort, openShort, shortNote, wordChoice, sentenceChoice } from "./src/study/short.ts";',
       'export { weekReport, WEEK_CHOICES } from "./src/study/week.ts";',
       'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',

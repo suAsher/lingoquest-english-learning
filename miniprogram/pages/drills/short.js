@@ -1,0 +1,124 @@
+const core = require("../../lib/core");
+const content = require("../../lib/content");
+const progress = require("../../lib/progress");
+const study = require("../../lib/study-page");
+const kept = require("../../lib/kept");
+const short = require("../../lib/short");
+const note = require("../../lib/evidence");
+const { nextListenId } = require("../../lib/listen-action");
+const { feedback } = require("./tasks");
+const extraFor = require("./lesson-extras");
+
+Page({
+  ...study,
+  data: { loading: true, error: "", step: 0, picked: null, text: "", result: null, keep: "", unfinished: "" },
+  async onLoad() {
+    try {
+      await this.initStudy();
+      await this.start(short.read(this.store.id));
+    } catch (error) {
+      this.setData({ loading: false, error: error.message });
+    }
+  },
+  async start(saved) {
+    const day = progress.today();
+    const set = core.openShort(this.record, day, nextListenId(this.store.id, this.record.listen), saved);
+    const { storyId, n } = core.parseEpisodeId(set.id);
+    const [story, extras] = await Promise.all([content.loadStory(storyId), extraFor("extras/" + storyId)]);
+    if (this.unloaded) return;
+    const pattern = story.episodes.find((item) => item.n === n).patterns[set.pattern];
+    const { frame } = extras.episodes.find((item) => item.n === n).patterns[set.pattern];
+    const [example, target] = pattern.examples;
+    this.set = set;
+    this.card = { title: pattern.en, prompt: target.zh, reference: target.en, check: "translate", frame };
+    const seed = Date.now() % 100000;
+    const { cards = {} } = this.record.vocab || {};
+    const choice = set.step !== 1 ? null : set.word
+      ? core.wordChoice(set.word, cards[set.word] ? cards[set.word].s : 0, await content.loadWords(), seed)
+      : core.sentenceChoice(story, n, set.pattern, seed);
+    short.write(this.store.id, set);
+    this.setData({
+      loading: false, error: "", step: set.step, first: set.word ? "复习一个词" : "看懂一句话",
+      choice, picked: null, right: false,
+      pattern: { en: pattern.en, zh: pattern.zh, example }, prompt: target.zh,
+      text: "", ready: false, unfinished: "", result: null, keep: "",
+    });
+  },
+  /** Saves the place, so that leaving at any step goes on from there today. */
+  move(step) {
+    this.set = { ...this.set, step };
+    short.write(this.store.id, this.set);
+  },
+  pick(event) {
+    if (this.data.picked !== null) return;
+    const picked = event.currentTarget.dataset.id;
+    const { answer } = this.data.choice;
+    const right = picked === answer;
+    if (this.set.word) {
+      const op = { t: "answer", rank: this.set.word, correct: right, day: progress.today() };
+      if (!progress.record(this.store, [op]) && !this.store.dirty) return;
+      this.record.vocab = core.answer(this.record.vocab, op.rank, right, op.day);
+      progress.retry(this.store);
+    }
+    this.move(2);
+    this.setData({ picked, right, rightText: this.data.choice.options.find(({ id }) => id === answer).text });
+  },
+  write() {
+    this.setData({ step: 2 });
+  },
+  input(event) {
+    const text = event.detail.value;
+    this.setData({ text, ready: /[A-Za-z]/.test(text), unfinished: "" });
+  },
+  submit() {
+    if (this.data.ready && !this.data.result) this.check(this.data.text.trim());
+  },
+  reveal() {
+    if (!this.data.result) this.check("");
+  },
+  check(text) {
+    const result = text ? feedback(this.card, text) : { ok: false, message: "没关系，看看参考说法。" };
+    if (result.incomplete) return this.setData({ unfinished: result.message });
+    // Another wording can be just as good, so the learner decides before it is saved.
+    if (!result.self && !this.answered(text ? result.ok : false, text ? {} : { aids: ["answer"] })) return;
+    this.entry = text ? { title: "句型 · " + this.card.title, prompt: this.card.prompt, answer: text, sample: this.card.reference } : null;
+    this.setData({ result, text, unfinished: "", reference: this.card.reference, keep: kept.offer(this.entry) });
+  },
+  /** The same question as in the pattern drills, so it is recorded in the same place. */
+  answered(ok, more = {}) {
+    this.record.evidence = note(this.store, this.record.evidence, [{
+      type: "answer", id: this.set.id, slot: core.evidenceSlot("pattern", core.patternIndex(this.set.pattern)), ok, ...more,
+    }]);
+    if (this.data.saveError && !this.store.dirty) return false;
+    progress.retry(this.store);
+    return true;
+  },
+  finish(event) {
+    const { result } = this.data;
+    if (!result || this.data.step === 3) return;
+    if (result.self && !this.answered(null, { self: event.currentTarget.dataset.ok === "1" })) return;
+    this.move(3);
+    const { finished } = core.studyToday(this.record, progress.today(), 10);
+    this.setData({ step: 3, finished });
+    wx.pageScrollTo({ scrollTop: 0 });
+  },
+  async keepAnswer() {
+    const { entry } = this;
+    try {
+      const keep = await kept.keep(entry);
+      if (this.entry === entry) this.setData({ keep, error: "" });
+    } catch (error) {
+      if (this.entry === entry) this.setData({ error: error.message });
+    }
+  },
+  more() {
+    return this.start(null).catch((error) => this.setData({ error: error.message }));
+  },
+  back() {
+    wx.navigateBack();
+  },
+  onUnload() {
+    this.unloaded = true;
+    study.onUnload.call(this);
+  },
+});

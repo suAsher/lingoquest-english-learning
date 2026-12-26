@@ -360,3 +360,87 @@
   gap: 6px;
   margin-bottom: 16px;
 }
+.home-short {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.home-short > span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.short-step {
+  display: grid;
+  gap: 12px;
+}
+.short-step h2,
+.short-step p {
+  margin: 0;
+}
+.short-sentence {
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.short-sentence mark {
+  background: none;
+  color: #3f5efb;
+}
+.short-options {
+  display: grid;
+  gap: 10px;
+}
+.short-options button {
+  padding: 13px 16px;
+  border: 1px solid var(--lq-line, #e2e6ef);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.short-options button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.short-options .is-right {
+  border-color: #2f9e6e;
+  background: #ecf8f2;
+}
+.short-options .is-wrong {
+  border-color: #c4553b;
+  background: #fff1ee;
+}
+.short-example {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef2ff;
+}
+.short-step textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--lq-line, #e2e6ef);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+.short-own {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

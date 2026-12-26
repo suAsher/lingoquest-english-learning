@@ -504,6 +504,56 @@ test("复测：生词本显示短语，进行中的定级能改做文字题", as
   await noError();
 });
 
+test("只练 3 分钟：两步都能做，中途离开能接着做，今日三项只按原规则算", async () => {
+  await openTab("today");
+  const before = await data();
+  // The only due word may be in this set, and then the words really are finished.
+  const expected = (now) =>
+    before.finished + Number(now.vocab.done) - Number(before.vocab.done);
+  const isShort = () =>
+    until(
+      async () =>
+        (await current()).path === "pages/drills/short" &&
+        !(await data()).loading,
+      "没有打开短练",
+    );
+  await tap(".short");
+  await isShort();
+  assert.equal((await data()).step, 1);
+  await shot("short-first");
+  const { choice } = await data();
+  await tap(
+    ".option",
+    choice.options.find(({ id }) => id === choice.answer).text,
+  );
+  await until(async () => (await data()).picked !== null, "选择后没有反馈");
+  await session.mini.navigateBack();
+  await onPage("today");
+  await until(
+    async () => /还差写 1 句话/.test((await data()).shortNote),
+    "首页没有显示停在第二步",
+  );
+  await tap(".short");
+  await isShort();
+  assert.equal((await data()).step, 2);
+  await tap("button", "写不出来，看参考");
+  await until(async () => (await data()).result, "没有显示参考");
+  await shot("short-second");
+  await tap("button", "完成短练");
+  await has("step", 3);
+  const { finished } = await data();
+  await noError();
+  await shot("short-done");
+  await tap("button", "回到今天");
+  await onPage("today");
+  await until(
+    async () => /已完成/.test((await data()).shortNote),
+    "首页没有显示短练已完成",
+  );
+  const now = await data();
+  assert.equal(now.finished, expected(now));
+  assert.equal(finished, now.finished, "短练页和首页的数字应一致");
+});
 test("账号：注册后带入游客进度，退出后回到游客", async () => {
   await openTab("today");
   const { finished } = await data();

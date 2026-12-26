@@ -22,6 +22,10 @@
         <button class="btn secondary" bindtap="placement">测一测水平 · 可先做文字题</button>
         <button class="btn ghost" data-id="skip" bindtap="chooseGoal">不用，按顺序学</button>
       </view>
+      <button wx:if="{{!askGoal}}" class="short" bindtap="short">
+        <view class="info"><view class="title">只练 3 分钟</view><view class="muted">{{shortNote}}</view></view>
+        <text class="go">›</text>
+      </button>
       <view class="row header">
         <view class="h2">今日三项</view>
         <view class="row progress"><text class="muted">{{finished ? '已完成 ' + finished + ' / 3' : '任选一项开始'}}</text>

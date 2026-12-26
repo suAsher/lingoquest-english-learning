@@ -35,7 +35,7 @@ Page({
       const same = core.episodeReviews(this.id, entry).filter((item) => item.kind === query.review && item.index === Number(query.index));
       let review = query.review && (same.find((item) => item.label === label && Boolean(item.plain) === (query.plain === "1")) || same[0]);
       // From the growth page any answered question can be tried again.
-      const practice = !review && query.practice === "1" && query.review !== "word" && entry;
+      const practice = !review && query.practice === "1" && query.review !== "word" && (entry || query.review === "pattern");
       if (practice) review = { kind: query.review, index: Number(query.index), label: "" };
       if (query.review && !review) throw new Error("这道题已从复习清单移除。");
       if (review && ["dictation", "pattern", "speak"].includes(review.kind)) {

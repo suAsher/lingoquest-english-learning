@@ -19,7 +19,7 @@
   "subPackages": [
     {
       "root": "pages/drills",
-      "pages": ["index", "discuss"]
+      "pages": ["index", "discuss", "short"]
     }
   ],
   "preloadRule": {

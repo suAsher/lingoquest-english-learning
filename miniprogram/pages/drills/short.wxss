@@ -1,0 +1,6 @@
+.sentence { font-size: 38rpx; font-weight: 600; line-height: 1.5; margin: 16rpx 0 12rpx; }
+.hit { color: var(--primary); }
+.prompt { font-size: 32rpx; line-height: 1.55; margin: 8rpx 0 16rpx; }
+.answer { height: 180rpx; }
+.own { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 600; }
+.center { text-align: center; }

@@ -4,6 +4,7 @@ const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
 const update = require("../../lib/update");
+const short = require("../../lib/short");
 
 const minutes = () => {
   const value = Number(wx.getStorageSync("lq.minutes"));
@@ -170,6 +171,7 @@ Page({
         askGoal: !goal && !draft && untouched(record),
         growthLine: growthLine(record, day),
         routeNote: core.routeNote(record),
+        shortNote: core.shortNote(record, day, short.read(store.id)),
         challenge: (core.offerChallenge(record, day) || {}).to || "",
         listen,
       });
@@ -231,6 +233,9 @@ Page({
     const r = this.data.reviews[event.currentTarget.dataset.index];
     if (!r) return;
     wx.navigateTo({ url: reviewUrl(r) });
+  },
+  short() {
+    wx.navigateTo({ url: "/pages/drills/short" });
   },
   route() {
     wx.navigateTo({ url: "/pages/route/index" });

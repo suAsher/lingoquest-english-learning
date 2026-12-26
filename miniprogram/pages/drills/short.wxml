@@ -1,0 +1,53 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在准备练习…</view>
+  <include src="../../lib/pending.wxml"/>
+
+  <view wx:if="{{step === 1}}" class="card">
+    <view class="eyebrow">第 1 / 2 步 · {{first}}</view>
+    <view class="h2">{{choice.prompt}}</view>
+    <view class="sentence"><text wx:for="{{choice.text}}" wx:key="index" class="{{item.hit ? 'hit' : ''}}">{{item.text}}</text></view>
+    <view wx:for="{{choice.options}}" wx:key="id" class="option {{picked === null ? '' : item.id === choice.answer ? 'right' : item.id === picked ? 'wrong' : ''}}" data-id="{{item.id}}" bindtap="pick" aria-role="button">{{item.text}}</view>
+    <block wx:if="{{picked !== null}}">
+      <view class="notice">{{right ? '答对了。' : '正确的是：' + rightText}}</view>
+      <button class="btn" bindtap="write">下一步：写一句话</button>
+    </block>
+  </view>
+
+  <view wx:if="{{step === 2}}" class="card">
+    <view class="eyebrow">第 2 / 2 步 · 写一句话</view>
+    <view class="h2">{{pattern.en}}</view>
+    <view class="muted">{{pattern.zh}}</view>
+    <view class="notice"><view>{{pattern.example.en}}</view><view class="muted">{{pattern.example.zh}}</view></view>
+    <view class="label">用这个句型说：</view>
+    <view class="prompt">{{prompt}}</view>
+    <block wx:if="{{!result}}">
+      <textarea class="input answer" maxlength="300" value="{{text}}" bindinput="input" placeholder="用英文写下这句话" />
+      <view wx:if="{{unfinished}}" class="notice">{{unfinished}}</view>
+      <button class="btn" disabled="{{!ready}}" bindtap="submit">核对</button>
+      <button class="btn ghost" bindtap="reveal">写不出来，看参考</button>
+    </block>
+    <block wx:else>
+      <view wx:if="{{text}}" class="prompt own">{{text}}</view>
+      <view class="notice">{{result.message}}</view>
+      <view class="eyebrow">参考说法</view>
+      <view class="prompt">{{reference}}</view>
+      <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+      <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
+      <block wx:if="{{result.self}}">
+        <button class="btn" data-ok="1" bindtap="finish">意思对，算会了</button>
+        <button class="btn secondary" data-ok="0" bindtap="finish">还要再练</button>
+      </block>
+      <button wx:else class="btn" bindtap="finish">完成短练</button>
+    </block>
+  </view>
+
+  <view wx:if="{{step === 3}}" class="card">
+    <view class="h2">短练已完成</view>
+    <view>{{first}}，又写了一句话。</view>
+    <view class="note">今日三项仍按实际完成算，现在是 {{finished}} / 3。</view>
+    <button class="btn" bindtap="back">回到今天</button>
+    <button class="btn ghost" bindtap="more">再来一组</button>
+  </view>
+
+  <view wx:if="{{step === 1 || step === 2}}" class="note center">不用出声，也不用听。随时可以离开，今天回来会接着做。</view>
+</view>

@@ -29,7 +29,7 @@ Page({
       this.reviews = (entry && entry.reviews) || [];
       this.evidence = saved.evidence;
       const review = this.reviews.find((r) => r.index === Number(index) && r.kind === kind) ||
-        (practice === "1" && entry ? { kind, index: Number(index), label: "", variant: Number(variant) || 0 } : undefined);
+        (practice === "1" && (entry || kind === "pattern") ? { kind, index: Number(index), label: "", variant: Number(variant) || 0 } : undefined);
       if (index !== undefined && !review) throw new Error("这道题已从复习清单移除。");
       if (!review && !core.canFinishEpisode(entry) && !(entry && entry.done)) throw new Error("请先完成本集盲听。");
       this.doneBefore = Boolean(review || (entry && entry[kind]));
