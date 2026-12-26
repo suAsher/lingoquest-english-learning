@@ -1,6 +1,7 @@
 require("./lib/polyfill");
 const api = require("./lib/api");
 const progress = require("./lib/progress");
+const update = require("./lib/update");
 
 App({
   globalData: { config: null },
@@ -8,6 +9,7 @@ App({
     progress.retry();
   },
   onLaunch() {
+    update.watch();
     if (wx.onNetworkStatusChange) {
       wx.onNetworkStatusChange(({ isConnected }) => {
         if (isConnected) progress.reconnect();

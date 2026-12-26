@@ -1,4 +1,5 @@
 const core = require("../../lib/core");
+const update = require("../../lib/update");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
@@ -56,6 +57,7 @@ Page({
     wx.switchTab({ url: "/pages/vocab/index" });
   },
   async onShow() {
+    update.offer();
     const request = (this.request = {});
     const user = await api.currentUser();
     if (this.request !== request) return;

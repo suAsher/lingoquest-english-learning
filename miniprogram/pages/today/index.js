@@ -3,6 +3,7 @@ const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
+const update = require("../../lib/update");
 
 const minutes = () => {
   const value = Number(wx.getStorageSync("lq.minutes"));
@@ -80,6 +81,7 @@ Page({
     mistakes: [],
   },
   onShow() {
+    update.offer();
     this.refresh();
   },
   onHide() {
