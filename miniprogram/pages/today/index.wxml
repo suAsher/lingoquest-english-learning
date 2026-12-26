@@ -75,11 +75,6 @@
         <button class="extra" bindtap="scripts">我的讲稿</button>
       </view>
     </block>
-    <view class="card" wx:if="{{ai}}">
-      <view class="h2">AI 口语对话</view>
-      <view class="muted">和店员、邻居或同事聊几句，结束后看建议。今天还能发 {{aiLeft}} 次。</view>
-      <button class="btn secondary" bindtap="ai">开始对话</button>
-    </view>
     <view wx:if="{{!user}}" class="card">
       <view class="h2">学习记录保存在本机</view>
       <view class="muted">已有网页账号请用账号密码登录。微信未绑定时，一键登录会新建账号。空账号会自动带入本机游客学习进度，讲稿需单独复制。</view>

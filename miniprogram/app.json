@@ -16,14 +16,6 @@
     {
       "root": "pages/drills",
       "pages": ["index", "discuss"]
-    },
-    {
-      "root": "pages/ai",
-      "pages": ["index"]
-    },
-    {
-      "root": "pages/chat",
-      "pages": ["index"]
     }
   ],
   "preloadRule": {

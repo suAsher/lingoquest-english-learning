@@ -13,7 +13,7 @@ export interface LegalDocument {
 export const PUBLIC_FEEDBACK_URL =
   "https://github.com/suAsher/lingoquest-english-learning/issues";
 
-export const LEGAL_VERSION = "2026-12-23";
+export const LEGAL_VERSION = "2026-12-26";
 
 export const terms: LegalDocument = {
   title: "LingoQuest 用户协议",
@@ -44,7 +44,7 @@ export const terms: LegalDocument = {
     {
       heading: "四、AI 口语对话",
       paragraphs: [
-        "AI 口语对话在网页版提供。微信小程序正式版目前不提供这项功能，仅可能在体验版中向受邀成员开放测试，测试时同样适用本协议和《隐私政策》。",
+        "AI 口语对话只在网页版提供，微信小程序不提供这项功能。",
         "AI 口语对话的回复和建议由人工智能模型自动生成，会标注“AI 生成”。它们仅供语言练习参考，可能不准确，不构成任何专业意见。",
         "请不要在对话中输入真实姓名、电话、证件号、密码、合同或公司内部信息等敏感内容。为控制成本和防止滥用，AI 对话有每日次数和总量限制。",
       ],

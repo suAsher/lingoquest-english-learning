@@ -2,7 +2,7 @@
 
 原生微信小程序，和网页版共用账号与学习记录（同一个服务器 API）。
 
-- 「今天」提供两分钟情景热身和「今日三项」（词汇、听力、分级阅读），下方可做定级和写个人讲稿。「我的」可查看待练和生词本。AI 口语对话入口由服务端控制。
+- 「今天」提供两分钟情景热身和「今日三项」（词汇、听力、分级阅读），下方可做定级和写个人讲稿。「我的」可查看待练和生词本。小程序不含 AI 口语对话，只在网页版提供。
 - v0.28.0 配套 API 通过 `GET /api/me/progress?sync=1` 确认支持完整进度和回执。旧 API 只保留本机待同步操作。本版已配套发布 `/content/vocab/forms.json` 和 `/content/listen/extras/`，详见 [验证记录](../docs/validation-0.28.0.md)。
 - `lib/core.js` 由 `node scripts/build-miniprogram.mjs` 从网页版的 TypeScript 生成（`npm run build` 会自动生成），记录格式与网页版完全一致。不要手改。
 - 开发版、体验版和正式版统一使用 `https://ashersucloud.xyz`。配置位于 `config.js`。
@@ -16,7 +16,8 @@
 - 第一次打开时选的场景存在本机的 `lq.goal.<账号或 guest>`，只影响还没开始任何剧集时的推荐。先做文字题的定级草稿带 `order: "text"`，接着测听力时加 `audio: true`。
 - `pages/drills/discuss` 是《聊聊大话题》的追问页，内容在 `src/listen/discuss.ts`。输入只留在当前页面，不写学习记录。
 - `pages/vocab/board.wxss` 会被练习页引用，类名不要和 `app.wxss` 的 `btn ghost` 等重名。
-- 词汇、听力、阅读、热身和讲稿在主包。扩展练习、AI 对话入口和聊天页分别放入分包。AI 可用范围仍由服务端控制。
+- 词汇、听力、阅读、热身和讲稿在主包。扩展练习放在分包。
+- 0.29.1 起包里不再有 AI 页面。审核员会按路径直接打开页面，只隐藏入口没有用，`tests/miniprogram/no-ai.test.mjs` 会检查。
 
 ## 自动界面走查
 

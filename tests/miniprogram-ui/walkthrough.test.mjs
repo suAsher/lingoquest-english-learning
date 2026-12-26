@@ -77,7 +77,7 @@ async function openTab(name) {
   await onPage(name);
 }
 
-test("四个标签页都能打开，且没有 AI 入口", async () => {
+test("四个标签页都能打开，且包里没有 AI 页面", async () => {
   for (const [name, selector, words] of [
     ["today", "button", "先试一句"],
     ["vocab", "button", "学这个词"],
@@ -90,7 +90,13 @@ test("四个标签页都能打开，且没有 AI 入口", async () => {
     await shot(`tab-${name}`);
   }
   await openTab("today");
-  assert.ok(!(await data()).ai, "小程序不应显示 AI 口语对话");
+  // Reviewers open pages by path, so an unlinked page still counts.
+  const pages = await session.mini.evaluate(() => __wxConfig.pages);
+  assert.ok(pages.some((page) => page.startsWith("pages/today/")));
+  assert.deepEqual(
+    pages.filter((page) => /^pages\/(ai|chat)\//.test(page)),
+    [],
+  );
   // A new learner is asked once where to start.
   await tap(".goal", "刚入职场");
   await has("askGoal", false);

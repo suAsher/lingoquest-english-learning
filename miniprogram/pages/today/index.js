@@ -75,8 +75,6 @@ Page({
     error: "",
     vocab: null,
     listen: null,
-    ai: false,
-    aiLeft: 0,
     busy: false,
     reviews: [],
     mistakes: [],
@@ -108,7 +106,6 @@ Page({
           listen: null,
           focus: null,
           vocab: null,
-          ai: false,
           pending: false,
           starter: null,
           reading: null,
@@ -169,16 +166,6 @@ Page({
       if (this.request !== request) return;
       this.setData({ loading: false, error: error.message });
     }
-    if (!user) return this.setData({ ai: false });
-    // The AI entry appears only when the server allows AI in the mini program.
-    api
-      .request("/api/me/roleplay/capabilities")
-      .then(
-        (caps) =>
-          this.request === request &&
-          this.setData({ ai: caps.enabled, aiLeft: caps.remainingTurns }),
-      )
-      .catch(() => this.request === request && this.setData({ ai: false }));
   },
   async oneTap() {
     if (this.data.busy) return;
@@ -246,8 +233,5 @@ Page({
     const { listen } = this.data;
     if (listen) wx.navigateTo({ url: `/pages/episode/index?id=${listen.id}` });
     else wx.switchTab({ url: "/pages/listen/index" });
-  },
-  ai() {
-    wx.navigateTo({ url: "/pages/ai/index" });
   },
 });

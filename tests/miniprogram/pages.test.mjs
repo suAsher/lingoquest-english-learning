@@ -377,7 +377,6 @@ test("a guest learns without an account; WeChat one-tap then creates one and kee
   await today.refresh();
   assert.equal(today.data.user, null);
   assert.equal(today.data.vocab.known, 2);
-  assert.equal(today.data.ai, false);
 
   // One tap on Today: first visit creates the account straight away.
   await today.oneTap();
@@ -403,11 +402,6 @@ test("a guest learns without an account; WeChat one-tap then creates one and kee
   ).json().data.progress;
   assert.equal(Object.keys(cloud.vocab.cards).length, 2);
   assert.equal(today.data.user.id, user.id);
-  assert.equal(
-    today.data.ai,
-    false,
-    "AI stays off in the mini program by default",
-  );
 
   // Me: set a web password; the recovery code page follows.
   const me = loadPage("me");

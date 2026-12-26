@@ -13,7 +13,7 @@ App({
         if (isConnected) progress.reconnect();
       });
     }
-    // Server switches (WeChat login, AI) are read once per launch; pages also cope without them.
+    // Server switches (WeChat login) are read once per launch; pages also cope without them.
     api
       .request("/api/config")
       .then((config) => {

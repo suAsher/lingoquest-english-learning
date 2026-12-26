@@ -9,7 +9,6 @@ import {
 } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { roleplayScenarios } from "../src/roleplay/scenarios.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stub = resolve(root, "miniprogram/.react-stub.js");
@@ -23,18 +22,6 @@ const narration = manifest.entries.map(({ text, id, url }) => {
     throw new Error(`Unexpected reader audio path: ${url}`);
   return [text, id];
 });
-// The API supplies the opening line and evaluates the goals. Only the scene
-// list and conversation UI consume local scenario data.
-const scenes = roleplayScenarios.map((scene) => ({
-  id: scene.id,
-  category: scene.category,
-  level: scene.level,
-  titleZh: scene.titleZh,
-  goalZh: scene.goalZh,
-  partner: { name: scene.partner.name },
-  objectives: scene.objectives.map(({ id, zh }) => ({ id, zh })),
-  keyExpressions: scene.keyExpressions,
-}));
 // Shared modules touch React only for a context object; the mini program never renders it.
 writeFileSync(
   stub,
@@ -62,7 +49,6 @@ const result = await build({
       'export { checkRoute } from "./src/study/directions.ts";',
       'export { applyListenEvent, removeWordReviews, listenReviews, canFinishEpisode, nextEpisodeId, nextInStory, doneCount } from "./src/listen/state.ts";',
       'export { listenCatalog, episodeId, lineAudioUrl, parseEpisodeId } from "./src/listen/catalog.ts";',
-      `export const roleplayScenarios = ${JSON.stringify(scenes)};`,
       'export { legalDocuments, LEGAL_VERSION, PUBLIC_FEEDBACK_URL } from "./src/legal/content.ts";',
     ].join("\n"),
     resolveDir: root,
