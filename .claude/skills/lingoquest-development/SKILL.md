@@ -25,6 +25,23 @@ npm --prefix server ci
 npm run build
 ```
 
+## 功能放在哪里
+
+- 学习规则写在 `src/study/`，网页页面在 `src/home/`，小程序页面在 `miniprogram/pages/`。规则由构建打进 `miniprogram/lib/core.js`，两端共用，不要在小程序里另写一份。
+- 新功能先看[成长证据设计](../../../docs/superpowers/specs/2026-12-26-growth-evidence-design.md)。小程序不放 AI 问答、对话、公开发布和录音采集，这些只在网页版考虑。
+
+### 给学习记录加字段
+
+旧版网页和小程序会继续读写同一份云端记录，漏一处就可能丢数据或同步失败。新字段一律可选，并同时改：
+
+1. `src/learning/types.ts` 的类型和 `src/learning/validation.ts` 的校验。
+2. `src/learning/storage.ts` 的 `KNOWN_FIELDS`。客户端用它告诉服务端自己认识哪些字段。
+3. `server/progress.mjs` 的 `needsExactClient` 和 `carryOver`，旧客户端保存时由服务端保留它不认识的字段。
+4. 重新构建小程序，它的 `KNOWN_FIELDS` 来自 `core.js`。再检查 `miniprogram/lib/progress.js` 的读取、合并和保存是否保留新字段。
+5. 服务端测试，覆盖旧客户端保存后新字段仍在。
+
+含新字段的版本上线后，API 不能回退到不认识该字段的版本。先部署 API，再上传小程序。
+
 需要本地联调时，在隔离目录用两个终端运行 `LINGOQUEST_ORIGIN=http://localhost:5173 npm run api:dev` 和 `npm run dev -- --host localhost --port 5173 --strictPort`。避免继承生产环境变量或使用真实账号库。离线安装体验用构建后的 `npm run preview -- --host localhost`。
 
 ## 验证与交接
@@ -36,7 +53,12 @@ NODE_OPTIONS=--no-experimental-webstorage npm test -- --maxWorkers=3
 npm --prefix server test
 npm run test:miniprogram
 npm run test:pwa
+npm run test:media
+npm run test:practice-media
+npm run test:conversation-media
 ```
+
+Web 测试最慢，可在两个终端分别加 `--shard=1/2` 和 `--shard=2/2` 同时跑，两份都通过才算通过。
 
 需要验证登录、访客迁移和权限时，关闭占用 8787 和 4175 的本项目测试服务。用已安装的 Chrome，独立运行两组，避免所有者激活影响普通账号。先确认端口未被其他程序占用，不结束不明进程。
 
@@ -46,4 +68,16 @@ npm run test:accounts -- --grep 'password-only owner' --output=test-results/owne
 npm run test:accounts -- --grep-invert 'password-only owner' --output=test-results/others
 ```
 
-浏览器页面另用 `npm run test:e2e`，确认已清除远端目标，按用例需要提供隔离的本机 API。遇到失败先记录证据、假设、复现和复验结果。更新手册的日期、已完成与未验项，发布历史只记录实际发布。
+朗读和讲稿用 `npx playwright test -c playwright.scripts.config.ts`，它也占用 8787 和 4175，不与账号测试同时跑。
+
+其余浏览器测试在一个终端启动静态服务，另一个终端运行测试。直接用 `npm run test:e2e` 会占用 4173，并由 `vite preview` 把 `/api` 转给 8787，同时跑账号测试时会互相影响。4173 可能被所有者的其他项目占用，不要结束它。
+
+```sh
+node scripts/serve-build.mjs 4197
+```
+
+```sh
+PLAYWRIGHT_BASE_URL=http://localhost:4197 npx playwright test
+```
+
+页面改版后，旧用例可能只是没跟上新界面。先在页面上确认功能正常，再改用例，不要为了通过而删断言。遇到失败先记录证据、假设、复现和复验结果。更新手册的日期、已完成与未验项，发布历史只记录实际发布。

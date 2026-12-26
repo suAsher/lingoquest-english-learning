@@ -42,6 +42,9 @@
 | --- | --- |
 | 开发和本地发版预检 | 新克隆先 `npm ci` 和 `npm --prefix server ci`。运行 `npm run check:release` 构建，跑 Web、API、小程序及 PWA 测试，检查临时源码包后退出。另测 Playwright 和微信真机。 |
 | 获准上线网页和 API | 见[发版流程](../.claude/skills/lingoquest-release/SKILL.md)。`sh scripts/deploy.sh` 会连接生产、上传、备份、发布并核验。语音服务需更新时加 `--speech`。 |
+| 部署后核对线上 | `sh scripts/check-live.sh --server`，只读，核对版本、文件、容器、备份、回退点和数据可读性。`dist` 须是线上那次构建。 |
+| 改版本号 | `node scripts/bump-version.mjs 新版本号`，一次改完 7 处 |
+| 跑浏览器测试 | 先 `node scripts/serve-build.mjs 4197`，再用 `PLAYWRIGHT_BASE_URL=http://localhost:4197 npx playwright test` |
 | 看服务器状态 | `ssh ... 'cd /opt/lingoquest/compose && docker compose ps'`，日志 `docker compose logs api` |
 | 看 AI 花了多少 | 管理后台 → 概览 → “本月 AI 用量（tokens）”；上限在 `api.env` 的 `LINGOQUEST_LLM_MONTHLY_TOKENS` |
 | 打开/关闭小程序里的 AI（0.29.1 起小程序没有 AI 页面，保持 `false`） | `api.env` 里 `LINGOQUEST_LLM_MINIPROGRAM=true/false`，然后重建 api 容器 |
