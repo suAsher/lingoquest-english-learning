@@ -13,6 +13,7 @@ import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
+import { applyChallenge, offerChallenge, weekStart } from "../study/challenge";
 import { studyToday } from "../study/today";
 import Starter, { type ContinueTo, type SaveStudy } from "./Starter";
 import ReviewList from "./ReviewList";
@@ -137,6 +138,7 @@ export default function HomeToday({
     },
   ];
   const next = steps.find((step) => !step.done);
+  const challenge = open && update ? offerChallenge(progress, today) : null;
 
   const active = activeDays(progress);
   const week = Array.from({ length: 7 }, (_, index) =>
@@ -259,6 +261,37 @@ export default function HomeToday({
           </li>
         ))}
       </ol>
+
+      {challenge && open && update && (
+        <section className="lq-card home-challenge" aria-label="每周一题">
+          <small>每周一题 · 约 1 分钟</small>
+          <strong>换个情境：邀请 {challenge.to} 参加会议</strong>
+          <div className="lq-actions">
+            <button
+              type="button"
+              className="lq-secondary"
+              onClick={() => open({ challenge: true })}
+            >
+              去试试
+            </button>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() =>
+                void update((latest) => ({
+                  ...latest,
+                  challenge: applyChallenge(latest.challenge, {
+                    type: "skip",
+                    week: weekStart(today),
+                  }),
+                }))
+              }
+            >
+              这周先不做
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="lq-card home-week" aria-label="最近七天">
         <div>

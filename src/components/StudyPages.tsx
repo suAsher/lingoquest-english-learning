@@ -74,6 +74,10 @@ export default function StudyPages({
   >(null);
   const [growth, setGrowth] = useState<GrowthPlace>(growthStart);
   const open = (item: ContinueTo) => {
+    if (item.challenge) {
+      setGrowth({ ...growthStart, list: "challenge" });
+      return navigate("progress");
+    }
     const page = item.script
       ? "scripts"
       : item.passage
@@ -180,6 +184,7 @@ export default function StudyPages({
         <GrowthPage
           key={profileId}
           profileId={profileId}
+          update={updateProgress}
           progress={progress}
           place={growth}
           setPlace={setGrowth}

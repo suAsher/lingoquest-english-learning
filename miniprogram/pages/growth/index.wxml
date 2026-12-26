@@ -49,6 +49,12 @@
       <view class="note">按应用里的作答统计，不代表英语等级或考试成绩。“第一次”只算没有提示、没有提前选的作答。</view>
     </block>
     <view class="card rows">
+      <view class="line" bindtap="week" aria-role="button">
+        <view class="info"><view class="name">每周小结</view><view class="muted">上周和本周练了什么</view></view><text class="go">›</text>
+      </view>
+      <view class="line" bindtap="challenge" aria-role="button">
+        <view class="info"><view class="name">换个情境试试</view><view class="muted">{{challengeNote}}</view></view><text class="go">›</text>
+      </view>
       <view class="line" data-view="kept" bindtap="open" aria-role="button">
         <view class="info"><view class="name">我保留的回答</view><view class="muted">{{keptNote}}</view></view><text class="go">›</text>
       </view>

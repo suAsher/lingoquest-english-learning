@@ -336,6 +336,42 @@ test("保留回答：先说明再保存，在成长页能看到并删除", async
     await session.mini.restoreWxMethod("showModal");
   }
 });
+test("新情境：写错星期再订正，第一次的结果不变，每周小结能打开", async () => {
+  await openTab("today");
+  await tap(".extra", "我的成长");
+  await onPage("growth");
+  await tap(".line", "换个情境试试");
+  await onPage("challenge");
+  await shot("challenge-task");
+  const { task } = await data();
+  const write = async (text) => {
+    await (await find("textarea")).input(text);
+    await has("answer", text);
+    await tap("button", "提交");
+    await until(async () => (await data()).result, "提交后没有结果");
+  };
+  await write("Could you join the call on Sunday?");
+  assert.equal((await data()).result.verdict, "conflict");
+  await shot("challenge-result");
+  await tap("button", "改一改再提交");
+  await write(task.sample);
+  const { result, records } = await data();
+  assert.equal(result.verdict, "pass");
+  assert.match(records[0].text, /日期有误，已订正/);
+  await tap("button", "完成");
+  await until(async () => (await data()).opens, "没有预告下一题");
+  await noError();
+  await shot("challenge-done");
+  await session.mini.navigateBack();
+  await onPage("growth");
+  await tap(".line", "每周小结");
+  await onPage("week");
+  await until(async () => (await data()).report, "没有打开周报");
+  assert.equal((await data()).report.days, 1);
+  assert.equal((await data()).report.corrected.length, 1);
+  await noError();
+  await shot("week");
+});
 test("追问：无提示挑战和理由检查", async () => {
   await session.mini.navigateTo("/pages/drills/discuss?id=ideas-1");
   await until(

@@ -1,4 +1,5 @@
 import { parseEvidenceState } from "./evidence";
+import { parseChallengeState } from "../study/challenge";
 import { parseStarterState } from "../study/starter";
 import { allClips as clips } from "./content-registry";
 import { allExperiencePhrases as experiencePhrases } from "./content-registry";
@@ -365,6 +366,9 @@ export function parseProgressData(data: unknown): Progress {
     ...(data.evidence === undefined
       ? {}
       : { evidence: parseEvidenceState(data.evidence) }),
+    ...(data.challenge === undefined
+      ? {}
+      : { challenge: parseChallengeState(data.challenge) }),
     ...(data.reader === undefined
       ? {}
       : { reader: parseReaderState(data.reader) }),

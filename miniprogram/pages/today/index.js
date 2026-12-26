@@ -169,6 +169,7 @@ Page({
         placementLabel: core.placementLabel(draft),
         askGoal: !goal && !draft && untouched(record),
         growthLine: growthLine(record, day),
+        challenge: (core.offerChallenge(record, day) || {}).to || "",
         listen,
       });
     } catch (error) {
@@ -229,6 +230,15 @@ Page({
     const r = this.data.reviews[event.currentTarget.dataset.index];
     if (!r) return;
     wx.navigateTo({ url: reviewUrl(r) });
+  },
+  challenge() {
+    wx.navigateTo({ url: "/pages/challenge/index" });
+  },
+  skipChallenge() {
+    const week = core.weekStart(progress.today());
+    if (!progress.record(this.store, [{ t: "challenge", event: { type: "skip", week } }]) && !this.store.dirty) return;
+    this.setData({ challenge: "" });
+    return progress.retry(this.store);
   },
   growth() {
     wx.navigateTo({ url: "/pages/growth/index" });

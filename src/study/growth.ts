@@ -28,6 +28,11 @@ export type GrowthRange = (typeof GROWTH_RANGES)[number]["id"];
 
 const GROUPS = { b: "listen", d: "write", p: "write", s: "write", q: "read" };
 export type GrowthGroup = "listen" | "read" | "write";
+export const GROWTH_GROUPS = [
+  { id: "listen", label: "听力" },
+  { id: "read", label: "阅读" },
+  { id: "write", label: "听写、句型和开口" },
+] as const;
 const KINDS = {
   b: { kind: "blind", name: "盲听", unit: "题" },
   d: { kind: "dictation", name: "听写", unit: "句" },
@@ -132,6 +137,34 @@ function itemOf(id: string, slot: string, entry: Evidence): GrowthItem | null {
   };
 }
 
+/** Every answered question on record. */
+export const growthItems = (progress: Progress): GrowthItem[] =>
+  Object.entries(progress.evidence?.items ?? {}).flatMap(([id, slots]) =>
+    Object.entries(slots).flatMap(
+      ([slot, entry]) => itemOf(id, slot, entry) ?? [],
+    ),
+  );
+
+/** First tries the app could judge. Only those say anything about a first try. */
+export function firstTries(
+  items: GrowthItem[],
+  name: GrowthGroup,
+  within: (day: string) => boolean,
+): { total: number; right: number } {
+  const firsts = items.filter(
+    ({ group, first }) =>
+      group === name &&
+      first.ok !== null &&
+      !first.again &&
+      !first.aids?.includes("answer") &&
+      within(localDate(new Date(first.at))),
+  );
+  return {
+    total: firsts.length,
+    right: firsts.filter(({ first }) => first.ok && !first.aids?.length).length,
+  };
+}
+
 export interface GrowthReport {
   range: GrowthRange;
   /** First day counted, or null for everything. */
@@ -156,12 +189,7 @@ export function growthReport(
   const { days: span } = GROWTH_RANGES.find((item) => item.id === range)!;
   const from = span ? addDays(today, 1 - span) : null;
   const within = (day: string) => (!from || day >= from) && day <= today;
-  const all = Object.entries(progress.evidence?.items ?? {}).flatMap(
-    ([id, slots]) =>
-      Object.entries(slots).flatMap(
-        ([slot, entry]) => itemOf(id, slot, entry) ?? [],
-      ),
-  );
+  const all = growthItems(progress);
   const items = all
     .filter((item) => within(item.day))
     .sort(
@@ -172,27 +200,18 @@ export function growthReport(
   const corrected = items.filter((item) => item.corrected).length;
 
   const group = (name: GrowthGroup) => {
-    // Only a first try the app could judge says anything about a first try.
-    const firsts = items.filter(
-      ({ group, first }) =>
-        group === name &&
-        first.ok !== null &&
-        !first.again &&
-        !first.aids?.includes("answer") &&
-        within(localDate(new Date(first.at))),
-    );
-    const right = firsts.filter(({ first }) => first.ok && !first.aids?.length);
+    const firsts = firstTries(items, name, within);
     const own = items.filter(
       ({ group, first }) => group === name && first.ok === null,
     ).length;
     const parts = [
-      firsts.length && `第一次独立答对 ${right.length}/${firsts.length} 题`,
+      firsts.total && `第一次独立答对 ${firsts.right}/${firsts.total} 题`,
       own && `自己判断 ${own} 题`,
     ].filter(Boolean);
     const total = items.filter((item) => item.group === name).length;
     return {
       total,
-      right: right.length,
+      right: firsts.right,
       text:
         parts.join("，") || (total ? `再练了 ${total} 题` : "还没有逐题记录"),
     };

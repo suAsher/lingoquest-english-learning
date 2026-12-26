@@ -250,3 +250,105 @@ test("each account has its own kept answers, and the guest's stay with the guest
   assert.deepEqual(list.data.kept, []);
   assert.equal(JSON.parse(storage.get("lq.kept.guest")).items.length, 1);
 });
+
+test("the first answer to a new situation stays, with its hint, through corrections and a restart", async (t) => {
+  const { core, page, saved, storage } = await setup(t);
+  const asked = [];
+  globalThis.wx.showModal = ({ content, success }) => { asked.push(content); success({ confirm: true }); };
+  const [task] = core.challengeTasks;
+  const first = page("challenge");
+  await first.onLoad();
+  assert.equal(first.data.error, "");
+  assert.equal(first.data.task.id, task.id);
+  first.input(typed("Could you join the call on Monday? zebra"));
+  assert.ok(!JSON.stringify([...storage]).includes("zebra"), "unsent text is not stored");
+  await first.showHint();
+  assert.match(asked[0], /看提示完成/);
+  first.onUnload();
+
+  // Leaving and returning is the same attempt: the text is still there and so is the hint.
+  const again = page("challenge");
+  await again.onLoad();
+  assert.equal(again.data.hint, true);
+  again.input(typed("Could you join the call on Monday?"));
+  again.submit();
+  assert.equal(again.data.result.verdict, "conflict");
+  assert.match(again.data.result.message, /周二/);
+  again.change();
+  again.input(typed(task.sample));
+  again.submit();
+  assert.equal(again.data.result.verdict, "pass");
+  const entry = saved().challenge.items[task.id];
+  assert.equal(entry.first.verdict, "conflict");
+  assert.equal(entry.first.hint, true);
+  assert.equal(entry.last.verdict, "pass");
+  assert.ok(!storage.get("lq.guest").includes("conference call on"), "the words are not in the record");
+  await again.keepAnswer();
+  assert.equal(again.data.records[0].own, task.sample);
+  again.done();
+  assert.equal(again.data.task, null);
+  assert.ok(again.data.opens);
+  again.onUnload();
+});
+
+test("two situations are compared, and the week lists what it counts", async (t) => {
+  const day = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
+  const { core, page, visit, urls } = await setup(t, (core) => {
+    const [a, b] = core.challengeTasks;
+    let challenge = core.applyChallenge(undefined, core.answerChallenge(a, "Could you join the call on Monday?").event, day(8));
+    challenge = core.applyChallenge(challenge, core.answerChallenge(b, b.sample).event, day(0));
+    return { challenge };
+  });
+  const challenge = page("challenge");
+  await challenge.onLoad();
+  assert.match(challenge.data.pair.headline, /上次日期有误，这次五项都说对了/);
+  challenge.retryTask(event({ id: "invite-a" }));
+  assert.equal(challenge.data.again, true);
+  challenge.onUnload();
+  const growth = await visit();
+  assert.match(growth.data.challengeNote, /独立做到 1 个新情境/);
+  growth.week();
+  assert.equal(urls.at(-1), "/pages/week/index");
+  const week = page("week");
+  await week.onShow();
+  await week.choose(event({ choice: "this" }));
+  assert.equal(week.data.error, "");
+  assert.equal(week.data.report.scenes.length, 1);
+  assert.match(week.data.report.pair, /五项都说对了/);
+  week.nextStep();
+  assert.ok(urls.at(-1).startsWith("/pages/"));
+  assert.equal(core.offerChallenge({ ...core.createInitialProgress() }, core.localDate()), null);
+});
+
+test("a full phone keeps the answer waiting and counts it once", async (t) => {
+  const { core, page, saved } = await setup(t);
+  const challenge = page("challenge");
+  await challenge.onLoad();
+  challenge.input(typed(core.challengeTasks[0].sample));
+  const write = globalThis.wx.setStorageSync;
+  globalThis.wx.setStorageSync = () => { throw new Error("full"); };
+  challenge.submit();
+  assert.equal(challenge.data.result.verdict, "pass");
+  assert.match(challenge.data.saveError, /请勿退出/);
+  await new Promise((done) => setTimeout(done, 10));
+  globalThis.wx.setStorageSync = write;
+  assert.equal(await challenge.retry(), true);
+  assert.equal(saved().challenge.items["invite-a"].tries, 1);
+  challenge.onUnload();
+});
+
+test("another account signing in meanwhile refuses the answer and keeps the text", async (t) => {
+  const { core, page } = await setup(t);
+  const challenge = page("challenge");
+  await challenge.onLoad();
+  challenge.input(typed(core.challengeTasks[0].sample));
+  const api = require("../../miniprogram/lib/api");
+  const session = api.session;
+  api.session = () => ({ token: "t", user: { id: "u1" } });
+  t.after(() => { api.session = session; });
+  challenge.submit();
+  assert.equal(challenge.data.result, null);
+  assert.equal(challenge.data.answer, core.challengeTasks[0].sample);
+  assert.match(challenge.data.saveError, /登录状态已变化/);
+  challenge.onUnload();
+});

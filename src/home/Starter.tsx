@@ -25,6 +25,8 @@ export type ContinueTo = {
   /** Opens the passage at its wrong questions. */
   retry?: boolean;
   episode?: string;
+  /** The weekly task in a new situation, on the growth page. */
+  challenge?: true;
   script?: string;
   /** The learner's own answer, used in place of the sample script. */
   scriptText?: string;

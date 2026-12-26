@@ -43,10 +43,18 @@ function normalize(progress) {
 }
 // v0.27 clients silently omit these fields even when they read the latest
 // revision. CAS alone cannot protect a newer record from a full legacy PUT.
-function needsExactClient({ starter, vocab, listen, reader, evidence }) {
+function needsExactClient({
+  starter,
+  vocab,
+  listen,
+  reader,
+  evidence,
+  challenge,
+}) {
   return (
     starter !== undefined ||
     evidence !== undefined ||
+    challenge !== undefined ||
     vocab?.bookDue !== undefined ||
     vocab?.bookAs !== undefined ||
     Object.values(vocab?.cards ?? {}).some((card) => card.pending) ||
@@ -72,10 +80,11 @@ function carryOver(json, stored, knows) {
   const previous = JSON.parse(stored);
   const next = JSON.parse(json);
   let carried = false;
-  if (!knows.includes("evidence") && previous.evidence && !next.evidence) {
-    next.evidence = previous.evidence;
-    carried = true;
-  }
+  for (const field of ["evidence", "challenge"])
+    if (!knows.includes(field) && previous[field] && !next[field]) {
+      next[field] = previous[field];
+      carried = true;
+    }
   if (!knows.includes("bookMore") && previous.vocab?.bookMore && next.vocab) {
     const kept = Object.entries(previous.vocab.bookMore).filter(([rank]) =>
       next.vocab.book.includes(Number(rank)),

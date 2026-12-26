@@ -170,7 +170,7 @@ test("legacy writes can update old records but cannot strip newer fields at the 
 test("an older app keeps first tries and extra saved meanings it does not know", async (t) => {
   const { call } = fixture(t);
   const url = "/api/me/progress";
-  const knows = ["evidence", "bookMore"];
+  const knows = ["evidence", "bookMore", "challenge"];
   const put = (expectedRevision, progress, more) =>
     call("PUT", url, {
       expectedRevision,
@@ -185,6 +185,19 @@ test("an older app keeps first tries and extra saved meanings it does not know",
       },
     },
   };
+  const challenge = {
+    items: {
+      "invite-a": {
+        first: {
+          at: "2026-12-26T10:00:00.000Z",
+          verdict: "conflict",
+          miss: ["day"],
+          rules: 1,
+        },
+        tries: 1,
+      },
+    },
+  };
   const vocab = {
     list: "ngsl-1.2",
     startRank: 1,
@@ -196,7 +209,8 @@ test("an older app keeps first tries and extra saved meanings it does not know",
     placements: [],
   };
   assert.equal(
-    (await put(0, { ...initial(), evidence, vocab }, { knows })).statusCode,
+    (await put(0, { ...initial(), evidence, challenge, vocab }, { knows }))
+      .statusCode,
     200,
   );
 
@@ -206,6 +220,7 @@ test("an older app keeps first tries and extra saved meanings it does not know",
     await put(1, { ...initial("Old app"), vocab: { ...older, startRank: 9 } }),
   );
   assert.deepEqual(synced.progress.evidence, evidence);
+  assert.deepEqual(synced.progress.challenge, challenge);
   assert.deepEqual(synced.progress.vocab.bookMore, bookMore);
   assert.equal(synced.progress.vocab.startRank, 9, "its own changes are saved");
 
@@ -218,9 +233,20 @@ test("an older app keeps first tries and extra saved meanings it does not know",
   assert.deepEqual(removed.progress.evidence, evidence);
   assert.ok(bookAs);
 
+  // 0.33 reads first tries but not the newer tasks.
+  const partly = read(
+    await put(
+      3,
+      { ...initial(), evidence },
+      { knows: ["evidence", "bookMore"] },
+    ),
+  );
+  assert.deepEqual(partly.progress.challenge, challenge);
+
   // An app that knows the fields can really clear them, as when starting over.
-  const cleared = read(await put(3, initial(), { knows }));
+  const cleared = read(await put(4, initial(), { knows }));
   assert.equal(cleared.progress.evidence, undefined);
+  assert.equal(cleared.progress.challenge, undefined);
 });
 test("a retried upload keeps later web edits and its receipt belongs to one account", async (t) => {
   const { call, db, advance } = fixture(t);

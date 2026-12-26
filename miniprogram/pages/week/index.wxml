@@ -1,0 +1,43 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在整理学习记录…</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <block wx:if="{{report}}">
+    <view class="ranges">
+      <view wx:for="{{choices}}" wx:key="id" class="range {{item.id === choice ? 'on' : ''}}" data-choice="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
+    </view>
+    <view class="card">
+      <view class="muted">{{report.dates}}{{choice === 'this' ? ' · 截至今天' : ''}}</view>
+      <view class="lead">{{report.headline}}</view>
+      <view wx:if="{{report.pair}}" class="sub">{{report.pair}}</view>
+    </view>
+    <view class="card">
+      <view class="muted">下一步</view>
+      <view class="step">{{report.next.text}}</view>
+      <button class="btn" bindtap="nextStep">{{report.next.action}}</button>
+    </view>
+    <block wx:if="{{report.days}}">
+      <view class="card">
+        <view class="row"><view class="h2">独立做到的新情境</view><text class="count">{{report.scenes.length}}</text></view>
+        <view wx:for="{{report.scenes}}" wx:key="id" class="entry">{{item.prompt}}</view>
+        <view wx:if="{{!report.pair}}" class="muted">还没有可对照的新题。</view>
+        <button class="btn ghost" bindtap="challenge">看每次的结果</button>
+      </view>
+      <view class="card">
+        <view class="row"><view class="h2">订正的题</view><text class="count">{{report.corrected.length}}</text></view>
+        <view wx:for="{{report.corrected}}" wx:key="key" class="line" data-index="{{index}}" bindtap="item" aria-role="button">
+          <view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.label}}</view></view><text class="go">›</text>
+        </view>
+      </view>
+      <view class="card">
+        <view class="row"><view class="h2">新增稳定掌握的词</view><text class="count">{{report.words.length}}</text></view>
+        <view wx:for="{{report.words}}" wx:key="word" class="entry"><text class="name">{{item.word}}</text>　{{item.zh}}</view>
+        <view class="note">按到期复习连续答对计算，不含自评已会的词。</view>
+      </view>
+      <view wx:if="{{report.changes.length}}" class="card">
+        <view class="h2">和前一周比</view>
+        <view wx:for="{{report.changes}}" wx:key="*this" class="entry">{{item}}</view>
+        <view class="note">题目不同，只作参考，不代表英语等级。</view>
+      </view>
+    </block>
+  </block>
+</view>

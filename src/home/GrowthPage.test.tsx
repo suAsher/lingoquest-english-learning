@@ -28,6 +28,7 @@ function setup(more: Partial<Progress> = {}) {
       <GrowthPage
         profileId={DEFAULT_PROFILE_ID}
         progress={progress}
+        update={vi.fn().mockResolvedValue(true)}
         place={place}
         setPlace={setPlace}
         open={open}

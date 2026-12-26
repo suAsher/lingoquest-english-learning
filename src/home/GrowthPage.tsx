@@ -8,17 +8,28 @@ import {
   growthReport,
   GROWTH_RANGES,
   type GrowthGroup,
+  type GrowthItem,
   type GrowthRange,
+  type NextStep,
 } from "../study/growth";
 import { WORD_STAGES, wordStage, type WordStage } from "../vocab/engine";
 import type { VocabWord } from "../vocab/types";
 import { loadWords } from "../vocab/words";
 import { readKept } from "../study/kept-store";
+import { challengeNote } from "../study/challenge";
+import ChallengePage from "./ChallengePage";
 import KeptList from "./KeptList";
-import type { ContinueTo } from "./Starter";
+import type { ContinueTo, SaveStudy } from "./Starter";
+import WeekPage from "./WeekPage";
 import "./growth.css";
 
-type List = GrowthGroup | "corrected" | "kept" | WordStage;
+type List =
+  | GrowthGroup
+  | "corrected"
+  | "kept"
+  | "challenge"
+  | "week"
+  | WordStage;
 /** Kept by the caller, so that returning from a question finds the same place again. */
 export interface GrowthPlace {
   range: GrowthRange;
@@ -67,6 +78,7 @@ interface Row {
 export default function GrowthPage({
   progress,
   profileId,
+  update,
   place,
   setPlace,
   open,
@@ -75,6 +87,7 @@ export default function GrowthPage({
 }: {
   progress: Progress;
   profileId: string;
+  update: SaveStudy;
   place: GrowthPlace;
   setPlace: (place: GrowthPlace) => void;
   open: (target: ContinueTo) => void;
@@ -114,8 +127,46 @@ export default function GrowthPage({
     setPlace({ range, list, shown: PAGE, row: undefined });
   const label = GROWTH_RANGES.find((item) => item.id === range)!.label;
 
+  const targetOf = (item: GrowthItem): ContinueTo =>
+    item.passage
+      ? {
+          passage: item.passage,
+          ...(wrongQuestions(
+            item.passage,
+            progress.reader?.passages[item.passage],
+          ).length
+            ? { retry: true }
+            : {}),
+        }
+      : { review: item.review };
+  const start = ({ target }: NextStep) => {
+    if (target.type === "reader") open({ passage: target.id, retry: true });
+    else if (target.type === "review") open({ review: target.review });
+    else if (target.type === "vocab") onVocab();
+    else open(target.id ? { episode: target.id } : {});
+  };
+
   if (list === "kept")
     return <KeptList profile={profileId} back={() => go(null)} />;
+  if (list === "challenge")
+    return (
+      <ChallengePage
+        progress={progress}
+        profileId={profileId}
+        update={update}
+        back={() => go(null)}
+      />
+    );
+  if (list === "week")
+    return (
+      <WeekPage
+        progress={progress}
+        back={() => go(null)}
+        openItem={(item) => open(targetOf(item))}
+        onChallenge={() => go("challenge")}
+        onNext={start}
+      />
+    );
   if (list) {
     const rows: Row[] = stage
       ? Object.entries(progress.vocab?.cards ?? {})
@@ -146,17 +197,7 @@ export default function GrowthPage({
             title: item.title,
             label: item.label,
             note: `${monthDay(item.day)} · ${item.result}`,
-            target: item.passage
-              ? {
-                  passage: item.passage,
-                  ...(wrongQuestions(
-                    item.passage,
-                    progress.reader?.passages[item.passage],
-                  ).length
-                    ? { retry: true }
-                    : {}),
-                }
-              : { review: item.review },
+            target: targetOf(item),
           }));
     const title =
       stage?.label ??
@@ -231,13 +272,6 @@ export default function GrowthPage({
     );
   }
 
-  const start = () => {
-    const { target } = next;
-    if (target.type === "reader") open({ passage: target.id, retry: true });
-    else if (target.type === "review") open({ review: target.review });
-    else if (target.type === "vocab") onVocab();
-    else open(target.id ? { episode: target.id } : {});
-  };
   const { words: answers } = report;
   return (
     <div className="lq-page growth-page">
@@ -290,7 +324,11 @@ export default function GrowthPage({
             <small>下一步</small>
             <h2>{next.text}</h2>
             <div className="lq-actions">
-              <button type="button" className="lq-primary" onClick={start}>
+              <button
+                type="button"
+                className="lq-primary"
+                onClick={() => start(next)}
+              >
                 {next.action}
               </button>
             </div>
@@ -349,6 +387,24 @@ export default function GrowthPage({
         </>
       )}
       <ul className="lq-card growth-rows">
+        <li>
+          <button type="button" onClick={() => go("week")}>
+            <span>
+              <strong>每周小结</strong>
+              <small>上周和本周练了什么</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </li>
+        <li>
+          <button type="button" onClick={() => go("challenge")}>
+            <span>
+              <strong>换个情境试试</strong>
+              <small>{challengeNote(progress.challenge, today)}</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </li>
         <li>
           <button type="button" onClick={() => go("kept")}>
             <span>

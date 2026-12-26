@@ -1,0 +1,61 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在准备题目…</view>
+  <include src="../../lib/pending.wxml"/>
+  <block wx:if="{{!loading && records}}">
+    <view class="h1">{{goal}}</view>
+    <view class="muted under">同一件事，换个人、换个时间，看看还能不能自己说出来。</view>
+
+    <view wx:if="{{task && !result}}" class="card">
+      <view class="eyebrow">{{again ? '再练一次 · 不改变第一次的结果' : records.length ? '新的一题' : '第一题'}}</view>
+      <view class="prompt">{{task.prompt}}</view>
+      <textarea class="input" maxlength="400" value="{{answer}}" bindinput="input" placeholder="用英文写下这条消息" />
+      <view wx:if="{{hint}}" class="notice">{{hintText}}</view>
+      <button class="btn" disabled="{{!answer}}" bindtap="submit">提交</button>
+      <button wx:if="{{!hint}}" class="btn ghost" bindtap="showHint">给我提示</button>
+      <view class="note">{{again ? '' : '第一次提交的结果会保留下来，用来和以后对照。'}}只核对文字，不录音。</view>
+    </view>
+
+    <view wx:elif="{{task}}" class="card">
+      <view class="eyebrow">{{result.verdict === 'pass' ? '说对了' : result.verdict === 'unsure' ? '已提交 · 意思待确认' : '还差一点'}}</view>
+      <view class="name own">{{result.text}}</view>
+      <view class="notice">{{result.message}}</view>
+      <view class="checks">
+        <text wx:for="{{result.checks}}" wx:key="id" class="check {{item.state}}">{{item.state === 'ok' ? '✓ ' : item.state === 'miss' ? '要改：' : ''}}{{item.label}}</text>
+      </view>
+      <view class="eyebrow gap">一种说法</view>
+      <view>{{task.sample}}</view>
+      <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+      <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
+      <button wx:if="{{result.verdict !== 'pass'}}" class="btn" bindtap="change">改一改再提交</button>
+      <button class="btn {{result.verdict === 'pass' ? '' : 'secondary'}}" bindtap="done">完成</button>
+    </view>
+
+    <view wx:elif="{{over}}" class="card">四道题都做过了。先复习，等新的任务。</view>
+    <view wx:else class="card">下一题 {{opens}}开放，会换一个人和时间。</view>
+
+    <view wx:if="{{pair && (!task || result)}}" class="card">
+      <view class="eyebrow">最近两次 · 相隔 {{pair.days}} 天</view>
+      <view class="h2">{{pair.headline}}</view>
+      <view wx:for="{{pair.sides}}" wx:key="id" class="side">
+        <view class="muted">{{index ? '这次' : '上次'}} · {{item.day}}</view>
+        <view>{{item.prompt}}</view>
+        <view class="name">{{item.text}}</view>
+        <view wx:if="{{item.own}}" class="own">{{item.own}}</view>
+      </view>
+    </view>
+
+    <block wx:if="{{records.length && (!task || result)}}">
+      <view class="h2 section">做过的题</view>
+      <view class="card rows">
+        <view wx:for="{{records}}" wx:key="id" class="line">
+          <view class="info">
+            <view>{{item.prompt}}</view>
+            <view class="muted">{{item.day}} · {{item.text}}</view>
+          </view>
+          <text wx:if="{{!task}}" class="more" data-id="{{item.id}}" bindtap="retryTask" aria-role="button">{{item.retry ? '去订正' : '再练'}}</text>
+        </view>
+      </view>
+      <view wx:if="{{records.length === 1}}" class="note">再做一道新题，就能看到两次的对照。</view>
+    </block>
+  </block>
+</view>

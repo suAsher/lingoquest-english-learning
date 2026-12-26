@@ -1,0 +1,23 @@
+// Where a record or a suggestion leads, shared by the growth and the weekly page.
+const core = require("./core");
+const { practiceUrl } = require("./listen-action");
+
+function openItem(item, record) {
+  if (!item) return;
+  if (item.passage) {
+    const wrong = core.wrongQuestions(item.passage, record.reader && record.reader.passages[item.passage]).length;
+    wx.navigateTo({ url: "/pages/reader/index?id=" + item.passage + (wrong ? "&retry=1" : "") });
+  } else if (item.review) {
+    wx.navigateTo({ url: practiceUrl(item.review, record.listen) });
+  }
+}
+
+function nextStep({ target }, record) {
+  if (target.type === "challenge") wx.navigateTo({ url: "/pages/challenge/index" });
+  else if (target.type === "reader") wx.navigateTo({ url: `/pages/reader/index?id=${target.id}&retry=1` });
+  else if (target.type === "review") wx.navigateTo({ url: practiceUrl(target.review, record.listen) });
+  else if (target.type === "listen" && target.id) wx.navigateTo({ url: "/pages/episode/index?id=" + target.id });
+  else wx.switchTab({ url: target.type === "vocab" ? "/pages/vocab/index" : "/pages/listen/index" });
+}
+
+module.exports = { openItem, nextStep };

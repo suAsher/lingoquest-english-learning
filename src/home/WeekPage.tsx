@@ -1,0 +1,171 @@
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { localDate } from "../learning/activity-dates";
+import type { Progress } from "../learning/types";
+import type { GrowthItem, NextStep } from "../study/growth";
+import {
+  weekReport,
+  WEEK_CHOICES,
+  type WeekChoice,
+  type WeekReport,
+} from "../study/week";
+import type { VocabWord } from "../vocab/types";
+import { loadWords } from "../vocab/words";
+
+/** Monday to Sunday: what was practised, what changed, and one step to go on with. */
+export default function WeekPage({
+  progress,
+  back,
+  openItem,
+  onChallenge,
+  onNext,
+}: {
+  progress: Progress;
+  back: () => void;
+  openItem: (item: GrowthItem) => void;
+  onChallenge: () => void;
+  onNext: (next: NextStep) => void;
+}) {
+  const today = localDate();
+  const reports = useMemo<Record<WeekChoice, WeekReport>>(
+    () => ({
+      last: weekReport(progress, today, "last"),
+      this: weekReport(progress, today, "this"),
+    }),
+    [progress, today],
+  );
+  // Last week is worth a look first, unless there is nothing in it.
+  const [choice, setChoice] = useState<WeekChoice>(() =>
+    reports.last.days ? "last" : "this",
+  );
+  const report = reports[choice];
+  const { next } = report;
+  const [words, setWords] = useState<VocabWord[] | null>(null);
+  const needWords = report.solid.length > 0 && !words;
+  useEffect(() => {
+    if (!needWords) return;
+    let active = true;
+    loadWords()
+      .then((loaded) => {
+        if (active) setWords(loaded);
+      })
+      .catch(() => {
+        // The number is still right. Only the list needs the word table.
+      });
+    return () => {
+      active = false;
+    };
+  }, [needWords]);
+  return (
+    <div className="lq-page growth-page">
+      <button type="button" className="lq-back" onClick={back}>
+        ← 我的成长
+      </button>
+      <header className="lq-heading">
+        <h1>每周小结</h1>
+      </header>
+      <div className="lq-chips" role="group" aria-label="选择哪一周">
+        {WEEK_CHOICES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={item.id === choice}
+            className={item.id === choice ? "is-current" : undefined}
+            onClick={() => setChoice(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <section className="lq-card" aria-label="概况">
+        <small>
+          {report.dates}
+          {choice === "this" && " · 截至今天"}
+        </small>
+        <h2>{report.headline}</h2>
+        {report.pair && <p>{report.pair.headline}</p>}
+      </section>
+      <section className="lq-card" aria-label="下一步">
+        <small>下一步</small>
+        <h2>{next.text}</h2>
+        <div className="lq-actions">
+          <button
+            type="button"
+            className="lq-primary"
+            onClick={() =>
+              next.target.type === "challenge"
+                ? onChallenge()
+                : onNext(next as NextStep)
+            }
+          >
+            {next.action}
+          </button>
+        </div>
+      </section>
+      {report.days > 0 && (
+        <>
+          <section className="lq-card week-part" aria-label="新情境">
+            <h2>
+              独立做到的新情境 <b>{report.scenes.length}</b>
+            </h2>
+            {report.scenes.map(({ task }) => (
+              <p key={task.id}>{task.prompt}</p>
+            ))}
+            {!report.pair && <p className="lq-note">还没有可对照的新题。</p>}
+            <button type="button" className="text-button" onClick={onChallenge}>
+              看每次的结果 ›
+            </button>
+          </section>
+          <section className="lq-card week-part" aria-label="订正">
+            <h2>
+              订正的题 <b>{report.corrected.length}</b>
+            </h2>
+            {report.corrected.length > 0 && (
+              <ul className="growth-rows">
+                {report.corrected.map((item) => (
+                  <li key={item.key}>
+                    <button type="button" onClick={() => openItem(item)}>
+                      <span>
+                        <strong>{item.title}</strong>
+                        <small>{item.label}</small>
+                      </span>
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="lq-card week-part" aria-label="词汇">
+            <h2>
+              新增稳定掌握的词 <b>{report.solid.length}</b>
+            </h2>
+            {words &&
+              report.solid.map((rank) => {
+                const word = words[rank - 1];
+                return (
+                  word && (
+                    <p key={rank}>
+                      <strong lang="en">{word.word}</strong> {word.zh}
+                    </p>
+                  )
+                );
+              })}
+            <p className="lq-note">
+              按到期复习连续答对计算，不含自评已会的词。
+            </p>
+          </section>
+          {report.changes.length > 0 && (
+            <section className="lq-card week-part" aria-label="和前一周比">
+              <h2>和前一周比</h2>
+              {report.changes.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+              <p className="lq-note">题目不同，只作参考，不代表英语等级。</p>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

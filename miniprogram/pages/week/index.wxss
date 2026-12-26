@@ -1,0 +1,13 @@
+.ranges { display: flex; gap: 16rpx; margin: 4rpx 0 24rpx; }
+.range { flex: 1; text-align: center; padding: 18rpx 0; border-radius: 18rpx; background: #fff; border: 2rpx solid var(--line); color: var(--muted); font-size: 27rpx; }
+.range.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.lead { font-size: 36rpx; font-weight: 700; line-height: 1.45; }
+.sub { margin-top: 12rpx; }
+.step { font-size: 32rpx; font-weight: 600; margin-top: 4rpx; }
+.count { color: var(--primary); font-size: 40rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.entry { margin-top: 16rpx; overflow-wrap: anywhere; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; padding: 20rpx 0; }
+.line + .line { border-top: 2rpx solid var(--line); }
+.info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.name { font-weight: 600; }
+.go { color: var(--muted); font-size: 36rpx; }

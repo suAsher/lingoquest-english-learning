@@ -10,6 +10,8 @@
     "pages/reader/index",
     "pages/starter/index",
     "pages/growth/index",
+    "pages/challenge/index",
+    "pages/week/index",
     "pages/scripts/index",
     "pages/legal/index"
   ],

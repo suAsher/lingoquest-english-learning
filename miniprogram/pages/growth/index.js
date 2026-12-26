@@ -1,7 +1,7 @@
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const core = require("../../lib/core");
-const { practiceUrl } = require("../../lib/listen-action");
+const { openItem, nextStep } = require("../../lib/growth-links");
 const kept = require("../../lib/kept");
 
 const TITLES = { listen: "听力", read: "阅读", write: "听写、句型和开口", corrected: "已订正的题", kept: "我保留的回答" };
@@ -59,6 +59,7 @@ Page({
       solid: report.stages.find((item) => item.id === "solid").count,
       count: rows.length,
       keptNote: view ? "" : this.keptNote(),
+      challengeNote: view ? "" : core.challengeNote(this.record.challenge, today),
       items: rows.slice(0, this.data.shown),
     });
   },
@@ -124,21 +125,16 @@ Page({
     wx.navigateTo({ url: `/pages/growth/index?range=${this.data.range}` + (stage ? `&stage=${stage}` : `&view=${view}`) });
   },
   item(event) {
-    const item = this.rows[event.currentTarget.dataset.index];
-    if (!item) return;
-    if (item.passage) {
-      const wrong = core.wrongQuestions(item.passage, this.record.reader && this.record.reader.passages[item.passage]).length;
-      wx.navigateTo({ url: "/pages/reader/index?id=" + item.passage + (wrong ? "&retry=1" : "") });
-    } else if (item.review) {
-      wx.navigateTo({ url: practiceUrl(item.review, this.record.listen) });
-    }
+    openItem(this.rows[event.currentTarget.dataset.index], this.record);
   },
   nextStep() {
-    const { target } = this.data.next;
-    if (target.type === "reader") wx.navigateTo({ url: `/pages/reader/index?id=${target.id}&retry=1` });
-    else if (target.type === "review") wx.navigateTo({ url: practiceUrl(target.review, this.record.listen) });
-    else if (target.type === "listen" && target.id) wx.navigateTo({ url: "/pages/episode/index?id=" + target.id });
-    else wx.switchTab({ url: target.type === "vocab" ? "/pages/vocab/index" : "/pages/listen/index" });
+    nextStep(this.data.next, this.record);
+  },
+  challenge() {
+    wx.navigateTo({ url: "/pages/challenge/index" });
+  },
+  week() {
+    wx.navigateTo({ url: "/pages/week/index" });
   },
   today() {
     wx.switchTab({ url: "/pages/today/index" });

@@ -1,0 +1,16 @@
+.under { margin-bottom: 24rpx; }
+.prompt { font-size: 32rpx; font-weight: 600; line-height: 1.55; margin: 8rpx 0 20rpx; }
+.name { font-weight: 600; }
+.own { white-space: pre-wrap; overflow-wrap: anywhere; }
+.checks { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.check { font-size: 25rpx; padding: 8rpx 18rpx; border-radius: 999rpx; border: 2rpx solid var(--line); color: var(--muted); }
+.check.ok { border-color: var(--ok); color: var(--primary); }
+.check.miss { border-color: #d9822b; color: #a85a10; }
+.gap { margin-top: 28rpx; }
+.side { padding-top: 20rpx; margin-top: 20rpx; border-top: 2rpx solid var(--line); }
+.section { margin: 36rpx 0 16rpx; }
+.rows { padding-top: 8rpx; padding-bottom: 8rpx; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; padding: 24rpx 0; }
+.line + .line { border-top: 2rpx solid var(--line); }
+.info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.more { color: var(--primary); font-weight: 600; white-space: nowrap; padding: 16rpx 0 16rpx 16rpx; }

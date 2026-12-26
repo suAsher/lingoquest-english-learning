@@ -69,6 +69,12 @@
           </view>
         </block>
       </view>
+      <view wx:if="{{challenge}}" class="card">
+        <view class="muted">每周一题 · 约 1 分钟</view>
+        <view class="h2">换个情境：邀请 {{challenge}} 参加会议</view>
+        <button class="btn secondary" bindtap="challenge">去试试</button>
+        <button class="btn ghost" bindtap="skipChallenge">这周先不做</button>
+      </view>
       <view class="card extras">
         <button wx:if="{{!highlight}}" class="extra" bindtap="starter">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
         <button wx:if="{{draft !== null || (!placed && !vocab.done && !askGoal)}}" class="extra" bindtap="placement">{{placementLabel}}</button>
