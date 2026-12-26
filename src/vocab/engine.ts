@@ -513,14 +513,37 @@ export interface BandStats {
   pending: number;
 }
 
+/** Right on due days 0, 1, 3, 7 and 14 in a row. */
+const SOLID = 5;
 const bucketOf = (card: VocabCard) =>
-  card.pending ? "pending" : card.s >= 5 ? "solid" : "learning";
+  card.pending ? "pending" : card.s >= SOLID ? "solid" : "learning";
 
-export function cardStatus(card?: VocabCard) {
-  return card
-    ? { pending: "待验证", solid: "稳定", learning: "学习中" }[bucketOf(card)]
-    : "未学";
+export type WordStage = "new" | "seen" | "kept" | "solid" | "weak" | "pending";
+
+/**
+ * What a card has shown so far. A miss starts the count again, so the stage number is the run of
+ * right answers on different due days: 5 means at least five days over two weeks or more.
+ */
+export const WORD_STAGES: { id: WordStage; label: string; hint: string }[] = [
+  { id: "solid", label: "稳定掌握", hint: "在不同日子连续答对满两周，或两周后抽查答对" },
+  { id: "kept", label: "基本记住", hint: "隔天复习也答对了" },
+  { id: "seen", label: "初步认识", hint: "学过并答对了一次" },
+  { id: "new", label: "初次接触", hint: "刚看过词卡，还没自测" },
+  { id: "weak", label: "需要巩固", hint: "最近答错过，再连续答对两次就恢复" },
+  { id: "pending", label: "待验证", hint: "自己说会了，两周后抽查" },
+];
+
+export function wordStage(card: VocabCard): WordStage {
+  if (card.pending) return "pending";
+  if (card.s >= SOLID) return "solid";
+  if (card.l > 0 && card.s <= 2) return "weak";
+  return card.s >= 2 ? "kept" : card.s === 1 ? "seen" : "new";
 }
+
+export const cardStatus = (card?: VocabCard) =>
+  card
+    ? WORD_STAGES.find((stage) => stage.id === wordStage(card))!.label
+    : "未学";
 
 /** Words practised here: "solid" means reviewed correctly over at least two weeks. */
 export function bandStats(state: VocabState): BandStats[] {

@@ -33,10 +33,11 @@ const result = await build({
     contents: [
       'export { parseProgress, serializeProgress, KNOWN_FIELDS } from "./src/learning/storage.ts";',
       'export { createInitialProgress, localDate } from "./src/learning/engine.ts";',
-      'export { buildSession, introduce, markKnown, answer, distractors, needsContext, shuffled, createVocabState, bandStats, vocabBands, wordAudioUrl, exampleAudioUrl, dueRanks, MAX_BOOK, toggleBook, isSavedAs, saveToBook, removeFromBook, savedMeanings, savedCount, addDays, sessionQueue, requeueMiss, reviewPreview, sessionTally, scoreAnswer } from "./src/vocab/engine.ts";',
+      'export { buildSession, introduce, markKnown, answer, distractors, needsContext, shuffled, createVocabState, bandStats, vocabBands, wordAudioUrl, exampleAudioUrl, dueRanks, MAX_BOOK, WORD_STAGES, wordStage, toggleBook, isSavedAs, saveToBook, removeFromBook, savedMeanings, savedCount, addDays, sessionQueue, requeueMiss, reviewPreview, sessionTally, scoreAnswer } from "./src/vocab/engine.ts";',
       'export { samplePlacement,scorePlacement,placementListening,placementSentences,sentenceTokens,loadDraftAnswers,draftAnswered,placementTotal,placementTextTotal,placementTextAnswered,placementLabel,readingOnly,switchToText,placementDraftKey } from "./src/vocab/placement-model.ts";',
       'export { recordPlacement } from "./src/vocab/state.ts";',
       'export { studyToday } from "./src/study/today.ts";',
+      'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
       'export { applyEvidence, evidenceSlot, newAids, firstTryAlone } from "./src/learning/evidence.ts";',
       'export { applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { compareScript } from "./src/scripts/compare.ts";',

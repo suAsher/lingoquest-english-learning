@@ -92,4 +92,13 @@ const reviewUrl = ({ id, kind, index, label, plain }) =>
   `/pages/episode/index?id=${id}&review=${kind}&index=${index}` +
   (kind === "word" ? `&label=${encodeURIComponent(label)}${plain ? "&plain=1" : ""}` : "");
 
-module.exports = { reviewUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };
+/** Opens a question from the growth page. Practising it again does not need a waiting review. */
+function practiceUrl(review, listen) {
+  const { id, kind, index, variant } = review;
+  const waiting = core.episodeReviews(id, listen && listen.episodes[id])
+    .find((item) => item.kind === kind && item.index === index && (kind !== "word" || item.label === review.label));
+  return waiting ? reviewUrl(waiting)
+    : `/pages/episode/index?id=${id}&review=${kind}&index=${index}&practice=1${variant ? "&variant=" + variant : ""}`;
+}
+
+module.exports = { reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };

@@ -13,6 +13,7 @@
   <view class="row quick">
     <button class="btn secondary" bindtap="book">生词本 · {{bookCount}}</button>
     <button class="btn secondary" bindtap="scripts">我的讲稿</button>
+    <button class="btn secondary" bindtap="growth">我的成长</button>
   </view>
   <view wx:if="{{user}}" class="card profile">
     <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{busy}}">

@@ -22,7 +22,7 @@ import { addDays } from "../vocab/engine";
 import { readMinutes } from "../vocab/minutes";
 import "./home.css";
 
-type Target = "vocab" | "listen" | "reader" | "feed" | "practice";
+type Target = "vocab" | "listen" | "reader" | "feed" | "practice" | "progress";
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -265,6 +265,13 @@ export default function HomeToday({
             最近七天学了 {week.filter((day) => active.has(day)).length} 天
           </strong>
           <small>完成练习、听完一集或精读都计入学习日，每天只算一次。</small>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => navigate("progress")}
+          >
+            看我的成长 ›
+          </button>
         </div>
         <ol>
           {week.map((day) => (

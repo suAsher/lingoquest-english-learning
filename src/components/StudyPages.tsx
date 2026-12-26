@@ -29,11 +29,13 @@ import type { ApiCall } from "../account/api";
 import RoleplayEntry from "../roleplay/RoleplayEntry";
 import ReaderEntry from "../reader/ReaderEntry";
 import HomeToday from "../home/HomeToday";
+import { growthStart, type GrowthPlace } from "../home/GrowthPage";
 import LegacyDetails from "../home/LegacyDetails";
 
 const RoleplayStudio = lazy(() => import("../roleplay/RoleplayStudio"));
 const ReaderStudio = lazy(() => import("../reader/ReaderStudio"));
 const VocabStudio = lazy(() => import("../vocab/VocabStudio"));
+const GrowthPage = lazy(() => import("../home/GrowthPage"));
 const ListenStudio = lazy(() => import("../listen/ListenStudio"));
 
 export default function StudyPages({
@@ -70,6 +72,7 @@ export default function StudyPages({
   const [target, setTarget] = useState<
     (ContinueTo & { profileId: string; page: Page }) | null
   >(null);
+  const [growth, setGrowth] = useState<GrowthPlace>(growthStart);
   const open = (item: ContinueTo) => {
     const page = item.script
       ? "scripts"
@@ -118,6 +121,7 @@ export default function StudyPages({
         <ReaderStudio
           accountId={profileId}
           initialPassage={launch?.passage}
+          initialRetry={launch?.retry}
           key={profileId}
           progress={progress}
           update={updateProgress}
@@ -166,6 +170,20 @@ export default function StudyPages({
           api={scriptsApi}
           notify={notify}
           suspended={suspended}
+        />
+      </Suspense>
+    );
+  if (page === "progress")
+    return (
+      <Suspense fallback={<p className="script-note">正在整理学习记录…</p>}>
+        <GrowthPage
+          key={profileId}
+          progress={progress}
+          place={growth}
+          setPlace={setGrowth}
+          open={open}
+          onVocab={() => open({ exercise: "practice" })}
+          onStart={() => navigate("today")}
         />
       </Suspense>
     );
@@ -244,6 +262,14 @@ export default function StudyPages({
         onManageProfiles={onManageProfiles}
         importBackup={importBackup}
       >
+        <button
+          type="button"
+          className="lq-card home-growth"
+          onClick={() => navigate("progress")}
+        >
+          <strong>我的成长</strong>
+          <span>看看练了什么、订正了哪些题 ›</span>
+        </button>
         <ReviewList progress={progress} open={open} all />
         <ReaderEntry
           state={progress.reader}

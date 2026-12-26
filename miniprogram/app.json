@@ -9,6 +9,7 @@
     "pages/episode/index",
     "pages/reader/index",
     "pages/starter/index",
+    "pages/growth/index",
     "pages/scripts/index",
     "pages/legal/index"
   ],

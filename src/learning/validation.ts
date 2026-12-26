@@ -359,21 +359,19 @@ export function parseProgressData(data: unknown): Progress {
     ...(data.harbor === undefined
       ? {}
       : { harbor: parseHarborState(data.harbor) }),
-    ...(data.starter === undefined ? {} : {starter:parseStarterState(data.starter)}),
+    ...(data.starter === undefined
+      ? {}
+      : { starter: parseStarterState(data.starter) }),
     ...(data.evidence === undefined
       ? {}
       : { evidence: parseEvidenceState(data.evidence) }),
     ...(data.reader === undefined
       ? {}
       : { reader: parseReaderState(data.reader) }),
-    ...(data.vocab === undefined
-      ? {}
-      : { vocab: parseVocabState(data.vocab) }),
+    ...(data.vocab === undefined ? {} : { vocab: parseVocabState(data.vocab) }),
     ...(data.listen === undefined
       ? {}
       : { listen: parseListenState(data.listen) }),
-    ...(data.prefs === undefined
-      ? {}
-      : { prefs: parseStudyPrefs(data.prefs) }),
+    ...(data.prefs === undefined ? {} : { prefs: parseStudyPrefs(data.prefs) }),
   };
 }

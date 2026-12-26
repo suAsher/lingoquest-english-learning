@@ -1,0 +1,69 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在整理学习记录…</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <block wx:if="{{report}}">
+    <view class="ranges">
+      <view wx:for="{{ranges}}" wx:key="id" class="range {{item.id === range ? 'on' : ''}}" data-range="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
+    </view>
+    <view class="card">
+      <view class="lead">{{report.headline}}</view>
+      <button wx:if="{{report.empty}}" class="btn" bindtap="today">去今天的练习</button>
+      <view wx:else class="numbers">
+        <view class="number"><view class="n">{{report.days}}</view><view class="t">学习天数</view></view>
+        <view class="number" data-view="corrected" bindtap="open" aria-role="button"><view class="n">{{report.corrected}}</view><view class="t">已订正的题 ›</view></view>
+        <view class="number" data-stage="solid" bindtap="open" aria-role="button"><view class="n">{{solid}}</view><view class="t">稳定掌握的词 ›</view></view>
+      </view>
+    </view>
+    <view wx:if="{{!report.empty}}" class="card">
+      <view class="muted">下一步</view>
+      <view class="step">{{next.text}}</view>
+      <button class="btn" bindtap="nextStep">{{next.action}}</button>
+    </view>
+    <block wx:if="{{!report.empty}}">
+      <view class="h2 section">{{rangeLabel}}练了什么</view>
+      <view class="card rows">
+        <view class="line">
+          <view class="info"><view class="name">词汇</view><view class="muted">{{report.words.answered ? '答对 ' + report.words.correct + '/' + report.words.answered + ' 次' + (report.words.fresh ? '，新学 ' + report.words.fresh + ' 个' : '') : report.words.fresh ? '新学 ' + report.words.fresh + ' 个' : '没有作答'}}</view></view>
+        </view>
+        <view class="line" data-view="listen" bindtap="open" aria-role="button">
+          <view class="info"><view class="name">听力</view><view class="muted">{{report.groups.listen.text}}</view></view><text class="go">›</text>
+        </view>
+        <view class="line" data-view="read" bindtap="open" aria-role="button">
+          <view class="info"><view class="name">阅读</view><view class="muted">{{report.groups.read.text}}</view></view><text class="go">›</text>
+        </view>
+        <view class="line" data-view="write" bindtap="open" aria-role="button">
+          <view class="info"><view class="name">听写、句型和开口</view><view class="muted">{{report.groups.write.text}}</view></view><text class="go">›</text>
+        </view>
+      </view>
+      <view wx:if="{{report.older.length}}" class="card">
+        <view class="muted">更早的成绩，没有逐题记录</view>
+        <view wx:for="{{report.older}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="h2 section">词汇现在到哪一步</view>
+      <view class="card rows">
+        <view wx:for="{{report.stages}}" wx:key="id" class="line" data-stage="{{item.id}}" bindtap="open" aria-role="button">
+          <view class="info"><view class="name">{{item.label}}</view><view class="muted">{{item.hint}}</view></view><text class="count">{{item.count}} ›</text>
+        </view>
+      </view>
+      <view class="note">按应用里的作答统计，不代表英语等级或考试成绩。“第一次”只算没有提示、没有提前选的作答。</view>
+    </block>
+  </block>
+
+  <block wx:if="{{!loading && view}}">
+    <view class="h1">{{title}}</view>
+    <view class="muted under">{{view === 'words' ? hint : rangeLabel}} · 共 {{count}} {{view === 'words' ? '个' : '题'}}</view>
+    <view wx:if="{{!count}}" class="card">{{view === 'words' ? '现在没有处在这一步的词。' : view === 'corrected' ? '这段时间没有订正过的题。' : '这段时间没有逐题记录。'}}</view>
+    <view wx:else class="card rows">
+      <view wx:for="{{items}}" wx:key="key" class="line" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">
+        <view class="info">
+          <view class="name">{{item.title}}</view>
+          <view>{{item.label}}</view>
+          <view class="muted">{{item.day ? item.day + ' · ' : ''}}{{item.result}}</view>
+        </view>
+        <text wx:if="{{view !== 'words'}}" class="go">›</text>
+      </view>
+    </view>
+    <button wx:if="{{items.length < count}}" class="btn secondary" bindtap="more">再看 {{count - items.length > 30 ? 30 : count - items.length}} 条</button>
+  </block>
+</view>

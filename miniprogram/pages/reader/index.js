@@ -190,8 +190,9 @@ Page({
     if (this.data.step !== "questions" || this.data.submitted || choices.includes(-1)) return;
     // Right answers left alone during a correction are not another try.
     const { retry } = this.data;
+    const again = Boolean(this.data.questions);
     this.note(passage.questions.flatMap((question, i) => retry && !retry[i] ? [] : [{
-      type: "answer", id: passage.id, slot: core.evidenceSlot("reader", i), ok: question.answer === choices[i],
+      type: "answer", id: passage.id, slot: core.evidenceSlot("reader", i), ok: question.answer === choices[i], again,
     }]));
     wx.removeStorageSync(this.draftKey);
     this.dispatch({

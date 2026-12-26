@@ -21,6 +21,8 @@ import {
 export type ContinueTo = {
   exercise?: "practice" | "placement";
   passage?: string;
+  /** Opens the passage at its wrong questions. */
+  retry?: boolean;
   episode?: string;
   script?: string;
   /** The learner's own answer, used in place of the sample script. */

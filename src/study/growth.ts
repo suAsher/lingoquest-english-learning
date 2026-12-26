@@ -1,0 +1,306 @@
+/**
+ * "What did I practise, what shows it, and what next?" Everything here is counted from saved
+ * results, so that each number can be opened. Nothing is estimated and no level is claimed.
+ */
+import { localDate } from "../learning/activity-dates";
+import type { Evidence, Try } from "../learning/evidence";
+import { getLearningDays } from "../learning/learning-days";
+import type { Progress } from "../learning/types";
+import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
+import { nextEpisodeId } from "../listen/state";
+import type { ListenReview } from "../listen/types";
+import { findPassage } from "../reader/content";
+import {
+  addDays,
+  createVocabState,
+  WORD_STAGES,
+  wordStage,
+  type WordStage,
+} from "../vocab/engine";
+import { studyToday } from "./today";
+
+export const GROWTH_RANGES = [
+  { id: "week", label: "最近 7 天", days: 7 },
+  { id: "month", label: "最近 30 天", days: 30 },
+  { id: "all", label: "全部", days: 0 },
+] as const;
+export type GrowthRange = (typeof GROWTH_RANGES)[number]["id"];
+
+const GROUPS = { b: "listen", d: "write", p: "write", s: "write", q: "read" };
+export type GrowthGroup = "listen" | "read" | "write";
+const KINDS = {
+  b: { kind: "blind", name: "盲听", unit: "题" },
+  d: { kind: "dictation", name: "听写", unit: "句" },
+  p: { kind: "pattern", name: "句型", unit: "题" },
+  s: { kind: "speak", name: "开口", unit: "题" },
+} as const;
+
+export interface GrowthItem {
+  key: string;
+  group: GrowthGroup;
+  title: string;
+  /** Which question it was. */
+  label: string;
+  /** How it went, in words. */
+  result: string;
+  /** Day of the latest try. */
+  day: string;
+  first: Try;
+  last?: Try;
+  corrected: boolean;
+  /** Where the question can be practised again. */
+  review?: ListenReview;
+  passage?: string;
+}
+
+const helped = ({ aids = [] }: Try) =>
+  aids.includes("answer")
+    ? "先看了参考"
+    : aids.includes("early")
+      ? "播放前已选"
+      : aids.includes("text")
+        ? "先看了原文"
+        : aids.includes("translation")
+          ? "先看了翻译"
+          : "";
+
+/** Wrong at first and right later. Looking the answer up first is not a mistake to correct. */
+export const isCorrected = ({ first, last }: Evidence) =>
+  first?.ok === false && !first.aids?.includes("answer") && last?.ok === true;
+
+function describe({ first, last }: Evidence & { first: Try }): string {
+  if (first.ok === null)
+    return (last ?? first).self ? "自己判断会了" : "自己判断还要练";
+  const help = helped(first);
+  if (help === "先看了参考")
+    return last?.ok ? "先看了参考，后来答对" : "先看了参考";
+  const start = first.again ? "再练时" : "第一次";
+  if (first.ok) return help ? `${help}，答对` : `${start}答对`;
+  if (last?.ok) return `${start}没答对，已订正`;
+  return `${start}没答对，还没订正`;
+}
+
+function itemOf(id: string, slot: string, entry: Evidence): GrowthItem | null {
+  const { first, last } = entry;
+  const match = /^([bdpsq])(\d+)(?:\.(\d))?$/.exec(slot);
+  if (!first || !match) return null;
+  const letter = match[1] as keyof typeof GROUPS;
+  const index = Number(match[2]);
+  const base = {
+    key: `${id}:${slot}`,
+    group: GROUPS[letter] as GrowthGroup,
+    result: describe({ ...entry, first }),
+    day: localDate(new Date((last ?? first).at)),
+    first,
+    ...(last ? { last } : {}),
+    corrected: isCorrected(entry),
+  };
+  if (letter === "q") {
+    const passage = findPassage(id);
+    const question = passage?.questions[index];
+    return passage && question
+      ? {
+          ...base,
+          title: `《${passage.titleZh}》`,
+          label: question.promptZh,
+          passage: id,
+        }
+      : null;
+  }
+  if (!isEpisodeId(id)) return null;
+  const { storyId, n } = parseEpisodeId(id);
+  const episode = listenCatalog
+    .find((story) => story.id === storyId)
+    ?.episodes.find((item) => item.n === n);
+  const { kind, name, unit } = KINDS[letter];
+  const label =
+    letter === "s" && index === 2
+      ? "开口 · 复述"
+      : `${name} · 第 ${index + 1} ${unit}`;
+  return {
+    ...base,
+    title: `《${episode?.titleZh}》`,
+    label,
+    review: {
+      id,
+      kind,
+      index,
+      label,
+      due: base.day,
+      ...(match[3] ? { variant: Number(match[3]) } : {}),
+    },
+  };
+}
+
+export interface GrowthReport {
+  range: GrowthRange;
+  /** First day counted, or null for everything. */
+  from: string | null;
+  days: number;
+  headline: string;
+  items: GrowthItem[];
+  corrected: number;
+  groups: Record<GrowthGroup, { total: number; right: number; text: string }>;
+  words: { answered: number; correct: number; fresh: number };
+  stages: { id: WordStage; label: string; hint: string; count: number }[];
+  /** Results from before single questions were recorded. Shown only with everything. */
+  older: string[];
+  empty: boolean;
+}
+
+export function growthReport(
+  progress: Progress,
+  today: string,
+  range: GrowthRange,
+): GrowthReport {
+  const { days: span } = GROWTH_RANGES.find((item) => item.id === range)!;
+  const from = span ? addDays(today, 1 - span) : null;
+  const within = (day: string) => (!from || day >= from) && day <= today;
+  const all = Object.entries(progress.evidence?.items ?? {}).flatMap(
+    ([id, slots]) =>
+      Object.entries(slots).flatMap(
+        ([slot, entry]) => itemOf(id, slot, entry) ?? [],
+      ),
+  );
+  const items = all
+    .filter((item) => within(item.day))
+    .sort(
+      (a, b) =>
+        (b.last ?? b.first).at.localeCompare((a.last ?? a.first).at) ||
+        a.key.localeCompare(b.key),
+    );
+  const corrected = items.filter((item) => item.corrected).length;
+
+  const group = (name: GrowthGroup) => {
+    // Only a first try the app could judge says anything about a first try.
+    const firsts = items.filter(
+      ({ group, first }) =>
+        group === name &&
+        first.ok !== null &&
+        !first.again &&
+        !first.aids?.includes("answer") &&
+        within(localDate(new Date(first.at))),
+    );
+    const right = firsts.filter(({ first }) => first.ok && !first.aids?.length);
+    const own = items.filter(
+      ({ group, first }) => group === name && first.ok === null,
+    ).length;
+    const parts = [
+      firsts.length && `第一次独立答对 ${right.length}/${firsts.length} 题`,
+      own && `自己判断 ${own} 题`,
+    ].filter(Boolean);
+    const total = items.filter((item) => item.group === name).length;
+    return {
+      total,
+      right: right.length,
+      text:
+        parts.join("，") || (total ? `再练了 ${total} 题` : "还没有逐题记录"),
+    };
+  };
+
+  const vocab = progress.vocab ?? createVocabState();
+  const words = { answered: 0, correct: 0, fresh: 0 };
+  for (const [day, log] of Object.entries(vocab.log)) {
+    if (!within(day)) continue;
+    words.answered += log.r;
+    words.correct += log.c;
+    words.fresh += log.n;
+  }
+  const counts = new Map<WordStage, number>();
+  for (const card of Object.values(vocab.cards)) {
+    const stage = wordStage(card);
+    counts.set(stage, (counts.get(stage) ?? 0) + 1);
+  }
+  const days = getLearningDays(progress).filter(within).length;
+  const label =
+    range === "all" ? "到现在" : span === 7 ? "这 7 天" : "这 30 天";
+  return {
+    range,
+    from,
+    days,
+    headline: !days
+      ? range === "all"
+        ? "先完成一次练习，这里就会有第一条记录。"
+        : `${label}还没有学习记录，从上次停下的地方接着来就好。`
+      : `${label}学了 ${days} 天${corrected ? `，订正了 ${corrected} 道题` : ""}。`,
+    items,
+    corrected,
+    groups: {
+      listen: group("listen"),
+      read: group("read"),
+      write: group("write"),
+    },
+    words,
+    stages: WORD_STAGES.map((stage) => ({
+      ...stage,
+      count: counts.get(stage.id) ?? 0,
+    })),
+    older: range === "all" ? olderResults(progress) : [],
+    empty: !days && !all.length && !Object.keys(vocab.cards).length,
+  };
+}
+
+function olderResults(progress: Progress): string[] {
+  const items = progress.evidence?.items ?? {};
+  // An episode first heard earlier can have newer practice, which is marked as a repeat.
+  const recorded = (id: string, letter: string) =>
+    Object.entries(items[id] ?? {}).some(
+      ([slot, entry]) =>
+        slot.startsWith(letter) && entry.first && !entry.first.again,
+    );
+  const listened = Object.entries(progress.listen?.episodes ?? {}).flatMap(
+    ([id, { blind }]) => (blind && !recorded(id, "b") ? [blind] : []),
+  );
+  const read = Object.entries(progress.reader?.passages ?? {}).flatMap(
+    ([id, { questions, firstQuestions }]) => {
+      const result = firstQuestions ?? questions;
+      return result && !recorded(id, "q") ? [result] : [];
+    },
+  );
+  const sum = (list: { answered: number; correct: number }[]) =>
+    `答对 ${list.reduce((n, item) => n + item.correct, 0)}/${list.reduce((n, item) => n + item.answered, 0)} 题`;
+  return [
+    listened.length && `听力 ${listened.length} 集，第一次盲听${sum(listened)}`,
+    read.length && `阅读 ${read.length} 篇，理解题${sum(read)}`,
+  ].filter((text): text is string => Boolean(text));
+}
+
+export interface NextStep {
+  text: string;
+  action: string;
+  target:
+    | { type: "reader"; id: string }
+    | { type: "review"; review: ListenReview }
+    | { type: "vocab" }
+    | { type: "listen"; id: string | null };
+}
+
+/** One suggestion: finish correcting, then what is due, then the course. */
+export function growthNext(progress: Progress, today: string): NextStep {
+  const { readingTasks, reviews, vocab } = studyToday(progress, today, 10);
+  const [mistake] = readingTasks.mistakes;
+  if (mistake)
+    return {
+      text: `《${mistake.title}》还有 ${mistake.wrong} 题没订正`,
+      action: "去订正",
+      target: { type: "reader", id: mistake.id },
+    };
+  const due = reviews.find((item) => item.due <= today);
+  if (due)
+    return {
+      text: `今天该重练：${due.label}`,
+      action: "现在练",
+      target: { type: "review", review: due },
+    };
+  if (vocab.reviews)
+    return {
+      text: `有 ${vocab.reviews} 个词该复习了`,
+      action: "去复习",
+      target: { type: "vocab" },
+    };
+  return {
+    text: "没有到期的内容，接着听下一集",
+    action: "去听力",
+    target: { type: "listen", id: nextEpisodeId(progress.listen) },
+  };
+}

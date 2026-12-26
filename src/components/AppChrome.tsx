@@ -108,6 +108,7 @@ export function AppTopbar({
       listen: "听力剧集",
       feed: "短视频",
       practice: "表达复习",
+      progress: "我的成长",
     }[
       page as
         | "daily"
@@ -123,6 +124,7 @@ export function AppTopbar({
         | "listen"
         | "feed"
         | "practice"
+        | "progress"
     ];
   return (
     <header className="topbar">
@@ -155,7 +157,11 @@ export function AppTopbar({
               : `当前档案：${progress.name}`
           }
           aria-label={
-            { profiles: "切换学习档案", signin: "登录或注册", account: "账号与安全" }[avatar]
+            {
+              profiles: "切换学习档案",
+              signin: "登录或注册",
+              account: "账号与安全",
+            }[avatar]
           }
         >
           {progress.name.charAt(0)}

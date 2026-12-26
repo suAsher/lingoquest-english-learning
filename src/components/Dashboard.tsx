@@ -37,7 +37,8 @@ export type Page =
   | "map"
   | "review"
   | "speak"
-  | "growth";
+  | "growth"
+  | "progress";
 export interface SharedProps {
   progress: Progress;
   navigate: (page: Page) => void;

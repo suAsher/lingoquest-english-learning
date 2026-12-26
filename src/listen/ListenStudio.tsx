@@ -757,6 +757,7 @@ function EpisodeView({
           id,
           slot: evidenceSlot(kind, index, variant),
           ok,
+          again: Boolean(review || entry?.[kind]),
           ...more,
         },
       ]);
@@ -907,12 +908,17 @@ function EpisodeView({
                         id,
                         slot: evidenceSlot("blind", i),
                         ok: !wrong.includes(i),
+                        again: Boolean(entry?.blind),
                       },
                     ],
               ),
             );
             if (review) {
-              result("blind")(review.index, review.label, wrong.length === 0);
+              result("blind")(
+                review.index,
+                episode.questions[review.index].promptZh,
+                wrong.length === 0,
+              );
               return;
             }
             dispatch(

@@ -48,6 +48,9 @@ Page({
   mistake(event) {
     wx.navigateTo({ url: "/pages/reader/index?id=" + event.currentTarget.dataset.id + "&retry=1" });
   },
+  growth() {
+    wx.navigateTo({ url: "/pages/growth/index" });
+  },
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index" });
   },

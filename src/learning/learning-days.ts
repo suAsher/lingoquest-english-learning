@@ -1,8 +1,9 @@
 import type { Progress } from "./types";
 
 import { aloudDays } from "../reader/state";
+import { localDate } from "./activity-dates";
 
-/** Main-line days: answering words, finishing an episode, or checking a reading. */
+/** Main-line days: answering words or questions, finishing an episode, or checking a reading. */
 const mainLineCache = new WeakMap<Progress, Set<string>>();
 export function mainLineDays(progress: Progress): Set<string> {
   const cached = mainLineCache.get(progress);
@@ -19,6 +20,11 @@ export function mainLineDays(progress: Progress): Set<string> {
     for (const day of entry.quietDays ?? []) days.add(day);
   }
   for (const day of progress.starter?.days ?? []) days.add(day);
+  // Any answered question counts, also a drill on a day without a finished episode.
+  for (const slots of Object.values(progress.evidence?.items ?? {}))
+    for (const { first, last } of Object.values(slots))
+      for (const attempt of [first, last])
+        if (attempt) days.add(localDate(new Date(attempt.at)));
   mainLineCache.set(progress, days);
   return days;
 }

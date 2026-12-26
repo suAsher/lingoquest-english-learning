@@ -67,6 +67,12 @@ const GOALS = [
 const untouched = (record) => !Object.keys(record.vocab?.cards || {}).length &&
   !record.vocab?.placements?.length && !record.listen && !record.starter && !record.reader;
 
+/** One short fact for the entry, or nothing before there is one. */
+function growthLine(record, day) {
+  const { days, corrected } = core.growthReport(record, day, "week");
+  return days ? `7 天学了 ${days} 天${corrected ? `，订正 ${corrected} 题` : ""}` : "";
+}
+
 Page({
   data: {
     goals: GOALS,
@@ -162,6 +168,7 @@ Page({
         draft: draft ? core.draftAnswered(draft) : null,
         placementLabel: core.placementLabel(draft),
         askGoal: !goal && !draft && untouched(record),
+        growthLine: growthLine(record, day),
         listen,
       });
     } catch (error) {
@@ -222,6 +229,9 @@ Page({
     const r = this.data.reviews[event.currentTarget.dataset.index];
     if (!r) return;
     wx.navigateTo({ url: reviewUrl(r) });
+  },
+  growth() {
+    wx.navigateTo({ url: "/pages/growth/index" });
   },
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index" });

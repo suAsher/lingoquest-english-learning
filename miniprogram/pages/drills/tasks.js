@@ -21,7 +21,7 @@ function cards(kind, episode, extra, entry, review) {
     const items = [];
     episode.patterns.forEach((pattern, i) => {
       const drill = extra.patterns[i];
-      const variant = review ? Number(review.label === drill.situations[1].zh) : Number(Boolean(entry && entry.pattern));
+      const variant = review ? review.variant ?? Number(review.label === drill.situations[1].zh) : Number(Boolean(entry && entry.pattern));
       const situation = drill.situations[variant];
       const hint = { title: pattern.en, hint: pattern.zh };
       const [first, second] = pattern.examples;

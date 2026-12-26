@@ -16,6 +16,8 @@ export interface Try {
   /** The learner's own verdict. It never counts as a right answer. */
   self?: boolean;
   aids?: Aid[];
+  /** Answered before single questions were recorded, so the real first try is not known. */
+  again?: true;
 }
 
 export interface Evidence {
@@ -34,7 +36,13 @@ export interface EvidenceState {
 
 export type EvidenceEvent = { id: string; slot: string } & (
   | { type: "aid"; aid: Aid }
-  | { type: "answer"; ok: boolean | null; self?: boolean; aids?: Aid[] }
+  | {
+      type: "answer";
+      ok: boolean | null;
+      self?: boolean;
+      aids?: Aid[];
+      again?: boolean;
+    }
 );
 
 const KINDS = {
@@ -82,6 +90,7 @@ function parseTry(value: unknown): Try {
     ok: raw.ok,
     ...(raw.self === undefined ? {} : { self: raw.self }),
     ...(aids.length ? { aids } : {}),
+    ...(raw.again === true ? { again: true as const } : {}),
   };
 }
 function parseEvidence(value: unknown): Evidence {
@@ -148,7 +157,11 @@ function answered(
     ...(aids.length ? { aids } : {}),
   };
   const count = { tries: Math.min(tries + 1, MAX_TRIES) };
-  if (!first) return { first: attempt, ...count };
+  if (!first)
+    return {
+      first: event.again ? { ...attempt, again: true } : attempt,
+      ...count,
+    };
   // Another device answered earlier and has only now come online.
   if (at < first.at) return { first: attempt, last: last ?? first, ...count };
   return { first, last: last && at < last.at ? last : attempt, ...count };
@@ -191,4 +204,4 @@ export const newAids = (
 
 /** Right on the first try, judged by the app, without any help. */
 export const firstTryAlone = (entry: Evidence | undefined) =>
-  entry?.first?.ok === true && !entry.first.aids?.length;
+  entry?.first?.ok === true && !entry.first.again && !entry.first.aids?.length;

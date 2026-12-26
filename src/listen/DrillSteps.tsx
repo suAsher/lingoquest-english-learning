@@ -206,7 +206,7 @@ export function PatternStep({
   const pattern = episode.patterns[item.pattern];
   const drill = extra.patterns[item.pattern];
   const variant = review
-    ? Number(drill.situations[1].zh === review.label)
+    ? (review.variant ?? Number(drill.situations[1].zh === review.label))
     : Number(repeat);
   const situation = drill.situations[variant];
   const exampleAudio = (example: number) =>

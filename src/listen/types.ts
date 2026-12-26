@@ -125,6 +125,8 @@ export interface ListenReview {
   line?: number;
   /** The single word was chosen on purpose, although the line uses a phrase. */
   plain?: true;
+  /** Which situation of a pattern to practise. Set when opened from the growth page, never saved. */
+  variant?: number;
 }
 
 /** A second meaning of the same word waiting in the same episode. */

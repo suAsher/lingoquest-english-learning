@@ -11,7 +11,7 @@ const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说
 
 Page({
   data: { loading: true, error: "", card: null, done: false, review: false },
-  async onLoad({ id, kind, index }) {
+  async onLoad({ id, kind, index, practice, variant }) {
     try {
       this.store = progress.open();
       this.id = id;
@@ -27,9 +27,11 @@ Page({
       const entry = saved.listen && saved.listen.episodes[id];
       this.reviews = (entry && entry.reviews) || [];
       this.evidence = saved.evidence;
-      const review = this.reviews.find((r) => r.index === Number(index) && r.kind === kind);
+      const review = this.reviews.find((r) => r.index === Number(index) && r.kind === kind) ||
+        (practice === "1" && entry ? { kind, index: Number(index), label: "", variant: Number(variant) || 0 } : undefined);
       if (index !== undefined && !review) throw new Error("这道题已从复习清单移除。");
       if (!review && !core.canFinishEpisode(entry) && !(entry && entry.done)) throw new Error("请先完成本集盲听。");
+      this.doneBefore = Boolean(review || (entry && entry[kind]));
       this.deck = cards(kind, episode, extra, entry, review);
       this.tally = { shown: 0, firstTry: 0, self: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0 };
       this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
@@ -110,7 +112,7 @@ Page({
   answered(ok, more = {}) {
     const { kind, index, card } = this.data;
     const slot = core.evidenceSlot(kind, index, card.variant);
-    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot, ok, ...more }]);
+    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot, ok, again: this.doneBefore, ...more }]);
   },
   recordResult(ok) {
     const { kind, card, index } = this.data;

@@ -89,6 +89,7 @@ const PAGES: Page[] = [
   "review",
   "speak",
   "growth",
+  "progress",
 ];
 function pageFromHash(hash: string): Page | null {
   const name = hash.replace(/^#\//, "").split(/[?/]/)[0];

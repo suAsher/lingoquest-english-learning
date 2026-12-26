@@ -1,0 +1,81 @@
+.growth-page .lq-chips {
+  margin-bottom: 16px;
+}
+.growth-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.growth-numbers > * {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border: 0;
+  border-left: 1px solid var(--lq-line, #e2e6ef);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.growth-numbers > :first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.growth-numbers strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.growth-numbers span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.growth-rows {
+  list-style: none;
+  padding-block: 4px;
+}
+.growth-rows li + li {
+  border-top: 1px solid var(--lq-line, #e2e6ef);
+}
+.growth-rows li > button,
+.growth-rows li > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.growth-rows li > button > span,
+.growth-rows li > span {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 2px;
+}
+.growth-rows li > button > span {
+  display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.growth-rows small {
+  opacity: 0.72;
+}
+.growth-rows b {
+  font-variant-numeric: tabular-nums;
+}
+.growth-numbers button,
+.growth-rows button {
+  cursor: pointer;
+}

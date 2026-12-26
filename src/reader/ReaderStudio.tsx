@@ -65,6 +65,8 @@ interface Props {
   notify: (message: string) => void;
   suspended?: boolean;
   initialPassage?: string | null;
+  /** Starts with the questions that were answered wrong. */
+  initialRetry?: boolean;
   /** Keeps unchecked answers of several learners in one browser apart. */
   accountId?: string;
 }
@@ -76,6 +78,7 @@ export default function ReaderStudio({
   notify,
   suspended = false,
   initialPassage = null,
+  initialRetry = false,
   accountId = "default",
 }: Props) {
   const [openId, setOpenId] = useState<string | null>(initialPassage);
@@ -117,6 +120,7 @@ export default function ReaderStudio({
         dispatch={dispatch}
         note={note}
         accountId={accountId}
+        startWrong={initialRetry && passage.id === initialPassage}
         api={api}
         notify={notify}
         suspended={suspended}
@@ -215,6 +219,7 @@ function PassageView({
   dispatch,
   note,
   accountId,
+  startWrong,
   api,
   notify,
   suspended,
@@ -225,6 +230,7 @@ function PassageView({
   dispatch: (event: ReaderEvent) => Promise<boolean>;
   note: (events: EvidenceEvent[]) => void;
   accountId: string;
+  startWrong: boolean;
   api?: ApiCall;
   notify: (message: string) => void;
   suspended: boolean;
@@ -265,6 +271,11 @@ function PassageView({
     setStepState("questions");
     window.scrollTo?.({ top: 0, behavior: "instant" });
   };
+  useEffect(() => {
+    if (startWrong && wrong.length) redoWrong();
+    // Only when the passage is opened this way.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** Reading a translation first is help for questions not answered yet. */
   const translated = () => {
     note(
@@ -672,6 +683,7 @@ function PassageView({
                               id: passage.id,
                               slot: evidenceSlot("reader", i),
                               ok: answers[i] === question.answer,
+                              again: Boolean(entry?.questions),
                             },
                           ],
                     ),

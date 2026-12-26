@@ -34,11 +34,16 @@ Page({
       const label = query.label && decodeURIComponent(query.label);
       const same = core.episodeReviews(this.id, entry).filter((item) => item.kind === query.review && item.index === Number(query.index));
       let review = query.review && (same.find((item) => item.label === label && Boolean(item.plain) === (query.plain === "1")) || same[0]);
+      // From the growth page any answered question can be tried again.
+      const practice = !review && query.practice === "1" && query.review !== "word" && entry;
+      if (practice) review = { kind: query.review, index: Number(query.index), label: "" };
       if (query.review && !review) throw new Error("这道题已从复习清单移除。");
       if (review && ["dictation", "pattern", "speak"].includes(review.kind)) {
-        return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` });
+        return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` +
+          (practice ? `&practice=1&variant=${query.variant || 0}` : "") });
       }
       this.evidence = saved.evidence;
+      this.heardBefore = Boolean(entry && entry.blind);
       const find = await content.wordFinder().catch(() => null);
       if (this.unloaded) return;
       // Words saved one by one from a phrase become that phrase the next time the episode opens.
@@ -317,7 +322,7 @@ Page({
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     this.note(questions.map((question, i) => ({
       type: "answer", id: this.id, slot: core.evidenceSlot("blind", review ? review.index : i),
-      ok: question.picked === question.answer, ...(!review && this.early.has(i) ? { aids: ["early"] } : {}),
+      ok: question.picked === question.answer, again: this.heardBefore, ...(!review && this.early.has(i) ? { aids: ["early"] } : {}),
     })));
     if (!review) {
       const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);

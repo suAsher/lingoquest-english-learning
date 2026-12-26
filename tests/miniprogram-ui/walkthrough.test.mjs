@@ -224,7 +224,9 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
   await find("button", "全文通读");
   await shot("reader");
   await tap("button", "逐句听，查看翻译");
+  await has("mode", "line");
   await tap("button", "看翻译");
+  await until(async () => (await data()).revealed[0], "没有显示翻译");
   await tap("button", "阅读理解");
   const { passage } = await data();
   for (const [i, question] of passage.questions.entries())
@@ -270,6 +272,31 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
     "首页没有显示阅读已完成",
   );
   await shot("today-progress");
+});
+
+test("成长：数字对得上刚才的练习，点进去能回到原题", async () => {
+  await openTab("today");
+  await tap(".extra", "我的成长");
+  await onPage("growth");
+  const { report } = await data();
+  assert.equal(report.corrected, 1, "刚才订正了一道阅读题");
+  assert.equal(report.groups.read.text, "第一次独立答对 0/2 题");
+  assert.equal(report.groups.listen.text, "第一次独立答对 2/2 题");
+  await noError();
+  await shot("growth");
+  await tap(".number", "已订正的题");
+  await until(async () => (await data()).view === "corrected", "没有打开明细");
+  await shot("growth-corrected");
+  await tap(".line", "已订正");
+  await onPage("reader");
+  await session.mini.navigateBack();
+  await onPage("growth");
+  assert.equal((await data()).view, "corrected", "返回后应还在明细");
+  await session.mini.navigateBack();
+  await until(async () => (await data()).report, "没有回到总览");
+  await tap(".line", "初步认识");
+  await until(async () => (await data()).view === "words", "没有打开词汇明细");
+  await shot("growth-words");
 });
 
 test("追问：无提示挑战和理由检查", async () => {
