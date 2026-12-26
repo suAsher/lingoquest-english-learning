@@ -13,10 +13,12 @@ import {
 import { WORD_STAGES, wordStage, type WordStage } from "../vocab/engine";
 import type { VocabWord } from "../vocab/types";
 import { loadWords } from "../vocab/words";
+import { readKept } from "../study/kept-store";
+import KeptList from "./KeptList";
 import type { ContinueTo } from "./Starter";
 import "./growth.css";
 
-type List = GrowthGroup | "corrected" | WordStage;
+type List = GrowthGroup | "corrected" | "kept" | WordStage;
 /** Kept by the caller, so that returning from a question finds the same place again. */
 export interface GrowthPlace {
   range: GrowthRange;
@@ -40,6 +42,19 @@ const GROUP_TITLES: Record<GrowthGroup, string> = {
 const monthDay = (day: string) =>
   `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
 
+function keptNote(profile: string) {
+  try {
+    const { items, mode } = readKept(profile);
+    return items.length
+      ? `${items.length} 条，只存在这台设备`
+      : mode === "off"
+        ? "已关闭保存"
+        : "还没有保留过";
+  } catch {
+    return "无法读取，点开查看";
+  }
+}
+
 interface Row {
   key: string;
   title: string;
@@ -51,6 +66,7 @@ interface Row {
 /** What was practised, what shows it, and one next step. Every number opens its records. */
 export default function GrowthPage({
   progress,
+  profileId,
   place,
   setPlace,
   open,
@@ -58,6 +74,7 @@ export default function GrowthPage({
   onStart,
 }: {
   progress: Progress;
+  profileId: string;
   place: GrowthPlace;
   setPlace: (place: GrowthPlace) => void;
   open: (target: ContinueTo) => void;
@@ -97,6 +114,8 @@ export default function GrowthPage({
     setPlace({ range, list, shown: PAGE, row: undefined });
   const label = GROWTH_RANGES.find((item) => item.id === range)!.label;
 
+  if (list === "kept")
+    return <KeptList profile={profileId} back={() => go(null)} />;
   if (list) {
     const rows: Row[] = stage
       ? Object.entries(progress.vocab?.cards ?? {})
@@ -329,6 +348,17 @@ export default function GrowthPage({
           </p>
         </>
       )}
+      <ul className="lq-card growth-rows">
+        <li>
+          <button type="button" onClick={() => go("kept")}>
+            <span>
+              <strong>我保留的回答</strong>
+              <small>{keptNote(profileId)}</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
     </div>
   );
 }

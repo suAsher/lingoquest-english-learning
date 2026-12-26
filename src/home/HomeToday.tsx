@@ -66,6 +66,7 @@ export default function HomeToday({
     return (
       <Starter
         key={scene}
+        profileId={profileId}
         progress={progress}
         id={scene}
         update={update}

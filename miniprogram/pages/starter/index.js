@@ -1,6 +1,7 @@
 const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
+const kept = require("../../lib/kept");
 
 Page({
   ...study,
@@ -32,12 +33,18 @@ Page({
     const last = entry?.recalled || entry?.finished;
     const draft = this.drafts && this.drafts.get(item.id);
     const restore = draft && draft.phase === item.phase;
+    const mine = (this.mine && this.mine[item.id]) || "";
+    this.entry = item.phase !== "summary" ? null : {
+      title: "情景练习 · " + item.title, prompt: item.due ? item.cue : item.swap,
+      answer: mine, sample: item.due ? item.model : item.reply,
+    };
     this.setData({
       item,
+      keep: kept.offer(this.entry),
       summaryNote: item.phase !== "summary" ? "" : last === this.day
         ? "今天已打卡。热身与“今日三项”分开记录。"
         : last + " 已完成，回看不重复打卡。",
-      mine: (this.mine && this.mine[item.id]) || "",
+      mine,
       check: "",
       answer: restore ? draft.answer : "",
       reveal: restore ? draft.reveal : false,
@@ -121,13 +128,21 @@ Page({
     if (!this.data.reveal || !["answer", "recall"].includes(phase)) return;
     if (this.drafts) this.drafts.delete(id);
     // Kept until this page closes, so the summary can offer it as a draft script.
-    const answer = this.data.answer.trim();
-    if (answer) this.mine = { ...this.mine, [id]: answer };
+    this.mine = { ...this.mine, [id]: this.data.answer.trim() };
     this.submit({
       id,
       day: core.localDate(),
       type: phase === "recall" ? "recall" : "finish",
     });
+  },
+  async keepAnswer() {
+    const { entry } = this;
+    try {
+      const keep = await kept.keep(entry);
+      if (this.entry === entry) this.setData({ keep, error: "" });
+    } catch (error) {
+      if (this.entry === entry) this.setData({ error: error.message });
+    }
   },
   scripts(event) {
     const { item, mine } = this.data;

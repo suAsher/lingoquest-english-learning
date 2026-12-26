@@ -17,3 +17,5 @@
 .go { color: var(--muted); font-size: 36rpx; }
 .count { color: var(--primary); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .under { margin-bottom: 24rpx; }
+.under-top { margin-top: 20rpx; }
+.own { white-space: pre-wrap; overflow-wrap: anywhere; }

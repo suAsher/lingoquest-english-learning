@@ -38,6 +38,7 @@ const result = await build({
       'export { recordPlacement } from "./src/vocab/state.ts";',
       'export { studyToday } from "./src/study/today.ts";',
       'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
+      'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
       'export { applyEvidence, evidenceSlot, newAids, firstTryAlone } from "./src/learning/evidence.ts";',
       'export { applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { compareScript } from "./src/scripts/compare.ts";',

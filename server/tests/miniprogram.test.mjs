@@ -177,7 +177,7 @@ test("first WeChat visit gets a ticket to create or bind an account; later visit
   assert.equal(
     (await call("POST", "/api/auth/wechat/login", { code: "code-bad1" }))
       .statusCode,
-    401,
+    400,
   );
   const first = (
     await call("POST", "/api/auth/wechat/login", { code: "code-new" })
@@ -299,19 +299,31 @@ test("AI role-play is hidden from the mini program unless the owner turns it on"
     ).json().data;
     const url = "/api/me/roleplay/capabilities";
     for (const channel of [undefined, "develop", "trial", "release"]) {
-      const headers = channel ? { ...mini, "x-lingoquest-mp-env": channel } : mini;
-      const caps = (await call("GET", url, undefined, headers, session)).json().data;
+      const headers = channel
+        ? { ...mini, "x-lingoquest-mp-env": channel }
+        : mini;
+      const caps = (await call("GET", url, undefined, headers, session)).json()
+        .data;
       assert.equal(caps.enabled, expected, channel);
       if (expected) continue;
       assert.equal(caps.remainingTurns, 0);
       assert.equal(caps.reason, "not_configured");
-      const start = await call("POST", "/api/me/roleplay/sessions", {}, headers, session);
+      const start = await call(
+        "POST",
+        "/api/me/roleplay/sessions",
+        {},
+        headers,
+        session,
+      );
       assert.equal(start.statusCode, 503);
       assert.equal(start.json().error.code, "ROLEPLAY_NOT_CONFIGURED");
     }
     // The mini program's switch must not turn off web conversations.
     const login = await call(
-      "POST", "/api/auth/login", { account: "talker", password: PASSWORD }, web,
+      "POST",
+      "/api/auth/login",
+      { account: "talker", password: PASSWORD },
+      web,
     );
     const browser = {
       ...web,
@@ -465,4 +477,64 @@ test("a learner signed in with a password binds the WeChat they are using", asyn
     ).statusCode,
     409,
   );
+});
+
+test("an administrator can rename, disable and restore someone who only signs in with WeChat", async (t) => {
+  const { app, call } = await fixture(
+    t,
+    { LINGOQUEST_WECHAT_APPID: APPID, LINGOQUEST_WECHAT_SECRET: SECRET },
+    { "code-friend": "openid-friend" },
+  );
+  const signIn = () =>
+    call("POST", "/api/auth/wechat/login", { code: "code-friend" });
+  const { ticket } = (await signIn()).json().data;
+  const friend = (
+    await call("POST", "/api/auth/wechat/register", { ticket })
+  ).json().data.user;
+  await call("POST", "/api/auth/register", {
+    username: "owner1",
+    password: PASSWORD,
+  });
+  app.context.db
+    .prepare("UPDATE users SET role='superadmin' WHERE username='owner1'")
+    .run();
+  const owner = (
+    await call("POST", "/api/auth/login", {
+      account: "owner1",
+      password: PASSWORD,
+    })
+  ).json().data;
+  const change = (body) =>
+    call(
+      "PATCH",
+      `/api/admin/users/${friend.id}`,
+      { reason: "核对", ...body },
+      mini,
+      owner,
+    );
+  const renamed = await change({ name: "朋友小王" });
+  assert.equal(renamed.statusCode, 200, renamed.body);
+  assert.equal(renamed.json().data.name, "朋友小王");
+  assert.equal(
+    (await change({ status: "disabled" })).json().data.status,
+    "disabled",
+  );
+  const refused = await signIn();
+  assert.equal(refused.statusCode, 403);
+  assert.match(refused.json().error.message, /已停用/);
+  assert.equal(
+    (await change({ status: "active" })).json().data.status,
+    "active",
+  );
+  assert.equal((await signIn()).json().data.user.name, "朋友小王");
+  // A reset hands the account over to the invitation, so WeChat waits until that is used.
+  await call(
+    "POST",
+    `/api/admin/users/${friend.id}/activation`,
+    { reason: "重设" },
+    mini,
+    owner,
+  );
+  assert.match((await signIn()).json().error.message, /邀请/);
+  assert.equal((await change({ status: "active" })).statusCode, 409);
 });

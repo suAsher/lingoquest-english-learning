@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Volume2 } from "lucide-react";
 import type { Aid } from "../learning/evidence";
 import SpeechDraft from "../conversation/SpeechDraft";
+import KeepAnswer from "../study/KeepAnswer";
+import type { KeptEntry } from "../study/kept";
 import { useSupport } from "../study/support";
 import { loadLookup } from "../vocab/lookup";
 import SentenceBuilder from "../vocab/SentenceBuilder";
@@ -159,6 +161,7 @@ interface DrillItem {
 }
 
 export function PatternStep({
+  profileId,
   episode,
   extra,
   review,
@@ -171,6 +174,8 @@ export function PatternStep({
   onStop,
   onFinish,
 }: ReviewProps & {
+  /** Whose kept answers these join. */
+  profileId?: string;
   episode: ListenEpisode;
   extra: ListenEpisodeExtra;
   /** A later visit gets the second situation for each pattern. */
@@ -196,6 +201,7 @@ export function PatternStep({
   // Another wording can be just as good, so the learner decides before it is saved.
   const [judge, setJudge] = useState<string | null>(null);
   const [unfinished, setUnfinished] = useState("");
+  const [written, setWritten] = useState<KeptEntry | null>(null);
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const firstTry = useRef(0);
   const selfJudged = useRef(0);
@@ -225,6 +231,7 @@ export function PatternStep({
     onStop();
     setResult(null);
     setJudge(null);
+    setWritten(null);
     if (!review && index + 1 < items.length) setIndex(index + 1);
     else onFinish(items.length, firstTry.current, selfJudged.current);
   };
@@ -256,6 +263,13 @@ export function PatternStep({
     setUnfinished("");
     if (check.outcome === "self") setJudge(zh);
     else record(check.outcome === "match", zh, Boolean(text));
+    if (text)
+      setWritten({
+        title: `句型 · ${pattern.en}`,
+        prompt: zh,
+        answer: text,
+        sample,
+      });
     setResult(
       <>
         <p role="status">{check.message}</p>
@@ -435,6 +449,9 @@ export function PatternStep({
       {result && (
         <div className="listen-result" ref={reveal}>
           {result}
+          {written && profileId && (
+            <KeepAnswer profile={profileId} entry={written} />
+          )}
           <div className="lq-actions">
             {judge !== null ? (
               <>

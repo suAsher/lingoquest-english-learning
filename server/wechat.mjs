@@ -78,8 +78,11 @@ export function registerWechatRoutes(app, ctx, tools) {
     if (
       typeof payload?.openid !== "string" ||
       !/^[\w-]{6,64}$/.test(payload.openid)
-    )
-      throw invalidAuth();
+    ) {
+      // Logs WeChat's error number only: a wrong secret and an expired code look alike to learners.
+      console.warn(`wechat code2session errcode=${Number(payload?.errcode)}`);
+      throw new HttpError(400, "WECHAT_CODE", "微信登录没有成功，请再点一次。");
+    }
     return payload.openid;
   }
   const linkedUser = (openid) => {
@@ -134,7 +137,15 @@ export function registerWechatRoutes(app, ctx, tools) {
     const openid = await openidOf(input.code);
     const user = linkedUser(openid);
     if (user) {
-      if (user.status !== "active") throw invalidAuth();
+      // WeChat has already shown whose account this is, so the reason can be given.
+      if (user.status !== "active")
+        throw new HttpError(
+          403,
+          "ACCOUNT_UNAVAILABLE",
+          user.status === "pending"
+            ? "这个账号正在重设登录，请先用管理员给你的邀请设置密码。"
+            : "这个账号已停用，请联系管理员。",
+        );
       ctx.audit?.(user.id, "auth.wechat_login", user.id, {});
       return ok({ linked: true, ...sessions.issue(user, reply) });
     }

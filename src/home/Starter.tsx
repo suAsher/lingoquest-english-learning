@@ -3,6 +3,7 @@ import { ArrowRight, Headphones, Bookmark } from "lucide-react";
 import { localDate } from "../learning/activity-dates";
 import { checkScene } from "../study/directions";
 import type { Progress } from "../learning/types";
+import KeepAnswer from "../study/KeepAnswer";
 import { applyListenEvent } from "../listen/state";
 import {
   applyStarterEvent,
@@ -35,6 +36,7 @@ export type SaveStudy = (
 
 export default function Starter({
   progress,
+  profileId,
   id,
   update,
   open,
@@ -42,6 +44,8 @@ export default function Starter({
   close,
 }: {
   progress: Progress;
+  /** Whose kept answers new ones join. */
+  profileId?: string;
   id: string;
   update: SaveStudy;
   open: (target: ContinueTo) => void;
@@ -194,7 +198,9 @@ export default function Starter({
               maxLength={400}
               placeholder="开口说，或在这里用英文回答"
             />
-            <small>自己对照表达，不录音。输入只在当前页显示。</small>
+            <small>
+              自己对照表达，不录音。输入只在当前页显示，除非你选择保留。
+            </small>
             {!reveal ? (
               <button
                 className="primary-button"
@@ -251,6 +257,18 @@ export default function Starter({
                 : "两种角色都练过了，可以换成自己的说法。"}
             </p>
             <small>已计入学习日。热身和每天的三步分开记录。</small>
+            {answer.trim() && profileId && (
+              <KeepAnswer
+                key={item.due + answer}
+                profile={profileId}
+                entry={{
+                  title: `情景练习 · ${item.title}`,
+                  prompt: item.due ? item.cue : item.swap,
+                  answer,
+                  sample: item.due ? item.model : item.reply,
+                }}
+              />
+            )}
             {answer.trim() && (
               <button
                 className="primary-button"

@@ -5,11 +5,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialProgress, localDate } from "../learning/engine";
 import { applyEvidence, type EvidenceState } from "../learning/evidence";
 import type { Progress } from "../learning/types";
+import { DEFAULT_PROFILE_ID } from "../learning/storage";
 import { applyReaderEvent } from "../reader/state";
 import { answer, createVocabState, introduce } from "../vocab/engine";
+import { keepAnswer, parseKept } from "../study/kept";
+import { changeKept, keptKey, readKept } from "../study/kept-store";
 import GrowthPage, { growthStart } from "./GrowthPage";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
 
 function setup(more: Partial<Progress> = {}) {
   const open = vi.fn();
@@ -19,6 +26,7 @@ function setup(more: Partial<Progress> = {}) {
     const [place, setPlace] = useState(growthStart);
     return (
       <GrowthPage
+        profileId={DEFAULT_PROFILE_ID}
         progress={progress}
         place={place}
         setPlace={setPlace}
@@ -90,5 +98,49 @@ describe("GrowthPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /初步认识/ }));
     expect(await screen.findByText("the")).toBeTruthy();
     expect(screen.getByText(/共 1 个/)).toBeTruthy();
+  });
+
+  it("lists kept answers apart from the reference, deletes one and stops keeping", () => {
+    for (const answer of ["First answer", "Second answer"])
+      changeKept(DEFAULT_PROFILE_ID, (state) =>
+        keepAnswer(state, {
+          title: "情景练习 · 工作",
+          prompt: "介绍工作",
+          answer,
+          sample: "Reference",
+        }),
+      );
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /我保留的回答.*2 条/ }));
+    const remove = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "删除：First answer" }),
+      );
+    remove();
+    expect(readKept(DEFAULT_PROFILE_ID).items).toHaveLength(2);
+    confirm.mockReturnValue(true);
+    remove();
+    expect(
+      readKept(DEFAULT_PROFILE_ID).items.map((item) => item.answer),
+    ).toEqual(["Second answer"]);
+    fireEvent.click(screen.getByRole("checkbox", { name: /不再询问/ }));
+    expect(readKept(DEFAULT_PROFILE_ID).mode).toBe("off");
+    expect(screen.getByText("Second answer")).toBeTruthy();
+  });
+
+  it("leaves unreadable kept answers alone until the learner clears them", () => {
+    localStorage.setItem(keptKey(DEFAULT_PROFILE_ID), "{broken");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    setup();
+    fireEvent.click(
+      screen.getByRole("button", { name: /我保留的回答.*无法读取/ }),
+    );
+    expect(localStorage.getItem(keptKey(DEFAULT_PROFILE_ID))).toBe("{broken");
+    fireEvent.click(screen.getByRole("button", { name: "清空并重新开始" }));
+    expect(
+      parseKept(localStorage.getItem(keptKey(DEFAULT_PROFILE_ID))).items,
+    ).toEqual([]);
+    expect(screen.getByText(/还没有保留过/)).toBeTruthy();
   });
 });

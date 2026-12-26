@@ -27,6 +27,17 @@ function cancelChallenges(db, userId) {
   db.prepare("DELETE FROM challenges WHERE user_id=?").run(userId);
 }
 
+/** WeChat alone is enough to sign in, so an account without a password can still be in use. */
+const canSignIn = (db, user) =>
+  Boolean(user.password_hash) ||
+  Boolean(
+    db
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='wechat_identities'",
+      )
+      .get() &&
+    db.prepare("SELECT 1 FROM wechat_identities WHERE user_id=?").get(user.id),
+  );
 function protectUser(ctx, actor, target, nextRole, nextStatus) {
   const damaging = nextRole !== target.role || nextStatus !== "active";
   if (target.id === actor.id && damaging)
@@ -273,10 +284,15 @@ function registerUserChanges(app, ctx) {
         const status =
           requestedStatus === "active" &&
           target.status === "disabled" &&
-          !target.password_hash
+          !canSignIn(db, target)
             ? "pending"
             : requestedStatus;
-        if (status === "active" && !target.password_hash)
+        if (
+          status === "active" &&
+          !(target.status === "pending"
+            ? target.password_hash
+            : canSignIn(db, target))
+        )
           fail(
             409,
             "activation_required",

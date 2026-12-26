@@ -152,6 +152,7 @@ export default function StudyPages({
     return (
       <Suspense fallback={<p className="script-note">正在打开听力剧集…</p>}>
         <ListenStudio
+          profileId={profileId}
           initialEpisode={launch?.episode ?? launch?.review?.id}
           initialReview={launch?.review}
           onReadNext={(id: string) =>
@@ -178,6 +179,7 @@ export default function StudyPages({
       <Suspense fallback={<p className="script-note">正在整理学习记录…</p>}>
         <GrowthPage
           key={profileId}
+          profileId={profileId}
           progress={progress}
           place={growth}
           setPlace={setGrowth}

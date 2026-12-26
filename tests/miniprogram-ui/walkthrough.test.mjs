@@ -299,6 +299,43 @@ test("成长：数字对得上刚才的练习，点进去能回到原题", async
   await shot("growth-words");
 });
 
+test("保留回答：先说明再保存，在成长页能看到并删除", async () => {
+  await session.mini.reLaunch("/pages/starter/index?id=trip");
+  await onPage("starter");
+  const { item } = await data();
+  await tap(".option", item.options[item.answer]);
+  await until(
+    async () => (await data()).item.phase === "answer",
+    "没有进入回答",
+  );
+  const own = "Go straight, then turn left.";
+  await (await find("textarea")).input(own);
+  await has("answer", own);
+  await tap("button", "看看一种说法");
+  await tap("button", "我已练过，查看小结");
+  await until(async () => (await data()).item.phase === "summary", "没有小结");
+  await session.mini.mockWxMethod("showModal", {
+    confirm: true,
+    cancel: false,
+  });
+  try {
+    await tap("button", "保留这次回答");
+    await has("keep", "kept");
+    await shot("keep-answer");
+    await openTab("today");
+    await tap(".extra", "我的成长");
+    await onPage("growth");
+    await tap(".line", "我保留的回答");
+    await until(async () => (await data()).kept?.length === 1, "没有列出");
+    assert.equal((await data()).kept[0].answer, own);
+    await noError();
+    await shot("growth-kept");
+    await tap("button", "删除");
+    await until(async () => !(await data()).kept.length, "没有删除");
+  } finally {
+    await session.mini.restoreWxMethod("showModal");
+  }
+});
 test("追问：无提示挑战和理由检查", async () => {
   await session.mini.navigateTo("/pages/drills/discuss?id=ideas-1");
   await until(
@@ -411,6 +448,22 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   await has("finished", 0);
 });
 
+test("微信登录：协议确认弹窗能打开", async () => {
+  // Registering in the step before already recorded consent.
+  await session.mini.evaluate(
+    (key) => wx.removeStorageSync(key),
+    `${session.prefix}consent`,
+  );
+  await session.mini.reLaunch("/pages/login/index");
+  await onPage("login");
+  await tap("button", "微信一键登录");
+  // DevTools cannot press the dialog's own buttons. A dialog WeChat refuses, for example over
+  // a long button text, ends the attempt at once with an error instead of waiting here.
+  await sleep(1500);
+  const { busy, error } = await data();
+  assert.deepEqual({ busy, error }, { busy: true, error: "" });
+  await shot("wechat-consent");
+});
 test("全程没有脚本错误，注册请求只到本地服务", () => {
   assert.deepEqual(session.problems, []);
   assert.ok(session.server.requests.includes("/api/auth/register"));

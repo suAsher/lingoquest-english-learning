@@ -17,15 +17,16 @@ function agreeOnce() {
     wx.showModal({
       title: "用户协议与隐私政策",
       content:
-        "请先在“我的”阅读《用户协议》和《隐私政策》。微信登录只获取本小程序的用户标识。未绑定时会创建账号，空账号会自动带入本机游客学习进度。",
-      confirmText: "同意并登录",
+        "同意后继续登录。请先在“我的”阅读《用户协议》和《隐私政策》。微信登录只获取本小程序的用户标识。未绑定时会创建账号，空账号会自动带入本机游客学习进度。",
+      // WeChat refuses to open a dialog whose button text is longer than four characters.
+      confirmText: "同意",
       cancelText: "不同意",
       success: (result) => {
         if (!result.confirm) return reject(new Error("需要同意用户协议和隐私政策后才能登录，不登录也可以继续学习"));
         wx.setStorageSync("lq.consent", core.LEGAL_VERSION);
         resolve();
       },
-      fail: () => reject(new Error("请重试")),
+      fail: () => reject(new Error("没能打开协议确认，请再点一次，或改用账号密码登录")),
     }),
   );
 }

@@ -6,6 +6,7 @@ const { sentenceBoard } = require("../vocab/board");
 const { cards, feedback } = require("./tasks");
 const extraFor = require("./lesson-extras");
 const note = require("../../lib/evidence");
+const kept = require("../../lib/kept");
 
 const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
 
@@ -58,7 +59,7 @@ Page({
     const { kind } = this.data;
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
-    this.setData({ card, index, board, text: "", ready: false, result: null, judge: kind === "speak", unfinished: "", error: "" });
+    this.setData({ card, index, board, text: "", ready: false, result: null, judge: kind === "speak", unfinished: "", error: "", keep: "" });
     if (card.clip) this.play(card.clip);
   },
   play(clip) {
@@ -94,7 +95,9 @@ Page({
     const result = feedback(card, text);
     if (result.incomplete) return this.setData({ unfinished: result.message });
     audio.stop();
-    this.setData({ result, text, unfinished: "", judge: kind === "speak" || Boolean(result.self) });
+    this.entry = kind === "pattern" && !card.arrange && text
+      ? { title: "句型 · " + card.title, prompt: card.prompt, answer: text, sample: card.reference } : null;
+    this.setData({ result, text, keep: kept.offer(this.entry), unfinished: "", judge: kind === "speak" || Boolean(result.self) });
     if (!text) this.answered(false, { aids: ["answer"] });
     if (result.self) return;
     if (kind === "speak") {
@@ -106,6 +109,15 @@ Page({
       if (!text) this.tally.shown += 1;
       if (text) this.answered(result.ok);
       this.recordResult(result.ok);
+    }
+  },
+  async keepAnswer() {
+    const { entry } = this;
+    try {
+      const keep = await kept.keep(entry);
+      if (this.entry === entry && this.data.result) this.setData({ keep, error: "" });
+    } catch (error) {
+      if (this.entry === entry) this.setData({ error: error.message });
     }
   },
   /** `ok` is null where only the learner can judge. Their verdict is kept as such. */

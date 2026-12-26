@@ -22,6 +22,8 @@
       <view class="prompt">{{card.reference}}</view>
       <view wx:if="{{card.explanation}}" class="muted">{{card.explanation}}</view>
       <button class="btn ghost" bindtap="replay">听参考说法</button>
+      <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+      <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
       <block wx:if="{{judge}}">
         <button wx:if="{{text}}" class="btn" data-ok="1" bindtap="next">{{kind === 'speak' ? '我能说清楚' : '意思对，算会了'}}</button>
         <button class="btn secondary" data-ok="0" bindtap="next">明天再练这题</button>

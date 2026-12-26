@@ -13,11 +13,13 @@ export interface LegalDocument {
 export const PUBLIC_FEEDBACK_URL =
   "https://github.com/suAsher/lingoquest-english-learning/issues";
 
-export const LEGAL_VERSION = "2026-12-26";
+const UPDATED = "2026-12-26";
+/** Learners confirm again whenever this changes, including a second change on one day. */
+export const LEGAL_VERSION = `${UPDATED}.2`;
 
 export const terms: LegalDocument = {
   title: "LingoQuest 用户协议",
-  updated: LEGAL_VERSION,
+  updated: UPDATED,
   sections: [
     {
       heading: "一、服务说明",
@@ -71,14 +73,16 @@ export const terms: LegalDocument = {
     },
     {
       heading: "八、联系我们",
-      paragraphs: ["对本协议或服务有疑问，可以通过以下方式联系运营者：{contact}"],
+      paragraphs: [
+        "对本协议或服务有疑问，可以通过以下方式联系运营者：{contact}",
+      ],
     },
   ],
 };
 
 export const privacy: LegalDocument = {
   title: "LingoQuest 隐私政策",
-  updated: LEGAL_VERSION,
+  updated: UPDATED,
   sections: [
     {
       heading: "一、我们收集哪些信息",
@@ -87,6 +91,7 @@ export const privacy: LegalDocument = {
         "微信登录信息：你在小程序里用微信登录时，我们只获得微信为本小程序分配的用户标识（openid），用于识别同一个微信，无法据此知道你的微信号或手机号。我们不获取你的手机号。",
         "头像和昵称：仅在你主动选择微信头像、相册照片或填写昵称时收集，用于在“我的”页面显示。",
         "学习记录：背词、听力、朗读、答题等进度，用于安排复习并在网页版和小程序之间同步。未登录时，这些记录只保存在你的设备上。",
+        "保留的回答：练习中写的英文默认不保存。你点“保留这次回答”后，这段文字和题目、日期只存在当前设备，不会上传到服务器，我们看不到。你可以在“我的成长”里逐条删除，也可以关闭保存。清除应用数据或更换设备后无法恢复。",
         "朗读录音：使用读音校验时，录音会发送到本服务的服务器进行识别和比对，识别后不保存录音。",
         "AI 对话内容：仅在你使用 AI 口语对话时收集，开放范围见《用户协议》第四条。你输入的文字会发送给模型服务（DeepSeek）生成回复。对话在服务器保存 30 天后自动删除。不使用这项功能，就不会产生这类数据。",
         "设备与安全信息：登录设备的类型标签（如“iPhone · Safari”“微信小程序”）和最近使用时间，用于“我的设备”和账号安全；为防止滥用，我们会在短时间内按网络地址统计请求次数，但不长期保存你的 IP 地址。",

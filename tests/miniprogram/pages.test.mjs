@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,7 +63,11 @@ function fakeWx(app) {
     navigateTo: ({ url }) => navigations.push(url),
     redirectTo: ({ url }) => navigations.push(url),
     setClipboardData() {},
-    showModal: ({ success }) => success({ confirm: true }),
+    // Like WeChat, refuse a dialog whose button text is over four characters.
+    showModal: ({ confirmText = "确定", cancelText = "取消", success, fail }) =>
+      confirmText.length > 4 || cancelText.length > 4
+        ? fail?.({ errMsg: "showModal:fail confirmText length should not larger than 4 Chinese characters" })
+        : success({ confirm: true }),
     compressImage: ({ fail }) => fail(),
     getFileSystemManager: () => ({
       readFileSync: () =>
@@ -664,4 +668,34 @@ test("a scene resumes, schedules its original line and carries quiet reading int
   assert.equal(completed.checks[0].source, "self");
   assert.equal(completed.pendingAloud, undefined);
   readAgain.onUnload();
+});
+
+test("every dialog button is short enough for WeChat to open the dialog", () => {
+  const files = readdirSync(resolve(root, "miniprogram"), { recursive: true })
+    .filter((name) => name.endsWith(".js") && !name.endsWith("core.js"));
+  let found = 0;
+  for (const name of files)
+    for (const [, text] of readFileSync(resolve(root, "miniprogram", name), "utf8")
+      .matchAll(/\b(?:confirm|cancel)Text:\s*["'`]([^"'`]*)["'`]/g)) {
+      found += 1;
+      assert.ok(text.length <= 4, `${name}: “${text}” is over four characters`);
+    }
+  assert.ok(found >= 8, "the scan should find the dialogs");
+});
+
+test("one-tap sign-in asks for consent once and then reaches the server", async (t) => {
+  const { storage, wx } = await fixture(t, {
+    LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",
+    LINGOQUEST_WECHAT_SECRET: "0123456789abcdef0123456789abcdef",
+  });
+  const open = wx.showModal;
+  let asked = 0;
+  wx.showModal = (options) => { asked += 1; open(options); };
+  storage.delete("lq.consent");
+  const login = loadPage("login");
+  login.oneTap();
+  await settle();
+  assert.equal(login.data.error, "");
+  assert.equal(asked, 1);
+  assert.ok(storage.get("lq.token"));
 });

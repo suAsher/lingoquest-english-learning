@@ -23,7 +23,7 @@
       <view class="h2">{{item.phase === 'answer'?'轮到你了':'换个角色'}}</view>
       <view>{{item.phase === 'answer'?item.cue:item.swap}}</view>
       <textarea class="input" maxlength="400" value="{{answer}}" bindinput="input" placeholder="开口说，或用英文回答"/>
-      <view class="note">自己对照表达，不录音。输入只在当前页显示。</view>
+      <view class="note">自己对照表达，不录音。输入只在当前页显示，除非你选择保留。</view>
       <button class="btn" wx:if="{{!reveal}}" bindtap="reveal">看看一种说法</button>
       <block wx:else>
         <view wx:if="{{check}}" class="error">{{check}}<button class="btn ghost" bindtap="retryAnswer">改一改再核对</button></view>
@@ -38,6 +38,8 @@
       <view class="notice">{{item.due?item.model:item.reply}}</view>
       <view>{{item.due?item.due+' 回来换个角色，不看提示再说一次。':'两种角色都练过了，可以换成自己的说法。'}}</view>
       <view class="note">{{summaryNote}}</view>
+      <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+      <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
       <button class="btn" bindtap="listen">听完整一集</button>
       <button wx:if="{{mine}}" class="btn secondary" data-own="1" bindtap="scripts">用我的回答写讲稿</button>
       <button class="btn secondary" bindtap="scripts">{{mine ? '看范文，写讲稿' : '改成我的讲稿'}}</button>

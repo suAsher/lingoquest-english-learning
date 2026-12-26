@@ -102,6 +102,8 @@ const reviewStep = (item: ListenReview) =>
   item.kind === "word" ? "study" : item.kind;
 
 interface Props {
+  /** Whose kept answers new ones join. */
+  profileId?: string;
   progress: Progress;
   update: (change: (latest: Progress) => Progress) => Promise<boolean>;
   api?: ApiCall;
@@ -122,6 +124,7 @@ export default function ListenStudio(props: Props) {
 }
 
 function ListenPages({
+  profileId,
   progress,
   update,
   api,
@@ -190,6 +193,7 @@ function ListenPages({
       <EpisodeLoader
         key={openId}
         id={openId}
+        profileId={profileId}
         progress={progress}
         update={update}
         dispatch={dispatch}
@@ -580,6 +584,7 @@ function EpisodeLoader(
 
 interface EpisodeProps {
   id: string;
+  profileId?: string;
   story: ListenStory;
   episode: ListenEpisode;
   progress: Progress;
@@ -597,6 +602,7 @@ interface EpisodeProps {
 
 function EpisodeView({
   id,
+  profileId,
   story,
   episode,
   progress,
@@ -1047,6 +1053,7 @@ function EpisodeView({
         (extra ? (
           <PatternStep
             key={review ? "review" : "all"}
+            profileId={profileId}
             review={review}
             onResult={result("pattern")}
             onTry={tried("pattern")}

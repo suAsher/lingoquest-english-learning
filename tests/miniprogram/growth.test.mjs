@@ -41,7 +41,7 @@ async function setup(t, build) {
     assert.equal(growth.data.error, "");
     return growth;
   };
-  return { core, page, visit, urls, saved: () => core.parseProgress(storage.get("lq.guest")) };
+  return { core, page, visit, urls, storage, saved: () => core.parseProgress(storage.get("lq.guest")) };
 }
 
 const now = (minute) => new Date(Date.now() - 3_600_000 + minute * 60_000).toISOString();
@@ -141,4 +141,112 @@ test("listening repeated after an earlier result is not shown as a first try", a
   episode.submit();
   assert.equal(saved().evidence.items["career-2"].b1.first.again, true);
   episode.onUnload();
+});
+
+const typed = (value) => ({ detail: { value } });
+async function finishScene(page, own) {
+  const starter = page("starter");
+  await starter.onLoad({ id: "trip" });
+  starter.choose(event({ index: starter.data.item.answer }));
+  starter.input(typed(own));
+  starter.reveal();
+  starter.finish();
+  assert.equal(starter.data.item.phase, "summary");
+  return starter;
+}
+
+test("an answer is kept on the phone only after the learner agrees, outside the study record", async (t) => {
+  const { page, visit, storage } = await setup(t);
+  const asked = [];
+  let agree = false;
+  globalThis.wx.showModal = ({ content, success }) => { asked.push(content); success({ confirm: agree }); };
+  const starter = await finishScene(page, "Go straight, then turn left.");
+  assert.equal(starter.data.keep, "offer");
+  await starter.keepAnswer();
+  assert.match(asked[0], /不会上传/);
+  assert.equal(storage.has("lq.kept.guest"), false, "declining must store nothing");
+  agree = true;
+  await starter.keepAnswer();
+  assert.equal(starter.data.keep, "kept");
+  assert.ok(!JSON.stringify(storage.get("lq.guest")).includes("Go straight, then turn left."), "it must stay out of what is synced");
+  assert.match((await visit()).data.keptNote, /^1 条/);
+
+  const list = await visit("?view=kept");
+  assert.equal(list.data.kept[0].answer, "Go straight, then turn left.");
+  assert.notEqual(list.data.kept[0].sample, list.data.kept[0].answer);
+  agree = false;
+  await list.removeKept(event({ at: list.data.kept[0].at }));
+  assert.equal(list.data.kept.length, 1);
+  agree = true;
+  await list.removeKept(event({ at: list.data.kept[0].at }));
+  assert.equal(list.data.kept.length, 0);
+  list.switchKept(typed(true));
+  assert.equal(list.data.off, true);
+  starter.select("trip");
+  assert.equal(starter.data.keep, "", "nothing is offered while switched off");
+});
+
+test("a pattern answer can be kept, and the next question starts clean", async (t) => {
+  const { page, storage } = await setup(t, (core) => ({
+    listen: core.applyListenEvent(undefined, { type: "blind", id: "work-1", plays: 1, answered: 2, correct: 2 }),
+  }));
+  let shown = 0;
+  globalThis.wx.showModal = ({ success }) => { shown += 1; success({ confirm: true }); };
+  const drills = page("drills");
+  await drills.onLoad({ id: "work-1", kind: "pattern" });
+  assert.equal(drills.data.error, "");
+  drills.reveal();
+  assert.equal(drills.data.keep, "", "arranged words are not the learner's own text");
+  drills.next(event({}));
+  drills.input(typed(drills.data.card.reference));
+  drills.submit();
+  assert.equal(drills.data.keep, "offer");
+  await drills.keepAnswer();
+  assert.equal(drills.data.keep, "kept");
+  drills.next(event({ ok: "1" }));
+  assert.equal(drills.data.keep, "");
+  drills.input(typed(drills.data.card.reference));
+  drills.submit();
+  await drills.keepAnswer();
+  assert.equal(shown, 1, "the explanation is shown once");
+  assert.equal(JSON.parse(storage.get("lq.kept.guest")).items.length, 2);
+  drills.onUnload();
+});
+
+test("a full phone or damaged data never loses kept answers", async (t) => {
+  const { page, visit, storage } = await setup(t);
+  globalThis.wx.showModal = ({ success }) => success({ confirm: true });
+  const starter = await finishScene(page, "My words.");
+  const write = globalThis.wx.setStorageSync;
+  globalThis.wx.setStorageSync = () => { throw new Error("full"); };
+  await starter.keepAnswer();
+  assert.match(starter.data.error, /空间不足/);
+  assert.equal(starter.data.keep, "offer");
+  globalThis.wx.setStorageSync = write;
+  storage.set("lq.kept.guest", "{broken");
+  const list = page("growth");
+  list.onLoad({ view: "kept" });
+  await list.onShow();
+  assert.equal(list.data.broken, true);
+  assert.equal(storage.get("lq.kept.guest"), "{broken");
+  await list.clearKept();
+  assert.equal(list.data.broken, false);
+  assert.deepEqual(list.data.kept, []);
+  assert.equal((await visit()).data.keptNote, "还没有保留过");
+});
+
+test("each account has its own kept answers, and the guest's stay with the guest", async (t) => {
+  const { page, storage } = await setup(t);
+  globalThis.wx.showModal = ({ success }) => success({ confirm: true });
+  const starter = await finishScene(page, "Guest words.");
+  await starter.keepAnswer();
+  const api = require("../../miniprogram/lib/api");
+  const session = api.session;
+  api.session = () => ({ token: "t", user: { id: "u1" } });
+  t.after(() => { api.session = session; });
+  const list = page("growth");
+  list.onLoad({ view: "kept" });
+  await list.onShow();
+  assert.deepEqual(list.data.kept, []);
+  assert.equal(JSON.parse(storage.get("lq.kept.guest")).items.length, 1);
 });
