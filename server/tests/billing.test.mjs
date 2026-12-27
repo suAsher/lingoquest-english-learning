@@ -314,3 +314,25 @@ test('gifting same-plan days preserves paid entitlement and cross-plan replaceme
   assert.equal((await f.call('GET','/api/me/membership')).data.expiresAt,'2027-12-06T00:00:00.000Z');
   assert.equal((await f.call('GET','/api/admin/overview',undefined,'s')).data.revenueCents,19900);
 });
+
+test('everyone has Pro until the configured moment, then returns to their own plan', async (t) => {
+  const f = await fixture(t);
+  f.ctx.config.proUntil = '2026-11-16T00:00:00.000Z';
+  const mine = async (user = 'u') => (await f.call('GET', '/api/me/membership', undefined, user)).data;
+  assert.deepEqual(await mine(), { planId: 'pro', planName: '专业 Pro', expiresAt: '2026-11-16T00:00:00.000Z',
+    snapshotLimit: 90, reportExport: true, source: 'promotion' });
+  assert.equal((await mine('s')).source, 'superadmin');
+  // An account created during the offer has it without any extra step.
+  f.db.prepare("INSERT INTO users(id,name,role,status) VALUES('n','n','user','active')").run();
+  assert.equal((await mine('n')).planId, 'pro');
+  assert.equal((await f.call('GET', '/api/admin/overview', undefined, 's')).data.activeMemberships, 4);
+  assert.equal(f.db.prepare('SELECT count(*) n FROM membership_grants').get().n, 0);
+  // Gifts still work: a lower plan waits underneath, a longer Pro wins.
+  assert.equal((await f.call('POST', '/api/admin/users/u/membership', { planId: 'plus', days: 30, reason: 'Gift' }, 's')).data.planId, 'pro');
+  assert.equal((await f.call('POST', '/api/admin/users/v/membership', { planId: 'pro', days: 60, reason: 'Gift' }, 's')).data.expiresAt, '2027-01-05T00:00:00.000Z');
+  f.advance(10);
+  assert.equal((await mine()).planId, 'plus');
+  assert.equal((await mine('v')).planId, 'pro');
+  assert.equal((await mine('n')).planId, 'free');
+  assert.equal((await f.call('GET', '/api/admin/overview', undefined, 's')).data.activeMemberships, 2);
+});

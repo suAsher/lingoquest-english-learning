@@ -117,8 +117,23 @@ export function readConfig(env = process.env) {
   const icp = (env.LINGOQUEST_ICP ?? "").trim();
   if (icp.length > 60 || /[<>\u0000-\u001f]/.test(icp))
     throw new Error("LINGOQUEST_ICP is not a plain filing number.");
+  // Everyone has Pro until this moment; empty means memberships work as granted.
+  let proUntil = null;
+  if (env.LINGOQUEST_PRO_UNTIL) {
+    const value = env.LINGOQUEST_PRO_UNTIL;
+    const time = Date.parse(value);
+    if (
+      !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/.test(value) ||
+      Number.isNaN(time)
+    )
+      throw new Error(
+        "LINGOQUEST_PRO_UNTIL must be a full time with a zone, such as 2027-03-01T00:00:00+08:00.",
+      );
+    proUntil = new Date(time).toISOString();
+  }
   return {
     production,
+    proUntil,
     origin,
     origins: [origin, ...extraOrigins],
     wechat,

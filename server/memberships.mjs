@@ -21,7 +21,37 @@ export function initializeMemberships(ctx) {
     created_at TEXT NOT NULL, revoked_at TEXT, reason TEXT NOT NULL
   ); CREATE INDEX IF NOT EXISTS membership_user_idx ON membership_grants(user_id,revoked_at,expires_at);`);
 
+  const everyonePro = () => {
+    const until = ctx.config?.proUntil;
+    return until && until > now().toISOString() ? until : null;
+  };
+
+  // What the learner may use now. The offer is worked out on reading and never written to
+  // membership_grants, so new accounts have it too and everyone's own plan returns afterwards.
   function get(user) {
+    const own = granted(user);
+    const until = everyonePro();
+    if (
+      !until ||
+      user.status === "deleted" ||
+      own.source === "superadmin" ||
+      (own.planId === "pro" && own.expiresAt >= until)
+    )
+      return own;
+    const plan = db
+      .prepare("SELECT * FROM billing_plans WHERE id = 'pro'")
+      .get();
+    return {
+      planId: plan.id,
+      planName: plan.name,
+      expiresAt: until,
+      snapshotLimit: plan.snapshot_limit,
+      reportExport: !!plan.report_export,
+      source: "promotion",
+    };
+  }
+
+  function granted(user) {
     if (user.role === "superadmin")
       return {
         ...free,
@@ -56,7 +86,7 @@ export function initializeMemberships(ctx) {
   }
 
   function ensureSamePlan(user, planId) {
-    const active = get(user);
+    const active = granted(user);
     if (active.planId !== "free" && active.planId !== planId)
       fail(
         409,
@@ -131,7 +161,7 @@ export function initializeMemberships(ctx) {
           "UPDATE membership_grants SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
         ).run(now().toISOString(), user.id);
       } else {
-        const active = get(user);
+        const active = granted(user);
         if (active.planId !== "free" && active.planId !== planId)
           fail(
             409,
@@ -163,5 +193,5 @@ export function initializeMemberships(ctx) {
       return get(user);
     })();
   }
-  return { get, insert, refund, grant, ensureSamePlan };
+  return { get, insert, refund, grant, ensureSamePlan, everyonePro };
 }

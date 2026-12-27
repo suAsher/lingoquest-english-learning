@@ -91,3 +91,13 @@ test("SQLite migration is repeatable, audit redacts secrets, backup restores", a
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("the everyone-has-Pro end time is optional and must name its time zone", () => {
+  assert.equal(readConfig({}).proUntil, null);
+  assert.equal(
+    readConfig({ LINGOQUEST_PRO_UNTIL: "2027-03-01T00:00:00+08:00" }).proUntil,
+    "2027-02-28T16:00:00.000Z",
+  );
+  for (const value of ["2027-03-01", "2027-13-01T00:00:00Z", "soon"])
+    assert.throws(() => readConfig({ LINGOQUEST_PRO_UNTIL: value }));
+});

@@ -130,11 +130,17 @@ function registerUserReads(app, ctx) {
         .all()
         .map((row) => [row.status, row.n]),
     );
-    const activeMemberships = db
-      .prepare(
-        "SELECT count(DISTINCT user_id) AS n FROM membership_grants WHERE revoked_at IS NULL AND starts_at<=? AND expires_at>?",
-      )
-      .get(ctx.now().toISOString(), ctx.now().toISOString()).n;
+    const activeMemberships = memberships.everyonePro()
+      ? db
+          .prepare(
+            "SELECT count(*) AS n FROM users WHERE status='active' AND role!='superadmin'",
+          )
+          .get().n
+      : db
+          .prepare(
+            "SELECT count(DISTINCT user_id) AS n FROM membership_grants WHERE revoked_at IS NULL AND starts_at<=? AND expires_at>?",
+          )
+          .get(ctx.now().toISOString(), ctx.now().toISOString()).n;
     return ok({
       users: {
         active: 0,
