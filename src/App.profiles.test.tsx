@@ -22,6 +22,8 @@ import { STORAGE_KEY, getProfileStorageKey } from "./learning/storage";
 
 beforeEach(() => {
   localStorage.clear();
+  // Someone who has already said who they are; Welcome has its own test.
+  localStorage.setItem("lingoquest.role", "any");
   sessionStorage.clear();
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);

@@ -82,6 +82,19 @@ function loadPage(name) {
   };
 }
 
+/** Learns every new word and answers every check until the round is over or `stop` says so. */
+function play(page, stop = () => false) {
+  for (let i = 0; i < 200 && !page.data.done && !stop(page.data.current); i++) {
+    const { current } = page.data;
+    if (current.type === "intro") page.learn(event({ known: 0 }));
+    else {
+      page.setData({ heard: true });
+      page.pick(event({ rank: current.rank }));
+      page.next();
+    }
+  }
+}
+
 test("Today opens the saved test, Me opens the word book, and un-starring clears its reminder", async (t) => {
   const { page, navigations } = await setup(t);
   page.toggleBook(event({ rank: 1 }));
@@ -150,10 +163,14 @@ test("an episode star keeps one original sentence review until removed in the wo
   today.onUnload();
 });
 
-test("a self-report uses one slot, a correction never changes the first attempt", async (t) => {
+test("a self-report makes room for another word, a correction never changes the first attempt", async (t) => {
   const { page, navigations } = await setup(t);
   page.learn(event({ known: "1" }));
-  for (let i = 0; i < 4; i++) page.learn(event({ known: "0" }));
+  assert.equal(page.data.current.rank, 6);
+  for (let i = 0; i < 5; i++) page.learn(event({ known: "0" }));
+  assert.equal(page.data.current.word.word, "a");
+  page.pick(event({ rank: 6 }));
+  page.next();
   assert.equal(page.data.current.word.word, "be");
   page.pick(event({ rank: -1 }));
   assert.equal(page.data.current.right, false);
@@ -169,29 +186,37 @@ test("a self-report uses one slot, a correction never changes the first attempt"
   page.pick(event({ rank: 2 }));
   page.next();
   const result = page.data.summary;
-  assert.equal(result.fresh, 4);
+  assert.equal(result.fresh, 5);
   assert.equal(result.known, 1);
-  assert.equal(result.correct, 3);
-  assert.equal(result.answered, 4);
+  assert.equal(result.correct, 4);
+  assert.equal(result.answered, 5);
   assert.equal(result.recovered, 1);
   assert.equal(result.retries, 2);
   assert.deepEqual(
     result.missed.map((word) => word.word),
     ["be"],
   );
-  assert.match(result.preview, /明天复习 4 个词/);
+  assert.match(result.preview, /明天复习 5 个词/);
   const { progress: saved } = await progress.load();
   assert.equal(saved.vocab.cards[1].pending, true);
   assert.equal(saved.vocab.cards[2].l, 1);
   assert.deepEqual(saved.vocab.log[progress.today()], {
-    n: 4,
-    r: 4,
-    c: 3,
+    n: 5,
+    r: 5,
+    c: 4,
     k: 1,
   });
   await page.start();
   assert.equal(page.data.done, true);
   assert.equal(page.data.queue.length, 0);
+  // The day is complete, and more is there for whoever wants it.
+  assert.equal(page.data.extra, 5);
+  await page.learnMore();
+  assert.equal(page.data.done, false);
+  assert.equal(page.data.current.rank, 7);
+  assert.equal(page.data.current.steps, 5);
+  play(page);
+  assert.equal(page.data.done, true);
   page.listen();
   assert.deepEqual(navigations, ["/pages/listen/index"]);
 });
@@ -236,26 +261,25 @@ test("manual placement waits for a successful tap on each listening question", a
 
 test("a repeated miss can wait until tomorrow without erasing the other retry", async (t) => {
   const { page } = await setup(t);
-  for (let i = 0; i < 5; i++) page.learn(event({ known: i < 2 ? 0 : 1 }));
+  for (let i = 0; i < 5; i++) page.learn(event({ known: 0 }));
   for (let i = 0; i < 2; i++) {
     page.pick(event({ rank: -1 }));
     page.next();
   }
+  play(page, (current) => current.retry);
   assert.equal(page.data.current.rank, 1);
   assert.equal(page.data.current.retry, true);
   page.pick(event({ rank: -1 }));
   page.next(event({ defer: 1 }));
   assert.equal(page.data.current.rank, 2);
-  page.pick(event({ rank: 2 }));
-  page.next();
-  assert.equal(page.data.done, true);
+  play(page);
   const result = page.data.summary;
   assert.equal(result.retries, 2);
   assert.equal(result.recovered, 1);
   assert.deepEqual(result.missed.map((w) => w.deferred), [true, false]);
   const day = progress.today();
   const { progress: saved } = await progress.load();
-  assert.deepEqual(saved.vocab.log[day], { n: 2, k: 3, r: 2, c: 0 });
+  assert.deepEqual(saved.vocab.log[day], { n: 5, r: 5, c: 3 });
   assert.equal(saved.vocab.cards[1].d, core.addDays(day, 1));
   assert.equal(saved.vocab.cards[1].l, 1);
 
@@ -266,28 +290,28 @@ test("a repeated miss can wait until tomorrow without erasing the other retry", 
   await reopened.start();
   const daily = reopened.data.summary;
   assert.equal(daily.daily, true);
-  assert.equal(daily.fresh, 2);
-  assert.equal(daily.known, 3);
-  assert.equal(daily.answered, 2);
-  assert.equal(daily.correct, 0);
+  assert.equal(daily.fresh, 5);
+  assert.equal(daily.known, 0);
+  assert.equal(daily.answered, 5);
+  assert.equal(daily.correct, 3);
   assert.deepEqual(daily.missed, []);
   reopened.onUnload();
 });
 
 test("completed summaries never leak across plan or account changes", async (t) => {
   const { page, cache } = await setup(t);
-  for (let i = 0; i < 5; i++) page.learn(event({ known: 1 }));
+  play(page);
   cache.set("lq.minutes", 10);
   await page.onShow();
   assert.equal(page.data.summary, null);
-  assert.equal(page.data.current.steps, 3);
-  for (let i = 0; i < 3; i++) page.learn(event({ known: 1 }));
-  assert.equal(page.data.summary.known, 3);
+  assert.equal(page.data.current.steps, 5);
+  play(page);
+  assert.equal(page.data.summary.fresh, 5);
   progress.reset();
   cache.delete("lq.guest");
   await page.onShow();
   assert.equal(page.data.summary, null);
-  assert.equal(page.data.current.steps, 8);
+  assert.equal(page.data.current.steps, 10);
 });
 
 test("pauses and resumes the 58-question test including a sentence in progress", async (t) => {
@@ -489,20 +513,21 @@ test("blocked audio leaves listening due and allows text practice without toasts
   assert.deepEqual(toasts, []);
 });
 
-test("the eight-word plan shows one introduction per word and counts checks separately", async (t) => {
+test("ten new words a day show one introduction per word and counts checks separately", async (t) => {
   const { page, cache } = await setup(t);
   cache.set("lq.minutes", 10);
   await page.start();
   const step = () => [page.data.current.step, page.data.current.steps];
-  assert.deepEqual(step(), [1, 8]);
+  assert.deepEqual(step(), [1, 10]);
   page.learn(event({ known: 1 }));
-  assert.deepEqual(step(), [2, 8]);
-  for (let i = 0; i < 7; i++) page.learn(event({ known: 0 }));
+  assert.deepEqual(step(), [1, 10]);
+  assert.equal(page.data.current.rank, 11);
+  for (let i = 0; i < 10; i++) page.learn(event({ known: 0 }));
   assert.equal(page.data.current.label, "新词自测");
-  assert.deepEqual(step(), [1, 7]);
+  assert.deepEqual(step(), [1, 10]);
   page.pick(event({ rank: -1 }));
   page.next();
-  assert.deepEqual(step(), [2, 7]);
+  assert.deepEqual(step(), [2, 10]);
   assert.ok(page.data.queue.some((item) => item.retry));
 });
 
@@ -515,7 +540,7 @@ test("a tab switch keeps the next new word and a missed answer without recording
   assert.equal(page.data.current.rank, 2);
   assert.equal(page.data.current.step, 2);
   assert.equal(page.data.starred, true);
-  for (let i = 0; i < 4; i++) page.learn(event({ known: 1 }));
+  for (let i = 0; i < 4; i++) page.learn(event({ known: 0 }));
   page.pick(event({ rank: -1 }));
   page.onHide();
   await page.onShow();
@@ -524,11 +549,9 @@ test("a tab switch keeps the next new word and a missed answer without recording
   page.pick(event({ rank: 1 }));
   assert.equal(page.tally.answered, 1);
   page.next();
-  assert.equal(page.data.current.retry, true);
-  page.pick(event({ rank: 1 }));
-  page.next();
+  play(page);
   assert.equal(page.data.summary.recovered, 1);
-  assert.equal(page.data.summary.correct, 0);
+  assert.equal(page.data.summary.correct, 4);
 });
 
 test("a changed owner, day, plan or external update rebuilds the current round", async (t) => {
@@ -546,7 +569,7 @@ test("a changed owner, day, plan or external update rebuilds the current round",
   await page.onShow();
   assert.equal(
     page.data.queue.filter((item) => item.kind === "intro").length,
-    7,
+    9,
   );
   const vocab = core.answer(page.vocab, 1, true, progress.today());
   cache.set(
@@ -581,18 +604,18 @@ test("a listening review resumes a partially built sentence and deferring never 
   page.textFirst();
   assert.equal(page.data.current.type, "intro");
   assert.equal(wx.endAudio, null);
-  for (let i = 0; i < 5; i++) page.learn(event({ known: 1 }));
+  play(page, (current) => current.kind === "build");
   assert.equal(page.data.current.kind, "build");
   assert.equal(wx.endAudio, null);
   page.pick(event({ rank: -1 }));
-  assert.equal(page.tally.answered, 0);
+  assert.equal(page.tally.answered, 5);
   page.playExample();
   assert.equal(page.data.heard, true);
 });
 
 test("Today offers to finish a correction before opening the actual recap", async (t) => {
   const { page } = await setup(t);
-  for (let i = 0; i < 5; i++) page.learn(event({ known: i ? 1 : 0 }));
+  play(page, (current) => current.type === "choice" && current.rank === 5);
   page.pick(event({ rank: -1 }));
   page.next();
   page.onHide();
@@ -602,12 +625,12 @@ test("Today offers to finish a correction before opening the actual recap", asyn
   assert.equal(today.data.focus.action, "继续重练");
   today.onHide();
   await page.onShow();
-  page.pick(event({ rank: 1 }));
+  page.pick(event({ rank: 5 }));
   page.next();
   page.onHide();
   await today.refresh();
   assert.equal(today.data.vocabAction, "看小结");
-  assert.equal(today.data.vocabDetail, "新学 1 个 · 自评已会 4 个");
+  assert.equal(today.data.vocabDetail, "新学 5 个");
   today.onUnload();
 });
 
@@ -645,12 +668,14 @@ test("grammar words are asked in their example, retried as a blank, and known wo
   page.learn(event({ known: "0" }));
   for (let i = 0; i < 4; i++) page.learn(event({ known: "1" }));
   assert.equal(page.data.easy, true);
+  for (let i = 0; i < 4; i++) page.learn(event({ known: "0" }));
   const card = page.data.current;
   assert.equal(card.word.word, "the");
   assert.equal(card.context.filter((part) => part.hit).length, 1);
   assert.equal(card.context.map((part) => part.text).join(""), card.word.example);
   page.pick(event({ rank: -1 }));
   page.next(event({}));
+  play(page, (current) => current.retry);
   assert.equal(page.data.current.retry, true);
   assert.equal(page.data.current.showWord, false);
   assert.match(page.data.current.sentence, /_____/);

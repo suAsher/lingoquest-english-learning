@@ -20,6 +20,10 @@ import {
   exerciseFor,
   introduce,
   markKnown,
+  moreWords,
+  sessionQueue,
+  startFrom,
+  swapKnown,
   nextNewRanks,
   reviewPreview,
   isSavedAs,
@@ -147,13 +151,13 @@ describe("scheduling", () => {
     });
   });
 
-  it("uses a daily slot per self-report without faking a study answer", () => {
+  it("leaves the day's new words to real learning when a word is self-reported", () => {
     let state = markKnown(createVocabState(), 1, today);
     for (let rank = 2; rank <= 5; rank++) {
       state = answer(introduce(state, rank, today), rank, rank !== 2, today);
     }
-    expect(buildSession(state, today, 5).fresh).toEqual([]);
-    expect(buildSession(state, today, 10).fresh).toEqual([6, 7, 8]);
+    expect(buildSession(state, today, 5).fresh).toEqual([6]);
+    expect(buildSession(state, today, 10).fresh).toEqual([6, 7, 8, 9, 10, 11]);
     expect(state.log[today]).toEqual({ n: 4, k: 1, r: 4, c: 3 });
     expect(reviewPreview(state, today)).toBe(
       "明天复习 4 个词。12 月 15 日抽查 1 个自评熟词。",
@@ -192,7 +196,7 @@ describe("scheduling", () => {
     expect(short.remainingDue).toBe(10);
     const long = buildSession(state, today, 20);
     expect(long.reviews).toHaveLength(30);
-    expect(long.fresh).toHaveLength(12);
+    expect(long.fresh).toHaveLength(20);
     expect(long.fresh[0]).toBe(31);
   });
 
@@ -203,7 +207,7 @@ describe("scheduling", () => {
         state.cards[rank] = { s: 2, d: today, l: 0 };
       return buildSession(state, today, 10).fresh.length;
     };
-    expect([30, 31, 80, 81].map(backlog)).toEqual([8, 3, 3, 0]);
+    expect([37, 38, 100, 101].map(backlog)).toEqual([10, 4, 4, 0]);
   });
 
   it("does not reopen a heavy day once its reviews and new words are finished", () => {
@@ -219,7 +223,7 @@ describe("scheduling", () => {
         state = answer(introduce(state, rank, today), rank, true, today);
       introduced += session.fresh.length;
     }
-    expect(introduced).toBe(3);
+    expect(introduced).toBe(4);
     const after = buildSession(state, today, 10);
     expect([after.reviews, after.fresh]).toEqual([[], []]);
   });
@@ -308,11 +312,44 @@ describe("scheduling", () => {
 
   it("stops offering new words once today's quota is used", () => {
     let state = createVocabState();
-    for (let rank = 1; rank <= 8; rank++) state = introduce(state, rank, today);
-    for (let rank = 1; rank <= 8; rank++)
-      state = answer(state, rank, true, today);
+    for (let rank = 1; rank <= 10; rank++)
+      state = answer(introduce(state, rank, today), rank, true, today);
     expect(buildSession(state, today, 10).fresh).toEqual([]);
-    expect(buildSession(state, today, 20).fresh).toHaveLength(4);
+    expect(buildSession(state, today, 20).fresh).toHaveLength(10);
+    // Another helping is there for whoever wants it.
+    const more = moreWords(state, 10);
+    expect(more.fresh).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+    expect(more.reviews).toEqual([]);
+  });
+
+  it("gives a known word's place to the next unseen word, up to a daily limit", () => {
+    let state = createVocabState();
+    let queue = sessionQueue(buildSession(state, today, 5));
+    for (const rank of [1, 6, 7]) {
+      expect(queue[0].rank).toBe(rank);
+      state = markKnown(state, rank, today);
+      queue = swapKnown(queue, 0, state, today);
+      expect(queue).toHaveLength(10);
+    }
+    expect(queue.filter((item) => item.rank === 8)).toEqual([
+      { rank: 8, kind: "intro" },
+      { rank: 8, kind: "sight", fresh: true },
+    ]);
+    for (let rank = 8; rank < 105; rank++)
+      state = markKnown(state, rank, today);
+    expect(state.log[today].k).toBe(100);
+    expect(swapKnown(queue, 0, state, today)).toHaveLength(8);
+    expect(buildSession(state, today, 30).fresh).toEqual([]);
+  });
+
+  it("starts new words later without touching the ones already begun", () => {
+    const state = introduce(createVocabState(), 1, today);
+    const later = startFrom(state, 1001);
+    expect(buildSession(later, today, 5).fresh).toEqual([
+      1001, 1002, 1003, 1004,
+    ]);
+    expect(later.cards).toBe(state.cards);
+    expect(startFrom(state, 0)).toBe(state);
   });
 
   it("varies the exercise for later stages", () => {

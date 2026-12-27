@@ -6,3 +6,4 @@
 .mode::after {border:none}
 .mode.selected {background:white; font-weight:650; box-shadow:0 2rpx 6rpx rgba(23,63,42,.1)}
 .paragraph {font-size:33rpx; line-height:1.8; margin-top:24rpx; word-break:normal; overflow-wrap:break-word}
+.speed { display: block; text-align: right; color: var(--primary); font-size: 28rpx; padding: 8rpx 8rpx 20rpx; }

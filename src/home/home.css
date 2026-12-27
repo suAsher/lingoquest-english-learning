@@ -460,3 +460,45 @@
 .home-fox img {
   border-radius: 50%;
 }
+.home-welcome {
+  text-align: center;
+}
+.home-choices {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.home-choices button {
+  display: grid;
+  gap: 2px;
+  min-height: 60px;
+  padding: 14px 18px;
+  text-align: left;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--lq-ink);
+  background: var(--lq-surface);
+  border: 1px solid var(--lq-line);
+  border-radius: var(--lq-radius);
+  cursor: pointer;
+}
+.home-choices button:hover {
+  border-color: var(--lq-primary-line);
+}
+.home-choices span {
+  color: var(--lq-muted);
+  font-size: 14px;
+}
+.home-role {
+  margin: 0;
+  font-size: 14px;
+  color: var(--lq-muted);
+}
+.home-role select {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--lq-line);
+  border-radius: 8px;
+  background: var(--lq-surface);
+  color: var(--lq-ink);
+}

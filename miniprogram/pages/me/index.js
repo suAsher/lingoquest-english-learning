@@ -4,7 +4,7 @@ const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const config = require("../../config");
-const { reviewUrl } = require("../../lib/listen-action");
+const { readRole, reviewUrl, roleKey } = require("../../lib/listen-action");
 const checkConnection = require("../../lib/connection-check");
 const recovery = require("../../lib/recovery-code");
 
@@ -27,6 +27,7 @@ Page({
     aloudList: [],
     bookCount: 0,
     replies: 0,
+    role: "",
   },
   async checkConnection() {
     if (this.data.checking) return;
@@ -51,6 +52,17 @@ Page({
   },
   growth() {
     wx.navigateTo({ url: "/pages/growth/index" });
+  },
+  changeRole() {
+    const { id } = progress.open();
+    wx.showActionSheet({
+      itemList: core.roles.map((role) => role.label),
+      success: ({ tapIndex }) => {
+        wx.setStorageSync(roleKey(id), core.roles[tapIndex].id);
+        this.setData({ role: core.roles[tapIndex].label });
+        wx.showToast({ title: "已更换，学习记录不变", icon: "none" });
+      },
+    });
   },
   feedback() {
     wx.navigateTo({ url: "/pages/feedback/index" });
@@ -83,6 +95,7 @@ Page({
       const store = progress.open();
       const { progress: record } = await progress.load(false, store);
       if (this.request !== request) return;
+      this.setData({ role: readRole(store.id)?.label || "" });
       const { reviews, readingTasks } = core.studyToday(
         record,
         progress.today(),

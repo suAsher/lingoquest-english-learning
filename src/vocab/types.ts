@@ -64,7 +64,7 @@ export interface VocabDayLog {
   r: number;
   /** Correct review answers. */
   c: number;
-  /** Self-reported words use a daily slot without counting as studied or correct. */
+  /** Self-reported words. They do not use up the day's new words. */
   k?: number;
 }
 
@@ -102,4 +102,5 @@ export interface VocabState {
   placements: PlacementResult[];
 }
 
-export type MinutesChoice = 5 | 10 | 20;
+/** New words a day. Up to 0.38 the same numbers were called minutes and gave 5, 8 and 12 words. */
+export type DailyWords = 5 | 10 | 20 | 30;

@@ -54,6 +54,10 @@
     <view class="muted">用同一个账号登录网页版可同步学习记录。改密码、找回码和设备管理在网页版的“账号与安全”。</view>
     <button class="btn secondary" bindtap="copyWeb">复制网页版地址</button>
   </view>
+  <view class="card" bindtap="changeRole" aria-role="button">
+    <view class="row"><view class="h2">学习安排</view><text class="tag">{{role || '未选择'}}</text></view>
+    <view class="muted">决定先听哪套故事、先读什么。点这里更换，学习记录不受影响。</view>
+  </view>
   <view class="card feedback" bindtap="feedback" aria-role="button">
     <view class="row"><view class="h2">问题和建议</view><text wx:if="{{replies}}" class="tag">有新回复</text></view>
     <view class="muted">哪里出错了、内容不对，或者想要什么功能，都可以告诉我们。</view>

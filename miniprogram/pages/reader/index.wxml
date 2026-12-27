@@ -29,6 +29,7 @@
         <button class="btn secondary" data-mode="line" bindtap="readMode">逐句听，查看翻译</button>
       </view>
       <block wx:else>
+      <text class="speed" bindtap="changeRate" aria-role="button">语速 · {{rate}}</text>
       <view class="card" wx:for="{{passage.sentences}}" wx:key="en">
         <view>{{lines[index]}}</view>
         <view class="row">

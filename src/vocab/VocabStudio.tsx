@@ -6,12 +6,14 @@ import { removeSaved } from "../listen/senses";
 import { playWord, stopVocabAudio } from "./audio";
 import {
   CORE_SIZE,
+  DAILY_WORDS,
   MAX_BOOK,
   VOCAB_SIZE,
   bandStats,
   buildSession,
   cardStatus,
   createVocabState,
+  moreWords,
   reviewPreview,
   isSavedAs,
   saveToBook,
@@ -21,7 +23,7 @@ import {
   type SessionPlan,
   type SessionTally,
 } from "./engine";
-import { readMinutes, writeMinutes } from "./minutes";
+import { readDaily, writeDaily } from "./minutes";
 import Placement from "./Placement";
 import {
   clearPlacementDraft,
@@ -32,7 +34,7 @@ import {
   savePlacementDraft,
 } from "./placement-model";
 import { recordPlacement } from "./state";
-import type { MinutesChoice, SavedAs, VocabState, VocabWord } from "./types";
+import type { DailyWords, SavedAs, VocabState, VocabWord } from "./types";
 import VocabSession from "./VocabSession";
 import { loadWords } from "./words";
 import "./vocab.css";
@@ -72,13 +74,13 @@ export default function VocabStudio({
 }: Props) {
   const [words, setWords] = useState<VocabWord[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [minutes, setMinutes] = useState<MinutesChoice>(readMinutes);
+  const [daily, setDaily] = useState<DailyWords>(readDaily);
   const state = progress.vocab ?? createVocabState();
   const support = getSupport(progress);
   const today = localDate();
   const plan = useMemo(
-    () => buildSession(state, today, minutes),
-    [state, today, minutes],
+    () => buildSession(state, today, daily),
+    [state, today, daily],
   );
   const [view, setView] = useState<View>(() => {
     const seed = Date.now() % 1_000_000;
@@ -105,6 +107,11 @@ export default function VocabStudio({
   useEffect(() => {
     window.scrollTo?.({ top: 0, behavior: "instant" });
   }, [view.kind]);
+
+  /** Goes on after today's share. Tomorrow's reviews grow with it, which the note says. */
+  const more = moreWords(state, daily);
+  const learnMore = () =>
+    setView({ kind: "session", plan: more, seed: Date.now() % 1_000_000 });
 
   const change = useCallback(
     (apply: (current: VocabState) => VocabState) => {
@@ -174,7 +181,7 @@ export default function VocabStudio({
             const nextPlan = buildSession(
               recordPlacement(state, result),
               today,
-              minutes,
+              daily,
             );
             setView(
               nextPlan.fresh.length || nextPlan.reviews.length
@@ -284,12 +291,17 @@ export default function VocabStudio({
                 继续复习
               </button>
             )}
-            {onListen && (
+            {!plan.reviews.length && more.fresh.length > 0 && (
               <button
                 type="button"
-                className={plan.reviews.length ? undefined : "primary-button"}
-                onClick={onListen}
+                className="primary-button"
+                onClick={learnMore}
               >
+                再学 {more.fresh.length} 个新词
+              </button>
+            )}
+            {onListen && (
+              <button type="button" onClick={onListen}>
                 去练听力
               </button>
             )}
@@ -386,19 +398,20 @@ export default function VocabStudio({
 
       <section className="vocab-card" aria-labelledby="vocab-today">
         <h2 id="vocab-today">今天的词</h2>
-        <div className="vocab-minutes" role="group" aria-label="今天的时长">
-          {([5, 10, 20] as const).map((value) => (
+        <div className="vocab-minutes" role="group" aria-label="每天新词">
+          <span>每天新词</span>
+          {DAILY_WORDS.map((value) => (
             <button
               key={value}
               type="button"
-              aria-pressed={minutes === value}
-              className={minutes === value ? "is-current" : undefined}
+              aria-pressed={daily === value}
+              className={daily === value ? "is-current" : undefined}
               onClick={() => {
-                setMinutes(value);
-                writeMinutes(value);
+                setDaily(value);
+                writeDaily(value);
               }}
             >
-              {value} 分钟
+              {value} 个
             </button>
           ))}
         </div>
@@ -413,18 +426,28 @@ export default function VocabStudio({
             ` 今天已学新词 ${todayLog.n} 个，自评已会 ${todayLog.k ?? 0} 个${todayLog.r ? `，首轮答对 ${todayLog.c}/${todayLog.r} 题` : ""}。`}
         </p>
         <div className="lq-actions">
-          <button
-            type="button"
-            className="primary-button"
-            disabled={sessionSize === 0}
-            onClick={() =>
-              setView({ kind: "session", plan, seed: Date.now() % 1_000_000 })
-            }
-          >
-            {sessionSize === 0
-              ? "今天的份量已完成"
-              : `开始（${sessionSize} 项）`}
-          </button>
+          {sessionSize > 0 ? (
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() =>
+                setView({ kind: "session", plan, seed: Date.now() % 1_000_000 })
+              }
+            >
+              开始（{sessionSize} 项）
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="primary-button"
+              disabled={!more.fresh.length}
+              onClick={learnMore}
+            >
+              {more.fresh.length
+                ? `今天的份量已完成，再学 ${more.fresh.length} 个`
+                : "词表已全部学过"}
+            </button>
+          )}
         </div>
         {preview && (
           <p className="script-note">

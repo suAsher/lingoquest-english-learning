@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import {
   cleanup,
   fireEvent,
@@ -10,6 +10,8 @@ import App from "./App";
 import { conversationScenarios } from "./conversation/content";
 import { STORAGE_KEY } from "./learning/storage";
 import { getCurrentConversationTurn } from "./conversation/engine";
+// Someone who has already said who they are; Welcome has its own test.
+beforeEach(() => localStorage.setItem("lingoquest.role", "any"));
 afterEach(() => {
   cleanup();
   localStorage.clear();

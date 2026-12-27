@@ -70,6 +70,7 @@ Page({
       retry: null,
       ...this.results(entry, id),
       checks: entry ? entry.checks.length : 0,
+      rate: audio.rate().label,
       lines: passage.sentences.map((s) => s.chunks.join(" / ")),
       preview: passage.glossary.filter((g) => passage.preview.includes(g.term)),
     });
@@ -240,6 +241,10 @@ Page({
   },
   report(event) {
     report(`阅读 · 《${this.data.passage.titleZh}》第 ${Number(event.currentTarget.dataset.index) + 1} 题`);
+  },
+  /** Takes effect from the next sentence. */
+  changeRate() {
+    this.setData({ rate: audio.nextRate().label });
   },
   quiet() {
     if (!this.data.submitted || this.data.quietDay !== core.localDate())

@@ -1,18 +1,19 @@
-import type { MinutesChoice } from "./types";
+import { DAILY_WORDS } from "./engine";
+import type { DailyWords } from "./types";
 
 const KEY = "lingoquest.vocab.minutes";
 
-/** A per-device convenience; the page works the same when storage is unavailable. */
-export function readMinutes(): MinutesChoice {
+/** New words a day, kept on this device; the page works the same without storage. */
+export function readDaily(): DailyWords {
   try {
-    const value = Number(window.localStorage.getItem(KEY));
-    return value === 5 || value === 20 ? value : 10;
+    const value = Number(window.localStorage.getItem(KEY)) as DailyWords;
+    return DAILY_WORDS.includes(value) ? value : 10;
   } catch {
     return 10;
   }
 }
 
-export function writeMinutes(value: MinutesChoice): void {
+export function writeDaily(value: DailyWords): void {
   try {
     window.localStorage.setItem(KEY, String(value));
   } catch {

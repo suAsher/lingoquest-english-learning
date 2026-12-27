@@ -69,6 +69,7 @@ function apply(progress, ops) {
       if (op.t === "intro") next.vocab = core.introduce(state, op.rank, op.day);
       else if (op.t === "known") next.vocab = core.markKnown(state, op.rank, op.day);
       else if (op.t === "answer") next.vocab = core.answer(state, op.rank, op.correct, op.day);
+      else if (op.t === "start") next.vocab = core.startFrom(state, op.rank);
       else if (op.t === "placement") next.vocab = core.recordPlacement(state, op.result);
       else if (op.t === "book") {
         if (op.value) next.vocab = core.saveToBook(state, op.rank, op.as, op.day);
@@ -164,6 +165,7 @@ function fingerprint(progress, ops) {
     else if (op.t === "focus") changed.focus = progress.focus;
     else if (op.t === "month") changed.month = progress.month;
     else if (op.t === "phrases") changed["phrases." + op.id] = op.merges.map((merge) => core.savedMeanings(progress.vocab, merge.to));
+    else if (op.t === "start") changed.start = progress.vocab && progress.vocab.startRank;
     else if (op.t === "placement") changed.placements = progress.vocab && progress.vocab.placements;
     else changed[op.rank] = progress.vocab && progress.vocab.cards[op.rank];
   }
@@ -276,7 +278,7 @@ const studied = (record) =>
   Object.keys((record.vocab && record.vocab.cards) || {}).length ||
   Object.keys((record.listen && record.listen.episodes) || {}).length ||
   Object.keys((record.reader && record.reader.passages) || {}).length ||
-  record.starter || Object.keys((record.route && record.route.items) || {}).length || Object.keys((record.challenge && record.challenge.items) || {}).length || (record.vocab && (record.vocab.placements.length || record.vocab.book.length));
+  record.starter || Object.keys((record.route && record.route.items) || {}).length || Object.keys((record.challenge && record.challenge.items) || {}).length || (record.vocab && (record.vocab.placements.length || record.vocab.book.length || record.vocab.startRank > 1));
 
 // A first sign-in can adopt guest work. Never replace concurrent or pending account work.
 async function adoptGuest() {

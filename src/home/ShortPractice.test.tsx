@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { createInitialProgress, localDate } from "../learning/engine";
 import { DEFAULT_PROFILE_ID } from "../learning/storage";
 import type { Progress } from "../learning/types";
@@ -11,6 +11,8 @@ import { createVocabState, introduce } from "../vocab/engine";
 import { loadWords } from "../vocab/words";
 import HomeToday from "./HomeToday";
 
+// Someone who has already said who they are; Welcome has its own test.
+beforeEach(() => localStorage.setItem("lingoquest.role", "any"));
 afterEach(() => {
   cleanup();
   localStorage.clear();

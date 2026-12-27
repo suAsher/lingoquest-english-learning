@@ -33,7 +33,7 @@ const result = await build({
     contents: [
       'export { parseProgress, serializeProgress, KNOWN_FIELDS } from "./src/learning/storage.ts";',
       'export { createInitialProgress, localDate } from "./src/learning/engine.ts";',
-      'export { buildSession, introduce, markKnown, answer, distractors, needsContext, shuffled, createVocabState, bandStats, vocabBands, wordAudioUrl, exampleAudioUrl, dueRanks, MAX_BOOK, WORD_STAGES, wordStage, toggleBook, isSavedAs, saveToBook, removeFromBook, savedMeanings, savedCount, addDays, sessionQueue, requeueMiss, reviewPreview, sessionTally, scoreAnswer } from "./src/vocab/engine.ts";',
+      'export { buildSession, moreWords, swapKnown, startFrom, DAILY_WORDS, introduce, markKnown, answer, distractors, needsContext, shuffled, createVocabState, bandStats, vocabBands, wordAudioUrl, exampleAudioUrl, dueRanks, MAX_BOOK, WORD_STAGES, wordStage, toggleBook, isSavedAs, saveToBook, removeFromBook, savedMeanings, savedCount, addDays, sessionQueue, requeueMiss, reviewPreview, sessionTally, scoreAnswer } from "./src/vocab/engine.ts";',
       'export { samplePlacement,scorePlacement,placementListening,placementSentences,sentenceTokens,loadDraftAnswers,draftAnswered,placementTotal,placementTextTotal,placementTextAnswered,placementLabel,readingOnly,switchToText,placementDraftKey } from "./src/vocab/placement-model.ts";',
       'export { recordPlacement } from "./src/vocab/state.ts";',
       'export { studyToday } from "./src/study/today.ts";',
@@ -41,6 +41,7 @@ const result = await build({
       'export { INVITE_CONDITIONS, checkInvite, dayZh } from "./src/study/invite-check.ts";',
       'export { ROUTE_TITLE, routeSteps, routeParts, applyRoute, answerFinal, sentencesShort, routeReport, nextRouteStep, routeNote, routeKept } from "./src/study/route.ts";',
       'export { SHORT_TITLE, patternIndex, savedShort, openShort, shortNote, wordChoice, sentenceChoice } from "./src/study/short.ts";',
+      'export { roles, findRole, startLevels, roleEpisode, rolePassage } from "./src/study/roles.ts";',
       'export { applyFocus } from "./src/study/causes.ts";',
       'export { suggestion } from "./src/study/suggest.ts";',
       'export { applyMonth, pickMonth, monthReport, monthNote } from "./src/study/month.ts";',

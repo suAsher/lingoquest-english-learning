@@ -3,7 +3,26 @@
   <block wx:else>
     <include src="../../lib/pending.wxml"/>
     <button wx:if="{{error && !vocab}}" class="btn secondary" bindtap="me">到「我的」检查连接</button>
-    <block wx:if="{{vocab && starter}}">
+    <block wx:if="{{vocab && starter && welcome}}">
+      <view class="welcome">
+        <image class="fox" src="/assets/fox.png" mode="aspectFit" aria-hidden="true"/>
+        <view class="muted">第 {{welcome}} 步，共 2 步</view>
+        <view class="h1">{{welcome === 1 ? '你现在是哪一种？' : '能看懂到哪一句？'}}</view>
+        <view class="muted">{{welcome === 1 ? '按你的情况安排内容。只存在这台手机，随时能换。' : '选看得懂的最难一句，从那里开始背词。选错也没关系，随时能调。'}}</view>
+      </view>
+      <block wx:if="{{welcome === 1}}">
+        <view wx:for="{{roles}}" wx:key="id" class="option choice" data-id="{{item.id}}" bindtap="chooseRole" aria-role="button">
+          <view class="title">{{item.label}}</view><view class="muted">{{item.note}}</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view wx:for="{{levels}}" wx:key="id" class="option choice" data-id="{{item.id}}" bindtap="chooseLevel" aria-role="button">{{item.en || item.label}}</view>
+        <button class="btn ghost" bindtap="backToRole">返回上一步</button>
+      </block>
+      <button wx:if="{{welcome === 1}}" class="btn ghost" bindtap="skipWelcome">先随便看看</button>
+      <button wx:if="{{welcome === 1 && !user}}" class="btn ghost" bindtap="login">已有账号，去登录</button>
+    </block>
+    <block wx:elif="{{vocab && starter}}">
       <view class="hero {{highlight ? 'feature' : ''}}">
         <view class="copy">
           <view class="over">{{focus ? (warmup ? '热身完成' : '今天') + '  ·  下一步' : highlight ? '情景热身  ·  2 分钟' : '英语漫游'}}</view>
@@ -18,20 +37,14 @@
         <text class="info">{{foxLine}}</text>
         <button class="more" bindtap="hideFox" aria-label="不再显示狐狸的话">不再显示</button>
       </view>
-      <view wx:if="{{askGoal}}" class="card goals">
-        <view class="h2">先选个起点</view>
-        <view class="muted">最想练哪种场景？听力会从对应的课程开始，以后随时能换。</view>
-        <view class="chips"><view wx:for="{{goals}}" wx:key="id" class="goal" data-id="{{item.id}}" bindtap="chooseGoal" aria-role="button">{{item.label}}</view></view>
-        <view class="muted">学过一些英语？先测一测，背词就不用从 the 开始。</view>
-        <button class="btn secondary" bindtap="placement">测一测水平 · 可先做文字题</button>
-        <button class="btn ghost" data-id="skip" bindtap="chooseGoal">不用，按顺序学</button>
-      </view>
-      <button wx:if="{{!askGoal}}" class="short" bindtap="short">
+      <button wx:if="{{firstStep}}" class="btn ghost" bindtap="showEverything">先看看全部内容</button>
+      <block wx:else>
+      <button class="short" bindtap="short">
         <view class="info"><view class="title">只练 3 分钟</view><view class="muted">{{shortNote}}</view></view>
         <text class="go">›</text>
       </button>
       <view class="row header">
-        <view class="h2">今日三项</view>
+        <view class="h2">{{role ? role.label + ' · 今日三项' : '今日三项'}}</view>
         <view class="row progress"><text class="muted">{{finished ? '已完成 ' + finished + ' / 3' : '任选一项开始'}}</text>
           <view wx:if="{{finished}}" class="meter" aria-hidden="true"><view wx:for="{{[1, 2, 3]}}" wx:key="*this" class="{{index < finished ? 'filled' : ''}}"></view></view>
         </view>
@@ -88,13 +101,14 @@
       </view>
       <view class="card extras">
         <button wx:if="{{!highlight}}" class="extra" bindtap="starter">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
-        <button wx:if="{{draft !== null || (!placed && !vocab.done && !askGoal)}}" class="extra" bindtap="placement">{{placementLabel}}</button>
-        <button class="extra" bindtap="route">职场路线 · {{routeNote}}</button>
+        <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="extra" bindtap="placement">{{placementLabel}}</button>
+        <button wx:if="{{!role || role.route}}" class="extra" bindtap="route">职场路线 · {{routeNote}}</button>
         <button class="extra" bindtap="growth">我的成长{{growthLine ? ' · ' + growthLine : ''}}</button>
         <button class="extra" bindtap="scripts">我的讲稿</button>
       </view>
+      </block>
     </block>
-    <view wx:if="{{!user}}" class="card">
+    <view wx:if="{{!user && !welcome && !firstStep}}" class="card">
       <view class="h2">学习记录保存在本机</view>
       <view class="muted">已有网页账号请用账号密码登录。微信未绑定时，一键登录会新建账号。空账号会自动带入本机游客学习进度，讲稿需单独复制。</view>
       <button class="btn secondary" bindtap="login">用账号密码登录</button>

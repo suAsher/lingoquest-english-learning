@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import {
   cleanup,
   fireEvent,
@@ -10,6 +10,8 @@ import App from "./App";
 import { STORAGE_KEY } from "./learning/storage";
 import { getCoachTask } from "./coach/content";
 
+// Someone who has already said who they are; Welcome has its own test.
+beforeEach(() => localStorage.setItem("lingoquest.role", "any"));
 afterEach(() => {
   cleanup();
   localStorage.clear();
@@ -23,9 +25,7 @@ const setup = () => {
 it("completes a persisted two-minute daily expression and stops the daily queue", async () => {
   setup();
   const home = screen.getByRole("region", { name: "我的每日练习" });
-  fireEvent.click(
-    within(home).getByRole("button", { name: "2 分钟" }),
-  );
+  fireEvent.click(within(home).getByRole("button", { name: "2 分钟" }));
   await vi.waitFor(() =>
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).coach.minutes).toBe(
       2,
@@ -46,9 +46,7 @@ it("completes a persisted two-minute daily expression and stops the daily queue"
       JSON.parse(localStorage.getItem(STORAGE_KEY)!).coach.active.draft,
     ).toBeTruthy(),
   );
-  fireEvent.click(
-    within(dialog).getByRole("button", { name: "提交回应" }),
-  );
+  fireEvent.click(within(dialog).getByRole("button", { name: "提交回应" }));
   fireEvent.click(
     await within(dialog).findByRole("button", { name: "完成这次练习" }),
   );

@@ -5,8 +5,27 @@ const localAudio = require("./local-audio");
 // How long a bundled clip may wait for its subpackage before the website is tried.
 const PACKAGE_WAIT = 3000;
 
+const RATES = [{ value: 1, label: "正常" }, { value: 0.8, label: "慢速" }, { value: 1.15, label: "加快" }];
+const RATE = "lq.rate";
+
 let player = null;
 let playback = 0;
+
+/** The chosen speed for every recording, kept on this phone. */
+function rate() {
+  try {
+    return RATES.find((item) => item.value === Number(wx.getStorageSync(RATE))) || RATES[0];
+  } catch (error) {
+    // Unreadable storage must not keep a lesson silent.
+    return RATES[0];
+  }
+}
+/** One tap moves to the next speed and returns it. */
+function nextRate() {
+  const item = RATES[(RATES.indexOf(rate()) + 1) % RATES.length];
+  wx.setStorageSync(RATE, item.value);
+  return item;
+}
 
 function createPlayer() {
   // Lessons must be heard on an iPhone in silent mode too. WeChat ignores the
@@ -36,6 +55,7 @@ function play(path, onEnd) {
     tried.add(src);
     try {
       player.src = src;
+      player.playbackRate = rate().value;
       player.play();
     } catch (error) {
       next();
@@ -86,4 +106,4 @@ function playAll(paths, onLine, onDone) {
     stop();
   };
 }
-module.exports = { play, stop, playAll };
+module.exports = { play, stop, playAll, rate, nextRate, RATE };

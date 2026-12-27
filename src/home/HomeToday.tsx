@@ -14,23 +14,27 @@ import { localDate } from "../learning/engine";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
-import { nextEpisodeId } from "../listen/state";
 import { applyFocus } from "../study/causes";
 import { applyChallenge, weekStart } from "../study/challenge";
 import { foxLine } from "../study/fox";
 import { foxOff, setFoxOff } from "../study/fox-choice";
 import { applyMonth, monthReport } from "../study/month";
+import { findRole, roleEpisode, rolePassage, roles } from "../study/roles";
 import { routeNote } from "../study/route";
+import { scenes } from "../study/starter";
 import { SHORT_TITLE, shortNote } from "../study/short";
 import { suggestion } from "../study/suggest";
 import { studyToday } from "../study/today";
 import Starter, { type ContinueTo, type SaveStudy } from "./Starter";
 import ReviewList from "./ReviewList";
 import ShortPractice, { readShort } from "./ShortPractice";
+import Welcome from "./Welcome";
+import { readRole, writeRole } from "./role-choice";
 
 import { loadPlacementDraft, placementLabel } from "../vocab/placement-model";
-import { addDays } from "../vocab/engine";
-import { readMinutes } from "../vocab/minutes";
+import { findPassage } from "../reader/content";
+import { addDays, createVocabState, startFrom } from "../vocab/engine";
+import { readDaily, writeDaily } from "../vocab/minutes";
 import "./home.css";
 
 type Target = "vocab" | "listen" | "reader" | "feed" | "practice" | "progress";
@@ -64,6 +68,18 @@ export default function HomeToday({
   /** How often another question was asked for. */
   const [turn, setTurn] = useState(0);
   const [quietFox, setQuietFox] = useState(foxOff);
+  const [role, setRole] = useState(readRole);
+  const chooseRole = (id: string) => {
+    writeRole(id);
+    setRole(findRole(id));
+  };
+  const untouched =
+    !Object.keys(progress.vocab?.cards ?? {}).length &&
+    !progress.vocab?.placements.length &&
+    !progress.listen &&
+    !progress.starter &&
+    !progress.reader &&
+    !activeDays(progress).size;
   const showShort = (open: boolean) => {
     setShort(open);
     window.scrollTo?.({ top: 0, behavior: "instant" });
@@ -80,7 +96,12 @@ export default function HomeToday({
     placed,
     listened: listenDone,
     finished,
-  } = studyToday(progress, today, readMinutes());
+  } = studyToday(
+    progress,
+    today,
+    readDaily(),
+    role?.stories.find((id) => scenes.some((item) => item.id === id)),
+  );
   if (scene && update && open)
     return (
       <Starter
@@ -104,6 +125,25 @@ export default function HomeToday({
       />
     );
   const draft = loadPlacementDraft(profileId);
+  if (!role && untouched && !draft && update && open)
+    return (
+      <Welcome
+        onSkip={() => chooseRole("any")}
+        onStart={(picked, from) => {
+          chooseRole(picked.id);
+          writeDaily(picked.daily);
+          if (from > 1)
+            void update((latest) => ({
+              ...latest,
+              vocab: startFrom(latest.vocab ?? createVocabState(), from),
+            }));
+          choose(
+            picked.stories.find((id) => scenes.some((s) => s.id === id)) ??
+              scenes[0].id,
+          );
+        }}
+      />
+    );
   const hour = new Date().getHours();
   const greeting =
     hour < 5
@@ -116,7 +156,15 @@ export default function HomeToday({
 
   const log = progress.vocab?.log[today];
   const vocabDone = plan.done;
-  const nextId = nextEpisodeId(progress.listen);
+  const nextId = roleEpisode(progress.listen, role);
+  // A new text follows the role. One already open is finished first.
+  const own =
+    reading.started || reading.pending || reading.done
+      ? null
+      : findPassage(
+          rolePassage(progress.reader, role, progress.vocab?.startRank) ?? "",
+        );
+  const text = own ? { ...reading, id: own.id, title: own.titleZh } : reading;
   const nextInfo = nextId ? parseEpisodeId(nextId) : null;
   const story = listenCatalog.find((item) => item.id === nextInfo?.storyId);
   const episode = story?.episodes.find((item) => item.n === nextInfo?.n);
@@ -126,7 +174,7 @@ export default function HomeToday({
     if (key === "vocab" && !vocabDone) return open({ exercise: "practice" });
     if (key === "listen" && nextId) return open({ episode: nextId });
     if (key === "reader" && (!reading.done || reading.pending))
-      return open({ passage: reading.pending ?? reading.id });
+      return open({ passage: reading.pending ?? text.id });
     navigate(key);
   };
   const steps = [
@@ -161,7 +209,7 @@ export default function HomeToday({
           ? "精读已完成 · 待补朗读"
           : reading.pending
             ? "继续补朗读"
-            : `${reading.started ? "继续读" : "读"}《${reading.title}》 · 可安静精读`,
+            : `${reading.started ? "继续读" : "读"}《${text.title}》 · 可安静精读`,
     },
   ];
   const next = steps.find((step) => !step.done);
@@ -231,7 +279,7 @@ export default function HomeToday({
             ? starter.phase === "recall"
               ? "上次你做了回答，今天换你主动开口。"
               : "先用两分钟热身，或直接开始下面的三步。"
-            : "先记词，再听一集，最后读一篇。每一步都能随时停下，明天接着来。"}
+            : `${role?.line ?? "先记词，再听一集，最后读一篇"}。每一步都能随时停下，明天接着来。`}
         </p>
       </header>
 
@@ -426,7 +474,7 @@ export default function HomeToday({
           每天的主线是上面三步；下面是选做练习，做了同样算进学习天数。
         </p>
         <div className="home-tiles">
-          {open && (
+          {open && (!role || role.route) && (
             <button type="button" onClick={() => open({ route: true })}>
               <BriefcaseBusiness size={20} aria-hidden="true" />
               <span>
@@ -451,6 +499,23 @@ export default function HomeToday({
           </button>
         </div>
         {more}
+        <p className="home-role">
+          <label>
+            学习安排：
+            <select
+              value={role?.id ?? ""}
+              onChange={(event) => chooseRole(event.target.value)}
+            >
+              {!role && <option value="">未选择</option>}
+              {roles.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </label>{" "}
+          决定先听什么、先读什么，学习记录不受影响。
+        </p>
       </section>
     </div>
   );

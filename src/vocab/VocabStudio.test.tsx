@@ -110,7 +110,7 @@ describe("VocabStudio", () => {
   it("asks for the level test first, then runs a session of new words", async () => {
     render(<Harness />);
     expect(await screen.findByText("先花 8 分钟定级")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "5 分钟" }));
+    fireEvent.click(screen.getByRole("button", { name: "5 个" }));
     fireEvent.click(screen.getByRole("button", { name: "开始（5 项）" }));
     expect(screen.getByRole("heading", { name: "the" })).toBeTruthy();
     playThrough();
@@ -122,13 +122,13 @@ describe("VocabStudio", () => {
     expect(vocab.log[today]).toEqual({ n: 5, r: 5, c: 5 });
     fireEvent.click(screen.getByRole("button", { name: "好的" }));
     expect(
-      screen.getByRole("button", { name: "今天的份量已完成" }),
+      screen.getByRole("button", { name: "今天的份量已完成，再学 5 个" }),
     ).toBeTruthy();
   });
 
   it("brings a missed word back without scoring it twice", async () => {
     render(<Harness vocab={placed} />);
-    fireEvent.click(await screen.findByRole("button", { name: "5 分钟" }));
+    fireEvent.click(await screen.findByRole("button", { name: "5 个" }));
     fireEvent.click(screen.getByRole("button", { name: "开始（5 项）" }));
     playThrough("and");
     const today = localDate();
@@ -142,7 +142,7 @@ describe("VocabStudio", () => {
 
   it("skips a known word and schedules one later check", async () => {
     render(<Harness vocab={placed} />);
-    fireEvent.click(await screen.findByRole("button", { name: "5 分钟" }));
+    fireEvent.click(await screen.findByRole("button", { name: "5 个" }));
     fireEvent.click(screen.getByRole("button", { name: "开始（5 项）" }));
     fireEvent.click(screen.getByRole("button", { name: "我已经会了" }));
     expect(latest.vocab!.cards[1]).toEqual({
@@ -151,25 +151,26 @@ describe("VocabStudio", () => {
       l: 0,
       pending: true,
     });
-    expect(screen.getByRole("heading", { name: "be" })).toBeTruthy();
+    // Its place goes to the sixth word, so five are still learnt today.
+    expect(screen.getByRole("heading", { name: "a" })).toBeTruthy();
     playThrough("be");
-    expect(screen.getByText("3/4")).toBeTruthy();
+    expect(screen.getByText("4/5")).toBeTruthy();
     expect(screen.getByText("1/1")).toBeTruthy();
-    expect(screen.getByText(/明天复习 4 个词/)).toBeTruthy();
+    expect(screen.getByText(/明天复习 5 个词/)).toBeTruthy();
     expect(screen.getByText("be")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "好的" }));
     expect(
-      screen.getByRole("button", { name: "今天的份量已完成" }),
+      screen.getByRole("button", { name: "今天的份量已完成，再学 5 个" }),
     ).toBeTruthy();
     expect(screen.getByText("待验证")).toBeTruthy();
-    expect(screen.getByText(/稳定 0 · 学习中 4 · 待验证 1/)).toBeTruthy();
+    expect(screen.getByText(/稳定 0 · 学习中 5 · 待验证 1/)).toBeTruthy();
   });
 
   it("opens a session directly, shows explicit feedback, and leads to listening", async () => {
     const listen = vi.fn();
     render(<Harness startPractice onListen={listen} />);
     await screen.findByRole("button", { name: "学这个词" });
-    for (let i = 0; i < 8; i++)
+    for (let i = 0; i < 10; i++)
       fireEvent.click(screen.getByRole("button", { name: "学这个词" }));
     fireEvent.click(screen.getByRole("button", { name: "不认识" }));
     expect(screen.getByText(/这题还没掌握/)).toBeTruthy();
@@ -297,7 +298,7 @@ describe("VocabStudio", () => {
     const vocab: VocabState = {
       ...placed,
       cards: { 1: { s: 5, d: today, l: 0 } },
-      log: { [today]: { n: 8, r: 0, c: 0 } },
+      log: { [today]: { n: 10, r: 0, c: 0 } },
     };
     render(<Harness vocab={vocab} />);
     fireEvent.click(
@@ -319,7 +320,7 @@ describe("VocabStudio", () => {
   it("uses English definitions instead of Chinese glosses in English-first mode", async () => {
     const the = words[0];
     render(<Harness vocab={placed} prefs={{ support: "en" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "5 分钟" }));
+    fireEvent.click(await screen.findByRole("button", { name: "5 个" }));
     fireEvent.click(screen.getByRole("button", { name: "开始（5 项）" }));
     // Intro: the definition is shown; Chinese only after asking for it.
     expect(screen.getByText(the[6])).toBeTruthy();

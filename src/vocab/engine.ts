@@ -1,6 +1,6 @@
 import type {
   ExerciseKind,
-  MinutesChoice,
+  DailyWords,
   SavedAs,
   VocabBand,
   VocabCard,
@@ -82,19 +82,23 @@ export function addDays(day: string, days: number): string {
 
 /** `floor` is the smaller helping of new words served on a heavy review day. */
 const plan: Record<
-  MinutesChoice,
+  DailyWords,
   { reviews: number; fresh: number; floor: number }
 > = {
   5: { reviews: 20, fresh: 5, floor: 2 },
-  10: { reviews: 40, fresh: 8, floor: 3 },
-  20: { reviews: 70, fresh: 12, floor: 5 },
+  10: { reviews: 50, fresh: 10, floor: 4 },
+  20: { reviews: 100, fresh: 20, floor: 8 },
+  30: { reviews: 150, fresh: 30, floor: 12 },
 };
+export const DAILY_WORDS: readonly DailyWords[] = [5, 10, 20, 30];
+/** After this many "I know it" in a day the list stops offering more; a level test is quicker. */
+const KNOWN_LIMIT = 100;
 
 /**
  * New words for the whole day. Easing off before reviews reach the limit keeps them
  * from crowding new words out; only a backlog of two full rounds pauses them.
  */
-function freshQuota(minutes: MinutesChoice, reviewsToday: number): number {
+function freshQuota(minutes: DailyWords, reviewsToday: number): number {
   const { reviews, fresh, floor } = plan[minutes];
   if (reviewsToday > reviews * 2) return 0;
   return reviewsToday > reviews * 0.75 ? floor : fresh;
@@ -172,7 +176,7 @@ export interface SessionPlan {
 export function buildSession(
   state: VocabState,
   today: string,
-  minutes: MinutesChoice,
+  minutes: DailyWords,
 ): SessionPlan {
   const due = dueRanks(state, today);
   const limit = plan[minutes];
@@ -183,12 +187,15 @@ export function buildSession(
     ...(missedLastTime(state.cards[rank]) ? { missed: true } : {}),
   }));
   const log = state.log[today];
-  const startedToday = (log?.n ?? 0) + (log?.k ?? 0);
+  const startedToday = log?.n ?? 0;
   // Count reviews already answered today as well, so finishing them does not raise
   // the quota and reopen a completed day. New words' own checks are left out.
   const reviewsToday = due.length + (log?.r ?? 0) - (log?.n ?? 0);
   const quota = freshQuota(minutes, reviewsToday);
-  const fresh = nextNewRanks(state, Math.max(0, quota - startedToday));
+  const fresh = nextNewRanks(
+    state,
+    (log?.k ?? 0) >= KNOWN_LIMIT ? 0 : Math.max(0, quota - startedToday),
+  );
   return {
     reviews,
     fresh,
@@ -200,6 +207,45 @@ export function buildSession(
     },
   };
 }
+
+/** Another helping after the day's words are done. It holds new words only. */
+export const moreWords = (state: VocabState, count: number): SessionPlan => ({
+  reviews: [],
+  fresh: nextNewRanks(state, count),
+  remainingDue: 0,
+  priority: { missed: 0, saved: 0, total: 0 },
+});
+
+/**
+ * "I already know this" gives its place to the next unseen word, so a learner who knows the
+ * first page still gets new words today. `state` already holds the word as known.
+ */
+export function swapKnown(
+  queue: SessionItem[],
+  position: number,
+  state: VocabState,
+  today: string,
+): SessionItem[] {
+  const { rank } = queue[position];
+  const waiting = new Set(queue.map((item) => item.rank));
+  const next =
+    (state.log[today]?.k ?? 0) >= KNOWN_LIMIT
+      ? undefined
+      : nextNewRanks(state, waiting.size + 1).find(
+          (item) => !waiting.has(item),
+        );
+  return next === undefined
+    ? queue.filter((item) => item.rank !== rank)
+    : queue.map((item) =>
+        item.rank === rank ? { ...item, rank: next } : item,
+      );
+}
+
+/** Where new words begin. Words already started keep their schedule. */
+export const startFrom = (state: VocabState, rank: number): VocabState =>
+  valid(rank) && rank !== state.startRank
+    ? { ...state, startRank: rank }
+    : state;
 
 /** Both clients run reviews first, then introductions and a check of each new word. */
 export function sessionQueue(plan: SessionPlan): SessionItem[] {
@@ -525,7 +571,11 @@ export type WordStage = "new" | "seen" | "kept" | "solid" | "weak" | "pending";
  * right answers on different due days: 5 means at least five days over two weeks or more.
  */
 export const WORD_STAGES: { id: WordStage; label: string; hint: string }[] = [
-  { id: "solid", label: "稳定掌握", hint: "在不同日子连续答对满两周，或两周后抽查答对" },
+  {
+    id: "solid",
+    label: "稳定掌握",
+    hint: "在不同日子连续答对满两周，或两周后抽查答对",
+  },
   { id: "kept", label: "基本记住", hint: "隔天复习也答对了" },
   { id: "seen", label: "初步认识", hint: "学过并答对了一次" },
   { id: "new", label: "初次接触", hint: "刚看过词卡，还没自测" },

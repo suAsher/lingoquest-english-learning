@@ -1,4 +1,4 @@
-const { draftKey, listenCard, readDraft, reviewUrl } = require("../../lib/listen-action");
+const { draftKey, listenCard, readDraft, readRole, reviewUrl } = require("../../lib/listen-action");
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
@@ -43,6 +43,7 @@ Page({
         return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` +
           (practice ? `&practice=1&variant=${query.variant || 0}` : "") });
       }
+      const role = readRole(this.store.id);
       this.evidence = saved.evidence;
       this.heardBefore = Boolean(entry && entry.blind);
       const find = await content.wordFinder().catch(() => null);
@@ -97,6 +98,7 @@ Page({
         step: !review && resume ? "study" : "blind",
         action: !review && pending ? pending.event.type : "",
         resumeFrom, plays: draft ? draft.plays : 0,
+        rate: audio.rate().label, gentle: Boolean(role && role.gentle),
       });
       this.unsubscribe = progress.watch(this.store, (patch) => {
         this.setData(patch);
@@ -147,6 +149,10 @@ Page({
     const { review, storyTitle, episode } = this.data;
     const index = review ? review.index : Number(event.currentTarget.dataset.index);
     report(`听力 · ${storyTitle}第 ${this.n} 集《${episode.titleZh}》第 ${index + 1} 题`);
+  },
+  /** Takes effect from the next sentence. */
+  changeRate() {
+    this.setData({ rate: audio.nextRate().label });
   },
   studyAgain() {
     this.setData({ step: "study" });
@@ -215,10 +221,10 @@ Page({
     this.playAll();
   },
   readInstead() {
-    if (!this.data.interrupted || this.data.step !== "blind" || this.data.review || this.data.submitted) return;
+    if (!(this.data.interrupted || this.data.gentle) || this.data.step !== "blind" || this.data.review || this.data.submitted) return;
     this.stop();
     this.noteAid("text");
-    this.setData({ step: "text", showZh: false, error: "" });
+    this.setData({ step: "text", showZh: this.data.gentle, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   questionsOnly() {

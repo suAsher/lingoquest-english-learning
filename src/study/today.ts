@@ -10,7 +10,7 @@ import {
   bandStats,
   reviewPreview,
 } from "../vocab/engine";
-import type { MinutesChoice } from "../vocab/types";
+import type { DailyWords } from "../vocab/types";
 import { scenes, starterLesson } from "./starter";
 
 const kinds = {
@@ -40,7 +40,7 @@ export function reviewDetails(r: ListenReview, today: string) {
 export function studyToday(
   record: Progress,
   today: string,
-  minutes: MinutesChoice,
+  minutes: DailyWords,
   /** The series a new learner chose. It only decides the very first warm-up. */
   goal?: string,
 ) {

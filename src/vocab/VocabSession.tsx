@@ -13,6 +13,7 @@ import {
   scoreAnswer,
   sessionQueue,
   sessionTally,
+  swapKnown,
   shuffled,
   type SessionItem,
   type SessionPlan,
@@ -72,6 +73,7 @@ export default function VocabSession({
   const [picked, setPicked] = useState<number | "unknown" | null>(null);
   const [showZh, setShowZh] = useState(false);
   const tally = useRef(sessionTally());
+  const known = useRef<number[]>([]);
   const feedback = useRef<HTMLDivElement | null>(null);
   // On phones the "next" button can sit below the fold once feedback appears.
   useEffect(() => {
@@ -121,7 +123,7 @@ export default function VocabSession({
       playExample(word, notify);
     return stopVocabAudio;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [position]);
+  }, [position, item?.rank]);
 
   useEffect(() => {
     if (position >= queue.length) onDone(tally.current);
@@ -260,18 +262,22 @@ export default function VocabSession({
             onClick={() => {
               tally.current.known += 1;
               change((current) => markKnown(current, item.rank, today));
-              setQueue((list) =>
-                list.filter((task) => !(task.fresh && task.rank === item.rank)),
+              known.current.push(item.rank);
+              // Saving takes a moment, so quick taps count from what was tapped.
+              const after = known.current.reduce(
+                (current, rank) => markKnown(current, rank, today),
+                state,
               );
-              next();
+              setQueue((list) => swapKnown(list, position, after, today));
+              setShowZh(false);
+              setShowGloss(false);
             }}
           >
             我已经会了
           </button>
         </div>
         <p className="script-note">
-          选“我已经会了”占今天 1
-          个名额，跳过今天的练习，先记为待验证，两周后抽查。
+          选“我已经会了”会换成下一个生词，不占今天的份量，两周后抽查一次。
         </p>
       </section>
     );

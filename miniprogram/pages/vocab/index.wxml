@@ -63,13 +63,15 @@
     </view>
     <block wx:elif="{{!error}}">
       <view class="row minutes">
-        <text class="muted">每天</text>
-        <view wx:for="{{minuteChoices}}" wx:key="*this" class="chip {{item === minutes ? 'on' : ''}}" data-value="{{item}}" bindtap="setMinutes">{{item}} 分钟</view>
+        <text class="muted">每天新词</text>
+        <view wx:for="{{dailyChoices}}" wx:key="*this" class="chip {{item === daily ? 'on' : ''}}" data-value="{{item}}" bindtap="setDaily" aria-role="button">{{item}}</view>
+        <view class="chip" bindtap="changeRate" aria-role="button" aria-label="语速，现在是{{rate}}">语速 {{rate}}</view>
         <view class="chip audio {{autoRead ? 'on' : ''}}" bindtap="toggleAudio" aria-role="button" aria-label="{{autoRead ? '关闭自动发音' : '开启自动发音'}}">自动发音 {{autoRead ? '开' : '关'}}</view>
       </view>
       <view wx:if="{{easy}}" class="notice">
-        这些词都会了？做一次文字摸底，约 4 分钟，就能跳过会的词。
-        <button class="btn secondary" bindtap="skipAhead">先做文字题</button>
+        这些词都会了？可以直接学更难的一段，或用 4 分钟测准起点。
+        <button class="btn secondary" bindtap="jump">直接学更难的词</button>
+        <button class="btn ghost" bindtap="skipAhead">测准起点 · 约 4 分钟</button>
         <button class="btn ghost" bindtap="stay">继续按顺序学</button>
       </view>
       <view wx:if="{{current && current.type === 'intro'}}" class="card">
@@ -86,7 +88,7 @@
         </view>
         <button class="btn" data-known="0" bindtap="learn">学这个词</button>
         <button class="btn ghost" data-known="1" bindtap="learn">我已经会了</button>
-        <view class="note">已会的词也计入今天的目标，跳过自测，两周后抽查。</view>
+        <view class="note">点「我已经会了」会换成下一个生词，不占今天的份量，两周后抽查一次。</view>
       </view>
       <view wx:elif="{{current}}" class="card">
         <view class="row muted"><text>{{current.label}} · {{current.prompt}}</text><text wx:if="{{!current.retry}}">{{current.step}} / {{current.steps}}</text></view>
@@ -130,7 +132,9 @@
         </block>
         <view class="note">{{summary.preview}}</view>
         <button wx:if="{{remainingDue}}" class="btn" bindtap="start">继续复习</button>
-        <button class="btn {{remainingDue ? 'secondary' : ''}}" bindtap="listen">去练听力</button>
+        <button wx:elif="{{extra}}" class="btn" bindtap="learnMore">再学 {{extra}} 个新词</button>
+        <view wx:if="{{!remainingDue && extra}}" class="note">多学的词明天也要复习，量力而行。</view>
+        <button class="btn secondary" bindtap="listen">去练听力</button>
         <view wx:if="{{!saveError}}" class="note">{{saving || pending ? '正在保存…' : (signedIn ? '已同步到你的账号' : '已保存在本机')}}</view>
       </view>
       <view class="row" wx:if="{{done || (index === 0 && !answered)}}">

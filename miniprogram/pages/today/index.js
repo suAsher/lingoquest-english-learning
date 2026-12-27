@@ -1,27 +1,28 @@
-const { goalKey, listenCard, readGoal, reviewUrl } = require("../../lib/listen-action");
+const { listenCard, readGoal, readRole, reviewUrl, roleKey } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
 const update = require("../../lib/update");
+const audio = require("../../lib/audio");
 const short = require("../../lib/short");
 const fox = require("../../lib/fox");
 const { practiceUrl } = require("../../lib/listen-action");
 
-const minutes = () => {
+const daily = () => {
   const value = Number(wx.getStorageSync("lq.minutes"));
-  return [5, 10, 20].includes(value) ? value : 10;
+  return core.DAILY_WORDS.includes(value) ? value : 10;
 };
 
 // Keep optional narration in the review list. Opening it should not displace
 // another text in progress or stop a quiet reader moving to a new passage.
-function readingCard(reading, entries = {}) {
+function readingCard(reading, entries = {}, preferred = "") {
   const active = Object.keys(entries)
     .filter((id) => entries[id].step !== "summary" &&
       !(entries[id].pendingAloud && entries[id].step === "check"))
     .sort((a, b) => entries[b].lastAt.localeCompare(entries[a].lastAt))[0];
   const passage = core.findPassage(active || "") ||
-    core.readerPassages.find((p) => !entries[p.id]);
+    core.findPassage(preferred) || core.readerPassages.find((p) => !entries[p.id]);
   return { ...reading, id: passage?.id || "", title: passage?.titleZh || "", started: Boolean(active) };
 }
 
@@ -57,16 +58,6 @@ function suggestion(dashboard, listen, studying, record, correcting) {
   return null;
 }
 
-// Series that suit a purpose. The last two use natural speed throughout.
-const GOALS = [
-  { id: "city", label: "日常生活" },
-  { id: "work", label: "刚入职场" },
-  { id: "trip", label: "出国旅行" },
-  { id: "campus", label: "留学" },
-  { id: "career", label: "职场沟通 · 较难" },
-  { id: "ideas", label: "表达观点 · 较难" },
-];
-
 const untouched = (record) => !Object.keys(record.vocab?.cards || {}).length &&
   !record.vocab?.placements?.length && !record.listen && !record.starter && !record.reader;
 
@@ -78,8 +69,12 @@ function growthLine(record, day) {
 
 Page({
   data: {
-    goals: GOALS,
-    askGoal: false,
+    roles: core.roles.map(({ id, label, note }) => ({ id, label, note })),
+    levels: core.startLevels,
+    welcome: 0,
+    firstStep: false,
+    showAll: false,
+    role: null,
     user: null,
     loading: true,
     error: "",
@@ -138,8 +133,10 @@ Page({
       if (store !== this.store || request !== this.request) return;
       const day = progress.today();
       const goal = readGoal(store.id);
-      const dashboard = core.studyToday(record, day, minutes(), goal);
-      dashboard.reading = readingCard(dashboard.reading, record.reader?.passages);
+      const role = readRole(store.id);
+      const dashboard = core.studyToday(record, day, daily(), role ? role.stories.find((id) => core.scenes.some((scene) => scene.id === id)) : goal);
+      dashboard.reading = readingCard(dashboard.reading, record.reader?.passages,
+        core.rolePassage(record.reader, role, record.vocab?.startRank));
       const { starter, reviews, vocab } = dashboard;
       const studiedWords = record.vocab?.log?.[day];
       const { n = 0, r = 0, k = 0 } = studiedWords || {};
@@ -170,7 +167,10 @@ Page({
         })),
         draft: draft ? core.draftAnswered(draft) : null,
         placementLabel: core.placementLabel(draft),
-        askGoal: !goal && !draft && untouched(record),
+        // Someone new answers two questions and starts. Everything else waits until then.
+        welcome: !role && !goal && !draft && untouched(record) ? this.data.welcome || 1 : 0,
+        firstStep: Boolean(role) && untouched(record) && !this.data.showAll,
+        role: role && { label: role.label, line: role.line, route: Boolean(role.route) },
         growthLine: growthLine(record, day),
         routeNote: core.routeNote(record),
         shortNote: core.shortNote(record, day, short.read(store.id)),
@@ -199,10 +199,35 @@ Page({
   login() {
     wx.navigateTo({ url: "/pages/login/index" });
   },
-  chooseGoal(event) {
-    const { id } = event.currentTarget.dataset;
-    if (id !== "skip" && !GOALS.some((goal) => goal.id === id)) return;
-    wx.setStorageSync(goalKey(this.store.id), id);
+  /** Two questions, each answered with one tap. The second one leads straight into practice. */
+  chooseRole(event) {
+    const role = core.findRole(event.currentTarget.dataset.id);
+    if (role) this.setData({ picked: role.id, welcome: 2 });
+  },
+  backToRole() {
+    this.setData({ welcome: 1 });
+  },
+  async chooseLevel(event) {
+    const level = core.startLevels.find((item) => item.id === event.currentTarget.dataset.id);
+    const role = core.findRole(this.data.picked);
+    if (!level || !role) return;
+    if (level.from > 1 && !progress.record(this.store, [{ t: "start", rank: level.from }]) && !this.store.dirty) return;
+    wx.setStorageSync(roleKey(this.store.id), role.id);
+    if (!wx.getStorageSync("lq.minutes")) wx.setStorageSync("lq.minutes", role.daily);
+    if (role.gentle) wx.setStorageSync(audio.RATE, 0.8);
+    progress.retry(this.store);
+    this.setData({ welcome: 0 });
+    await this.refresh();
+    this.starter();
+  },
+  /** For people who would rather look around first. */
+  async skipWelcome() {
+    wx.setStorageSync(roleKey(this.store.id), "any");
+    this.setData({ welcome: 0, showAll: true });
+    return this.refresh();
+  },
+  showEverything() {
+    this.setData({ showAll: true });
     return this.refresh();
   },
   placement() {

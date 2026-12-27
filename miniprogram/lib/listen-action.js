@@ -12,6 +12,10 @@ function readGoal(owner) {
   return goal === "skip" || core.listenCatalog.some((story) => story.id === goal) ? goal : "";
 }
 
+const roleKey = (owner) => "lq.role." + (owner || "guest");
+/** Who is learning, chosen on this phone and kept here only. Null until someone chooses. */
+const readRole = (owner) => core.findRole(wx.getStorageSync(roleKey(owner)));
+
 /**
  * The unfinished first listen of one episode, kept on this phone only: choices, the sentence to
  * continue from, complete listens and the option order. Up to 0.28.8 it was the choices alone.
@@ -56,6 +60,8 @@ function nextListenId(owner, listen) {
     .filter(([, e]) => !e.done && !e.skipped)
     .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
   if (!open.length) {
+    const role = readRole(owner);
+    if (role) return core.roleEpisode(listen, role);
     const goal = Object.keys(listen?.episodes || {}).length ? "" : readGoal(owner);
     return goal && goal !== "skip" ? core.episodeId(goal, 1) : core.nextEpisodeId(listen);
   }
@@ -101,4 +107,4 @@ function practiceUrl(review, listen) {
     : `/pages/episode/index?id=${id}&review=${kind}&index=${index}&practice=1${variant ? "&variant=" + variant : ""}`;
 }
 
-module.exports = { reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };
+module.exports = { reviewUrl, practiceUrl, roleKey, readRole, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };

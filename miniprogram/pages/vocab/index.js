@@ -8,7 +8,7 @@ const { methods } = require("./placement");
 const { sentenceBoard } = require("./board");
 const { report } = require("../../lib/report");
 
-const MINUTES = [5, 10, 20];
+const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
@@ -71,7 +71,7 @@ Page({
       wx.showToast({ title: "发音偏好仅本次生效", icon: "none" });
     }
   },
-  data: { signedIn: false, loading: true, error: "", easy: false, minutes: 10, minuteChoices: MINUTES, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
+  data: { signedIn: false, loading: true, error: "", easy: false, daily: 10, extra: 0, dailyChoices: DAILY_WORDS, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
     return this.start(true);
   },
@@ -97,11 +97,15 @@ Page({
     if (this.unsubscribe) this.unsubscribe();
     this.flush();
   },
-  async start(resume = false) {
+  /** "再学一组" after the day's words are done. */
+  learnMore() {
+    return this.start(false, true);
+  },
+  async start(resume = false, more = false) {
     this.stopClip();
-    const minutes = Number(wx.getStorageSync("lq.minutes"));
+    const daily = Number(wx.getStorageSync("lq.minutes"));
     const keep = resume === true && !this.data.placement && !this.data.bookRows && !this.data.loading;
-    this.setData({ signedIn: Boolean(api.session().token), autoRead: wx.getStorageSync(AUTO) === true, loading: true, error: "", minutes: MINUTES.includes(minutes) ? minutes : 10, bookRows: null, placement: null });
+    this.setData({ signedIn: Boolean(api.session().token), autoRead: wx.getStorageSync(AUTO) === true, rate: audio.rate().label, loading: true, error: "", daily: DAILY_WORDS.includes(daily) ? daily : 10, bookRows: null, placement: null });
     try {
       if (this.unsubscribe) this.unsubscribe();
       const store = progress.open();
@@ -122,18 +126,19 @@ Page({
       // for a new owner, day, plan, remote edit or another batch of reviews.
       if (keep && (this.data.current || (this.data.done && !this.data.remainingDue)) &&
         !placement && !book && this.day === today &&
-        this.planMinutes === this.data.minutes && stamp(this.vocab) === stamp(vocab)) {
+        this.planDaily === this.data.daily && stamp(this.vocab) === stamp(vocab)) {
         this.setData({ loading: false });
         return;
       }
       this.day = today;
-      this.planMinutes = this.data.minutes;
+      this.planDaily = this.data.daily;
       this.quiet = false;
       this.tally = core.sessionTally();
       this.knownRun = 0;
       this.deferred = [];
       this.vocab = vocab;
-      const plan = core.buildSession(vocab, today, this.planMinutes);
+      // Another helping holds new words only. Coming back to it later is an ordinary session.
+      const plan = more ? core.moreWords(vocab, this.planDaily) : core.buildSession(vocab, today, this.planDaily);
       this.seed = Date.now() % 100000;
       const queue = core.sessionQueue(plan);
       this.setData({ loading: false, queue, index: 0, done: queue.length === 0, summary: null, remainingDue: plan.remainingDue, bookCount: core.savedCount(this.vocab) });
@@ -209,6 +214,10 @@ Page({
     if (item.kind === "sound" || item.kind === "intro") this.playWord();
     else if (item.kind === "build" || item.kind === "cloze") this.playExample();
   },
+  /** Takes effect from the next sentence. */
+  changeRate() {
+    this.setData({ rate: audio.nextRate().label });
+  },
   playWord() {
     const current = this.data.current;
     if (current) this.playClip(core.wordAudioUrl(current.rank), current.kind === "sound");
@@ -273,9 +282,9 @@ Page({
     this.knownRun = known ? this.knownRun + 1 : 0;
     if (this.knownRun === EASY_RUN && !this.vocab.placements.length && !this.draft) this.setData({ easy: true });
     if (known) {
-      // A word marked as known skips today's quick check.
-      const queue = this.data.queue.filter((item, i) => i <= this.data.index || !(item.fresh && item.rank === rank));
-      this.setData({ queue });
+      // Its place goes to the next unseen word, so the page number stays the same.
+      this.setData({ queue: core.swapKnown(this.data.queue, this.data.index, this.vocab, day) });
+      return this.show(this.data.index);
     }
     this.next();
   },
@@ -303,6 +312,13 @@ Page({
   skipAhead() {
     this.setData({ easy: false });
     this.beginPlacement({ currentTarget: { dataset: { order: "text" } } });
+  },
+  /** Skips to the next band without a test. Words already begun keep their reviews. */
+  jump() {
+    const next = core.vocabBands.find((band) => band.from > this.vocab.startRank);
+    if (!next || !this.record({ t: "start", rank: next.from })) return;
+    this.setData({ easy: false });
+    return this.flush().then(() => this.start());
   },
   stay() {
     this.setData({ easy: false });
@@ -342,14 +358,15 @@ Page({
   },
   finish() {
     this.stopClip();
-    this.setData({ audioFailed: false, done: true, current: null, summary: this.summary() });
+    const extra = core.moreWords(this.vocab, this.planDaily).fresh.length;
+    this.setData({ audioFailed: false, done: true, current: null, extra, summary: this.summary() });
     this.flush();
   },
-  setMinutes(event) {
+  setDaily(event) {
     const value = Number(event.currentTarget.dataset.value);
-    if (!MINUTES.includes(value) || value === this.data.minutes) return;
+    if (!DAILY_WORDS.includes(value) || value === this.data.daily) return;
     wx.setStorageSync("lq.minutes", value);
-    this.setData({ minutes: value });
+    this.setData({ daily: value });
     this.flush().then(() => this.start());
   },
   login() {

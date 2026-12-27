@@ -10,6 +10,7 @@
     <view class="h1">{{episode.titleZh}}</view>
     <view class="muted">{{episode.titleEn}} · {{episode.scene}}</view>
     <view class="row tools" wx:if="{{!review && !action && step !== 'summary' && step !== 'text'}}">
+      <text class="toggle" bindtap="changeRate" aria-role="button">语速 · {{rate}}</text>
       <text class="toggle" bindtap="favorite">{{favorite ? '取消收藏' : '收藏本集'}}</text>
       <text class="toggle" wx:if="{{!completed}}" bindtap="skip">先跳过，不计完成</text>
     </view>
@@ -54,6 +55,7 @@
         <button wx:if="{{!bundled}}" class="link" bindtap="offlineEpisode">听内置首集</button>
       </view>
       <button class="btn ghost" wx:if="{{playing < 0 && resumeFrom > 0}}" bindtap="restart">从头听</button>
+      <button class="btn ghost" wx:if="{{gentle && !review && !submitted && !plays && playing < 0 && !interrupted}}" bindtap="readInstead">听不懂？先看对话和中文</button>
       <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" class="question">
         <view class="q">{{qi + 1}}. {{question.prompt}}</view>
         <view wx:for="{{question.options}}" wx:key="index" class="option {{item.state}} {{question.picked === item.index && !submitted ? 'picked' : ''}}" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick">{{item.text}}<text class="mark" wx:if="{{item.state || question.picked === item.index}}">{{item.state === 'right' ? (question.picked === item.index ? '答对了' : '正确答案') : item.state === 'wrong' ? '选错了' : '已选'}}</text></view>
