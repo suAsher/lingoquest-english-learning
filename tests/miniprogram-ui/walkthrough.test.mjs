@@ -77,6 +77,23 @@ async function openTab(name) {
   await onPage(name);
 }
 
+test("新用户：只回答一个问题就开始第一次练习", async () => {
+  await openTab("today");
+  await find(".choice", "put off the match");
+  await shot("welcome");
+  await tap(".choice", "My name is Lin.");
+  await onPage("starter");
+  await shot("welcome-first");
+  await openTab("today");
+  // One thing to do until the first practice is finished, and a way to see the rest.
+  await find("button", "先试一句");
+  await shot("welcome-back");
+  await tap("button", "先看看全部内容");
+  await find("button", "单词快闯");
+  assert.equal((await data()).listen.id, "work-1");
+  await noError();
+});
+
 test("四个标签页都能打开，且包里没有 AI 页面", async () => {
   for (const [name, selector, words] of [
     ["today", "button", "先试一句"],
@@ -97,10 +114,6 @@ test("四个标签页都能打开，且包里没有 AI 页面", async () => {
     pages.filter((page) => /^pages\/(ai|chat)\//.test(page)),
     [],
   );
-  // A new learner is asked once where to start.
-  await tap(".goal", "刚入职场");
-  await has("askGoal", false);
-  assert.equal((await data()).listen.id, "work-1");
 });
 
 test("首课：看原句、作答、对照说法，小结改成讲稿并保存", async () => {
@@ -132,12 +145,12 @@ test("首课：看原句、作答、对照说法，小结改成讲稿并保存",
   await has("warmup", true);
 });
 
-test("词汇：学一个新词，其余标为已会，进入自测", async () => {
+test("词汇：会的词换成下一个生词，学完一组进入自测", async () => {
   await openTab("vocab");
   for (let step = 0; step < 40; step += 1) {
     const { current: card } = await data();
     if (card?.type !== "intro") break;
-    await tap("button", step ? "我已经会了" : "学这个词");
+    await tap("button", step === 1 ? "我已经会了" : "学这个词");
     await until(async () => {
       const { current: next } = await data();
       return next?.type !== "intro" || next.rank !== card.rank;
@@ -432,7 +445,7 @@ test("地图和月度挑战：能进一个地方，未到时间写明哪天开�
   await openTab("today");
   await tap(".extra", "我的成长");
   await onPage("growth");
-  await tap(".line", "漫游地图");
+  await tap(".line", "闯关地图");
   await onPage("map");
   await until(async () => (await data()).report, "没有打开地图");
   await shot("map");
@@ -453,6 +466,67 @@ test("地图和月度挑战：能进一个地方，未到时间写明哪天开�
   await onPage("growth");
   await shot("growth-preferences");
 });
+test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听后答", async () => {
+  await openTab("today");
+  await tap(".task", "接话闯关");
+  await until(
+    async () => (await data()).scenes?.length === 12,
+    "没有列出接话场景",
+  );
+  await shot("talk-list");
+  await tap(".card", "把一杯饮料点清楚");
+  await until(async () => (await data()).turn, "没有开始对话");
+  await tap(".option", (await data()).turn.choices[0].label);
+  await until(async () => (await data()).board, "没有出现拼句");
+  await shot("talk-build");
+  for (const { text } of (await data()).board.answer) {
+    const used = (await data()).board.built.length;
+    await tap(".token", text);
+    await until(
+      async () => (await data()).board.built.length > used,
+      `没有选中 ${text}`,
+    );
+  }
+  await tap("button", "就这么说");
+  await has("right", true);
+  await shot("talk-right");
+  await tap("button", "继续");
+  await until(async () => (await data()).log.length === 3, "对方没有接着说");
+
+  await openTab("today");
+  await tap(".task", "单词快闯");
+  await until(async () => (await data()).loading === false, "没有准备好单词");
+  await tap("button", "切换到安静模式");
+  await tap("button", "开始");
+  await has("state", "play");
+  await shot("rush");
+  for (let i = 0; i < 3; i += 1) {
+    const { task } = await data();
+    await tap(
+      ".option",
+      task.options.find((option) => option.rank === task.rank).text,
+    );
+    await until(
+      async () => (await data()).task?.rank !== task.rank,
+      "答对后没有换题",
+    );
+  }
+  assert.equal((await data()).score.right, 3);
+  await openTab("today");
+
+  await session.mini.navigateTo("/pages/map/index?place=school");
+  await onPage("map");
+  await until(async () => (await data()).levels, "没有列出关卡");
+  await shot("map-levels");
+  await tap(".boss", "挑战关");
+  await until(
+    async () => (await data()).questions?.length === 4,
+    "挑战关没有题目",
+  );
+  await shot("check");
+  await noError();
+});
+
 test("追问：无提示挑战和理由检查", async () => {
   await session.mini.navigateTo("/pages/drills/discuss?id=ideas-1");
   await until(

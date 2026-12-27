@@ -100,6 +100,23 @@ function carryOver(json, stored, knows) {
       carried = true;
     }
   }
+  // An older app has no such episodes or texts, so it leaves their records out.
+  if (!knows.includes("school"))
+    for (const [part, list] of [
+      ["listen", "episodes"],
+      ["listen", "checks"],
+      ["reader", "passages"],
+      ["evidence", "items"],
+    ])
+      for (const [id, entry] of Object.entries(previous[part]?.[list] ?? {}))
+        if (id.startsWith("school-") && !next[part]?.[list]?.[id]) {
+          next[part] = {
+            ...(part === "listen" ? { episodes: {} } : {}),
+            ...next[part],
+          };
+          next[part][list] = { ...next[part][list], [id]: entry };
+          carried = true;
+        }
   if (!carried) return json;
   try {
     return normalize(next);

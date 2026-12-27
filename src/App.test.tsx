@@ -19,8 +19,8 @@ import { learningUnits } from "./path";
 describe("learner experience", () => {
   beforeEach(() => {
     localStorage.clear();
-    // Someone who has already said who they are; Welcome has its own test.
-    localStorage.setItem("lingoquest.role", "any");
+    // Past the first question; Welcome has its own test.
+    localStorage.setItem("lingoquest.start", "skip");
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});

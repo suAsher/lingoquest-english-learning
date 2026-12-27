@@ -328,3 +328,15 @@
   border-radius: 3px;
   background: #3f5efb;
 }
+.map-stars {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  color: #d5dae3;
+}
+.map-stars i {
+  font-style: normal;
+}
+.map-stars .is-lit {
+  color: #d99a1c;
+}

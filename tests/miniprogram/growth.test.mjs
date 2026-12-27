@@ -566,7 +566,7 @@ test("the map opens a place, and the preferences switch both extras", async (t) 
   const map = page("map");
   map.onLoad({});
   await map.onShow();
-  assert.equal(map.data.report.places.length, 9);
+  assert.equal(map.data.report.places.length, 10);
   map.visit(event({ id: "trip" }));
   assert.equal(urls.at(-1), "/pages/map/index?place=trip");
   const trip = page("map");

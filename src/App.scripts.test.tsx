@@ -19,8 +19,8 @@ vi.mock("./scripts/ScriptStudio", () => ({
 }));
 beforeEach(() => {
   localStorage.clear();
-  // Someone who has already said who they are; Welcome has its own test.
-  localStorage.setItem("lingoquest.role", "any");
+  // Past the first question; Welcome has its own test.
+  localStorage.setItem("lingoquest.start", "skip");
   sessionStorage.clear();
   window.history.replaceState(null, "", "/");
   shown.mockClear();

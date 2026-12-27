@@ -4,7 +4,7 @@ const progress = require("../../lib/progress");
 const core = require("../../lib/core");
 
 Page({
-  // Nine series is a long list: each is folded except the one with your next episode.
+  // Ten series is a long list: each is folded except the one with your next episode.
   data: { signedIn: false, stories: [], next: "", error: "", expanded: {}, reviews: [], favorites: [] },
   onShow() {
     return this.refresh();

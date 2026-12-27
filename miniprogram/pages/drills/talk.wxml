@@ -1,0 +1,42 @@
+<import src="../vocab/board.wxml" />
+<view class="page">
+  <block wx:if="{{!scene}}">
+    <view class="h1">轮到你接话</view>
+    <view class="muted under">对方说一句，你决定怎么回。选的不一样，后面的对话也不一样。</view>
+    <view wx:for="{{scenes}}" wx:key="id" class="card" data-id="{{item.id}}" bindtap="open" aria-role="button">
+      <view class="row"><view class="h2">{{item.title}}</view><text wx:if="{{item.note}}" class="tag">已完成</text></view>
+      <view class="muted">{{item.note || item.goal}}</view>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="row"><view class="h1">{{scene.title}}</view><button class="list" bindtap="back">换一个</button></view>
+    <view class="card">
+      <view wx:for="{{log}}" wx:key="id" class="say {{item.me ? 'me' : ''}}">{{item.text}}</view>
+      <button wx:if="{{turn && !right}}" class="btn ghost" bindtap="hear">再听对方说</button>
+    </view>
+    <view wx:if="{{turn}}" class="card">
+      <view class="h2">{{choice ? '你想说：' + choice.label : turn.intent}}</view>
+      <block wx:if="{{!choice}}">
+        <view wx:for="{{turn.choices}}" wx:key="id" class="option" data-id="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
+      </block>
+      <block wx:elif="{{!right}}">
+        <template is="board" data="{{board: board}}" />
+        <view wx:if="{{wrong}}" class="notice">还差一点，点已选的词可以撤回。</view>
+        <button class="btn" disabled="{{board.bank.length > 0}}" bindtap="say">就这么说</button>
+        <button class="btn ghost" bindtap="show">看看怎么说</button>
+        <button class="btn ghost" bindtap="other">换个说法</button>
+      </block>
+      <block wx:else>
+        <view class="notice">{{shown ? '记住这一句，下次自己拼。' : '说清楚了，看对方怎么回。'}}</view>
+        <button class="btn" bindtap="next">继续</button>
+        <text class="report" bindtap="report" aria-role="button">这题有问题</text>
+      </block>
+    </view>
+    <view wx:if="{{over}}" class="card">
+      <view class="h2">这段对话聊完了</view>
+      <view>{{rounds}} 句里，{{alone}} 句是你自己拼对的。</view>
+      <button class="btn" bindtap="again">换个条件再聊一次</button>
+      <button class="btn secondary" bindtap="back">选别的场景</button>
+    </view>
+  </block>
+</view>

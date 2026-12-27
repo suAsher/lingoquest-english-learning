@@ -6,21 +6,12 @@
     <block wx:if="{{vocab && starter && welcome}}">
       <view class="welcome">
         <image class="fox" src="/assets/fox.png" mode="aspectFit" aria-hidden="true"/>
-        <view class="muted">第 {{welcome}} 步，共 2 步</view>
-        <view class="h1">{{welcome === 1 ? '你现在是哪一种？' : '能看懂到哪一句？'}}</view>
-        <view class="muted">{{welcome === 1 ? '按你的情况安排内容。只存在这台手机，随时能换。' : '选看得懂的最难一句，从那里开始背词。选错也没关系，随时能调。'}}</view>
+        <view class="h1">能看懂到哪一句？</view>
+        <view class="muted">选看得懂的最难一句，我们从那里开始。选错也没关系，随时能调，所有内容都能看。</view>
       </view>
-      <block wx:if="{{welcome === 1}}">
-        <view wx:for="{{roles}}" wx:key="id" class="option choice" data-id="{{item.id}}" bindtap="chooseRole" aria-role="button">
-          <view class="title">{{item.label}}</view><view class="muted">{{item.note}}</view>
-        </view>
-      </block>
-      <block wx:else>
-        <view wx:for="{{levels}}" wx:key="id" class="option choice" data-id="{{item.id}}" bindtap="chooseLevel" aria-role="button">{{item.en || item.label}}</view>
-        <button class="btn ghost" bindtap="backToRole">返回上一步</button>
-      </block>
-      <button wx:if="{{welcome === 1}}" class="btn ghost" bindtap="skipWelcome">先随便看看</button>
-      <button wx:if="{{welcome === 1 && !user}}" class="btn ghost" bindtap="login">已有账号，去登录</button>
+      <view wx:for="{{levels}}" wx:key="id" class="option choice" data-id="{{item.id}}" bindtap="chooseLevel" aria-role="button">{{item.en || item.label}}</view>
+      <button class="btn ghost" bindtap="skipWelcome">先随便看看</button>
+      <button wx:if="{{!user}}" class="btn ghost" bindtap="login">已有账号，去登录</button>
     </block>
     <block wx:elif="{{vocab && starter}}">
       <view class="hero {{highlight ? 'feature' : ''}}">
@@ -44,7 +35,7 @@
         <text class="go">›</text>
       </button>
       <view class="row header">
-        <view class="h2">{{role ? role.label + ' · 今日三项' : '今日三项'}}</view>
+        <view class="h2">今日三项</view>
         <view class="row progress"><text class="muted">{{finished ? '已完成 ' + finished + ' / 3' : '任选一项开始'}}</text>
           <view wx:if="{{finished}}" class="meter" aria-hidden="true"><view wx:for="{{[1, 2, 3]}}" wx:key="*this" class="{{index < finished ? 'filled' : ''}}"></view></view>
         </view>
@@ -75,6 +66,17 @@
           <text class="go">{{!reading.id ? '选文章' : reading.started ? '继续读' : reading.done ? '再读一篇' : '开始读'}}</text>
         </button>
       </view>
+      <view class="card week" bindtap="growth" aria-role="button">
+        <view class="row"><view class="h2">{{week.text}}</view></view>
+        <view class="dots" aria-hidden="true"><view wx:for="{{week.dots}}" wx:key="day" class="{{item.done ? 'on' : ''}} {{item.today ? 'today' : ''}}"></view></view>
+        <view wx:if="{{week.change}}" class="muted">{{week.change}}</view>
+      </view>
+      <view class="row header"><view class="h2">换个玩法</view></view>
+      <view class="card tasks">
+        <button class="task" bindtap="map"><view class="info"><view class="title">闯关地图</view><view class="muted">{{mapNote}}</view></view><text class="go">›</text></button>
+        <button class="task" bindtap="talk"><view class="info"><view class="title">接话闯关</view><view class="muted">点餐、问路、约时间，轮到你说</view></view><text class="go">›</text></button>
+        <button class="task" bindtap="rush"><view class="info"><view class="title">单词快闯</view><view class="muted">90 秒，复习学过的词</view></view><text class="go">›</text></button>
+      </view>
       <view wx:if="{{vocab.priority || vocab.pending || vocab.forecast}}" class="muted detail">
         <view wx:if="{{vocab.priority}}">复习含 {{vocab.priority}} 个错词或收藏词</view>
         <view wx:if="{{vocab.pending}}">{{vocab.pending}} 个自评熟词待抽查</view>
@@ -102,7 +104,7 @@
       <view class="card extras">
         <button wx:if="{{!highlight}}" class="extra" bindtap="starter">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
         <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="extra" bindtap="placement">{{placementLabel}}</button>
-        <button wx:if="{{!role || role.route}}" class="extra" bindtap="route">职场路线 · {{routeNote}}</button>
+        <button class="extra" bindtap="route">职场路线 · {{routeNote}}</button>
         <button class="extra" bindtap="growth">我的成长{{growthLine ? ' · ' + growthLine : ''}}</button>
         <button class="extra" bindtap="scripts">我的讲稿</button>
       </view>

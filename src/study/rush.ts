@@ -1,0 +1,95 @@
+/**
+ * Ninety seconds with words already met. Words due today come first and their first answer
+ * counts as today's review; the rest is extra practice and changes no schedule.
+ */
+import { distractors, dueRanks, shuffled } from "../vocab/engine";
+import type { VocabState, VocabWord } from "../vocab/types";
+
+export const RUSH_SECONDS = 90;
+/** Fewer words than this would repeat at once. */
+export const RUSH_MIN = 8;
+const ROUND = 60;
+
+export type RushKind = "sight" | "recall" | "sound";
+export interface RushTask {
+  rank: number;
+  kind: RushKind;
+  /** Answering it is today's review of this word. */
+  due: boolean;
+}
+
+export function rushWords(state: VocabState | undefined, today: string) {
+  if (!state) return { due: [], more: [] };
+  const due = dueRanks(state, today);
+  const waiting = new Set(due);
+  const more = Object.entries(state.cards)
+    // Words only claimed as known are left for their own check.
+    .filter(([rank, card]) => !card.pending && !waiting.has(Number(rank)))
+    .sort((a, b) => a[1].s - b[1].s || Number(b[0]) - Number(a[0]))
+    .map(([rank]) => Number(rank));
+  return { due, more };
+}
+
+export function rushRound(
+  state: VocabState | undefined,
+  today: string,
+  seed: number,
+  quiet: boolean,
+): RushTask[] {
+  const { due, more } = rushWords(state, today);
+  const kinds: RushKind[] = quiet
+    ? ["sight", "recall"]
+    : ["sight", "sound", "recall"];
+  const ranks = [
+    ...shuffled(due.slice(0, ROUND), seed),
+    ...shuffled(more.slice(0, ROUND), seed + 7),
+  ];
+  if (ranks.length < RUSH_MIN) return [];
+  const waiting = new Set(due);
+  return ranks.slice(0, ROUND).map((rank, index) => ({
+    rank,
+    kind: kinds[(index + seed) % kinds.length],
+    due: waiting.has(rank),
+  }));
+}
+
+export function rushOptions(
+  task: RushTask,
+  words: readonly VocabWord[],
+  seed: number,
+) {
+  const meaning = (rank: number) => words[rank - 1].zh;
+  const key = (rank: number) =>
+    task.kind === "recall" ? words[rank - 1].word : meaning(rank);
+  return shuffled(
+    [task.rank, ...distractors(task.rank, seed, key, meaning)],
+    seed + task.rank,
+  ).map((rank) => ({ rank, text: key(rank) }));
+}
+
+export interface RushScore {
+  right: number;
+  wrong: number[];
+  run: number;
+  best: number;
+}
+export const rushStart = (): RushScore => ({
+  right: 0,
+  wrong: [],
+  run: 0,
+  best: 0,
+});
+export function rushAnswer(
+  score: RushScore,
+  rank: number,
+  ok: boolean,
+): RushScore {
+  const run = ok ? score.run + 1 : 0;
+  return {
+    right: score.right + Number(ok),
+    wrong:
+      ok || score.wrong.includes(rank) ? score.wrong : [...score.wrong, rank],
+    run,
+    best: Math.max(score.best, run),
+  };
+}

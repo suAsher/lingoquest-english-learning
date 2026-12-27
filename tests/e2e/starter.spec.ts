@@ -57,7 +57,7 @@ test("quiet reading completes comprehension without a microphone", async ({
   await page.goto("/");
   await page.getByRole("button", { name: /分级朗读：读/ }).click();
   await page.getByRole("button", { name: "开始精读" }).click();
-  await page.getByRole("button", { name: "读懂了，做两道题" }).click();
+  await page.getByRole("button", { name: "读懂了，做 2 道题" }).click();
   await page.getByLabel("七点四十五分").check();
   await page.getByLabel("带一把伞").check();
   await page.getByRole("button", { name: "核对答案" }).click();
@@ -73,4 +73,29 @@ test("quiet reading completes comprehension without a microphone", async ({
     .click();
   await expect(page.getByText("精读已完成 · 待补朗读")).toBeVisible();
   await expect(page.getByText(/今天 1\/3/)).toBeVisible();
+});
+
+test("a newcomer answers one question and is practising with the next tap", async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("asked")) {
+      localStorage.removeItem("lingoquest.start");
+      sessionStorage.setItem("asked", "1");
+    }
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "能看懂到哪一句？" }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath("welcome.png"),
+    animations: "disabled",
+  });
+  await page.getByRole("button", { name: /put off the match/ }).click();
+  await expect(page.getByRole("button", { name: /看原句/ })).toBeVisible();
+  await page.reload();
+  // The words begin where the answer said, and nothing is hidden.
+  await expect(page.getByText("职场路线")).toBeVisible();
+  await expect(page.getByText(/每周学 4 天就好|这周学了/)).toBeVisible();
 });

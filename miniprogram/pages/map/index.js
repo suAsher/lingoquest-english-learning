@@ -13,9 +13,14 @@ Page({
       const report = core.mapReport(record);
       const place = report.places.find(({ id }) => id === this.place) || null;
       if (place) wx.setNavigationBarTitle({ title: place.title });
+      // A challenge stands on the trail right after the episode it follows.
+      const levels = place && place.episodes.flatMap((item) => [
+        { ...item, marks: [item.stars.heard, item.stars.used, item.stars.said] },
+        ...place.checks.filter((check) => check.after === item.n).map((check) => ({ ...check, check: true })),
+      ]);
       this.setData({
-        loading: false, error: "", place,
-        report: place ? null : { ...report, places: report.places.map(({ episodes, ...item }) => item) },
+        loading: false, error: "", place, levels, note: core.STAR_NOTE, most: place ? place.total * 3 : 0,
+        report: place ? null : { ...report, places: report.places.map(({ episodes, checks, ...item }) => ({ ...item, most: item.total * 3 })) },
       });
     } catch (error) {
       this.setData({ loading: false, error: error.message });
@@ -26,6 +31,9 @@ Page({
   },
   episode(event) {
     wx.navigateTo({ url: "/pages/episode/index?id=" + event.currentTarget.dataset.id });
+  },
+  check(event) {
+    wx.navigateTo({ url: "/pages/drills/check?id=" + event.currentTarget.dataset.id });
   },
   route() {
     wx.navigateTo({ url: "/pages/route/index" });

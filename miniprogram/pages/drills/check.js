@@ -1,0 +1,105 @@
+const core = require("../../lib/core");
+const audio = require("../../lib/audio");
+const content = require("../../lib/content");
+const progress = require("../../lib/progress");
+const { report } = require("../../lib/report");
+const extraFor = require("./lesson-extras");
+
+const MAX_PLAYS = 2;
+
+/** A dialogue not met before: heard at most twice, without its text, then four questions. */
+Page({
+  data: { loading: true, error: "", max: MAX_PLAYS, plays: 0, playing: -1, questions: [], submitted: false, answered: 0, correct: 0, first: null },
+  async onLoad({ id }) {
+    try {
+      this.id = id;
+      const cut = id.lastIndexOf("-c");
+      this.storyId = id.slice(0, cut);
+      this.after = Number(id.slice(cut + 2));
+      this.store = progress.open();
+      const [story, { progress: saved }] = await Promise.all([content.loadStory(this.storyId), progress.load(false, this.store)]);
+      if (this.unloaded) return;
+      const check = extraFor("extras/" + this.storyId).checks.find((item) => item.after === this.after);
+      this.lines = check.lines;
+      this.seed = 1 + (Date.now() % 9973);
+      const history = (saved.listen && saved.listen.checks && saved.listen.checks[id]) || [];
+      this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
+      this.setData({
+        loading: false, story: story.titleZh, title: check.titleZh, scene: check.sceneZh, total: check.lines.length,
+        first: history[0] ? { correct: history[0].correct, total: history[0].total } : null,
+        questions: this.fresh(check.questions),
+      });
+      this.source = check.questions;
+    } catch (error) {
+      this.setData({ loading: false, error: error.message });
+    }
+  },
+  fresh(questions) {
+    return questions.map((question, i) => ({
+      prompt: question.promptZh, why: question.whyZh, answer: question.answer, picked: -1,
+      options: core.shuffled(question.options.map((text, index) => ({ index, text, state: "" })), this.seed + i * 31),
+    }));
+  },
+  retry() {
+    return progress.retry(this.store);
+  },
+  play() {
+    if (this.data.playing >= 0) return this.stop();
+    if (this.data.plays >= MAX_PLAYS && !this.data.submitted) return;
+    this.setData({ error: "" });
+    this.cancel = audio.playAll(
+      this.lines.map((_, index) => core.audioUrl(this.storyId, `c${this.after}-${index}`)),
+      (index) => this.setData({ playing: index }),
+      (ok) => {
+        this.cancel = null;
+        if (this.unloaded) return;
+        // Only a complete listen uses up one of the two.
+        this.setData({ playing: -1, ...(ok ? { plays: this.data.plays + 1 } : { error: "播放中断，请检查网络后重试。这一遍不计次数。" }) });
+      },
+    );
+  },
+  stop() {
+    if (this.cancel) this.cancel();
+    this.cancel = null;
+    if (!this.unloaded) this.setData({ playing: -1 });
+  },
+  pick(event) {
+    if (this.data.submitted || !this.data.plays) return;
+    const { q, o } = event.currentTarget.dataset;
+    const questions = this.data.questions.slice();
+    questions[q] = { ...questions[q], picked: Number(o) };
+    this.setData({ questions, answered: questions.filter((item) => item.picked >= 0).length });
+  },
+  submit() {
+    const { questions, plays, submitted, answered } = this.data;
+    if (submitted || !plays || answered !== questions.length) return;
+    this.stop();
+    const correct = questions.filter((item) => item.picked === item.answer).length;
+    progress.record(this.store, [{ t: "check", id: this.id, result: { plays, correct, total: questions.length } }]);
+    progress.retry(this.store);
+    this.setData({
+      submitted: true, correct,
+      questions: questions.map((item) => ({
+        ...item,
+        options: item.options.map((option) => ({
+          ...option, state: option.index === item.answer ? "right" : option.index === item.picked ? "wrong" : "",
+        })),
+      })),
+    });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  report(event) {
+    report(`挑战关 · ${this.data.story}《${this.data.title}》第 ${Number(event.currentTarget.dataset.index) + 1} 题`);
+  },
+  back() {
+    wx.navigateBack();
+  },
+  onHide() {
+    this.stop();
+  },
+  onUnload() {
+    this.unloaded = true;
+    if (this.unsubscribe) this.unsubscribe();
+    this.stop();
+  },
+});

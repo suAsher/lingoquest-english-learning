@@ -172,25 +172,21 @@ test("answers chosen before any sound are pointed out, and changing one after li
   again.onUnload();
 });
 
-test("a new learner answers two questions, starts at once, and the role decides what comes first", async (t) => {
+test("a new learner answers one question, starts at once, and then sees the same app as everyone", async (t) => {
   const { routes } = setup(t);
   const today = page("today");
   await today.refresh();
-  assert.equal(today.data.welcome, 1);
-  today.chooseRole(event({ id: "nowhere" }));
-  assert.equal(today.data.welcome, 1);
-  today.chooseRole(event({ id: "abroad" }));
-  assert.equal(today.data.welcome, 2);
+  assert.equal(today.data.welcome, true);
+  await today.chooseLevel(event({ id: "nowhere" }));
+  assert.equal(today.data.welcome, true);
   await today.chooseLevel(event({ id: "c" }));
-  assert.equal(today.data.welcome, 0);
-  assert.equal(today.data.role.label, "准备出国");
-  assert.equal(today.data.listen.id, "trip-1");
-  assert.equal(today.data.starter.id, "trip");
-  assert.equal(routes.at(-1), "/pages/starter/index?id=trip");
-  assert.equal(today.data.vocab.fresh, 10);
+  assert.equal(today.data.welcome, false);
+  assert.match(routes.at(-1), /^\/pages\/starter\/index/);
+  // The answer picks the first word, episode and text, and nothing else.
   const { progress: saved } = await require("../../miniprogram/lib/progress").load();
   assert.equal(saved.vocab.startRank, 1001);
-  // Until the first practice there is one thing to do, with a way to see the rest.
+  assert.equal(today.data.listen.id, "community-1");
+  assert.match(today.data.reading.id, /^school-/);
   assert.equal(today.data.firstStep, true);
   await today.showEverything();
   assert.equal(today.data.firstStep, false);
@@ -200,24 +196,21 @@ test("a new learner answers two questions, starts at once, and the role decides 
   ep.onUnload();
   await today.refresh();
   assert.equal(today.data.listen.id, "career-1");
-  assert.equal(today.data.welcome, 0);
+  assert.equal(today.data.welcome, false);
   today.onUnload();
 });
 
-test("starting from zero slows speech down and offers the text first; looking around skips the questions", async (t) => {
+test("a beginner hears slow speech; anyone can read first and change the speed", async (t) => {
   setup(t);
   const today = page("today");
   await today.refresh();
-  today.chooseRole(event({ id: "zero" }));
   await today.chooseLevel(event({ id: "none" }));
-  assert.equal(today.data.vocab.fresh, 5);
+  assert.equal(today.data.listen.id, "work-1");
   const ep = page("episode");
   await ep.onLoad({ id: "work-1" });
   assert.equal(ep.data.rate, "慢速");
-  assert.equal(ep.data.gentle, true);
   ep.readInstead();
   assert.equal(ep.data.step, "text");
-  assert.equal(ep.data.showZh, true);
   ep.questionsOnly();
   ep.changeRate();
   assert.equal(ep.data.rate, "加快");
@@ -325,7 +318,7 @@ test("resume prioritizes this account's latest work and never reads unrelated dr
   wx.getStorageInfoSync = () => ({ keys });
   assert.equal(nextListenId(owner), "work-1");
   // Before any episode only the chosen purpose is looked up, never another draft.
-  assert.deepEqual(reads.splice(0), ["lq.role.sam", "lq.goal.sam"]);
+  assert.deepEqual(reads.splice(0), ["lq.goal.sam"]);
   blind("work-2");
   apply({ type: "done", id: "work-2", day: "2026-12-12" });
   blind("work-3");
@@ -333,16 +326,16 @@ test("resume prioritizes this account's latest work and never reads unrelated dr
   assert.equal(nextListenId(owner, listen), core.nextEpisodeId(listen));
   blind("career-1");
   assert.equal(nextListenId(owner, listen), "career-1");
-  assert.deepEqual(reads.filter((key) => !key.startsWith("lq.role.")), []);
+  assert.deepEqual(reads, []);
   apply({ type: "open", id: "work-1" });
   apply({ type: "open", id: "trip-1" });
   apply({ type: "favorite", id: "career-2", value: true });
   assert.equal(nextListenId("alex", listen), "career-1");
-  assert.deepEqual(reads.filter((key) => !key.startsWith("lq.role.")), []);
+  assert.deepEqual(reads, []);
   assert.equal(nextListenId(owner, listen), "work-1");
-  assert.deepEqual(reads.filter((key) => !key.startsWith("lq.role.")), [keys[0]]);
+  assert.deepEqual(reads, [keys[0]]);
   assert.equal(nextListenId("", listen), "trip-1");
-  assert.deepEqual(reads.filter((key) => !key.startsWith("lq.role.")), [keys[0], keys[3]]);
+  assert.deepEqual(reads, [keys[0], keys[3]]);
   wx.setStorageSync(keys[0], [-1, 999]);
   assert.equal(nextListenId(owner, listen), "career-1");
   wx.getStorageInfoSync = () => { throw new Error("unavailable"); };

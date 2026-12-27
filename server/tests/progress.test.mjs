@@ -531,3 +531,49 @@ test("report is honest and entitlement protected; admin read checks role and aud
   assert.equal(read(admin).revision, 1);
   assert.equal(audited.at(-1)[1], "progress.read");
 });
+
+test("an app from before the school series keeps its episodes, checks, texts and first tries", async (t) => {
+  const { call } = fixture(t);
+  const url = "/api/me/progress";
+  const at = "2026-12-28T10:00:00.000Z";
+  const old = ["evidence", "bookMore", "challenge", "route", "focus", "month"];
+  const put = (expectedRevision, progress, knows) =>
+    call("PUT", url, { expectedRevision, progress, requireExact: true, knows });
+  const episode = {
+    openedAt: at,
+    lastAt: at,
+    step: "study",
+    blind: { plays: 1, answered: 2, correct: 2 },
+    reveals: 0,
+    lookups: 0,
+    dictation: null,
+    pattern: null,
+    speak: null,
+    done: "2026-12-28",
+  };
+  const mine = {
+    listen: {
+      episodes: { "work-1": episode, "school-1": episode },
+      checks: { "school-c5": [{ at, plays: 2, correct: 3, total: 4 }] },
+    },
+    evidence: {
+      items: { "school-1": { b0: { first: { at, ok: true }, tries: 1 } } },
+    },
+  };
+  const saved = await put(0, { ...initial(), ...mine }, [...old, "school"]);
+  assert.equal(saved.statusCode, 200, saved.body);
+  // The older app reads the record without the parts it does not know and sends the rest.
+  const less = {
+    ...initial("Old app"),
+    listen: { episodes: { "work-1": episode } },
+  };
+  const after = await put(1, less, old);
+  assert.equal(after.statusCode, 200, after.body);
+  const kept = read(after).progress;
+  assert.equal(kept.name, "Old app");
+  assert.deepEqual(kept.listen, mine.listen);
+  assert.deepEqual(kept.evidence, mine.evidence);
+  // An app that knows the series may remove them.
+  const removed = await put(2, less, [...old, "school"]);
+  assert.deepEqual(read(removed).progress.listen, less.listen);
+});

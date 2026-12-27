@@ -231,7 +231,7 @@ describe("the map", () => {
       "还没听",
     ]);
     expect(city).toMatchObject({ heard: 0, next: "city-1" });
-    expect(mapNote(progress)).toBe("去过 1/9 个地方");
+    expect(mapNote(progress)).toBe("去过 1/10 个地方");
   });
 
   it("gives the badge for taking part, hints included, without calling it ability", () => {

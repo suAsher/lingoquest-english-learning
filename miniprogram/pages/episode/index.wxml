@@ -55,7 +55,7 @@
         <button wx:if="{{!bundled}}" class="link" bindtap="offlineEpisode">听内置首集</button>
       </view>
       <button class="btn ghost" wx:if="{{playing < 0 && resumeFrom > 0}}" bindtap="restart">从头听</button>
-      <button class="btn ghost" wx:if="{{gentle && !review && !submitted && !plays && playing < 0 && !interrupted}}" bindtap="readInstead">听不懂？先看对话和中文</button>
+      <button class="btn ghost" wx:if="{{!review && !submitted && !plays && playing < 0 && !interrupted}}" bindtap="readInstead">听不懂？先看对话</button>
       <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" class="question">
         <view class="q">{{qi + 1}}. {{question.prompt}}</view>
         <view wx:for="{{question.options}}" wx:key="index" class="option {{item.state}} {{question.picked === item.index && !submitted ? 'picked' : ''}}" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick">{{item.text}}<text class="mark" wx:if="{{item.state || question.picked === item.index}}">{{item.state === 'right' ? (question.picked === item.index ? '答对了' : '正确答案') : item.state === 'wrong' ? '选错了' : '已选'}}</text></view>
@@ -105,6 +105,11 @@
           <button class="btn ghost" bindtap="replayNext">现在重练</button>
         </view>
         <view wx:if="{{scene}}" class="en">{{scene.model}}</view>
+        <view wx:if="{{report.teaser}}" class="notice">
+          <view class="muted">下一集开头</view>
+          <view>{{report.teaser.who}}：{{report.teaser.en}}</view>
+          <view class="muted">{{report.teaser.zh}}</view>
+        </view>
         <button wx:if="{{report.more}}" class="btn follow" bindtap="nextEpisode">
           <view>{{report.more.started ? report.more.action : '接着听'}} · {{report.more.story}}</view>
           <view class="subtitle">{{report.more.title}}</view>

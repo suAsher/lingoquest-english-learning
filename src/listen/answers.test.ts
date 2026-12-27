@@ -32,7 +32,7 @@ describe("listening questions", () => {
       ...Object.values(stories).flatMap((story) => story.episodes),
       ...Object.values(extras).flatMap((extra) => extra.checks),
     ].flatMap((part) => part.questions);
-    expect(questions).toHaveLength(312);
+    expect(questions).toHaveLength(340);
     for (const key of ["options", "optionsEn"] as const) {
       const longest = questions.filter((question) => {
         const lengths = (question[key] ?? []).map((option) => option.length);
@@ -292,7 +292,7 @@ describe("checkPattern", () => {
           }
         });
     }
-    expect(checked).toBe(990);
+    expect(checked).toBe(1080);
   });
   it("asks who acts when the learner hands the action to somebody else", () => {
     const tom = translate(

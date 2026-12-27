@@ -489,16 +489,3 @@
   color: var(--lq-muted);
   font-size: 14px;
 }
-.home-role {
-  margin: 0;
-  font-size: 14px;
-  color: var(--lq-muted);
-}
-.home-role select {
-  font: inherit;
-  padding: 6px 8px;
-  border: 1px solid var(--lq-line);
-  border-radius: 8px;
-  background: var(--lq-surface);
-  color: var(--lq-ink);
-}

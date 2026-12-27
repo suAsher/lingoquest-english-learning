@@ -1,0 +1,2319 @@
+{
+ "id": "school",
+ "titleZh": "高一这一年",
+ "titleEn": "One School Year",
+ "introZh": "16 岁的嘉去国外小镇当交换生，住进有一只贪吃小狗的寄宿家庭。从走错教室、选社团、小组作业，到球赛、演出和告别，跟着她过完高一这一年。",
+ "characters": [
+  {
+   "id": "jia",
+   "name": "Jia",
+   "roleZh": "主角，16 岁的中国交换生",
+   "voice": "Samantha"
+  },
+  {
+   "id": "ruby",
+   "name": "Ruby",
+   "roleZh": "热心又有点马虎的同学",
+   "voice": "Karen"
+  },
+  {
+   "id": "dev",
+   "name": "Dev",
+   "roleZh": "爱操心的同学，足球队员",
+   "voice": "Rishi"
+  },
+  {
+   "id": "carol",
+   "name": "Carol",
+   "roleZh": "寄宿家庭的主人，养了小狗“饼干”",
+   "voice": "Moira"
+  },
+  {
+   "id": "novak",
+   "name": "Ms. Novak",
+   "roleZh": "班主任，也负责戏剧社",
+   "voice": "Tessa"
+  }
+ ],
+ "episodes": [
+  {
+   "n": 1,
+   "titleZh": "走错教室",
+   "titleEn": "The Wrong Room",
+   "level": "L1",
+   "sceneZh": "开学第一天，嘉走进一间教室，想找个座位坐下。",
+   "sceneEn": "It is the first day of school. Jia walks into a classroom and looks for a seat.",
+   "lines": [
+    {
+     "who": "jia",
+     "en": "Hi. Is this seat free?",
+     "zh": "你好，这个座位有人吗？"
+    },
+    {
+     "who": "ruby",
+     "en": "Yes, sit down! I'm Ruby. Are you new?",
+     "zh": "没人，坐吧！我叫鲁比。你是新来的吗？"
+    },
+    {
+     "who": "jia",
+     "en": "Yes. I'm Jia. I'm from China.",
+     "zh": "是的。我叫嘉，从中国来。"
+    },
+    {
+     "who": "ruby",
+     "en": "Welcome, Jia! Where is your guitar?",
+     "zh": "欢迎你，嘉！你的吉他呢？"
+    },
+    {
+     "who": "jia",
+     "en": "My guitar? Do I need a guitar for maths?",
+     "zh": "我的吉他？上数学课要带吉他吗？"
+    },
+    {
+     "who": "ruby",
+     "en": "Maths? No, this is the music room!",
+     "zh": "数学？不是，这里是音乐教室！"
+    },
+    {
+     "who": "jia",
+     "en": "Oh no. My paper says Room 40.",
+     "zh": "糟了。我的单子上写的是40号教室。"
+    },
+    {
+     "who": "ruby",
+     "en": "This is Room 14. Room 40 is upstairs.",
+     "zh": "这里是14号。40号在楼上。"
+    },
+    {
+     "who": "jia",
+     "en": "I'm so sorry. I'm in the wrong room!",
+     "zh": "真对不起，我走错教室了！"
+    },
+    {
+     "who": "ruby",
+     "en": "Don't worry. I went to the wrong school once.",
+     "zh": "别担心。我有一次还走错了学校呢。"
+    },
+    {
+     "who": "jia",
+     "en": "Really? The wrong school?",
+     "zh": "真的？走错学校？"
+    },
+    {
+     "who": "ruby",
+     "en": "Yes! Go now. I'll tell you at lunch.",
+     "zh": "真的！你快去吧，午饭的时候告诉你。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "嘉本来要上什么课？",
+     "options": [
+      "音乐课",
+      "数学课",
+      "英语课"
+     ],
+     "promptEn": "Which class is Jia looking for?",
+     "optionsEn": [
+      "Music",
+      "Maths",
+      "English"
+     ],
+     "answer": 1,
+     "whyZh": "嘉问 \"Do I need a guitar for maths?\"，她要上的是数学课。"
+    },
+    {
+     "promptZh": "嘉要去的教室在哪里？",
+     "options": [
+      "就在隔壁",
+      "在另一栋楼里",
+      "在楼上"
+     ],
+     "promptEn": "Where is the room that Jia needs?",
+     "optionsEn": [
+      "Next door",
+      "In another building",
+      "Upstairs"
+     ],
+     "answer": 2,
+     "whyZh": "鲁比说 \"Room 40 is upstairs.\"，在楼上。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "Welcome",
+      "guitar"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "sorry",
+      "wrong"
+     ]
+    },
+    {
+     "line": 11,
+     "blanks": [
+      "tell",
+      "lunch"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Do I need a … for …?",
+     "zh": "问做某件事要不要准备某样东西。",
+     "examples": [
+      {
+       "en": "Do I need a ticket for the show?",
+       "zh": "看演出需要票吗？"
+      },
+      {
+       "en": "Do I need a coat for the trip?",
+       "zh": "这次出门需要带外套吗？"
+      },
+      {
+       "en": "Do I need a card for the library?",
+       "zh": "去图书馆需要办卡吗？"
+      }
+     ]
+    },
+    {
+     "en": "I'm in the wrong …",
+     "zh": "发现自己走错、坐错或排错地方时说。",
+     "examples": [
+      {
+       "en": "I'm in the wrong line.",
+       "zh": "我排错队了。"
+      },
+      {
+       "en": "I'm in the wrong seat.",
+       "zh": "我坐错位子了。"
+      },
+      {
+       "en": "I'm in the wrong building.",
+       "zh": "我走错楼了。"
+      }
+     ]
+    },
+    {
+     "en": "I'll tell you …",
+     "zh": "答应过一会儿或以后告诉对方。",
+     "examples": [
+      {
+       "en": "I'll tell you tomorrow.",
+       "zh": "我明天告诉你。"
+      },
+      {
+       "en": "I'll tell you after class.",
+       "zh": "下课后我告诉你。"
+      },
+      {
+       "en": "I'll tell you the answer later.",
+       "zh": "我晚点告诉你答案。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "free",
+     "zh": "空着的，没人用的"
+    },
+    {
+     "term": "guitar",
+     "zh": "吉他"
+    },
+    {
+     "term": "maths",
+     "zh": "数学"
+    },
+    {
+     "term": "upstairs",
+     "zh": "在楼上"
+    },
+    {
+     "term": "wrong",
+     "zh": "错误的"
+    },
+    {
+     "term": "once",
+     "zh": "有一次"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titleZh": "选社团",
+   "titleEn": "Choosing a Club",
+   "level": "L1",
+   "sceneZh": "午饭时，鲁比拿来一张社团名单，德夫也坐了过来。",
+   "sceneEn": "At lunch, Ruby has a list of school clubs, and Dev sits down with them.",
+   "lines": [
+    {
+     "who": "jia",
+     "en": "So, Ruby, how did you go to the wrong school?",
+     "zh": "对了鲁比，你是怎么走错学校的？"
+    },
+    {
+     "who": "ruby",
+     "en": "I was tired. I followed my brother onto his bus!",
+     "zh": "我太困了，跟着我哥上了他的校车！"
+    },
+    {
+     "who": "jia",
+     "en": "Ha! So I'm not the only one.",
+     "zh": "哈！看来不只我一个人会走错。"
+    },
+    {
+     "who": "ruby",
+     "en": "You need a club, Jia. Look at this list.",
+     "zh": "嘉，你得选个社团。看看这张名单。"
+    },
+    {
+     "who": "jia",
+     "en": "Chess, football, drama, cooking. It's hard to choose.",
+     "zh": "国际象棋、足球、戏剧、烹饪。好难选啊。"
+    },
+    {
+     "who": "ruby",
+     "en": "What do you like doing?",
+     "zh": "你喜欢做什么？"
+    },
+    {
+     "who": "jia",
+     "en": "I like cooking, but the cooking club is full.",
+     "zh": "我喜欢做饭，可是烹饪社满员了。"
+    },
+    {
+     "who": "dev",
+     "en": "Try drama. We need help with the school show.",
+     "zh": "试试戏剧社吧。学校演出正缺人帮忙。"
+    },
+    {
+     "who": "jia",
+     "en": "But my English is slow. I can't act.",
+     "zh": "可是我英语说得慢，演不了戏。"
+    },
+    {
+     "who": "dev",
+     "en": "You don't have to act. You can paint the trees.",
+     "zh": "不用你上台演，你可以画布景里的树。"
+    },
+    {
+     "who": "jia",
+     "en": "Trees? I can do that! When is it?",
+     "zh": "画树？这个我会！什么时候活动？"
+    },
+    {
+     "who": "dev",
+     "en": "On Tuesdays. But be careful. Ms. Novak has big plans.",
+     "zh": "每周二。不过你要小心，诺瓦克老师的计划可大着呢。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "嘉为什么没有选烹饪社？",
+     "options": [
+      "烹饪社已经满员了",
+      "活动时间不合适",
+      "她做饭做得不好"
+     ],
+     "promptEn": "Why doesn't Jia join the cooking club?",
+     "optionsEn": [
+      "The club is full",
+      "It is on the wrong day",
+      "She can't cook very well"
+     ],
+     "answer": 0,
+     "whyZh": "嘉说 \"the cooking club is full\"，烹饪社满员了。"
+    },
+    {
+     "promptZh": "德夫建议嘉在戏剧社做什么？",
+     "options": [
+      "教大家说中文",
+      "画树",
+      "上台当演员"
+     ],
+     "promptEn": "What does Dev say Jia can do in the drama club?",
+     "optionsEn": [
+      "Teach people Chinese",
+      "Paint trees",
+      "Act in the show"
+     ],
+     "answer": 1,
+     "whyZh": "德夫说 \"You can paint the trees.\"，让她画树。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "club",
+      "list"
+     ]
+    },
+    {
+     "line": 6,
+     "blanks": [
+      "club",
+      "full"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "act",
+      "paint"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "It's hard to …",
+     "zh": "说某件事不容易做。",
+     "examples": [
+      {
+       "en": "It's hard to say no.",
+       "zh": "拒绝别人很难。"
+      },
+      {
+       "en": "It's hard to get up early.",
+       "zh": "早起很难。"
+      },
+      {
+       "en": "It's hard to hear you.",
+       "zh": "我很难听清你说话。"
+      }
+     ]
+    },
+    {
+     "en": "I like …, but …",
+     "zh": "先说喜欢，再说有什么问题。",
+     "examples": [
+      {
+       "en": "I like this shirt, but it's too small.",
+       "zh": "我喜欢这件衬衫，但是太小了。"
+      },
+      {
+       "en": "I like the sea, but I can't swim.",
+       "zh": "我喜欢大海，但我不会游泳。"
+      },
+      {
+       "en": "I like this song, but it's very long.",
+       "zh": "我喜欢这首歌，不过它很长。"
+      }
+     ]
+    },
+    {
+     "en": "You don't have to …",
+     "zh": "告诉对方不必做某事。",
+     "examples": [
+      {
+       "en": "You don't have to wait for me.",
+       "zh": "你不用等我。"
+      },
+      {
+       "en": "You don't have to pay today.",
+       "zh": "你不用今天付钱。"
+      },
+      {
+       "en": "You don't have to finish it.",
+       "zh": "你不用全部做完。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "follow",
+     "zh": "跟着"
+    },
+    {
+     "term": "club",
+     "zh": "社团"
+    },
+    {
+     "term": "chess",
+     "zh": "国际象棋"
+    },
+    {
+     "term": "drama",
+     "zh": "戏剧"
+    },
+    {
+     "term": "show",
+     "zh": "演出"
+    },
+    {
+     "term": "act",
+     "zh": "表演"
+    },
+    {
+     "term": "careful",
+     "zh": "小心的"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titleZh": "小组作业",
+   "titleEn": "The Group Project",
+   "level": "L1",
+   "sceneZh": "嘉、德夫和鲁比一起做了一座小桥，今天要带到课上展示。",
+   "sceneEn": "Jia, Dev and Ruby made a small bridge together. Today they must show it in class.",
+   "lines": [
+    {
+     "who": "dev",
+     "en": "Jia, where is our bridge? Class starts in ten minutes.",
+     "zh": "嘉，我们的桥呢？还有十分钟就上课了。"
+    },
+    {
+     "who": "jia",
+     "en": "I have good news and bad news.",
+     "zh": "我有一个好消息和一个坏消息。"
+    },
+    {
+     "who": "dev",
+     "en": "Oh no. What's the bad news?",
+     "zh": "不会吧。坏消息是什么？"
+    },
+    {
+     "who": "jia",
+     "en": "Well, we made the bridge from pasta.",
+     "zh": "嗯，我们的桥是用意大利面做的。"
+    },
+    {
+     "who": "ruby",
+     "en": "Yes, and it was beautiful!",
+     "zh": "对呀，做得可漂亮了！"
+    },
+    {
+     "who": "jia",
+     "en": "And Carol has a dog. His name is Biscuit.",
+     "zh": "而卡罗尔家有只狗，名叫“饼干”。"
+    },
+    {
+     "who": "ruby",
+     "en": "No! Did he eat our bridge?",
+     "zh": "不会吧！它把我们的桥吃了？"
+    },
+    {
+     "who": "jia",
+     "en": "Only half. The good news is, Biscuit is fine.",
+     "zh": "只吃了一半。好消息是，“饼干”没事。"
+    },
+    {
+     "who": "dev",
+     "en": "That's not funny! What do we do now?",
+     "zh": "这可不好笑！现在怎么办？"
+    },
+    {
+     "who": "jia",
+     "en": "I brought more pasta and some tape. We can fix it.",
+     "zh": "我又带了些意大利面，还有胶带。我们能修好。"
+    },
+    {
+     "who": "ruby",
+     "en": "In ten minutes? Quick, give me the tape!",
+     "zh": "十分钟修好？快，把胶带给我！"
+    },
+    {
+     "who": "dev",
+     "en": "Shh! Ms. Novak is coming. Hide it under the desk!",
+     "zh": "嘘！诺瓦克老师来了。快藏到桌子底下！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "那座桥出了什么事？",
+     "options": [
+      "在公交车上摔坏了",
+      "嘉把它忘在家里了",
+      "被狗吃掉了一半"
+     ],
+     "promptEn": "What happened to the bridge?",
+     "optionsEn": [
+      "It broke on the bus",
+      "Jia left it at home",
+      "A dog ate half of it"
+     ],
+     "answer": 2,
+     "whyZh": "鲁比问狗是不是吃了桥，嘉说 \"Only half.\"，吃掉了一半。"
+    },
+    {
+     "promptZh": "嘉带来了什么修桥？",
+     "options": [
+      "意大利面和胶带",
+      "木头和胶水",
+      "纸和绳子"
+     ],
+     "promptEn": "What did Jia bring to fix the bridge?",
+     "optionsEn": [
+      "Pasta and tape",
+      "Wood and glue",
+      "Paper and string"
+     ],
+     "answer": 0,
+     "whyZh": "嘉说 \"I brought more pasta and some tape.\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "good",
+      "bad"
+     ]
+    },
+    {
+     "line": 3,
+     "blanks": [
+      "bridge",
+      "pasta"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "brought",
+      "fix"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "… starts in …",
+     "zh": "说还有多久开始。",
+     "examples": [
+      {
+       "en": "The film starts in five minutes.",
+       "zh": "电影五分钟后开始。"
+      },
+      {
+       "en": "The lesson starts in half an hour.",
+       "zh": "课半小时后开始。"
+      },
+      {
+       "en": "The game starts in two hours.",
+       "zh": "比赛两小时后开始。"
+      }
+     ]
+    },
+    {
+     "en": "I brought …",
+     "zh": "说自己带来了什么。",
+     "examples": [
+      {
+       "en": "I brought some water.",
+       "zh": "我带了些水。"
+      },
+      {
+       "en": "I brought my camera.",
+       "zh": "我带了相机。"
+      },
+      {
+       "en": "I brought a cake for you.",
+       "zh": "我给你带了一个蛋糕。"
+      }
+     ]
+    },
+    {
+     "en": "The good news is, …",
+     "zh": "事情不太顺利时，说出好的一面。",
+     "examples": [
+      {
+       "en": "The good news is, we have time.",
+       "zh": "好消息是，我们还有时间。"
+      },
+      {
+       "en": "The good news is, the shop is open.",
+       "zh": "好消息是，商店还开着。"
+      },
+      {
+       "en": "The good news is, it's free.",
+       "zh": "好消息是，这个不要钱。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "bridge",
+     "zh": "桥"
+    },
+    {
+     "term": "pasta",
+     "zh": "意大利面"
+    },
+    {
+     "term": "news",
+     "zh": "消息"
+    },
+    {
+     "term": "half",
+     "zh": "一半"
+    },
+    {
+     "term": "tape",
+     "zh": "胶带"
+    },
+    {
+     "term": "fix",
+     "zh": "修好"
+    },
+    {
+     "term": "hide",
+     "zh": "藏起来"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titleZh": "手机规定",
+   "titleEn": "The Phone Rule",
+   "level": "L1",
+   "sceneZh": "晚饭时，寄宿家庭的卡罗尔拿出一个盒子，说了一条新规定。",
+   "sceneEn": "At dinner, Carol, Jia's host, puts a box on the table and tells Jia about a new rule.",
+   "lines": [
+    {
+     "who": "carol",
+     "en": "Dinner's ready! How was the bridge, Jia?",
+     "zh": "吃饭啦！嘉，那座桥怎么样？"
+    },
+    {
+     "who": "jia",
+     "en": "It held six books! Then it fell on Ms. Novak's foot.",
+     "zh": "它撑住了六本书！然后掉下来砸到了诺瓦克老师的脚。"
+    },
+    {
+     "who": "carol",
+     "en": "Oh dear! Is she okay?",
+     "zh": "哎呀！她没事吧？"
+    },
+    {
+     "who": "jia",
+     "en": "Yes, she laughed. Now she wants to meet Biscuit.",
+     "zh": "没事，她还笑了。现在她想见见“饼干”。"
+    },
+    {
+     "who": "carol",
+     "en": "Good! One new rule. Phones go in this box at nine.",
+     "zh": "那就好！对了，有条新规定：九点手机放进这个盒子。"
+    },
+    {
+     "who": "jia",
+     "en": "At nine? But my mum calls me at ten.",
+     "zh": "九点？可是我妈妈十点给我打电话。"
+    },
+    {
+     "who": "carol",
+     "en": "Ten at night? That's very late.",
+     "zh": "晚上十点？那很晚了。"
+    },
+    {
+     "who": "jia",
+     "en": "It's morning in China then. She calls before work.",
+     "zh": "那时候中国是早上，她上班前打给我。"
+    },
+    {
+     "who": "carol",
+     "en": "I see. You can have ten minutes, in the kitchen.",
+     "zh": "明白了。那你可以在厨房打十分钟。"
+    },
+    {
+     "who": "jia",
+     "en": "Thanks! Does your phone go in, too?",
+     "zh": "谢谢！你的手机也要放进去吗？"
+    },
+    {
+     "who": "carol",
+     "en": "Of course! Wait. Where is my phone?",
+     "zh": "当然！等等，我的手机呢？"
+    },
+    {
+     "who": "jia",
+     "en": "I can hear it. Carol, why is Biscuit ringing?",
+     "zh": "我听见铃声了。卡罗尔，“饼干”身上怎么在响？"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "手机几点要放进盒子？",
+     "options": [
+      "九点",
+      "十点",
+      "六点"
+     ],
+     "promptEn": "What time do phones go in the box?",
+     "optionsEn": [
+      "Nine",
+      "Ten",
+      "Six"
+     ],
+     "answer": 0,
+     "whyZh": "卡罗尔说 \"Phones go in this box at nine.\"。"
+    },
+    {
+     "promptZh": "嘉的妈妈为什么那么晚打来？",
+     "options": [
+      "她晚上才下班",
+      "她想看看嘉睡了没有",
+      "那时中国是早上"
+     ],
+     "promptEn": "Why does Jia's mum call so late?",
+     "optionsEn": [
+      "She finishes work at night",
+      "She wants to see if Jia is in bed",
+      "It is morning in China"
+     ],
+     "answer": 2,
+     "whyZh": "嘉说 \"It's morning in China then.\"，妈妈上班前打给她。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 4,
+     "blanks": [
+      "rule",
+      "box"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "morning",
+      "before"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "minutes",
+      "kitchen"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "How was …?",
+     "zh": "问对方某件事情况怎么样。",
+     "examples": [
+      {
+       "en": "How was your day?",
+       "zh": "你今天过得怎么样？"
+      },
+      {
+       "en": "How was the film?",
+       "zh": "电影怎么样？"
+      },
+      {
+       "en": "How was your trip?",
+       "zh": "你的旅行怎么样？"
+      }
+     ]
+    },
+    {
+     "en": "… go in …",
+     "zh": "说东西该放在哪里。",
+     "examples": [
+      {
+       "en": "The cups go in this cupboard.",
+       "zh": "杯子放在这个柜子里。"
+      },
+      {
+       "en": "Wet shoes go in this box.",
+       "zh": "湿鞋子放在这个盒子里。"
+      },
+      {
+       "en": "The books go in my bag.",
+       "zh": "这些书放进我的包里。"
+      }
+     ]
+    },
+    {
+     "en": "You can have …",
+     "zh": "同意给对方某样东西或一些时间。",
+     "examples": [
+      {
+       "en": "You can have my seat.",
+       "zh": "你可以坐我的位子。"
+      },
+      {
+       "en": "You can have the last piece.",
+       "zh": "最后一块给你吃。"
+      },
+      {
+       "en": "You can have ten more minutes.",
+       "zh": "再给你十分钟。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "hold",
+     "zh": "承受住，撑住"
+    },
+    {
+     "term": "fall",
+     "zh": "掉下"
+    },
+    {
+     "term": "foot",
+     "zh": "脚"
+    },
+    {
+     "term": "rule",
+     "zh": "规定"
+    },
+    {
+     "term": "late",
+     "zh": "晚的"
+    },
+    {
+     "term": "kitchen",
+     "zh": "厨房"
+    },
+    {
+     "term": "ring",
+     "zh": "（电话）响"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titleZh": "想家的晚上",
+   "titleEn": "Missing Home",
+   "level": "L2",
+   "sceneZh": "手机找到了。卡罗尔发现嘉今晚不太对劲，就坐下来陪她聊天。",
+   "sceneEn": "The phone is found. Carol sees that Jia is not her usual self tonight and sits down to talk.",
+   "lines": [
+    {
+     "who": "carol",
+     "en": "There it is! Biscuit was sleeping on my phone.",
+     "zh": "在这儿呢！“饼干”睡在我的手机上了。"
+    },
+    {
+     "who": "jia",
+     "en": "At least he didn't eat it this time.",
+     "zh": "至少这次他没把它吃掉。"
+    },
+    {
+     "who": "carol",
+     "en": "True. But you've hardly eaten, either. Is something wrong?",
+     "zh": "也是。不过你也几乎没吃东西。怎么了？"
+    },
+    {
+     "who": "jia",
+     "en": "I'm fine. Well, not really. It's my grandma's birthday today.",
+     "zh": "我没事。嗯，其实不太好。今天是我奶奶的生日。"
+    },
+    {
+     "who": "carol",
+     "en": "Ah, I see. Did you get to talk to her?",
+     "zh": "哦，原来是这样。你跟她说上话了吗？"
+    },
+    {
+     "who": "jia",
+     "en": "Yes, at lunchtime. Everyone was eating her noodles. They even kept a chair for me.",
+     "zh": "说上了，午饭的时候。大家都在吃她做的面条，还给我留了一把椅子。"
+    },
+    {
+     "who": "carol",
+     "en": "That must be hard. When I first moved here, I cried in a supermarket.",
+     "zh": "那一定很难受。我刚搬来的时候，还在超市里哭过。"
+    },
+    {
+     "who": "jia",
+     "en": "In a supermarket? Why?",
+     "zh": "在超市里？为什么？"
+    },
+    {
+     "who": "carol",
+     "en": "They didn't have my favourite tea. But it wasn't really about the tea.",
+     "zh": "他们没有我最喜欢的茶。不过其实不是因为茶。"
+    },
+    {
+     "who": "jia",
+     "en": "I know. For me, it isn't really about the noodles.",
+     "zh": "我懂。对我来说，也不是因为面条。"
+    },
+    {
+     "who": "carol",
+     "en": "What helped me was cooking food from home. Could you teach me to make those noodles?",
+     "zh": "后来帮到我的，是做家乡菜。你能教我做那种面条吗？"
+    },
+    {
+     "who": "jia",
+     "en": "I only know half the recipe, but I can ask Grandma tomorrow.",
+     "zh": "我只知道一半做法，不过明天可以问奶奶。"
+    },
+    {
+     "who": "carol",
+     "en": "Perfect. We'll cook on Sunday, and you can invite your friends.",
+     "zh": "太好了。我们周日做，你可以请朋友来。"
+    },
+    {
+     "who": "jia",
+     "en": "I'd love that. Thanks, Carol. I feel a bit better already.",
+     "zh": "太好了。谢谢你，卡罗尔。我已经感觉好一点了。"
+    },
+    {
+     "who": "carol",
+     "en": "Good. Oh, you've got a message. Is it your mum?",
+     "zh": "那就好。哦，你有条消息。是你妈妈吗？"
+    },
+    {
+     "who": "jia",
+     "en": "No, it's Dev. He just says, \"Can you run fast?\"",
+     "zh": "不是，是德夫。他只写了一句：“你跑得快吗？”"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "嘉今晚为什么没胃口？",
+     "options": [
+      "妈妈没有给她打电话",
+      "她在学校吃得太饱了",
+      "奶奶今天过生日，她不在家"
+     ],
+     "promptEn": "Why isn't Jia eating much tonight?",
+     "optionsEn": [
+      "Her mum didn't call her today",
+      "She ate too much at school",
+      "She is missing Grandma's birthday"
+     ],
+     "answer": 2,
+     "whyZh": "嘉说 \"It's my grandma's birthday today.\"，家人都在一起，只有她不在。"
+    },
+    {
+     "promptZh": "卡罗尔提议周日做什么？",
+     "options": [
+      "去超市买她最喜欢的茶",
+      "一起做面条",
+      "给嘉的奶奶打电话"
+     ],
+     "promptEn": "What does Carol want to do on Sunday?",
+     "optionsEn": [
+      "Buy her favourite tea at the supermarket",
+      "Make noodles together",
+      "Call Jia's grandma"
+     ],
+     "answer": 1,
+     "whyZh": "卡罗尔想学做面条，又说 \"We'll cook on Sunday\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 3,
+     "blanks": [
+      "really",
+      "birthday",
+      "today"
+     ]
+    },
+    {
+     "line": 8,
+     "blanks": [
+      "favourite",
+      "really",
+      "about"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "cook",
+      "Sunday",
+      "invite"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "You've hardly …",
+     "zh": "说对方几乎没做某事，常带着关心。",
+     "examples": [
+      {
+       "en": "You've hardly slept this week.",
+       "zh": "你这周几乎没怎么睡。"
+      },
+      {
+       "en": "You've hardly said a word today.",
+       "zh": "你今天几乎没说话。"
+      },
+      {
+       "en": "You've hardly used your new bike.",
+       "zh": "你的新自行车几乎没怎么骑。"
+      }
+     ]
+    },
+    {
+     "en": "That must be …",
+     "zh": "听了对方的事，猜想那是什么感受。",
+     "examples": [
+      {
+       "en": "That must be hard for you.",
+       "zh": "那对你来说一定很不容易。"
+      },
+      {
+       "en": "That must be really exciting.",
+       "zh": "那一定很让人兴奋。"
+      },
+      {
+       "en": "That must be so annoying.",
+       "zh": "那一定很烦人。"
+      }
+     ]
+    },
+    {
+     "en": "What helped me was …",
+     "zh": "分享对自己有用的办法。",
+     "examples": [
+      {
+       "en": "What helped me was a good night's sleep.",
+       "zh": "对我有用的是好好睡一觉。"
+      },
+      {
+       "en": "What helped me was talking to a friend.",
+       "zh": "对我有用的是跟朋友聊聊。"
+      },
+      {
+       "en": "What helped me was writing everything down.",
+       "zh": "对我有用的是把事情都写下来。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "hardly",
+     "zh": "几乎不"
+    },
+    {
+     "term": "either",
+     "zh": "也（不）"
+    },
+    {
+     "term": "get to",
+     "zh": "有机会（做）"
+    },
+    {
+     "term": "noodles",
+     "zh": "面条"
+    },
+    {
+     "term": "favourite",
+     "zh": "最喜欢的"
+    },
+    {
+     "term": "recipe",
+     "zh": "食谱，做法"
+    },
+    {
+     "term": "invite",
+     "zh": "邀请"
+    },
+    {
+     "term": "message",
+     "zh": "消息"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titleZh": "你跑得快吗？",
+   "titleEn": "Can You Run Fast?",
+   "level": "L2",
+   "sceneZh": "周六上午，嘉来到学校球场，德夫和鲁比的球队正在做准备。你会先听到赛前的对话，再听到最后一分钟。",
+   "sceneEn": "It is Saturday morning. Jia arrives at the school field, where Dev and Ruby's team is getting ready. You will hear them before the match, then in its last minute.",
+   "lines": [
+    {
+     "who": "dev",
+     "en": "You came! We're one player short, and the match starts in five minutes.",
+     "zh": "你来了！我们缺一个人，还有五分钟就开赛了。"
+    },
+    {
+     "who": "jia",
+     "en": "Dev, I can run, but I've never played football in my life.",
+     "zh": "德夫，跑步我行，可我这辈子从没踢过足球。"
+    },
+    {
+     "who": "dev",
+     "en": "That's fine. Just stay near their goal and look dangerous.",
+     "zh": "没关系。你就待在对方球门附近，装得厉害点。"
+    },
+    {
+     "who": "jia",
+     "en": "Dangerous? I'm wearing Carol's boots. They're two sizes too big!",
+     "zh": "厉害？我穿的是卡罗尔的球鞋，大了两码！"
+    },
+    {
+     "who": "ruby",
+     "en": "Here, take my extra socks. Now come on, they're waiting for us!",
+     "zh": "给，穿上我多带的袜子。快来，人家等着呢！"
+    },
+    {
+     "who": "dev",
+     "en": "It's the last minute, and it's still one all. Jia, turn around!",
+     "zh": "最后一分钟了，还是一比一。嘉，转过来！"
+    },
+    {
+     "who": "jia",
+     "en": "Why? What's happening? Ow! My back!",
+     "zh": "怎么了？出什么事了？哎哟！我的背！"
+    },
+    {
+     "who": "ruby",
+     "en": "It's in! The ball hit your back and went in! We did it!",
+     "zh": "进了！球打在你背上弹进去了！我们成功了！"
+    },
+    {
+     "who": "jia",
+     "en": "Wait, I scored? I didn't even see the ball!",
+     "zh": "等等，我进球了？我连球都没看见！"
+    },
+    {
+     "who": "dev",
+     "en": "That's the best goal I've ever seen! The other team wants your name.",
+     "zh": "这是我见过最棒的进球！对方球队在打听你的名字呢。"
+    },
+    {
+     "who": "jia",
+     "en": "Tell them I've retired. My football days are over.",
+     "zh": "告诉他们我退役了，我的足球生涯到此为止。"
+    },
+    {
+     "who": "dev",
+     "en": "Fine, but you're still making noodles for us tomorrow, aren't you?",
+     "zh": "行，不过你明天还是会给我们做面条的，对吧？"
+    },
+    {
+     "who": "jia",
+     "en": "Of course. Grandma sent me the whole recipe. Ruby, you're coming, aren't you?",
+     "zh": "当然，奶奶把整个做法都发给我了。鲁比，你会来的吧？"
+    },
+    {
+     "who": "ruby",
+     "en": "Tomorrow? Um, sorry, I can't. I've got to go. Bye!",
+     "zh": "明天？呃，抱歉，我来不了。我得走了，再见！"
+    },
+    {
+     "who": "jia",
+     "en": "That was strange. Dev, did I say something wrong?",
+     "zh": "真奇怪。德夫，我是不是说错什么了？"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "德夫为什么叫嘉来球场？",
+     "options": [
+      "球队少一名球员",
+      "他想让嘉给大家拍照",
+      "嘉以前踢过足球"
+     ],
+     "promptEn": "Why does Dev need Jia at the match?",
+     "optionsEn": [
+      "They need one more player",
+      "He wants her to take photos of the team",
+      "She has played football before"
+     ],
+     "answer": 0,
+     "whyZh": "德夫说 \"We're one player short\"，球队缺一个人。"
+    },
+    {
+     "promptZh": "最后那个球是怎么进的？",
+     "options": [
+      "嘉用脚踢进去的",
+      "鲁比用头顶进去的",
+      "球碰到嘉的背弹进去的"
+     ],
+     "promptEn": "How did the last goal go in?",
+     "optionsEn": [
+      "Jia kicked it in",
+      "Ruby headed it in",
+      "It hit Jia's back"
+     ],
+     "answer": 2,
+     "whyZh": "鲁比说 \"The ball hit your back and went in!\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "player",
+      "match",
+      "minutes"
+     ]
+    },
+    {
+     "line": 7,
+     "blanks": [
+      "ball",
+      "hit",
+      "back"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "sent",
+      "whole",
+      "recipe"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I've never … in my life.",
+     "zh": "强调自己从来没做过某事。",
+     "examples": [
+      {
+       "en": "I've never skied in my life.",
+       "zh": "我这辈子从没滑过雪。"
+      },
+      {
+       "en": "I've never seen so much snow in my life.",
+       "zh": "我这辈子从没见过这么多雪。"
+      },
+      {
+       "en": "I've never been so hungry in my life.",
+       "zh": "我这辈子从没这么饿过。"
+      }
+     ]
+    },
+    {
+     "en": "That's the best … I've ever …",
+     "zh": "说这是自己经历过的最棒的。",
+     "examples": [
+      {
+       "en": "That's the best pizza I've ever eaten.",
+       "zh": "这是我吃过最好吃的比萨。"
+      },
+      {
+       "en": "That's the best book I've ever read.",
+       "zh": "这是我读过最好的书。"
+      },
+      {
+       "en": "That's the best joke I've ever heard.",
+       "zh": "这是我听过最好笑的笑话。"
+      }
+     ]
+    },
+    {
+     "en": "You're …, aren't you?",
+     "zh": "说出自己的猜测，请对方确认。",
+     "examples": [
+      {
+       "en": "You're coming with us, aren't you?",
+       "zh": "你跟我们一起去，对吧？"
+      },
+      {
+       "en": "You're from Canada, aren't you?",
+       "zh": "你是加拿大人，对吧？"
+      },
+      {
+       "en": "You're a bit cold, aren't you?",
+       "zh": "你有点冷，是不是？"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "match",
+     "zh": "比赛"
+    },
+    {
+     "term": "goal",
+     "zh": "球门；进球"
+    },
+    {
+     "term": "boots",
+     "zh": "球鞋"
+    },
+    {
+     "term": "size",
+     "zh": "尺码"
+    },
+    {
+     "term": "one player short",
+     "zh": "少一名球员"
+    },
+    {
+     "term": "one all",
+     "zh": "一比一平"
+    },
+    {
+     "term": "score",
+     "zh": "进球，得分"
+    },
+    {
+     "term": "retire",
+     "zh": "退役"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titleZh": "别告诉嘉",
+   "titleEn": "Don't Tell Jia",
+   "level": "L2",
+   "sceneZh": "几天后的课间，嘉在走廊里拦住德夫，想问清楚一件事。",
+   "sceneEn": "A few days later, Jia stops Dev in the corridor between classes. She wants to ask him something.",
+   "lines": [
+    {
+     "who": "jia",
+     "en": "Dev, can I ask you something? Is Ruby angry with me?",
+     "zh": "德夫，能问你件事吗？鲁比是不是生我的气了？"
+    },
+    {
+     "who": "dev",
+     "en": "Angry? No! Why would you think that?",
+     "zh": "生气？没有啊！你怎么会这么想？"
+    },
+    {
+     "who": "jia",
+     "en": "She missed the noodles, and she hasn't answered my messages since Sunday.",
+     "zh": "她没来吃面条，而且从周日起就没回过我的消息。"
+    },
+    {
+     "who": "dev",
+     "en": "Maybe she's just busy.",
+     "zh": "可能她只是太忙了。"
+    },
+    {
+     "who": "jia",
+     "en": "Then why did I hear her say, \"Don't tell Jia\"?",
+     "zh": "那我怎么听见她说“别告诉嘉”？"
+    },
+    {
+     "who": "dev",
+     "en": "Ah. You heard that. I promised not to say anything. Ruby, help!",
+     "zh": "啊，你听到了。我答应过什么都不说的。鲁比，救命！"
+    },
+    {
+     "who": "ruby",
+     "en": "Okay, okay. Jia, you know the big tree you painted for drama club?",
+     "zh": "好吧好吧。嘉，你给戏剧社画的那棵大树，记得吧？"
+    },
+    {
+     "who": "jia",
+     "en": "Of course. It took me three weeks.",
+     "zh": "当然，我画了三个星期呢。"
+    },
+    {
+     "who": "ruby",
+     "en": "Well, I spilled hot chocolate all over it.",
+     "zh": "嗯，我把热巧克力全洒在上面了。"
+    },
+    {
+     "who": "jia",
+     "en": "Oh, Ruby. Why didn't you just tell me?",
+     "zh": "哎呀，鲁比。你怎么不直接告诉我呢？"
+    },
+    {
+     "who": "ruby",
+     "en": "I was too embarrassed to say it. I spent all Sunday painting it again in our garage.",
+     "zh": "我太不好意思说了。周日我一整天都在我家车库里重新画它。"
+    },
+    {
+     "who": "jia",
+     "en": "So that's where you were! I thought you didn't want to be friends any more.",
+     "zh": "原来你在那儿！我还以为你不想跟我做朋友了。"
+    },
+    {
+     "who": "ruby",
+     "en": "What? Never! I'm really sorry. I should have told you.",
+     "zh": "什么？绝对没有！真的对不起，我早该告诉你的。"
+    },
+    {
+     "who": "jia",
+     "en": "It's okay. Can I see it?",
+     "zh": "没事。我能看看吗？"
+    },
+    {
+     "who": "ruby",
+     "en": "You can, but it looks like a giant broccoli now.",
+     "zh": "可以，不过它现在看着像一棵巨大的西兰花。"
+    },
+    {
+     "who": "dev",
+     "en": "The funny thing is, Ms. Novak loves it. She says the tree needs a voice.",
+     "zh": "有意思的是，诺瓦克老师很喜欢。她说这棵树该开口说话。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "鲁比周日为什么没来吃面条？",
+     "options": [
+      "她在生嘉的气",
+      "她在家重新画那棵树",
+      "她有一场足球比赛"
+     ],
+     "promptEn": "Why didn't Ruby come for noodles on Sunday?",
+     "optionsEn": [
+      "She was angry with Jia",
+      "She was painting the tree again",
+      "She had to play in a football match"
+     ],
+     "answer": 1,
+     "whyZh": "鲁比说 \"I spent all Sunday painting it again in our garage.\"。"
+    },
+    {
+     "promptZh": "那棵树现在看起来像什么？",
+     "options": [
+      "一棵巨大的西兰花",
+      "一把打开的绿色雨伞",
+      "一块巧克力蛋糕"
+     ],
+     "promptEn": "What does the tree look like now?",
+     "optionsEn": [
+      "A giant broccoli",
+      "A big green umbrella",
+      "A chocolate cake"
+     ],
+     "answer": 0,
+     "whyZh": "鲁比说 \"it looks like a giant broccoli now\"。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 2,
+     "blanks": [
+      "missed",
+      "messages",
+      "since"
+     ]
+    },
+    {
+     "line": 10,
+     "blanks": [
+      "embarrassed",
+      "Sunday",
+      "garage"
+     ]
+    },
+    {
+     "line": 11,
+     "blanks": [
+      "thought",
+      "want",
+      "friends"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "Why would you …?",
+     "zh": "对对方的想法或做法感到意外，问原因。",
+     "examples": [
+      {
+       "en": "Why would you say that?",
+       "zh": "你怎么会这么说？"
+      },
+      {
+       "en": "Why would you sell your bike?",
+       "zh": "你怎么会想卖掉自行车？"
+      },
+      {
+       "en": "Why would you go there alone?",
+       "zh": "你怎么会一个人去那儿？"
+      }
+     ]
+    },
+    {
+     "en": "I thought you …",
+     "zh": "说出自己原来的想法，事实往往不是这样。",
+     "examples": [
+      {
+       "en": "I thought you were at home.",
+       "zh": "我还以为你在家呢。"
+      },
+      {
+       "en": "I thought you liked cats.",
+       "zh": "我还以为你喜欢猫呢。"
+      },
+      {
+       "en": "I thought you knew about it.",
+       "zh": "我还以为你知道这件事。"
+      }
+     ]
+    },
+    {
+     "en": "I was too … to …",
+     "zh": "解释自己当时为什么没做到某事。",
+     "examples": [
+      {
+       "en": "I was too tired to cook.",
+       "zh": "我太累了，没力气做饭。"
+      },
+      {
+       "en": "I was too nervous to speak.",
+       "zh": "我紧张得说不出话。"
+      },
+      {
+       "en": "I was too busy to call you.",
+       "zh": "我太忙了，没顾上给你打电话。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "promise",
+     "zh": "答应"
+    },
+    {
+     "term": "spill",
+     "zh": "弄洒"
+    },
+    {
+     "term": "embarrassed",
+     "zh": "难为情的"
+    },
+    {
+     "term": "garage",
+     "zh": "车库"
+    },
+    {
+     "term": "any more",
+     "zh": "（不）再"
+    },
+    {
+     "term": "take",
+     "zh": "花费（时间）"
+    },
+    {
+     "term": "broccoli",
+     "zh": "西兰花"
+    },
+    {
+     "term": "miss",
+     "zh": "错过"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titleZh": "会说话的树",
+   "titleEn": "The Talking Tree",
+   "level": "L2",
+   "sceneZh": "转眼到了六月。周五晚上，学校演出马上开始。嘉演一棵树，德夫演一只小狐狸。",
+   "sceneEn": "It is June already. On Friday night, the school show is about to start. Jia plays a tree, and Dev plays a little fox.",
+   "lines": [
+    {
+     "who": "novak",
+     "en": "Five minutes, everyone! Jia, how does it feel to be a tree?",
+     "zh": "各位，还有五分钟！嘉，当一棵树感觉怎么样？"
+    },
+    {
+     "who": "jia",
+     "en": "Very hot, and I can't move my arms. But I know my line.",
+     "zh": "很热，胳膊也动不了。不过我的台词记住了。"
+    },
+    {
+     "who": "novak",
+     "en": "Wonderful. Say it nice and loud, so Carol can hear you at the back.",
+     "zh": "好极了。说得响亮一点，让坐在后排的卡罗尔也能听见。"
+    },
+    {
+     "who": "dev",
+     "en": "I feel sick. What if I forget my words?",
+     "zh": "我紧张得想吐。万一我忘词了怎么办？"
+    },
+    {
+     "who": "ruby",
+     "en": "You won't. You've practised them a hundred times.",
+     "zh": "不会的，你都练了上百遍了。"
+    },
+    {
+     "who": "dev",
+     "en": "I'm a little fox, far from home. I'm looking for, um. I'm looking for.",
+     "zh": "我是一只小狐狸，离家很远。我在找，呃，我在找……"
+    },
+    {
+     "who": "ruby",
+     "en": "Oh no, he's forgotten it! Jia, do something!",
+     "zh": "糟了，他忘词了！嘉，快想想办法！"
+    },
+    {
+     "who": "jia",
+     "en": "Little fox, are you looking for the way home?",
+     "zh": "小狐狸，你是在找回家的路吗？"
+    },
+    {
+     "who": "dev",
+     "en": "Yes! The way home! Thank you, clever tree! But which way is it?",
+     "zh": "对！回家的路！谢谢你，聪明的树！可是往哪边走呢？"
+    },
+    {
+     "who": "jia",
+     "en": "I'm a tree. I can't point. But it's behind you.",
+     "zh": "我是树，没法给你指。不过就在你身后。"
+    },
+    {
+     "who": "ruby",
+     "en": "Listen to that! They're all laughing. Even Ms. Novak!",
+     "zh": "你们听！全场都在笑，连诺瓦克老师都笑了！"
+    },
+    {
+     "who": "novak",
+     "en": "Well, Jia, half of that wasn't in the script.",
+     "zh": "嘉，刚才那段有一半可不在剧本里。"
+    },
+    {
+     "who": "jia",
+     "en": "I know. I'm so sorry, Ms. Novak.",
+     "zh": "我知道。真对不起，诺瓦克老师。"
+    },
+    {
+     "who": "novak",
+     "en": "Don't be. You saved the whole scene. Come and see me on Monday, after the results.",
+     "zh": "不用道歉，你救了整场戏。周一成绩出来以后，来找我一下。"
+    },
+    {
+     "who": "jia",
+     "en": "On Monday? Am I in trouble?",
+     "zh": "周一？我是惹麻烦了吗？"
+    },
+    {
+     "who": "novak",
+     "en": "No, but I do have a question for you.",
+     "zh": "没有，不过我确实有个问题要问你。"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "嘉说当一棵树有什么不舒服？",
+     "options": [
+      "又冷又看不见路",
+      "站得太久，脚很疼",
+      "很热，胳膊动不了"
+     ],
+     "promptEn": "What is hard about being a tree?",
+     "optionsEn": [
+      "It is cold and she can't see",
+      "Her feet hurt from standing",
+      "She is hot and can't move her arms"
+     ],
+     "answer": 2,
+     "whyZh": "嘉说 \"Very hot, and I can't move my arms.\"。"
+    },
+    {
+     "promptZh": "德夫忘词时，嘉是怎么帮他的？",
+     "options": [
+      "用一个问题提醒他",
+      "悄悄把剧本递给他",
+      "替他把整段台词说完"
+     ],
+     "promptEn": "How does Jia help when Dev forgets his words?",
+     "optionsEn": [
+      "She asks him a question",
+      "She passes him the script",
+      "She says all his lines for him"
+     ],
+     "answer": 0,
+     "whyZh": "嘉问 \"are you looking for the way home?\"，提醒了德夫。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 1,
+     "blanks": [
+      "move",
+      "arms",
+      "line"
+     ]
+    },
+    {
+     "line": 4,
+     "blanks": [
+      "practised",
+      "hundred",
+      "times"
+     ]
+    },
+    {
+     "line": 13,
+     "blanks": [
+      "saved",
+      "whole",
+      "Monday"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "What if …?",
+     "zh": "说出自己的担心：万一……怎么办？",
+     "examples": [
+      {
+       "en": "What if I miss the train?",
+       "zh": "万一我没赶上火车怎么办？"
+      },
+      {
+       "en": "What if it rains on Saturday?",
+       "zh": "万一周六下雨怎么办？"
+      },
+      {
+       "en": "What if they say no?",
+       "zh": "万一他们不同意怎么办？"
+      }
+     ]
+    },
+    {
+     "en": "I'm looking for …",
+     "zh": "说自己正在找什么。",
+     "examples": [
+      {
+       "en": "I'm looking for my glasses.",
+       "zh": "我在找我的眼镜。"
+      },
+      {
+       "en": "I'm looking for a birthday present.",
+       "zh": "我想找一份生日礼物。"
+      },
+      {
+       "en": "I'm looking for the music room.",
+       "zh": "我在找音乐教室。"
+      }
+     ]
+    },
+    {
+     "en": "Come and see me …",
+     "zh": "请对方在某个时候来找自己。",
+     "examples": [
+      {
+       "en": "Come and see me after lunch.",
+       "zh": "午饭后来找我。"
+      },
+      {
+       "en": "Come and see me before you leave.",
+       "zh": "你走之前来找我一下。"
+      },
+      {
+       "en": "Come and see me if you need help.",
+       "zh": "需要帮忙就来找我。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "line",
+     "zh": "台词"
+    },
+    {
+     "term": "feel sick",
+     "zh": "想吐，不舒服"
+    },
+    {
+     "term": "practise",
+     "zh": "练习"
+    },
+    {
+     "term": "clever",
+     "zh": "聪明的"
+    },
+    {
+     "term": "point",
+     "zh": "用手指"
+    },
+    {
+     "term": "script",
+     "zh": "剧本"
+    },
+    {
+     "term": "scene",
+     "zh": "（戏的）一场"
+    },
+    {
+     "term": "save",
+     "zh": "挽救"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "titleZh": "成绩出来了",
+   "titleEn": "The Results",
+   "level": "L2",
+   "sceneZh": "周一，三个朋友在走廊里拿到了成绩单，诺瓦克老师正好路过。",
+   "sceneEn": "It is Monday. The three friends have their results in the corridor, and Ms. Novak walks by.",
+   "lines": [
+    {
+     "who": "ruby",
+     "en": "I passed cooking! Even after the smoke alarm!",
+     "zh": "我烹饪课过了！连烟雾报警器都响了，居然还过了！"
+    },
+    {
+     "who": "dev",
+     "en": "Well done! My history is, well, history. Open yours, Jia!",
+     "zh": "恭喜！我的历史嘛，已经成为历史了。嘉，快打开你的！"
+    },
+    {
+     "who": "jia",
+     "en": "Okay, here goes. Science is fine. Maths is fine. English, oh.",
+     "zh": "好，我来看看。科学还行，数学还行。英语，哦。"
+    },
+    {
+     "who": "ruby",
+     "en": "What's wrong?",
+     "zh": "怎么了？"
+    },
+    {
+     "who": "jia",
+     "en": "It's lower than I hoped. I worked so hard on my writing.",
+     "zh": "比我希望的低。我在写作上花了那么多功夫。"
+    },
+    {
+     "who": "novak",
+     "en": "Jia, do you have a minute to talk? Ah, is that your English result?",
+     "zh": "嘉，有空聊两句吗？啊，那是你的英语成绩吗？"
+    },
+    {
+     "who": "jia",
+     "en": "Yes. I really thought I was getting better.",
+     "zh": "是的。我真的以为自己在进步。"
+    },
+    {
+     "who": "novak",
+     "en": "You are. That's one essay on one morning. In September, you mixed up fourteen and forty.",
+     "zh": "你是在进步。那只是一个上午写的一篇作文。九月的时候，你还分不清十四和四十呢。"
+    },
+    {
+     "who": "jia",
+     "en": "Ruby told you about that?",
+     "zh": "鲁比把这事告诉你了？"
+    },
+    {
+     "who": "novak",
+     "en": "She told everybody. And on Friday, you made two hundred people laugh.",
+     "zh": "她告诉了所有人。而上周五，你让两百个人笑了。"
+    },
+    {
+     "who": "jia",
+     "en": "That's true. But I'd like to know what went wrong in the essay.",
+     "zh": "这倒是。不过我想知道作文哪里出了问题。"
+    },
+    {
+     "who": "novak",
+     "en": "Good. We'll go through it together on Wednesday.",
+     "zh": "很好。周三我们一起过一遍。"
+    },
+    {
+     "who": "jia",
+     "en": "Thank you. So, what was your question?",
+     "zh": "谢谢老师。那您要问我什么呢？"
+    },
+    {
+     "who": "novak",
+     "en": "Every July, one student speaks to the whole school. This year, I'd like it to be you.",
+     "zh": "每年七月，会有一名学生给全校讲话。今年我希望是你。"
+    },
+    {
+     "who": "jia",
+     "en": "Me? In front of everyone? As a tree?",
+     "zh": "我？在所有人面前？演一棵树？"
+    },
+    {
+     "who": "novak",
+     "en": "No, as yourself this time. Will you think about it?",
+     "zh": "不，这次做你自己。你考虑一下好吗？"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "嘉哪一科的成绩不如她的期望？",
+     "options": [
+      "数学",
+      "英语",
+      "历史"
+     ],
+     "promptEn": "Which of Jia's results is not what she hoped for?",
+     "optionsEn": [
+      "Maths",
+      "English",
+      "History"
+     ],
+     "answer": 1,
+     "whyZh": "嘉看到英语成绩后说 \"It's lower than I hoped.\"。"
+    },
+    {
+     "promptZh": "诺瓦克老师想请嘉做什么？",
+     "options": [
+      "暑假里再演一场戏",
+      "帮忙教低年级学生数学",
+      "在全校面前讲话"
+     ],
+     "promptEn": "What does Ms. Novak want Jia to do?",
+     "optionsEn": [
+      "Act in another show in the summer",
+      "Help younger students with maths",
+      "Speak to the whole school"
+     ],
+     "answer": 2,
+     "whyZh": "她说 \"one student speaks to the whole school\"，希望今年是嘉。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 4,
+     "blanks": [
+      "lower",
+      "hoped",
+      "writing"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "Friday",
+      "hundred",
+      "laugh"
+     ]
+    },
+    {
+     "line": 13,
+     "blanks": [
+      "student",
+      "whole",
+      "year"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "… than I hoped.",
+     "zh": "说结果和自己期望的有差距。",
+     "examples": [
+      {
+       "en": "It's colder than I hoped.",
+       "zh": "天气比我希望的冷。"
+      },
+      {
+       "en": "It took longer than I hoped.",
+       "zh": "花的时间比我希望的长。"
+      },
+      {
+       "en": "The tickets cost more than I hoped.",
+       "zh": "票价比我希望的贵。"
+      }
+     ]
+    },
+    {
+     "en": "Do you have a minute to …?",
+     "zh": "礼貌地问对方有没有空做件小事。",
+     "examples": [
+      {
+       "en": "Do you have a minute to come to my office?",
+       "zh": "你有空来一下我的办公室吗？"
+      },
+      {
+       "en": "Do you have a minute to help me?",
+       "zh": "你有空帮我一下吗？"
+      },
+      {
+       "en": "Do you have a minute to look at this?",
+       "zh": "你有空看看这个吗？"
+      }
+     ]
+    },
+    {
+     "en": "I'd like … to …",
+     "zh": "说希望某人做某事，或希望事情怎样。",
+     "examples": [
+      {
+       "en": "I'd like you to meet my parents.",
+       "zh": "我想让你见见我父母。"
+      },
+      {
+       "en": "I'd like everyone to sit down.",
+       "zh": "请大家都坐下。"
+      },
+      {
+       "en": "I'd like the party to be a surprise.",
+       "zh": "我希望这次聚会是个惊喜。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "pass",
+     "zh": "通过，及格"
+    },
+    {
+     "term": "smoke alarm",
+     "zh": "烟雾报警器"
+    },
+    {
+     "term": "here goes",
+     "zh": "（鼓起勇气）开始了"
+    },
+    {
+     "term": "result",
+     "zh": "成绩，结果"
+    },
+    {
+     "term": "essay",
+     "zh": "作文，文章"
+    },
+    {
+     "term": "mix up",
+     "zh": "弄混"
+    },
+    {
+     "term": "go through",
+     "zh": "仔细过一遍"
+    },
+    {
+     "term": "well done",
+     "zh": "做得好"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titleZh": "先说再见",
+   "titleEn": "Goodbye for Now",
+   "level": "L2",
+   "sceneZh": "七月的一个早上，嘉在卡罗尔家收拾行李，鲁比和德夫来送她。",
+   "sceneEn": "It is a July morning. Jia is packing at Carol's house, and Ruby and Dev have come to say goodbye.",
+   "lines": [
+    {
+     "who": "carol",
+     "en": "Jia, we're leaving for the airport in ten minutes! Is your suitcase closed?",
+     "zh": "嘉，我们十分钟后出发去机场！你的箱子关好了吗？"
+    },
+    {
+     "who": "jia",
+     "en": "Not yet. Biscuit is sitting in it.",
+     "zh": "还没有。“饼干”坐在里面呢。"
+    },
+    {
+     "who": "carol",
+     "en": "He knows you're going. He's been quiet all morning.",
+     "zh": "它知道你要走了，一早上都很安静。"
+    },
+    {
+     "who": "jia",
+     "en": "Don't say that, or I'll cry again. I cried all through my speech.",
+     "zh": "别说了，不然我又要哭了。我讲话的时候就从头哭到尾。"
+    },
+    {
+     "who": "ruby",
+     "en": "So did Dev!",
+     "zh": "德夫也哭了！"
+    },
+    {
+     "who": "dev",
+     "en": "I had something in my eye. In both eyes.",
+     "zh": "我是眼睛里进了东西。两只眼睛都进了。"
+    },
+    {
+     "who": "jia",
+     "en": "Carol, I've got something for you. It's Grandma's noodle recipe, in English.",
+     "zh": "卡罗尔，我有样东西给你。是奶奶的面条做法，英文版的。"
+    },
+    {
+     "who": "carol",
+     "en": "Oh, Jia. I'll make them every Sunday.",
+     "zh": "哦，嘉。我每个星期天都会做的。"
+    },
+    {
+     "who": "ruby",
+     "en": "And this is from us. It's a piece of your tree.",
+     "zh": "这是我们送你的，是你那棵树的一小块。"
+    },
+    {
+     "who": "jia",
+     "en": "The broccoli! I'm going to put it on my wall at home.",
+     "zh": "是那棵西兰花！我要把它挂在家里的墙上。"
+    },
+    {
+     "who": "dev",
+     "en": "Look on the back. We wrote something there.",
+     "zh": "看看背面，我们在那儿写了字。"
+    },
+    {
+     "who": "jia",
+     "en": "\"See you in October.\" October? What does that mean?",
+     "zh": "“十月见。”十月？这是什么意思？"
+    },
+    {
+     "who": "dev",
+     "en": "Ms. Novak is taking a group to visit your school. We've both signed up!",
+     "zh": "诺瓦克老师要带一个团去参观你的学校。我们俩都报名了！"
+    },
+    {
+     "who": "jia",
+     "en": "You're coming to Chengdu? That's the best present I've ever had!",
+     "zh": "你们要来成都？这是我收到过最棒的礼物！"
+    },
+    {
+     "who": "ruby",
+     "en": "I've only got one question. Is your classroom Room 14 or Room 40?",
+     "zh": "我只有一个问题。你的教室是14号还是40号？"
+    },
+    {
+     "who": "jia",
+     "en": "I'll meet you at the school gate, Ruby. Carol, why is Biscuit eating my plane ticket?",
+     "zh": "鲁比，我会到校门口接你。卡罗尔，“饼干”怎么在吃我的机票？"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "嘉送给卡罗尔什么？",
+     "options": [
+      "奶奶的面条做法",
+      "一幅画着“饼干”的画",
+      "一盒从成都带来的茶"
+     ],
+     "promptEn": "What does Jia give Carol?",
+     "optionsEn": [
+      "Her grandma's noodle recipe",
+      "A picture of Biscuit the dog",
+      "A box of tea from Chengdu"
+     ],
+     "answer": 0,
+     "whyZh": "嘉说 \"It's Grandma's noodle recipe, in English.\"。"
+    },
+    {
+     "promptZh": "“十月见”是什么意思？",
+     "options": [
+      "嘉十月会回来继续上学",
+      "鲁比和德夫要去嘉的学校",
+      "他们会在十月打视频电话"
+     ],
+     "promptEn": "What does \"See you in October\" mean?",
+     "optionsEn": [
+      "Jia will come back to study in October",
+      "Ruby and Dev will visit Jia's school",
+      "They will have a video call then"
+     ],
+     "answer": 1,
+     "whyZh": "德夫说 \"Ms. Novak is taking a group to visit your school.\"，他和鲁比都报名了。"
+    }
+   ],
+   "dictation": [
+    {
+     "line": 0,
+     "blanks": [
+      "leaving",
+      "airport",
+      "suitcase"
+     ]
+    },
+    {
+     "line": 9,
+     "blanks": [
+      "going",
+      "wall",
+      "home"
+     ]
+    },
+    {
+     "line": 12,
+     "blanks": [
+      "group",
+      "visit",
+      "both"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "en": "I've got something …",
+     "zh": "要给对方东西或告诉对方事情时，先说一声。",
+     "examples": [
+      {
+       "en": "I've got something to tell you.",
+       "zh": "我有件事要告诉你。"
+      },
+      {
+       "en": "I've got something to show you.",
+       "zh": "我有样东西给你看。"
+      },
+      {
+       "en": "I've got something for your birthday.",
+       "zh": "我有份生日礼物给你。"
+      }
+     ]
+    },
+    {
+     "en": "Look on the …",
+     "zh": "告诉对方到哪里去看、去找。",
+     "examples": [
+      {
+       "en": "Look on the last page.",
+       "zh": "看最后一页。"
+      },
+      {
+       "en": "Look on the top shelf.",
+       "zh": "看看最上面那层架子。"
+      },
+      {
+       "en": "Look on the other side.",
+       "zh": "看看另一面。"
+      }
+     ]
+    },
+    {
+     "en": "I've only got one …",
+     "zh": "说自己只有一个或只剩一个。",
+     "examples": [
+      {
+       "en": "I've only got one pen.",
+       "zh": "我只有一支笔。"
+      },
+      {
+       "en": "I've only got one ticket left.",
+       "zh": "我只剩一张票了。"
+      },
+      {
+       "en": "I've only got one free afternoon.",
+       "zh": "我只有一个下午有空。"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "term": "suitcase",
+     "zh": "行李箱"
+    },
+    {
+     "term": "speech",
+     "zh": "讲话，演讲"
+    },
+    {
+     "term": "both",
+     "zh": "两个都"
+    },
+    {
+     "term": "recipe",
+     "zh": "食谱，做法"
+    },
+    {
+     "term": "sign up",
+     "zh": "报名"
+    },
+    {
+     "term": "present",
+     "zh": "礼物"
+    },
+    {
+     "term": "gate",
+     "zh": "大门"
+    }
+   ]
+  }
+ ]
+}

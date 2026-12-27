@@ -3,8 +3,8 @@
   <view wx:if="{{error}}" class="error">{{error}}</view>
 
   <block wx:if="{{report}}">
-    <view class="h1">去过哪里，还能去哪里</view>
-    <view class="muted under">每个地方是一套剧集，都可以直接去。隔一阵再来，走过的不会消失。</view>
+    <view class="h1">闯关地图</view>
+    <view class="muted under">每个地方是一套故事，一集一关，都可以直接去。隔一阵再来，走过的不会消失。</view>
     <view class="card badge-card" bindtap="route" aria-role="button">
       <view class="medal {{report.badge.earned ? 'earned' : ''}}">{{report.badge.earned ? '✓' : '职'}}</view>
       <view class="info"><view class="name">{{report.badge.earned ? '职场路线 · 参与纪念章' : '职场路线纪念章'}}</view><view class="muted">{{report.badge.text}}</view></view>
@@ -18,9 +18,10 @@
       <view wx:for="{{report.places}}" wx:key="id" class="stop" data-id="{{item.id}}" bindtap="visit" aria-role="button">
         <view class="dot {{item.left === 0 ? 'full' : item.heard ? 'some' : ''}}"></view>
         <view class="card place">
-          <view class="row"><view class="name">{{item.title}}</view><text class="go">›</text></view>
+          <view class="row"><view class="name">{{item.title}}</view><text class="star">★ {{item.stars}}/{{item.most}}</text></view>
           <view class="bar" aria-hidden="true"><view style="width: {{item.heard * 100 / item.total}}%"></view></view>
           <view class="muted">听过 {{item.heard}}/{{item.total}} · 独立听懂 {{item.alone}} · 还没听 {{item.left}}</view>
+          <view wx:if="{{item.keepsake.earned}}" class="muted">狐狸带回：{{item.keepsake.name}}</view>
         </view>
       </view>
     </view>
@@ -28,12 +29,23 @@
 
   <block wx:if="{{place}}">
     <view class="h1">{{place.title}}</view>
-    <view class="muted under">听过 {{place.heard}}/{{place.total}} 集，第一次就独立听懂 {{place.alone}} 集</view>
-    <button wx:if="{{place.next}}" class="btn" data-id="{{place.next}}" bindtap="episode">{{place.heard ? '接着往下走' : '从第一集开始'}}</button>
-    <view class="card rows">
-      <view wx:for="{{place.episodes}}" wx:key="id" class="line" data-id="{{item.id}}" bindtap="episode" aria-role="button">
-        <view class="info"><view class="name">{{item.n}}. {{item.title}}</view><view class="muted">{{item.text}}</view></view><text class="go">›</text>
-      </view>
+    <view class="muted under">★ {{place.stars}}/{{most}} · 听过 {{place.heard}}/{{place.total}} 集，第一次就独立听懂 {{place.alone}} 集</view>
+    <view wx:if="{{place.keepsake}}" class="card keepsake">
+      <image class="fox" src="/assets/fox.png" mode="aspectFit" aria-hidden="true"/>
+      <view class="info">{{place.keepsake.earned ? '狐狸从这里带回了' + place.keepsake.name + '。' : '听过 3 集，狐狸会带回一件纪念品。'}}</view>
     </view>
+    <button wx:if="{{place.next}}" class="btn" data-id="{{place.next}}" bindtap="episode">{{place.heard ? '接着往下走' : '从第一关开始'}}</button>
+    <view class="card rows">
+      <block wx:for="{{levels}}" wx:key="id">
+        <view wx:if="{{item.check}}" class="line boss" data-id="{{item.id}}" bindtap="check" aria-role="button">
+          <view class="info"><view class="name">挑战关 · {{item.title}}</view><view class="muted">{{item.first ? '第一次答对 ' + item.first.correct + '/' + item.first.total : '一段没听过的新对话'}}</view></view><text class="go">›</text>
+        </view>
+        <view wx:else class="line" data-id="{{item.id}}" bindtap="episode" aria-role="button">
+          <view class="info"><view class="name">{{item.n}}. {{item.title}}</view><view class="muted">{{item.text}}</view></view>
+          <view class="marks" aria-label="{{item.stars.count}} 颗星"><text wx:for="{{item.marks}}" wx:for-item="mark" wx:key="index" class="{{mark ? 'lit' : ''}}">★</text></view>
+        </view>
+      </block>
+    </view>
+    <view class="note">{{note}}</view>
   </block>
 </view>

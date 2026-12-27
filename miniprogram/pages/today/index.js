@@ -1,4 +1,4 @@
-const { listenCard, readGoal, readRole, reviewUrl, roleKey } = require("../../lib/listen-action");
+const { listenCard, readGoal, goalKey, reviewUrl } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
@@ -54,7 +54,7 @@ function suggestion(dashboard, listen, studying, record, correcting) {
   if (!dashboard.listened && listen)
     return pick("listen", listen.story, listen.title, "开始听");
   if (!reading.done && reading.id)
-    return pick("reader", reading.title, "读一篇短文，做两道理解题。", "开始阅读");
+    return pick("reader", reading.title, "读一篇，再做几道理解题。", "开始阅读");
   return null;
 }
 
@@ -69,12 +69,10 @@ function growthLine(record, day) {
 
 Page({
   data: {
-    roles: core.roles.map(({ id, label, note }) => ({ id, label, note })),
     levels: core.startLevels,
-    welcome: 0,
+    welcome: false,
     firstStep: false,
     showAll: false,
-    role: null,
     user: null,
     loading: true,
     error: "",
@@ -133,10 +131,9 @@ Page({
       if (store !== this.store || request !== this.request) return;
       const day = progress.today();
       const goal = readGoal(store.id);
-      const role = readRole(store.id);
-      const dashboard = core.studyToday(record, day, daily(), role ? role.stories.find((id) => core.scenes.some((scene) => scene.id === id)) : goal);
+      const dashboard = core.studyToday(record, day, daily(), goal);
       dashboard.reading = readingCard(dashboard.reading, record.reader?.passages,
-        core.rolePassage(record.reader, role, record.vocab?.startRank));
+        core.nextText(record.reader, record.vocab?.startRank));
       const { starter, reviews, vocab } = dashboard;
       const studiedWords = record.vocab?.log?.[day];
       const { n = 0, r = 0, k = 0 } = studiedWords || {};
@@ -167,11 +164,12 @@ Page({
         })),
         draft: draft ? core.draftAnswered(draft) : null,
         placementLabel: core.placementLabel(draft),
-        // Someone new answers two questions and starts. Everything else waits until then.
-        welcome: !role && !goal && !draft && untouched(record) ? this.data.welcome || 1 : 0,
-        firstStep: Boolean(role) && untouched(record) && !this.data.showAll,
-        role: role && { label: role.label, line: role.line, route: Boolean(role.route) },
+        // Someone new answers one question and starts. Everything else waits until then.
+        welcome: !goal && !draft && untouched(record),
+        firstStep: Boolean(goal) && goal !== "skip" && untouched(record) && !this.data.showAll,
         growthLine: growthLine(record, day),
+        week: core.weekGoal(record, day),
+        mapNote: core.mapNote(record),
         routeNote: core.routeNote(record),
         shortNote: core.shortNote(record, day, short.read(store.id)),
         foxLine: fox.line(store.id, record, listen, day),
@@ -199,31 +197,20 @@ Page({
   login() {
     wx.navigateTo({ url: "/pages/login/index" });
   },
-  /** Two questions, each answered with one tap. The second one leads straight into practice. */
-  chooseRole(event) {
-    const role = core.findRole(event.currentTarget.dataset.id);
-    if (role) this.setData({ picked: role.id, welcome: 2 });
-  },
-  backToRole() {
-    this.setData({ welcome: 1 });
-  },
+  /** One question, one tap, and the first practice opens. */
   async chooseLevel(event) {
-    const level = core.startLevels.find((item) => item.id === event.currentTarget.dataset.id);
-    const role = core.findRole(this.data.picked);
-    if (!level || !role) return;
+    const level = core.findLevel(event.currentTarget.dataset.id);
+    if (!level) return;
     if (level.from > 1 && !progress.record(this.store, [{ t: "start", rank: level.from }]) && !this.store.dirty) return;
-    wx.setStorageSync(roleKey(this.store.id), role.id);
-    if (!wx.getStorageSync("lq.minutes")) wx.setStorageSync("lq.minutes", role.daily);
-    if (role.gentle) wx.setStorageSync(audio.RATE, 0.8);
+    wx.setStorageSync(goalKey(this.store.id), level.story);
+    if (level.slow) wx.setStorageSync(audio.RATE, 0.8);
     progress.retry(this.store);
-    this.setData({ welcome: 0 });
     await this.refresh();
     this.starter();
   },
   /** For people who would rather look around first. */
-  async skipWelcome() {
-    wx.setStorageSync(roleKey(this.store.id), "any");
-    this.setData({ welcome: 0, showAll: true });
+  skipWelcome() {
+    wx.setStorageSync(goalKey(this.store.id), "skip");
     return this.refresh();
   },
   showEverything() {
@@ -265,6 +252,15 @@ Page({
   },
   short() {
     wx.navigateTo({ url: "/pages/drills/short" });
+  },
+  map() {
+    wx.navigateTo({ url: "/pages/map/index" });
+  },
+  talk() {
+    wx.navigateTo({ url: "/pages/drills/talk" });
+  },
+  rush() {
+    wx.navigateTo({ url: "/pages/drills/rush" });
   },
   route() {
     wx.navigateTo({ url: "/pages/route/index" });

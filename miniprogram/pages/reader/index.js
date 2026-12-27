@@ -4,10 +4,10 @@ const study = require("../../lib/study-page");
 const note = require("../../lib/evidence");
 const { report } = require("../../lib/report");
 const narration = new Map(core.readerAudio.entries.map((r) => [r.text, r.url]));
-const levels = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读" };
+const levels = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读", school: "校园中长文" };
 const titles = core.readerPassages.map((p) => ({
   id: p.id, titleZh: p.titleZh, titleEn: p.titleEn,
-  level: levels[p.stage], words: core.passageWords(p),
+  level: levels[core.isSchoolText(p.id) ? "school" : p.stage], words: core.passageWords(p),
 }));
 const scrollToStart = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 

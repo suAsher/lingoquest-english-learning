@@ -83,9 +83,9 @@ it("walks the map into a place and back", async () => {
   const { open } = setup({}, "map");
   expect(screen.getByText("职场路线纪念章")).toBeTruthy();
   fireEvent.click(await button(/一个人的旅行.*听过 0\/14/));
-  fireEvent.click(await button("从第一集开始"));
+  fireEvent.click(await button("从第一关开始"));
   expect(open).toHaveBeenCalledWith({ episode: "trip-1" });
-  fireEvent.click(await button("← 漫游地图"));
+  fireEvent.click(await button("← 闯关地图"));
   expect(screen.getByRole("list", { name: "地点" })).toBeTruthy();
 });
 

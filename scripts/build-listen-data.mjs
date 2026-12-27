@@ -9,6 +9,7 @@ const ORDER = [
   "city",
   "trip",
   "campus",
+  "school",
   "friends",
   "health",
   "community",

@@ -9,9 +9,8 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createInitialProgress } from "../learning/engine";
 import type { Progress } from "../learning/types";
-import { readDaily } from "../vocab/minutes";
 import HomeToday from "./HomeToday";
-import { readRole } from "./role-choice";
+import { readStart } from "./start-choice";
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -34,26 +33,18 @@ function Harness() {
   );
 }
 
-it("asks a newcomer two questions, then opens the first practice", async () => {
+it("asks a newcomer one question, then opens the first practice", async () => {
   render(<Harness />);
   expect(screen.queryByText("更多练习")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: /^准备出国/ }));
-  fireEvent.click(screen.getByRole("button", { name: "返回上一步" }));
-  fireEvent.click(screen.getByRole("button", { name: /^大学生/ }));
   fireEvent.click(screen.getByRole("button", { name: /put off the match/ }));
   await waitFor(() => expect(latest.vocab?.startRank).toBe(1001));
-  expect(readRole()?.id).toBe("college");
-  expect(readDaily()).toBe(20);
-  expect(screen.queryByText("第 2 步，共 2 步")).toBeNull();
+  expect(readStart().level?.id).toBe("c");
+  expect(screen.queryByText("能看懂到哪一句？")).toBeNull();
 });
 
-it("lets someone look around, and change the plan later", () => {
+it("lets someone look around first, with everything in view", () => {
   render(<Harness />);
   fireEvent.click(screen.getByRole("button", { name: "先随便看看" }));
-  expect(screen.queryByText("职场路线")).toBeNull();
-  fireEvent.change(screen.getByLabelText(/学习安排/), {
-    target: { value: "work" },
-  });
   expect(screen.getByText("职场路线")).toBeTruthy();
-  expect(readRole()?.id).toBe("work");
+  expect(readStart()).toEqual({ asked: true, level: null });
 });

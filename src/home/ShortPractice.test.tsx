@@ -11,8 +11,8 @@ import { createVocabState, introduce } from "../vocab/engine";
 import { loadWords } from "../vocab/words";
 import HomeToday from "./HomeToday";
 
-// Someone who has already said who they are; Welcome has its own test.
-beforeEach(() => localStorage.setItem("lingoquest.role", "any"));
+// Past the first question; Welcome has its own test.
+beforeEach(() => localStorage.setItem("lingoquest.start", "skip"));
 afterEach(() => {
   cleanup();
   localStorage.clear();

@@ -19,7 +19,12 @@ import { speak } from "../components/ui";
 import { curriculumStages } from "../curriculum/stages";
 import narration from "./audio-manifest.json";
 import { countMarks } from "./align";
-import { findPassage, passageWords, readerPassages } from "./content";
+import {
+  findPassage,
+  isSchoolText,
+  passageWords,
+  readerPassages,
+} from "./content";
 import ReaderCheck, { type SegmentResult } from "./ReaderCheck";
 import ReaderText, { markKey, markLabel, type WordPick } from "./ReaderText";
 import {
@@ -71,6 +76,14 @@ interface Props {
   /** Keeps unchecked answers of several learners in one browser apart. */
   accountId?: string;
 }
+
+/** School texts have a shelf of their own: they are twice as long as the hardest others. */
+const shelves = [
+  ...curriculumStages.map(({ id, title }) => ({ id: id as string, title })),
+  { id: "school", title: "校园中长文" },
+];
+const shelfOf = (passage: ReaderPassage) =>
+  isSchoolText(passage.id) ? "school" : passage.stage;
 
 export default function ReaderStudio({
   progress,
@@ -165,12 +178,12 @@ export default function ReaderStudio({
           </span>
         </button>
       )}
-      {curriculumStages.map((stage) => (
+      {shelves.map((stage) => (
         <section key={stage.id} aria-labelledby={`reader-stage-${stage.id}`}>
           <h2 id={`reader-stage-${stage.id}`}>{stage.title}</h2>
           <ul className="reader-list">
             {readerPassages
-              .filter((item) => item.stage === stage.id)
+              .filter((item) => shelfOf(item) === stage.id)
               .map((item) => {
                 const entry = state?.passages[item.id];
                 const checks = entry?.checks.length ?? 0;
@@ -606,7 +619,7 @@ function PassageView({
             >
               {retry && !submitted
                 ? `回到错题 · ${retry.length} 题`
-                : "读懂了，做两道题"}
+                : `读懂了，做 ${passage.questions.length} 道题`}
             </button>
           </div>
         </>

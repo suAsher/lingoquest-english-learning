@@ -1,0 +1,1245 @@
+{
+ "id": "school",
+ "episodes": [
+  {
+   "n": 1,
+   "patterns": [
+    {
+     "frame": [
+      "do",
+      "i",
+      "need",
+      "a",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "明天有游泳课，你想问同学要不要带毛巾。",
+       "en": "You have a swimming class tomorrow. You want to ask a classmate about bringing a towel.",
+       "sample": "Do I need a towel for the swimming class?"
+      },
+      {
+       "zh": "朋友约你周末骑车，你想问要不要戴头盔。",
+       "en": "A friend asks you to go cycling this weekend. You want to ask about a helmet.",
+       "sample": "Do I need a helmet for the ride?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'm",
+      "in",
+      "the",
+      "wrong"
+     ],
+     "situations": [
+      {
+       "zh": "火车上，乘务员看了你的票，你发现自己上错了车厢。",
+       "en": "On a train, you look at your ticket again. You are not in the right part of the train.",
+       "sample": "Sorry, I'm in the wrong part of the train."
+      },
+      {
+       "zh": "你在群里发了消息，才发现进错了聊天群。",
+       "en": "You send a message to a group, then see that the people there are strangers.",
+       "sample": "Sorry, I'm in the wrong chat group."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'll",
+      "tell",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "同桌想听你的假期趣事，可是老师已经进来了。",
+       "en": "A classmate wants to hear about your holiday, but the teacher is already here.",
+       "sample": "I'll tell you all about it at lunch."
+      },
+      {
+       "zh": "妹妹想知道你给她买了什么生日礼物，你想先保密。",
+       "en": "Your sister asks what her birthday present is. You want to keep it a secret for now.",
+       "sample": "I'll tell you on your birthday."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why is Jia in the wrong room?",
+     "qZh": "嘉为什么会走错教室？",
+     "sample": "She goes to Room 14, but her class is in Room 40.",
+     "keywords": [
+      "room",
+      "class"
+     ]
+    },
+    {
+     "qEn": "What do you say to a new classmate?",
+     "qZh": "你会对新同学说些什么？",
+     "sample": "I say hello and tell them my name. Then I ask where they are from.",
+     "keywords": [
+      "hello",
+      "name",
+      "ask"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "seat",
+     "guitar",
+     "maths",
+     "music",
+     "wrong",
+     "upstairs",
+     "lunch"
+    ],
+    "sample": "It is Jia's first day. She finds a free seat next to Ruby. Ruby asks about her guitar, but Jia wants the maths class. She is in the music room! Her room is upstairs, so she says sorry. Ruby says she went to the wrong school once. She will tell Jia about it at lunch.",
+    "sampleZh": "这是嘉上学的第一天。她在鲁比旁边找到一个空座位。鲁比问起她的吉他，可嘉要上的是数学课。原来她进了音乐教室！她的教室在楼上，她赶紧道歉。鲁比说自己有一次还走错了学校，午饭时再告诉嘉。"
+   }
+  },
+  {
+   "n": 2,
+   "patterns": [
+    {
+     "frame": [
+      "it's",
+      "hard",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "菜单上好吃的太多了，朋友问你想点哪一道。",
+       "en": "There is so much good food on the menu. A friend asks which dish you want.",
+       "sample": "It's hard to choose just one dish."
+      },
+      {
+       "zh": "楼下一直很吵，你想告诉家人你睡不着。",
+       "en": "It is very noisy downstairs at night. Tell your family about your problem.",
+       "sample": "It's hard to sleep with this noise."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "like",
+      "but"
+     ],
+     "situations": [
+      {
+       "zh": "晚上朋友请你喝咖啡，可你喝了会睡不着。",
+       "en": "It is evening. A friend offers you coffee, but it keeps you awake at night.",
+       "sample": "I like coffee, but I can't sleep after it."
+      },
+      {
+       "zh": "朋友问你为什么不养狗，其实你家太小了。",
+       "en": "A friend asks why you don't have a dog. Your flat is not big enough.",
+       "sample": "I like dogs, but our flat is too small."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "you",
+      "don't",
+      "have",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "朋友来你家吃饭，饭后想帮你洗碗，你觉得不用。",
+       "en": "A friend has dinner at your home and starts to clean up. You are happy to do it yourself.",
+       "sample": "You don't have to wash the dishes."
+      },
+      {
+       "zh": "同学问参加你的生日会要不要带礼物，你说人来就好。",
+       "en": "A classmate asks about a present for your birthday party. You only want them to come.",
+       "sample": "You don't have to bring a present."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "How did Ruby go to the wrong school?",
+     "qZh": "鲁比是怎么走错学校的？",
+     "sample": "She was tired, and she followed her brother onto his bus.",
+     "keywords": [
+      "tired",
+      "brother",
+      "bus"
+     ]
+    },
+    {
+     "qEn": "Which school club do you like, and why?",
+     "qZh": "你喜欢哪个社团？为什么？",
+     "sample": "I like the chess club because it is quiet and I can think.",
+     "keywords": [
+      "like",
+      "club",
+      "because"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "brother",
+     "club",
+     "list",
+     "full",
+     "drama",
+     "paint",
+     "plans"
+    ],
+    "sample": "At lunch, Ruby tells her story. She was tired and followed her brother onto his bus. Then she shows Jia a list of clubs. Jia likes cooking, but that club is full. Dev says the drama club needs help. Jia can't act, but she can paint trees for the show. The club is on Tuesdays, and Ms. Novak has big plans.",
+    "sampleZh": "午饭时，鲁比讲了她的故事：她太困了，跟着哥哥上了他的校车。接着她给嘉看社团名单。嘉喜欢做饭，可是烹饪社满员了。德夫说戏剧社需要人帮忙。嘉不会演戏，但可以给演出画树。社团每周二活动，而诺瓦克老师有很大的计划。"
+   }
+  },
+  {
+   "n": 3,
+   "patterns": [
+    {
+     "frame": [
+      "starts",
+      "in"
+     ],
+     "situations": [
+      {
+       "zh": "演唱会还有十分钟开始，朋友却还在买零食，你想催他。",
+       "en": "A concert will begin very soon, in ten minutes. Your friend is still buying snacks.",
+       "sample": "Hurry up! The concert starts in ten minutes."
+      },
+      {
+       "zh": "妈妈叫你下楼买菜，可你一小时后有网课。",
+       "en": "Your mum wants you to go shopping, but you have an online class one hour from now.",
+       "sample": "My online class starts in an hour."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "brought"
+     ],
+     "situations": [
+      {
+       "zh": "大家一起野餐，朋友问你带了什么吃的。",
+       "en": "You are at a picnic. A friend asks what food you have for everyone.",
+       "sample": "I brought some fruit and sandwiches."
+      },
+      {
+       "zh": "突然下雨了，朋友没带伞，你正好带了两把。",
+       "en": "It starts to rain. Your friend has no umbrella, but you have two.",
+       "sample": "Don't worry. I brought two umbrellas."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "the",
+      "good",
+      "news",
+      "is"
+     ],
+     "situations": [
+      {
+       "zh": "你的手机屏幕摔碎了，不过手机还能用。",
+       "en": "The screen of your phone is broken, but you can still use the phone.",
+       "sample": "The good news is, my phone still works."
+      },
+      {
+       "zh": "今天下雨，野餐取消了，但明天是晴天。",
+       "en": "It is raining, so there is no picnic today. The weather will be better tomorrow.",
+       "sample": "The good news is, tomorrow will be sunny."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What is the good news about Biscuit?",
+     "qZh": "关于“饼干”的好消息是什么？",
+     "sample": "The good news is, Biscuit ate the pasta, but he is fine.",
+     "keywords": [
+      "biscuit",
+      "fine"
+     ]
+    },
+    {
+     "qEn": "What do you do when a project goes wrong?",
+     "qZh": "作业出了问题，你会怎么办？",
+     "sample": "First I tell my group. Then we fix it together.",
+     "keywords": [
+      "tell",
+      "group",
+      "fix"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "bridge",
+     "pasta",
+     "dog",
+     "half",
+     "tape",
+     "minutes",
+     "desk"
+    ],
+    "sample": "Jia, Dev and Ruby made a bridge from pasta for class. But Carol's dog, Biscuit, ate half of it. The dog is fine, but Dev is not happy. Class starts in ten minutes. Jia brought more pasta and some tape, so they want to fix the bridge. Then Ms. Novak comes, and they hide it under the desk.",
+    "sampleZh": "嘉、德夫和鲁比用意大利面做了一座桥，准备带到课上。可是卡罗尔的狗“饼干”把桥吃掉了一半。狗没事，德夫却高兴不起来。还有十分钟就上课了。嘉又带了意大利面和胶带，他们想把桥修好。这时诺瓦克老师来了，他们赶紧把桥藏到桌子底下。"
+   }
+  },
+  {
+   "n": 4,
+   "patterns": [
+    {
+     "frame": [
+      "how",
+      "was"
+     ],
+     "situations": [
+      {
+       "zh": "同桌昨天参加了钢琴比赛，你想问问情况。",
+       "en": "Your classmate was in a piano competition yesterday. You want to know about it.",
+       "sample": "How was the piano competition?"
+      },
+      {
+       "zh": "爸爸坐飞机出差刚到家，你想关心一下。",
+       "en": "Your dad comes home from a work trip by plane. You want to ask about it.",
+       "sample": "How was your flight, Dad?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "go",
+      "in"
+     ],
+     "situations": [
+      {
+       "zh": "朋友帮你收拾房间，问冬天的衣服放哪儿。",
+       "en": "A friend is helping you clean your room and asks about your winter clothes.",
+       "sample": "The winter clothes go in the big drawer."
+      },
+      {
+       "zh": "新室友拿着几个空瓶子，不知道该扔进哪个桶。",
+       "en": "Your new roommate has some empty bottles and does not know which bin to use.",
+       "sample": "Empty bottles go in the green bin."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "you",
+      "can",
+      "have"
+     ],
+     "situations": [
+      {
+       "zh": "表弟想玩你的电脑，你同意让他玩半个小时。",
+       "en": "Your little cousin wants to use your computer. You say yes, but only for a short time.",
+       "sample": "You can have my computer for half an hour."
+      },
+      {
+       "zh": "同学忘了带午饭，你想把三明治分他一半。",
+       "en": "A classmate has no lunch today. You want to share your sandwich.",
+       "sample": "You can have half of my sandwich."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What did the bridge do in class?",
+     "qZh": "那座桥在课上怎么样了？",
+     "sample": "It held six books. Then it fell on the teacher's foot.",
+     "keywords": [
+      "held",
+      "books",
+      "fell"
+     ]
+    },
+    {
+     "qEn": "Do you have a phone rule at home?",
+     "qZh": "你家有手机规定吗？",
+     "sample": "Yes. We don't use our phones at dinner, so we can talk.",
+     "keywords": [
+      "phones",
+      "dinner",
+      "talk"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "bridge",
+     "books",
+     "rule",
+     "box",
+     "mum",
+     "morning",
+     "kitchen"
+    ],
+    "sample": "At dinner, Jia tells Carol about the bridge. It held six books and then fell on Ms. Novak's foot. Carol has a new rule. Phones go in a box at nine. But Jia's mum calls at ten, because it is morning in China. Carol says Jia can have ten minutes in the kitchen. Then Carol can't find her own phone, and Biscuit is ringing!",
+    "sampleZh": "晚饭时，嘉跟卡罗尔说起那座桥：它撑住了六本书，然后砸到了诺瓦克老师的脚。卡罗尔定了条新规定：九点手机要放进盒子。可是嘉的妈妈十点打来，因为那时中国是早上。卡罗尔说嘉可以在厨房打十分钟电话。接着卡罗尔找不到自己的手机，而“饼干”身上竟然响起了铃声！"
+   }
+  },
+  {
+   "n": 5,
+   "patterns": [
+    {
+     "frame": [
+      "you've",
+      "hardly"
+     ],
+     "situations": [
+      {
+       "zh": "同学从早忙到晚，几乎没休息，你想提醒他。",
+       "en": "A classmate has worked from morning to night. You are worried about them.",
+       "sample": "You've hardly taken a break today."
+      },
+      {
+       "zh": "和朋友在咖啡馆，她点的饮料几乎没动过。",
+       "en": "You are in a café with a friend. Her glass is still almost full.",
+       "sample": "You've hardly touched your drink. Is it okay?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "that",
+      "must",
+      "be"
+     ],
+     "situations": [
+      {
+       "zh": "同学说她每天要坐两个小时公交上学。",
+       "en": "A classmate says she spends two hours on the bus every day.",
+       "sample": "That must be really tiring."
+      },
+      {
+       "zh": "朋友说他养的小猫丢了三天，今天自己回来了。",
+       "en": "A friend's cat was lost for three days, and it came home today.",
+       "sample": "That must be a great feeling."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "what",
+      "helped",
+      "me",
+      "was"
+     ],
+     "situations": [
+      {
+       "zh": "新同学一上台就紧张，你以前靠对着镜子练习克服了。",
+       "en": "A new classmate gets nervous on stage. You used to practise with a mirror.",
+       "sample": "What helped me was practising in front of a mirror."
+      },
+      {
+       "zh": "朋友总记不住单词，你的办法是用单词编小故事。",
+       "en": "A friend can't remember new words. You used to put them in little stories.",
+       "sample": "What helped me was using the words in short stories."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "Why did Carol cry in a supermarket?",
+     "qZh": "卡罗尔为什么在超市里哭了？",
+     "sample": "They didn't have her favourite tea, but really she was missing home.",
+     "keywords": [
+      "favourite",
+      "tea",
+      "home"
+     ]
+    },
+    {
+     "qEn": "What do you do when you miss someone?",
+     "qZh": "你想念一个人的时候会做什么？",
+     "sample": "I call them or look at old photos. Cooking their favourite food helps, too.",
+     "keywords": [
+      "call",
+      "photos",
+      "helps"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "phone",
+     "birthday",
+     "noodles",
+     "supermarket",
+     "tea",
+     "recipe",
+     "sunday"
+    ],
+    "sample": "Carol finds her phone under Biscuit. Then she sees that Jia has hardly eaten. It is Grandma's birthday, and the family is eating noodles without her. Carol once cried in a supermarket because it didn't have her favourite tea. Cooking helped her, so they plan to make the noodles on Sunday. Jia will ask Grandma for the recipe. Then Dev sends a strange message.",
+    "sampleZh": "卡罗尔在“饼干”身子底下找到了手机。接着她发现嘉几乎没吃东西。今天是奶奶的生日，一家人在吃面条，嘉却不在。卡罗尔也曾因为超市没有她最喜欢的茶而哭过。做饭帮到了她，所以她们打算周日一起做面条，嘉会向奶奶要做法。这时德夫发来一条奇怪的消息。"
+   }
+  },
+  {
+   "n": 6,
+   "patterns": [
+    {
+     "frame": [
+      "i've",
+      "never",
+      "in",
+      "my",
+      "life"
+     ],
+     "situations": [
+      {
+       "zh": "朋友想让你上台唱歌，可你从没在别人面前唱过。",
+       "en": "Friends want you to sing on stage. You have only ever sung alone at home.",
+       "sample": "I've never sung in front of people in my life."
+      },
+      {
+       "zh": "去农场玩，有人问你会不会骑马，你一次都没骑过。",
+       "en": "On a farm visit, someone asks if you can ride a horse. This is your first time.",
+       "sample": "I've never ridden a horse in my life."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "that's",
+      "the",
+      "best",
+      "i've",
+      "ever"
+     ],
+     "situations": [
+      {
+       "zh": "朋友给你听她新写的歌，你觉得非常好听。",
+       "en": "A friend plays you a song she has just written. You love it.",
+       "sample": "That's the best song I've ever heard."
+      },
+      {
+       "zh": "外婆做了一锅汤，你尝了一口，觉得好喝极了。",
+       "en": "Your grandma has made soup. You try some, and it is wonderful.",
+       "sample": "That's the best soup I've ever tasted."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "you're",
+      "aren't",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "聚会上有个女孩长得很像你同学德夫，你猜是他妹妹。",
+       "en": "At a party, you see a girl who looks just like your classmate Dev.",
+       "sample": "You're Dev's sister, aren't you?"
+      },
+      {
+       "zh": "看电影时朋友一直打哈欠，你想问她是不是困了。",
+       "en": "You are watching a film with a friend. She can hardly keep her eyes open.",
+       "sample": "You're tired, aren't you? We can finish it tomorrow."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "How did Jia score the last goal?",
+     "qZh": "嘉是怎么踢进最后一球的？",
+     "sample": "She turned around, and the ball hit her back and went in.",
+     "keywords": [
+      "turned",
+      "ball",
+      "back"
+     ]
+    },
+    {
+     "qEn": "Have you ever done something well by accident?",
+     "qZh": "你有没有歪打正着做成过什么事？",
+     "sample": "Yes. I forgot the sugar in a cake once, and everyone liked it better.",
+     "keywords": [
+      "forgot",
+      "once",
+      "better"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "short",
+     "football",
+     "boots",
+     "minute",
+     "back",
+     "goal",
+     "noodles"
+    ],
+    "sample": "Dev's team is one player short, so he asks Jia to help. She has never played football, and her boots are too big. In the last minute, the ball hits her back and goes in. It is the best goal of the day! Dev is happy about the noodles on Sunday. But when Jia asks Ruby to come, she says she can't and leaves quickly. Jia thinks that is strange.",
+    "sampleZh": "德夫的球队缺一个人，所以他请嘉来帮忙。嘉从没踢过足球，球鞋还太大。最后一分钟，球打在她背上弹进了球门，成了当天最棒的进球！德夫很期待周日的面条。可是嘉邀请鲁比时，她说来不了，匆匆走了。嘉觉得很奇怪。"
+   }
+  },
+  {
+   "n": 7,
+   "patterns": [
+    {
+     "frame": [
+      "why",
+      "would",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "外面下着大雨，朋友却说要走路回家，公交明明还有。",
+       "en": "It is raining hard and the buses are running, but your friend plans to go on foot.",
+       "sample": "Why would you walk home in this rain?"
+      },
+      {
+       "zh": "朋友说她把旅行的照片全删了，你觉得很意外。",
+       "en": "A friend says she has no holiday photos on her phone any more. You are surprised.",
+       "sample": "Why would you delete all those photos?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "thought",
+      "you"
+     ],
+     "situations": [
+      {
+       "zh": "朋友一向说不吃辣，今天却点了最辣的菜。",
+       "en": "A friend always says no to spicy food, but today he orders the hottest dish.",
+       "sample": "I thought you didn't like spicy food."
+      },
+      {
+       "zh": "你以为朋友上周就搬走了，今天却在街上碰见他。",
+       "en": "You meet a friend in the street. You believed he had left the city last week.",
+       "sample": "I thought you moved away last week."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i",
+      "was",
+      "too",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "第二天要去旅行，你兴奋得一晚没睡，朋友问你怎么这么困。",
+       "en": "You are going on a trip today. A friend asks why you look so sleepy.",
+       "sample": "I was too excited to sleep last night."
+      },
+      {
+       "zh": "上课时你有个地方没听懂，却不好意思问，课后告诉朋友。",
+       "en": "In class, you didn't understand something and stayed quiet. Tell a friend why.",
+       "sample": "I was too shy to ask for help."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What was Ruby hiding from Jia?",
+     "qZh": "鲁比瞒着嘉什么事？",
+     "sample": "She spilled hot chocolate on Jia's tree and was painting it again.",
+     "keywords": [
+      "chocolate",
+      "tree",
+      "painting"
+     ]
+    },
+    {
+     "qEn": "What would you say after breaking a friend's thing?",
+     "qZh": "弄坏了朋友的东西，你会说什么？",
+     "sample": "I would tell them soon and say sorry. Then I would try to fix it.",
+     "keywords": [
+      "tell",
+      "sorry",
+      "fix"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "angry",
+     "messages",
+     "chocolate",
+     "tree",
+     "embarrassed",
+     "garage",
+     "broccoli"
+    ],
+    "sample": "Jia thinks Ruby is angry because she missed the noodles and hasn't answered any messages. Jia also heard her say, \"Don't tell Jia.\" In fact, Ruby spilled hot chocolate on Jia's tree. She was too embarrassed to tell her, so she painted it again in her garage. Now it looks like a giant broccoli. The two friends are fine again, and Ms. Novak loves the tree.",
+    "sampleZh": "嘉以为鲁比生气了，因为她没来吃面条，也一直没回消息。嘉还听见她说“别告诉嘉”。其实，鲁比把热巧克力洒在了嘉画的树上，不好意思告诉她，就在自家车库里重新画。现在那棵树像一棵巨大的西兰花。两个朋友和好了，诺瓦克老师也很喜欢那棵树。"
+   }
+  },
+  {
+   "n": 8,
+   "patterns": [
+    {
+     "frame": [
+      "what",
+      "if"
+     ],
+     "situations": [
+      {
+       "zh": "你给朋友做了生日蛋糕，又担心她不喜欢。",
+       "en": "You have made a birthday cake for a friend, but you are not sure about it.",
+       "sample": "What if she doesn't like the cake?"
+      },
+      {
+       "zh": "大家要去山里徒步，你担心找不到路。",
+       "en": "Your group is going on a long walk in the hills, and nobody knows the way well.",
+       "sample": "What if we can't find the way back?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'm",
+      "looking",
+      "for"
+     ],
+     "situations": [
+      {
+       "zh": "在鞋店，店员问你要买什么，你想买跑步穿的鞋。",
+       "en": "You are in a shoe shop because you have started running. The worker asks if you need help.",
+       "sample": "I'm looking for some running shoes."
+      },
+      {
+       "zh": "在一个很大的车站，你找不到北出口，想问工作人员。",
+       "en": "You are in a huge station and need to leave from the north side. You stop a worker.",
+       "sample": "Excuse me, I'm looking for the north exit."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "come",
+      "and",
+      "see",
+      "me"
+     ],
+     "situations": [
+      {
+       "zh": "邻居的自行车坏了，你会修，让他今天下午过来。",
+       "en": "Your neighbour's bike is broken, and you know how to fix it. You are free this afternoon.",
+       "sample": "Come and see me this afternoon, and we'll fix it."
+      },
+      {
+       "zh": "老朋友下个月要来你的城市出差，你很想见他。",
+       "en": "An old friend will visit your city for work next month. You would love to meet.",
+       "sample": "Come and see me when you're in town."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What happened when Dev forgot his words?",
+     "qZh": "德夫忘词的时候发生了什么？",
+     "sample": "Jia asked the fox a question, and Dev remembered his words.",
+     "keywords": [
+      "asked",
+      "question",
+      "remembered"
+     ]
+    },
+    {
+     "qEn": "How do you stay calm before you speak in public?",
+     "qZh": "当众说话前，你怎样让自己平静下来？",
+     "sample": "I breathe slowly and practise my first sentence. I also look at a friend.",
+     "keywords": [
+      "breathe",
+      "practise",
+      "friend"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "tree",
+     "fox",
+     "words",
+     "home",
+     "laughing",
+     "script",
+     "question"
+    ],
+    "sample": "On the night of the show, Jia is a tree and Dev is a little fox. Dev is afraid of forgetting his words, and then he does. Jia helps him by asking if he is looking for the way home. Soon everyone is laughing. Half of it was not in the script, but Ms. Novak is happy. She asks Jia to come and see her on Monday, because she has a question for her.",
+    "sampleZh": "演出那天晚上，嘉演一棵树，德夫演小狐狸。德夫担心忘词，结果真的忘了。嘉问他是不是在找回家的路，帮他接了下去。很快全场都笑了。这段有一半不在剧本里，但诺瓦克老师很高兴。她让嘉周一去找她，因为有个问题要问她。"
+   }
+  },
+  {
+   "n": 9,
+   "patterns": [
+    {
+     "frame": [
+      "than",
+      "i",
+      "hoped"
+     ],
+     "situations": [
+      {
+       "zh": "你网购了一个书包，收到后发现有点小。",
+       "en": "You bought a school bag online. It has arrived, and your books don't all fit.",
+       "sample": "The bag is smaller than I hoped."
+      },
+      {
+       "zh": "在演唱会找到座位后，你发现离舞台很远。",
+       "en": "You find your seats at a concert. You can hardly see the singer from there.",
+       "sample": "Our seats are further away than I hoped."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "do",
+      "you",
+      "have",
+      "a",
+      "minute",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你用英语写了一封信，想请老师帮忙看看。",
+       "en": "You have written a letter in English. You would like your teacher to look at it.",
+       "sample": "Do you have a minute to read my letter?"
+      },
+      {
+       "zh": "你想把一张重桌子搬到窗边，需要同学搭把手。",
+       "en": "You want a heavy table next to the window, but you can't lift it alone.",
+       "sample": "Do you have a minute to move this table with me?"
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i'd",
+      "like",
+      "to"
+     ],
+     "situations": [
+      {
+       "zh": "你组织小组朗读，想让同学读第一部分。",
+       "en": "Your group is reading a story aloud. You are choosing a part for a classmate.",
+       "sample": "I'd like you to read the first part."
+      },
+      {
+       "zh": "理发时，你想让两边剪得更短一些。",
+       "en": "You are having a haircut. The top is fine, but the sides are still too long.",
+       "sample": "I'd like the sides to be shorter, please."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "How does Ms. Novak show that Jia is getting better?",
+     "qZh": "诺瓦克老师怎样说明嘉在进步？",
+     "sample": "In September, Jia mixed up two numbers. Now she can make two hundred people laugh in English.",
+     "keywords": [
+      "september",
+      "numbers",
+      "laugh"
+     ]
+    },
+    {
+     "qEn": "What can you do better now than a year ago?",
+     "qZh": "和一年前相比，你现在什么做得更好？",
+     "sample": "I can cook a simple dinner now. A year ago, I could only boil an egg.",
+     "keywords": [
+      "now",
+      "year",
+      "ago"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "results",
+     "english",
+     "essay",
+     "september",
+     "laugh",
+     "wednesday",
+     "school"
+    ],
+    "sample": "The three friends get their results. Ruby passed cooking, but Jia's English is lower than she hoped. Ms. Novak says it was only one essay on one morning. In September, Jia mixed up fourteen and forty, and now she can make two hundred people laugh. They will go through the essay on Wednesday. Then Ms. Novak asks Jia to speak to the whole school in July.",
+    "sampleZh": "三个朋友拿到了成绩。鲁比烹饪课过了，可嘉的英语比她希望的低。诺瓦克老师说，那只是一个上午写的一篇作文。九月时嘉还分不清十四和四十，现在她能让两百个人笑起来。她们周三会一起过一遍作文。然后，诺瓦克老师请嘉七月给全校讲话。"
+   }
+  },
+  {
+   "n": 10,
+   "patterns": [
+    {
+     "frame": [
+      "i've",
+      "got",
+      "something"
+     ],
+     "situations": [
+      {
+       "zh": "同桌帮了你很多，你准备了一份小礼物。",
+       "en": "Your classmate has helped you a lot, so you have a small present ready.",
+       "sample": "I've got something small for you."
+      },
+      {
+       "zh": "你有个重要决定，想郑重地告诉爸妈。",
+       "en": "You have made a big decision, and your parents don't know about it yet.",
+       "sample": "I've got something important to tell you both."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "look",
+      "on",
+      "the"
+     ],
+     "situations": [
+      {
+       "zh": "家人出门前找不到钥匙，你记得在厨房桌上见过。",
+       "en": "Someone in your family can't find their keys. You saw them in the kitchen.",
+       "sample": "Look on the kitchen table."
+      },
+      {
+       "zh": "弟弟问电影几点开始，时间就印在票的正面。",
+       "en": "Your brother asks when the film starts. The time is printed on his ticket.",
+       "sample": "Look on the front of your ticket."
+      }
+     ]
+    },
+    {
+     "frame": [
+      "i've",
+      "only",
+      "got",
+      "one"
+     ],
+     "situations": [
+      {
+       "zh": "下雨了，朋友想借伞，你只有一把，愿意一起打。",
+       "en": "It is raining, and a friend asks for an umbrella. You are happy to share yours.",
+       "sample": "I've only got one umbrella, but we can share it."
+      },
+      {
+       "zh": "超市里，后面的人催你，你告诉他你只买一样东西。",
+       "en": "In a supermarket line, the man behind you is in a hurry. Your basket is almost empty.",
+       "sample": "I've only got one thing to pay for."
+      }
+     ]
+    }
+   ],
+   "speak": [
+    {
+     "qEn": "What do Ruby and Dev give Jia?",
+     "qZh": "鲁比和德夫送给嘉什么？",
+     "sample": "They give her a piece of her tree with a message on the back.",
+     "keywords": [
+      "piece",
+      "tree",
+      "message"
+     ]
+    },
+    {
+     "qEn": "What would you take home from a year abroad?",
+     "qZh": "在国外待一年，你会带什么回家？",
+     "sample": "I would take home photos and a recipe, because they help me remember people.",
+     "keywords": [
+      "photos",
+      "recipe",
+      "remember"
+     ]
+    }
+   ],
+   "retell": {
+    "keywords": [
+     "suitcase",
+     "recipe",
+     "tree",
+     "october",
+     "visit",
+     "classroom",
+     "gate"
+    ],
+    "sample": "Jia is leaving for the airport, but Biscuit is sitting in her suitcase. She gives Carol her grandma's noodle recipe. Ruby and Dev give her a piece of her tree. On the back, it says, \"See you in October.\" They are going to visit her school with Ms. Novak! Ruby asks about the number of the classroom, and Jia promises to meet her at the gate. Then Biscuit starts eating her ticket.",
+    "sampleZh": "嘉要去机场了，可“饼干”正坐在她的行李箱里。她把奶奶的面条做法送给卡罗尔。鲁比和德夫送给她那棵树的一小块，背面写着“十月见”。原来他们要跟诺瓦克老师去参观她的学校！鲁比问教室是几号，嘉答应到校门口接她。这时，“饼干”开始吃她的机票。"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "after": 5,
+   "level": "L2",
+   "titleZh": "错过的公交车",
+   "sceneZh": "周二放学后，嘉和鲁比抱着一幅为戏剧社画的画，跑到公交站。",
+   "sceneEn": "It is Tuesday after school. Jia and Ruby run to the bus stop with a painting for the drama club.",
+   "lines": [
+    {
+     "who": "ruby",
+     "en": "Oh no, that was our bus! We've just missed it.",
+     "zh": "糟了，那是我们的车！刚好错过。"
+    },
+    {
+     "who": "jia",
+     "en": "When's the next one?",
+     "zh": "下一班是什么时候？"
+    },
+    {
+     "who": "ruby",
+     "en": "Not for forty minutes. And it's starting to rain.",
+     "zh": "还要等四十分钟，而且开始下雨了。"
+    },
+    {
+     "who": "jia",
+     "en": "Could we walk? It only takes half an hour from here.",
+     "zh": "我们走回去行吗？从这儿只要半小时。"
+    },
+    {
+     "who": "ruby",
+     "en": "Not with this painting. It'll get wet.",
+     "zh": "带着这幅画可不行，会淋湿的。"
+    },
+    {
+     "who": "jia",
+     "en": "Good point. I'll call Carol. She finishes work at five.",
+     "zh": "有道理。我给卡罗尔打电话，她五点下班。"
+    },
+    {
+     "who": "ruby",
+     "en": "Great. Let's wait for her in the library, where it's warm.",
+     "zh": "太好了。我们去图书馆等她吧，那儿暖和。"
+    },
+    {
+     "who": "jia",
+     "en": "It's closed on Tuesdays, remember? What about the café across the road?",
+     "zh": "图书馆周二不开门，你忘啦？去马路对面的咖啡馆怎么样？"
+    },
+    {
+     "who": "ruby",
+     "en": "Even better. I've got enough money for two hot chocolates.",
+     "zh": "那更好。我的钱够买两杯热巧克力。"
+    },
+    {
+     "who": "jia",
+     "en": "Lovely, but please keep yours away from the painting!",
+     "zh": "好呀，不过拜托离画远一点！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "她们为什么不走路回去？",
+     "options": [
+      "画会被淋湿",
+      "鲁比的脚很疼",
+      "走路要一个多小时"
+     ],
+     "promptEn": "Why don't they walk home?",
+     "optionsEn": [
+      "The painting will get wet",
+      "Ruby's foot hurts too much",
+      "It takes more than an hour"
+     ],
+     "answer": 0,
+     "whyZh": "鲁比说 \"Not with this painting. It'll get wet.\"。"
+    },
+    {
+     "promptZh": "下一班公交车还要等多久？",
+     "options": [
+      "四十分钟",
+      "半小时",
+      "十四分钟"
+     ],
+     "promptEn": "How long is it until the next bus?",
+     "optionsEn": [
+      "Forty minutes",
+      "Half an hour",
+      "Fourteen minutes"
+     ],
+     "answer": 0,
+     "whyZh": "鲁比说 \"Not for forty minutes.\"。"
+    },
+    {
+     "promptZh": "嘉打算给谁打电话？",
+     "options": [
+      "卡罗尔",
+      "德夫",
+      "诺瓦克老师"
+     ],
+     "promptEn": "Who is Jia going to call?",
+     "optionsEn": [
+      "Carol",
+      "Dev",
+      "Ms. Novak"
+     ],
+     "answer": 0,
+     "whyZh": "嘉说 \"I'll call Carol. She finishes work at five.\"。"
+    },
+    {
+     "promptZh": "她们最后决定去哪里等？",
+     "options": [
+      "咖啡馆",
+      "图书馆",
+      "公交站"
+     ],
+     "promptEn": "Where do they decide to wait?",
+     "optionsEn": [
+      "In the café",
+      "In the library",
+      "At the bus stop"
+     ],
+     "answer": 0,
+     "whyZh": "图书馆周二关门，嘉问 \"What about the café across the road?\"，鲁比同意了。"
+    }
+   ]
+  },
+  {
+   "after": 10,
+   "level": "L2",
+   "titleZh": "十月的行李",
+   "sceneZh": "八月，嘉已经回到成都，鲁比打来视频电话，问十月旅行的事。",
+   "sceneEn": "It is August, and Jia is back in Chengdu. Ruby makes a video call about the October trip.",
+   "lines": [
+    {
+     "who": "ruby",
+     "en": "Jia! Can you see me? I'm packing for October.",
+     "zh": "嘉！看得见我吗？我在收拾十月的行李。"
+    },
+    {
+     "who": "jia",
+     "en": "Ruby, it's August! You've got more than a month.",
+     "zh": "鲁比，现在才八月！你还有一个多月呢。"
+    },
+    {
+     "who": "ruby",
+     "en": "I know, but I'm too excited to wait. Will it be cold there?",
+     "zh": "我知道，可我兴奋得等不及了。那边会冷吗？"
+    },
+    {
+     "who": "jia",
+     "en": "Not really. Just bring a light jacket and an umbrella. It rains a lot.",
+     "zh": "不太冷。带件薄外套和一把伞就行，那边常下雨。"
+    },
+    {
+     "who": "ruby",
+     "en": "Got it. Dev is worried about the food. He can't eat anything spicy.",
+     "zh": "记下了。德夫担心吃的，他一点辣都吃不了。"
+    },
+    {
+     "who": "jia",
+     "en": "Tell him to relax. We'll order a hot pot with two halves, and one isn't spicy.",
+     "zh": "叫他放心。我们点鸳鸯锅，有一半是不辣的。"
+    },
+    {
+     "who": "ruby",
+     "en": "He'll be so happy. And what should I bring for your grandma?",
+     "zh": "他会高兴坏的。那我给你奶奶带点什么好？"
+    },
+    {
+     "who": "jia",
+     "en": "She'd love some of Carol's tea. But no chocolate, please. She doesn't eat sweet things.",
+     "zh": "她会喜欢卡罗尔喝的那种茶。不过别带巧克力，她不吃甜的。"
+    },
+    {
+     "who": "ruby",
+     "en": "Oops. I've already bought a huge box.",
+     "zh": "哎呀，我已经买了一大盒。"
+    },
+    {
+     "who": "jia",
+     "en": "Then give it to my mum. It'll be gone in two days.",
+     "zh": "那就送给我妈妈吧，两天就会吃光。"
+    },
+    {
+     "who": "ruby",
+     "en": "Great. One more thing. I look like a potato in my passport photo.",
+     "zh": "太好了。还有一件事，我护照上的照片像个土豆。"
+    },
+    {
+     "who": "jia",
+     "en": "Everyone does! See you at the airport!",
+     "zh": "谁都一样！机场见！"
+    }
+   ],
+   "questions": [
+    {
+     "promptZh": "嘉建议鲁比带什么？",
+     "options": [
+      "薄外套和雨伞",
+      "厚大衣和手套",
+      "太阳帽和泳衣"
+     ],
+     "promptEn": "What does Jia tell Ruby to bring?",
+     "optionsEn": [
+      "A light jacket and an umbrella",
+      "A thick winter coat and warm gloves",
+      "A sun hat and swimming things"
+     ],
+     "answer": 0,
+     "whyZh": "嘉说 \"Just bring a light jacket and an umbrella.\"。"
+    },
+    {
+     "promptZh": "德夫在担心什么？",
+     "options": [
+      "菜太辣",
+      "天气太冷",
+      "听不懂中文"
+     ],
+     "promptEn": "What is Dev worried about?",
+     "optionsEn": [
+      "Spicy food",
+      "Cold weather",
+      "Speaking Chinese"
+     ],
+     "answer": 0,
+     "whyZh": "鲁比说 \"He can't eat anything spicy.\"。"
+    },
+    {
+     "promptZh": "送奶奶什么礼物合适？",
+     "options": [
+      "茶",
+      "巧克力",
+      "照片"
+     ],
+     "promptEn": "What is a good present for Grandma?",
+     "optionsEn": [
+      "Tea",
+      "Chocolate",
+      "A photo"
+     ],
+     "answer": 0,
+     "whyZh": "嘉说 \"She'd love some of Carol's tea.\"。"
+    },
+    {
+     "promptZh": "那一大盒巧克力会怎么处理？",
+     "options": [
+      "送给嘉的妈妈",
+      "退回商店",
+      "鲁比自己吃掉"
+     ],
+     "promptEn": "What will happen to the big box of chocolate?",
+     "optionsEn": [
+      "Jia's mum will get it",
+      "It will go back to the shop",
+      "Ruby will eat it herself"
+     ],
+     "answer": 0,
+     "whyZh": "嘉说 \"Then give it to my mum.\"。"
+    }
+   ]
+  }
+ ]
+}

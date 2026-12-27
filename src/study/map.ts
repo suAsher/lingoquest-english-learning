@@ -4,8 +4,9 @@
  */
 import { firstTryAlone } from "../learning/evidence";
 import type { Progress } from "../learning/types";
-import { episodeId, listenCatalog } from "../listen/catalog";
+import { checkId, episodeId, listenCatalog } from "../listen/catalog";
 import { alone, CHALLENGE_GOAL } from "./challenge";
+import { episodeStars, keepsake, type Stars } from "./levels";
 import { routeReport, routeSteps } from "./route";
 
 export interface PlaceEpisode {
@@ -15,6 +16,16 @@ export interface PlaceEpisode {
   heard: boolean;
   alone: boolean;
   text: string;
+  stars: Stars;
+}
+/** A dialogue not met before, after a few episodes. */
+export interface PlaceCheck {
+  id: string;
+  /** The episode it follows. */
+  after: number;
+  title: string;
+  /** The first attempt says the most, so it is the one shown. */
+  first: { correct: number; total: number } | null;
 }
 export interface Place {
   id: string;
@@ -27,6 +38,9 @@ export interface Place {
   /** The next episode not heard yet. */
   next: string | null;
   episodes: PlaceEpisode[];
+  checks: PlaceCheck[];
+  stars: number;
+  keepsake: { name: string; earned: boolean } | null;
 }
 
 function episodeView(
@@ -48,6 +62,7 @@ function episodeView(
     title,
     heard,
     alone: understood,
+    stars: episodeStars(progress, id, understood),
     text: !heard
       ? "还没听"
       : !recorded || answers.some((entry) => entry?.first?.again)
@@ -73,6 +88,18 @@ export const places = (progress: Progress): Place[] =>
       left: episodes.length - heard,
       next: episodes.find((item) => !item.heard)?.id ?? null,
       episodes,
+      checks: (story.checks ?? []).map((check) => {
+        const id = checkId(story.id, check.after);
+        const first = progress.listen?.checks?.[id]?.[0];
+        return {
+          id,
+          after: check.after,
+          title: check.titleZh,
+          first: first ? { correct: first.correct, total: first.total } : null,
+        };
+      }),
+      stars: episodes.reduce((sum, item) => sum + item.stars.count, 0),
+      keepsake: keepsake(story.id, heard),
     };
   });
 

@@ -1,0 +1,30 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在准备挑战…</view>
+  <include src="../../lib/pending.wxml"/>
+  <block wx:if="{{questions.length}}">
+    <view class="eyebrow">{{story}} · 挑战关</view>
+    <view class="h1">{{title}}</view>
+    <view class="muted">{{scene}}</view>
+    <view class="card gap">
+      <block wx:if="{{submitted}}">
+        <view class="h2">答对 {{correct}} / {{questions.length}} 题</view>
+        <view class="muted">{{first ? '第一次是 ' + first.correct + '/' + first.total + '。第一次的结果最能说明听懂多少。' : correct === questions.length ? '没听过的新对话，全听懂了。' : '下面有解析，过几天可以再来一次。'}}</view>
+      </block>
+      <block wx:else>
+        <view class="h2">一段没听过的新对话</view>
+        <view class="muted">不显示文字，最多听 {{max}} 遍，再答 {{questions.length}} 题。{{first ? '这次算重练。' : ''}}</view>
+      </block>
+      <button class="btn {{submitted ? 'secondary' : ''}}" disabled="{{plays >= max && !submitted && playing < 0}}" bindtap="play">{{playing >= 0 ? '停止 · 第 ' + (playing + 1) + ' / ' + total + ' 句' : submitted ? '再听一遍' : plays >= max ? '两遍都听完了' : plays ? '再听最后一遍' : '开始播放'}}</button>
+    </view>
+    <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" class="card">
+      <view class="h2">{{qi + 1}}. {{question.prompt}}</view>
+      <view wx:for="{{question.options}}" wx:key="index" class="option {{item.state}} {{question.picked === item.index && !submitted ? 'picked' : ''}} {{!plays ? 'waiting' : ''}}" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick" aria-role="radio" aria-checked="{{question.picked === item.index}}">{{item.text}}</view>
+      <block wx:if="{{submitted}}">
+        <view class="note">{{question.why}}</view>
+        <text class="report" data-index="{{qi}}" bindtap="report" aria-role="button">这题有问题</text>
+      </block>
+    </view>
+    <button wx:if="{{!submitted}}" class="btn" disabled="{{!plays || answered !== questions.length}}" bindtap="submit">{{!plays ? '请先听一遍' : answered === questions.length ? '提交答案' : '还有 ' + (questions.length - answered) + ' 题没答'}}</button>
+    <button wx:else class="btn" bindtap="back">回到地图</button>
+  </block>
+</view>

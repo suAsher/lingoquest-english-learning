@@ -65,12 +65,13 @@ function Harness({
 afterEach(cleanup);
 
 describe("listening content", () => {
-  it("ships nine storylines with keyed answers that match the text", async () => {
+  it("ships ten storylines with keyed answers that match the text", async () => {
     expect(listenCatalog.map((story) => story.id)).toEqual([
       "work",
       "city",
       "trip",
       "campus",
+      "school",
       "friends",
       "health",
       "community",

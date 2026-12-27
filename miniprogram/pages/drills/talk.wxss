@@ -1,0 +1,6 @@
+@import "../vocab/board.wxss";
+.under { margin-bottom: 24rpx; }
+.list { width: auto !important; margin: 0; padding: 0 16rpx; background: transparent; color: var(--primary); font-size: 28rpx; }
+.list::after { border: none; }
+.say { max-width: 84%; width: fit-content; padding: 18rpx 24rpx; margin: 14rpx 0; border-radius: 6rpx 24rpx 24rpx 24rpx; background: #f1f4f1; overflow-wrap: anywhere; }
+.say.me { margin-left: auto; border-radius: 24rpx 6rpx 24rpx 24rpx; background: var(--primary-soft); color: #1d4c3a; }

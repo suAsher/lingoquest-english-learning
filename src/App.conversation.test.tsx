@@ -10,8 +10,8 @@ import App from "./App";
 import { conversationScenarios } from "./conversation/content";
 import { STORAGE_KEY } from "./learning/storage";
 import { getCurrentConversationTurn } from "./conversation/engine";
-// Someone who has already said who they are; Welcome has its own test.
-beforeEach(() => localStorage.setItem("lingoquest.role", "any"));
+// Past the first question; Welcome has its own test.
+beforeEach(() => localStorage.setItem("lingoquest.start", "skip"));
 afterEach(() => {
   cleanup();
   localStorage.clear();

@@ -22,7 +22,11 @@ export default defineConfig({
           origin: deployedURL
             ? new URL(deployedURL).origin
             : "http://localhost:4173",
-          localStorage: [{ name: "lingoquest.home.legacy", value: "open" }],
+          localStorage: [
+            { name: "lingoquest.home.legacy", value: "open" },
+            // Past the one question a newcomer is asked; starter.spec.ts covers it.
+            { name: "lingoquest.start", value: "skip" },
+          ],
         },
       ],
     },

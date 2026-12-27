@@ -472,7 +472,7 @@ export default function GrowthPage({
         <li>
           <button type="button" onClick={() => go("map")}>
             <span>
-              <strong>漫游地图</strong>
+              <strong>闯关地图</strong>
               <small>{mapNote(progress)}</small>
             </span>
             <ArrowRight size={18} aria-hidden="true" />

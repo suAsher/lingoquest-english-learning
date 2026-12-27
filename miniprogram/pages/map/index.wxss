@@ -16,3 +16,9 @@
 .rows { margin-top: 24rpx; padding-top: 8rpx; padding-bottom: 8rpx; }
 .line { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; padding: 24rpx 0; }
 .line + .line { border-top: 2rpx solid var(--line); }
+.star { color: #a87412; font-size: 27rpx; font-weight: 600; flex: none; }
+.marks { flex: none; color: #d9dfda; font-size: 34rpx; letter-spacing: 4rpx; }
+.marks .lit { color: #e0a72e; }
+.boss { margin: 0 -32rpx; padding: 24rpx 32rpx; background: #fff8e6; }
+.keepsake { display: flex; align-items: center; gap: 20rpx; }
+.keepsake .fox { flex: none; width: 88rpx; height: 88rpx; border-radius: 50%; }

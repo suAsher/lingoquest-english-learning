@@ -110,7 +110,7 @@ async function openMorningAndReachCheck() {
   fireEvent.click(screen.getByRole("button", { name: "显示第 1 句中文" }));
   expect(screen.getByText("我每天早上六点半起床。")).toBeTruthy();
 
-  fireEvent.click(screen.getByRole("button", { name: "读懂了，做两道题" }));
+  fireEvent.click(screen.getByRole("button", { name: "读懂了，做 2 道题" }));
   fireEvent.click(screen.getByLabelText("七点四十五分"));
   fireEvent.click(screen.getByLabelText("打车去车站"));
   fireEvent.click(screen.getByRole("button", { name: "核对答案" }));

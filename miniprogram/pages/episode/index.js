@@ -1,4 +1,4 @@
-const { draftKey, listenCard, readDraft, readRole, reviewUrl } = require("../../lib/listen-action");
+const { draftKey, listenCard, readDraft, reviewUrl } = require("../../lib/listen-action");
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
@@ -43,7 +43,6 @@ Page({
         return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` +
           (practice ? `&practice=1&variant=${query.variant || 0}` : "") });
       }
-      const role = readRole(this.store.id);
       this.evidence = saved.evidence;
       this.heardBefore = Boolean(entry && entry.blind);
       const find = await content.wordFinder().catch(() => null);
@@ -98,7 +97,7 @@ Page({
         step: !review && resume ? "study" : "blind",
         action: !review && pending ? pending.event.type : "",
         resumeFrom, plays: draft ? draft.plays : 0,
-        rate: audio.rate().label, gentle: Boolean(role && role.gentle),
+        rate: audio.rate().label,
       });
       this.unsubscribe = progress.watch(this.store, (patch) => {
         this.setData(patch);
@@ -182,9 +181,19 @@ Page({
       const more = following ? listenCard(this.store.id, saved.listen, following) : paused;
       const other = more && paused && paused.started && paused.id !== more.id ? paused : null;
       this.setData({ report: { stats, count: reviews.length, next: next || null, when, more, other } });
+      if (following && !(more && more.started)) await this.tease(following);
     } catch (error) {
       if (!this.unloaded) this.setData({ error: error.message });
     }
+  },
+  /** The first words of the next episode, so there is something to come back for. */
+  async tease(id) {
+    const { storyId, n } = core.parseEpisodeId(id);
+    const story = await content.loadStory(storyId);
+    const line = story.episodes.find((item) => item.n === n).lines[0];
+    const who = story.characters.find((item) => item.id === line.who);
+    if (this.unloaded || !this.data.report || this.data.step !== "summary") return;
+    this.setData({ report: { ...this.data.report, teaser: { who: who ? who.name : line.who, en: line.en, zh: line.zh } } });
   },
   nextEpisode(event) {
     const more = event?.currentTarget.dataset.other ? this.data.report?.other : this.data.report?.more;
@@ -221,10 +230,10 @@ Page({
     this.playAll();
   },
   readInstead() {
-    if (!(this.data.interrupted || this.data.gentle) || this.data.step !== "blind" || this.data.review || this.data.submitted) return;
+    if (this.data.step !== "blind" || this.data.review || this.data.submitted) return;
     this.stop();
     this.noteAid("text");
-    this.setData({ step: "text", showZh: this.data.gentle, error: "" });
+    this.setData({ step: "text", showZh: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   questionsOnly() {

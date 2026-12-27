@@ -23,6 +23,16 @@ export default defineConfig({
   outputDir: "test-results/personal-scripts",
   use: {
     baseURL: "http://localhost:4175",
+    // Past the one question a newcomer is asked.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://localhost:4175",
+          localStorage: [{ name: "lingoquest.start", value: "skip" }],
+        },
+      ],
+    },
     channel: "chrome",
     viewport: { width: 1440, height: 1080 },
     permissions: ["microphone"],

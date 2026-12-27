@@ -1,5 +1,6 @@
 import { connectedPassages } from "./content/connected";
 import { foundationPassages } from "./content/foundation";
+import { schoolPassages } from "./content/school-reading";
 import { sentencePassages } from "./content/sentences";
 import { normalizeWord, tokenize, wordCount } from "./text";
 import type { ReaderGlossEntry, ReaderPassage, ReaderSentence } from "./types";
@@ -32,6 +33,7 @@ export const readerPassages: ReaderPassage[] = [
   ...foundationPassages,
   ...sentencePassages,
   ...connectedPassages,
+  ...schoolPassages,
 ].map((passage) => ({
   ...passage,
   checkSegments: segmentSentences(passage.sentences),
@@ -41,6 +43,9 @@ const byId = new Map(readerPassages.map((passage) => [passage.id, passage]));
 export const findPassage = (id: string) => byId.get(id);
 export const isPassageId = (id: unknown): id is string =>
   typeof id === "string" && byId.has(id);
+
+/** The longer texts about school life. */
+export const isSchoolText = (id: string) => id.startsWith("school-");
 
 export const passageWords = (passage: ReaderPassage) =>
   passage.sentences.reduce((sum, sentence) => sum + wordCount(sentence.en), 0);

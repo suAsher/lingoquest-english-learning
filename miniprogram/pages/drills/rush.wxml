@@ -1,0 +1,36 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在准备单词…</view>
+  <include src="../../lib/pending.wxml"/>
+  <view wx:if="{{!loading && state === 'ready'}}" class="card">
+    <view class="h1">{{seconds}} 秒，能答对几个？</view>
+    <view class="muted">只出你学过的词，今天要复习的排在前面，答过就算复习了。</view>
+    <block wx:if="{{need}}">
+      <view class="notice">再学 {{need}} 个词就能玩了。</view>
+      <button class="btn" bindtap="learn">去学几个词</button>
+    </block>
+    <block wx:else>
+      <view wx:if="{{due}}" class="notice">今天有 {{due}} 个词待复习。</view>
+      <button class="btn" bindtap="start">开始</button>
+      <button class="btn ghost" bindtap="toggleQuiet">{{quiet ? '现在是安静模式，不出听音题' : '不方便听？切换到安静模式'}}</button>
+    </block>
+  </view>
+  <block wx:if="{{state === 'play' && task}}">
+    <view class="row top"><view class="clock {{left <= 10 ? 'hurry' : ''}}">{{left}} 秒</view><view>答对 {{score.right}}<text wx:if="{{score.run > 2}}" class="tag">连对 {{score.run}}</text></view></view>
+    <view class="card">
+      <view class="eyebrow">{{task.prompt}}</view>
+      <view wx:if="{{task.kind === 'sound'}}" class="word" bindtap="hear" aria-role="button">▶ 再听一次</view>
+      <view wx:else class="word">{{task.text}}</view>
+      <view wx:for="{{task.options}}" wx:key="rank" class="option {{item.state}}" data-rank="{{item.rank}}" bindtap="pick" aria-role="button">{{item.text}}</view>
+    </view>
+  </block>
+  <view wx:if="{{state === 'over'}}" class="card">
+    <view class="h1">答对 {{score.right}} 个</view>
+    <view class="muted">最长连对 {{score.best}} 个{{due ? '，还有 ' + due + ' 个词待复习' : ''}}。</view>
+    <block wx:if="{{missed.length}}">
+      <view class="h2 gap">再看一眼</view>
+      <view wx:for="{{missed}}" wx:key="rank" class="option" data-rank="{{item.rank}}" bindtap="say" aria-role="button">▶ {{item.word}} · {{item.zh}}</view>
+    </block>
+    <button class="btn" bindtap="start">再来一局</button>
+    <button class="btn secondary" bindtap="learn">去背词</button>
+  </view>
+</view>

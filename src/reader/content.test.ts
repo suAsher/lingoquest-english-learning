@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_SEGMENT_WORDS,
   glossSpans,
+  isSchoolText,
   passageWords,
   readerPassages,
   segmentText,
@@ -13,18 +14,21 @@ const limits = {
   sentences: { min: 90, max: 120, sentence: 16 },
   connected: { min: 120, max: 160, sentence: 20 },
 } as const;
+/** School texts are longer and ask four questions. */
+const school = { min: 250, max: 340, sentence: 20 };
 
 describe("graded reader content", () => {
-  it("ships 12 passages, four per stage, with unique ids", () => {
-    expect(readerPassages).toHaveLength(12);
-    expect(new Set(readerPassages.map((p) => p.id)).size).toBe(12);
+  it("ships four short passages per stage and 12 school texts, with unique ids", () => {
+    expect(readerPassages).toHaveLength(24);
+    expect(new Set(readerPassages.map((p) => p.id)).size).toBe(24);
+    const short = readerPassages.filter((p) => !isSchoolText(p.id));
     for (const stage of Object.keys(limits))
-      expect(readerPassages.filter((p) => p.stage === stage)).toHaveLength(4);
+      expect(short.filter((p) => p.stage === stage)).toHaveLength(4);
   });
 
   for (const passage of readerPassages)
     describe(passage.id, () => {
-      const limit = limits[passage.stage];
+      const limit = isSchoolText(passage.id) ? school : limits[passage.stage];
 
       it("fits its stage's length and sentence limits", () => {
         const words = passageWords(passage);
@@ -74,8 +78,10 @@ describe("graded reader content", () => {
         }
       });
 
-      it("has two answerable comprehension questions", () => {
-        expect(passage.questions).toHaveLength(2);
+      it("has answerable comprehension questions", () => {
+        expect(passage.questions).toHaveLength(
+          isSchoolText(passage.id) ? 4 : 2,
+        );
         for (const question of passage.questions) {
           expect(question.options.length).toBeGreaterThanOrEqual(3);
           expect(question.answer).toBeGreaterThanOrEqual(0);

@@ -66,6 +66,8 @@ export const KNOWN_FIELDS = [
   "route",
   "focus",
   "month",
+  // The series and texts whose ids start with "school-", added in 0.39.
+  "school",
 ];
 
 /** A saved profile and its backup use the exact same validated compact format. */

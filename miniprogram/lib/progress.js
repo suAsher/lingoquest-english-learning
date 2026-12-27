@@ -56,6 +56,11 @@ function apply(progress, ops) {
   const next = { ...progress };
   for (const op of ops) {
     if (op.t === "listen") next.listen = core.applyListenEvent(next.listen, op.event, op.now);
+    else if (op.t === "check") next.listen = core.recordCheck(next.listen, op.id, op.result, op.now);
+    // The dialogue itself is not stored. The day counts, as it does on the web.
+    else if (op.t === "talk") next.conversation = {
+      ...next.conversation, practiceDays: [...new Set([...next.conversation.practiceDays, op.day])].sort(),
+    };
     else if (op.t === "reader") next.reader = core.applyReaderEvent(next.reader, op.event, op.now);
     else if (op.t === "starter") next.starter = core.applyStarterEvent(next.starter, op.event);
     else if (op.t === "evidence") next.evidence = core.applyEvidence(next.evidence, op.event, op.now);
@@ -123,9 +128,9 @@ function remember(store, data) {
   const progress = data.progress ? core.parseProgress(JSON.stringify(data.progress)) : core.createInitialProgress();
   if (store.cloud && store.cloud.revision > data.revision) return store.cloud;
   store.cloud = { revision: data.revision, progress, requestRevision: data.requestRevision, syncVersion: data.syncVersion };
-  const { vocab, listen, reader, starter, evidence, challenge, route, focus, month } = progress;
+  const { vocab, listen, reader, starter, evidence, challenge, route, focus, month, conversation } = progress;
   try {
-    wx.setStorageSync("lq.study." + store.id, JSON.stringify({ vocab, listen, reader, starter, evidence, challenge, route, focus, month }));
+    wx.setStorageSync("lq.study." + store.id, JSON.stringify({ vocab, listen, reader, starter, evidence, challenge, route, focus, month, conversation }));
   } catch (error) {
     // Space for pending actions takes priority over this optional cache.
   }
@@ -154,6 +159,8 @@ function fingerprint(progress, ops) {
   const changed = {};
   for (const op of ops) {
     if (op.t === "listen") changed[op.event.id] = progress.listen && progress.listen.episodes[op.event.id];
+    else if (op.t === "check") changed["check." + op.id] = progress.listen && progress.listen.checks && progress.listen.checks[op.id];
+    else if (op.t === "talk") changed.talk = progress.conversation.practiceDays;
     else if (op.t === "reader") changed["reader." + op.event.id] = progress.reader && progress.reader.passages[op.event.id];
     else if (op.t === "starter") changed.starter = progress.starter;
     else if (op.t === "book") changed["book." + op.rank] = "as" in op && progress.vocab
