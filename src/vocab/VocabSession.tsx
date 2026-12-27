@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Star, Volume2 } from "lucide-react";
+import { ReportLink } from "../account/report-problem";
 import { playExample, playWord, stopVocabAudio } from "./audio";
 import SentenceBuilder from "./SentenceBuilder";
 import {
@@ -479,6 +480,7 @@ export default function VocabSession({
           <button type="button" className="primary-button" onClick={next}>
             {picked === item.rank ? "下一个" : "记住了，下一个"}
           </button>
+          <ReportLink where={`词汇 · ${word.word} · ${kindLabel[item.kind]}`} />
         </div>
       )}
     </section>

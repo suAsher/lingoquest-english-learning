@@ -114,6 +114,7 @@
           <view class="pause" bindtap="playExample">▶ {{current.board ? '正确语序 · ' : ''}}{{current.word.example}}</view>
           <button class="btn" bindtap="next">{{current.right ? '下一个' : current.retry ? '本组再练一次' : '继续'}}</button>
           <button wx:if="{{current.retry && !current.right}}" class="btn ghost" data-defer="1" bindtap="next">明天再练这个词</button>
+          <text class="report" bindtap="report" aria-role="button">这题有问题</text>
         </block>
       </view>
       <view wx:elif="{{done}}" class="card">

@@ -6,6 +6,7 @@ const core = require("../../lib/core");
 
 const { methods } = require("./placement");
 const { sentenceBoard } = require("./board");
+const { report } = require("../../lib/report");
 
 const MINUTES = [5, 10, 20];
 const SAVE_EVERY = 8;
@@ -73,6 +74,10 @@ Page({
   data: { signedIn: false, loading: true, error: "", easy: false, minutes: 10, minuteChoices: MINUTES, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
     return this.start(true);
+  },
+  report() {
+    const { word, prompt } = this.data.current;
+    report(`词汇 · ${word.word} · ${prompt}`);
   },
   onHide() {
     // Retries are local to this tab. A first miss already advances the

@@ -12,7 +12,7 @@ export function AccountDialog({
   const controls = () =>
     Array.from(
       container.current?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled),input:not(:disabled),summary,a[href],[tabindex="0"]',
+        'button:not(:disabled),input:not(:disabled),textarea:not(:disabled),summary,a[href],[tabindex="0"]',
       ) ?? [],
     );
   useEffect(() => {

@@ -229,6 +229,7 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
   await until(async () => (await data()).revealed[0], "没有显示翻译");
   await tap("button", "阅读理解");
   const { passage } = await data();
+  session.reader = passage.id;
   for (const [i, question] of passage.questions.entries())
     await tap(
       ".option",
@@ -608,6 +609,51 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   await has("finished", finished);
   await openTab("me");
   assert.equal((await data()).user.username, account);
+
+  // Report a question without leaving it. DevTools cannot type into WeChat's own dialog,
+  // so its answer is supplied here; the last test opens a real dialog.
+  await session.mini.navigateTo(
+    `/pages/reader/index?id=${session.reader}`,
+  );
+  await onPage("reader");
+  if ((await data()).step !== "questions") await tap("button", "再读原文");
+  if ((await data()).step !== "questions") await tap("button", "查看理解题");
+  await has("submitted", true);
+  await session.mini.mockWxMethod("showModal", {
+    confirm: true,
+    content: "第二个选项也说得通",
+  });
+  await tap(".report", "这题有问题");
+  const { db } = session.server;
+  await until(
+    () => db.prepare("SELECT count(*) AS n FROM feedback").get().n === 1,
+    "报错没有送到服务器",
+  );
+  await session.mini.restoreWxMethod("showModal");
+  assert.equal((await data()).submitted, true);
+  await shot("reader-report");
+
+  await openTab("me");
+  await tap(".feedback", "问题和建议");
+  await onPage("feedback");
+  await tap(".kind", "想要新功能");
+  const [box] = await (await current()).$$("textarea");
+  await box.input("想要夜间模式，晚上看着不刺眼。");
+  await tap("button", "提交");
+  await until(async () => (await data()).items?.length === 2, "没有列出两条反馈");
+  await noError();
+  db.prepare(
+    "UPDATE feedback SET status='done',reply='谢谢，已改好，更新后就能看到。',unread=1 WHERE kind='content'",
+  ).run();
+  await openTab("me");
+  await has("replies", 1);
+  await shot("me-feedback");
+  await tap(".replied", "有新回复");
+  await onPage("feedback");
+  await until(async () => (await data()).items?.some((item) => item.reply), "没有显示回复");
+  await shot("feedback");
+
+  await openTab("me");
   await tap("button", "退出登录");
   await until(async () => !(await data()).user, "退出后仍显示账号");
   await openTab("today");

@@ -11,6 +11,7 @@ import { HttpError, errorResponse } from "./errors.mjs";
 import { initializeAuth } from "./auth.mjs";
 import { createRateLimiter } from "./session.mjs";
 import { initializeBilling } from "./billing.mjs";
+import { initializeFeedback } from "./feedback.mjs";
 import { initializeProgress } from "./progress.mjs";
 import { initializePersonalScripts } from "./personal-scripts.mjs";
 import { initializePronunciation } from "./pronunciation.mjs";
@@ -96,6 +97,7 @@ export async function createApp({
     initializeAuth(app, ctx);
     ctx.memberships = initializeBilling(app, ctx);
     initializeProgress(app, ctx);
+    initializeFeedback(app, ctx);
     initializePersonalScripts(app, ctx);
     initializePronunciation(app, ctx);
     initializeRoleplay(app, ctx);

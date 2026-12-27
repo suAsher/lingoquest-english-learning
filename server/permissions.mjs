@@ -14,6 +14,7 @@ export const PERMISSIONS = Object.freeze({
   // Help a learner back in: a new activation link, or ending their sessions.
   "users.reset": STAFF,
   "orders.read": STAFF,
+  "feedback.manage": STAFF,
   "plans.read": STAFF,
   "overview.read": MANAGERS,
   "users.manage": MANAGERS,

@@ -49,6 +49,7 @@ const result = await build({
       'export { weekReport, WEEK_CHOICES } from "./src/study/week.ts";',
       'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
+      'export { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_NOTICE, FEEDBACK_NO_WORDS, feedbackKind, feedbackStatus } from "./src/study/feedback.ts";',
       'export { applyEvidence, evidenceSlot, newAids, firstTryAlone } from "./src/learning/evidence.ts";',
       'export { applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { compareScript } from "./src/scripts/compare.ts";',

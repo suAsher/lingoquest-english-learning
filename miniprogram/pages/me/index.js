@@ -26,6 +26,7 @@ Page({
     mistakes: [],
     aloudList: [],
     bookCount: 0,
+    replies: 0,
   },
   async checkConnection() {
     if (this.data.checking) return;
@@ -51,6 +52,9 @@ Page({
   growth() {
     wx.navigateTo({ url: "/pages/growth/index" });
   },
+  feedback() {
+    wx.navigateTo({ url: "/pages/feedback/index" });
+  },
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index" });
   },
@@ -71,6 +75,7 @@ Page({
       mistakes: [],
       aloudList: [],
       bookCount: 0,
+      replies: 0,
       username: user && user.passwordSet === false ? user.username : "",
       avatarSrc: user && user.avatarUrl ? config.apiBase + user.avatarUrl : "",
     });
@@ -96,6 +101,13 @@ Page({
       if (this.request !== request) return;
       this.setData({ error: error.message });
     }
+    if (user)
+      api
+        .request("/api/me/feedback")
+        .then(({ unread }) => {
+          if (this.request === request) this.setData({ replies: unread });
+        })
+        .catch(() => {});
     if (user)
       api
         .request("/api/me/wechat")

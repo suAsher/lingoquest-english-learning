@@ -60,6 +60,7 @@
         <block wx:if="{{submitted}}">
           <view class="note">{{question.why}}</view>
           <button class="btn ghost" data-index="{{question.line}}" bindtap="playLine">{{question.line >= 0 ? '重听原句' : '重听对话'}}</button>
+          <text class="report" data-index="{{qi}}" bindtap="report" aria-role="button">这题有问题</text>
         </block>
       </view>
       <block wx:if="{{!questions.length}}">

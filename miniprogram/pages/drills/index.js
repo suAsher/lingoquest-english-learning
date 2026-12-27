@@ -7,6 +7,7 @@ const { cards, feedback } = require("./tasks");
 const extraFor = require("./lesson-extras");
 const note = require("../../lib/evidence");
 const kept = require("../../lib/kept");
+const { report } = require("../../lib/report");
 
 const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
 
@@ -24,6 +25,7 @@ Page({
       ]);
       if (this.unloaded) return;
       const episode = story.episodes.find((item) => item.n === n);
+      this.place = `${story.titleZh}第 ${n} 集`;
       const extra = extras && extras.episodes.find((item) => item.n === n);
       const entry = saved.listen && saved.listen.episodes[id];
       this.reviews = (entry && entry.reviews) || [];
@@ -177,6 +179,10 @@ Page({
         (tally.self ? `，另有 ${tally.self} 题你判断意思对` : "") +
         (tally.firstTry + tally.self < total ? "。其余的题明天再练。" : "。");
     this.setData({ done: true, card: null, summary });
+  },
+  report() {
+    const { title, index, card } = this.data;
+    report(`${title} · ${this.place}第 ${index + 1} 题 · ${card.title}`);
   },
   back() {
     wx.navigateBack();

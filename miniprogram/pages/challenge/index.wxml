@@ -28,6 +28,7 @@
       <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
       <button wx:if="{{result.verdict !== 'pass'}}" class="btn" bindtap="change">改一改再提交</button>
       <button class="btn {{result.verdict === 'pass' ? '' : 'secondary'}}" bindtap="done">完成</button>
+      <text class="report" bindtap="report" aria-role="button">这题有问题</text>
     </view>
 
     <view wx:elif="{{over}}" class="card">四道题都做过了。先复习，等新的任务。</view>

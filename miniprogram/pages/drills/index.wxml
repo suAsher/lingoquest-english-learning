@@ -29,6 +29,7 @@
         <button class="btn secondary" data-ok="0" bindtap="next">明天再练这题</button>
       </block>
       <button wx:else class="btn" bindtap="next">{{review || index + 1 === total ? '看小结' : '下一题'}}</button>
+      <text class="report" bindtap="report" aria-role="button">这题有问题</text>
     </block>
     <view wx:if="{{kind !== 'dictation'}}" class="note">这里只对照输入的文字，不评发音。不同的说法也可能合适。</view>
   </view>

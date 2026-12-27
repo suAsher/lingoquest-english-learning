@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { BookOpen, Pause, Play, Repeat, Volume2, X } from "lucide-react";
+import { ReportLink } from "../account/report-problem";
 import type { ApiCall } from "../account/api";
 import type { Progress } from "../learning/types";
 import {
@@ -660,6 +661,11 @@ function PassageView({
                     : "再看看原文："}
                   {question.whyZh}
                 </p>
+              )}
+              {submitted && (
+                <ReportLink
+                  where={`阅读 · 《${passage.titleZh}》第 ${qi + 1} 题`}
+                />
               )}
             </fieldset>
           ))}

@@ -125,7 +125,8 @@
   font-size: 14px;
   font-weight: 600;
 }
-.account-field input {
+.account-field input,
+.account-field textarea {
   font: inherit;
   width: 100%;
   min-height: 46px;
@@ -135,7 +136,8 @@
   background: #fbfcfe;
   color: #172b3a;
 }
-.account-field input:focus {
+.account-field input:focus,
+.account-field textarea:focus {
   outline: 3px solid #b1bbe5;
   border-color: #3f57e0;
 }
@@ -536,4 +538,51 @@
 .account-icp a {
   color: #647985;
   text-decoration: none;
+}
+
+.account-field textarea {
+  resize: vertical;
+  font-weight: 400;
+}
+.account-feedback .account-card {
+  margin: 12px 0;
+}
+.account-feedback h3 {
+  margin-top: 28px;
+}
+.account-feedback .account-term {
+  flex-wrap: wrap;
+}
+.account-feedback .account-term button {
+  white-space: nowrap;
+}
+.account-feedback form button[type="submit"],
+.account-feedback .account-card .account-secondary {
+  margin-top: 12px;
+}
+/* Shown inside every practice page, so it must not compete with the next step. */
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: #566a75;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.report-link:hover {
+  text-decoration: underline;
+}
+.account-icp button {
+  border: 0;
+  background: none;
+  padding: 6px 2px;
+  font: inherit;
+  color: #647985;
+  cursor: pointer;
 }

@@ -345,6 +345,7 @@ function registerUserChanges(app, ctx) {
           "cloud_progress",
           "progress_snapshots",
           "activation_tokens",
+          "feedback",
           "personal_scripts",
           "personal_script_tombstones",
           "pronunciation_usage",

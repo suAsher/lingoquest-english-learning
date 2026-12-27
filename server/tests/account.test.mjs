@@ -366,6 +366,7 @@ test("the role table: learners nothing, support read and reset, admins manage, o
   assert.deepEqual(permissionsOf("superadmin"), Object.keys(PERMISSIONS));
   assert.deepEqual(permissionsOf("support").sort(), [
     "admin.access",
+    "feedback.manage",
     "orders.read",
     "plans.read",
     "users.progress",

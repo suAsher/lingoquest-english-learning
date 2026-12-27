@@ -37,3 +37,4 @@ page {
 .stat .n { font-size: 40rpx; font-weight: 700; color: var(--primary); display: block; }
 .stat .t { font-size: 24rpx; color: var(--muted); }
 .btn.wechat { background: #067d46; }
+.report { display: block; color: var(--muted); font-size: 26rpx; padding: 20rpx 0 8rpx; }

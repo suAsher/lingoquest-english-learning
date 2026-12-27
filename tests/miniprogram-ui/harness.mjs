@@ -80,6 +80,7 @@ async function startServer() {
   return {
     origin: `http://127.0.0.1:${server.address().port}`,
     requests,
+    db: app.context.db,
     async close() {
       server.closeAllConnections();
       await new Promise((done) => server.close(done));

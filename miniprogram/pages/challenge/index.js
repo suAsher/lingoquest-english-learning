@@ -2,6 +2,7 @@ const core = require("../../lib/core");
 const study = require("../../lib/study-page");
 const progress = require("../../lib/progress");
 const kept = require("../../lib/kept");
+const { report } = require("../../lib/report");
 
 // Unsent text stays in memory for this run of the app. It is never written to storage.
 const drafts = new Map();
@@ -123,6 +124,9 @@ Page({
     if (!task) return;
     this.open(task);
     wx.pageScrollTo({ scrollTop: 0 });
+  },
+  report() {
+    report(`换个情境试试 · ${this.data.task.prompt}`);
   },
   done() {
     this.show();

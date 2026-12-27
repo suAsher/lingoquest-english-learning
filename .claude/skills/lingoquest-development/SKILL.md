@@ -77,7 +77,9 @@ node scripts/serve-build.mjs 4197
 ```
 
 ```sh
-PLAYWRIGHT_BASE_URL=http://localhost:4197 npx playwright test
+PLAYWRIGHT_BASE_URL=http://localhost:4197 npx playwright test --shard=1/2 --output=test-results/pages1 $(ls tests/e2e/*.spec.ts | grep -vE 'accounts|personal-scripts|script-playback|pronunciation')
 ```
+
+静态服务没有接口，注册按钮是灰的，所以上面排除了要登录的四个文件，它们由前面两组带接口的配置跑，混进来每项会白等 5 分钟。另开一个终端跑 `--shard=2/2`，`--output` 换成别的目录。小程序界面走查和 Web 测试不要与页面测试同时跑，机器过载时开发者工具会断开、用例会超时。
 
 页面改版后，旧用例可能只是没跟上新界面。先在页面上确认功能正常，再改用例，不要为了通过而删断言。遇到失败先记录证据、假设、复现和复验结果。更新手册的日期、已完成与未验项，发布历史只记录实际发布。

@@ -67,7 +67,7 @@ function fakeWx(app) {
     showModal: ({ confirmText = "确定", cancelText = "取消", success, fail }) =>
       confirmText.length > 4 || cancelText.length > 4
         ? fail?.({ errMsg: "showModal:fail confirmText length should not larger than 4 Chinese characters" })
-        : success({ confirm: true }),
+        : success?.({ confirm: true }),
     compressImage: ({ fail }) => fail(),
     getFileSystemManager: () => ({
       readFileSync: () =>
@@ -698,4 +698,93 @@ test("one-tap sign-in asks for consent once and then reaches the server", async 
   assert.equal(login.data.error, "");
   assert.equal(asked, 1);
   assert.ok(storage.get("lq.token"));
+});
+
+test("feedback: guests are asked to sign in, learners send it once, see the answer and can delete it", async (t) => {
+  const { app, wx, storage, navigations } = await fixture(t, {
+    LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",
+    LINGOQUEST_WECHAT_SECRET: "0123456789abcdef0123456789abcdef",
+  });
+  const { db } = app.context;
+  const dialogs = [];
+  const toasts = [];
+  const modal = wx.showModal;
+  wx.showModal = (options) => {
+    dialogs.push(options);
+    modal(options);
+  };
+  wx.showToast = ({ title }) => toasts.push(title);
+  const guest = loadPage("feedback");
+  guest.onShow();
+  assert.equal(guest.data.signedIn, false);
+  const { report } = require(resolve(root, "miniprogram/lib/report.js"));
+  report("词汇 · deadline");
+  await settle();
+  assert.equal(dialogs.at(-1).title, "登录后才能提交");
+  assert.equal(db.prepare("SELECT count(*) n FROM feedback").get().n, 0);
+
+  const login = loadPage("login");
+  login.oneTap();
+  await settle();
+  assert.ok(storage.get("lq.token"));
+
+  // From a question: words are optional, and the dialog names the question for the owner.
+  report("词汇 · deadline · 看词选义");
+  await settle();
+  assert.equal(dialogs.at(-1).editable, true);
+  assert.equal(toasts.at(-1), "已提交，谢谢");
+  const [row] = db.prepare("SELECT * FROM feedback").all();
+  assert.equal(row.place, "词汇 · deadline · 看词选义");
+  assert.equal(row.kind, "content");
+  assert.match(row.body, /没有补充说明/);
+  assert.equal(row.version, config.version);
+
+  const page = loadPage("feedback");
+  await page.onShow();
+  page.pick({ currentTarget: { dataset: { id: "idea" } } });
+  page.input({ detail: { value: "  想要夜间模式 " } });
+  // The answer to the first attempt gets lost. Trying again must not file it twice.
+  const { request } = wx;
+  wx.request = (options) =>
+    options.method === "POST"
+      ? request({ ...options, success: () => options.fail({ errMsg: "request:fail timeout" }) })
+      : request(options);
+  await page.submit();
+  assert.ok(page.data.error);
+  assert.equal(page.data.text, "  想要夜间模式 ");
+  wx.request = request;
+  await page.submit();
+  assert.equal(page.data.error, "");
+  assert.equal(page.data.text, "");
+  assert.equal(page.data.sent, true);
+  assert.deepEqual(page.data.items.map((item) => item.title), ["想要新功能", "内容有误 · 词汇 · deadline · 看词选义"]);
+
+  db.prepare("UPDATE feedback SET status='done',reply='已修复',unread=1 WHERE id=?").run(row.id);
+  const me = loadPage("me");
+  await me.onShow();
+  await settle();
+  assert.equal(me.data.replies, 1);
+  me.feedback();
+  assert.equal(navigations.at(-1), "/pages/feedback/index");
+  await page.onShow();
+  const answered = page.data.items.find((item) => item.id === row.id);
+  assert.deepEqual([answered.state, answered.reply, answered.unread], ["已解决", "已修复", true]);
+  await settle();
+  await me.onShow();
+  await settle();
+  assert.equal(me.data.replies, 0);
+
+  page.remove({ currentTarget: { dataset: { id: row.id } } });
+  await settle();
+  assert.equal(page.data.items.length, 1);
+  for (const { title, content = "", confirmText = "" } of dialogs)
+    assert.ok(confirmText.length <= 4, title + content);
+});
+
+test("every practice page that judges an answer lets the learner report it", () => {
+  for (const name of ["vocab", "reader", "episode", "drills", "challenge", "route"]) {
+    const read = (kind) => readFileSync(resolve(root, `miniprogram/pages/${name}/index.${kind}`), "utf8");
+    assert.match(read("wxml"), /bindtap="report"[^>]*>这题有问题</, name);
+    assert.match(read("js"), /\n {2}report\(/, name);
+  }
 });

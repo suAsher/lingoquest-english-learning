@@ -16,6 +16,7 @@
     "pages/month/index",
     "pages/map/index",
     "pages/scripts/index",
+    "pages/feedback/index",
     "pages/legal/index"
   ],
   "subPackages": [

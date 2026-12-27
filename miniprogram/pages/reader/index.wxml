@@ -49,6 +49,7 @@
         <view class="h2">{{q.promptZh}}</view>
         <view wx:for="{{q.options}}" wx:key="*this" class="option {{submitted && index === q.answer ? 'right' : choices[qi]===index ? submitted ? 'wrong' : 'chosen' : ''}}" bindtap="choose" data-q="{{qi}}" data-o="{{index}}" aria-role="button" aria-pressed="{{choices[qi]===index}}">{{item}}<text wx:if="{{submitted && index === q.answer}}"> · {{choices[qi]===index ? '答对了' : '正确答案'}}</text><text wx:elif="{{choices[qi]===index}}"> · {{submitted ? '我的选择' : '已选'}}</text></view>
         <view class="note" wx:if="{{submitted}}">{{q.whyZh}}</view>
+        <text class="report" wx:if="{{submitted}}" data-index="{{qi}}" bindtap="report" aria-role="button">这题有问题</text>
       </view>
       <button wx:if="{{!submitted}}" disabled="{{!canSubmit}}" class="btn" bindtap="check">核对答案</button>
       <block wx:else>

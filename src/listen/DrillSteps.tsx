@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Volume2 } from "lucide-react";
+import { ReportLink } from "../account/report-problem";
 import type { Aid } from "../learning/evidence";
 import SpeechDraft from "../conversation/SpeechDraft";
 import KeepAnswer from "../study/KeepAnswer";
@@ -502,6 +503,9 @@ export function PatternStep({
               </button>
             )}
           </div>
+          <ReportLink
+            where={`句型 · 第 ${episode.n} 集《${episode.titleZh}》第 ${index + 1} 题 · ${pattern.en}`}
+          />
         </div>
       )}
     </section>
@@ -729,6 +733,9 @@ export function SpeakStep({
               还不行，下次再练
             </button>
           </div>
+          <ReportLink
+            where={`开口说 · 第 ${episode.n} 集《${episode.titleZh}》第 ${index + 1} 题`}
+          />
         </div>
       )}
     </section>

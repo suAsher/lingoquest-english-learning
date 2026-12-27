@@ -127,6 +127,7 @@ function field(name: string, value: string) {
 
 const SUPPORT = [
   "admin.access",
+  "feedback.manage",
   "users.read",
   "users.progress",
   "users.reset",
@@ -159,6 +160,7 @@ describe("global administration", () => {
     setup(undefined, "support");
     expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual([
       "用户",
+      "反馈",
       "订单",
     ]);
     expect(screen.getByText(/· 客服$/)).toBeTruthy();
@@ -183,6 +185,7 @@ describe("global administration", () => {
     expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual([
       "概览",
       "用户",
+      "反馈",
       "订单",
       "收款设置",
       "审计",
@@ -349,6 +352,47 @@ describe("global administration", () => {
     fireEvent.keyDown(close, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+  it("shows how much feedback waits, and answers it", async () => {
+    const { api } = setup((path, options) =>
+      path.startsWith("/api/admin/feedback") && !options?.method
+        ? {
+            items: [
+              {
+                id: "f1",
+                kind: "content",
+                text: "这句翻译不通",
+                where: "阅读 · 第 1 题",
+                status: "new",
+                reply: "",
+                version: "0.38.0",
+                client: "微信小程序 · iOS 27.0",
+                createdAt: "2026-12-27T00:00:00Z",
+                user: { id: "learner", name: "小林", account: null },
+              },
+            ],
+            total: 1,
+            waiting: 1,
+            page: 1,
+            limit: 20,
+          }
+        : undefined,
+    );
+    fireEvent.click(
+      await screen.findByRole("tab", { name: "反馈 · 1 条待处理" }),
+    );
+    expect(await screen.findByText("这句翻译不通")).toBeTruthy();
+    expect(screen.getByText("微信小程序 · iOS 27.0")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "处理和回复" }));
+    field("状态", "done");
+    fireEvent.click(screen.getByRole("button", { name: "确认处理反馈" }));
+    await waitFor(() =>
+      expect(api).toHaveBeenCalledWith("/api/admin/feedback/f1", {
+        method: "PATCH",
+        body: { status: "done", reply: "" },
+      }),
+    );
+  });
+
   it("grants a membership, edits a role and revokes sessions using separate confirmations", async () => {
     const { api } = setup();
     await tab("用户");

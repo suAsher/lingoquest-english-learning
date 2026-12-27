@@ -86,6 +86,7 @@
       <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
       <button class="btn" bindtap="nextStep">{{next ? '下一次：' + next : '回到路线'}}</button>
       <button wx:if="{{!result.all}}" class="btn ghost" bindtap="change">改一改再提交</button>
+      <text class="report" bindtap="report" aria-role="button">这题有问题</text>
     </view>
   </block>
 </view>

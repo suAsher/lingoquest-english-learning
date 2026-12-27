@@ -18,7 +18,7 @@ export const roleNames: Record<string, string> = {
 /** What each role is for, shown where a role is chosen. */
 export const roleNotes: Record<string, string> = {
   user: "只管理自己的学习和账号",
-  support: "只读查看用户与订单，协助重置登录",
+  support: "查看用户与订单，处理反馈，协助重置登录",
   admin: "管理用户、会员和订单",
   superadmin: "全部权限：角色、套餐、收款设置、删除账号",
 };

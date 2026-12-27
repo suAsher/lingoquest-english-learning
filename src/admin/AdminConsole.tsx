@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PublicUser } from "../account/types";
 import type { Action, AdminApi } from "./types";
 import ActionDialog from "./ActionDialog";
 import UsersPanel from "./UsersPanel";
+import FeedbackPanel from "./FeedbackPanel";
 import OrdersPanel from "./OrdersPanel";
 import { PlansPanel, SettingsPanel } from "./ConfigurationPanels";
 import { AuditPanel, OverviewPanel } from "./ReportingPanels";
@@ -13,6 +14,7 @@ import "./admin.css";
 const tabs = [
   ["overview", "概览", "overview.read"],
   ["users", "用户", "users.read"],
+  ["feedback", "反馈", "feedback.manage"],
   ["orders", "订单", "orders.read"],
   ["plans", "套餐", "plans.manage"],
   ["settings", "收款设置", "settings.read"],
@@ -38,6 +40,21 @@ export default function AdminConsole({
   const [revision, setRevision] = useState(0);
   const [action, setAction] = useState<Action | null>(null);
   const [notice, setNotice] = useState("");
+  const [waiting, setWaiting] = useState(0);
+  const readsFeedback = can("feedback.manage");
+  useEffect(() => {
+    if (!readsFeedback) return;
+    let current = true;
+    api("/api/admin/feedback?limit=1").then(
+      (data) => {
+        if (current) setWaiting(Number(data?.waiting) || 0);
+      },
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [api, readsFeedback, revision]);
   const panelProps = {
     api,
     revision,
@@ -79,6 +96,7 @@ export default function AdminConsole({
             }}
           >
             {label}
+            {id === "feedback" && waiting > 0 && ` · ${waiting} 条待处理`}
           </button>
         ))}
       </nav>
@@ -96,6 +114,7 @@ export default function AdminConsole({
         {tab === "users" && (
           <UsersPanel {...panelProps} can={can} currentUserId={user.id} />
         )}
+        {tab === "feedback" && <FeedbackPanel {...panelProps} />}
         {tab === "orders" && (
           <OrdersPanel {...panelProps} canManage={can("orders.manage")} />
         )}

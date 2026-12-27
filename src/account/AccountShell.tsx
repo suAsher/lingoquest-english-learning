@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import AdminConsole from "../admin/AdminConsole";
 import { AuthPanel } from "./AuthPanel";
+import { FeedbackPanel, ReportDialog } from "./FeedbackPanel";
 import { MembershipPanel } from "./MembershipPanel";
+import { REPORT_EVENT } from "./report-problem";
 import { ReauthPanel, SecurityPanel } from "./SecurityPanel";
 import {
   CloudLearning,
@@ -33,7 +35,11 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const [route] = useState(readRoute);
   const [page, setPage] = useState<Page>(route.page),
     [activationToken, setActivationToken] = useState(route.token),
-    [tab, setTab] = useState<"security" | "membership">("security");
+    [tab, setTab] = useState<"security" | "membership" | "feedback">(
+      "security",
+    );
+  const [report, setReport] = useState<string | null>(null),
+    [replies, setReplies] = useState(0);
   const session = useSession();
   const [codePending, setCodePending] = useState(false),
     [codeReminder, setCodeReminder] = useState(false);
@@ -73,6 +79,28 @@ export function AccountShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("hashchange", routeChange);
   }, [route.token]);
   useEffect(() => {
+    const show = (event: Event) =>
+      setReport(String((event as CustomEvent).detail ?? ""));
+    window.addEventListener(REPORT_EVENT, show);
+    return () => window.removeEventListener(REPORT_EVENT, show);
+  }, []);
+  // Only a reminder: practice goes on when it cannot be read.
+  const { api } = session;
+  useEffect(() => {
+    let current = true;
+    setReplies(0);
+    if (user)
+      api("/api/me/feedback").then(
+        (data) => {
+          if (current) setReplies(Number(data?.unread) || 0);
+        },
+        () => {},
+      );
+    return () => {
+      current = false;
+    };
+  }, [api, user?.id]);
+  useEffect(() => {
     setLogoutAll(null);
     setAcknowledged(false);
     if (!user) {
@@ -89,6 +117,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
     }
     // Leaving the recovery-code screen early still leaves the person signed in: show that.
     if (!user) void session.authenticate();
+    if (tab === "feedback") setTab("security");
     setPage("learning");
     setActivationToken(undefined);
     if (window.location.hash.startsWith("#/admin"))
@@ -113,7 +142,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const authenticated = () => {
     void session.authenticate().then(() => {
       setActivationToken(undefined);
-      if (route.page !== "admin") setPage("learning");
+      // Someone who came to send feedback goes on to the form.
+      if (route.page !== "admin" && tab !== "feedback") setPage("learning");
     });
   };
   const finishReauth = (success: boolean) => {
@@ -126,8 +156,25 @@ export function AccountShell({ children }: { children: ReactNode }) {
       resolveReauth.current = resolve;
       setReauth(true);
     });
+  const openFeedback = () => {
+    if (!canLeaveScripts()) return;
+    setTab("feedback");
+    setPage("account");
+  };
   const overlay = (
     <>
+      {report !== null && (
+        <ReportDialog
+          api={session.api}
+          where={report}
+          signedIn={Boolean(user)}
+          onSignIn={() => {
+            setReport(null);
+            if (canLeaveScripts()) setPage("account");
+          }}
+          onClose={() => setReport(null)}
+        />
+      )}
       {reauth && user && (
         <AccountDialog
           label="管理员重新验证"
@@ -281,6 +328,13 @@ export function AccountShell({ children }: { children: ReactNode }) {
               >
                 会员与订单
               </button>
+              <button
+                role="tab"
+                aria-selected={tab === "feedback"}
+                onClick={() => setTab("feedback")}
+              >
+                问题和建议{replies > 0 && " · 有新回复"}
+              </button>
               {staff && (
                 <button
                   onClick={() => {
@@ -305,6 +359,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
                 onRefresh={() => void session.revalidate()}
                 onLogoutAll={() => requestLogout(true)}
               />
+            ) : tab === "feedback" ? (
+              <FeedbackPanel api={session.api} onSeen={() => setReplies(0)} />
             ) : (
               <MembershipPanel
                 api={session.api}
@@ -320,6 +376,10 @@ export function AccountShell({ children }: { children: ReactNode }) {
   // Sites in mainland China show their ICP filing number with a link to the registry.
   const icp = (
     <footer className="account-icp">
+      <button type="button" onClick={openFeedback}>
+        问题和建议{replies > 0 && "（有新回复）"}
+      </button>
+      {" · "}
       <a href="/legal/terms.html">用户协议</a>
       {" · "}
       <a href="/legal/privacy.html">隐私政策</a>
@@ -368,6 +428,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       <GuestSignInContext.Provider value={openSignIn}>
         {children}
       </GuestSignInContext.Provider>
+      {overlay}
       {icp}
     </>
   );

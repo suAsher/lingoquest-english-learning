@@ -246,6 +246,8 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await page.getByRole("button", { name: "管理后台", exact: true }).click();
   await expect(page.getByRole("heading", { name: "全局管理" })).toBeVisible();
   await screenshot(page, "admin-overview");
+  await page.getByRole("tab", { name: "反馈", exact: true }).click();
+  await expect(page.getByText("没有这类反馈。")).toBeVisible();
   const owner = (await api(page, "/api/session")).data.user;
   for (const body of [{ status: "disabled" }, { role: "user" }])
     expect(
@@ -688,4 +690,56 @@ test("guest progress and a private script require separate choices", async ({
   await expect
     .poll(async () => (await api(page, "/api/me/scripts")).data.items[0]?.title)
     .toBe("A private draft");
+});
+
+test("feedback: a learner reports from a question and the form, and sees the answer on the next visit", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await register(page, "feedback_user@accounts.example.test", "Feedback");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new CustomEvent("lingoquest:report", { detail: "词汇 · deadline" }),
+    ),
+  );
+  const dialog = page.getByRole("dialog", { name: "这题有问题" });
+  await dialog.getByLabel("哪里不对（可不填）").fill("例句和意思对不上");
+  await page.screenshot({ path: info.outputPath("report.png") });
+  await dialog.getByRole("button", { name: "提交", exact: true }).click();
+  await dialog.getByRole("button", { name: "继续练习" }).click();
+
+  await page.getByRole("button", { name: "问题和建议", exact: true }).click();
+  await expect(page.getByText("例句和意思对不上")).toBeVisible();
+  await page.getByRole("button", { name: "想要新功能" }).click();
+  await page.getByLabel("说说情况").fill("想要夜间模式");
+  await page.getByRole("button", { name: "提交", exact: true }).click();
+  await expect(page.getByText(/^已提交/)).toBeVisible();
+
+  const db = new Database(
+    join(process.env.LINGOQUEST_E2E_DIR!, "accounts.sqlite"),
+  );
+  try {
+    expect(
+      db
+        .prepare(
+          "UPDATE feedback SET status='done',reply='已修正例句',unread=1 WHERE kind='content'",
+        )
+        .run().changes,
+    ).toBe(1);
+  } finally {
+    db.close();
+  }
+  await page.goto("/");
+  await page.getByRole("button", { name: "问题和建议（有新回复）" }).click();
+  await expect(page.getByText("回复：已修正例句")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+  await page.screenshot({
+    path: info.outputPath("feedback.png"),
+    fullPage: true,
+  });
 });

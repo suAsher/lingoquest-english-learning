@@ -1,5 +1,6 @@
 <view class="page">
   <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" aria-role="button">你的反馈有新回复，点这里看 →</view>
   <view class="card" wx:if="{{reviews.length || mistakes.length || aloudList.length}}">
     <view class="h2">我的待练</view>
     <view class="option" wx:for="{{mistakes}}" wx:key="id" data-id="{{item.id}}" bindtap="mistake" aria-role="button">
@@ -52,6 +53,10 @@
     <view class="h2">网页版</view>
     <view class="muted">用同一个账号登录网页版可同步学习记录。改密码、找回码和设备管理在网页版的“账号与安全”。</view>
     <button class="btn secondary" bindtap="copyWeb">复制网页版地址</button>
+  </view>
+  <view class="card feedback" bindtap="feedback" aria-role="button">
+    <view class="row"><view class="h2">问题和建议</view><text wx:if="{{replies}}" class="tag">有新回复</text></view>
+    <view class="muted">哪里出错了、内容不对，或者想要什么功能，都可以告诉我们。</view>
   </view>
   <button wx:if="{{user}}" class="btn ghost" bindtap="logout">退出登录</button>
   <view class="note center"><text class="link" data-doc="terms" bindtap="openDoc">用户协议</text> · <text class="link" data-doc="privacy" bindtap="openDoc">隐私政策</text></view>

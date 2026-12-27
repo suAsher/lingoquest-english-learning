@@ -2,6 +2,7 @@ const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
 const note = require("../../lib/evidence");
+const { report } = require("../../lib/report");
 const narration = new Map(core.readerAudio.entries.map((r) => [r.text, r.url]));
 const levels = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读" };
 const titles = core.readerPassages.map((p) => ({
@@ -236,6 +237,9 @@ Page({
       canSubmit: false,
     });
     scrollToStart();
+  },
+  report(event) {
+    report(`阅读 · 《${this.data.passage.titleZh}》第 ${Number(event.currentTarget.dataset.index) + 1} 题`);
   },
   quiet() {
     if (!this.data.submitted || this.data.quietDay !== core.localDate())

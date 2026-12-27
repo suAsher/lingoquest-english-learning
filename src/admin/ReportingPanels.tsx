@@ -80,6 +80,7 @@ type Audit = {
 const actionNames: Record<string, string> = {
   "progress.read": "查看已上传学习记录",
   "progress.restore": "恢复历史学习备份",
+  "feedback.update": "处理用户反馈",
   "auth.register": "注册账号",
   "auth.logout_all": "退出所有设备",
   "auth.password_changed": "修改密码",

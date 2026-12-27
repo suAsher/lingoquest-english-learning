@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ReportLink } from "../account/report-problem";
 import { localDate } from "../learning/activity-dates";
 import type { Progress } from "../learning/types";
 import {
@@ -266,6 +267,7 @@ export default function ChallengePage({
               完成
             </button>
           </div>
+          <ReportLink where={`换个情境试试 · ${task.prompt}`} />
         </section>
       )}
 

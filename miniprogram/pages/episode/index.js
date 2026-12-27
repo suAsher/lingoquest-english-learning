@@ -4,6 +4,7 @@ const content = require("../../lib/content");
 const audio = require("../../lib/audio");
 const note = require("../../lib/evidence");
 const core = require("../../lib/core");
+const { report } = require("../../lib/report");
 
 const confirmation = { skip: "已跳过本集", reviewed: "复习完成", review: "明天再练" };
 const wordsIn = (line) => line.split(/([A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z0-9\u00C0-\u024F]+)*)/).map((text, i) => ({
@@ -141,6 +142,11 @@ Page({
   },
   back() {
     wx.navigateBack();
+  },
+  report(event) {
+    const { review, storyTitle, episode } = this.data;
+    const index = review ? review.index : Number(event.currentTarget.dataset.index);
+    report(`听力 · ${storyTitle}第 ${this.n} 集《${episode.titleZh}》第 ${index + 1} 题`);
   },
   studyAgain() {
     this.setData({ step: "study" });

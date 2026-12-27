@@ -10,6 +10,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
+import { ReportLink } from "../account/report-problem";
 import type { ApiCall } from "../account/api";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
@@ -1442,6 +1443,11 @@ function BlindStep({
                   line={line}
                   scheduled
                   onReplay={onReplay}
+                />
+              )}
+              {submitted && (
+                <ReportLink
+                  where={`听力 · 第 ${episode.n} 集《${episode.titleZh}》第 ${qi + 1} 题`}
                 />
               )}
             </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { ReportLink } from "../account/report-problem";
 import type { Progress } from "../learning/types";
 import { CHALLENGE_HINT_NOTICE } from "../study/challenge";
 import KeepAnswer from "../study/KeepAnswer";
@@ -460,6 +461,7 @@ function StepPage({
               </button>
             )}
           </div>
+          <ReportLink where={`职场路线 · ${step.title}`} />
         </section>
       )}
       {!result && view.status === "todo" && (
