@@ -697,6 +697,9 @@ test("只练 3 分钟：两步都能做，中途离开能接着做，今日三�
     "成长页没有并排显示第一次和最近一次",
   );
   await shot("growth-trail");
+  await openTab("today");
+  await until(async () => (await data()).moment, "首页没有显示进步对比");
+  await shot("today-moment");
 });
 test("账号：注册后带入游客进度，退出后回到游客", async () => {
   await openTab("today");
@@ -753,6 +756,22 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   await tap("button", "只练没独立完成的句子");
   await until(async () => (await data()).drill, "没有开始重练");
   await shot("talk-again");
+  // The second visit brings something unexpected, and replies can be typed.
+  await session.mini.redirectTo("/pages/drills/talk?id=directions");
+  await until(async () => (await data()).turn, "没有开始第二次对话");
+  await tap(".option", (await data()).turn.choices[0].label);
+  await tap("button", "自己打字");
+  await has("typing", true);
+  await (await find("textarea")).input("I want the way");
+  await tap("button", "就这么说");
+  await has("wrong", true);
+  await shot("talk-typing");
+  await tap("button", "看看怎么说");
+  await has("right", true);
+  await tap("button", "继续");
+  await has("twist", "对方没听清");
+  await shot("talk-twist");
+  await tap("button", "改回拼词");
   await until(
     () => cloud()?.starter?.days.length,
     "完成对话后没有同步到服务器",

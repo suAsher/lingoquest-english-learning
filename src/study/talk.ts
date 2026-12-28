@@ -55,7 +55,7 @@ export function talkCheck(
   if (checks[0].verdict === "reversed")
     return {
       right: false,
-      message: "单词都对，但意思正好反了。看看“你想说”，是谁比谁好。",
+      message: "单词都对，但意思正好反了。再看看“你想说”。",
     };
   const start = built.split(" ").slice(0, checks[0].fits).join(" ");
   return {

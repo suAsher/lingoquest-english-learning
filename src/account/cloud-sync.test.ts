@@ -692,3 +692,45 @@ it("keeps a recoverable draft and stops on an older server that drops a section"
   expect(sync.state.status).toBe("ready");
   expect(hasPendingAccountDraft(id)).toBe(false);
 });
+
+it("tries again by itself when the first request after a lost connection fails too", async () => {
+  vi.useFakeTimers();
+  let down = 0;
+  let status: number | undefined;
+  const api = vi.fn(async (_path: string, options?: { body?: unknown }) => {
+    if (down > 0) {
+      down -= 1;
+      throw Object.assign(new Error("无法连接"), { status });
+    }
+    const body = options?.body as { progress?: unknown } | undefined;
+    return body?.progress
+      ? { revision: 2, progress: body.progress, updatedAt: null }
+      : remote();
+  });
+  const sync = new CloudSync(id, api, vi.fn());
+  try {
+    down = 1;
+    await sync.initialize();
+    expect(sync.state.status).toBe("error");
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(sync.state.status).toBe("ready");
+    down = 2;
+    await sync.change(progress("Written offline"));
+    expect(sync.state.status).toBe("offline");
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(sync.state.status).toBe("offline");
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(sync.state.status).toBe("ready");
+    expect(hasPendingAccountDraft(id)).toBe(false);
+    // Signed out: waiting does not help, so nothing is repeated.
+    down = 1;
+    status = 401;
+    await sync.change(progress("Signed out"));
+    const calls = api.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(api.mock.calls.length).toBe(calls);
+  } finally {
+    sync.dispose();
+    vi.useRealTimers();
+  }
+});

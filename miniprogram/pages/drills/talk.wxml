@@ -17,14 +17,25 @@
     </view>
     <view wx:if="{{turn || drill && !over}}" class="card">
       <view wx:if="{{drill}}" class="muted">还剩 {{drill.left}} 句</view>
+      <view wx:if="{{twist}}" class="tag twist">{{twist}}</view>
       <view class="h2">{{choice ? '你想说：' + choice.label : turn.intent}}</view>
+      <view wx:if="{{twist && choice}}" class="muted">{{turn.intent}}</view>
       <block wx:if="{{!choice}}">
         <view wx:for="{{turn.choices}}" wx:key="id" class="option" data-id="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
       </block>
       <block wx:elif="{{!right}}">
-        <template is="board" data="{{board: board}}" />
-        <view wx:if="{{wrong}}" class="notice">{{message}}点已选的词可以撤回。</view>
-        <button class="btn" disabled="{{board.bank.length > 0}}" bindtap="say">就这么说</button>
+        <block wx:if="{{typing}}">
+          <textarea class="input typed" maxlength="200" value="{{text}}" bindinput="input" placeholder="用英文写下你会怎么说" />
+          <view wx:if="{{wrong || doubt}}" class="notice">{{message}}</view>
+          <button class="btn" disabled="{{!text}}" bindtap="send">{{wrong || doubt ? '改好了，再说一次' : '就这么说'}}</button>
+          <button wx:if="{{doubt}}" class="btn secondary" bindtap="understood">对方能听懂，继续</button>
+        </block>
+        <block wx:else>
+          <template is="board" data="{{board: board}}" />
+          <view wx:if="{{wrong}}" class="notice">{{message}}点已选的词可以撤回。</view>
+          <button class="btn" disabled="{{board.bank.length > 0}}" bindtap="say">就这么说</button>
+        </block>
+        <button class="btn ghost" bindtap="switchTyping">{{typing ? '改回拼词' : '自己打字'}}</button>
         <button class="btn ghost" bindtap="show">看看怎么说</button>
         <button wx:if="{{!drill}}" class="btn ghost" bindtap="other">换个说法</button>
       </block>
@@ -36,13 +47,15 @@
     </view>
     <view wx:if="{{over}}" class="card">
       <view class="h2">{{drill ? '这几句练完了' : '这段对话聊完了'}}</view>
-      <view>独立拼对 {{results.alone}} 句{{results.fixed ? '，修改后拼对 ' + results.fixed + ' 句' : ''}}{{results.shown ? '，看了示范 ' + results.shown + ' 句' : ''}}。</view>
+      <view>独立说对 {{results.alone}} 句{{results.judged ? '，自己判断说清楚 ' + results.judged + ' 句' : ''}}{{results.fixed ? '，修改后说对 ' + results.fixed + ' 句' : ''}}{{results.shown ? '，看了示范 ' + results.shown + ' 句' : ''}}。</view>
       <view wx:for="{{results.lines}}" wx:key="id" class="said" data-line="{{item.line}}" bindtap="hearLine" aria-role="button">
         <view class="info"><view>▶ {{item.line}}</view><view class="muted">{{item.label}}</view></view><text class="tag {{item.how}}">{{item.tag}}</text>
       </view>
       <view wx:if="{{results.open}}" class="note">没独立完成的 {{results.open}} 句留在「接话闯关」首页，明天再拼一次。</view>
       <button wx:if="{{results.open}}" class="btn" bindtap="practise">只练没独立完成的句子</button>
-      <button wx:if="{{!drill}}" class="btn {{results.open ? 'secondary' : ''}}" bindtap="replay">换个条件再聊一次</button>
+      <view wx:if="{{results.ready}}" class="note">每一句都能独立拼对了，下次可以试试自己打字。</view>
+      <button wx:if="{{results.ready}}" class="btn" bindtap="replayTyping">自己打字，再聊一次</button>
+      <button wx:if="{{!drill}}" class="btn {{results.open || results.ready ? 'secondary' : ''}}" bindtap="replay">换个条件再聊一次</button>
       <button class="btn secondary" bindtap="back">选别的场景</button>
     </view>
   </block>

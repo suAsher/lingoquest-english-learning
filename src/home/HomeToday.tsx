@@ -17,6 +17,7 @@ import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { applyFocus } from "../study/causes";
 import { applyChallenge, weekStart } from "../study/challenge";
 import { foxLine } from "../study/fox";
+import { progressMoment } from "../study/moment";
 import { weekGoal } from "../study/levels";
 import { foxOff, setFoxOff } from "../study/fox-choice";
 import { applyMonth, monthReport } from "../study/month";
@@ -207,6 +208,7 @@ export default function HomeToday({
     nextId && progress.listen?.episodes[nextId] && !listenDone && episode
       ? { title: episode.titleZh }
       : null;
+  const moment = progressMoment(progress, today);
   const fox = quietFox ? "" : foxLine(progress, today, unfinished);
   const take = () => {
     if (!offered || !open) return;
@@ -289,6 +291,12 @@ export default function HomeToday({
             不再显示
           </button>
         </div>
+      )}
+      {moment && (
+        <p className="home-moment">
+          <small>看得见的进步</small>
+          {moment}
+        </p>
       )}
       {lead ? (
         <button
@@ -434,7 +442,7 @@ export default function HomeToday({
             最近七天学了 {week.filter((day) => active.has(day)).length} 天
           </strong>
           <small>{goal.text}。断一天不清零，每天只算一次。</small>
-          {goal.change && <small>{goal.change}</small>}
+          {goal.change && !moment && <small>{goal.change}</small>}
           <button
             type="button"
             className="text-button"

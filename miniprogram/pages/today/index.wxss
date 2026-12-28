@@ -41,3 +41,5 @@ button::after{border:none}
 .dots view {flex:1;height:14rpx;border-radius:8rpx;background:#e2e9e4;box-sizing:border-box}
 .dots .today {border:3rpx solid var(--primary)}
 .dots .on {background:var(--primary)}
+.moment {margin-top:20rpx;padding:22rpx 28rpx;border-radius:28rpx;background:var(--primary-soft);color:#1d4c3a;overflow-wrap:anywhere}
+.moment .eyebrow {margin-bottom:6rpx;font-size:24rpx}

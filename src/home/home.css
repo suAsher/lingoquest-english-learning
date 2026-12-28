@@ -444,6 +444,18 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.home-moment {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #e6f1ea;
+  color: #1d4c3a;
+}
+.home-moment small {
+  font-weight: 600;
+}
 .home-fox {
   display: flex;
   align-items: center;

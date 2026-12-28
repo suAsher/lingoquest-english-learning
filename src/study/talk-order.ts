@@ -117,6 +117,10 @@ export function naturalOrders(line: string): string[] {
 
 /** The same words with the two things compared swapped, or null. */
 function reversed(line: string): string | null {
+  const meant = /^(sorry i (?:said|meant)|sorry i'd like) (.+) not (.+)$/.exec(
+    plainWords(line),
+  );
+  if (meant) return `${meant[1]} ${meant[3]} not ${meant[2]}`;
   const match = COMPARES.exec(plainWords(line));
   if (!match) return null;
   return match[1]

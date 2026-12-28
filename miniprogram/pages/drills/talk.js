@@ -2,18 +2,21 @@ const audio = require("../../lib/audio");
 const progress = require("../../lib/progress");
 const { report } = require("../../lib/report");
 const { sentenceBoard } = require("../vocab/board");
-const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkAudio } = require("./talk-content");
+const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio } = require("./talk-content");
 
 const KEY = "lq.talk.";
+const TYPE = "lq.talk.type";
+const HOW = { alone: "独立拼对", typed: "自己写对", judged: "自己判断说清楚了", fixed: "修改后说对", shown: "看了示范" };
 
 /**
  * The learner's turn in a written dialogue: choose what to say, build the sentence, and hear the
  * answer to exactly that. Results stay on this phone; only the practice day joins the record.
  */
 Page({
-  data: { scenes: [], scene: null, turn: null, choice: null, board: null, right: false, wrong: false, shown: false, rounds: 0, alone: 0, log: [], over: false, results: null, waiting: 0, drill: null },
+  data: { scenes: [], scene: null, turn: null, choice: null, board: null, right: false, wrong: false, shown: false, rounds: 0, alone: 0, log: [], over: false, results: null, waiting: 0, drill: null, typing: false, twist: "", text: "", doubt: false },
   onLoad({ id } = {}) {
     this.store = progress.open();
+    this.setData({ typing: wx.getStorageSync(TYPE) === true });
     this.list();
     if (id) this.enter(id);
   },
@@ -59,21 +62,41 @@ Page({
     // Coming back brings other conditions, so the same answers do not simply repeat.
     this.variant = talkVariants[(saved ? saved.times : 0) % talkVariants.length];
     this.said = [];
+    // The first visit goes to plan. After that each one brings something unexpected, once.
+    this.kind = twistOf(saved ? saved.times : 0);
+    this.fallback = saved ? saved.times : 0;
+    this.after = null;
     this.setData({ scene, rounds: 0, alone: 0, log: [], over: false, results: null, drill: null });
     const { nodeId, slots } = talkStart(id, this.variant);
     this.turn(nodeId, slots);
   },
   turn(node, slots) {
-    const turn = talkTurn(this.data.scene.id, this.variant, node, slots);
     this.node = node;
     this.slots = slots;
+    this.present(talkTurn(this.data.scene.id, this.variant, node, slots), "");
+  },
+  present(turn, twist) {
     this.setData({
+      twist,
       turn: { partner: turn.partner, intent: turn.intent, choices: turn.choices.map(({ id, labelZh }) => ({ id, label: labelZh })) },
       choice: null, board: null, right: false, wrong: false, shown: false,
       log: [...this.data.log, { id: this.data.log.length, me: false, text: turn.partner }],
     });
     this.source = turn;
     this.hear();
+    // Saying the same thing again leaves nothing to choose.
+    if (turn.choices.length === 1 && twist) this.choose({ currentTarget: { dataset: { id: turn.choices[0].id } } });
+  },
+  /** Once per visit, after a reply where it fits. Not hearing fits everywhere but the last turn. */
+  surprise(slots) {
+    if (!this.kind || this.data.twist) return null;
+    const { choices } = this.source;
+    const moment = { scene: this.data.scene.id, variant: this.variant, node: this.node, slots, chosen: this.picked, others: choices.filter((item) => item !== this.picked) };
+    const twist = talkTwist(this.kind, moment, this.line, this.fallback) ||
+      // Two turns on and still no place for it: this scene has none, so it is a matter of hearing.
+      (this.kind !== "again" && this.data.rounds >= 3 ? talkTwist("again", moment, this.line, this.fallback) : null);
+    if (twist) this.kind = null;
+    return twist;
   },
   hear() {
     const path = talkAudio(this.data.turn.partner);
@@ -88,10 +111,38 @@ Page({
     this.line = choice.accepted[Date.now() % choice.accepted.length];
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;
-    this.setData({ choice: { label: choice.labelZh }, board: sentenceBoard(this.line, this.seed) });
+    this.typed = "";
+    this.setData({ choice: { label: choice.labelZh }, board: sentenceBoard(this.line, this.seed), text: "", doubt: false, message: "" });
   },
   other() {
-    this.setData({ choice: null, board: null, wrong: false, shown: false });
+    this.setData({ choice: null, board: null, wrong: false, shown: false, text: "", doubt: false });
+  },
+  switchTyping() {
+    const typing = !this.data.typing;
+    wx.setStorageSync(TYPE, typing);
+    this.setData({ typing, wrong: false, doubt: false, message: "" });
+  },
+  input(event) {
+    this.setData({ text: event.detail.value, wrong: false, doubt: false });
+  },
+  /** Typed: the facts are checked, and any other wording is the learner's own call. */
+  send() {
+    const { text, right } = this.data;
+    if (right || !text.trim()) return;
+    const others = this.data.drill || !this.source ? [] : this.source.choices.filter((item) => item !== this.picked).flatMap((item) => item.accepted);
+    const { outcome, message } = talkTyped(this.picked.accepted, others, text);
+    if (outcome === "right") {
+      this.typed = "typed";
+      this.setData({ message });
+      return this.accept();
+    }
+    if (outcome === "fix") this.missed = true;
+    this.setData({ wrong: outcome === "fix", doubt: outcome === "self", message });
+  },
+  understood() {
+    this.typed = "judged";
+    this.setData({ message: `对照一下参考说法：${this.line}` });
+    this.accept();
   },
   toggleToken(event) {
     if (this.data.right || event.currentTarget.dataset.used) return;
@@ -120,11 +171,12 @@ Page({
     const { log, rounds, alone, shown } = this.data;
     this.said.push({
       line: this.line, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "",
-      how: shown ? "shown" : this.missed ? "fixed" : "alone",
+      how: shown ? "shown" : this.missed ? "fixed" : this.typed || "alone",
     });
+    const own = this.typed ? this.data.text.trim() : this.line;
     this.setData({
-      right: true, wrong: false, rounds: rounds + 1, alone: alone + Number(!this.missed),
-      log: [...log, { id: log.length, me: true, text: this.line }],
+      right: true, wrong: false, rounds: rounds + 1, doubt: false, alone: alone + Number(!this.missed && this.typed !== "judged"),
+      log: [...log, { id: log.length, me: true, text: own }],
     });
     const path = talkAudio(this.line);
     if (path) audio.play(path);
@@ -133,10 +185,25 @@ Page({
     if (!this.data.right) return;
     audio.stop();
     if (this.data.drill) return this.drillNext();
-    if (this.picked.next) return this.turn(this.picked.next, { ...this.slots, ...this.picked.updates });
+    const slots = { ...this.slots, ...this.picked.updates };
+    if (this.after) {
+      // The facts may have changed, and the dialogue goes on from where it was going.
+      const { next } = this.after;
+      this.after = null;
+      return this.turn(next, slots);
+    }
+    if (this.picked.next) {
+      const twist = this.surprise(slots);
+      if (!twist) return this.turn(this.picked.next, slots);
+      this.after = { next: this.picked.next };
+      this.slots = slots;
+      return this.present(twist, { again: "对方没听清", wrong: "对方听错了", change: "情况变了" }[twist.kind]);
+    }
     const { scene, rounds, alone } = this.data;
-    const { times = 0 } = this.done()[scene.id] || {};
-    this.settle({ [scene.id]: { rounds, alone, times: times + 1 } });
+    const before = this.done()[scene.id] || {};
+    const last = { day: progress.today(), alone, rounds };
+    // The first and the latest result, for the comparison on Today.
+    this.settle({ [scene.id]: { rounds, alone, times: (before.times || 0) + 1, title: scene.title, first: before.first || last, last } });
     progress.record(this.store, [{ t: "talk", day: progress.today() }]);
     progress.retry(this.store);
     this.setData({ over: true, turn: null });
@@ -146,15 +213,16 @@ Page({
   /** What was said and how, and which sentences come back. */
   settle(change) {
     const count = (how) => this.said.filter((item) => item.how === how).length;
-    const open = this.said.filter((item) => item.how !== "alone");
+    const open = this.said.filter((item) => item.how === "fixed" || item.how === "shown");
     const lines = new Set(this.said.map((item) => item.line));
     const again = [...open.map(({ line, label, partner }) => ({ line, label, partner })), ...this.again().filter((item) => !lines.has(item.line))];
     this.save({ ...change, again: again.slice(0, 30) });
     this.setData({
       waiting: Math.min(again.length, 30),
       results: {
-        alone: count("alone"), fixed: count("fixed"), shown: count("shown"), open: open.length,
-        lines: this.said.map((item, id) => ({ id, line: item.line, label: item.label, how: item.how, tag: { alone: "独立拼对", fixed: "修改后拼对", shown: "看了示范" }[item.how] })),
+        alone: count("alone") + count("typed"), judged: count("judged"), fixed: count("fixed"), shown: count("shown"), open: open.length,
+        lines: this.said.map((item, id) => ({ id, line: item.line, label: item.label, how: item.how, tag: HOW[item.how] })),
+        ready: !this.data.typing && !open.length && !this.data.drill,
       },
     });
   },
@@ -176,10 +244,11 @@ Page({
     this.line = item.line;
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;
+    this.typed = "";
     this.setData({
       drill: { left: this.queue.length + 1 }, turn: item.partner ? { partner: item.partner } : null,
       log: item.partner ? [{ id: 0, me: false, text: item.partner }] : [],
-      choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "",
+      choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: "", doubt: false, twist: "",
     });
     if (item.partner) this.hear();
   },
@@ -189,6 +258,11 @@ Page({
   },
   replay() {
     this.enter(this.data.scene.id);
+  },
+  /** Every sentence was built alone, so the next step is to write them. */
+  replayTyping() {
+    if (!this.data.typing) this.switchTyping();
+    this.replay();
   },
   back() {
     audio.stop();

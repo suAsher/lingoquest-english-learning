@@ -30,7 +30,8 @@ async function main() {
   try {
     const { getConversationNarration, conversationScenarios } = await server.ssrLoadModule("/src/conversation/content.ts");
     const { getCoachNarration } = await server.ssrLoadModule("/src/coach/content.ts");
-    const manifest = buildConversationAudioManifest([...getConversationNarration(), ...getCoachNarration()], [...conversationScenarios.map(scene => scene.id), "expressions"]);
+    const { twistNarration } = await server.ssrLoadModule("/src/study/talk-twist.ts");
+    const manifest = buildConversationAudioManifest([...getConversationNarration(), ...getCoachNarration(), ...twistNarration()], [...conversationScenarios.map(scene => scene.id), "expressions"]);
     const serialized = JSON.stringify(manifest, null, 2) + "\n";
     const target = resolve(root, "src/conversation/audio-manifest.json");
     if (process.argv.includes("--check")) {

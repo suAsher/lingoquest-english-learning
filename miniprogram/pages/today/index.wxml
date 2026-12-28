@@ -28,6 +28,10 @@
         <text class="info">{{foxLine}}</text>
         <button class="more" bindtap="hideFox" aria-label="不再显示狐狸的话">不再显示</button>
       </view>
+      <view wx:if="{{moment}}" class="moment" bindtap="growth" aria-role="button">
+        <view class="eyebrow">看得见的进步</view>
+        <view>{{moment}}</view>
+      </view>
       <button wx:if="{{firstStep}}" class="btn ghost" bindtap="showEverything">先看看全部内容</button>
       <block wx:else>
       <button class="short" bindtap="short">
@@ -69,7 +73,7 @@
       <view class="card week" bindtap="growth" aria-role="button">
         <view class="row"><view class="h2">{{week.text}}</view></view>
         <view class="dots" aria-hidden="true"><view wx:for="{{week.dots}}" wx:key="day" class="{{item.done ? 'on' : ''}} {{item.today ? 'today' : ''}}"></view></view>
-        <view wx:if="{{week.change}}" class="muted">{{week.change}}</view>
+        <view wx:if="{{week.change && !moment}}" class="muted">{{week.change}}</view>
       </view>
       <view class="row header"><view class="h2">换个玩法</view></view>
       <view class="card tasks">

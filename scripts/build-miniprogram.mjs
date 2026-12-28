@@ -43,6 +43,7 @@ const result = await build({
       'export { SHORT_TITLE, patternIndex, savedShort, openShort, shortNote, wordChoice, sentenceChoice } from "./src/study/short.ts";',
       'export { startLevels, findLevel, startEpisode, nextText } from "./src/study/start.ts";',
       'export { weekGoal, STAR_NOTE, KEEPSAKE_AT } from "./src/study/levels.ts";',
+      'export { progressMoment } from "./src/study/moment.ts";',
       'export { RUSH_SECONDS, RUSH_MIN, RUSH_ROUND, rushWords, rushRound, rushAgain, rushOptions, rushStart, rushAnswer } from "./src/study/rush.ts";',
       'export { applyFocus } from "./src/study/causes.ts";',
       'export { suggestion } from "./src/study/suggest.ts";',
@@ -108,6 +109,8 @@ const spoken = JSON.parse(
 await build({
   stdin: {
     contents: `export { talkScenes, talkVariants, talkStart, talkTurn, talkCheck } from "./src/study/talk.ts";
+      export { talkTwist, twistOf } from "./src/study/talk-twist.ts";
+      export { talkTyped } from "./src/study/talk-typed.ts";
       const files = ${JSON.stringify(Object.fromEntries(spoken.map(({ text, id }) => [text, id])))};
       export const talkAudio = (text) => files[text] ? "/media/conversation/" + files[text] + ".m4a" : "";`,
     resolveDir: root,

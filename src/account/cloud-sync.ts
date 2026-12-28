@@ -99,6 +99,8 @@ export class CloudSync {
   };
   private disposed = false;
   private sending = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private failures = 0;
   private base: Metadata;
   private expectedDisk: string | null | undefined;
   constructor(
@@ -170,10 +172,26 @@ export class CloudSync {
     localStorage.setItem(metadataKey(this.id), JSON.stringify(next));
     this.base = next;
   }
+  /**
+   * The browser says "online" once, and the first request after it often still fails. Tries
+   * again after 3 s, 6 s and so on up to 2 min, but only for failures that waiting can cure.
+   */
+  private later(error: unknown) {
+    const { status } = (error ?? {}) as { status?: number };
+    if (this.disposed || (status && status < 500 && status !== 429)) return;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(
+      () =>
+        void (this.state.status === "error" ? this.initialize() : this.retry()),
+      Math.min(120, 3 * 2 ** this.failures) * 1000,
+    );
+    this.failures += 1;
+  }
   async initialize() {
     try {
       const remote = version(await this.api("/api/me/progress"));
       if (this.disposed) return;
+      this.failures = 0;
       if (this.expectedDisk === undefined)
         this.expectedDisk = localStorage.getItem(storageKey(this.id));
       const local = accountDraft(this.id);
@@ -211,6 +229,7 @@ export class CloudSync {
             ? error.message
             : "无法加载账号进度，请联网重试。",
       });
+      this.later(error);
     }
   }
   async change(progress: Progress, reload = false) {
@@ -292,6 +311,8 @@ export class CloudSync {
         this.publish({ remote });
       }
       this.publish({ status: "ready", error: null });
+      this.failures = 0;
+      clearTimeout(this.timer);
     } catch (error) {
       if (this.disposed) return;
       if ((error as { code?: string }).code === "PROGRESS_UNSUPPORTED") {
@@ -313,7 +334,7 @@ export class CloudSync {
             error: "无法读取冲突版本，请联网重试。",
           });
         }
-      } else
+      } else {
         this.publish({
           status: "offline",
           error:
@@ -321,6 +342,8 @@ export class CloudSync {
               ? error.message
               : "网络不可用；本机学习记录已保留。",
         });
+        this.later(error);
+      }
     } finally {
       this.sending = false;
     }
@@ -395,5 +418,6 @@ export class CloudSync {
   }
   dispose() {
     this.disposed = true;
+    clearTimeout(this.timer);
   }
 }

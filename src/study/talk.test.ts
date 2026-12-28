@@ -9,6 +9,9 @@ import {
   talkVariants,
 } from "./talk";
 import { naturalOrders, plainWords } from "./talk-order";
+import { allTwists, twistNarration, twistOf } from "./talk-twist";
+import { talkTyped } from "./talk-typed";
+import manifest from "../conversation/audio-manifest.json";
 
 const coffee = [
   "I'd like coffee, please.",
@@ -88,6 +91,118 @@ describe("a reply built from tiles", () => {
       ).toEqual({ right: true, message: "" });
       for (const order of naturalOrders(line))
         expect(sorted(order), order).toBe(sorted(plainWords(line)));
+    }
+  });
+});
+
+describe("what does not go to plan", () => {
+  const twists = allTwists();
+  it("comes from the second visit on, each kind in turn", () => {
+    expect([0, 1, 2, 3, 4].map(twistOf)).toEqual([
+      null,
+      "again",
+      "wrong",
+      "change",
+      "again",
+    ]);
+  });
+  it("can happen in every scene, and in full in the four everyday ones", () => {
+    const kinds = (id: string) =>
+      [
+        ...new Set(
+          twists
+            .filter(({ moment }) => moment.scene === id)
+            .map(({ kind }) => kind),
+        ),
+      ].sort();
+    for (const { id } of talkScenes)
+      expect(kinds(id), id).toEqual(
+        ["cafe", "directions", "appointment", "shopping"].includes(id)
+          ? ["again", "change", "wrong"]
+          : ["again"],
+      );
+  });
+  it("leaves facts the dialogue can go on with", () => {
+    for (const { kind, choices, moment } of twists)
+      for (const choice of choices) {
+        const next = talkTurn(
+          moment.scene,
+          moment.variant,
+          moment.chosen.next!,
+          {
+            ...moment.slots,
+            ...choice.updates,
+          },
+        );
+        expect(next, `${moment.scene} ${kind} ${choice.id}`).not.toBeNull();
+      }
+  });
+  it("corrects to what was said, never to what was misheard", () => {
+    for (const { kind, partner, choices, moment } of twists) {
+      if (kind !== "wrong") continue;
+      const value = Object.entries(moment.chosen.updates).find(
+        ([key]) => moment.others[0].updates[key] !== undefined,
+      )![1];
+      for (const line of choices[0].accepted) expect(line).toContain(value);
+      expect(partner).not.toContain(` ${value}`);
+    }
+    const line = "Sorry, I said coffee, not tea.";
+    expect(say(line, "Sorry I said tea not coffee").message).toContain(
+      "意思正好反了",
+    );
+  });
+  it("has a recording for every line", () => {
+    const recorded = new Set(manifest.entries.map(({ text }) => text));
+    expect(twistNarration().filter((line) => !recorded.has(line))).toEqual([]);
+  });
+});
+
+describe("a reply typed by the learner", () => {
+  const tea = ["I'd like tea, please.", "Can I have tea, please?"];
+  const check = (text: string) => talkTyped(coffee, tea, text);
+  it("is right in a known wording, with or without punctuation and contractions", () => {
+    for (const text of [
+      "I'd like coffee, please.",
+      "i would like coffee please",
+      "Can I please have coffee?",
+      "can i have some coffee",
+    ])
+      expect(check(text).outcome, text).toBe("right");
+  });
+  it("names the fact that is missing, different or misspelt", () => {
+    expect(check("i want tea").message).toContain("想说的应该是 coffee");
+    expect(check("give me a drink").message).toContain("还没说到 coffee");
+    expect(check("I'd like cofee").message).toContain("cofee → coffee");
+    expect(check("I don't want coffee").message).toContain("肯定和否定");
+    for (const text of ["i want tea", "give me a drink", "I'd like cofee"])
+      expect(check(text).outcome).toBe("fix");
+  });
+  it("leaves another wording to the learner", () => {
+    expect(check("Coffee for me, thanks!").outcome).toBe("self");
+    expect(
+      talkTyped(
+        ["Let's meet at three p.m.", "Three p.m. works for me."],
+        ["Let's meet at four p.m.", "Four p.m. works for me."],
+        "How about 3pm?",
+      ).outcome,
+    ).toBe("self");
+  });
+  it("accepts every published reply for its own answer", () => {
+    for (const { id } of talkScenes) {
+      const { nodeId, slots } = talkStart(id, "practice");
+      const { choices } = talkTurn(id, "practice", nodeId, slots)!;
+      for (const choice of choices)
+        for (const line of choice.accepted)
+          expect(
+            talkTyped(
+              choice.accepted,
+              choices
+                .filter((item) => item !== choice)
+                .flatMap(({ accepted }) => accepted),
+              line,
+            ).outcome,
+            line,
+          ).toBe("right");
     }
   });
 });

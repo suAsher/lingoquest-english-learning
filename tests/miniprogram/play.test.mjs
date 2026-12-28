@@ -174,6 +174,78 @@ test("the end of a dialogue names each sentence, and those not built alone wait 
   assert.equal(later.data.waiting, 0);
 });
 
+test("from the second visit something does not go to plan, and the facts stay right", (t) => {
+  setup(t);
+  const talk = page("drills/talk");
+  const seen = [];
+  const visit = (first) => {
+    talk.enter("cafe");
+    const replies = [first, ...Array(9).fill(0)];
+    for (let turn = 0; !talk.data.over; turn++) {
+      if (talk.data.twist) seen.push([talk.data.twist, talk.data.turn.partner]);
+      if (!talk.data.choice) talk.choose(event({ id: talk.data.turn.choices[talk.data.twist ? 0 : replies.shift() ?? 0].id }));
+      for (const { id } of talk.data.board.answer) talk.toggleToken(event({ id }));
+      talk.say();
+      assert.equal(talk.data.right, true, talk.line);
+      talk.next();
+    }
+    return talk.data.log.map(({ text }) => text);
+  };
+  talk.onLoad();
+  visit(1);
+  assert.deepEqual(seen, [], "the first visit goes to plan");
+  visit(1);
+  visit(1);
+  const last = visit(1);
+  assert.deepEqual(seen.map(([label]) => label), ["对方没听清", "对方听错了", "情况变了"]);
+  assert.match(seen[1][1], /, right\?$/);
+  // No table is free, so it becomes "to go", and the order is read back that way.
+  assert.match(seen[2][1], /tables are full/);
+  assert.match(last.at(-2), /to go\. Is that right\?$/);
+});
+
+test("replies can be typed: facts are checked and the rest is the learner's call", (t) => {
+  const { storage } = setup(t);
+  const talk = page("drills/talk");
+  const type = (value) => {
+    talk.input({ detail: { value } });
+    talk.send();
+  };
+  talk.onLoad({ id: "cafe" });
+  talk.switchTyping();
+  talk.choose(event({ id: "second-drink" }));
+  type("   ");
+  assert.equal(talk.data.wrong, false, "nothing is judged before something is written");
+  type("I want coffee");
+  assert.match(talk.data.message, /想说的应该是 tea/);
+  assert.deepEqual([talk.data.wrong, talk.data.right], [true, false]);
+  type("Tea for me, thanks!");
+  assert.deepEqual([talk.data.doubt, talk.data.right], [true, false]);
+  talk.understood();
+  assert.equal(talk.data.right, true);
+  assert.equal(talk.data.log.at(-1).text, "Tea for me, thanks!", "the dialogue shows the learner's words");
+  talk.next();
+  talk.choose(event({ id: "small" }));
+  type("i would like a small one please");
+  assert.equal(talk.data.right, true);
+  talk.next();
+  while (!talk.data.over) {
+    talk.choose(event({ id: talk.data.turn.choices[0].id }));
+    type(talk.line);
+    talk.next();
+  }
+  const { results } = talk.data;
+  // Wrong at first, so it counts as corrected whatever the last verdict was.
+  assert.deepEqual([results.fixed, results.judged, results.shown], [1, 0, 0]);
+  assert.equal(results.alone, results.lines.length - 1);
+  // The choice stays for the next visit, and tiles are one tap away.
+  const later = page("drills/talk");
+  later.onLoad({ id: "cafe" });
+  assert.equal(later.data.typing, true);
+  later.switchTyping();
+  assert.equal(storage.get("lq.talk.type"), false);
+});
+
 test("the ninety-second round counts due words as reviews and nothing else", async (t) => {
   const { core, progress, storage, routes } = setup(t);
   const day = progress.today();

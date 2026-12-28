@@ -9,6 +9,13 @@ const short = require("../../lib/short");
 const fox = require("../../lib/fox");
 const { practiceUrl } = require("../../lib/listen-action");
 
+/** Dialogues done more than once, as the dialogue page left them on this phone. */
+function talkPairs(owner) {
+  const saved = wx.getStorageSync("lq.talk." + (owner || "guest"));
+  return Object.values(saved && typeof saved === "object" ? saved : {})
+    .filter((item) => item && item.title && item.first && item.last);
+}
+
 const daily = () => {
   const value = Number(wx.getStorageSync("lq.minutes"));
   return core.DAILY_WORDS.includes(value) ? value : 10;
@@ -173,6 +180,7 @@ Page({
         routeNote: core.routeNote(record),
         shortNote: core.shortNote(record, day, short.read(store.id)),
         foxLine: fox.line(store.id, record, listen, day),
+        moment: core.progressMoment(record, day, talkPairs(store.id)),
         listen,
       });
       this.record = record;
