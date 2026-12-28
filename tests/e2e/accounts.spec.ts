@@ -437,7 +437,14 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await learner.getByRole("button", { name: "刷新状态" }).click();
   await expect(learner.getByText("已核款开通", { exact: true })).toBeVisible();
   await screenshot(learner, "membership-active");
-  for (const tab of ["概览", "用户", "反馈", "会员与收款", "操作记录"]) {
+  for (const tab of [
+    "概览",
+    "数据大盘",
+    "用户",
+    "反馈",
+    "会员与收款",
+    "操作记录",
+  ]) {
     await page.getByRole("tab", { name: tab, exact: true }).click();
     await screenshot(page, `admin-tab-${tab}`, true);
   }

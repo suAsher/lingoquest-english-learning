@@ -198,6 +198,7 @@ describe("global administration", () => {
     setup(undefined, "admin");
     expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual([
       "概览",
+      "数据大盘",
       "用户",
       "反馈",
       "会员与收款",

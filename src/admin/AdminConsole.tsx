@@ -4,6 +4,7 @@ import type { Action, AdminApi } from "./types";
 import ActionDialog from "./ActionDialog";
 import UsersPanel from "./UsersPanel";
 import FeedbackPanel from "./FeedbackPanel";
+import DashboardPanel from "./DashboardPanel";
 import MoneyPanel, { moneySections } from "./MoneyPanel";
 import AuditPanel from "./AuditPanel";
 import OverviewPanel from "./OverviewPanel";
@@ -13,6 +14,7 @@ import "./admin.css";
 // Each tab names the permission that lets a role open it; the server enforces the same table.
 const tabs = [
   ["overview", "概览", ["overview.read"]],
+  ["board", "数据大盘", ["overview.read"]],
   ["users", "用户", ["users.read"]],
   ["feedback", "反馈", ["feedback.manage"]],
   ["money", "会员与收款", moneySections.map(({ permission }) => permission)],
@@ -75,7 +77,7 @@ export default function AdminConsole({
       </main>
     );
   return (
-    <main className="admin-console">
+    <main className={`admin-console${tab === "board" ? " is-dark" : ""}`}>
       <header className="admin-header">
         <div>
           <p className="admin-eyebrow">English OS</p>
@@ -117,6 +119,13 @@ export default function AdminConsole({
             revision={revision}
             user={user}
             onShow={show}
+          />
+        )}
+        {tab === "board" && (
+          <DashboardPanel
+            api={api}
+            revision={revision}
+            onUser={(account) => show("users", account)}
           />
         )}
         {tab === "users" && (

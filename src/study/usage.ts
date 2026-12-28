@@ -17,14 +17,14 @@ export interface Usage {
   episodes: number;
   texts: number;
   questions: number;
-  /** The last fourteen days on which something was practised. */
+  /** Days practised within the span that was asked for, fourteen days unless said otherwise. */
   recent: string[];
 }
 
-export function usageOf(progress: Progress, today: string): Usage {
+export function usageOf(progress: Progress, today: string, span = 14): Usage {
   const days = getLearningDays(progress).filter((day) => day <= today);
   const from = addDays(today, -6);
-  const since = addDays(today, -13);
+  const since = addDays(today, 1 - span);
   return {
     days: days.length,
     week: days.filter((day) => day >= from).length,

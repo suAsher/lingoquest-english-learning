@@ -119,6 +119,28 @@ test("the owner sees who practised, counted from uploaded records", async (t) =>
   assert.match(overview.version, /^\d+\.\d+\.\d+$/);
   assert.deepEqual(overview.backups, { local: null, offsite: null });
   assert.equal(overview.ai.used, 0);
+  const board = (await call("GET", "/api/admin/dashboard", owner)).data;
+  assert.equal(board.users, 4);
+  assert.deepEqual(board.practised, { today: 1, week: 1, before: 1 });
+  assert.deepEqual(board.funnel, {
+    joined: 4,
+    practised: 2,
+    returned: 1,
+    week: 1,
+  });
+  assert.equal(board.totals.days, 3);
+  assert.equal(board.days.length, 30);
+  assert.deepEqual(board.days.at(-1), { day: today, count: 1, joined: 4 });
+  assert.deepEqual(
+    board.people.map(({ account, recent }) => [account, recent.length]),
+    [
+      ["learner_a", 2],
+      ["learner_b", 1],
+    ],
+  );
+  assert.ok(board.feed.length > 0);
+  assert.ok(board.feed.every(({ account }) => account !== "site_owner"));
+  assert.equal((await call("GET", "/api/admin/dashboard", active)).status, 403);
   // The log names people, and can be narrowed to the owner's own work.
   const log = async (query) =>
     (await call("GET", `/api/admin/audit?${query}`, owner)).data.items;

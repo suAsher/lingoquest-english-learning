@@ -151,9 +151,9 @@ const AUDITED = {
 
 function registerUserReads(app, ctx) {
   const { db, auth, memberships } = ctx;
-  const usage = (json) => {
+  const usage = (json, span) => {
     try {
-      return usageOf(parseProgress(json), dayOf(ctx.now()));
+      return usageOf(parseProgress(json), dayOf(ctx.now()), span);
     } catch {
       // A record this version cannot read is no reason to hide the list.
       return null;
@@ -202,6 +202,140 @@ function registerUserReads(app, ctx) {
       }),
     };
   }
+  /** The same records as the overview, told as thirty days, a funnel and who came when. */
+  function dashboard() {
+    const SPAN = 30;
+    const today = dayOf(ctx.now());
+    const ago = (days) => addDays(today, -days);
+    const users = db
+      .prepare(
+        "SELECT id,name,COALESCE(username,email) AS account,created_at AS at FROM users WHERE status!='deleted' AND role!='superadmin'",
+      )
+      .all()
+      .map((user) => ({ ...user, joined: dayOf(new Date(user.at)) }));
+    const known = new Map(users.map((user) => [user.id, user]));
+    const saved = db
+      .prepare(
+        "SELECT user_id AS id,progress_json AS json,updated_at AS at FROM cloud_progress",
+      )
+      .all()
+      .filter(({ id }) => known.has(id));
+    const people = saved
+      .map(({ id, json }) => ({ ...known.get(id), usage: usage(json, SPAN) }))
+      .filter((person) => person.usage?.last);
+    const between = (from, to) =>
+      people.filter(({ usage: { recent } }) =>
+        recent.some((day) => day >= from && day <= to),
+      ).length;
+    const joined = (from, to) =>
+      users.filter((user) => user.joined >= from && user.joined <= to).length;
+    const sum = (key) =>
+      people.reduce((total, person) => total + person.usage[key], 0);
+    const using = (key) =>
+      people.filter((person) => person.usage[key] > 0).length;
+    const events = db
+      .prepare(
+        "SELECT actor_id AS id,action,created_at AS at FROM audit_events WHERE action IN ('auth.register','auth.register_wechat','auth.wechat_login') ORDER BY created_at DESC,rowid DESC LIMIT 60",
+      )
+      .all()
+      .map(({ id, action, at }) => ({
+        id,
+        at,
+        kind: action === "auth.wechat_login" ? "login" : "join",
+      }));
+    const feed = [
+      ...events,
+      ...saved.map(({ id, at }) => ({ id, at, kind: "sync" })),
+      ...(hasTable(db, "feedback")
+        ? db
+            .prepare(
+              "SELECT user_id AS id,created_at AS at,'feedback' AS kind FROM feedback ORDER BY created_at DESC LIMIT 10",
+            )
+            .all()
+        : []),
+    ]
+      .filter(({ id }) => known.has(id))
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 7)
+      .map(({ id, at, kind }) => ({
+        at,
+        kind,
+        name: known.get(id).name,
+        account: known.get(id).account,
+      }));
+    return {
+      today,
+      users: users.length,
+      practised: {
+        today: between(today, today),
+        week: between(ago(6), today),
+        before: between(ago(13), ago(7)),
+      },
+      joined: { week: joined(ago(6), today), before: joined(ago(13), ago(7)) },
+      totals: {
+        days: sum("days"),
+        words: sum("words"),
+        episodes: sum("episodes"),
+        texts: sum("texts"),
+        questions: sum("questions"),
+      },
+      funnel: {
+        joined: users.length,
+        practised: people.length,
+        returned: people.filter((person) => person.usage.days > 1).length,
+        week: between(ago(6), today),
+      },
+      using: {
+        words: using("words"),
+        episodes: using("episodes"),
+        texts: using("texts"),
+        questions: using("questions"),
+      },
+      days: Array.from({ length: SPAN }, (_, index) => {
+        const day = ago(SPAN - 1 - index);
+        return {
+          day,
+          count: between(day, day),
+          joined: joined(day, day),
+        };
+      }),
+      people: people
+        .sort(
+          (a, b) =>
+            b.usage.last.localeCompare(a.usage.last) ||
+            b.usage.days - a.usage.days,
+        )
+        .slice(0, 10)
+        .map(({ name, account, usage: { days, recent } }) => ({
+          name,
+          account,
+          days,
+          recent,
+        })),
+      feed,
+    };
+  }
+  const system = () => ({
+    systemHealth: readHealth(),
+    backups: readBackups(ctx.config?.database ?? ":memory:"),
+    version: ctx.version ?? null,
+    proUntil: memberships.everyonePro(),
+    // Usage this calendar month, so the owner can watch the bill.
+    ai: monthly(
+      "roleplay_totals",
+      "tokens",
+      ctx.config?.roleplay?.monthlyTokens,
+    ),
+    speech: monthly(
+      "pronunciation_totals",
+      "seconds",
+      ctx.config?.pronunciation?.monthlySeconds,
+    ),
+  });
+  app.get("/api/admin/dashboard", async (req) => {
+    auth.requireAdmin(req, { permission: "overview.read" });
+    return ok({ ...dashboard(), ...system() });
+  });
   const monthly = (table, column, limit) => ({
     used: hasTable(db, table)
       ? (db
@@ -323,21 +457,7 @@ function registerUserReads(app, ctx) {
             .prepare("SELECT count(*) AS n FROM feedback WHERE status='new'")
             .get().n
         : 0,
-      systemHealth: readHealth(),
-      backups: readBackups(ctx.config?.database ?? ":memory:"),
-      version: ctx.version ?? null,
-      proUntil: memberships.everyonePro(),
-      // Usage this calendar month, so the owner can watch the bill.
-      ai: monthly(
-        "roleplay_totals",
-        "tokens",
-        ctx.config?.roleplay?.monthlyTokens,
-      ),
-      speech: monthly(
-        "pronunciation_totals",
-        "seconds",
-        ctx.config?.pronunciation?.monthlySeconds,
-      ),
+      ...system(),
     });
   });
   app.get("/api/admin/audit", async (req) => {
