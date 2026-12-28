@@ -540,6 +540,49 @@ test("a half sentence stays open and a different wording is saved only as the le
   ep.onUnload();
 });
 
+test("a sentence that is clearly off is changed first, with the learner's words kept", async (t) => {
+  const { progress, core, remote } = fixture(t);
+  const entry = () => remote().progress.evidence.items[id];
+  await progress.load();
+  progress.record(progress.open(), [{ t: "listen", event: { id, type: "blind", day: progress.today(), plays: 1, answered: 2, correct: 2 } }]);
+  const d = page("drills");
+  await d.onLoad({ id, kind: "pattern" });
+  d.reveal();
+  d.next(event({}));
+  // A wrong sentence: the reference waits, and the first try stays on record.
+  d.input(input("I do not know"));
+  d.submit();
+  assert.deepEqual([d.data.fix, d.data.shown, d.data.judge], [true, false, false]);
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 5000 });
+  d.revise();
+  assert.deepEqual([d.data.result, d.data.text], [null, "I do not know"]);
+  d.input(input(d.data.card.reference));
+  d.submit();
+  assert.deepEqual([d.data.fix, d.data.shown, d.data.result.ok], [false, true, true]);
+  d.next(event({}));
+  await progress.retry();
+  assert.deepEqual([entry().p1.first.ok, entry().p1.last.ok], [false, true]);
+  assert.deepEqual([d.tally.firstTry, d.tally.fixed], [0, 1]);
+  // Someone else does it now. "My meaning is right too" is still there, but no longer first.
+  d.input(input("Let me show you how it all works, and ask Tom to help."));
+  d.submit();
+  assert.deepEqual([d.data.fix, d.data.judge, d.data.result.self], [true, true, true]);
+  assert.match(d.data.result.message, /Tom/);
+  d.revise();
+  t.mock.timers.tick(5000);
+  d.input(input(d.data.card.reference));
+  d.submit();
+  await progress.retry();
+  assert.deepEqual([entry().p2.first.ok, entry().p2.first.self, entry().p2.last.ok], [null, false, true]);
+  const report = core.growthReport(remote().progress, progress.today(), "week");
+  const item = report.items.find(({ key }) => key === id + ":p2");
+  assert.equal(item.result, "从还要练到答对");
+  assert.match(item.trail, /第一次还要练.*最近答对（同一天）/);
+  assert.equal(report.corrected, 2);
+  assert.deepEqual(remote().progress.listen.episodes[id].reviews.map(({ index }) => index), [0, 1, 2], "all three come back tomorrow");
+  d.onUnload();
+});
+
 test("a retelling of prompt words asks for sentences, and follow-up questions store nothing", async (t) => {
   const { progress, remote } = fixture(t);
   const ep = page("episode");

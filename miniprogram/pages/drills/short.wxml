@@ -29,15 +29,26 @@
     <block wx:else>
       <view wx:if="{{text}}" class="prompt own">{{text}}</view>
       <view class="notice">{{result.message}}</view>
+      <block wx:if="{{!shown}}">
+        <button class="btn" bindtap="revise">修改后再试</button>
+        <button class="btn ghost" bindtap="showReference">看参考说法</button>
+      </block>
+      <block wx:else>
       <view class="eyebrow">参考说法</view>
       <view class="prompt">{{reference}}</view>
       <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
       <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
-      <block wx:if="{{result.self}}">
+      <block wx:if="{{result.self && fix}}">
+        <button class="btn" bindtap="revise">修改后再试</button>
+        <button class="btn secondary" data-ok="0" bindtap="finish">还要再练</button>
+        <button class="btn ghost" data-ok="1" bindtap="finish">我的意思也对</button>
+      </block>
+      <block wx:elif="{{result.self}}">
         <button class="btn" data-ok="1" bindtap="finish">意思对，算会了</button>
         <button class="btn secondary" data-ok="0" bindtap="finish">还要再练</button>
       </block>
       <button wx:else class="btn" bindtap="finish">完成短练</button>
+      </block>
     </block>
   </view>
 

@@ -653,7 +653,22 @@ describe("ListenStudio", () => {
           ? "I do not know"
           : extra.patterns[index].situations[0].sample,
       );
-      if (index === 2) expect(screen.getByText(/还没用上句型/)).toBeTruthy();
+      if (index === 2) {
+        // The box still holds what was written, and the reference waits for a tap.
+        expect(screen.getByText(/还没用上句型/)).toBeTruthy();
+        expect(screen.queryByText(extra.patterns[2].situations[0].sample)).toBe(
+          null,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "修改后再试" }));
+        expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe(
+          "I do not know",
+        );
+        answerWith("I still do not know");
+        fireEvent.click(screen.getByRole("button", { name: "看参考说法" }));
+        expect(
+          screen.getByText(extra.patterns[2].situations[0].sample),
+        ).toBeTruthy();
+      }
       fireEvent.click(
         screen.getByRole("button", { name: /下一项|去开口回答/ }),
       );

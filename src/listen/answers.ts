@@ -238,9 +238,15 @@ export interface PatternCheck {
   /** `self` asks the learner, `incomplete` lets them finish the same sentence. */
   outcome: "match" | "wrong" | "self" | "incomplete";
   message: string;
+  /** With "self": something clearly differs, so changing it comes before judging it. */
+  doubt?: true;
   /** The kind of mistake, given only with "wrong". */
   cause?: import("../study/causes").Cause;
 }
+
+/** The app can name what is off, so the learner is asked to change it first. */
+export const needsFix = (check: PatternCheck) =>
+  check.outcome === "wrong" || Boolean(check.doubt);
 
 /**
  * Feedback for a sentence built on a pattern. A translation has a fixed meaning, while a
@@ -286,7 +292,7 @@ export function checkPattern(
   ): PatternCheck =>
     kind === "translate"
       ? { outcome: "wrong", message, cause }
-      : { outcome: "self", message };
+      : { outcome: "self", message, doubt: true };
   if (used.negated)
     return differs(
       "肯定和否定与参考不同，检查一下有没有改变原意。",
@@ -325,8 +331,14 @@ export function checkPattern(
       message: who
         ? `句型用上了。${who}`
         : "句型用上了。意思说完整了吗，符合这个情境吗？",
+      ...(who ? { doubt: true as const } : {}),
     };
-  if (who) return { outcome: "self", message: `和例句说法不同。${who}` };
+  if (who)
+    return {
+      outcome: "self",
+      message: `和例句说法不同。${who}`,
+      doubt: true,
+    };
   const sameAmount = wantedMore !== null && wantedMore === writtenMore;
   const words = new Set(given.map(plain));
   const absent = [

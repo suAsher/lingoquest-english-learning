@@ -36,7 +36,7 @@ Page({
       if (!review && !core.canFinishEpisode(entry) && !(entry && entry.done)) throw new Error("请先完成本集盲听。");
       this.doneBefore = Boolean(review || (entry && entry[kind]));
       this.deck = cards(kind, episode, extra, entry, review);
-      this.tally = { shown: 0, firstTry: 0, self: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0 };
+      this.tally = { shown: 0, firstTry: 0, self: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0, fixed: 0 };
       this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
       wx.setNavigationBarTitle({ title: titles[kind] });
       this.setData({ loading: false, kind, title: titles[kind], total: this.deck.length, review: Boolean(review) });
@@ -61,7 +61,8 @@ Page({
     const { kind } = this.data;
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
-    this.setData({ card, index, board, text: "", ready: false, result: null, judge: kind === "speak", unfinished: "", error: "", keep: "" });
+    this.revising = false;
+    this.setData({ card, index, board, text: "", ready: false, result: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "" });
     if (card.clip) this.play(card.clip);
   },
   play(clip) {
@@ -99,7 +100,13 @@ Page({
     audio.stop();
     this.entry = kind === "pattern" && !card.arrange && text
       ? { title: "句型 · " + card.title, prompt: card.prompt, answer: text, sample: card.reference } : null;
-    this.setData({ result, text, keep: kept.offer(this.entry), unfinished: "", judge: kind === "speak" || Boolean(result.self) });
+    this.setData({ result, text, keep: kept.offer(this.entry), unfinished: "", judge: kind === "speak" || Boolean(result.self), fix: Boolean(result.fix), shown: !result.fix });
+    // The first try is on record already. A corrected sentence is noted next to it.
+    if (this.revising) {
+      if (result.self) return;
+      this.tally.fixed += Number(result.ok);
+      return this.answered(result.ok, text ? {} : { aids: ["answer"] });
+    }
     if (!text) this.answered(false, { aids: ["answer"] });
     if (result.self) return;
     if (kind === "speak") {
@@ -113,6 +120,20 @@ Page({
       if (text && result.cause) this.mistake(result.cause);
       this.recordResult(result.ok);
     }
+  },
+  /** Back to the same sentence, with the learner's words still in the box. */
+  revise() {
+    const { result } = this.data;
+    if (!result || !this.data.fix) return;
+    if (!this.revising && result.self) {
+      this.answered(null, { self: false });
+      this.recordResult(false);
+    }
+    this.revising = true;
+    this.setData({ result: null, fix: false, judge: false, keep: "" });
+  },
+  showReference() {
+    this.setData({ shown: true });
   },
   async keepAnswer() {
     const { entry } = this;
@@ -161,9 +182,12 @@ Page({
       this.recordResult(ok);
     } else if (result.self) {
       ok = event.currentTarget.dataset.ok === "1";
-      tally.self += Number(ok);
       this.answered(null, { self: ok });
-      this.recordResult(ok);
+      if (this.revising) tally.fixed += Number(ok);
+      else {
+        tally.self += Number(ok);
+        this.recordResult(ok);
+      }
     }
     if (!review && index + 1 < total) return this.show(index + 1);
     if (!review) {
@@ -173,11 +197,12 @@ Page({
         type: kind, answers: tally.answers, selfOk: tally.selfOk, keywordHits: tally.keywordHits, keywordTotal: tally.keywordTotal,
       });
     }
-    const summary = review ? (ok ? "这道题练过了。" : "明天再练这道题。")
+    const summary = review ? (ok ? (this.revising ? "改对了，明天再独立写一次。" : "这道题练过了。") : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
       : `第一次就做对 ${tally.firstTry} / ${total}` +
         (tally.self ? `，另有 ${tally.self} 题你判断意思对` : "") +
-        (tally.firstTry + tally.self < total ? "。其余的题明天再练。" : "。");
+        (tally.fixed ? `，修改后做对 ${tally.fixed} 题` : "") +
+        (tally.firstTry + tally.self < total ? "。没有一次做对的题明天再练。" : "。");
     this.setData({ done: true, card: null, summary });
   },
   report() {

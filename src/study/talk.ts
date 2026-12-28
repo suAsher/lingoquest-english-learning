@@ -8,6 +8,8 @@ import {
   createConversationContext,
   getConversationTurn,
 } from "../conversation/content";
+import { sentenceTokens } from "../vocab/placement-model";
+import { checkOrder } from "./talk-order";
 import type {
   ScenarioId,
   Slots,
@@ -31,12 +33,35 @@ export const talkTurn = (
   slots: Slots,
 ) => getConversationTurn(id, variant, node, slots);
 
-const plain = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9' ]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-/** Any accepted wording is right, not only the one the tiles were cut from. */
-export const talkMatches = (accepted: readonly string[], built: string) =>
-  accepted.some((line) => plain(line) === plain(built));
+export interface TalkCheck {
+  right: boolean;
+  /** What to tell the learner. Empty for the wording of the recording. */
+  message: string;
+}
+
+/**
+ * Judges the sentence built from the tiles of `line`. Any natural order of these words is right,
+ * and so is any other accepted wording that happens to use the same words.
+ */
+export function talkCheck(
+  accepted: readonly string[],
+  line: string,
+  built: string,
+): TalkCheck {
+  const checks = [line, ...accepted].map((text) => checkOrder(text, built));
+  if (checks[0].verdict === "same") return { right: true, message: "" };
+  if (checks.some(({ verdict }) => verdict === "same" || verdict === "other"))
+    return { right: true, message: `这样说也自然。录音里说的是：${line}` };
+  if (checks[0].verdict === "reversed")
+    return {
+      right: false,
+      message: "单词都对，但意思正好反了。看看“你想说”，是谁比谁好。",
+    };
+  const start = built.split(" ").slice(0, checks[0].fits).join(" ");
+  return {
+    right: false,
+    message: start
+      ? `语序还差一点。“${start}”放对了，从后面一个词开始调整。`
+      : `语序还差一点。试试用“${sentenceTokens(line)[0]}”开头。`,
+  };
+}

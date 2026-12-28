@@ -115,6 +115,8 @@
           <view class="name">{{item.title}}</view>
           <view>{{item.label}}</view>
           <view class="muted">{{item.day ? item.day + ' · ' : ''}}{{item.result}}</view>
+          <view wx:if="{{item.trail}}" class="muted trail">{{item.trail}}</view>
+          <view wx:if="{{item.trail}}" class="muted">现在：{{item.state}}</view>
         </view>
         <text wx:if="{{view !== 'words'}}" class="go">›</text>
       </view>

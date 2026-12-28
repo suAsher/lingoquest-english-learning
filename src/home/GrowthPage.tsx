@@ -82,6 +82,8 @@ interface Row {
   title: string;
   label: string;
   note: string;
+  /** The first and the latest try, and where that leaves it. */
+  more?: string[];
   target?: ContinueTo;
 }
 
@@ -243,6 +245,7 @@ export default function GrowthPage({
             title: item.title,
             label: item.label,
             note: `${monthDay(item.day)} · ${item.result}`,
+            more: item.trail ? [item.trail, `现在：${item.state}`] : undefined,
             target: targetOf(item),
           }));
     const title =
@@ -282,6 +285,9 @@ export default function GrowthPage({
                   <strong lang={stage ? "en" : undefined}>{row.title}</strong>
                   <span>{row.label}</span>
                   <small>{row.note}</small>
+                  {row.more?.map((line) => (
+                    <small key={line}>{line}</small>
+                  ))}
                 </span>
               );
               return (

@@ -16,7 +16,10 @@ export interface RushTask {
   kind: RushKind;
   /** Answering it is today's review of this word. */
   due: boolean;
+  /** Where the right answer stands. Never the same place three times running. */
+  place: number;
 }
+const PLACES = [0, 1, 2, 3];
 
 export function rushWords(state: VocabState | undefined, today: string) {
   if (!state) return { due: [], more: [] };
@@ -46,11 +49,21 @@ export function rushRound(
   ];
   if (ranks.length < RUSH_MIN) return [];
   const waiting = new Set(due);
-  return ranks.slice(0, ROUND).map((rank, index) => ({
-    rank,
-    kind: kinds[(index + seed) % kinds.length],
-    due: waiting.has(rank),
-  }));
+  const places: number[] = [];
+  return ranks.slice(0, ROUND).map((rank, index) => {
+    const [a, b] = places.slice(-2);
+    const [place] = shuffled(
+      a === b ? PLACES.filter((item) => item !== a) : PLACES,
+      seed * 61 + index,
+    );
+    places.push(place);
+    return {
+      rank,
+      kind: kinds[(index + seed) % kinds.length],
+      due: waiting.has(rank),
+      place,
+    };
+  });
 }
 
 export function rushOptions(
@@ -61,10 +74,12 @@ export function rushOptions(
   const meaning = (rank: number) => words[rank - 1].zh;
   const key = (rank: number) =>
     task.kind === "recall" ? words[rank - 1].word : meaning(rank);
-  return shuffled(
-    [task.rank, ...distractors(task.rank, seed, key, meaning)],
+  const ranks = shuffled(
+    distractors(task.rank, seed, key, meaning),
     seed + task.rank,
-  ).map((rank) => ({ rank, text: key(rank) }));
+  );
+  ranks.splice(task.place, 0, task.rank);
+  return ranks.map((rank) => ({ rank, text: key(rank) }));
 }
 
 export interface RushScore {

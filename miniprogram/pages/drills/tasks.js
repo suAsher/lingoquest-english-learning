@@ -61,10 +61,12 @@ function feedback(card, text) {
     return { hit, message: used + (retelling ? retelling.message : "对照参考，看看是否答到了重点。也可以用近义词。") };
   }
   if (card.check) {
-    const { outcome, message, cause } = core.checkPattern(card.check, card.frame, card.reference, text);
+    const check = core.checkPattern(card.check, card.frame, card.reference, text);
+    const { outcome, message, cause } = check;
+    const fix = core.needsFix(check);
     if (outcome === "incomplete") return { incomplete: true, message };
     // Another wording can be just as good, so the learner decides.
-    return outcome === "self" ? { self: true, message } : { ok: outcome === "match", message, cause };
+    return outcome === "self" ? { self: true, message, fix } : { ok: outcome === "match", message, cause, fix };
   }
   if (card.answer) return { ...core.checkDictation(card.answer, text), cause: core.dictationCause(card.answer, text) };
   // The tiles hold exactly the words of the recording, so only their order can differ.

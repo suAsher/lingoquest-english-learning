@@ -689,7 +689,11 @@ export function distractors(
 }
 
 export function shuffled<T>(items: readonly T[], seed: number): T[] {
-  const random = seeded(seed);
+  // Small or neighbouring seeds start with nearly the same number, which put the first item
+  // last most of the time. Spreading them first makes every place equally likely.
+  const spread = Math.imul(seed ^ (seed >>> 15), 0x9e3779b1);
+  const random = seeded(spread ^ (spread >>> 13));
+  random();
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));

@@ -40,7 +40,7 @@ Page({
       loading: false, error: "", step: set.step, first: set.word ? "复习一个词" : "看懂一句话",
       choice, picked: null, right: false,
       pattern: { en: pattern.en, zh: pattern.zh, example }, prompt: target.zh,
-      text: "", ready: false, unfinished: "", result: null, keep: "",
+      text: "", ready: false, unfinished: "", result: null, fix: false, keep: "",
     });
   },
   /** Saves the place, so that leaving at any step goes on from there today. */
@@ -86,7 +86,17 @@ Page({
       progress.retry(this.store);
     }
     this.entry = text ? { title: "句型 · " + this.card.title, prompt: this.card.prompt, answer: text, sample: this.card.reference } : null;
-    this.setData({ result, text, unfinished: "", reference: this.card.reference, keep: kept.offer(this.entry) });
+    this.setData({ result, text, fix: Boolean(result.fix), shown: !result.fix, unfinished: "", reference: this.card.reference, keep: kept.offer(this.entry) });
+  },
+  /** Back to the same sentence, with the learner's words still in the box. */
+  revise() {
+    const { result, fix } = this.data;
+    if (!result || !fix) return;
+    if (result.self && !this.answered(null, { self: false })) return;
+    this.setData({ result: null, fix: false, keep: "" });
+  },
+  showReference() {
+    this.setData({ shown: true });
   },
   /** The same question as in the pattern drills, so it is recorded in the same place. */
   answered(ok, more = {}) {

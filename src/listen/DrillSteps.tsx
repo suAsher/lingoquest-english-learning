@@ -15,6 +15,7 @@ import {
   checkRetelling,
   isPersonalQuestion,
   keywordCoverage,
+  needsFix,
   type PatternCheck,
 } from "./answers";
 import { orderFeedback } from "./spelling";
@@ -203,6 +204,11 @@ export function PatternStep({
   const [result, setResult] = useState<ReactNode | null>(null);
   // Another wording can be just as good, so the learner decides before it is saved.
   const [judge, setJudge] = useState<string | null>(null);
+  // What the app can name as off is changed first. The reference waits for a tap.
+  const [fix, setFix] = useState(false);
+  const [sampleShown, setSampleShown] = useState<ReactNode | null>(null);
+  const [open, setOpen] = useState(false);
+  const revising = useRef(false);
   const [unfinished, setUnfinished] = useState("");
   const [written, setWritten] = useState<KeptEntry | null>(null);
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
@@ -234,6 +240,8 @@ export function PatternStep({
     onStop();
     setResult(null);
     setJudge(null);
+    setFix(false);
+    revising.current = false;
     setWritten(null);
     if (!review && index + 1 < items.length) setIndex(index + 1);
     else onFinish(items.length, firstTry.current, selfJudged.current);
@@ -256,9 +264,20 @@ export function PatternStep({
   };
   /** The learner compared it. That is worth keeping, but it is not a checked answer. */
   const judged = (ok: boolean, label: string) => {
-    if (ok) selfJudged.current += 1;
     onTry(index, null, { ...slot, self: ok });
+    // After a correction the first try stays what it was, and the question comes back tomorrow.
+    if (revising.current) return;
+    if (ok) selfJudged.current += 1;
     onResult(index, label, ok);
+  };
+  /** Back to the same sentence, with the learner's words still in the box. */
+  const revise = () => {
+    if (judge !== null) judged(false, judge);
+    revising.current = true;
+    setResult(null);
+    setJudge(null);
+    setFix(false);
+    setWritten(null);
   };
   /** Shows feedback, or keeps the box open while the sentence is unfinished. */
   const answer = (
@@ -273,7 +292,16 @@ export function PatternStep({
       : { outcome: "wrong", message: "没关系，先看参考说法。" };
     if (check.outcome === "incomplete") return setUnfinished(check.message);
     setUnfinished("");
+    const off = Boolean(text) && needsFix(check);
+    setFix(off);
+    setOpen(!off);
+    setSampleShown(shown);
     if (check.outcome === "self") setJudge(zh);
+    else if (revising.current)
+      onTry(index, check.outcome === "match", {
+        ...slot,
+        ...(text ? {} : { aids: ["answer"] }),
+      });
     else record(check.outcome === "match", zh, Boolean(text), check.cause);
     if (text)
       setWritten({
@@ -282,12 +310,7 @@ export function PatternStep({
         answer: text,
         sample,
       });
-    setResult(
-      <>
-        <p role="status">{check.message}</p>
-        {shown}
-      </>,
-    );
+    setResult(<p role="status">{check.message}</p>);
   };
   const reference = (text: string, zh: string, audio: string) => (
     <p className="listen-reference">
@@ -466,11 +489,50 @@ export function PatternStep({
       {result && (
         <div className="listen-result" ref={reveal}>
           {result}
-          {written && profileId && (
+          {item.kind !== "arrange" && open && sampleShown}
+          {written && profileId && open && (
             <KeepAnswer profile={profileId} entry={written} />
           )}
           <div className="lq-actions">
-            {judge !== null ? (
+            {fix && (!open || judge !== null) ? (
+              <>
+                <button type="button" className="lq-primary" onClick={revise}>
+                  修改后再试
+                </button>
+                {!open ? (
+                  <button
+                    type="button"
+                    className="lq-secondary"
+                    onClick={() => setOpen(true)}
+                  >
+                    看参考说法
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="lq-secondary"
+                      onClick={() => {
+                        judged(false, judge!);
+                        next();
+                      }}
+                    >
+                      明天再练这题
+                    </button>
+                    <button
+                      type="button"
+                      className="lq-secondary"
+                      onClick={() => {
+                        judged(true, judge!);
+                        next();
+                      }}
+                    >
+                      我的意思也对
+                    </button>
+                  </>
+                )}
+              </>
+            ) : judge !== null ? (
               <>
                 <button
                   type="button"

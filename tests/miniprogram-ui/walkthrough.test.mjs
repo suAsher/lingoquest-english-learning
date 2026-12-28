@@ -636,8 +636,17 @@ test("只练 3 分钟：两步都能做，中途离开能接着做，今日三�
   await tap(".short");
   await isShort();
   assert.equal((await data()).step, 2);
-  await tap("button", "写不出来，看参考");
-  await until(async () => (await data()).result, "没有显示参考");
+  // A sentence that is clearly off is changed first, and the words stay in the box.
+  await (await find("textarea")).input("I do not know");
+  await tap("button", "核对");
+  await until(async () => (await data()).result, "没有核对结果");
+  await shot("short-fix");
+  await tap("button", "修改后再试");
+  await until(async () => !(await data()).result, "没有回到输入框");
+  assert.equal((await data()).text, "I do not know");
+  await (await find("textarea")).input((await data()).reference);
+  await tap("button", "核对");
+  await until(async () => (await data()).result?.ok, "改对后没有通过");
   await shot("short-second");
   await tap("button", "完成短练");
   await has("step", 3);
@@ -653,6 +662,13 @@ test("只练 3 分钟：两步都能做，中途离开能接着做，今日三�
   const now = await data();
   assert.equal(now.finished, expected(now));
   assert.equal(finished, now.finished, "短练页和首页的数字应一致");
+  await session.mini.navigateTo("/pages/growth/index?view=write");
+  await onPage("growth");
+  assert.ok(
+    (await data()).items.some(({ trail }) => trail),
+    "成长页没有并排显示第一次和最近一次",
+  );
+  await shot("growth-trail");
 });
 test("账号：注册后带入游客进度，退出后回到游客", async () => {
   await openTab("today");

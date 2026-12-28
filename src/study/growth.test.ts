@@ -105,6 +105,26 @@ describe("the growth report", () => {
       "career-1:b0": "再练时答对",
     });
   });
+  it("shows the first and the latest try, and where the question stands", () => {
+    const state = evidence(
+      ["career-1", "p1", "2026-12-20", null, { self: false }],
+      ["career-1", "p1", today, true],
+      ["career-1", "p2", today, null, { self: false }],
+    );
+    const report = growthReport(learner({ evidence: state }), today, "week");
+    const item = (slot: string) =>
+      report.items.find(({ key }) => key === `career-1:${slot}`)!;
+    expect(item("p1")).toMatchObject({
+      result: "从还要练到答对",
+      state: "隔了几天也能独立做对",
+      corrected: true,
+    });
+    expect(item("p1").trail).toMatch(/^第一次还要练（12 月 20 日）→ 最近答对/);
+    // A single try has nothing to compare with.
+    expect(item("p2")).toMatchObject({ result: "自己判断还要练" });
+    expect(item("p2").trail).toBeUndefined();
+    expect(report.corrected).toBe(1);
+  });
   it("counts only the chosen period, and today's correction of an older mistake", () => {
     const progress = learner({
       evidence: evidence(

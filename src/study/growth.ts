@@ -48,6 +48,10 @@ export interface GrowthItem {
   label: string;
   /** How it went, in words. */
   result: string;
+  /** The first and the latest try side by side, once there are two. */
+  trail?: string;
+  /** Where that leaves the question now. */
+  state?: string;
   /** Day of the latest try. */
   day: string;
   first: Try;
@@ -69,13 +73,57 @@ const helped = ({ aids = [] }: Try) =>
           ? "先看了翻译"
           : "";
 
-/** Wrong at first and right later. Looking the answer up first is not a mistake to correct. */
+/**
+ * Not there at first, by the app's check or the learner's own, and right later. Looking the
+ * answer up first is not a mistake to correct.
+ */
 export const isCorrected = ({ first, last }: Evidence) =>
-  first?.ok === false && !first.aids?.includes("answer") && last?.ok === true;
+  (first?.ok === false || (first?.ok === null && first.self === false)) &&
+  !first.aids?.includes("answer") &&
+  last?.ok === true;
+
+/** One try in a few words. */
+const outcome = ({ ok, self, aids }: Try) =>
+  aids?.includes("answer")
+    ? "看了参考"
+    : ok === null
+      ? self
+        ? "自己判断会了"
+        : "还要练"
+      : ok
+        ? "答对"
+        : "没答对";
+const monthDay = (at: string) => {
+  const day = localDate(new Date(at));
+  return `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
+};
+function progressOf(first: Try, last: Try): { trail: string; state: string } {
+  const sameDay =
+    localDate(new Date(first.at)) === localDate(new Date(last.at));
+  return {
+    trail:
+      `${first.again ? "先前" : "第一次"}${outcome(first)}（${monthDay(first.at)}）→ ` +
+      `最近${outcome(last)}（${sameDay ? "同一天" : monthDay(last.at)}）`,
+    state: last.aids?.includes("answer")
+      ? "看过参考，等你不看参考再做一次"
+      : last.ok
+        ? sameDay
+          ? "当天做对了，隔天再独立做对一次就更稳"
+          : "隔了几天也能独立做对"
+        : last.ok === null && last.self
+          ? "自己判断会了，还没有核对过"
+          : "还没稳，再练一次",
+  };
+}
 
 function describe({ first, last }: Evidence & { first: Try }): string {
-  if (first.ok === null)
+  if (first.ok === null) {
+    if (last?.ok)
+      return first.self ? "自己判断会了，核对也答对" : "从还要练到答对";
+    if (last?.ok === false && !last.aids?.includes("answer"))
+      return "后来核对没答对，还要练";
     return (last ?? first).self ? "自己判断会了" : "自己判断还要练";
+  }
   const help = helped(first);
   if (help === "先看了参考")
     return last?.ok ? "先看了参考，后来答对" : "先看了参考";
@@ -97,7 +145,7 @@ function itemOf(id: string, slot: string, entry: Evidence): GrowthItem | null {
     result: describe({ ...entry, first }),
     day: localDate(new Date((last ?? first).at)),
     first,
-    ...(last ? { last } : {}),
+    ...(last ? { last, ...progressOf(first, last) } : {}),
     corrected: isCorrected(entry),
   };
   if (letter === "q") {

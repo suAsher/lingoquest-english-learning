@@ -3,7 +3,7 @@ import { localDate } from "../learning/activity-dates";
 import { applyEvidence, evidenceSlot, type Aid } from "../learning/evidence";
 import { getProfileStorageKey } from "../learning/storage";
 import type { Progress } from "../learning/types";
-import { checkPattern, type PatternCheck } from "../listen/answers";
+import { checkPattern, needsFix, type PatternCheck } from "../listen/answers";
 import { parseEpisodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
 import { loadStory } from "../listen/stories";
@@ -98,6 +98,8 @@ export default function ShortPractice({
   const [text, setText] = useState("");
   const [given, setGiven] = useState("");
   const [result, setResult] = useState<PatternCheck | null>(null);
+  // What the app can name as off is changed first. The reference waits for a tap.
+  const [open, setOpen] = useState(false);
   const [unfinished, setUnfinished] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -217,8 +219,16 @@ export default function ShortPractice({
     )
       return;
     setGiven(answer);
+    setOpen(!answer || !needsFix(outcome));
     setResult(outcome);
   };
+  /** Back to the same sentence, with the learner's words still in the box. */
+  const revise = async () => {
+    if (result?.outcome === "self" && !(await record(null, { self: false })))
+      return;
+    setResult(null);
+  };
+  const doubt = Boolean(given && result && needsFix(result));
   const finish = async (self?: boolean) => {
     if (self !== undefined && !(await record(null, { self }))) return;
     move(3);
@@ -368,9 +378,13 @@ export default function ShortPractice({
                 </strong>
               )}
               <p role="status">{result.message}</p>
-              <small>参考说法</small>
-              <p lang="en">{pattern.examples[1].en}</p>
-              {given && (
+              {open && (
+                <>
+                  <small>参考说法</small>
+                  <p lang="en">{pattern.examples[1].en}</p>
+                </>
+              )}
+              {given && open && (
                 <KeepAnswer
                   profile={profileId}
                   entry={{
@@ -382,7 +396,46 @@ export default function ShortPractice({
                 />
               )}
               <div className="lq-actions">
-                {result.outcome === "self" ? (
+                {doubt && (!open || result.outcome === "self") ? (
+                  <>
+                    <button
+                      type="button"
+                      className="lq-primary"
+                      disabled={busy}
+                      onClick={() => void revise()}
+                    >
+                      修改后再试
+                    </button>
+                    {!open ? (
+                      <button
+                        type="button"
+                        className="lq-secondary"
+                        onClick={() => setOpen(true)}
+                      >
+                        看参考说法
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="lq-secondary"
+                          disabled={busy}
+                          onClick={() => void finish(false)}
+                        >
+                          还要再练
+                        </button>
+                        <button
+                          type="button"
+                          className="lq-secondary"
+                          disabled={busy}
+                          onClick={() => void finish(true)}
+                        >
+                          我的意思也对
+                        </button>
+                      </>
+                    )}
+                  </>
+                ) : result.outcome === "self" ? (
                   <>
                     <button
                       type="button"

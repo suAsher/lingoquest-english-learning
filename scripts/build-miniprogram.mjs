@@ -65,7 +65,7 @@ const result = await build({
        const lines = new Set(passages.flatMap((p) => [...p.sentences.map((s) => s.en), ...p.glossary.map((g) => g.term)]).map((t) => t.normalize("NFKC").replace(/\\s+/g, " ").trim()));
        const ids = "${narration.map(([, id]) => id).join("")}";
        export const readerAudio = { entries: [...lines].map((text, i) => ({ text, url: "/media/reader/" + ids.slice(i * 24, i * 24 + 24) + ".m4a" })) };`,
-      'export { keywordCoverage,compareToReference,checkFrame,checkPattern,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
+      'export { keywordCoverage,compareToReference,checkFrame,checkPattern,needsFix,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
       'export { lineMeanings, savedWord, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
       'export { checkDictation, dictationCause, orderFeedback } from "./src/listen/spelling.ts";',
       'export { discussionFor, checkArgument } from "./src/listen/discuss.ts";',
@@ -107,7 +107,7 @@ const spoken = JSON.parse(
 ).entries;
 await build({
   stdin: {
-    contents: `export { talkScenes, talkVariants, talkStart, talkTurn, talkMatches } from "./src/study/talk.ts";
+    contents: `export { talkScenes, talkVariants, talkStart, talkTurn, talkCheck } from "./src/study/talk.ts";
       const files = ${JSON.stringify(Object.fromEntries(spoken.map(({ text, id }) => [text, id])))};
       export const talkAudio = (text) => files[text] ? "/media/conversation/" + files[text] + ".m4a" : "";`,
     resolveDir: root,

@@ -2,7 +2,7 @@ const audio = require("../../lib/audio");
 const progress = require("../../lib/progress");
 const { report } = require("../../lib/report");
 const { sentenceBoard } = require("../vocab/board");
-const { talkScenes, talkVariants, talkStart, talkTurn, talkMatches, talkAudio } = require("./talk-content");
+const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkAudio } = require("./talk-content");
 
 const KEY = "lq.talk.";
 
@@ -89,17 +89,18 @@ Page({
   say() {
     const { board, right } = this.data;
     if (right || board.bank.length) return;
-    // "p.m." is cut into tiles in its own way, so the tiles are compared first.
-    if (!board.correct && !talkMatches(this.picked.accepted, board.built.map((token) => token.text).join(" "))) {
+    const check = talkCheck(this.picked.accepted, this.line, board.built.map((token) => token.text).join(" "));
+    if (!check.right) {
       this.missed = true;
-      return this.setData({ wrong: true });
+      return this.setData({ wrong: true, message: check.message });
     }
+    this.setData({ message: check.message });
     this.accept();
   },
   /** Seeing the sentence is fine. It just does not count as built alone. */
   show() {
     this.missed = true;
-    this.setData({ shown: true });
+    this.setData({ shown: true, message: "" });
     this.accept();
   },
   accept() {
