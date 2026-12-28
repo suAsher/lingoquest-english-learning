@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createApp } from "../app.mjs";
+import { readConfig } from "../config.mjs";
+import {
+  addDays,
+  createInitialProgress,
+} from "../runtime/progress-validator.mjs";
+
+test("the owner sees who practised, counted from uploaded records", async (t) => {
+  const app = await createApp({
+    config: {
+      ...readConfig({ LINGOQUEST_DATABASE: ":memory:" }),
+      testPasswordHasher: {
+        hash: async (value) => `test:${value}`,
+        verify: async (value, hash) => hash === `test:${value}`,
+      },
+    },
+  });
+  t.after(() => app.close());
+  const { db } = app.context;
+  const call = async (method, url, session, payload) => {
+    const response = await app.inject({
+      method,
+      url,
+      payload,
+      headers: {
+        "x-lingoquest-client": "miniprogram",
+        "x-lingoquest-request": "1",
+        ...(session && {
+          authorization: `Bearer ${session.sessionToken}`,
+          "x-account-id": session.user.id,
+        }),
+      },
+    });
+    return { status: response.statusCode, ...response.json() };
+  };
+  const register = async (username) =>
+    (
+      await call("POST", "/api/auth/register", null, {
+        username,
+        password: "River2026!",
+      })
+    ).data;
+  const today = new Date(app.context.now().getTime() + 8 * 3_600_000)
+    .toISOString()
+    .slice(0, 10);
+  const learn = async (session, days) => {
+    const progress = {
+      ...createInitialProgress(),
+      starter: { entries: {}, days },
+    };
+    const saved = await call("PUT", "/api/me/progress", session, {
+      expectedRevision: 0,
+      requireExact: true,
+      progress: JSON.parse(JSON.stringify(progress)),
+    });
+    assert.equal(saved.status, 200);
+  };
+  const owner = await register("site_owner");
+  db.prepare("UPDATE users SET role='superadmin' WHERE id=?").run(
+    owner.user.id,
+  );
+  const active = await register("learner_a");
+  const away = await register("learner_b");
+  const opened = await register("learner_c");
+  await register("learner_d");
+  await learn(active, [addDays(today, -2), today]);
+  await learn(away, [addDays(today, -10)]);
+  await learn(opened, []);
+
+  const { activity } = (await call("GET", "/api/admin/overview", owner)).data;
+  assert.deepEqual(
+    [activity.today, activity.week, activity.month, activity.learners],
+    [1, 1, 2, 2],
+  );
+  assert.equal(activity.days.length, 14);
+  assert.deepEqual(activity.days.at(-1), { day: today, count: 1 });
+  assert.equal(activity.days.at(-11).count, 1);
+
+  const { items } = (await call("GET", "/api/admin/users", owner)).data;
+  const of = (session) =>
+    items.find(({ id }) => id === session.user.id).learning;
+  assert.deepEqual(
+    [of(active).days, of(active).week, of(active).last],
+    [2, 2, today],
+  );
+  assert.equal(of(opened).last, null);
+  assert.equal(
+    items.find(({ username }) => username === "learner_d").learning,
+    null,
+  );
+  // One record that cannot be read leaves the page usable.
+  db.prepare(
+    "UPDATE cloud_progress SET progress_json='{}' WHERE user_id=?",
+  ).run(away.user.id);
+  const after = (await call("GET", "/api/admin/overview", owner)).data.activity;
+  assert.equal(after.learners, 1);
+  // Learners cannot look at it.
+  assert.notEqual(
+    (await call("GET", "/api/admin/overview", active)).status,
+    200,
+  );
+});

@@ -207,8 +207,8 @@
        "zh": "我会给团队整理一份简短的报告。"
       },
       {
-       "en": "Can you put together a plan for next month?",
-       "zh": "你能做一份下个月的计划吗？"
+       "en": "I'll put together a plan for next month.",
+       "zh": "我会整理出一份下个月的计划。"
       },
       {
        "en": "We put together a list of questions for the client.",
@@ -835,8 +835,8 @@
        "zh": "有一点我希望你改进：你的邮件写得太长了。"
       },
       {
-       "en": "There's one thing we need to change before the launch.",
-       "zh": "上线前有一件事我们需要改。"
+       "en": "There's one thing I'd like you to change before the launch.",
+       "zh": "上线前有一件事我想请你改一下。"
       },
       {
        "en": "Your talk was great, but there's one thing I'd add.",
@@ -853,8 +853,8 @@
        "zh": "如果你早点问我，我本可以帮忙的。"
       },
       {
-       "en": "If we'd known about the problem, we could have fixed it.",
-       "zh": "如果我们早知道这个问题，本可以把它修好。"
+       "en": "If you'd told me about the problem, I could have fixed it.",
+       "zh": "你要是早点告诉我这个问题，我本可以把它修好。"
       },
       {
        "en": "If she'd called, I could have changed the plan.",
@@ -871,8 +871,8 @@
        "zh": "客户打电话之前，你能先跟我说一声吗？"
       },
       {
-       "en": "Thanks for the heads-up about the meeting.",
-       "zh": "谢谢你提醒我开会的事。"
+       "en": "Could you give me a heads-up if the plan changes?",
+       "zh": "如果计划有变，能提前跟我说一声吗？"
       },
       {
        "en": "Just a heads-up: the office is closed on Monday.",
@@ -1280,8 +1280,8 @@
        "zh": "我想带大家一步步了解新流程。"
       },
       {
-       "en": "Can you walk me through the numbers again?",
-       "zh": "你能再带我过一遍这些数字吗？"
+       "en": "I'd like to walk you through the numbers.",
+       "zh": "我想带你过一遍这些数字。"
       },
       {
        "en": "Let me walk you through the main changes.",
@@ -1298,8 +1298,8 @@
        "zh": "我们还没掌握全部情况，但销售看起来很稳定。"
       },
       {
-       "en": "I need the full picture before I decide.",
-       "zh": "我需要了解全面情况再做决定。"
+       "en": "We don't have the full picture yet, but the client seems happy.",
+       "zh": "我们还不了解全部情况，但客户看起来挺满意。"
       },
       {
        "en": "This report gives us the full picture of the problem.",
@@ -1962,8 +1962,8 @@
        "zh": "能讲讲你错过截止日期的一次经历吗？"
       },
       {
-       "en": "Tell me about a time you worked with a difficult team.",
-       "zh": "讲讲你和一个难相处的团队合作的经历。"
+       "en": "Can you tell me about a time you worked with a difficult team?",
+       "zh": "能说说你和一个不好相处的团队共事的经历吗？"
       },
       {
        "en": "Can you tell me about a time you changed someone's mind?",

@@ -793,3 +793,18 @@ test("a word saved with its common meaning gets the one of its sentence in the b
   assert.deepEqual(core.savedMeanings(remote().progress.vocab, rank), [{ term: "work", zh: "合适；方便" }]);
   v.onUnload();
 });
+
+test("an answer noted without asking for an upload is sent by itself", async (t) => {
+  const { progress, remote } = fixture(t);
+  await progress.load();
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const seen = [];
+  const store = progress.open();
+  progress.watch(store, ({ waiting, saving, pending }) => seen.push(waiting ? "waiting" : saving ? "saving" : pending ? "pending" : "saved"));
+  progress.record(store, [{ t: "evidence", now: new Date().toISOString(), event: { type: "answer", id, slot: "p1", ok: true } }]);
+  assert.equal(seen.at(-1), "waiting");
+  t.mock.timers.tick(3000);
+  await store.flight;
+  assert.equal(seen.at(-1), "saved");
+  assert.equal(remote().progress.evidence.items[id].p1.first.ok, true);
+});

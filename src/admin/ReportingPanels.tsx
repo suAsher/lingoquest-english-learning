@@ -8,9 +8,57 @@ type Overview = {
   orders: Record<string, number>;
   revenueCents: number;
   activeMemberships: number;
+  activity?: {
+    learners: number;
+    today: number;
+    week: number;
+    month: number;
+    days: { day: string; count: number }[];
+  };
   aiTokensThisMonth?: number;
   systemHealth?: { checkedAt: string; ok: boolean; problems: string } | null;
 };
+/** People, not visits: whoever only opened the app has practised nothing. */
+function Activity({
+  activity: { today, week, month, learners, days },
+}: {
+  activity: NonNullable<Overview["activity"]>;
+}) {
+  const most = Math.max(1, ...days.map(({ count }) => count));
+  return (
+    <section aria-label="使用情况">
+      <h3>使用情况</h3>
+      <div className="admin-stats">
+        {[
+          ["今天练过", today],
+          ["近 7 天练过", week],
+          ["近 30 天练过", month],
+          ["有过学习记录", learners],
+        ].map(([label, value]) => (
+          <article className="admin-stat" key={label}>
+            <p>{label}</p>
+            <strong>{value} 人</strong>
+          </article>
+        ))}
+      </div>
+      <ol className="admin-days" aria-label="近 14 天每天练习的人数">
+        {days.map(({ day, count }) => (
+          <li key={day}>
+            <b>{count}</b>
+            <i
+              style={{ height: `${4 + (56 * count) / most}px` }}
+              aria-hidden="true"
+            />
+            <small>{Number(day.slice(8))} 日</small>
+          </li>
+        ))}
+      </ol>
+      <p>
+        按登录用户已同步的练习统计，只打开没有练习的不算。没登录的访客记录只在各自手机里，这里看不到。
+      </p>
+    </section>
+  );
+}
 export function OverviewPanel({
   api,
   revision,
@@ -32,6 +80,7 @@ export function OverviewPanel({
               系统自检发现：{result.data.systemHealth.problems}
             </p>
           )}
+          {result.data.activity && <Activity activity={result.data.activity} />}
           <div className="admin-stats">
             {[
               ["用户总数", result.data.users.total],

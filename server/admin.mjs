@@ -2,6 +2,11 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { ROLES as roles } from "./permissions.mjs";
 import {
+  addDays,
+  parseProgress,
+  usageOf,
+} from "./runtime/progress-validator.mjs";
+import {
   bodyOf,
   enumValue,
   fail,
@@ -81,8 +86,47 @@ export function initializeAdmin(app, ctx) {
   registerUserActions(app, ctx);
 }
 
+/** Learners' days are local days, and the site is used in China. */
+const dayOf = (date) =>
+  new Date(date.getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
+
 function registerUserReads(app, ctx) {
   const { db, auth, memberships } = ctx;
+  const usage = (json) => {
+    try {
+      return usageOf(parseProgress(json), dayOf(ctx.now()));
+    } catch {
+      // A record this version cannot read is no reason to hide the list.
+      return null;
+    }
+  };
+  /** Who practised on which day, from the records people have uploaded. */
+  function activity() {
+    const today = dayOf(ctx.now());
+    const rows = db
+      .prepare(
+        "SELECT p.progress_json AS json FROM cloud_progress p JOIN users u ON u.id=p.user_id WHERE u.status='active'",
+      )
+      .all();
+    const list = rows
+      .map(({ json }) => usage(json))
+      .filter((item) => item?.last);
+    const since = (days) =>
+      list.filter(({ last }) => last > addDays(today, -days)).length;
+    return {
+      learners: list.length,
+      today: since(1),
+      week: since(7),
+      month: since(30),
+      days: Array.from({ length: 14 }, (_, index) => {
+        const day = addDays(today, index - 13);
+        return {
+          day,
+          count: list.filter(({ recent }) => recent.includes(day)).length,
+        };
+      }),
+    };
+  }
   app.get("/api/admin/users", async (req) => {
     auth.requireAdmin(req, { permission: "users.read" });
     const { page, limit, offset } = pagination(req.query);
@@ -103,11 +147,22 @@ function registerUserReads(app, ctx) {
       .get()
       ? db.prepare("SELECT 1 FROM wechat_identities WHERE user_id=?")
       : null;
+    const saved = db.prepare(
+      "SELECT progress_json AS json,updated_at AS at FROM cloud_progress WHERE user_id=?",
+    );
+    const learning = (id) => {
+      const record = saved.get(id);
+      const found = record && usage(record.json);
+      if (!found) return null;
+      const { recent: _recent, ...counts } = found;
+      return { ...counts, syncedAt: record.at };
+    };
     return ok({
       items: rows.map((user) => ({
         ...auth.publicUser(user),
         membership: memberships.get(user),
         wechatBound: Boolean(hasWechat?.get(user.id)),
+        learning: learning(user.id),
       })),
       total: db
         .prepare(`SELECT count(*) AS n FROM users ${where}`)
@@ -160,6 +215,7 @@ function registerUserReads(app, ctx) {
         ...orders,
       },
       activeMemberships,
+      activity: activity(),
       revenueCents: db
         .prepare(
           `SELECT COALESCE(sum(amount_cents),0) AS n FROM billing_orders WHERE status='paid'`,

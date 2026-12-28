@@ -1566,6 +1566,16 @@ function StudyStep({
         selection.at,
         lookup,
       );
+    // Next to the phrase, the very word that was tapped can be kept.
+    const single =
+      lookup && meaning
+        ? savable(
+            episode.lines[selection.line].en,
+            new Map(),
+            selection.at,
+            lookup,
+          )
+        : null;
     /** Files the reminder. The listed word, unless only the sentence can be kept. */
     const hook = target?.word ?? null;
     const word = target?.loose ? null : hook;
@@ -1582,7 +1592,10 @@ function StudyStep({
       ),
       /** Offers the single word next to the phrase it belongs to. */
       inPhrase: Boolean(word && meaning && /\s/.test(meaning.term)),
-      wordStarred: Boolean(word && isSavedAs(progress.vocab, word.rank)),
+      single,
+      wordStarred: Boolean(
+        single && isSavedAs(progress.vocab, single.word.rank, single.as),
+      ),
     };
   };
   const pick = selection && opened(selection);
@@ -1790,15 +1803,22 @@ function StudyStep({
                     : "加入生词本"}
               </button>
             )}
-            {pick.word && pick.inPhrase && (
+            {pick.single && pick.inPhrase && (
               <button
                 type="button"
                 className="lq-secondary"
                 aria-pressed={pick.wordStarred}
-                onClick={() => onStar(pick.word!, pick.line, null, true)}
+                onClick={() =>
+                  onStar(
+                    pick.single!.word,
+                    pick.line,
+                    pick.single!.as,
+                    pick.single!.as ? undefined : true,
+                  )
+                }
               >
                 {pick.wordStarred ? "已收藏单词 " : "只收藏单词 "}
-                {pick.word.word}
+                {pick.single.as?.term ?? pick.single.word.word}
               </button>
             )}
             <button

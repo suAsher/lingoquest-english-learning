@@ -10,6 +10,8 @@ const STORAGE = "本机暂时无法保存，请勿退出。清理存储空间后
 const NEWER = "请升级小程序后同步学习记录。";
 const UPGRADE = "已保存在本机，云端版本暂不支持完整同步，请更新后重试。";
 const PATIENCE = 1500;
+/** A page may only note an answer. It is sent this long after the last one. */
+const QUIET = 3000;
 let active = null;
 const isGuest = () => !api.session().token;
 
@@ -57,7 +59,8 @@ function check(store) {
 }
 
 function status(store) {
-  return { saving: Boolean(store.flight), pending: store.ops.length > 0 || Boolean(store.dirty), saveError: store.saveError };
+  // "waiting" is ordinary: saved here and about to be sent.
+  return { saving: Boolean(store.flight), waiting: !store.flight && !store.saveError && store.ops.length > 0, pending: store.ops.length > 0 || Boolean(store.dirty), saveError: store.saveError };
 }
 
 function watch(store, callback) {
@@ -169,8 +172,15 @@ function record(store, ops) {
     notify(store);
     return false;
   }
+  if (store.id && store.ops.length) soon(store);
   notify(store);
   return true;
+}
+
+function soon(store) {
+  clearTimeout(store.quiet);
+  store.quiet = setTimeout(() => active === store && store.ops.length && !store.flight && !store.saveError && retry(store), QUIET);
+  if (store.quiet.unref) store.quiet.unref();
 }
 
 // A compact read-only fallback for offline relaunch. It must never be sent as a full record.
@@ -385,7 +395,10 @@ async function adoptGuest() {
 }
 
 const reset = () => {
-  if (active) clearTimeout(active.timer);
+  if (active) {
+    clearTimeout(active.timer);
+    clearTimeout(active.quiet);
+  }
   active = null;
 };
 

@@ -141,7 +141,7 @@
         <button class="btn secondary" data-index="{{selection.line}}" bindtap="playLine">重听原句</button>
         <button wx:if="{{selection.word}}" class="btn" bindtap="starWord">{{selection.inPhrase ? (selection.starred ? '取消收藏短语' : '收藏短语 ' + selection.token) : selection.starred ? '取消收藏' : '收藏，明天重听原句'}}</button>
         <view wx:if="{{selection.name}}" class="note">这是名字，不用收藏。</view>
-        <button wx:if="{{selection.inPhrase}}" class="link" data-plain="1" bindtap="starWord">{{selection.wordStarred ? '取消收藏单词 ' : '只收藏单词 '}}{{selection.word.word}}</button>
+        <button wx:if="{{selection.inPhrase && selection.single}}" class="link" data-plain="1" bindtap="starWord">{{selection.wordStarred ? '取消收藏单词 ' : '只收藏单词 '}}{{selection.singleText}}</button>
         <view class="note" wx:if="{{saveError}}">{{saveError}}</view>
       </view>
     </block>

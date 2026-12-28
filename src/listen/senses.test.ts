@@ -65,6 +65,15 @@ describe("meanings in a dialogue line", () => {
       "大楼",
     );
   });
+  it("explains great work, and names the tapped word inside a phrase", () => {
+    expect(tap("great work on the content", "work").meaning?.zh).toBe(
+      "做得好；干得漂亮",
+    );
+    const { line, meanings } = tap("from scratch", "scratch");
+    const at = tokenize(line.en).findIndex(({ text }) => text === "scratch");
+    expect(meanings.get(at)?.term).toBe("from scratch");
+    expect(savable(line.en, new Map(), at, find)?.as?.term).toBe("scratch");
+  });
   it("keeps a word the list lacks by its sentence, and no names", () => {
     const save = (text: string, word: string) => {
       const line = lines.find((item) => item.en.includes(text))!;

@@ -12,7 +12,7 @@ async function fixture(t) {
     CREATE TABLE audit_events(id TEXT PRIMARY KEY,actor_id TEXT,action TEXT,target_id TEXT,details TEXT,created_at TEXT);
     CREATE TABLE challenges(id TEXT PRIMARY KEY,user_id TEXT,code_hash TEXT);
     CREATE TABLE mail_outbox(id TEXT PRIMARY KEY,challenge_id TEXT,encrypted_payload TEXT,status TEXT);
-    CREATE TABLE cloud_progress(user_id TEXT PRIMARY KEY,progress_json TEXT);
+    CREATE TABLE cloud_progress(user_id TEXT PRIMARY KEY,progress_json TEXT, updated_at TEXT DEFAULT '');
     CREATE TABLE progress_snapshots(id TEXT PRIMARY KEY,user_id TEXT);`);
   let current = new Date('2026-11-06T00:00:00Z');
   const now = () => new Date(current);
@@ -133,7 +133,7 @@ test('administration protects roles, self, validation, revokes sessions and anon
   const list = await f.call('GET', '/api/admin/users?q=u%40example.com&page=1&limit=10', undefined, 'a');
   assert.equal(list.data.total, 1); assert.equal(list.data.items[0].password_hash, undefined);
   assert.equal((await f.call('GET', '/api/admin/users?page=0', undefined, 's')).status, 400);
-  f.db.prepare('INSERT INTO cloud_progress VALUES(?,?)').run('u', '{}');
+  f.db.prepare('INSERT INTO cloud_progress(user_id,progress_json) VALUES(?,?)').run('u', '{}');
   f.db.prepare('INSERT INTO progress_snapshots VALUES(?,?)').run('snapshot', 'u');
   assert.equal((await f.call('DELETE', '/api/admin/users/u', { reason: 'User request' }, 'a')).status, 200);
   const deleted = f.db.prepare('SELECT * FROM users WHERE id=?').get('u');

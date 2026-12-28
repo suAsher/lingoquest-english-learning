@@ -18,6 +18,33 @@ import {
 } from "./state";
 import type { ListenExtras, ListenStory } from "./types";
 
+describe("pattern exercises", () => {
+  it("ask for the pattern that was just shown", () => {
+    const stories = import.meta.glob<ListenStory>("./data/*.json", {
+      eager: true,
+      import: "default",
+    });
+    const words = (text: string) => text.toLowerCase().match(/[a-z']+/g) ?? [];
+    // Everything up to the first gap, when that is long enough to be a structure.
+    const heads = Object.values(stories).flatMap((story) =>
+      story.episodes.flatMap((episode) =>
+        episode.patterns.flatMap(({ en, examples }) => {
+          const head = words(en.split(/…|\.{3}|\+|\(|\//)[0]);
+          return head.length >= 4 && /…|\.{3}/.test(en)
+            ? [{ id: `${story.id}-${episode.n}: ${en}`, head, examples }]
+            : [];
+        }),
+      ),
+    );
+    expect(heads.length).toBeGreaterThan(40);
+    const off = heads.filter(({ head, examples }) => {
+      const given = new Set(words(examples[1].en));
+      return head.filter((word) => given.has(word)).length / head.length < 0.4;
+    });
+    expect(off.map(({ id }) => id)).toEqual([]);
+  });
+});
+
 describe("listening questions", () => {
   it("cannot be answered by picking the longest option", () => {
     const stories = import.meta.glob<ListenStory>("./data/*.json", {

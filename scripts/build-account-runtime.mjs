@@ -6,7 +6,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 await build({
   stdin: {
     contents:
-      'export { parseProgress, serializeProgress } from "./src/learning/storage.ts"; export { createInitialProgress } from "./src/learning/engine.ts";',
+      'export { parseProgress, serializeProgress } from "./src/learning/storage.ts"; export { createInitialProgress } from "./src/learning/engine.ts"; export { usageOf } from "./src/study/usage.ts"; export { addDays } from "./src/vocab/engine.ts";',
     resolveDir: root,
     loader: "ts",
     sourcefile: "progress-validator-entry.ts",

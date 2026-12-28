@@ -368,27 +368,30 @@ Page({
     this.setData({ selection: { ...selection, definition: "正在查词…" } });
     this.save({ type: "aid", aid: "lookup" });
     try {
-      const target = core.savable(en, meanings, Number(at), await content.wordFinder());
+      const find = await content.wordFinder();
+      const target = core.savable(en, meanings, Number(at), find);
+      // Next to the phrase, the very word that was tapped can be kept.
+      const single = phrase ? core.savable(en, new Map(), Number(at), find) : null;
       const word = target && target.word;
       const loose = Boolean(target && target.loose);
       if (this.selection !== selection || this.unloaded) return;
       const definition = phrase ? phrase.zh : word && !loose ? word.zh : "词表未收录，可以对照整句中文理解。";
-      this.setData({ selection: { ...selection, definition, word, loose, as: target && target.as, name: !target,
+      this.setData({ selection: { ...selection, definition, word, loose, single, singleText: single ? (single.as ? single.as.term : single.word.word) : "", as: target && target.as, name: !target,
         wordZh: phrase && word && !loose && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "",
         // Without a note for this line the card shows the usual meaning, so the sentence goes with it.
-        common: !phrase, zh: this.data.lines[line].zh, ...this.stars(word, target && target.as, loose) } });
+        common: !phrase, zh: this.data.lines[line].zh, ...this.stars(word, target && target.as, loose, single) } });
     } catch (error) {
       if (this.selection === selection && !this.unloaded)
         this.setData({ selection: { ...selection, definition: phrase ? phrase.zh : "词表加载失败，请联网后重试。" } });
     }
   },
   /** What is saved: the phrase of this line, and separately the single word inside it. */
-  stars(word, phrase, loose) {
+  stars(word, phrase, loose, single) {
     const inPhrase = Boolean(word && phrase && !loose && /\s/.test(phrase.term));
     return {
       inPhrase,
       starred: Boolean(word && core.isSavedAs(this.vocab, word.rank, phrase)),
-      wordStarred: inPhrase && core.isSavedAs(this.vocab, word.rank),
+      wordStarred: inPhrase && Boolean(single) && core.isSavedAs(this.vocab, single.word.rank, single.as),
     };
   },
   closeWord() {
@@ -400,10 +403,11 @@ Page({
     audio.play(core.wordAudioUrl(this.data.selection.word.rank));
   },
   starWord(event) {
-    const { word, line, as, loose } = this.data.selection;
-    if (!word) return;
+    const { line, as, loose, single } = this.data.selection;
     const plain = Boolean(event && event.currentTarget.dataset.plain);
-    const meaning = plain ? null : as || null;
+    const word = plain ? single && single.word : this.data.selection.word;
+    if (!word) return;
+    const meaning = (plain ? single.as : as) || null;
     const before = this.vocab;
     const saved = core.isSavedAs(before, word.rank, meaning);
     this.vocab = saved ? core.removeFromBook(before, word.rank, meaning) : core.saveToBook(before, word.rank, meaning);
@@ -411,10 +415,10 @@ Page({
     const ops = [{ t: "book", rank: word.rank, value: !saved, as: meaning }];
     if (!saved) ops.push({ t: "listen", event: {
       type: "review", kind: "word", id: this.id, index: word.rank, line, due: core.addDays(progress.today(), 1),
-      label: meaning ? meaning.term : word.word, ...(plain ? { plain: true } : {}),
+      label: meaning ? meaning.term : word.word, ...(plain && !meaning ? { plain: true } : {}),
     } });
     progress.record(this.store, ops);
-    this.setData({ selection: { ...this.data.selection, ...this.stars(word, as, loose) } });
+    this.setData({ selection: { ...this.data.selection, ...this.stars(this.data.selection.word, as, loose, single) } });
     return this.retry();
   },
   favorite() {

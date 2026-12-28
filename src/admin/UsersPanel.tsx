@@ -7,6 +7,7 @@ import {
   roleNames,
   roleNotes,
   statusNames,
+  learningText,
   summarizeProgress,
 } from "./helpers";
 import { LoadingError, Pagination, useAdminData } from "./shared";
@@ -223,6 +224,20 @@ export default function UsersPanel({
                     <dt>双重验证</dt>
                     <dd>{person.mfaEnabled ? "已启用" : "未启用"}</dd>
                   </div>
+                  <div>
+                    <dt>最近练习</dt>
+                    <dd>
+                      {person.learning?.last
+                        ? `${person.learning.last}（近 7 天练了 ${person.learning.week} 天）`
+                        : "还没有"}
+                    </dd>
+                  </div>
+                  {person.learning?.last && (
+                    <div>
+                      <dt>累计</dt>
+                      <dd>{learningText(person.learning)}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>注册时间</dt>
                     <dd>{dateText(person.createdAt)}</dd>
@@ -463,7 +478,12 @@ function ProgressDialog({
         ) : (
           <>
             <ul>
-              {summarizeProgress(result.data).map((line, index) => (
+              {[
+                ...(person.learning?.last
+                  ? [learningText(person.learning)]
+                  : []),
+                ...summarizeProgress(result.data),
+              ].map((line, index) => (
                 <li key={`${line}-${index}`}>{line}</li>
               ))}
             </ul>

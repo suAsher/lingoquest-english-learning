@@ -5,7 +5,19 @@ export type AdminApi = (
   options?: { method?: string; body?: unknown; signal?: AbortSignal },
 ) => Promise<any>;
 export type Can = (permission: string) => boolean;
+export interface Learning {
+  days: number;
+  week: number;
+  last: string | null;
+  words: number;
+  episodes: number;
+  texts: number;
+  questions: number;
+  syncedAt: string;
+}
 export type AdminUser = PublicUser & {
+  /** Counts from the uploaded record. Null before the first upload. */
+  learning?: Learning | null;
   wechatBound?: boolean;
   membership?: { planName: string; expiresAt?: string | null };
 };

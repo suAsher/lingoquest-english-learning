@@ -1,3 +1,5 @@
+import type { Learning } from "./types";
+
 export function yuanToCents(input: string): number {
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(input.trim());
   if (!match) throw new Error("金额请填写非负数字，最多两位小数。");
@@ -53,6 +55,14 @@ export function safeDetails(value: unknown): unknown {
     );
   return value;
 }
+export const learningText = ({
+  days,
+  words,
+  episodes,
+  texts,
+  questions,
+}: Learning) =>
+  `学习 ${days} 天，单词 ${words} 个，听过 ${episodes} 集，读过 ${texts} 篇，答过 ${questions} 题`;
 export function summarizeProgress(data: {
   revision?: number;
   progress?: Record<string, unknown> | null;
@@ -61,14 +71,22 @@ export function summarizeProgress(data: {
   const progress = data.progress;
   return [
     `云端版本：${data.revision ?? 0}`,
-    ...(typeof progress.xp === "number" ? [`累计经验：${progress.xp}`] : []),
-    ...(Array.isArray(progress.completedLessons)
+    ...(typeof progress.xp === "number" && progress.xp > 0
+      ? [`累计经验：${progress.xp}`]
+      : []),
+    // The next three belong to the early web lessons. Most accounts never used them.
+    ...(Array.isArray(progress.completedLessons) &&
+    progress.completedLessons.length
       ? [`已完成课程：${progress.completedLessons.length} 节`]
       : []),
-    ...(progress.history && typeof progress.history === "object"
-      ? [`有记录的学习日：${Object.keys(progress.history).length} 天`]
+    ...(progress.history &&
+    typeof progress.history === "object" &&
+    Object.keys(progress.history).length
+      ? [`早期网页课程的学习日：${Object.keys(progress.history).length} 天`]
       : []),
-    ...(progress.reviews && typeof progress.reviews === "object"
+    ...(progress.reviews &&
+    typeof progress.reviews === "object" &&
+    Object.keys(progress.reviews).length
       ? [`复习卡片：${Object.keys(progress.reviews).length} 张`]
       : []),
   ];

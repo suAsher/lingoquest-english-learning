@@ -20,7 +20,13 @@ after(() => session?.close());
 async function until(check, message, timeout = 10000) {
   const end = Date.now() + timeout;
   for (;;) {
-    const value = await check();
+    let value = null;
+    try {
+      value = await check();
+    } catch (error) {
+      // DevTools reports this while one page is replacing another. Look again.
+      if (!/not on top of page stack/.test(error.message)) throw error;
+    }
     if (value) return value;
     if (Date.now() > end)
       throw new Error(

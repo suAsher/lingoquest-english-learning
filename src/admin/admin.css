@@ -340,3 +340,30 @@
   white-space: pre-wrap;
   color: var(--admin-ink);
 }
+
+.admin-days {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  margin: 16px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.admin-days li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.admin-days i {
+  width: 100%;
+  max-width: 28px;
+  border-radius: 6px 6px 2px 2px;
+  background: #2f6b52;
+}
+@media (max-width: 480px) {
+  .admin-days small {
+    font-size: 10px;
+  }
+}
