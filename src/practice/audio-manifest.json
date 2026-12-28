@@ -1,6 +1,6 @@
 {
   "revision": "practice-aac-v1",
-  "provenance": "Original LingoQuest scripts; local macOS synthesized speech, not human recordings.",
+  "provenance": "Original LingoQuest scripts; speech synthesized offline with Kokoro-82M (Apache 2.0), not human recordings.",
   "units": [
     "introductions",
     "drinks",

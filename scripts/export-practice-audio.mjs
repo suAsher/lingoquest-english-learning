@@ -62,7 +62,7 @@ export function buildPracticeAudioManifest(units) {
   return {
     revision,
     provenance:
-      "Original LingoQuest scripts; local macOS synthesized speech, not human recordings.",
+      "Original LingoQuest scripts; speech synthesized offline with Kokoro-82M (Apache 2.0), not human recordings.",
     units: [...ids],
     entries: [...entries.values()],
   };

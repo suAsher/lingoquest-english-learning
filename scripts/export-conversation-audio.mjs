@@ -22,7 +22,7 @@ export function buildConversationAudioManifest(lines, units = ["cafe", "directio
     const id = createHash("sha256").update(JSON.stringify({ text, voice, rate, revision })).digest("hex").slice(0, 24);
     entries.set(text, { id, text, voice, rate, url: `/media/conversation/${id}.m4a` });
   }
-  return { revision, provenance: "Original LingoQuest scripts; local macOS synthesized speech, not human recordings.", units: [...units], entries: [...entries.values()] };
+  return { revision, provenance: "Original LingoQuest scripts; speech synthesized offline with Kokoro-82M (Apache 2.0), not human recordings.", units: [...units], entries: [...entries.values()] };
 }
 
 async function main() {

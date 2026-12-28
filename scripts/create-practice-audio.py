@@ -1,19 +1,23 @@
-"""Create and verify offline AAC narration using macOS voices, without network APIs.
+"""Create and verify offline AAC narration with the Kokoro voices (see kokoro_voice.py).
 
-Run export-practice-audio.mjs first. Existing content-hashed files are decoded and
-verified before reuse. New files are installed atomically only after validation.
+Run the matching export script first. File names come from the text and the old cast name, so
+that published apps keep finding them; verification.json says which engine spoke them. Files
+from another engine are made again. New files replace old ones only after validation.
 """
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 import json
 import math
 from pathlib import Path
 import re
 import subprocess
 import struct
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from kokoro_voice import ENGINE, speak
 
 
 def duration(path):
@@ -76,23 +80,19 @@ def validate_entry(entry, collection):
         raise ValueError("Invalid narration entry.")
 
 
-def render(entry, output, check_only, collection="practice"):
+def render(entry, output, check_only, collection="practice", current=True):
     validate_entry(entry, collection)
     ident = entry["id"]
     target = output / (ident + ".m4a")
     with tempfile.TemporaryDirectory(prefix="lingoquest-practice-") as temporary:
         folder = Path(temporary)
-        if target.exists():
+        if target.exists() and (current or check_only):
             seconds = verify(target, folder)
             return {"id": ident, "seconds": round(seconds, 3), "bytes": target.stat().st_size}
         if check_only:
             raise ValueError("Missing narration: " + str(target))
-        script, aiff, encoded = folder / "script.txt", folder / "voice.aiff", folder / "voice.m4a"
-        script.write_text(entry["text"], encoding="utf-8")
-        subprocess.run(["/usr/bin/say", "-v", entry["voice"], "-r", str(entry["rate"]), "-f", str(script), "-o", str(aiff)],
-                       capture_output=True, text=True, check=True)
-        subprocess.run(["/usr/bin/afconvert", str(aiff), str(encoded), "-f", "m4af", "-d", "aac", "-b", "64000", "-q", "127"],
-                       capture_output=True, text=True, check=True)
+        encoded = folder / "voice.m4a"
+        speak(entry["text"], entry["voice"], entry["rate"], encoded)
         seconds = verify(encoded, folder)
         with tempfile.NamedTemporaryFile(dir=output, prefix=".narration-", suffix=".m4a", delete=False) as staged:
             staged.write(encoded.read_bytes())
@@ -105,7 +105,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=ROOT / "scripts/practice-audio-script.json")
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--collection", choices=["practice", "conversation", "reader"], default="practice")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
@@ -116,9 +116,15 @@ def main():
         raise ValueError("Duplicate narration hash.")
     output = ROOT / "public/media" / args.collection
     output.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(max_workers=max(1, min(4, args.workers))) as executor:
-        receipts = list(executor.map(lambda entry: render(entry, output, args.check, args.collection), entries))
-    receipt = {"units": manifest["units"], "files": len(receipts),
+    saved = output / "verification.json"
+    current = saved.exists() and json.loads(saved.read_text()).get("engine") == ENGINE
+    if args.check and not current:
+        raise SystemExit("Narration was made with another voice engine. Render it again.")
+    count = len(entries)
+    with ProcessPoolExecutor(max_workers=max(1, min(6, args.workers))) as executor:
+        receipts = list(executor.map(render, entries, [output] * count, [args.check] * count,
+                                     [args.collection] * count, [current] * count))
+    receipt = {"engine": ENGINE, "units": manifest["units"], "files": len(receipts),
                "seconds": round(sum(item["seconds"] for item in receipts), 2),
                "bytes": sum(item["bytes"] for item in receipts), "entries": receipts}
     (output / "verification.json").write_text(json.dumps(receipt, indent=2) + "\n")

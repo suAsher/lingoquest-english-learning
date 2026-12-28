@@ -48,7 +48,7 @@ export function buildReaderAudioManifest(passages) {
   return {
     revision,
     provenance:
-      "Original LingoQuest passages; local macOS synthesized speech, not human recordings.",
+      "Original LingoQuest passages; speech synthesized offline with Kokoro-82M (Apache 2.0), not human recordings.",
     units: [...ids],
     entries: [...entries.values()],
   };

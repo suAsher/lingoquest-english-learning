@@ -1,4 +1,4 @@
-"""Render listening-episode narration with local macOS voices (no network APIs).
+"""Render listening-episode narration with the Kokoro voices (see kokoro_voice.py, no network APIs).
 
 public/media/listen/<story>/<episode>-<line>.m4a — each character keeps one voice.
 Drill examples (p), situation samples (s), questions (q), answers (a), retellings (r)
@@ -8,15 +8,17 @@ A receipt records the text+voice+rate each file was made from; `--check` fails w
 audio is missing or stale.
 """
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import re
-import subprocess
-import tempfile
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from kokoro_voice import engine_for, speak
+
 DATA = ROOT / "src/listen/data"
 OUT = ROOT / "public/media/listen"
 RECEIPT = ROOT / "scripts/listen-audio-receipt.json"
@@ -59,48 +61,24 @@ def jobs():
 
 
 def digest(text, voice, rate):
-    return hashlib.sha256(json.dumps([text, voice, rate, "listen-aac-v1"]).encode()).hexdigest()[:16]
-
-
-def seconds(path):
-    info = subprocess.run(["/usr/bin/afinfo", str(path)], capture_output=True, text=True, check=True)
-    match = re.search(r"estimated duration:\s*([0-9.]+) sec", info.stdout)
-    return float(match.group(1)) if match else 0.0
+    return hashlib.sha256(json.dumps([text, voice, rate, engine_for(text)]).encode()).hexdigest()[:16]
 
 
 def render(job):
     key, text, voice, rate = job
-    if not isinstance(text, str) or not 1 <= len(text) <= 500 or any(ord(c) < 32 for c in text):
+    if not isinstance(text, str) or not 1 <= len(text) <= 600 or any(ord(c) < 32 for c in text):
         raise ValueError("Unsafe narration text: " + key)
     target = OUT / (key + ".m4a")
-    with tempfile.TemporaryDirectory(prefix="lingoquest-listen-") as folder:
-        script, aiff, encoded = Path(folder) / "t.txt", Path(folder) / "v.aiff", Path(folder) / "v.m4a"
-        script.write_text(text, encoding="utf-8")
-        # The system synthesizer occasionally hangs on one utterance: time out and retry.
-        for attempt in range(3):
-            try:
-                subprocess.run(["/usr/bin/say", "-v", voice, "-r", str(rate), "-f", str(script), "-o", str(aiff)],
-                               capture_output=True, text=True, check=True, timeout=45)
-                break
-            except subprocess.TimeoutExpired:
-                if attempt == 2:
-                    raise
-        subprocess.run(["/usr/bin/afconvert", str(aiff), str(encoded), "-f", "m4af", "-d", "aac",
-                        "-b", "48000", "-c", "1", "-q", "127"], capture_output=True, text=True, check=True)
-        length = seconds(encoded)
-        if encoded.stat().st_size < 600 or not 0.1 <= length <= 60:
-            raise ValueError("Invalid narration: " + key)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        staged = target.with_suffix(".tmp")
-        staged.write_bytes(encoded.read_bytes())
-        staged.replace(target)
+    length = speak(text, voice, rate, target)
+    if not 0.4 <= length <= 60:
+        raise ValueError("Invalid narration: " + key)
     return key, length, target.stat().st_size
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
     receipt = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
     wanted = {key: (text, voice, rate, digest(text, voice, rate)) for key, text, voice, rate in jobs()}
@@ -116,7 +94,7 @@ def main():
     def save():
         RECEIPT.write_text(json.dumps({k: receipt[k] for k in sorted(wanted) if k in receipt}, indent=0) + "\n")
 
-    with ThreadPoolExecutor(max_workers=max(1, min(8, args.workers))) as pool:
+    with ProcessPoolExecutor(max_workers=max(1, min(8, args.workers))) as pool:
         futures = [(key, pool.submit(render, (key, *wanted[key][:3]))) for key in stale]
         for count, (key, future) in enumerate(futures, 1):
             _, length, size = future.result()

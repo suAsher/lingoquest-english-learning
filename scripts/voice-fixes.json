@@ -1,0 +1,73 @@
+{
+ "_": "How to say what the pronunciation rules get wrong. `rules` are regular expressions tried in order; the spelling on the right is only heard, never shown.",
+ "rules": [
+  [
+   "\\bExcuse me\\b",
+   "Excuze me"
+  ],
+  [
+   "\\bexcuse me\\b",
+   "excuze me"
+  ],
+  [
+   "\\bused to\\b",
+   "yoost to"
+  ],
+  [
+   "\\b(went|go|goes|going) live\\b",
+   "\\1 lyve"
+  ],
+  [
+   "\\blive (entertainment|music|show|stream|chat|broadcast|performance)\\b",
+   "lyve \\1"
+  ],
+  [
+   "\\blive\\b",
+   "liv"
+  ],
+  [
+   "(?<!our )(?<!their )(?<!your )(?<!save )\\blives\\b",
+   "livz"
+  ],
+  [
+   "\\b[Cc]lose (the|your|this|that|at|on|early|schools|properly|it|my)\\b",
+   "cloze \\1"
+  ],
+  [
+   "\\b([Uu]se)(?= (?:of|in class|is no))",
+   "\\1"
+  ],
+  [
+   "(?<!phone )(?<!the )(?<!The )(?<!no )(?<!any )(?<!of )(?<!daily )\\b[Uu]se\\b(?! of\\b)",
+   "yooz"
+  ],
+  [
+   "\\ban advocate\\b",
+   "an advocut"
+  ]
+ ],
+ "names": {
+  "Ms.": "mˌɪz",
+  "Wei": "wˈA",
+  "Yan": "jˈɛn",
+  "Jia": "ʤjˈɑ",
+  "Yue": "jwˈɛ",
+  "Xi'an": "ʃiˈɑn",
+  "Xiao": "ʃjˈW",
+  "Chengdu": "ʧʌŋdˈu",
+  "Shenzhen": "ʃʌnʤˈʌn"
+ },
+ "past_read": [
+  "Anna read a short poem in class.",
+  "Great. Hao just read the bear book, and the kids were laughing the whole time.",
+  "I copied facts from a book, read them in a serious voice, and felt rather professional.",
+  "I read a short article about sleep.",
+  "I read that the average person checks their phone over a hundred times a day.",
+  "I read the page twice.",
+  "I read your comments on my first paper. I don't understand one point.",
+  "Nora's birthday is next Saturday, not today. Ben read the date wrong.",
+  "Well, I thought it was today. I read the date wrong.",
+  "While I was waiting, I read the menu and chose a few dishes.",
+  "Whilst waiting, Tom read the menu."
+ ]
+}

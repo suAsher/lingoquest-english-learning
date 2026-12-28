@@ -1,6 +1,6 @@
-"""Render vocabulary narration with local macOS voices (no network APIs).
+"""Render vocabulary narration with the Kokoro voices (see kokoro_voice.py, no network APIs).
 
-Words:      public/media/vocab/w/<rank>.m4a   Samantha
+Words:      public/media/vocab/w/<rank>.m4a   Samantha, from the transcription in the word list
 Examples:   public/media/vocab/s/<rank>.m4a   Samantha / Daniel / Karen in turn
 Level test: public/media/vocab/p/<n>.m4a      Daniel
 
@@ -9,15 +9,16 @@ re-rendered and `--check` fails when audio is missing or stale. Synthesized spee
 not human recordings.
 """
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 from pathlib import Path
-import re
-import subprocess
-import tempfile
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from kokoro_voice import engine_for, speak
+
 OUT = ROOT / "public/media/vocab"
 RECEIPT = ROOT / "scripts/vocab-content/audio-receipt.json"
 EXAMPLE_VOICES = ("Samantha", "Daniel", "Karen")
@@ -34,14 +35,14 @@ def jobs():
         yield f"p/{index}", line, "Daniel", 150
 
 
-def digest(text, voice, rate):
-    return hashlib.sha256(json.dumps([text, voice, rate, "vocab-aac-v1"]).encode()).hexdigest()[:16]
+TRANSCRIPTIONS = {
+    f"w/{rank}": entry[1]
+    for rank, entry in enumerate(json.loads((ROOT / "src/vocab/data/words.json").read_text()), 1)
+}
 
 
-def seconds(path):
-    info = subprocess.run(["/usr/bin/afinfo", str(path)], capture_output=True, text=True, check=True)
-    match = re.search(r"estimated duration:\s*([0-9.]+) sec", info.stdout)
-    return float(match.group(1)) if match else 0.0
+def digest(text, voice, rate, ipa=None):
+    return hashlib.sha256(json.dumps([text, voice, rate, ipa, engine_for(text)]).encode()).hexdigest()[:16]
 
 
 def render(job):
@@ -49,39 +50,21 @@ def render(job):
     if not isinstance(text, str) or not 1 <= len(text) <= 300 or any(ord(c) < 32 for c in text):
         raise ValueError("Unsafe narration text: " + key)
     target = OUT / (key + ".m4a")
-    with tempfile.TemporaryDirectory(prefix="lingoquest-vocab-") as folder:
-        script, aiff, encoded = Path(folder) / "t.txt", Path(folder) / "v.aiff", Path(folder) / "v.m4a"
-        script.write_text(text, encoding="utf-8")
-        # The system synthesizer occasionally hangs on one utterance: time out and retry.
-        for attempt in range(3):
-            try:
-                subprocess.run(["/usr/bin/say", "-v", voice, "-r", str(rate), "-f", str(script), "-o", str(aiff)],
-                               capture_output=True, text=True, check=True, timeout=45)
-                break
-            except subprocess.TimeoutExpired:
-                if attempt == 2:
-                    raise
-        subprocess.run(["/usr/bin/afconvert", str(aiff), str(encoded), "-f", "m4af", "-d", "aac",
-                        "-b", "32000", "-c", "1", "-q", "127"], capture_output=True, text=True, check=True)
-        length = seconds(encoded)
-        if encoded.stat().st_size < 600 or not 0.1 <= length <= 30:
-            raise ValueError("Invalid narration: " + key)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        staged = target.with_suffix(".tmp")
-        staged.write_bytes(encoded.read_bytes())
-        staged.replace(target)
+    length = speak(text, voice, rate, target, ipa=TRANSCRIPTIONS.get(key), bitrate=48000)
+    if not 0.4 <= length <= 30:
+        raise ValueError("Invalid narration: " + key)
     return key, length, target.stat().st_size
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--adopt-existing", action="store_true",
                         help="record existing files as current after an interrupted run with unchanged text")
     args = parser.parse_args()
     receipt = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
-    wanted = {key: (text, voice, rate, digest(text, voice, rate)) for key, text, voice, rate in jobs()}
+    wanted = {key: (text, voice, rate, digest(text, voice, rate, TRANSCRIPTIONS.get(key))) for key, text, voice, rate in jobs()}
     if args.adopt_existing:
         for key, item in wanted.items():
             path = OUT / (key + ".m4a")
@@ -97,7 +80,7 @@ def main():
         return
     todo = [(key, *wanted[key][:3]) for key in stale]
     total_seconds = total_bytes = 0
-    with ThreadPoolExecutor(max_workers=max(1, min(8, args.workers))) as pool:
+    with ProcessPoolExecutor(max_workers=max(1, min(8, args.workers))) as pool:
         for count, (key, length, size) in enumerate(pool.map(render, todo), 1):
             receipt[key] = wanted[key][3]
             total_seconds += length
