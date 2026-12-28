@@ -227,7 +227,7 @@ describe("the map", () => {
     });
     expect(work.episodes.map((item) => item.text).slice(0, 3)).toEqual([
       "第一次就独立听懂",
-      "听过，第一次独立答对 0/2",
+      "听过，答对 2/2，暂无独立作答，听之前就选了 2 题",
       "还没听",
     ]);
     expect(city).toMatchObject({ heard: 0, next: "city-1" });

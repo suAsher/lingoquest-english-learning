@@ -277,6 +277,56 @@ export function savedWord<T extends SavedWord>(
   }, null);
 }
 
+export const NOT_LISTED = "词表未收录，对照原句理解";
+const NAME = /名）|（姓氏）/;
+
+export interface Savable<T> {
+  /** The dictionary word that carries the reminder. */
+  word: T;
+  as: SavedAs | null;
+  /** The word is only a hook: what was tapped is not in the word list itself. */
+  loose: boolean;
+}
+
+/**
+ * How a tapped word can be saved. One the word list lacks is kept by its sentence, filed under
+ * the rarest listed word of the line. Names are not worth a reminder: null.
+ */
+export function savable<T extends SavedWord>(
+  line: string,
+  meanings: Map<number, Meaning>,
+  at: number,
+  find: (word: string) => T | null,
+): Savable<T> | null {
+  const meaning = meanings.get(at) ?? null;
+  const word = savedWord(line, meanings, at, find);
+  if (word)
+    return {
+      word,
+      as: meaning && { term: meaning.term, zh: meaning.zh },
+      loose: false,
+    };
+  const tokens = tokenize(line);
+  const { text, start } = tokens[at];
+  const inside = !/(?:^|[.!?]["”’]?\s*)$/.test(line.slice(0, start));
+  if (meaning ? NAME.test(meaning.zh) : inside && /^[A-Z]/.test(text))
+    return null;
+  const hook = tokens.reduce<T | null>((best, token) => {
+    const listed = find(token.text);
+    return listed && (!best || listed.rank > best.rank) ? listed : best;
+  }, null);
+  return (
+    hook && {
+      word: hook,
+      as: {
+        term: meaning?.term ?? text.toLowerCase(),
+        zh: meaning?.zh ?? NOT_LISTED,
+      },
+      loose: true,
+    }
+  );
+}
+
 /** What a word saved from this line meant there. Also covers words saved before 0.30. */
 export function savedMeaning(
   line: string,
@@ -289,6 +339,12 @@ export function savedMeaning(
     (meaning) => meaning.term === saved.label,
   );
   if (byTerm) return byTerm;
+  // Saved by its sentence, because the word list does not have it.
+  if (
+    !find(saved.label) &&
+    tokenize(line).some(({ text }) => text.toLowerCase() === saved.label)
+  )
+    return { term: saved.label, zh: NOT_LISTED };
   const at = tokenize(line).findIndex(
     (token, index) =>
       meanings.has(index) && find(token.text)?.rank === saved.index,
@@ -324,8 +380,8 @@ export function phraseMerges(
     if (kind !== "word" || plain || line === undefined || !text) return [];
     const meanings = lineMeanings(id, text, episode.glossary);
     const meaning = savedMeaning(text, meanings, review, find);
-    if (!meaning) return [];
-    const at = [...meanings].find(([, item]) => item === meaning)![0];
+    const at = [...meanings].find(([, item]) => item === meaning)?.[0];
+    if (!meaning || at === undefined) return [];
     const word = savedWord(text, meanings, at, find);
     // A single word is only looked at again when the book still has just its common meaning.
     const settled = /\s/.test(meaning.term)

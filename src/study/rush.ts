@@ -8,7 +8,8 @@ import type { VocabState, VocabWord } from "../vocab/types";
 export const RUSH_SECONDS = 90;
 /** Fewer words than this would repeat at once. */
 export const RUSH_MIN = 8;
-const ROUND = 60;
+/** The most questions in one round. */
+export const RUSH_ROUND = 60;
 
 export type RushKind = "sight" | "recall" | "sound";
 export interface RushTask {
@@ -20,6 +21,7 @@ export interface RushTask {
   place: number;
 }
 const PLACES = [0, 1, 2, 3];
+const KINDS: RushKind[] = ["sight", "recall", "sound"];
 
 export function rushWords(state: VocabState | undefined, today: string) {
   if (!state) return { due: [], more: [] };
@@ -44,13 +46,13 @@ export function rushRound(
     ? ["sight", "recall"]
     : ["sight", "sound", "recall"];
   const ranks = [
-    ...shuffled(due.slice(0, ROUND), seed),
-    ...shuffled(more.slice(0, ROUND), seed + 7),
+    ...shuffled(due.slice(0, RUSH_ROUND), seed),
+    ...shuffled(more.slice(0, RUSH_ROUND), seed + 7),
   ];
   if (ranks.length < RUSH_MIN) return [];
   const waiting = new Set(due);
   const places: number[] = [];
-  return ranks.slice(0, ROUND).map((rank, index) => {
+  return ranks.slice(0, RUSH_ROUND).map((rank, index) => {
     const [a, b] = places.slice(-2);
     const [place] = shuffled(
       a === b ? PLACES.filter((item) => item !== a) : PLACES,
@@ -65,6 +67,21 @@ export function rushRound(
     };
   });
 }
+
+/** The words just missed, in another order. None of them counts as a review again. */
+export const rushAgain = (
+  ranks: readonly number[],
+  seed: number,
+  quiet: boolean,
+): RushTask[] =>
+  shuffled(ranks, seed).map((rank, index) => ({
+    rank,
+    kind: (quiet ? KINDS.slice(0, 2) : KINDS)[
+      (index + seed) % (quiet ? 2 : KINDS.length)
+    ],
+    due: false,
+    place: shuffled(PLACES, seed * 61 + index)[0],
+  }));
 
 export function rushOptions(
   task: RushTask,

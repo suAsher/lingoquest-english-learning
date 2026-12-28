@@ -4,11 +4,12 @@ const content = require("../../lib/content");
 const progress = require("../../lib/progress");
 
 const QUIET = "lq.rush.quiet";
+const BEST = "lq.rush.best.";
 const PROMPTS = { sight: "选意思", recall: "选英文", sound: "听音选意思" };
 
 /** Ninety seconds with words already met. Only words due today change the review plan. */
 Page({
-  data: { loading: true, error: "", state: "ready", seconds: core.RUSH_SECONDS, left: core.RUSH_SECONDS, quiet: false, need: 0, due: 0, task: null, score: null, picked: -1, missed: [] },
+  data: { loading: true, error: "", state: "ready", seconds: core.RUSH_SECONDS, left: core.RUSH_SECONDS, quiet: false, need: 0, due: 0, task: null, score: null, picked: -1, missed: [], total: 0, best: null, result: null, extra: false },
   async onLoad() {
     try {
       this.store = progress.open();
@@ -25,7 +26,7 @@ Page({
   },
   prepare() {
     const { due, more } = core.rushWords(this.vocab, progress.today());
-    this.setData({ state: "ready", due: due.length, need: Math.max(0, core.RUSH_MIN - due.length - more.length) });
+    this.setData({ state: "ready", total: Math.min(core.RUSH_ROUND, due.length + more.length), best: this.best(), due: due.length, need: Math.max(0, core.RUSH_MIN - due.length - more.length) });
   },
   retry() {
     return progress.retry(this.store);
@@ -35,13 +36,26 @@ Page({
     wx.setStorageSync(QUIET, quiet);
     this.setData({ quiet });
   },
+  best() {
+    const saved = wx.getStorageSync(BEST + (this.store.id || "guest"));
+    return saved && Number.isInteger(saved.right) && Number.isInteger(saved.run) ? saved : null;
+  },
   start() {
     this.seed = 1 + (Date.now() % 99991);
-    this.round = core.rushRound(this.vocab, progress.today(), this.seed, this.data.quiet);
+    this.play(core.rushRound(this.vocab, progress.today(), this.seed, this.data.quiet), false);
+  },
+  /** The words just missed, once more. Practice only: the plan was set by the first answer. */
+  again() {
+    this.seed = 1 + (Date.now() % 99991);
+    this.play(core.rushAgain(this.data.missed.map(({ rank }) => rank), this.seed, this.data.quiet), true);
+  },
+  play(round, extra) {
+    this.round = round;
+    this.reviewed = 0;
     if (!this.round.length) return this.prepare();
     this.at = -1;
     this.ends = Date.now() + core.RUSH_SECONDS * 1000;
-    this.setData({ state: "play", left: core.RUSH_SECONDS, score: core.rushStart(), missed: [] });
+    this.setData({ state: "play", extra, at: 0, total: round.length, left: core.RUSH_SECONDS, score: core.rushStart(), missed: [], result: null });
     this.timer = setInterval(() => this.tick(), 500);
     this.next();
   },
@@ -57,7 +71,7 @@ Page({
     if (!item) return this.finish();
     const word = this.words[item.rank - 1];
     this.setData({
-      picked: -1,
+      picked: -1, at: this.at + 1,
       task: {
         rank: item.rank, kind: item.kind, prompt: PROMPTS[item.kind],
         text: item.kind === "recall" ? word.zh : item.kind === "sight" ? word.word : "",
@@ -80,6 +94,7 @@ Page({
       const day = progress.today();
       progress.record(this.store, [{ t: "answer", rank: task.rank, correct: ok, day }]);
       this.vocab = core.answer(this.vocab, task.rank, ok, day);
+      this.reviewed += 1;
     }
     this.setData({
       picked: rank, score: core.rushAnswer(score, task.rank, ok),
@@ -95,11 +110,28 @@ Page({
     this.clear();
     audio.stop();
     progress.retry(this.store);
+    const { score, extra } = this.data;
+    const today = progress.today();
+    const answered = score.right + score.wrong.length;
+    const before = this.best();
+    const best = !extra && score.right > 0 && (!before || score.right > before.right || score.best > before.run);
+    if (best)
+      try {
+        wx.setStorageSync(BEST + (this.store.id || "guest"), { right: Math.max(score.right, before ? before.right : 0), run: Math.max(score.best, before ? before.run : 0) });
+      } catch (error) {
+        // The round counts all the same. Only the record is missing.
+      }
     this.setData({
-      state: "over", task: null,
-      missed: this.data.score.wrong.map((rank) => ({ rank, word: this.words[rank - 1].word, zh: this.words[rank - 1].zh })),
+      state: "over", task: null, answered,
+      missed: score.wrong.map((rank) => ({ rank, word: this.words[rank - 1].word, zh: this.words[rank - 1].zh, next: this.nextDay(rank, today) })),
+      result: { reviewed: this.reviewed, record: Boolean(best && before), best: this.best(), done: answered >= this.round.length },
+      due: core.rushWords(this.vocab, today).due.length,
     });
-    this.setData({ due: core.rushWords(this.vocab, progress.today()).due.length });
+  },
+  nextDay(rank, today) {
+    const card = this.vocab.cards[rank];
+    if (!card) return "";
+    return card.d <= today ? "今天还会出现" : card.d === core.addDays(today, 1) ? "明天复习" : `${Number(card.d.slice(5, 7))} 月 ${Number(card.d.slice(8))} 日复习`;
   },
   clear() {
     clearInterval(this.timer);

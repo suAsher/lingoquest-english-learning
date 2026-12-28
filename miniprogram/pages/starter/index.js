@@ -45,6 +45,8 @@ Page({
         ? "今天已打卡。热身与“今日三项”分开记录。"
         : last + " 已完成，回看不重复打卡。",
       mine,
+      again: false,
+      compare: null,
       check: "",
       answer: restore ? draft.answer : "",
       reveal: restore ? draft.reveal : false,
@@ -59,7 +61,7 @@ Page({
     const id = event.currentTarget.dataset.id;
     const { item, answer, reveal } = this.data;
     if (!item || id === item.id) return;
-    if (item.phase === "answer" || item.phase === "recall") {
+    if (!this.data.again && (item.phase === "answer" || item.phase === "recall")) {
       if (!this.drafts) this.drafts = new Map();
       this.drafts.set(item.id, { phase: item.phase, answer, reveal });
     }
@@ -82,6 +84,8 @@ Page({
   choose(e) {
     const item = this.data.item;
     if (item.phase !== "listen") return;
+    if (this.data.again)
+      return this.setData({ item: { ...item, phase: "answer", choice: Number(e.currentTarget.dataset.index) }, visible: false });
     this.submit({
       id: item.id,
       type: "choose",
@@ -123,9 +127,31 @@ Page({
   retryAnswer() {
     this.setData({ reveal: false, check: "" });
   },
+  /** The same scene from the start with nothing shown. It changes no record and no first result. */
+  again() {
+    const { item, mine } = this.data;
+    if (item.phase !== "summary") return;
+    audio.stop();
+    let before = mine;
+    try {
+      if (!before) before = (kept.read().items.find(({ prompt }) => prompt === (item.due ? item.cue : item.swap)) || {}).answer || "";
+    } catch (error) {
+      // Without the kept answers there is only nothing to compare with.
+    }
+    this.before = before;
+    this.setData({ again: true, compare: null, item: { ...item, phase: item.due ? "listen" : "recall" }, answer: "", reveal: false, check: "", visible: false, keep: "" });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
   finish() {
     const { id, phase } = this.data.item;
     if (!this.data.reveal || !["answer", "recall"].includes(phase)) return;
+    if (this.data.again) {
+      const now = this.data.answer.trim();
+      if (now) this.mine = { ...this.mine, [id]: now };
+      const compare = { before: this.before, now };
+      this.select(id);
+      return this.setData({ compare });
+    }
     if (this.drafts) this.drafts.delete(id);
     // Kept until this page closes, so the summary can offer it as a draft script.
     this.mine = { ...this.mine, [id]: this.data.answer.trim() };

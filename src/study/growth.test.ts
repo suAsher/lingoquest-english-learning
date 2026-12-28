@@ -88,7 +88,9 @@ describe("the growth report", () => {
       today,
       "week",
     );
-    expect(report.groups.listen.text).toBe("第一次独立答对 1/2 题");
+    expect(report.groups.listen.text).toBe(
+      "第一次独立答对 1/1 题，另有 1 题提前选或先看了原文，答对 1 题",
+    );
     expect(report.groups.write.text).toBe(
       "第一次独立答对 1/1 题，自己判断 1 题",
     );

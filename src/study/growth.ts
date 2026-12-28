@@ -198,7 +198,7 @@ export function firstTries(
   items: GrowthItem[],
   name: GrowthGroup,
   within: (day: string) => boolean,
-): { total: number; right: number } {
+): { total: number; right: number; aided: number; aidedRight: number } {
   const firsts = items.filter(
     ({ group, first }) =>
       group === name &&
@@ -207,9 +207,14 @@ export function firstTries(
       !first.aids?.includes("answer") &&
       within(localDate(new Date(first.at))),
   );
+  // Chosen early or with the text open is no failure to understand. It is counted apart.
+  const own = firsts.filter(({ first }) => !first.aids?.length);
+  const aided = firsts.filter(({ first }) => first.aids?.length);
   return {
-    total: firsts.length,
-    right: firsts.filter(({ first }) => first.ok && !first.aids?.length).length,
+    total: own.length,
+    right: own.filter(({ first }) => first.ok).length,
+    aided: aided.length,
+    aidedRight: aided.filter(({ first }) => first.ok).length,
   };
 }
 
@@ -254,6 +259,8 @@ export function growthReport(
     ).length;
     const parts = [
       firsts.total && `第一次独立答对 ${firsts.right}/${firsts.total} 题`,
+      firsts.aided &&
+        `${firsts.total ? "另有 " : "暂无独立作答，"}${firsts.aided} 题提前选或先看了原文，答对 ${firsts.aidedRight} 题`,
       own && `自己判断 ${own} 题`,
     ].filter(Boolean);
     const total = items.filter((item) => item.group === name).length;

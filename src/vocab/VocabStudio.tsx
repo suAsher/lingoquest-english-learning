@@ -5,6 +5,7 @@ import type { Progress } from "../learning/types";
 import { removeSaved } from "../listen/senses";
 import { settleMeanings } from "../listen/settle";
 import { playWord, stopVocabAudio } from "./audio";
+import { loadLookup } from "./lookup";
 import {
   CORE_SIZE,
   DAILY_WORDS,
@@ -602,6 +603,23 @@ function WordBrowser({
     return words.slice(band.from - 1, band.to).map(plain);
   }, [words, state, filter, query]);
   useEffect(() => setPage(0), [filter, query]);
+  // A word the list lacks is filed under another one of its sentence, which is not worth showing.
+  const [find, setFind] = useState<((text: string) => VocabWord | null) | null>(
+    null,
+  );
+  useEffect(() => {
+    let alive = true;
+    void loadLookup()
+      .then((lookup) => alive && setFind(() => lookup))
+      .catch(() => {
+        // Without it the listed word is shown, as before.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const isPart = (term: string, rank: number) =>
+    !find || term.split(/\s+/).some((part) => find(part)?.rank === rank);
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const shown = list.slice(page * PAGE, page * PAGE + PAGE);
@@ -669,7 +687,11 @@ function WordBrowser({
                 <span className="vocab-list-word">
                   <strong lang="en">{name}</strong>
                   <small lang="en">
-                    {as ? `单词 ${word.word}` : `/${word.ipa}/`}
+                    {as
+                      ? isPart(as.term, word.rank)
+                        ? `单词 ${word.word}`
+                        : "按原句收藏"
+                      : `/${word.ipa}/`}
                   </small>
                 </span>
                 <span className="vocab-list-zh">

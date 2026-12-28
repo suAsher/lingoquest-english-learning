@@ -104,57 +104,83 @@ export default function WeekPage({
       </section>
       {report.days > 0 && (
         <>
-          <section className="lq-card week-part" aria-label="新情境">
-            <h2>
-              独立做到的新情境 <b>{report.scenes.length}</b>
-            </h2>
-            {report.scenes.map(({ id, prompt }) => (
-              <p key={id}>{prompt}</p>
+          <section className="lq-card week-part" aria-label="做过的">
+            <h2>{choice === "this" ? "本周" : "上周"}做过的</h2>
+            {report.effort.map(({ label, text }) => (
+              <p key={label}>
+                <strong>{label}</strong> {text}
+              </p>
             ))}
-            {!report.pair && <p className="lq-note">还没有可对照的新题。</p>}
-            <button type="button" className="text-button" onClick={onChallenge}>
-              看每次的结果 ›
-            </button>
           </section>
-          <section className="lq-card week-part" aria-label="订正">
-            <h2>
-              订正的题 <b>{report.corrected.length}</b>
-            </h2>
-            {report.corrected.length > 0 && (
-              <ul className="growth-rows">
-                {report.corrected.map((item) => (
-                  <li key={item.key}>
-                    <button type="button" onClick={() => openItem(item)}>
-                      <span>
-                        <strong>{item.title}</strong>
-                        <small>{item.label}</small>
-                      </span>
-                      <ArrowRight size={18} aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-          <section className="lq-card week-part" aria-label="词汇">
-            <h2>
-              新增稳定掌握的词 <b>{report.solid.length}</b>
-            </h2>
-            {words &&
-              report.solid.map((rank) => {
-                const word = words[rank - 1];
-                return (
-                  word && (
-                    <p key={rank}>
-                      <strong lang="en">{word.word}</strong> {word.zh}
-                    </p>
-                  )
-                );
-              })}
-            <p className="lq-note">
-              按到期复习连续答对计算，不含自评已会的词。
-            </p>
-          </section>
+          {report.ahead.length > 0 && (
+            <section className="lq-card week-part" aria-label="要巩固的">
+              <h2>接下来 7 天要巩固的</h2>
+              {report.ahead.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </section>
+          )}
+          {(report.scenes.length > 0 || report.pair) && (
+            <section className="lq-card week-part" aria-label="新情境">
+              <h2>
+                独立做到的新情境 <b>{report.scenes.length}</b>
+              </h2>
+              {report.scenes.map(({ id, prompt }) => (
+                <p key={id}>{prompt}</p>
+              ))}
+              {!report.pair && <p className="lq-note">还没有可对照的新题。</p>}
+              <button
+                type="button"
+                className="text-button"
+                onClick={onChallenge}
+              >
+                看每次的结果 ›
+              </button>
+            </section>
+          )}
+          {report.corrected.length > 0 && (
+            <section className="lq-card week-part" aria-label="订正">
+              <h2>
+                订正的题 <b>{report.corrected.length}</b>
+              </h2>
+              {report.corrected.length > 0 && (
+                <ul className="growth-rows">
+                  {report.corrected.map((item) => (
+                    <li key={item.key}>
+                      <button type="button" onClick={() => openItem(item)}>
+                        <span>
+                          <strong>{item.title}</strong>
+                          <small>{item.label}</small>
+                        </span>
+                        <ArrowRight size={18} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+          {report.solid.length > 0 && (
+            <section className="lq-card week-part" aria-label="词汇">
+              <h2>
+                新增稳定掌握的词 <b>{report.solid.length}</b>
+              </h2>
+              {words &&
+                report.solid.map((rank) => {
+                  const word = words[rank - 1];
+                  return (
+                    word && (
+                      <p key={rank}>
+                        <strong lang="en">{word.word}</strong> {word.zh}
+                      </p>
+                    )
+                  );
+                })}
+              <p className="lq-note">
+                按到期复习连续答对计算，不含自评已会的词。
+              </p>
+            </section>
+          )}
           {report.changes.length > 0 && (
             <section className="lq-card week-part" aria-label="和前一周比">
               <h2>和前一周比</h2>
@@ -163,6 +189,11 @@ export default function WeekPage({
               ))}
               <p className="lq-note">题目不同，只作参考，不代表英语等级。</p>
             </section>
+          )}
+          {report.later && (
+            <p className="lq-note">
+              {report.later}：要隔几天再练才会出现，现在没有很正常。
+            </p>
           )}
         </>
       )}

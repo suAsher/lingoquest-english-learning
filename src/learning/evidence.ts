@@ -205,3 +205,28 @@ export const newAids = (
 /** Right on the first try, judged by the app, without any help. */
 export const firstTryAlone = (entry: Evidence | undefined) =>
   entry?.first?.ok === true && !entry.first.again && !entry.first.aids?.length;
+
+/**
+ * First answers in words that cannot be taken for a worse result than it was: two questions
+ * chosen before listening and answered right are 2/2, only not independent yet.
+ */
+export function firstTryText(entries: (Evidence | undefined)[]): string {
+  const firsts = entries.flatMap(({ first } = {}) => (first ? [first] : []));
+  if (!firsts.length) return "";
+  const has = (...kinds: Aid[]) =>
+    firsts.filter(({ aids = [] }) => kinds.some((kind) => aids.includes(kind)))
+      .length;
+  const right = firsts.filter(({ ok }) => ok).length;
+  const own = entries.filter(firstTryAlone).length;
+  const free = firsts.filter(({ aids }) => !aids?.length).length;
+  const early = has("early");
+  const read = has("text", "translation", "answer");
+  return [
+    `答对 ${right}/${firsts.length}`,
+    free ? `独立答对 ${own}` : "暂无独立作答",
+    early && `听之前就选了 ${early} 题`,
+    read && `先看了原文或翻译 ${read} 题`,
+  ]
+    .filter(Boolean)
+    .join("，");
+}

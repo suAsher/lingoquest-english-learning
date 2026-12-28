@@ -573,6 +573,17 @@ test("a scene resumes, schedules its original line and carries quiet reading int
   assert.equal(resume.drafts.has("work"), false);
   assert.equal(resume.data.item.phase, "summary");
   assert.ok(!storage.get("lq.guest").includes("This text is private"));
+  // Once more with nothing shown: both answers side by side, and the record as it was.
+  const before = storage.get("lq.guest");
+  resume.again();
+  assert.deepEqual([resume.data.item.phase, resume.data.visible, resume.data.answer], ["listen", false, ""]);
+  resume.choose(at({ index: 1 }));
+  resume.input({ detail: { value: "Another private text." } });
+  resume.reveal();
+  resume.finish();
+  assert.equal(resume.data.item.phase, "summary");
+  assert.deepEqual(resume.data.compare, { before: "This text is private.", now: "Another private text." });
+  assert.equal(storage.get("lq.guest"), before);
   resume.reader();
   assert.equal(navigations.at(-1), "/pages/reader/index?id=new-coworker");
   resume.onUnload();
@@ -745,7 +756,10 @@ test("feedback: guests are asked to sign in, learners send it once, see the answ
   const page = loadPage("feedback");
   await page.onShow();
   page.pick({ currentTarget: { dataset: { id: "idea" } } });
+  page.input({ detail: { value: "   " } });
+  assert.equal(page.data.ready, false, "spaces are not a message");
   page.input({ detail: { value: "  想要夜间模式 " } });
+  assert.equal(page.data.ready, true);
   // The answer to the first attempt gets lost. Trying again must not file it twice.
   const { request } = wx;
   wx.request = (options) =>

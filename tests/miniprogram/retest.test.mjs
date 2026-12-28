@@ -122,7 +122,10 @@ test("the four words of the deadline call are explained as used there", async (t
   await episode.onLoad({ id: "career-2" });
   const willing = await tap(episode, "Would you be willing", "willing");
   assert.equal(willing.definition, "愿意的");
-  assert.equal(willing.word, null, "will is another word and is not offered");
+  // The list files it under "will", which is another word, so it is kept by its sentence.
+  assert.deepEqual([willing.loose, willing.as, willing.starred], [true, { term: "willing", zh: "愿意的" }, false]);
+  episode.starWord();
+  assert.equal(episode.data.selection.starred, true);
   assert.match((await tap(episode, "provided we get", "provided")).definition, /前提/);
   assert.match((await tap(episode, "still hit March", "hit")).definition, /赶上/);
   assert.match((await tap(episode, "so straight with me", "straight")).definition, /坦率/);

@@ -750,7 +750,10 @@ describe("stage check", () => {
       screen.getAllByRole("button", { name: /听完第 4 集后/ })[0],
     );
     expect(
-      await screen.findByRole("heading", { name: check.titleZh }),
+      // The episode before it was not heard, so nothing of the story is told.
+      await screen.findByRole("heading", {
+        name: `第 ${check.after} 集之后的对话`,
+      }),
     ).toBeTruthy();
     expect(screen.queryByText(check.lines[0].en)).toBeNull();
     expect(screen.getByRole("button", { name: "提交" })).toHaveProperty(

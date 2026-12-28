@@ -44,7 +44,7 @@ function report(where) {
   wx.showModal({
     title: "这题有问题",
     editable: true,
-    placeholderText: "哪里不对？可不填",
+    placeholderText: "例如：答案不对、中英文对不上（可不填）",
     confirmText: "提交",
     success: ({ confirm, content }) => {
       if (!confirm) return;

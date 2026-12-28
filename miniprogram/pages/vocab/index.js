@@ -113,9 +113,10 @@ Page({
       if (store !== this.store) this.setData({ queue: [], current: null, summary: null, done: false, placement: null });
       this.store = store;
       this.unsubscribe = progress.watch(store, (patch) => this.setData(patch));
-      const [words, { progress: record }] = await Promise.all([content.loadWords(), progress.load(true, store)]);
+      const [words, { progress: record }, find] = await Promise.all([content.loadWords(), progress.load(true, store), content.wordFinder()]);
       if (this.store !== store) return;
       this.words = words;
+      this.find = find;
       this.unsentCount = 0;
       const today = progress.today();
       const vocab = record.vocab || core.createVocabState();
@@ -245,8 +246,10 @@ Page({
       const due = !as && this.vocab.bookDue && this.vocab.bookDue[rank];
       const reminder = episode ? "原句重听 · " + episode.due : due ? "词汇复习 · " + due : "";
       // A phrase saved from an episode keeps the meaning it had there.
+      // Saved by its sentence: the word it is filed under is not worth showing or playing.
+      const loose = Boolean(as) && !as.term.split(/\s+/).some((part) => (this.find(part) || {}).rank === rank);
       const common = !as && Boolean(episode) && !episode.plain;
-      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word ? word : "", reminder };
+      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder };
     }));
     this.setData({ bookRows });
     this.settle();

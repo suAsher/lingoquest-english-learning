@@ -16,6 +16,7 @@ export default function StageCheck({
   story,
   check,
   history,
+  spoils,
   playing,
   onPlay,
   onStop,
@@ -25,6 +26,8 @@ export default function StageCheck({
   story: ListenStory;
   check: ListenCheck;
   history: ListenCheckResult[];
+  /** The episode before it has not been heard, so the story is not told here. */
+  spoils: boolean;
   playing: number | null;
   onPlay: (focus?: number) => Promise<boolean>;
   onStop: () => void;
@@ -71,8 +74,20 @@ export default function StageCheck({
               : "正常语速"}
           ）
         </span>
-        <h1>{check.titleZh}</h1>
-        <p>{(english && check.sceneEn) || check.sceneZh}</p>
+        {spoils && !submitted ? (
+          <>
+            <h1>第 {check.after} 集之后的对话</h1>
+            <p>
+              你还没听第 {check.after}{" "}
+              集。这段对话会讲到后面的剧情，先听完再来更好。现在也可以直接挑战。
+            </p>
+          </>
+        ) : (
+          <>
+            <h1>{check.titleZh}</h1>
+            <p>{(english && check.sceneEn) || check.sceneZh}</p>
+          </>
+        )}
       </header>
 
       <section className="lq-card" aria-label="听对话">

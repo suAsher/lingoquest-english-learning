@@ -7,7 +7,7 @@
     </view>
     <textarea class="input" maxlength="{{max}}" value="{{text}}" bindinput="input" placeholder="{{hint}}" />
     <view class="note">{{notice}}</view>
-    <button class="btn" disabled="{{busy || !text}}" bindtap="submit">{{busy ? '正在提交…' : '提交'}}</button>
+    <button class="btn" disabled="{{busy || !ready}}" bindtap="submit">{{busy ? '正在提交…' : '提交'}}</button>
     <view wx:if="{{sent}}" class="notice">已提交。处理后会在下面显示结果。</view>
   </view>
   <view wx:else class="card">

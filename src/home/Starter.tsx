@@ -65,7 +65,27 @@ export default function Starter({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const today = localDate();
-  const item = starterLesson(progress.starter, today, id);
+  const base = starterLesson(progress.starter, today, id);
+  // The same scene once more with nothing shown. It changes no record and no first result.
+  const [again, setAgain] = useState<{
+    phase: "listen" | "answer" | "recall";
+    choice: number;
+  } | null>(null);
+  const [compare, setCompare] = useState<{
+    before: string;
+    now: string;
+  } | null>(null);
+  const [before, setBefore] = useState("");
+  const item = again ? { ...base, ...again } : base;
+  const restart = () => {
+    setBefore(answer.trim());
+    setCompare(null);
+    setAnswer("");
+    setReveal(false);
+    setCheck(null);
+    setVisible(false);
+    setAgain({ phase: base.due ? "listen" : "recall", choice: -1 });
+  };
   const recall = item.phase === "recall";
   const saved = isSavedAs(progress.vocab, item.rank);
   const save = async (change: (latest: Progress) => Progress) => {
@@ -151,7 +171,9 @@ export default function Starter({
                 key={opt}
                 disabled={busy}
                 onClick={() =>
-                  void act({ id, day: today, type: "choose", choice })
+                  again
+                    ? setAgain({ phase: "answer", choice })
+                    : void act({ id, day: today, type: "choose", choice })
                 }
               >
                 {opt}
@@ -239,13 +261,17 @@ export default function Starter({
                 <button
                   className="primary-button"
                   disabled={busy}
-                  onClick={() =>
+                  onClick={() => {
+                    if (again) {
+                      setCompare({ before, now: answer.trim() });
+                      return setAgain(null);
+                    }
                     void act({
                       id,
                       day: today,
                       type: recall ? "recall" : "finish",
-                    })
-                  }
+                    });
+                  }}
                 >
                   我已练过，查看小结
                 </button>
@@ -262,7 +288,19 @@ export default function Starter({
                 ? item.due.slice(5) + " 回来换个角色，不看提示再说一次。"
                 : "两种角色都练过了，可以换成自己的说法。"}
             </p>
-            <small>已计入学习日。热身和每天的三步分开记录。</small>
+            {compare && (
+              <div className="scene-compare">
+                <small>上次</small>
+                <p>{compare.before || "没有写下来"}</p>
+                <small>这次</small>
+                <p>{compare.now || "开口说的，没有写下来"}</p>
+              </div>
+            )}
+            <small>
+              {compare
+                ? "重练不改变第一次的记录，也不重复打卡。"
+                : "已计入学习日。热身和每天的三步分开记录。"}
+            </small>
             {answer.trim() && profileId && (
               <KeepAnswer
                 key={item.due + answer}
@@ -289,6 +327,9 @@ export default function Starter({
             >
               {answer.trim() ? "看范文，写讲稿" : "改成我的讲稿"}{" "}
               <ArrowRight size={16} />
+            </button>
+            <button type="button" onClick={restart}>
+              再练一次，不看答案
             </button>
             <button onClick={() => open({ episode: item.episode })}>
               听完整一集

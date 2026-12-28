@@ -53,8 +53,8 @@
       <view class="note">在练习卡上收藏，次日复习。情景和听力里收藏的词可在“我的待练”中重听原句。</view>
       <view wx:if="{{!bookCount}}" class="note">还没有收藏的词。</view>
       <view class="row correction" wx:for="{{bookRows}}" wx:key="key">
-        <view class="book-word" data-rank="{{item.rank}}" bindtap="playMiss">
-          <view>{{item.base ? '' : '▶ '}}{{item.word}} · {{item.zh}}{{item.common ? '（常见义，请对照原句）' : ''}}</view>
+        <view class="book-word" data-rank="{{item.rank}}" bindtap="{{item.loose ? '' : 'playMiss'}}">
+          <view>{{item.base || item.loose ? '' : '▶ '}}{{item.word}} · {{item.zh}}{{item.common ? '（常见义，请对照原句）' : ''}}</view>
           <view wx:if="{{item.base}}" class="muted">▶ 单词 {{item.base}}</view>
           <view wx:if="{{item.reminder}}" class="muted">{{item.reminder}}</view>
         </view>

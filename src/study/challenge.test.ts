@@ -4,7 +4,7 @@ import { parseProgress, serializeProgress } from "../learning/storage";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { applyEvidence, type EvidenceState } from "../learning/evidence";
-import { addDays, createVocabState } from "../vocab/engine";
+import { addDays, answer, createVocabState, introduce } from "../vocab/engine";
 import {
   alone,
   answerChallenge,
@@ -234,6 +234,29 @@ describe("weekReport", () => {
     expect(getLearningDays(progress)).toContain("2026-12-09");
   });
 
+  it("starts with what was done, also in a light week", () => {
+    let vocab = introduce(createVocabState(), 1, "2026-12-08");
+    vocab = answer(vocab, 1, true, "2026-12-08");
+    const evidence = applyEvidence(
+      record("career-1", [{ slot: "p1", ok: true, day: "2026-12-09" }]),
+      { type: "answer", id: "career-1", slot: "p2", ok: false },
+      noon("2026-12-09"),
+    );
+    const report = weekReport(
+      learner({ vocab, evidence }),
+      "2026-12-16",
+      "last",
+    );
+    const effort = Object.fromEntries(
+      report.effort.map(({ label, text }) => [label, text]),
+    );
+    expect(effort["单词"]).toBe("新学 1 个，复习作答 1 次");
+    expect(effort["题目"]).toBe("做了 2 道");
+    expect(effort["句型"]).toBe("练了 1 个");
+    expect(effort["听过的场景"]).toMatch(/^《.+》$/);
+    expect(report.ahead).toEqual(["1 个词到了复习时间"]);
+    expect(report.later).toBe("独立做到的新情境、订正的题、稳定掌握的词");
+  });
   it("compares two weeks only with five first tries in each", () => {
     const evidence = record(
       "career-2",

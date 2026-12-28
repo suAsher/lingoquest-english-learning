@@ -130,6 +130,50 @@ test("a wrong order can be corrected, and looking at the sentence is not counted
   assert.deepEqual([talk.data.rounds, talk.data.alone], [1, 0]);
 });
 
+test("the end of a dialogue names each sentence, and those not built alone wait to be tried again", (t) => {
+  const { storage } = setup(t);
+  const talk = page("drills/talk");
+  const build = (order) => order.forEach(({ id }) => talk.toggleToken(event({ id })));
+  talk.onLoad({ id: "cafe" });
+  for (let round = 0; !talk.data.over; round++) {
+    talk.choose(event({ id: talk.data.turn.choices[0].id }));
+    const { answer } = talk.data.board;
+    if (round === 0) talk.show();
+    else {
+      if (round === 1) {
+        build([...answer].reverse());
+        talk.say();
+        assert.match(talk.data.message, /语序还差一点/);
+        build([...answer].reverse());
+      }
+      build(answer);
+      talk.say();
+    }
+    talk.next();
+  }
+  const { results, rounds } = talk.data;
+  assert.deepEqual([results.shown, results.fixed, results.alone, results.open], [1, 1, rounds - 2, 2]);
+  assert.deepEqual(results.lines.slice(0, 3).map(({ how }) => how), ["shown", "fixed", "alone"]);
+  // Leaving and coming back keeps them.
+  const later = page("drills/talk");
+  later.onLoad();
+  assert.equal(later.data.waiting, 2);
+  later.practise();
+  for (const left of [2, 1]) {
+    assert.equal(later.data.drill.left, left);
+    for (const { id } of later.data.board.answer) later.toggleToken(event({ id }));
+    later.say();
+    later.next();
+  }
+  assert.equal(later.data.over, true);
+  assert.equal(later.data.results.alone, 2);
+  assert.equal(later.data.waiting, 0);
+  assert.deepEqual(storage.get("lq.talk.guest").again, []);
+  assert.equal(storage.get("lq.talk.guest").cafe.rounds, rounds, "the result of the dialogue stays");
+  later.back();
+  assert.equal(later.data.waiting, 0);
+});
+
 test("the ninety-second round counts due words as reviews and nothing else", async (t) => {
   const { core, progress, storage, routes } = setup(t);
   const day = progress.today();
@@ -164,6 +208,16 @@ test("the ninety-second round counts due words as reviews and nothing else", asy
   assert.equal(rush.data.score.right, 9);
   assert.equal(rush.data.score.best, 9);
   assert.equal(rush.data.missed[0].rank, first);
+  assert.equal(rush.data.missed[0].next, "明天复习");
+  assert.deepEqual([rush.data.answered, rush.data.result.reviewed, rush.data.due], [10, 9, 0]);
+  assert.deepEqual(rush.data.result.best, { right: 9, run: 9 });
+  // The missed word once more: practice only, and no record to beat.
+  rush.again();
+  assert.deepEqual([rush.data.total, rush.data.extra, rush.data.task.rank], [1, true, first]);
+  rush.pick(event({ rank: first }));
+  t.mock.timers.tick(350);
+  assert.equal(rush.data.state, "over");
+  assert.deepEqual([rush.data.result.reviewed, rush.data.result.best.right], [0, 9]);
   const { progress: saved } = await progress.load();
   assert.deepEqual(saved.vocab.log[day], { n: 0, r: 9, c: 8 });
   assert.equal(saved.vocab.cards[110].d, core.addDays(day, 5), "a word not due keeps its date");

@@ -10,6 +10,7 @@ import {
   phraseMerges,
   lineMeanings,
   savedMeaning,
+  savable,
   savedWord,
   unusedSenses,
 } from "./senses";
@@ -63,6 +64,41 @@ describe("meanings in a dialogue line", () => {
     expect(tap("in the same building", "building").meaning?.zh).toContain(
       "大楼",
     );
+  });
+  it("keeps a word the list lacks by its sentence, and no names", () => {
+    const save = (text: string, word: string) => {
+      const line = lines.find((item) => item.en.includes(text))!;
+      const at = tokenize(line.en).findIndex(({ text }) => text === word);
+      const meanings = lineMeanings(line.id, line.en, line.glossary);
+      return { line, meanings, target: savable(line.en, meanings, at, find) };
+    };
+    const { line, meanings, target } = save("Would you be willing", "willing");
+    expect(target).toMatchObject({
+      loose: true,
+      as: { term: "willing", zh: "愿意的" },
+    });
+    expect(
+      savedMeaning(
+        line.en,
+        meanings,
+        { index: target!.word.rank, label: "willing" },
+        find,
+      )?.zh,
+    ).toBe("愿意的");
+    expect(save("Would you be willing", "you").target).toMatchObject({
+      loose: false,
+    });
+    // Every tapped word of every line can be saved, or is a name.
+    const refused = new Set<string>();
+    for (const { id, en, glossary } of lines) {
+      const all = lineMeanings(id, en, glossary);
+      tokenize(en).forEach(({ text }, at) => {
+        const found = savable(en, all, at, find);
+        if (!found) refused.add(text);
+        else if (found.as) expect(found.as.zh.length).toBeLessThanOrEqual(80);
+      });
+    }
+    expect([...refused].filter((word) => !/^[A-Z]/.test(word))).toEqual([]);
   });
   it("saves one phrase once, whichever of its words is tapped", () => {
     const held = tap("held everything up", "held");

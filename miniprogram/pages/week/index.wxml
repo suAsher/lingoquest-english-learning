@@ -17,18 +17,26 @@
     </view>
     <block wx:if="{{report.days}}">
       <view class="card">
+        <view class="h2">{{choice === 'this' ? '本周' : '上周'}}做过的</view>
+        <view wx:for="{{report.effort}}" wx:key="label" class="entry"><text class="name">{{item.label}}</text>　{{item.text}}</view>
+      </view>
+      <view wx:if="{{report.ahead.length}}" class="card">
+        <view class="h2">接下来 7 天要巩固的</view>
+        <view wx:for="{{report.ahead}}" wx:key="*this" class="entry">{{item}}</view>
+      </view>
+      <view wx:if="{{report.scenes.length || report.pair}}" class="card">
         <view class="row"><view class="h2">独立做到的新情境</view><text class="count">{{report.scenes.length}}</text></view>
         <view wx:for="{{report.scenes}}" wx:key="id" class="entry">{{item.prompt}}</view>
         <view wx:if="{{!report.pair}}" class="muted">还没有可对照的新题。</view>
         <button class="btn ghost" bindtap="challenge">看每次的结果</button>
       </view>
-      <view class="card">
+      <view wx:if="{{report.corrected.length}}" class="card">
         <view class="row"><view class="h2">订正的题</view><text class="count">{{report.corrected.length}}</text></view>
         <view wx:for="{{report.corrected}}" wx:key="key" class="line" data-index="{{index}}" bindtap="item" aria-role="button">
           <view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.label}}</view></view><text class="go">›</text>
         </view>
       </view>
-      <view class="card">
+      <view wx:if="{{report.words.length}}" class="card">
         <view class="row"><view class="h2">新增稳定掌握的词</view><text class="count">{{report.words.length}}</text></view>
         <view wx:for="{{report.words}}" wx:key="word" class="entry"><text class="name">{{item.word}}</text>　{{item.zh}}</view>
         <view class="note">按到期复习连续答对计算，不含自评已会的词。</view>
@@ -38,6 +46,7 @@
         <view wx:for="{{report.changes}}" wx:key="*this" class="entry">{{item}}</view>
         <view class="note">题目不同，只作参考，不代表英语等级。</view>
       </view>
+      <view wx:if="{{report.later}}" class="note">{{report.later}}：要隔几天再练才会出现，现在没有很正常。</view>
     </block>
   </block>
 </view>

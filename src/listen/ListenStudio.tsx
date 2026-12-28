@@ -23,7 +23,7 @@ import {
   lineMeanings,
   phraseMerges,
   removeSaved,
-  savedWord,
+  savable,
   type Meaning,
 } from "./senses";
 import {
@@ -62,6 +62,7 @@ import { playLines, stopListening } from "./player";
 import {
   applyListenEvent,
   canFinishEpisode,
+  checkSpoils,
   doneCount,
   listenReviews,
   nextEpisodeId,
@@ -490,6 +491,8 @@ function CheckLoader({
       alive = false;
     };
   }, [storyId]);
+  // Decided on entry, so that the result of this visit does not change the heading twice.
+  const [spoils] = useState(() => checkSpoils(progress.listen, storyId, after));
   const check = story?.extras?.checks.find((item) => item.after === after);
   if (failed || (story && !check))
     return (
@@ -515,6 +518,7 @@ function CheckLoader({
       story={story}
       check={check}
       history={history}
+      spoils={spoils}
       playing={playing}
       onPlay={(focus = -1) =>
         playLines(
@@ -1554,20 +1558,28 @@ function StudyStep({
   );
   const opened = (selection: { line: number; at: number; token: string }) => {
     const meaning = meanings[selection.line].get(selection.at) ?? null;
-    const word =
+    const target =
       lookup &&
-      savedWord(
+      savable(
         episode.lines[selection.line].en,
         meanings[selection.line],
         selection.at,
         lookup,
       );
+    /** Files the reminder. The listed word, unless only the sentence can be kept. */
+    const hook = target?.word ?? null;
+    const word = target?.loose ? null : hook;
     return {
       ...selection,
       meaning,
       word,
+      hook,
+      as: target?.as ?? null,
+      isName: Boolean(lookup && !target),
       text: meaning?.term ?? selection.token,
-      starred: Boolean(word && isSavedAs(progress.vocab, word.rank, meaning)),
+      starred: Boolean(
+        hook && isSavedAs(progress.vocab, hook.rank, target?.as),
+      ),
       /** Offers the single word next to the phrase it belongs to. */
       inPhrase: Boolean(word && meaning && /\s/.test(meaning.term)),
       wordStarred: Boolean(word && isSavedAs(progress.vocab, word.rank)),
@@ -1750,20 +1762,21 @@ function StudyStep({
                 {episode.lines[pick.line].zh}
               </small>
             )}
-            {pick.word &&
+            {pick.isName && <small>这是名字，不用收藏。</small>}
+            {pick.hook &&
               pick.starred &&
               reviews.some(
                 (item) =>
-                  item.kind === "word" && item.index === pick.word?.rank,
+                  item.kind === "word" && item.index === pick.hook?.rank,
               ) && <small>已加入本集复习清单</small>}
           </div>
           <div className="lq-sheet-actions">
-            {pick.word && (
+            {pick.hook && (
               <button
                 type="button"
                 className="lq-secondary"
                 aria-pressed={pick.starred}
-                onClick={() => onStar(pick.word!, pick.line, pick.meaning)}
+                onClick={() => onStar(pick.hook!, pick.line, pick.as)}
               >
                 <Star
                   size={15}

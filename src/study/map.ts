@@ -2,9 +2,10 @@
  * Places are the published series. A place counts what was heard and what was understood alone;
  * nothing is locked and nothing is taken away after a break. The badge says "took part".
  */
-import { firstTryAlone } from "../learning/evidence";
+import { firstTryAlone, firstTryText } from "../learning/evidence";
 import type { Progress } from "../learning/types";
 import { checkId, episodeId, listenCatalog } from "../listen/catalog";
+import { checkSpoils } from "../listen/state";
 import { alone, CHALLENGE_GOAL } from "./challenge";
 import { episodeStars, keepsake, type Stars } from "./levels";
 import { routeReport, routeSteps } from "./route";
@@ -69,7 +70,7 @@ function episodeView(
         ? "听过"
         : understood
           ? "第一次就独立听懂"
-          : `听过，第一次独立答对 ${right}/${answers.length}`,
+          : `听过，${firstTryText(answers)}`,
   };
 }
 
@@ -94,7 +95,9 @@ export const places = (progress: Progress): Place[] =>
         return {
           id,
           after: check.after,
-          title: check.titleZh,
+          title: checkSpoils(progress.listen, story.id, check.after)
+            ? `第 ${check.after} 集之后`
+            : check.titleZh,
           first: first ? { correct: first.correct, total: first.total } : null,
         };
       }),

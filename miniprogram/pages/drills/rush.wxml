@@ -9,13 +9,14 @@
       <button class="btn" bindtap="learn">去学几个词</button>
     </block>
     <block wx:else>
-      <view wx:if="{{due}}" class="notice">今天有 {{due}} 个词待复习。</view>
+      <view class="notice">这一局共 {{total}} 题{{due ? '，其中 ' + due + ' 个是今天到期的词' : '，都是巩固，不改变复习安排'}}。{{total < 25 ? '题目做完就结束，不用等到 ' + seconds + ' 秒。' : ''}}</view>
+      <view wx:if="{{best}}" class="muted">最好成绩：答对 {{best.right}} 个，连对 {{best.run}} 个</view>
       <button class="btn" bindtap="start">开始</button>
       <button class="btn ghost" bindtap="toggleQuiet">{{quiet ? '现在是安静模式，不出听音题' : '不方便听？切换到安静模式'}}</button>
     </block>
   </view>
   <block wx:if="{{state === 'play' && task}}">
-    <view class="row top"><view class="clock {{left <= 10 ? 'hurry' : ''}}">{{left}} 秒</view><view>答对 {{score.right}}<text wx:if="{{score.run > 2}}" class="tag">连对 {{score.run}}</text></view></view>
+    <view class="row top"><view class="clock {{left <= 10 ? 'hurry' : ''}}">{{left}} 秒</view><view>第 {{at}} / {{total}} 题 · 答对 {{score.right}}<text wx:if="{{score.run > 2}}" class="tag">连对 {{score.run}}</text></view></view>
     <view class="card">
       <view class="eyebrow">{{task.prompt}}</view>
       <view wx:if="{{task.kind === 'sound'}}" class="word" bindtap="hear" aria-role="button">▶ 再听一次</view>
@@ -24,13 +25,17 @@
     </view>
   </block>
   <view wx:if="{{state === 'over'}}" class="card">
-    <view class="h1">答对 {{score.right}} 个</view>
-    <view class="muted">最长连对 {{score.best}} 个{{due ? '，还有 ' + due + ' 个词待复习' : ''}}。</view>
+    <view class="h1">答对 {{score.right}} / {{answered}} 个</view>
+    <view class="muted">最长连对 {{score.best}} 个。{{extra ? '重练不改变复习安排。' : result.done ? '这一局的词都做完了。' : ''}}</view>
+    <view wx:if="{{result.record}}" class="notice">刷新了自己的最好成绩。</view>
+    <view wx:elif="{{result.best && !extra}}" class="muted">最好成绩：答对 {{result.best.right}} 个，连对 {{result.best.run}} 个</view>
+    <view wx:if="{{result.reviewed}}" class="notice">顺便完成了 {{result.reviewed}} 个到期词的复习{{due ? '，还有 ' + due + ' 个待复习' : '，今天的都复习完了'}}。</view>
     <block wx:if="{{missed.length}}">
-      <view class="h2 gap">再看一眼</view>
-      <view wx:for="{{missed}}" wx:key="rank" class="option" data-rank="{{item.rank}}" bindtap="say" aria-role="button">▶ {{item.word}} · {{item.zh}}</view>
+      <view class="h2 gap">还不熟的词</view>
+      <view wx:for="{{missed}}" wx:key="rank" class="option" data-rank="{{item.rank}}" bindtap="say" aria-role="button">▶ {{item.word}} · {{item.zh}}<view wx:if="{{item.next}}" class="muted">{{item.next}}</view></view>
+      <button class="btn" bindtap="again">重练这 {{missed.length}} 个词</button>
     </block>
-    <button class="btn" bindtap="start">再来一局</button>
+    <button class="btn {{missed.length ? 'secondary' : ''}}" bindtap="start">再来一局</button>
     <button class="btn secondary" bindtap="learn">去背词</button>
   </view>
 </view>

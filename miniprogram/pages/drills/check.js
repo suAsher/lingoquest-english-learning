@@ -24,10 +24,16 @@ Page({
       this.seed = 1 + (Date.now() % 9973);
       const history = (saved.listen && saved.listen.checks && saved.listen.checks[id]) || [];
       this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
+      this.about = { title: check.titleZh, scene: check.sceneZh };
+      const spoils = core.checkSpoils(saved.listen, this.storyId, this.after);
       this.setData({
-        loading: false, story: story.titleZh, title: check.titleZh, scene: check.sceneZh, total: check.lines.length,
+        loading: false, story: story.titleZh, total: check.lines.length,
         first: history[0] ? { correct: history[0].correct, total: history[0].total } : null,
         questions: this.fresh(check.questions),
+        ...(spoils ? {
+          title: `第 ${this.after} 集之后的对话`,
+          scene: `你还没听第 ${this.after} 集。这段对话会讲到后面的剧情，先听完再来更好。现在也可以直接挑战。`,
+        } : this.about),
       });
       this.source = check.questions;
     } catch (error) {
@@ -78,7 +84,7 @@ Page({
     progress.record(this.store, [{ t: "check", id: this.id, result: { plays, correct, total: questions.length } }]);
     progress.retry(this.store);
     this.setData({
-      submitted: true, correct,
+      submitted: true, correct, ...this.about,
       questions: questions.map((item) => ({
         ...item,
         options: item.options.map((option) => ({

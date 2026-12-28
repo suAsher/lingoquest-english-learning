@@ -294,7 +294,10 @@ test("成长：数字对得上刚才的练习，点进去能回到原题", async
   await onPage("growth");
   const { report } = await data();
   assert.equal(report.corrected, 1, "刚才订正了一道阅读题");
-  assert.equal(report.groups.read.text, "第一次独立答对 0/2 题");
+  assert.equal(
+    report.groups.read.text,
+    "暂无独立作答，2 题提前选或先看了原文，答对 1 题",
+  );
   assert.equal(report.groups.listen.text, "第一次独立答对 2/2 题");
   await noError();
   await shot("growth");
@@ -512,12 +515,33 @@ test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听�
     );
   }
   assert.equal((await data()).score.right, 3);
+  for (let i = 0; (await data()).state === "play" && i < 60; i += 1) {
+    const { task } = await data();
+    if (!task) break;
+    const pick = task.options.find(
+      (option) => (option.rank === task.rank) === i > 0,
+    );
+    await tap(".option", pick.text);
+    await until(async () => {
+      const now = await data();
+      return now.state === "over" || now.task?.rank !== task.rank;
+    }, "作答后没有换题");
+  }
+  await has("state", "over", 95000);
+  await shot("rush-over");
+  assert.ok((await data()).missed[0].next, "没有写明错词哪天复习");
+  await tap("button", "重练这");
+  await has("extra", true);
   await openTab("today");
 
   await session.mini.navigateTo("/pages/map/index?place=school");
   await onPage("map");
   await until(async () => (await data()).levels, "没有列出关卡");
   await shot("map-levels");
+  assert.match(
+    (await data()).levels.find((item) => item.check).title,
+    /集之后/,
+  );
   await tap(".boss", "挑战关");
   await until(
     async () => (await data()).questions?.length === 4,
@@ -588,8 +612,12 @@ test("复测：生词本显示短语，进行中的定级能改做文字题", as
   );
   await shot("word-book");
   await openTab("today");
-  await tap(".extra", "定级");
-  await onPage("vocab");
+  // Today's words are all done by now, so the entry on this page is gone.
+  await session.mini.evaluate(
+    (key) => wx.setStorageSync(key, true),
+    `${session.prefix}startPlacement`,
+  );
+  await openTab("vocab");
   await tap("button", "开始完整测试");
   await find("button", "现在不方便听");
   await shot("placement-sound");
@@ -720,6 +748,11 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
     }, "对话没有往下走");
   }
   await has("over", true);
+  await shot("talk-over");
+  assert.ok((await data()).results.open, "看了示范的句子应留下来再练");
+  await tap("button", "只练没独立完成的句子");
+  await until(async () => (await data()).drill, "没有开始重练");
+  await shot("talk-again");
   await until(
     () => cloud()?.starter?.days.length,
     "完成对话后没有同步到服务器",

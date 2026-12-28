@@ -157,7 +157,7 @@ Page({
       const { blind, dictation, pattern, speak } = entry;
       const reviews = core.episodeReviews(this.id, entry);
       const stats = [];
-      if (blind) stats.push(`首次答对 ${blind.correct}/${blind.answered}`);
+      if (blind) stats.push(`首次答对 ${blind.correct}/${blind.answered}` + this.howFirst(saved.evidence));
       if (dictation) stats.push(`听写一次写对 ${dictation.firstTry}/${dictation.total}`);
       if (pattern) stats.push(`句型第一次就做对 ${pattern.firstTry}/${pattern.items}` + (pattern.self ? `，自己判断会了 ${pattern.self} 题` : ""));
       if (speak) stats.push(`自评能独立说出 ${speak.selfOk} 题`);
@@ -174,6 +174,12 @@ Page({
     } catch (error) {
       if (!this.unloaded) this.setData({ error: error.message });
     }
+  },
+  /** Only said when help was involved, so that 2/2 is not taken for two answers by ear. */
+  howFirst(evidence) {
+    const slots = (evidence && evidence.items[this.id]) || {};
+    const entries = [slots.b0, slots.b1];
+    return entries.some((entry) => entry && entry.first && entry.first.aids) ? `（${core.firstTryText(entries).replace(/^[^，]*，/, "")}）` : "";
   },
   /** The first words of the next episode, so there is something to come back for. */
   async tease(id) {
@@ -362,21 +368,23 @@ Page({
     this.setData({ selection: { ...selection, definition: "正在查词…" } });
     this.save({ type: "aid", aid: "lookup" });
     try {
-      const word = core.savedWord(en, meanings, Number(at), await content.wordFinder());
+      const target = core.savable(en, meanings, Number(at), await content.wordFinder());
+      const word = target && target.word;
+      const loose = Boolean(target && target.loose);
       if (this.selection !== selection || this.unloaded) return;
-      const definition = phrase ? phrase.zh : word ? word.zh : "词表未收录，可以对照整句中文理解。";
-      this.setData({ selection: { ...selection, definition, word, as: phrase && { term: phrase.term, zh: phrase.zh },
-        wordZh: phrase && word && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "",
+      const definition = phrase ? phrase.zh : word && !loose ? word.zh : "词表未收录，可以对照整句中文理解。";
+      this.setData({ selection: { ...selection, definition, word, loose, as: target && target.as, name: !target,
+        wordZh: phrase && word && !loose && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "",
         // Without a note for this line the card shows the usual meaning, so the sentence goes with it.
-        common: !phrase, zh: this.data.lines[line].zh, ...this.stars(word, phrase) } });
+        common: !phrase, zh: this.data.lines[line].zh, ...this.stars(word, target && target.as, loose) } });
     } catch (error) {
       if (this.selection === selection && !this.unloaded)
         this.setData({ selection: { ...selection, definition: phrase ? phrase.zh : "词表加载失败，请联网后重试。" } });
     }
   },
   /** What is saved: the phrase of this line, and separately the single word inside it. */
-  stars(word, phrase) {
-    const inPhrase = Boolean(word && phrase && /\s/.test(phrase.term));
+  stars(word, phrase, loose) {
+    const inPhrase = Boolean(word && phrase && !loose && /\s/.test(phrase.term));
     return {
       inPhrase,
       starred: Boolean(word && core.isSavedAs(this.vocab, word.rank, phrase)),
@@ -392,7 +400,7 @@ Page({
     audio.play(core.wordAudioUrl(this.data.selection.word.rank));
   },
   starWord(event) {
-    const { word, line, as } = this.data.selection;
+    const { word, line, as, loose } = this.data.selection;
     if (!word) return;
     const plain = Boolean(event && event.currentTarget.dataset.plain);
     const meaning = plain ? null : as || null;
@@ -406,7 +414,7 @@ Page({
       label: meaning ? meaning.term : word.word, ...(plain ? { plain: true } : {}),
     } });
     progress.record(this.store, ops);
-    this.setData({ selection: { ...this.data.selection, ...this.stars(word, as) } });
+    this.setData({ selection: { ...this.data.selection, ...this.stars(word, as, loose) } });
     return this.retry();
   },
   favorite() {

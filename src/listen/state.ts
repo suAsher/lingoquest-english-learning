@@ -578,3 +578,15 @@ export const doneCount = (state: ListenState | undefined, storyId?: string) =>
     ([id, entry]) =>
       entry.done && (!storyId || id.slice(0, id.lastIndexOf("-")) === storyId),
   ).length;
+
+/**
+ * A stage check tells how the story went on. Until the episode before it was heard, only its
+ * place is named. It can still be taken.
+ */
+export const checkSpoils = (
+  state: ListenState | undefined,
+  storyId: string,
+  after: number,
+) =>
+  !state?.episodes[episodeId(storyId, after)]?.blind &&
+  !state?.checks?.[`${storyId}-c${after}`]?.length;

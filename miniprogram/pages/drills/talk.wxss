@@ -4,3 +4,7 @@
 .list::after { border: none; }
 .say { max-width: 84%; width: fit-content; padding: 18rpx 24rpx; margin: 14rpx 0; border-radius: 6rpx 24rpx 24rpx 24rpx; background: #f1f4f1; overflow-wrap: anywhere; }
 .say.me { margin-left: auto; border-radius: 24rpx 6rpx 24rpx 24rpx; background: var(--primary-soft); color: #1d4c3a; }
+.said { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-top: 2rpx solid var(--line); }
+.said .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.said .tag { flex: none; }
+.said .fixed, .said .shown { background: #fbefd9; color: #7a5210; }

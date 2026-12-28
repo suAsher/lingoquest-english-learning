@@ -5,6 +5,9 @@
 import { localDate } from "../learning/activity-dates";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
+import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
+import { listenReviews } from "../listen/state";
+import { findPassage } from "../reader/content";
 import { addDays, STAGE_INTERVALS } from "../vocab/engine";
 import {
   alone,
@@ -41,6 +44,12 @@ export interface WeekReport {
   dates: string;
   days: number;
   headline: string;
+  /** What was done, whether or not it already counts as mastered. */
+  effort: { label: string; text: string }[];
+  /** What the coming days bring back. */
+  ahead: string[];
+  /** Results that need more days, named once instead of three zeros. */
+  later: string;
   /** Word ranks that reached "solid" through due reviews in this week. */
   solid: number[];
   corrected: GrowthItem[];
@@ -56,6 +65,78 @@ export interface WeekReport {
         action: string;
         target: { type: "challenge"; task: ChallengeTask };
       };
+}
+
+const listed = (names: string[], most = 5) =>
+  names.slice(0, most).join("、") +
+  (names.length > most ? ` 等 ${names.length} 个` : "");
+
+function effortOf(
+  progress: Progress,
+  items: GrowthItem[],
+  within: (day: string) => boolean,
+): WeekReport["effort"] {
+  const on = (at: string | undefined) =>
+    Boolean(at) && within(localDate(new Date(at!)));
+  const done = items.filter(({ first, last }) => on(first.at) || on(last?.at));
+  let fresh = 0;
+  let answers = 0;
+  for (const [day, log] of Object.entries(progress.vocab?.log ?? {}))
+    if (within(day)) {
+      fresh += log.n;
+      answers += log.r;
+    }
+  const touched = new Set(done.map(({ key }) => key.split(":")[0]));
+  for (const [id, entry] of Object.entries(progress.listen?.episodes ?? {}))
+    if (
+      (entry.done && within(entry.done)) ||
+      (entry.reviewDays ?? []).some(within)
+    )
+      touched.add(id);
+  const heard = [...touched].filter(isEpisodeId).map((id) => {
+    const { storyId, n } = parseEpisodeId(id);
+    const story = listenCatalog.find((item) => item.id === storyId);
+    return `《${story?.episodes.find((item) => item.n === n)?.titleZh}》`;
+  });
+  const read = [...touched].flatMap((id) => {
+    const passage = findPassage(id);
+    return passage ? [`《${passage.titleZh}》`] : [];
+  });
+  // Three questions belong to one pattern.
+  const patterns = new Set(
+    done.flatMap(({ review }) =>
+      review?.kind === "pattern"
+        ? [`${review.id}:${Math.floor(review.index / 3)}`]
+        : [],
+    ),
+  ).size;
+  return [
+    {
+      label: "单词",
+      text: [fresh && `新学 ${fresh} 个`, answers && `复习作答 ${answers} 次`]
+        .filter(Boolean)
+        .join("，"),
+    },
+    { label: "题目", text: done.length ? `做了 ${done.length} 道` : "" },
+    { label: "句型", text: patterns ? `练了 ${patterns} 个` : "" },
+    { label: "听过的场景", text: listed(heard) },
+    { label: "读过的短文", text: listed(read) },
+  ].filter(({ text }) => text);
+}
+
+function aheadOf(progress: Progress, today: string): string[] {
+  const until = addDays(today, 7);
+  const words = Object.values(progress.vocab?.cards ?? {}).filter(
+    (card) => card.d <= until,
+  ).length;
+  const questions = listenReviews(progress.listen, until);
+  const saved = questions.filter(({ kind }) => kind === "word").length;
+  const again = questions.length - saved;
+  return [
+    words && `${words} 个词到了复习时间`,
+    again && `${again} 道没一次做对的题，再做一次`,
+    saved && `${saved} 个收藏的词，回到原句再听`,
+  ].filter((text): text is string => Boolean(text));
 }
 
 const monthDay = (day: string) =>
@@ -116,6 +197,15 @@ export function weekReport(
     headline: days
       ? `${name}练了 ${days} 天。`
       : `${name}没有学习记录。从一道题重新开始就好。`,
+    effort: effortOf(progress, items, within),
+    ahead: aheadOf(progress, today),
+    later: listed(
+      [
+        !scenes.length && "独立做到的新情境",
+        !corrected.length && "订正的题",
+        !solid.length && "稳定掌握的词",
+      ].filter((text): text is string => Boolean(text)),
+    ),
     solid,
     corrected,
     scenes,

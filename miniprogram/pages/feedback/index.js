@@ -16,6 +16,7 @@ Page({
     kind: "bug",
     hint: core.FEEDBACK_KINDS[0].hint,
     text: "",
+    ready: false,
     items: null,
     busy: false,
     error: "",
@@ -51,7 +52,8 @@ Page({
     this.setData({ kind: id, hint: core.FEEDBACK_KINDS.find((item) => item.id === id).hint });
   },
   input(event) {
-    this.setData({ text: event.detail.value, sent: false, error: "" });
+    const text = event.detail.value;
+    this.setData({ text, ready: Boolean(text.trim()), sent: false, error: "" });
   },
   async submit() {
     const { kind, busy } = this.data;
@@ -64,7 +66,7 @@ Page({
     try {
       await send({ requestId: this.last.requestId, kind, text, where: "" });
       this.last = null;
-      this.setData({ text: "", sent: true });
+      this.setData({ text: "", ready: false, sent: true });
       await this.load();
     } catch (error) {
       this.setData({ error: error.message, signedIn: Boolean(api.session().token) });

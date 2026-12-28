@@ -97,3 +97,33 @@ it("does not offer to keep anything once that is switched off", async () => {
   await finishTrip("Go straight, then turn left.");
   expect(screen.queryByRole("button", { name: "保留这次回答" })).toBeNull();
 });
+
+it("can be done again with nothing shown, next to the last answer and without a new record", async () => {
+  render(<Harness open={vi.fn()} />);
+  const trip = scenes.find((scene) => scene.id === "trip")!;
+  const choose = () =>
+    fireEvent.click(
+      screen.getByRole("button", { name: trip.options[trip.answer] }),
+    );
+  const say = async (text: string) => {
+    fireEvent.change(await screen.findByLabelText("我的回答"), {
+      target: { value: text },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "看看一种说法" }));
+    fireEvent.click(screen.getByRole("button", { name: "我已练过，查看小结" }));
+  };
+  choose();
+  await say("Straight, then left.");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "再练一次，不看答案" }),
+  );
+  expect(screen.queryByText(trip.phrase)).toBeNull();
+  choose();
+  expect(screen.getByLabelText<HTMLTextAreaElement>("我的回答").value).toBe("");
+  await say("Go straight, then turn left. Is that right?");
+  expect(screen.getByText("Straight, then left.")).toBeTruthy();
+  expect(
+    screen.getByText("Go straight, then turn left. Is that right?"),
+  ).toBeTruthy();
+  expect(screen.getByText(/重练不改变第一次的记录/)).toBeTruthy();
+});
