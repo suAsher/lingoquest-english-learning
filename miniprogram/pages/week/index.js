@@ -1,7 +1,7 @@
 const core = require("../../lib/core");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
-const { nextStep, openItem } = require("../../lib/growth-links");
+const { nextStep, openItem, dailyWords } = require("../../lib/growth-links");
 
 Page({
   data: { loading: true, error: "", choice: "", choices: core.WEEK_CHOICES, report: null },
@@ -26,7 +26,7 @@ Page({
     }
   },
   async show(choice, request = (this.request = {})) {
-    const report = core.weekReport(this.record, progress.today(), choice);
+    const report = core.weekReport(this.record, progress.today(), choice, dailyWords());
     const words = report.solid.length ? await content.loadWords() : [];
     if (this.request !== request) return;
     this.report = report;

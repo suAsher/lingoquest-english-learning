@@ -13,6 +13,7 @@ import {
   type NextStep,
 } from "../study/growth";
 import { WORD_STAGES, wordStage, type WordStage } from "../vocab/engine";
+import { readDaily } from "../vocab/minutes";
 import type { VocabWord } from "../vocab/types";
 import { loadWords } from "../vocab/words";
 import { readKept } from "../study/kept-store";
@@ -113,7 +114,10 @@ export default function GrowthPage({
     () => growthReport(progress, today, range),
     [progress, today, range],
   );
-  const next = useMemo(() => growthNext(progress, today), [progress, today]);
+  const next = useMemo(
+    () => growthNext(progress, today, readDaily()),
+    [progress, today],
+  );
   const stage = WORD_STAGES.find((item) => item.id === list);
   const [words, setWords] = useState<VocabWord[] | null>(null);
   const [failed, setFailed] = useState(false);

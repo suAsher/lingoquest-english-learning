@@ -37,9 +37,12 @@ Page({
   list() {
     const report = core.routeReport(this.record);
     const final = report.steps[LAST - 1];
+    // Going on where someone last was can pass over tasks they never opened. Say so.
+    const before = report.steps.slice(0, report.steps.indexOf(report.current)).filter(({ status }) => status !== "done");
+    const passed = before.some(({ status }) => status === "todo") ? before.length : 0;
     this.setData({
       report: {
-        done: report.done, finished: report.finished, started: report.started,
+        done: report.done, finished: report.finished, started: report.started, passed,
         current: report.current && { id: report.current.step.id, title: report.current.step.title },
         steps: report.steps.map(({ step, status, text }) => ({ id: step.id, title: step.title, goal: step.goal, status, text })),
         closing: report.finished

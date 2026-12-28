@@ -509,12 +509,15 @@ test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听�
   await tap("button", "开始");
   await has("state", "play");
   await shot("rush");
+  // One answer can be part of another ("he" and "there"), so the whole text has to match.
+  const pickExactly = async ({ text }) => {
+    for (const option of await (await current()).$$(".option"))
+      if ((await option.text()).trim() === text) return option.tap();
+    throw new Error(`没有找到选项 ${text}`);
+  };
   for (let i = 0; i < 3; i += 1) {
     const { task } = await data();
-    await tap(
-      ".option",
-      task.options.find((option) => option.rank === task.rank).text,
-    );
+    await pickExactly(task.options.find((option) => option.rank === task.rank));
     await until(
       async () => (await data()).task?.rank !== task.rank,
       "答对后没有换题",
@@ -527,7 +530,7 @@ test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听�
     const pick = task.options.find(
       (option) => (option.rank === task.rank) === i > 0,
     );
-    await tap(".option", pick.text);
+    await pickExactly(pick);
     await until(async () => {
       const now = await data();
       return now.state === "over" || now.task?.rank !== task.rank;

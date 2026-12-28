@@ -43,6 +43,9 @@ async function setup(t) {
     createInnerAudioContext: () => audio,
     switchTab: ({ url }) => navigations.push(url),
     navigateTo: ({ url }) => navigations.push(url),
+    setNavigationBarTitle({ title }) {
+      wx.title = title;
+    },
     showToast({ title }) {
       toasts.push(title);
     },
@@ -112,15 +115,27 @@ test("Today opens the saved test, Me opens the word book, and un-starring clears
   me.book();
   await page.start();
   assert.equal(page.data.bookRows[0].word, "the");
+  assert.deepEqual([wx.title, page.data.fromMe], ["生词本", true]);
   page.toggleBook(event({ rank: 1 }));
   assert.equal(page.data.bookRows.length, 0);
   await page.closeBook();
+  assert.equal(wx.title, "核心词汇");
+  assert.equal(navigations.pop(), "/pages/me/index", "the word book leads back to 我的");
+  // Opened on the vocabulary page itself, it stays there.
+  await page.start(true);
+  page.openBook();
+  assert.equal(page.data.fromMe, false);
+  await page.closeBook();
+  assert.equal(navigations.length, 1);
   today.placement();
   await page.start();
+  assert.equal(wx.title, "定级测试");
   page.beginPlacement();
   page.replayPlacement(event({}));
   page.pickPlacement(event({ id: -1 }));
   page.pausePlacement();
+  assert.equal(wx.title, "核心词汇");
+  assert.equal(navigations.pop(), "/pages/today/index", "the test leads back to 今天");
   await today.refresh();
   assert.equal(today.data.draft, 1);
   assert.equal(today.data.vocab.forecast, "");

@@ -384,6 +384,15 @@ test("the workplace route keeps its place, its hints and three separate results"
   second.skip();
   assert.equal(urls.at(-1), "/pages/route/index?id=meeting");
 
+  // Only looking at a later task moves the suggestion there, and the list says what it passes over.
+  await list.onShow();
+  assert.deepEqual([list.data.report.current.id, list.data.report.passed], ["meeting", 0]);
+  const peek = await visitStep(core.routeSteps[3].id);
+  await list.onShow();
+  assert.deepEqual([list.data.report.current.id, list.data.report.passed], [core.routeSteps[3].id, 2]);
+  peek.onUnload?.();
+  await visitStep("meeting");
+
   const final = await visitStep("final");
   const write = (texts) => texts.forEach((text, index) => final.input({ currentTarget: { dataset: { index } }, ...typed(text) }));
   await final.showHint();

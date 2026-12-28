@@ -20,4 +20,10 @@ function nextStep({ target }, record) {
   else wx.switchTab({ url: target.type === "vocab" ? "/pages/vocab/index" : "/pages/listen/index" });
 }
 
-module.exports = { openItem, nextStep };
+/** The number of new words a day chosen on the vocabulary page. */
+function dailyWords() {
+  const value = Number(wx.getStorageSync("lq.minutes"));
+  return core.DAILY_WORDS.includes(value) ? value : 10;
+}
+
+module.exports = { openItem, nextStep, dailyWords };

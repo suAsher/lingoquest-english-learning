@@ -21,11 +21,14 @@ const daily = () => {
   return core.DAILY_WORDS.includes(value) ? value : 10;
 };
 
+const finishedReading = (entry) => Boolean(entry.checks?.length || entry.quietDays?.length);
+
 // Keep optional narration in the review list. Opening it should not displace
 // another text in progress or stop a quiet reader moving to a new passage.
 function readingCard(reading, entries = {}, preferred = "") {
   const active = Object.keys(entries)
-    .filter((id) => entries[id].step !== "summary" &&
+    // Looking at a finished text again does not make it unfinished.
+    .filter((id) => entries[id].step !== "summary" && !finishedReading(entries[id]) &&
       !(entries[id].pendingAloud && entries[id].step === "check"))
     .sort((a, b) => entries[b].lastAt.localeCompare(entries[a].lastAt))[0];
   const passage = core.findPassage(active || "") ||

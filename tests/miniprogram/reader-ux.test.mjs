@@ -229,3 +229,22 @@ test("wrong answers stay in the review list after another text, and are correcte
   page = await open({ id, retry: "1" });
   assert.equal(page.data.step, "summary", "an old link cannot restart corrected questions");
 });
+
+test("reading aloud offers the translation, and a finished text stays finished when opened again", async (t) => {
+  const { open, entry, today } = setup(t);
+  const reader = await open();
+  answer(reader);
+  reader.translate(event({ index: 0 }));
+  reader.go(event({ step: "check" }));
+  assert.deepEqual(reader.data.revealed, [], "translations start hidden");
+  const scored = structuredClone([entry().questions, reader.record.evidence]);
+  reader.translate(event({ index: 1 }));
+  assert.equal(reader.data.revealed[1], true);
+  assert.deepEqual([entry().questions, reader.record.evidence], scored, "help after answering changes no result");
+  reader.aloud();
+  reader.go(event({ step: "read" }));
+  assert.equal(entry().step, "read");
+  reader.back();
+  assert.equal(reader.data.list.find((item) => item.id === id).status, "已读");
+  assert.equal(today().finished, 1);
+});

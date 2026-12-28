@@ -23,7 +23,9 @@ page {
 .btn::after { border: none; }
 .btn.secondary { background: #fff; color: var(--ink); border: 2rpx solid var(--line); }
 .btn.ghost { background: transparent; color: var(--primary); padding: 16rpx 0; }
-.btn[disabled] { opacity: 0.45; }
+/* WeChat's own disabled button is nearly white on white, and its selector is stronger than ours. */
+.btn[disabled] { background: #e3e7e4 !important; color: var(--muted) !important; }
+.btn.ghost[disabled] { background: transparent !important; }
 .input { background: #f9fbf9; border: 2rpx solid var(--line); border-radius: 16rpx; padding: 20rpx 24rpx; margin-top: 12rpx; font-size: 32rpx; min-height: 48rpx; }
 .label { margin-top: 24rpx; font-size: 26rpx; color: var(--muted); }
 .error { background: #fff1ee; color: var(--bad); border-radius: 16rpx; padding: 18rpx 24rpx; margin: 16rpx 0; font-size: 26rpx; }

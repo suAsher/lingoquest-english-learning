@@ -194,7 +194,16 @@ describe("the growth report", () => {
     );
     const next = growthNext(learner({ listen: due }), today);
     expect(next.text).toBe("今天该重练：Lin 第一天的心情怎么样？");
-    expect(growthNext(learner({}), today).target).toEqual({
+    // Nothing is due, but today's new words come first, as many as the learner chose.
+    expect(growthNext(learner({}), today, 5)).toMatchObject({
+      text: "没有到期的内容，今天还可以学 5 个新词",
+      target: { type: "vocab" },
+    });
+    const vocab = {
+      ...createVocabState(),
+      log: { [today]: { n: 5, r: 0, c: 0 } },
+    };
+    expect(growthNext(learner({ vocab }), today, 5).target).toEqual({
       type: "listen",
       id: "work-1",
     });

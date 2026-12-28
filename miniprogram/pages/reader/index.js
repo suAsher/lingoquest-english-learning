@@ -113,7 +113,7 @@ Page({
     const list = titles.map((p) => {
       const e = this.record.reader?.passages[p.id];
       const wrong = core.wrongQuestions(p.id, e).length;
-      return { ...p, status: !e ? "" : wrong ? wrong + " 题待巩固" : e.pendingAloud ? "待补朗读" : e.step === "summary" ? "已读" : "继续读" };
+      return { ...p, status: !e ? "" : wrong ? wrong + " 题待巩固" : e.pendingAloud ? "待补朗读" : e.step === "summary" || this.results(e, p.id).finished ? "已读" : "继续读" };
     });
     this.setData({ passage: null, list });
     scrollToStart();
@@ -157,7 +157,7 @@ Page({
     const { step } = e.currentTarget.dataset;
     // Looking something up in the text does not widen the set of questions being corrected.
     const correcting = this.data.retry && !this.data.submitted && ["read", "questions"].includes(step);
-    this.setData({ failedLine: -1, ...(correcting ? {} : { retry: null }) });
+    this.setData({ failedLine: -1, ...(correcting ? {} : { retry: null }), ...(step === "check" ? { revealed: [] } : {}) });
     this.dispatch({ type: "step", step });
     scrollToStart();
   },

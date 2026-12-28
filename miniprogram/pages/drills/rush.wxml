@@ -3,7 +3,7 @@
   <include src="../../lib/pending.wxml"/>
   <view wx:if="{{!loading && state === 'ready'}}" class="card">
     <view class="h1">{{seconds}} 秒，能答对几个？</view>
-    <view class="muted">只出你学过的词，今天要复习的排在前面，答过就算复习了。</view>
+    <view class="muted">只出你学过的词。今天到期的词排在前面，第一次作答算复习。</view>
     <block wx:if="{{need}}">
       <view class="notice">再学 {{need}} 个词就能玩了。</view>
       <button class="btn" bindtap="learn">去学几个词</button>

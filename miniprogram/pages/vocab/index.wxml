@@ -11,7 +11,7 @@
     <view wx:if="{{placement}}" class="card">
       <view wx:if="{{draftError}}" class="error">{{draftError}}<button class="btn ghost" bindtap="saveDraft">重试保存进度</button></view>
       <block wx:if="{{placement.phase === 'intro'}}">
-        <view class="h2">定级测试 · 看看从哪里学起</view>
+        <view class="row"><view class="h2">看看从哪里学起</view><text class="pause" bindtap="pausePlacement" aria-role="button">返回</text></view>
         <view>完整测试 {{placementTotal}} 题，约 8 分钟，要放声音。现在不方便听，可以先做 {{placementTextTotal}} 道文字题，约 4 分钟，听力以后再补。</view>
         <view class="note">不知道就选“不认识”或跳过，不要猜。可分次完成，进度保存在本机。</view>
         <button class="btn" bindtap="beginPlacement">开始完整测试</button>
@@ -49,7 +49,7 @@
       </block>
     </view>
     <view class="card" wx:elif="{{bookRows}}">
-      <view class="row"><view class="h2">生词本 · {{bookCount}} 个词</view><text class="pause" bindtap="closeBook">返回词汇</text></view>
+      <view class="row"><view class="h2">生词本 · {{bookCount}} 个词</view><text class="pause" bindtap="closeBook">{{fromMe ? '返回我的' : '返回词汇'}}</text></view>
       <view class="note">在练习卡上收藏，次日复习。情景和听力里收藏的词可在“我的待练”中重听原句。</view>
       <view wx:if="{{!bookCount}}" class="note">还没有收藏的词。</view>
       <view class="row correction" wx:for="{{bookRows}}" wx:key="key">

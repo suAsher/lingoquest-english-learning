@@ -17,7 +17,7 @@
 
     <view wx:if="{{step === 'text'}}" class="card">
       <view class="row"><view class="h2">先读对话</view><button class="link" bindtap="toggleZh">{{showZh ? '隐藏中文' : '显示中文'}}</button></view>
-      <view class="muted">阅读不计听力成绩。回到听力后可从第 {{resumeFrom + 1}} 句继续。</view>
+      <view class="muted">阅读不计听力成绩。回到听力后可{{resumeFrom > 0 ? '从第 ' + (resumeFrom + 1) + ' 句继续' : '从头开始听'}}。</view>
       <button class="btn secondary" bindtap="questionsOnly">返回听力</button>
       <view wx:for="{{lines}}" wx:key="index" class="line">
         <view class="who">{{item.who}}</view>

@@ -9,6 +9,7 @@ import {
   type WeekChoice,
   type WeekReport,
 } from "../study/week";
+import { readDaily } from "../vocab/minutes";
 import type { VocabWord } from "../vocab/types";
 import { loadWords } from "../vocab/words";
 
@@ -29,8 +30,8 @@ export default function WeekPage({
   const today = localDate();
   const reports = useMemo<Record<WeekChoice, WeekReport>>(
     () => ({
-      last: weekReport(progress, today, "last"),
-      this: weekReport(progress, today, "this"),
+      last: weekReport(progress, today, "last", readDaily()),
+      this: weekReport(progress, today, "this", readDaily()),
     }),
     [progress, today],
   );

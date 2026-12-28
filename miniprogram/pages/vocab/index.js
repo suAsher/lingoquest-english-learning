@@ -105,6 +105,7 @@ Page({
   async start(resume = false, more = false) {
     this.stopClip();
     const daily = Number(wx.getStorageSync("lq.minutes"));
+    if (this.data.placement || this.data.bookRows) this.titled();
     const keep = resume === true && !this.data.placement && !this.data.bookRows && !this.data.loading;
     this.setData({ signedIn: Boolean(api.session().token), autoRead: wx.getStorageSync(AUTO) === true, rate: audio.rate().label, loading: true, error: "", daily: DAILY_WORDS.includes(daily) ? daily : 10, bookRows: null, placement: null });
     try {
@@ -125,6 +126,8 @@ Page({
       this.setWaiting(record.listen);
       const placement = wx.getStorageSync("lq.startPlacement");
       const book = wx.getStorageSync("lq.openBook");
+      // The test opens from 今天 and the word book from 我的, and closing them leads back there.
+      this.from = placement ? "today" : book ? "me" : "";
       // Keep the current card or final recap when switching tabs. Rebuild
       // for a new owner, day, plan, remote edit or another batch of reviews.
       if (keep && (this.data.current || (this.data.done && !this.data.remainingDue)) &&
@@ -251,7 +254,8 @@ Page({
       const common = !as && Boolean(episode) && !episode.plain;
       return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder };
     }));
-    this.setData({ bookRows });
+    this.titled("生词本");
+    this.setData({ bookRows, fromMe: this.from === "me" });
     this.settle();
   },
   /** Entries saved before their meaning in the episode was known get it, once per visit. */
@@ -266,9 +270,27 @@ Page({
     if (this.data.bookRows) this.openBook();
     this.flush();
   },
+  /** This tab also shows the word book and the placement test. */
+  titled(title = "核心词汇") {
+    wx.setNavigationBarTitle({ title });
+  },
+  /** Back to the page that opened this part of the tab. False when it was opened here. */
+  leave() {
+    const { from } = this;
+    this.from = "";
+    if (from) wx.switchTab({ url: `/pages/${from}/index` });
+    return Boolean(from);
+  },
   closeBook() {
     this.stopClip();
+    this.titled();
     this.setData({ bookRows: null, audioFailed: false });
+    if (this.from) {
+      // The words of today are put together again on the next visit.
+      if (this.bookChanged && !this.data.done) this.day = "";
+      this.leave();
+      return;
+    }
     if (this.bookChanged && !this.data.done) return this.start();
   },
   // The star on a card is about the plain word. A row of the word book names its own meaning.

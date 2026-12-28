@@ -9,6 +9,7 @@ import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { listenReviews } from "../listen/state";
 import { findPassage } from "../reader/content";
 import { addDays, STAGE_INTERVALS } from "../vocab/engine";
+import type { DailyWords } from "../vocab/types";
 import {
   alone,
   challengePair,
@@ -146,6 +147,7 @@ export function weekReport(
   progress: Progress,
   today: string,
   choice: WeekChoice,
+  daily?: DailyWords,
 ): WeekReport {
   const current = weekStart(today);
   const from = choice === "this" ? current : addDays(current, -7);
@@ -217,6 +219,6 @@ export function weekReport(
           action: "去试试",
           target: { type: "challenge", task: offered },
         }
-      : growthNext(progress, today),
+      : growthNext(progress, today, daily),
   };
 }

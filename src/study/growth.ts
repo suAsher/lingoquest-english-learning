@@ -17,6 +17,7 @@ import {
   wordStage,
   type WordStage,
 } from "../vocab/engine";
+import type { DailyWords } from "../vocab/types";
 import { studyToday } from "./today";
 
 export const GROWTH_RANGES = [
@@ -349,9 +350,13 @@ export interface NextStep {
     | { type: "listen"; id: string | null };
 }
 
-/** One suggestion: finish correcting, then what is due, then the course. */
-export function growthNext(progress: Progress, today: string): NextStep {
-  const { readingTasks, reviews, vocab } = studyToday(progress, today, 10);
+/** One suggestion: finish correcting, then what is due, then new words, then the course. */
+export function growthNext(
+  progress: Progress,
+  today: string,
+  daily: DailyWords = 10,
+): NextStep {
+  const { readingTasks, reviews, vocab } = studyToday(progress, today, daily);
   const [mistake] = readingTasks.mistakes;
   if (mistake)
     return {
@@ -370,6 +375,12 @@ export function growthNext(progress: Progress, today: string): NextStep {
     return {
       text: `有 ${vocab.reviews} 个词该复习了`,
       action: "去复习",
+      target: { type: "vocab" },
+    };
+  if (vocab.fresh)
+    return {
+      text: `没有到期的内容，今天还可以学 ${vocab.fresh} 个新词`,
+      action: "去背词",
       target: { type: "vocab" },
     };
   return {

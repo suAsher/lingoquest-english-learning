@@ -1,7 +1,7 @@
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const core = require("../../lib/core");
-const { openItem, nextStep } = require("../../lib/growth-links");
+const { openItem, nextStep, dailyWords } = require("../../lib/growth-links");
 const kept = require("../../lib/kept");
 const fox = require("../../lib/fox");
 
@@ -56,7 +56,7 @@ Page({
       loading: false, error: "",
       report: view ? null : { ...report, items: [], total: report.items.length },
       rangeLabel: core.GROWTH_RANGES.find((item) => item.id === range).label,
-      next: view ? null : core.growthNext(this.record, today),
+      next: view ? null : core.growthNext(this.record, today, dailyWords()),
       solid: report.stages.find((item) => item.id === "solid").count,
       count: rows.length,
       keptNote: view ? "" : this.keptNote(),

@@ -34,10 +34,10 @@
         <view>{{lines[index]}}</view>
         <view class="row">
           <button class="btn ghost" data-index="{{index}}" bindtap="play">听原句</button>
-          <button class="btn ghost" wx:if="{{step==='read'}}" data-index="{{index}}" bindtap="translate">{{revealed[index]?'收起':'看翻译'}}</button>
+          <button class="btn ghost" data-index="{{index}}" bindtap="translate">{{revealed[index]?'收起':'看翻译'}}</button>
         </view>
         <view class="note" wx:if="{{failedLine===index}}">这句暂时无法播放，点「听原句」重试。</view>
-        <view class="muted" wx:if="{{step==='read' && revealed[index]}}">{{item.zh}}</view>
+        <view class="muted" wx:if="{{revealed[index]}}">{{item.zh}}</view>
       </view>
       </block>
       <button class="btn" wx:if="{{step==='check'}}" bindtap="aloud">我已经朗读全文（自评）</button>

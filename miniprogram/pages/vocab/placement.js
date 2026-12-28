@@ -16,6 +16,7 @@ const methods = {
   },
   openPlacement() {
     this.stopClip();
+    this.titled("定级测试");
     this.setData({ audioFailed: false, heard: false });
     if (!this.draft) {
       this.setData({ placement: { phase: "intro" } });
@@ -60,7 +61,9 @@ const methods = {
     if (this.draft && !this.saveDraft()) return;
     this.stopClip();
     this.setData({ audioFailed: false, heard: false });
+    this.titled();
     this.placementStatus();
+    this.leave();
   },
   showPlacement() {
     this.stopClip();

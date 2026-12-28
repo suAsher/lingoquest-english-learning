@@ -13,6 +13,7 @@
         <button class="btn secondary" bindtap="invite">换个情境试试</button>
       </block>
       <button wx:else class="btn" data-id="{{report.current.id}}" bindtap="go">{{report.done || report.started ? '接着做' : '从第一次开始'}}：{{report.current.title}}</button>
+      <view wx:if="{{report.passed}}" class="note">上次打开到这里，前面还有 {{report.passed}} 次没做。</view>
     </view>
     <view class="card rows">
       <view wx:for="{{report.steps}}" wx:key="id" class="line" data-id="{{item.id}}" bindtap="go" aria-role="button">

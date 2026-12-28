@@ -48,7 +48,7 @@
         <button class="task" bindtap="vocab">
           <image class="icon" src="/assets/vocab-on.png" aria-hidden="true"/>
           <view class="info">
-            <view class="title">核心词汇<text wx:if="{{vocab.done}}" class="done">已完成</text></view>
+            <view class="title">核心词汇<text wx:if="{{vocab.done}}" class="done">今天已完成</text></view>
             <view class="muted">{{vocabDetail}}</view>
           </view>
           <text class="go">{{vocabAction}}</text>
@@ -56,7 +56,7 @@
         <button class="task" bindtap="listen">
           <image class="icon sound" src="/assets/listen-on.png" aria-hidden="true"/>
           <view class="info">
-            <view class="title">剧集听力<text wx:if="{{listened}}" class="done">已完成</text></view>
+            <view class="title">剧集听力<text wx:if="{{listened}}" class="done">今天已完成</text></view>
             <view class="muted">{{listen ? (listened ? '接着听 · ' : '') + listen.story + ' · ' + listen.title : '所有剧集都听完了'}}</view>
           </view>
           <text class="go">{{!listen ? '剧集列表' : listen.started ? listen.action : listened ? '再听一集' : '开始听'}}</text>
@@ -64,7 +64,7 @@
         <button class="task" bindtap="reader">
           <image class="icon read" src="/assets/read-on.png" aria-hidden="true"/>
           <view class="info">
-            <view class="title">分级阅读<text wx:if="{{reading.done}}" class="done">{{reading.aloud ? '已朗读' : '已精读'}}</text></view>
+            <view class="title">分级阅读<text wx:if="{{reading.done}}" class="done">{{reading.aloud ? '今天已朗读' : '今天已精读'}}</text></view>
             <view class="muted">{{reading.id ? (reading.done ? '接着读 · ' : '') + '《' + reading.title + '》' : '全部已读，可选篇重读'}}</view>
           </view>
           <text class="go">{{!reading.id ? '选文章' : reading.started ? '继续读' : reading.done ? '再读一篇' : '开始读'}}</text>
