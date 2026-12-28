@@ -11,18 +11,20 @@ export function yuanToCents(input: string): number {
 export const money = (cents: number) => `¥${(cents / 100).toFixed(2)}`;
 export const dateText = (value?: string | null) =>
   value ? new Date(value).toLocaleString("zh-CN") : "—";
+/** "3 天前" says more at a glance than a date. */
+export function agoText(value: string | null | undefined, now = new Date()) {
+  if (!value) return "还没有";
+  const minutes = Math.floor((+now - Date.parse(value)) / 60_000);
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} 小时前`;
+  return `${Math.floor(minutes / 1440)} 天前`;
+}
 export const roleNames: Record<string, string> = {
   user: "学习者",
   support: "客服",
   admin: "运营管理员",
   superadmin: "所有者",
-};
-/** What each role is for, shown where a role is chosen. */
-export const roleNotes: Record<string, string> = {
-  user: "只管理自己的学习和账号",
-  support: "查看用户与订单，处理反馈，协助重置登录",
-  admin: "管理用户、会员和订单",
-  superadmin: "全部权限：角色、套餐、收款设置、删除账号",
 };
 export const statusNames: Record<string, string> = {
   active: "正常",

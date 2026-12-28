@@ -43,6 +43,7 @@ export function PlansPanel({
                 onClick={() =>
                   open({
                     title: "编辑套餐",
+                    reasonValue: "调整套餐",
                     description:
                       plan.id === "free"
                         ? "免费套餐始终保持免费和可用，可调整显示名称。"
@@ -156,6 +157,7 @@ function PaymentForm({
         setError("");
         open({
           title: "保存收款设置",
+          reasonValue: "更新收款设置",
           description: value.enabled
             ? "保存后用户可以按这些说明创建人工收款订单。请确保渠道真实可用。"
             : "保存后停止创建新的人工收款订单，已有订单仍可处理。",

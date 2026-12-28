@@ -4,21 +4,19 @@ import type { Action, AdminApi } from "./types";
 import ActionDialog from "./ActionDialog";
 import UsersPanel from "./UsersPanel";
 import FeedbackPanel from "./FeedbackPanel";
-import OrdersPanel from "./OrdersPanel";
-import { PlansPanel, SettingsPanel } from "./ConfigurationPanels";
-import { AuditPanel, OverviewPanel } from "./ReportingPanels";
+import MoneyPanel, { moneySections } from "./MoneyPanel";
+import AuditPanel from "./AuditPanel";
+import OverviewPanel from "./OverviewPanel";
 import { roleNames } from "./helpers";
 import "./admin.css";
 
 // Each tab names the permission that lets a role open it; the server enforces the same table.
 const tabs = [
-  ["overview", "概览", "overview.read"],
-  ["users", "用户", "users.read"],
-  ["feedback", "反馈", "feedback.manage"],
-  ["orders", "订单", "orders.read"],
-  ["plans", "套餐", "plans.manage"],
-  ["settings", "收款设置", "settings.read"],
-  ["audit", "审计", "audit.read"],
+  ["overview", "概览", ["overview.read"]],
+  ["users", "用户", ["users.read"]],
+  ["feedback", "反馈", ["feedback.manage"]],
+  ["money", "会员与收款", moneySections.map(({ permission }) => permission)],
+  ["audit", "操作记录", ["audit.read"]],
 ] as const;
 type Tab = (typeof tabs)[number][0];
 export default function AdminConsole({
@@ -35,8 +33,9 @@ export default function AdminConsole({
   onReauthenticate: () => Promise<boolean>;
 }) {
   const can = (permission: string) => permissions.includes(permission);
-  const visible = tabs.filter(([, , permission]) => can(permission));
+  const visible = tabs.filter(([, , permissions]) => permissions.some(can));
   const [tab, setTab] = useState<Tab>(visible[0]?.[0] ?? "users");
+  const [find, setFind] = useState("");
   const [revision, setRevision] = useState(0);
   const [action, setAction] = useState<Action | null>(null);
   const [notice, setNotice] = useState("");
@@ -63,6 +62,11 @@ export default function AdminConsole({
       setAction(next);
     },
   };
+  function show(next: Tab, search = "") {
+    setFind(search);
+    setTab(next);
+    setNotice("");
+  }
   if (!can("admin.access") || !visible.length)
     return (
       <main className="admin-console">
@@ -90,13 +94,10 @@ export default function AdminConsole({
             role="tab"
             aria-selected={tab === id}
             aria-controls="admin-panel"
-            onClick={() => {
-              setTab(id);
-              setNotice("");
-            }}
+            onClick={() => show(id)}
           >
             {label}
-            {id === "feedback" && waiting > 0 && ` · ${waiting} 条待处理`}
+            {id === "feedback" && waiting > 0 && `（${waiting}）`}
           </button>
         ))}
       </nav>
@@ -110,18 +111,30 @@ export default function AdminConsole({
         role="tabpanel"
         aria-labelledby={`admin-tab-${tab}`}
       >
-        {tab === "overview" && <OverviewPanel api={api} revision={revision} />}
+        {tab === "overview" && (
+          <OverviewPanel
+            api={api}
+            revision={revision}
+            user={user}
+            onShow={show}
+          />
+        )}
         {tab === "users" && (
-          <UsersPanel {...panelProps} can={can} currentUserId={user.id} />
+          <UsersPanel
+            key={find}
+            {...panelProps}
+            can={can}
+            currentUserId={user.id}
+            find={find}
+          />
         )}
-        {tab === "feedback" && <FeedbackPanel {...panelProps} />}
-        {tab === "orders" && (
-          <OrdersPanel {...panelProps} canManage={can("orders.manage")} />
+        {tab === "feedback" && (
+          <FeedbackPanel
+            {...panelProps}
+            onUser={(account) => show("users", account)}
+          />
         )}
-        {tab === "plans" && <PlansPanel {...panelProps} />}
-        {tab === "settings" && (
-          <SettingsPanel {...panelProps} canManage={can("settings.manage")} />
-        )}
+        {tab === "money" && <MoneyPanel {...panelProps} can={can} />}
         {tab === "audit" && <AuditPanel api={api} revision={revision} />}
       </div>
       {action && (

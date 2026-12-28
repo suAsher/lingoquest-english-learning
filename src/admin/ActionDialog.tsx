@@ -19,7 +19,14 @@ export default function ActionDialog({
     ...(action.fields ?? []),
     ...(action.reason === false
       ? []
-      : [{ key: "reason", label: "操作原因", type: "textarea" as const }]),
+      : [
+          {
+            key: "reason",
+            label: "操作原因",
+            type: "textarea" as const,
+            value: action.reasonValue,
+          },
+        ]),
   ];
   const [values, setValues] = useState<Record<string, string | boolean>>(
     Object.fromEntries(

@@ -44,6 +44,7 @@ export async function createApp({
     db,
     config,
     now,
+    version: VERSION,
     audit: createAudit(db, now),
     pronunciationFetch,
     roleplayFetch,

@@ -75,7 +75,7 @@ test("the owner sees who practised, counted from uploaded records", async (t) =>
     [1, 1, 2, 2],
   );
   assert.equal(activity.days.length, 14);
-  assert.deepEqual(activity.days.at(-1), { day: today, count: 1 });
+  assert.deepEqual(activity.days.at(-1), { day: today, count: 1, joined: 4 });
   assert.equal(activity.days.at(-11).count, 1);
 
   const { items } = (await call("GET", "/api/admin/users", owner)).data;
@@ -90,6 +90,48 @@ test("the owner sees who practised, counted from uploaded records", async (t) =>
     items.find(({ username }) => username === "learner_d").learning,
     null,
   );
+  const list = async (query) =>
+    (await call("GET", `/api/admin/users?${query}`, owner)).data.items.map(
+      ({ username }) => username,
+    );
+  assert.deepEqual(await list("show=week"), ["learner_a"]);
+  assert.deepEqual(await list("show=away"), ["learner_b"]);
+  assert.deepEqual(await list("show=never"), [
+    "learner_d",
+    "learner_c",
+    "site_owner",
+  ]);
+  assert.deepEqual((await list("sort=practised")).slice(0, 2), [
+    "learner_a",
+    "learner_b",
+  ]);
+  assert.deepEqual(await list("limit=2&page=2&sort=joined"), [
+    "learner_b",
+    "learner_a",
+  ]);
+  assert.deepEqual(await list("q=learner_a"), ["learner_a"]);
+  assert.equal(
+    (await call("GET", "/api/admin/users?show=x", owner)).status,
+    400,
+  );
+  const overview = (await call("GET", "/api/admin/overview", owner)).data;
+  assert.equal(activity.joined, 4);
+  assert.match(overview.version, /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(overview.backups, { local: null, offsite: null });
+  assert.equal(overview.ai.used, 0);
+  // The log names people, and can be narrowed to the owner's own work.
+  const log = async (query) =>
+    (await call("GET", `/api/admin/audit?${query}`, owner)).data.items;
+  assert.deepEqual(await log("group=manage"), []);
+  const [first] = await log("group=account");
+  assert.equal(first.action, "auth.register");
+  assert.equal(first.actor.username, "learner_d");
+  assert.deepEqual(Object.keys(first.actor).sort(), [
+    "email",
+    "id",
+    "name",
+    "username",
+  ]);
   // One record that cannot be read leaves the page usable.
   db.prepare(
     "UPDATE cloud_progress SET progress_json='{}' WHERE user_id=?",

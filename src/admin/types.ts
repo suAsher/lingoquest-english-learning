@@ -13,12 +13,16 @@ export interface Learning {
   episodes: number;
   texts: number;
   questions: number;
+  /** Days practised in the last fourteen. */
+  recent?: string[];
   syncedAt: string;
 }
 export type AdminUser = PublicUser & {
   /** Counts from the uploaded record. Null before the first upload. */
   learning?: Learning | null;
   wechatBound?: boolean;
+  /** The device last used to sign in, to help someone back in. */
+  device?: { device: string | null; at: string } | null;
   membership?: { planName: string; expiresAt?: string | null };
 };
 export type Plan = {
@@ -69,6 +73,8 @@ export type Action = {
   method: string;
   fields?: Field[];
   reason?: boolean;
+  /** Filled in for routine work, so that the log still says why. */
+  reasonValue?: string;
   danger?: boolean;
   activation?: boolean;
   body?: Record<string, unknown>;

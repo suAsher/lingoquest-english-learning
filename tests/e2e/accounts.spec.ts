@@ -316,20 +316,35 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await keepCode(invited);
   await expect(invited.getByText("云端已同步", { exact: true })).toBeVisible();
   const invitedUser = (await api(invited, "/api/session")).data.user;
-  const card = page
-    .locator("article.admin-card")
-    .filter({ has: page.locator(".admin-email", { hasText: /^invited$/ }) });
-  await card.getByRole("button", { name: "撤销登录会话" }).click();
-  await confirmation(page, "撤销登录会话");
+  const manage = async (action: string) => {
+    await page
+      .locator(".admin-user")
+      .filter({ hasText: "Invited learner" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "用户详情" })
+      .getByRole("button", { name: action, exact: true })
+      .click();
+    await confirmation(page, action);
+  };
+  await page.getByRole("tab", { name: "用户", exact: true }).click();
+  await page
+    .locator(".admin-user")
+    .filter({ hasText: "Invited learner" })
+    .click();
+  await screenshot(page, "admin-user-details", true);
+  await page
+    .getByRole("dialog", { name: "用户详情" })
+    .getByRole("button", { name: "关闭", exact: true })
+    .click();
+  await manage("退出所有设备");
   expect((await api(invited, "/api/me/progress")).status).toBe(401);
-  await card.getByRole("button", { name: "禁用账号", exact: true }).click();
-  await confirmation(page, "禁用账号");
-  await expect(card.getByRole("button", { name: "恢复账号" })).toBeVisible();
-  await card.getByRole("button", { name: "恢复账号" }).click();
-  await confirmation(page, "恢复账号");
+  await manage("禁用账号");
+  await manage("恢复账号");
   await invitedContext.close();
 
-  await page.getByRole("tab", { name: "收款设置", exact: true }).click();
+  await page.getByRole("tab", { name: "会员与收款", exact: true }).click();
+  await page.getByRole("button", { name: "收款设置", exact: true }).click();
   await page
     .getByLabel("实际收款说明")
     .fill(
@@ -380,7 +395,7 @@ test("password-only owner activation and reauthentication, admin protections, ma
     ).status,
   ).toBe(403);
   await screenshot(learner, "membership-pending", true);
-  await page.getByRole("tab", { name: "订单", exact: true }).click();
+  await page.getByRole("button", { name: "订单", exact: true }).click();
   await page.getByRole("button", { name: "核对到账", exact: true }).click();
   const approve = page.getByRole("dialog", { name: "核对到账" });
   await approve
@@ -422,7 +437,7 @@ test("password-only owner activation and reauthentication, admin protections, ma
   await learner.getByRole("button", { name: "刷新状态" }).click();
   await expect(learner.getByText("已核款开通", { exact: true })).toBeVisible();
   await screenshot(learner, "membership-active");
-  for (const tab of ["概览", "用户", "订单", "套餐", "收款设置", "审计"]) {
+  for (const tab of ["概览", "用户", "反馈", "会员与收款", "操作记录"]) {
     await page.getByRole("tab", { name: tab, exact: true }).click();
     await screenshot(page, `admin-tab-${tab}`, true);
   }

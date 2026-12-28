@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AdminConsole from "./AdminConsole";
+import { todosOf } from "./OverviewPanel";
 
 afterEach(cleanup);
 const user = {
@@ -121,6 +122,20 @@ function setup(
 async function tab(name: string) {
   fireEvent.click(screen.getByRole("tab", { name }));
 }
+/** Orders, plans and payment settings share a tab. */
+async function money(name: string) {
+  await tab("会员与收款");
+  const group = screen.queryByRole("group", { name: "会员与收款" });
+  if (group) fireEvent.click(within(group).getByRole("button", { name }));
+}
+/** Opens the details of the one account in the list. */
+async function details() {
+  fireEvent.click(await screen.findByRole("button", { name: /^查看 小林/ }));
+  return screen.findByRole("dialog", { name: "用户详情" });
+}
+async function act(name: string) {
+  fireEvent.click(within(await details()).getByRole("button", { name }));
+}
 function field(name: string, value: string) {
   fireEvent.change(screen.getByLabelText(name), { target: { value } });
 }
@@ -161,22 +176,21 @@ describe("global administration", () => {
     expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual([
       "用户",
       "反馈",
-      "订单",
+      "会员与收款",
     ]);
     expect(screen.getByText(/· 客服$/)).toBeTruthy();
-    await screen.findByText("learner@example.com");
-    for (const name of ["学习记录", "撤销登录会话", "重置登录邀请"])
+    await details();
+    for (const name of ["学习记录", "退出所有设备", "重置登录"])
       expect(screen.getByRole("button", { name })).toBeTruthy();
     for (const name of [
       "创建邀请",
       "管理会员",
-      "修改姓名",
+      "修改昵称",
       "禁用账号",
-      "更改角色",
       "删除账号",
     ])
       expect(screen.queryByRole("button", { name })).toBeNull();
-    await tab("订单");
+    await money("订单");
     await screen.findByText("¥9.90");
     expect(screen.queryByRole("button", { name: "核对到账" })).toBeNull();
   });
@@ -186,17 +200,15 @@ describe("global administration", () => {
       "概览",
       "用户",
       "反馈",
-      "订单",
-      "收款设置",
-      "审计",
+      "会员与收款",
+      "操作记录",
     ]);
     await tab("用户");
-    await screen.findByText("learner@example.com");
+    await details();
     for (const name of ["创建邀请", "管理会员", "禁用账号"])
       expect(screen.getByRole("button", { name })).toBeTruthy();
-    for (const name of ["更改角色", "删除账号"])
-      expect(screen.queryByRole("button", { name })).toBeNull();
-    await tab("收款设置");
+    expect(screen.queryByRole("button", { name: "删除账号" })).toBeNull();
+    await money("收款设置");
     await screen.findByText("只有所有者可以修改收款设置。");
     expect(screen.queryByRole("button", { name: "保存收款设置" })).toBeNull();
   });
@@ -209,12 +221,12 @@ describe("global administration", () => {
   it("searches and paginates server users, creates a one-time invitation", async () => {
     const { api } = setup();
     await tab("用户");
-    await screen.findByText("learner@example.com");
+    await screen.findByText(/learner@example.com/);
     field("搜索账号名、昵称或邮箱", "小林");
     fireEvent.click(screen.getByRole("button", { name: "搜索" }));
     await waitFor(() =>
       expect(api).toHaveBeenCalledWith(
-        "/api/admin/users?q=%E5%B0%8F%E6%9E%97&page=1&limit=20",
+        "/api/admin/users?q=%E5%B0%8F%E6%9E%97&show=all&sort=practised&page=1&limit=20",
         expect.anything(),
       ),
     );
@@ -246,7 +258,7 @@ describe("global administration", () => {
         });
     });
     await tab("用户");
-    fireEvent.click(await screen.findByRole("button", { name: "禁用账号" }));
+    await act("禁用账号");
     field("操作原因", "确认滥用");
     fireEvent.click(screen.getByRole("button", { name: "确认禁用账号" }));
     await screen.findByRole("button", { name: "重新验证身份" });
@@ -261,7 +273,7 @@ describe("global administration", () => {
   });
   it("approves exact actual amount with an external receipt reference", async () => {
     const { api } = setup();
-    await tab("订单");
+    await money("订单");
     fireEvent.click(await screen.findByRole("button", { name: "核对到账" }));
     field("实际到账金额（元）", "9.90");
     field("收款流水号", "bank-123");
@@ -280,7 +292,7 @@ describe("global administration", () => {
   });
   it("edits plan prices and requires real payment instructions before enabling", async () => {
     const { api } = setup();
-    await tab("套餐");
+    await money("套餐");
     fireEvent.click(await screen.findByRole("button", { name: "编辑套餐" }));
     field("月费（元）", "0.29");
     field("操作原因", "价格调整");
@@ -297,7 +309,7 @@ describe("global administration", () => {
         },
       }),
     );
-    await tab("收款设置");
+    await money("收款设置");
     await screen.findByLabelText("启用人工收款");
     fireEvent.click(screen.getByLabelText("启用人工收款"));
     fireEvent.click(screen.getByRole("button", { name: "保存收款设置" }));
@@ -321,24 +333,22 @@ describe("global administration", () => {
   });
   it("shows readable audit records without secret fields", async () => {
     setup();
-    await tab("审计");
+    await tab("操作记录");
     expect(await screen.findByText("身份核验")).toBeTruthy();
     expect(screen.queryByText("hidden-secret")).toBeNull();
   });
-  it("restricts role editing to super administrators and shows uploaded progress", async () => {
+  it("shows uploaded progress", async () => {
     setup(undefined, "admin");
     await tab("用户");
-    await screen.findByText("learner@example.com");
-    expect(screen.queryByRole("button", { name: "更改角色" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "学习记录" }));
-    const dialog = await screen.findByRole("dialog");
+    await act("学习记录");
+    const dialog = await screen.findByRole("dialog", { name: "用户学习记录" });
     expect(await within(dialog).findByText("云端版本：2")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "关闭" }));
   });
   it("keeps keyboard focus inside the uploaded-record dialog and closes on Escape", async () => {
     setup();
     await tab("用户");
-    fireEvent.click(await screen.findByRole("button", { name: "学习记录" }));
+    await act("学习记录");
     const dialog = await screen.findByRole("dialog");
     const download = await within(dialog).findByRole("button", {
       name: "下载学习记录 JSON",
@@ -367,7 +377,7 @@ describe("global administration", () => {
                 version: "0.38.0",
                 client: "微信小程序 · iOS 27.0",
                 createdAt: "2026-12-27T00:00:00Z",
-                user: { id: "learner", name: "小林", account: null },
+                user: { id: "learner", name: "小林", account: "wx_abcd2345" },
               },
             ],
             total: 1,
@@ -377,11 +387,10 @@ describe("global administration", () => {
           }
         : undefined,
     );
-    fireEvent.click(
-      await screen.findByRole("tab", { name: "反馈 · 1 条待处理" }),
-    );
+    fireEvent.click(await screen.findByRole("tab", { name: "反馈（1）" }));
     expect(await screen.findByText("这句翻译不通")).toBeTruthy();
     expect(screen.getByText("微信小程序 · iOS 27.0")).toBeTruthy();
+    expect(screen.getByText("小林（wx_abcd2345）")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "处理和回复" }));
     field("状态", "done");
     fireEvent.click(screen.getByRole("button", { name: "确认处理反馈" }));
@@ -393,10 +402,10 @@ describe("global administration", () => {
     );
   });
 
-  it("grants a membership, edits a role and revokes sessions using separate confirmations", async () => {
+  it("grants a membership and revokes sessions using separate confirmations", async () => {
     const { api } = setup();
     await tab("用户");
-    fireEvent.click(await screen.findByRole("button", { name: "管理会员" }));
+    await act("管理会员");
     field("会员方案", "plus");
     field("赠送天数", "90");
     field("操作原因", "课程活动赠送");
@@ -407,16 +416,10 @@ describe("global administration", () => {
         body: { planId: "plus", days: 90, reason: "课程活动赠送" },
       }),
     );
-    fireEvent.click(await screen.findByRole("button", { name: "更改角色" }));
-    field("角色", "admin");
-    field("操作原因", "授予管理职责");
-    fireEvent.click(screen.getByRole("button", { name: "确认更改角色" }));
     await screen.findByText("操作已完成");
-    fireEvent.click(
-      await screen.findByRole("button", { name: "撤销登录会话" }),
-    );
+    await act("退出所有设备");
     field("操作原因", "设备遗失");
-    fireEvent.click(screen.getByRole("button", { name: "确认撤销登录会话" }));
+    fireEvent.click(screen.getByRole("button", { name: "确认退出所有设备" }));
     await waitFor(() =>
       expect(api).toHaveBeenCalledWith(
         "/api/admin/users/learner/revoke-sessions",
@@ -431,7 +434,7 @@ describe("global administration", () => {
         : undefined,
     );
     await tab("用户");
-    fireEvent.click(await screen.findByRole("button", { name: "恢复账号" }));
+    await act("恢复账号");
     field("操作原因", "申诉已通过");
     fireEvent.click(screen.getByRole("button", { name: "确认恢复账号" }));
     await waitFor(() =>
@@ -440,7 +443,7 @@ describe("global administration", () => {
         body: { status: "active", reason: "申诉已通过" },
       }),
     );
-    fireEvent.click(await screen.findByRole("button", { name: "删除账号" }));
+    await act("删除账号");
     expect(screen.getByText(/服务器学习记录将清除/)).toBeTruthy();
     field("操作原因", "本人要求删除");
     fireEvent.click(screen.getByRole("button", { name: "确认删除账号" }));
@@ -458,14 +461,12 @@ describe("global administration", () => {
         : undefined,
     );
     await tab("用户");
-    fireEvent.click(await screen.findByRole("button", { name: "修改姓名" }));
-    field("姓名", "新姓名");
-    field("操作原因", "更正姓名");
-    fireEvent.click(screen.getByRole("button", { name: "确认修改姓名" }));
+    await act("修改昵称");
+    field("昵称", "新昵称");
+    field("操作原因", "更正昵称");
+    fireEvent.click(screen.getByRole("button", { name: "确认修改昵称" }));
     await screen.findByText("操作已完成");
-    fireEvent.click(
-      await screen.findByRole("button", { name: "重新生成邀请" }),
-    );
+    await act("重新生成邀请");
     field("操作原因", "上次邀请过期");
     fireEvent.click(screen.getByRole("button", { name: "确认重新生成邀请" }));
     expect(await screen.findByDisplayValue("once-only-token")).toBeTruthy();
@@ -494,7 +495,7 @@ describe("global administration", () => {
           }
         : undefined,
     );
-    await tab("订单");
+    await money("订单");
     fireEvent.click(await screen.findByRole("button", { name: "拒绝核款" }));
     field("操作原因", "未查询到对应到账");
     fireEvent.click(screen.getByRole("button", { name: "确认拒绝核款" }));
@@ -533,10 +534,94 @@ describe("global administration", () => {
     fireEvent.click(await screen.findByRole("button", { name: "上一页" }));
     await waitFor(() =>
       expect(api).toHaveBeenLastCalledWith(
-        "/api/admin/users?q=&page=1&limit=20",
+        "/api/admin/users?q=&show=all&sort=practised&page=1&limit=20",
         expect.anything(),
       ),
     );
+  });
+  it("opens the account that sent a piece of feedback", async () => {
+    const { api } = setup((path) =>
+      path.startsWith("/api/admin/feedback")
+        ? {
+            items: [
+              {
+                id: "f1",
+                kind: "bug",
+                text: "点不动",
+                status: "new",
+                createdAt: user.createdAt,
+                user: { id: "learner", name: "小林", account: "wx_abcd2345" },
+              },
+            ],
+            total: 1,
+          }
+        : undefined,
+    );
+    await tab("反馈");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "查看这位用户" }),
+    );
+    await waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        "/api/admin/users?q=wx_abcd2345&show=all&sort=practised&page=1&limit=20",
+        expect.anything(),
+      ),
+    );
+  });
+  it("does not offer to reset a WeChat-only account, or to lock out the owner", async () => {
+    let person: Record<string, unknown> = {
+      ...learner,
+      passwordSet: false,
+      wechatBound: true,
+    };
+    setup((path) =>
+      path.includes("/users?") ? { items: [person], total: 1 } : undefined,
+    );
+    await tab("用户");
+    await details();
+    expect(screen.queryByRole("button", { name: "重置登录" })).toBeNull();
+    expect(screen.getByText("用微信登录，不需要密码")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    person = { ...learner, id: user.id, role: "superadmin" };
+    fireEvent.change(screen.getByLabelText("排序"), {
+      target: { value: "joined" },
+    });
+    await screen.findByText("你自己");
+    await details();
+    for (const name of ["退出所有设备", "禁用账号", "删除账号"])
+      expect(screen.queryByRole("button", { name })).toBeNull();
+  });
+  it("lists what waits for the owner and leads there", async () => {
+    setup();
+    fireEvent.click(await screen.findByRole("button", { name: "去核款" }));
+    expect(
+      await screen.findByRole("button", { name: "核对到账" }),
+    ).toBeTruthy();
+    const data = {
+      users: {},
+      orders: {},
+      revenueCents: 0,
+      activeMemberships: 0,
+      proUntil: "2027-02-28T16:00:00.000Z",
+      backups: { local: "2026-12-28T03:00:00Z", offsite: null },
+      systemHealth: {
+        checkedAt: "2026-12-28T11:58:00Z",
+        ok: true,
+        problems: "",
+      },
+    };
+    const safe = { role: "superadmin" as const, resetCodeSet: true };
+    const at = (value: string, account = safe) =>
+      todosOf(data, account, () => {}, new Date(value)).map(({ text }) => text);
+    expect(at("2026-12-28T12:00:00Z")).toEqual([]);
+    expect(
+      at("2026-12-28T12:00:00Z", { ...safe, resetCodeSet: false })[0],
+    ).toContain("找回码");
+    expect(at("2027-02-10T00:00:00Z")).toEqual([
+      expect.stringContaining("系统自检已停止"),
+      expect.stringContaining("数据备份已停止"),
+      expect.stringContaining("Pro 还有 19 天到期"),
+    ]);
   });
   it("offers no administration controls to ordinary users", async () => {
     const { api } = setup(undefined, "user");
@@ -546,12 +631,10 @@ describe("global administration", () => {
   it("offers an explicit login reset for administrator-assisted account recovery", async () => {
     const { api } = setup();
     await tab("用户");
-    fireEvent.click(
-      await screen.findByRole("button", { name: "重置登录邀请" }),
-    );
+    await act("重置登录");
     expect(screen.getByText(/原密码、双重验证和登录会话将失效/)).toBeTruthy();
     field("操作原因", "本人身份核实后协助找回");
-    fireEvent.click(screen.getByRole("button", { name: "确认重置登录邀请" }));
+    fireEvent.click(screen.getByRole("button", { name: "确认重置登录" }));
     await screen.findByDisplayValue("once-only-token");
     expect(api).toHaveBeenCalledWith("/api/admin/users/learner/activation", {
       method: "POST",
@@ -574,7 +657,7 @@ describe("global administration", () => {
           }
         : undefined,
     );
-    await tab("套餐");
+    await money("套餐");
     fireEvent.click(await screen.findByRole("button", { name: "编辑套餐" }));
     expect(screen.queryByLabelText("月费（元）")).toBeNull();
     expect(screen.queryByLabelText("上架套餐")).toBeNull();
@@ -609,9 +692,9 @@ describe("global administration", () => {
     });
     await tab("用户");
     expect(await screen.findByText("没有找到匹配的用户。")).toBeTruthy();
-    await tab("订单");
+    await money("订单");
     expect(await screen.findByText("当前没有符合条件的订单。")).toBeTruthy();
-    await tab("审计");
+    await tab("操作记录");
     expect(await screen.findByText("修改收款设置")).toBeTruthy();
     expect(screen.getByText("否")).toBeTruthy();
   });

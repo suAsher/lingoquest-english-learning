@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { ROLES as roles } from "./permissions.mjs";
 import {
   addDays,
@@ -79,6 +80,33 @@ function readHealth() {
   }
 }
 
+const modified = (path) => {
+  try {
+    return statSync(path).mtime.toISOString();
+  } catch {
+    return null;
+  }
+};
+/** When the accounts were last copied, on this server and away from it. */
+function readBackups(database) {
+  const folder = dirname(database);
+  let files = [];
+  try {
+    files = readdirSync(join(folder, "backups"));
+  } catch {
+    // No backup has run yet, or this is a test database.
+  }
+  const local = files
+    .filter((name) => /^accounts-.*\.sqlite$/.test(name))
+    .map((name) => modified(join(folder, "backups", name)))
+    .filter(Boolean)
+    .sort();
+  return {
+    local: local.at(-1) ?? null,
+    offsite: modified(join(folder, "offsite-last-ok")),
+  };
+}
+
 export function initializeAdmin(app, ctx) {
   registerUserReads(app, ctx);
   registerUserCreation(app, ctx);
@@ -89,6 +117,37 @@ export function initializeAdmin(app, ctx) {
 /** Learners' days are local days, and the site is used in China. */
 const dayOf = (date) =>
   new Date(date.getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
+
+const hasTable = (db, name) =>
+  Boolean(
+    db
+      .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?")
+      .get(name),
+  );
+/** Which accounts the list shows. `last` is the latest day of practice, or null. */
+const SHOWN = {
+  all: (user) => user.status !== "deleted",
+  week: (user, last, today) => last && last > addDays(today, -7),
+  away: (user, last, today) =>
+    user.status === "active" && last && last <= addDays(today, -7),
+  never: (user, last) => user.status === "active" && !last,
+  pending: (user) => user.status === "pending",
+  disabled: (user) => user.status === "disabled",
+  deleted: (user) => user.status === "deleted",
+};
+/** What the log is filtered by: the owner's own work, or people's sign-ins. */
+const AUDITED = {
+  manage: [
+    "user",
+    "membership",
+    "order",
+    "plan",
+    "payment",
+    "feedback",
+    "progress",
+  ],
+  account: ["auth"],
+};
 
 function registerUserReads(app, ctx) {
   const { db, auth, memberships } = ctx;
@@ -105,12 +164,20 @@ function registerUserReads(app, ctx) {
     const today = dayOf(ctx.now());
     const rows = db
       .prepare(
-        "SELECT p.progress_json AS json FROM cloud_progress p JOIN users u ON u.id=p.user_id WHERE u.status='active'",
+        "SELECT p.progress_json AS json FROM cloud_progress p JOIN users u ON u.id=p.user_id WHERE u.status='active' AND u.role!='superadmin'",
       )
       .all();
     const list = rows
       .map(({ json }) => usage(json))
       .filter((item) => item?.last);
+    // The owner's own account is for running the site, so it is not one of the learners.
+    const joined = db
+      .prepare(
+        "SELECT created_at AS at FROM users WHERE status!='deleted' AND role!='superadmin'",
+      )
+      .all()
+      .map(({ at }) => dayOf(new Date(at)));
+    const using = (key) => list.filter((item) => item[key] > 0).length;
     const since = (days) =>
       list.filter(({ last }) => last > addDays(today, -days)).length;
     return {
@@ -118,55 +185,85 @@ function registerUserReads(app, ctx) {
       today: since(1),
       week: since(7),
       month: since(30),
+      joined: joined.filter((day) => day > addDays(today, -7)).length,
+      using: {
+        words: using("words"),
+        episodes: using("episodes"),
+        texts: using("texts"),
+        questions: using("questions"),
+      },
       days: Array.from({ length: 14 }, (_, index) => {
         const day = addDays(today, index - 13);
         return {
           day,
           count: list.filter(({ recent }) => recent.includes(day)).length,
+          joined: joined.filter((item) => item === day).length,
         };
       }),
     };
   }
+  const monthly = (table, column, limit) => ({
+    used: hasTable(db, table)
+      ? (db
+          .prepare(`SELECT ${column} AS n FROM ${table} WHERE month=?`)
+          .get(ctx.now().toISOString().slice(0, 7))?.n ?? 0)
+      : 0,
+    limit: limit ?? null,
+  });
   app.get("/api/admin/users", async (req) => {
     auth.requireAdmin(req, { permission: "users.read" });
     const { page, limit, offset } = pagination(req.query);
     const query =
       req.query.q === undefined ? "" : textValue(req.query.q, "搜索", 200, 0);
+    const show = enumValue(
+      req.query.show || "all",
+      Object.keys(SHOWN),
+      "用户范围",
+    );
+    const sort = enumValue(
+      req.query.sort || "joined",
+      ["joined", "practised"],
+      "排序",
+    );
     const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
-    const where = `WHERE email LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\'`;
     const rows = db
       .prepare(
-        `SELECT * FROM users ${where} ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?`,
+        `SELECT * FROM users WHERE email LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\'
+        ORDER BY created_at DESC,rowid DESC`,
       )
-      .all(pattern, pattern, pattern, limit, offset);
+      .all(pattern, pattern, pattern);
     // Support staff need to see how someone signs in before helping them get back in.
-    const hasWechat = db
-      .prepare(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='wechat_identities'",
-      )
-      .get()
+    const hasWechat = hasTable(db, "wechat_identities")
       ? db.prepare("SELECT 1 FROM wechat_identities WHERE user_id=?")
       : null;
+    const device = db.prepare(
+      "SELECT device,COALESCE(last_seen_at,created_at) AS at FROM sessions WHERE user_id=? ORDER BY at DESC LIMIT 1",
+    );
     const saved = db.prepare(
       "SELECT progress_json AS json,updated_at AS at FROM cloud_progress WHERE user_id=?",
     );
     const learning = (id) => {
       const record = saved.get(id);
       const found = record && usage(record.json);
-      if (!found) return null;
-      const { recent: _recent, ...counts } = found;
-      return { ...counts, syncedAt: record.at };
+      return found ? { ...found, syncedAt: record.at } : null;
     };
+    const today = dayOf(ctx.now());
+    const list = rows
+      .map((user) => ({ user, learning: learning(user.id) }))
+      .filter((item) => SHOWN[show](item.user, item.learning?.last, today));
+    if (sort === "practised")
+      list.sort((a, b) =>
+        (b.learning?.last ?? "").localeCompare(a.learning?.last ?? ""),
+      );
     return ok({
-      items: rows.map((user) => ({
-        ...auth.publicUser(user),
-        membership: memberships.get(user),
-        wechatBound: Boolean(hasWechat?.get(user.id)),
-        learning: learning(user.id),
+      items: list.slice(offset, offset + limit).map((item) => ({
+        ...auth.publicUser(item.user),
+        membership: memberships.get(item.user),
+        wechatBound: Boolean(hasWechat?.get(item.user.id)),
+        device: device.get(item.user.id) ?? null,
+        learning: item.learning,
       })),
-      total: db
-        .prepare(`SELECT count(*) AS n FROM users ${where}`)
-        .get(pattern, pattern, pattern).n,
+      total: list.length,
       page,
       limit,
     });
@@ -221,37 +318,61 @@ function registerUserReads(app, ctx) {
           `SELECT COALESCE(sum(amount_cents),0) AS n FROM billing_orders WHERE status='paid'`,
         )
         .get().n,
-      // Model usage this calendar month, so the owner can watch the AI bill.
-      systemHealth: readHealth(),
-      aiTokensThisMonth: db
-        .prepare(
-          "SELECT name FROM sqlite_master WHERE type='table' AND name='roleplay_totals'",
-        )
-        .get()
-        ? (db
-            .prepare("SELECT tokens FROM roleplay_totals WHERE month=?")
-            .get(ctx.now().toISOString().slice(0, 7))?.tokens ?? 0)
+      feedbackWaiting: hasTable(db, "feedback")
+        ? db
+            .prepare("SELECT count(*) AS n FROM feedback WHERE status='new'")
+            .get().n
         : 0,
+      systemHealth: readHealth(),
+      backups: readBackups(ctx.config?.database ?? ":memory:"),
+      version: ctx.version ?? null,
+      proUntil: memberships.everyonePro(),
+      // Usage this calendar month, so the owner can watch the bill.
+      ai: monthly(
+        "roleplay_totals",
+        "tokens",
+        ctx.config?.roleplay?.monthlyTokens,
+      ),
+      speech: monthly(
+        "pronunciation_totals",
+        "seconds",
+        ctx.config?.pronunciation?.monthlySeconds,
+      ),
     });
   });
   app.get("/api/admin/audit", async (req) => {
     auth.requireAdmin(req, { permission: "audit.read" });
     const { page, limit, offset } = pagination(req.query);
+    const group = req.query.group
+      ? enumValue(req.query.group, Object.keys(AUDITED), "记录类型")
+      : null;
+    const names = group ? AUDITED[group] : [];
+    const where = names.length
+      ? `WHERE ${names.map(() => "action LIKE ?").join(" OR ")}`
+      : "";
+    const values = names.map((name) => `${name}.%`);
+    const person = db.prepare(
+      "SELECT id,name,username,CASE status WHEN 'deleted' THEN NULL ELSE email END AS email FROM users WHERE id=?",
+    );
     const rows = db
       .prepare(
-        "SELECT * FROM audit_events ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?",
+        `SELECT * FROM audit_events ${where} ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?`,
       )
-      .all(limit, offset);
+      .all(...values, limit, offset);
     return ok({
       items: rows.map((row) => ({
         id: row.id,
         actorId: row.actor_id,
         action: row.action,
         targetId: row.target_id,
+        actor: person.get(row.actor_id) ?? null,
+        target: person.get(row.target_id) ?? null,
         details: JSON.parse(row.details),
         createdAt: row.created_at,
       })),
-      total: db.prepare("SELECT count(*) AS n FROM audit_events").get().n,
+      total: db
+        .prepare(`SELECT count(*) AS n FROM audit_events ${where}`)
+        .get(...values).n,
       page,
       limit,
     });

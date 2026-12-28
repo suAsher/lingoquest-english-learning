@@ -13,7 +13,8 @@ async function fixture(t) {
     CREATE TABLE challenges(id TEXT PRIMARY KEY,user_id TEXT,code_hash TEXT);
     CREATE TABLE mail_outbox(id TEXT PRIMARY KEY,challenge_id TEXT,encrypted_payload TEXT,status TEXT);
     CREATE TABLE cloud_progress(user_id TEXT PRIMARY KEY,progress_json TEXT, updated_at TEXT DEFAULT '');
-    CREATE TABLE progress_snapshots(id TEXT PRIMARY KEY,user_id TEXT);`);
+    CREATE TABLE progress_snapshots(id TEXT PRIMARY KEY,user_id TEXT);
+    CREATE TABLE sessions(id TEXT PRIMARY KEY,user_id TEXT,created_at TEXT,last_seen_at TEXT,device TEXT);`);
   let current = new Date('2026-11-06T00:00:00Z');
   const now = () => new Date(current);
   for (const [id, role] of [['u', 'user'], ['v', 'user'], ['a', 'admin'], ['s', 'superadmin']]) {

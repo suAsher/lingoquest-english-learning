@@ -19,10 +19,13 @@ export default function FeedbackPanel({
   api,
   revision,
   open,
+  onUser,
 }: {
   api: AdminApi;
   revision: number;
   open: OpenAction;
+  /** Shows one account in the user list. */
+  onUser: (account: string) => void;
 }) {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
@@ -118,6 +121,11 @@ export default function FeedbackPanel({
                 </dl>
                 <div className="admin-actions">
                   <button onClick={() => handle(item)}>处理和回复</button>
+                  {item.user.account && (
+                    <button onClick={() => onUser(item.user.account!)}>
+                      查看这位用户
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
