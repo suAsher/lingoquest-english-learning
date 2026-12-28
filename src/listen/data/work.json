@@ -2228,7 +2228,8 @@
       },
       {
        "en": "We'll sort it out tomorrow.",
-       "zh": "我们明天会把它处理好。"
+       "zh": "我们明天会把它处理好。",
+       "take": 2
       },
       {
        "en": "Let's sort this out together.",
@@ -2864,7 +2865,8 @@
       },
       {
        "en": "Can you look after my bag for a minute?",
-       "zh": "能帮我看一会儿包吗？"
+       "zh": "能帮我看一会儿包吗？",
+       "take": 2
       },
       {
        "en": "I'll look after the kids tonight.",
@@ -3093,7 +3095,8 @@
       },
       {
        "en": "I'd like to ask for some help.",
-       "zh": "我想请人帮个忙。"
+       "zh": "我想请人帮个忙。",
+       "take": 2
       },
       {
        "en": "I want to ask for your phone number.",

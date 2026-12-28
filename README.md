@@ -4,6 +4,10 @@
 
 **接手项目**　先看[版本与待办](docs/maintenance.md#交接快照)、[四个项目技能](docs/maintenance.md#项目技能)和[本地运行与发布](#本地运行与发布)。用 `npm run check:project` 核对本机。确认 origin 指向 `suAsher/lingoquest-english-learning` 后，用 `npm run check:project -- --remote` 只读比对 Git 远端。提交、部署、微信开发版与正式版分别记录。
 
+## v0.43.2 · 旧版的声音和文字保持一致
+
+- 0.43.1 把 22 句改过的练习句录到了原地址，旧版小程序会听到和文字不同的句子。现在旧录音已恢复，新句子用新地址（剧集数据里的 `take`）。旧地址列在 `scripts/retired-listen-audio.json`，旧版停用前不要删除。
+
 ## v0.43.1 · 自动同步、句型一致、看得到使用情况
 
 - 小程序里任何作答在 3 秒内没有新动作就自动上传，不再停在“待同步”。状态分为“正在保存”“已存在手机，马上同步”和保存失败的说明。

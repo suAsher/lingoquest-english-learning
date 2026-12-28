@@ -421,7 +421,8 @@
             },
             {
               "en": "Can I borrow your umbrella for a while?",
-              "zh": "我能借你的伞用一会儿吗？"
+              "zh": "我能借你的伞用一会儿吗？",
+              "take": 2
             },
             {
               "en": "I lived in Beijing for a while.",
@@ -1492,7 +1493,8 @@
             },
             {
               "en": "I'm afraid I'll miss the last bus.",
-              "zh": "我怕会赶不上末班车。"
+              "zh": "我怕会赶不上末班车。",
+              "take": 2
             },
             {
               "en": "I'm afraid it's sold out.",
@@ -1528,7 +1530,8 @@
             },
             {
               "en": "Come over on Sunday, and we'll cook together.",
-              "zh": "周日过来吧，我们一起做饭。"
+              "zh": "周日过来吧，我们一起做饭。",
+              "take": 2
             },
             {
               "en": "Come over any time.",
@@ -1708,7 +1711,8 @@
             },
             {
               "en": "We were wondering if you'd be willing to teach the class.",
-              "zh": "我们在想，你愿不愿意来教这个班。"
+              "zh": "我们在想，你愿不愿意来教这个班。",
+              "take": 2
             },
             {
               "en": "We were wondering if the room is free on Friday.",
@@ -1977,7 +1981,8 @@
             },
             {
               "en": "That's a fair point about the cost.",
-              "zh": "关于费用，你说得有道理。"
+              "zh": "关于费用，你说得有道理。",
+              "take": 2
             },
             {
               "en": "Fair point. Let's ask her first.",
@@ -2182,7 +2187,8 @@
             },
             {
               "en": "Learning to swim was the best decision I've ever made.",
-              "zh": "学游泳是我做过的最好的决定。"
+              "zh": "学游泳是我做过的最好的决定。",
+              "take": 2
             },
             {
               "en": "It was the best decision for our family.",

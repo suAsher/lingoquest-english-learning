@@ -25,7 +25,8 @@ export interface ListenQuestion {
 export interface ListenPattern {
   en: string;
   zh: string;
-  examples: { en: string; zh: string }[];
+  /** `take` names a newer recording of a sentence that was changed after it was published. */
+  examples: { en: string; zh: string; take?: number }[];
 }
 export interface ListenEpisode {
   n: number;

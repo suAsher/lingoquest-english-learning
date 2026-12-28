@@ -208,7 +208,8 @@
       },
       {
        "en": "I'll put together a plan for next month.",
-       "zh": "我会整理出一份下个月的计划。"
+       "zh": "我会整理出一份下个月的计划。",
+       "take": 2
       },
       {
        "en": "We put together a list of questions for the client.",
@@ -836,7 +837,8 @@
       },
       {
        "en": "There's one thing I'd like you to change before the launch.",
-       "zh": "上线前有一件事我想请你改一下。"
+       "zh": "上线前有一件事我想请你改一下。",
+       "take": 2
       },
       {
        "en": "Your talk was great, but there's one thing I'd add.",
@@ -854,7 +856,8 @@
       },
       {
        "en": "If you'd told me about the problem, I could have fixed it.",
-       "zh": "你要是早点告诉我这个问题，我本可以把它修好。"
+       "zh": "你要是早点告诉我这个问题，我本可以把它修好。",
+       "take": 2
       },
       {
        "en": "If she'd called, I could have changed the plan.",
@@ -872,7 +875,8 @@
       },
       {
        "en": "Could you give me a heads-up if the plan changes?",
-       "zh": "如果计划有变，能提前跟我说一声吗？"
+       "zh": "如果计划有变，能提前跟我说一声吗？",
+       "take": 2
       },
       {
        "en": "Just a heads-up: the office is closed on Monday.",
@@ -1281,7 +1285,8 @@
       },
       {
        "en": "I'd like to walk you through the numbers.",
-       "zh": "我想带你过一遍这些数字。"
+       "zh": "我想带你过一遍这些数字。",
+       "take": 2
       },
       {
        "en": "Let me walk you through the main changes.",
@@ -1299,7 +1304,8 @@
       },
       {
        "en": "We don't have the full picture yet, but the client seems happy.",
-       "zh": "我们还不了解全部情况，但客户看起来挺满意。"
+       "zh": "我们还不了解全部情况，但客户看起来挺满意。",
+       "take": 2
       },
       {
        "en": "This report gives us the full picture of the problem.",
@@ -1963,7 +1969,8 @@
       },
       {
        "en": "Can you tell me about a time you worked with a difficult team?",
-       "zh": "能说说你和一个不好相处的团队共事的经历吗？"
+       "zh": "能说说你和一个不好相处的团队共事的经历吗？",
+       "take": 2
       },
       {
        "en": "Can you tell me about a time you changed someone's mind?",

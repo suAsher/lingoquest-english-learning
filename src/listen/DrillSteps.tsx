@@ -224,8 +224,10 @@ export function PatternStep({
     ? (review.variant ?? Number(drill.situations[1].zh === review.label))
     : Number(repeat);
   const situation = drill.situations[variant];
-  const exampleAudio = (example: number) =>
-    `p${episode.n}-${item.pattern}-${example}`;
+  const exampleAudio = (example: number) => {
+    const { take } = pattern.examples[example];
+    return `p${episode.n}-${item.pattern}-${example}${take ? `v${take}` : ""}`;
+  };
   const situationAudio = `s${episode.n}-${item.pattern}-${variant}`;
 
   useEffect(() => {

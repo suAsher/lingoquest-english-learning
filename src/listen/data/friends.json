@@ -600,7 +600,8 @@
       },
       {
        "en": "Don't be late for the film.",
-       "zh": "看电影别迟到。"
+       "zh": "看电影别迟到。",
+       "take": 2
       },
       {
        "en": "Don't worry about it.",
@@ -1465,7 +1466,8 @@
       },
       {
        "en": "Everyone makes mistakes at first. Don't worry.",
-       "zh": "一开始谁都会犯错，别担心。"
+       "zh": "一开始谁都会犯错，别担心。",
+       "take": 2
       },
       {
        "en": "Everyone starts as a beginner.",
@@ -2822,7 +2824,8 @@
       },
       {
        "en": "A year ago, I was afraid to speak English.",
-       "zh": "一年前，我还不敢开口说英语。"
+       "zh": "一年前，我还不敢开口说英语。",
+       "take": 2
       },
       {
        "en": "A week ago, I was in Paris.",

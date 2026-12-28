@@ -43,6 +43,25 @@ describe("pattern exercises", () => {
     });
     expect(off.map(({ id }) => id)).toEqual([]);
   });
+  it("keep the recording of a changed sentence for apps that still show the old one", async () => {
+    const { existsSync, readFileSync } = await import("node:fs");
+    const retired: string[] = JSON.parse(
+      readFileSync("scripts/retired-listen-audio.json", "utf8"),
+    );
+    expect(retired.length).toBeGreaterThan(20);
+    for (const key of retired) {
+      const [story, clip] = key.split("/");
+      const [, n, pattern, example] = /^p(\d+)-(\d+)-(\d+)$/.exec(clip)!;
+      const { episodes } = await loadStory(story);
+      const { take } = episodes.find((item) => item.n === Number(n))!.patterns[
+        Number(pattern)
+      ].examples[Number(example)];
+      const read = (name: string) =>
+        readFileSync(`public/media/listen/${story}/${name}.m4a`);
+      expect(existsSync(`public/media/listen/${key}.m4a`), key).toBe(true);
+      expect(read(clip).equals(read(`${clip}v${take}`)), key).toBe(false);
+    }
+  });
 });
 
 describe("listening questions", () => {

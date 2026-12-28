@@ -1762,7 +1762,8 @@
             },
             {
               "en": "Sorry, I've got too much on my plate right now.",
-              "zh": "抱歉，我现在手头的事太多了。"
+              "zh": "抱歉，我现在手头的事太多了。",
+              "take": 2
             },
             {
               "en": "There's not much on my plate today.",
@@ -2029,7 +2030,8 @@
             },
             {
               "en": "You've talked me into it again.",
-              "zh": "我又被你说服了。"
+              "zh": "我又被你说服了。",
+              "take": 2
             },
             {
               "en": "My sister talked me into it last year.",

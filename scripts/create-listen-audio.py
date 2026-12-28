@@ -22,6 +22,9 @@ from kokoro_voice import engine_for, speak
 DATA = ROOT / "src/listen/data"
 OUT = ROOT / "public/media/listen"
 RECEIPT = ROOT / "scripts/listen-audio-receipt.json"
+# A sentence that changes gets a new file ("take" in the story data). Apps already published
+# carry the old sentence in their package and keep asking for the old file.
+RETIRED = json.loads((ROOT / "scripts/retired-listen-audio.json").read_text())
 VOICES = {"Samantha", "Karen", "Moira", "Tessa", "Daniel", "Rishi"}
 RATES = {"L1": 145, "L2": 170, "L3": 185}
 
@@ -48,7 +51,8 @@ def jobs():
             n, rate = int(episode["n"]), RATES[episode["level"]]
             for pi, (pattern, drill) in enumerate(zip(episode["patterns"], extra["patterns"])):
                 for ei, example in enumerate(pattern["examples"]):
-                    yield f"{sid}/p{n}-{pi}-{ei}", example["en"], narrators[(pi + ei) % 3], rate
+                    take = f"v{example['take']}" if "take" in example else ""
+                    yield f"{sid}/p{n}-{pi}-{ei}{take}", example["en"], narrators[(pi + ei) % 3], rate
                 for si, situation in enumerate(drill["situations"]):
                     yield f"{sid}/s{n}-{pi}-{si}", situation["sample"], narrators[(pi + si + 1) % 3], rate
             for qi, item in enumerate(extra["speak"]):
@@ -85,6 +89,9 @@ def main():
     stale = [key for key, item in wanted.items()
              if receipt.get(key) != item[3] or not (OUT / (key + ".m4a")).is_file()]
     if args.check:
+        gone = [key for key in RETIRED if not (OUT / (key + ".m4a")).is_file()]
+        if gone:
+            raise SystemExit(f"Published apps still need these files: {gone[:5]}")
         if stale:
             raise SystemExit(f"{len(stale)} listening audio files are missing or stale, e.g. {stale[:5]}")
         print(f"Verified {len(wanted)} listening audio files.")
@@ -106,7 +113,7 @@ def main():
                 print(count, "of", len(stale), flush=True)
     save()
     for path in OUT.glob("*/*.m4a"):
-        if f"{path.parent.name}/{path.stem}" not in wanted:
+        if f"{path.parent.name}/{path.stem}" not in wanted and f"{path.parent.name}/{path.stem}" not in RETIRED:
             path.unlink()
     print(json.dumps({"rendered": len(stale), "files": len(wanted),
                       "seconds": round(total_seconds, 1), "bytes": total_bytes}))
