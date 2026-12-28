@@ -19,7 +19,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:pwa": "node --test scripts/build-sw.test.mjs",
-    "test:media": "node --test scripts/check-media.test.mjs scripts/export-short-media.test.mjs",
+    "test:media": "node --test scripts/retired-audio.test.mjs scripts/check-media.test.mjs scripts/export-short-media.test.mjs",
     "media:export": "node scripts/export-short-media.mjs",
     "media:generate": "node scripts/export-short-media.mjs && python3 scripts/create-short-media.py --manifest scripts/expanded-short-media-script.json --skip-existing",
     "test:practice-media": "node --test scripts/export-practice-audio.test.mjs",
