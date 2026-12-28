@@ -453,7 +453,7 @@ function ListenPages({
           );
         })}
       <p className="lq-note">
-        对话为原创内容；声音是合成配音，每个角色固定一种口音（美、英、澳、爱尔兰、南非、印度）。合成音比真人整齐，真实对话会更快、更含糊。
+        对话为原创内容；声音是合成配音，每个角色固定一种声音，以美音为主，一位角色用英音。合成音比真人整齐，真实对话会更快、更含糊。
       </p>
     </div>
   );
@@ -636,6 +636,7 @@ function EpisodeView({
           episode,
           episodeReviews(id, entry),
           find,
+          progress.vocab,
         );
         if (!active || !merges.length) return;
         void update((latest) => applyPhraseMerges(latest, id, merges));

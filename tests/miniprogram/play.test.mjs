@@ -18,7 +18,10 @@ function setup(t) {
   };
   globalThis.wx = {
     getStorageSync: (key) => storage.get(key) ?? "",
-    setStorageSync: (key, value) => storage.set(key, structuredClone(value)),
+    setStorageSync(key, value) {
+      if (key.startsWith("lq.rejected.")) throw new Error("a page recorded something that cannot be saved");
+      storage.set(key, structuredClone(value));
+    },
     removeStorageSync: (key) => storage.delete(key),
     createInnerAudioContext: () => player,
     setNavigationBarTitle() {}, pageScrollTo() {},
@@ -87,7 +90,7 @@ test("a challenge is heard at most twice, scored once, and shown on the map", as
 });
 
 test("every dialogue can be finished along every branch by building the sentences", async (t) => {
-  const { progress } = setup(t);
+  const { core, progress, storage } = setup(t);
   const talk = page("drills/talk");
   talk.onLoad();
   assert.equal(talk.data.scenes.length, 12);
@@ -106,8 +109,10 @@ test("every dialogue can be finished along every branch by building the sentence
       assert.equal(talk.data.alone, talk.data.rounds);
     }
   const { progress: saved } = await progress.load();
-  assert.deepEqual(saved.conversation.practiceDays, [progress.today()]);
-  assert.equal(saved.conversation.history.length, 0, "the dialogue itself is not stored");
+  assert.deepEqual(saved.starter, { entries: {}, days: [progress.today()] });
+  assert.deepEqual([saved.conversation.practiceDays, saved.conversation.history], [[], []], "the dialogue itself is not stored");
+  // What counts is the stored copy, read back through the same checks as on the next start.
+  assert.equal(core.growthReport(core.parseProgress(storage.get("lq.guest")), progress.today(), "week").days, 1);
 });
 
 test("a wrong order can be corrected, and looking at the sentence is not counted as built alone", (t) => {

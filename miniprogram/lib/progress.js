@@ -1,12 +1,15 @@
 require("./polyfill");
 const core = require("./core");
 const api = require("./api");
+const config = require("../config");
 
 const GUEST = "lq.guest";
 const PATH = "/api/me/progress";
 const SIGN_IN = "登录状态已变化，请重新登录原账号同步。";
 const STORAGE = "本机暂时无法保存，请勿退出。清理存储空间后重试。";
+const NEWER = "请升级小程序后同步学习记录。";
 const UPGRADE = "已保存在本机，云端版本暂不支持完整同步，请更新后重试。";
+const PATIENCE = 1500;
 let active = null;
 const isGuest = () => !api.session().token;
 
@@ -26,9 +29,25 @@ function open() {
   if (queued && !Array.isArray(queued.ops)) throw new Error("待同步记录无法读取，原记录已保留。");
   active = {
     id, token, key, ops: queued ? queued.ops : [], sent: queued && queued.sent,
-    cloud: null, listeners: new Set(), flight: null, saveError: "",
+    cloud: null, listeners: new Set(), flight: null, saveError: "", failures: 0,
   };
+  reclaim(active);
   return active;
+}
+
+const setAside = (store) => "lq.rejected." + (store.id || "guest");
+
+/** Records an earlier version could not replay get another chance after an update. */
+function reclaim(store) {
+  const kept = wx.getStorageSync(setAside(store));
+  if (!kept || !Array.isArray(kept.ops) || kept.version === config.version || store.sent) return;
+  store.ops = [...kept.ops, ...store.ops];
+  try {
+    if (store.id) persist(store);
+    wx.removeStorageSync(setAside(store));
+  } catch (error) {
+    // Both copies are still on the phone. The next start tries again.
+  }
 }
 
 function check(store) {
@@ -58,9 +77,8 @@ function apply(progress, ops) {
     if (op.t === "listen") next.listen = core.applyListenEvent(next.listen, op.event, op.now);
     else if (op.t === "check") next.listen = core.recordCheck(next.listen, op.id, op.result, op.now);
     // The dialogue itself is not stored. The day counts, as it does on the web.
-    else if (op.t === "talk") next.conversation = {
-      ...next.conversation, practiceDays: [...new Set([...next.conversation.practiceDays, op.day])].sort(),
-    };
+    // It joins the warm-ups: a day without a stored conversation is refused by every version.
+    else if (op.t === "talk") next.starter = core.addPracticeDay(next.starter, op.day);
     else if (op.t === "reader") next.reader = core.applyReaderEvent(next.reader, op.event, op.now);
     else if (op.t === "starter") next.starter = core.applyStarterEvent(next.starter, op.event);
     else if (op.t === "evidence") next.evidence = core.applyEvidence(next.evidence, op.event, op.now);
@@ -84,16 +102,49 @@ function apply(progress, ops) {
           next.vocab = state.book.includes(op.rank) ? core.toggleBook(state, op.rank, op.day) : state;
           if (next.listen) next.listen = core.removeWordReviews(next.listen, op.rank);
         }
-      } else throw new Error("请升级小程序后同步学习记录。");
+      } else throw new Error(NEWER);
     }
   }
   return next;
 }
 
+const exact = (progress) => JSON.parse(core.serializeProgress(progress));
+
+/** The record after these actions. Any that cannot be replayed are left out and named. */
+function replay(base, ops) {
+  try {
+    return { progress: exact(apply(base, ops)), bad: [] };
+  } catch (error) {
+    if (error.message === NEWER) throw error;
+  }
+  let progress = base;
+  const bad = [];
+  for (const op of ops)
+    try {
+      progress = exact(apply(progress, [op]));
+    } catch (error) {
+      bad.push(op);
+    }
+  // Nothing fits when the record itself is the problem, and then nothing may be put aside.
+  if (bad.length === ops.length) exact(base);
+  return { progress, bad };
+}
+
+/** One damaged action must not hold back everything after it. It stays on the phone. */
+function discard(store, bad) {
+  if (!bad.length) return;
+  const kept = wx.getStorageSync(setAside(store));
+  const ops = [...((kept && kept.ops) || []), ...bad].slice(-200);
+  wx.setStorageSync(setAside(store), { version: config.version, ops });
+  store.ops = store.ops.filter((op) => !bad.includes(op));
+}
+
 function persist(store) {
   try {
     if (!store.id) {
-      wx.setStorageSync(GUEST, core.serializeProgress(apply(readGuest(), store.ops)));
+      const { progress, bad } = replay(readGuest(), store.ops);
+      discard(store, bad);
+      wx.setStorageSync(GUEST, JSON.stringify(progress));
       store.ops = [];
     } else if (store.ops.length) {
       wx.setStorageSync(store.key, { ops: store.ops, sent: store.sent || null });
@@ -160,7 +211,7 @@ function fingerprint(progress, ops) {
   for (const op of ops) {
     if (op.t === "listen") changed[op.event.id] = progress.listen && progress.listen.episodes[op.event.id];
     else if (op.t === "check") changed["check." + op.id] = progress.listen && progress.listen.checks && progress.listen.checks[op.id];
-    else if (op.t === "talk") changed.talk = progress.conversation.practiceDays;
+    else if (op.t === "talk") changed.talk = progress.starter && progress.starter.days;
     else if (op.t === "reader") changed["reader." + op.event.id] = progress.reader && progress.reader.passages[op.event.id];
     else if (op.t === "starter") changed.starter = progress.starter;
     else if (op.t === "book") changed["book." + op.rank] = "as" in op && progress.vocab
@@ -198,7 +249,13 @@ async function drain(store) {
       // Preserve a request's exact batch on retry. Answers appended during flight are separate.
       const repeat = sent && sent.id && sent.revision === current.revision;
       const ops = store.ops.slice(0, repeat ? sent.count : store.ops.length);
-      const progress = JSON.parse(core.serializeProgress(apply(current.progress, ops)));
+      const { progress, bad } = replay(current.progress, ops);
+      if (bad.length) {
+        discard(store, bad);
+        store.sent = null;
+        persist(store);
+        continue;
+      }
       const requestId = repeat ? sent.id : api.uuid();
       store.sent = { id: requestId, revision: current.revision, count: ops.length, fingerprint: fingerprint(progress, ops) };
       persist(store);
@@ -238,6 +295,7 @@ function retry(store) {
       while (store.ops.length) await drain(store);
       check(store);
       store.saveError = "";
+      store.failures = 0;
     } catch (error) {
       store.saveError = error.status === 401 || error.code === "ACCOUNT_CHANGED" || error.message === SIGN_IN
         ? SIGN_IN
@@ -247,11 +305,21 @@ function retry(store) {
         : "已保存在本机，尚未同步。联网后会自动重试。";
     }
     store.flight = null;
+    if (/尚未同步/.test(store.saveError)) later(store);
     notify(store);
     return !store.saveError;
   });
   notify(store);
   return store.flight;
+}
+
+/** Tries again by itself while the app is open: after 15 s, 30 s, 1 min, then every 2 min. */
+function later(store) {
+  clearTimeout(store.timer);
+  store.timer = setTimeout(() => active === store && retry(store), Math.min(120, 15 * 2 ** store.failures) * 1000);
+  // Lets the tests end. WeChat returns a number here.
+  if (store.timer.unref) store.timer.unref();
+  store.failures += 1;
 }
 
 // WeChat may signal a reconnection before the old request reports its timeout.
@@ -263,9 +331,13 @@ function reconnect() {
 
 async function load(force = false, store = open()) {
   check(store);
-  const visible = () => store.ops.filter((op) => op.t !== "listen" || op.event.type !== "done");
-  if (!store.id) return { revision: 0, progress: apply(readGuest(), visible()), guest: true };
-  if (store.ops.length) await retry(store);
+  if (!store.id) return { revision: 0, progress: shown(readGuest(), store.ops), guest: true };
+  if (store.ops.length) {
+    // Studying goes on from what is on the phone when the connection is slow.
+    const sending = retry(store);
+    const known = store.cloud || wx.getStorageSync("lq.study." + store.id);
+    await (known ? Promise.race([sending, new Promise((resolve) => setTimeout(resolve, PATIENCE))]) : sending);
+  }
   else if (!store.cloud || force) {
     try {
       await fetchCloud(store);
@@ -277,8 +349,16 @@ async function load(force = false, store = open()) {
   const fallback = !store.cloud && wx.getStorageSync("lq.study." + store.id);
   if (!store.cloud && !fallback) throw new Error("请联网加载学习记录，待同步记录已保留。");
   const base = store.cloud ? store.cloud.progress : { ...core.createInitialProgress(), ...JSON.parse(fallback) };
-  // A pending finish must not mark the episode complete on Today or unlock the next one.
-  return { revision: store.cloud ? store.cloud.revision : 0, progress: apply(base, visible()) };
+  // What is saved on the phone counts everywhere at once, uploaded or not.
+  return { revision: store.cloud ? store.cloud.revision : 0, progress: shown(base, store.ops) };
+}
+
+function shown(base, ops) {
+  try {
+    return apply(base, ops);
+  } catch (error) {
+    return replay(base, ops).progress;
+  }
 }
 
 const studied = (record) =>
@@ -304,6 +384,9 @@ async function adoptGuest() {
   return "adopted";
 }
 
-const reset = () => { active = null; };
+const reset = () => {
+  if (active) clearTimeout(active.timer);
+  active = null;
+};
 
 module.exports = { open, watch, load, record, retry, reconnect, reset, adoptGuest, isGuest, today: () => core.localDate() };

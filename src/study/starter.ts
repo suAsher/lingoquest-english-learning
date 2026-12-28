@@ -146,6 +146,15 @@ export function parseStarterState(value: unknown): StarterState {
   return { entries, days: parseActivityDays(raw.days) };
 }
 
+/** A practice day without a scene of its own, such as a finished dialogue. */
+export const addPracticeDay = (
+  state: StarterState | undefined,
+  day: string,
+): StarterState => ({
+  entries: state?.entries ?? {},
+  days: addActivityDay(state?.days ?? [], day),
+});
+
 export function applyStarterEvent(
   state: StarterState | undefined,
   event: StarterEvent,

@@ -63,6 +63,7 @@ function fixture(t) {
     showToast({ title }) { state.toast.push(title); },
     navigateTo({ url }) { state.routes.push(url); },
     navigateBack() { state.back++; },
+    pageScrollTo() {},
     onNetworkStatusChange(cb) { state.network = cb; },
     request({ url, method, data, header, success, fail }) {
       const path = new URL(url).pathname;
@@ -334,7 +335,7 @@ test("interruption, hiding, playing a single line and delayed callbacks cannot f
   ep.onUnload();
 });
 
-test("listening rejects empty or partial answers and playback errors, and resumes an unacknowledged finish", async (t) => {
+test("listening rejects empty or partial answers and playback errors, and an offline finish counts at once and uploads later", async (t) => {
   const { progress, state, remote } = fixture(t);
   const ep = page("episode");
   await ep.onLoad({ id });
@@ -359,7 +360,9 @@ test("listening rejects empty or partial answers and playback errors, and resume
   assert.equal(ep.data.pending, true);
   assert.match(ep.data.saveError, /尚未同步/);
   assert.equal(remote().progress.listen.episodes[id].done, null);
-  assert.equal((await progress.load()).progress.listen.episodes[id].done, null);
+  assert.equal((await progress.load()).progress.listen.episodes[id].done, progress.today(), "every page sees it as done");
+  assert.equal(ep.data.step, "summary");
+  assert.equal(ep.data.action, "", "the extra practice is open");
   assert.deepEqual(state.toast, []);
   assert.equal(state.back, 0);
   ep.onUnload();
@@ -367,11 +370,13 @@ test("listening rejects empty or partial answers and playback errors, and resume
   const next = page("episode");
   await next.onLoad({ id });
   assert.equal(next.data.step, "study");
-  assert.equal(next.data.action, "done");
+  assert.equal(next.data.completed, true);
+  assert.equal(next.data.action, "");
   state.offline = false;
-  state.network({ isConnected: true });
-  await Promise.all([next.finish(), next.finish()]);
+  await Promise.all([next.retry(), next.retry()]);
   assert.deepEqual(state.toast, []);
+  next.setData({ step: "summary" });
+  await next.refreshReport();
   assert.equal(remote().progress.listen.episodes[id].done, progress.today());
   assert.equal(next.data.step, "summary");
   assert.deepEqual(next.data.report.stats, ["首次答对 2/2"]);
@@ -629,4 +634,119 @@ test("dictation, all nine pattern tasks, independent answers and retell share re
   assert.equal(saved().done, null);
   retry.onUnload();
   ep.onUnload();
+});
+
+// 0.39.0 and 0.40.0 stored a finished dialogue in a way that no saved record may have. Every
+// later answer then stayed on the phone, and the pages that waited for the upload locked up.
+test("a finished dialogue is uploaded, and later answers with it", async (t) => {
+  const { progress, remote, core, storage } = fixture(t);
+  const talk = page("drills/talk");
+  talk.onLoad({ id: "cafe" });
+  for (let guard = 0; guard < 10 && !talk.data.over; guard++) {
+    talk.choose(event({ id: talk.data.turn.choices[0].id }));
+    talk.show();
+    talk.next();
+  }
+  assert.equal(await progress.retry(), true);
+  assert.deepEqual(remote().progress.starter.days, [progress.today()]);
+  assert.equal(core.growthReport(remote().progress, progress.today(), "week").days, 1, "the day counts");
+  assert.equal(storage.has("lq.pending.a"), false);
+});
+
+test("a queue blocked by 0.40.0 is uploaded in full after the update", async (t) => {
+  const { progress, remote, storage } = fixture(t);
+  const now = "2026-12-28T07:20:20.000Z";
+  storage.set("lq.pending.a", { sent: null, ops: [
+    { t: "intro", rank: 1, day: "2026-12-28", now },
+    { t: "talk", day: "2026-12-28", now },
+    { t: "answer", rank: 1, correct: true, day: "2026-12-28", now },
+    { t: "evidence", event: { type: "answer", id: "career-3", slot: "p1", ok: true }, now },
+  ] });
+  await progress.load();
+  assert.deepEqual(remote().progress.starter.days, ["2026-12-28"]);
+  assert.equal(remote().progress.evidence.items["career-3"].p1.first.ok, true);
+  assert.ok(remote().progress.vocab.cards[1]);
+  assert.equal(storage.has("lq.pending.a"), false);
+});
+
+test("one action that cannot be replayed is put aside and holds nothing back", async (t) => {
+  const { api, progress, remote, storage } = fixture(t);
+  const day = progress.today();
+  const broken = { t: "listen", event: { id, type: "review", kind: "word", index: 0, label: "", due: day } };
+  const store = progress.open();
+  assert.equal(progress.record(store, [{ t: "intro", rank: 1, day }, broken, { t: "intro", rank: 2, day }]), true);
+  assert.equal(Object.keys((await progress.load()).progress.vocab.cards).length, 2);
+  assert.equal(store.saveError, "");
+  assert.deepEqual(Object.keys(remote().progress.vocab.cards), ["1", "2"]);
+  const kept = storage.get("lq.rejected.a");
+  assert.equal(kept.ops.length, 1);
+  assert.equal(kept.ops[0].event.index, 0);
+  // An update tries it once more. It is still wrong, so it goes back to where it was.
+  storage.set("lq.rejected.a", { ...kept, version: "0.0.1" });
+  progress.reset();
+  await progress.load();
+  assert.equal(progress.open().saveError, "");
+  assert.equal(storage.get("lq.rejected.a").ops.length, 1);
+  // The same for someone without an account, whose record is only on this phone.
+  api.clearSession();
+  assert.equal(progress.record(progress.open(), [broken, { t: "intro", rank: 3, day }]), true);
+  assert.deepEqual(Object.keys(JSON.parse(storage.get("lq.guest")).vocab.cards), ["3"]);
+});
+
+test("a failed upload is tried again without a tap, and pages do not wait for it", async (t) => {
+  const { progress, state, remote } = fixture(t);
+  await progress.load();
+  const day = progress.today();
+  state.offline = true;
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  progress.record(progress.open(), [{ t: "intro", rank: 1, day }]);
+  assert.equal(await progress.retry(), false);
+  assert.ok((await progress.load()).progress.vocab.cards[1]);
+  state.offline = false;
+  t.mock.timers.tick(60_000);
+  await progress.open().flight;
+  assert.equal(progress.open().saveError, "");
+  assert.ok(remote().progress.vocab.cards[1]);
+});
+
+test("the short practice can be finished, again and again, while the upload is failing", async (t) => {
+  const { progress, state, storage } = fixture(t);
+  await progress.load();
+  state.offline = true;
+  progress.record(progress.open(), [{ t: "listen", event: { id, type: "open" } }]);
+  await progress.retry();
+  const short = page("drills/short");
+  await short.onLoad();
+  for (const self of [false, true]) {
+    assert.match(short.data.saveError, /尚未同步/);
+    short.pick(event({ id: short.data.choice.answer }));
+    short.input(input(self ? "This is a completely different sentence about my long day." : short.card.reference));
+    short.submit();
+    assert.ok(short.data.result, "the check answers at once");
+    short.finish(event({ ok: "1" }));
+    assert.equal(short.data.step, 3);
+    assert.equal(JSON.parse(storage.get("lq.short.a")).step, 3, "Today shows it as finished");
+    await short.more();
+  }
+  short.onUnload();
+});
+
+test("a word saved with its common meaning gets the one of its sentence in the book and in the review", async (t) => {
+  const { core, progress, remote } = fixture(t);
+  const day = progress.today();
+  const career = json("listen/data/career.json").episodes[2];
+  const line = career.lines.findIndex(({ en }) => en.includes("ten work for me"));
+  const rank = json("vocab/data/words.json").findIndex(([word]) => word === "work") + 1;
+  progress.record(progress.open(), [
+    { t: "book", rank, value: true, as: null },
+    { t: "listen", event: { id: "career-3", type: "review", kind: "word", index: rank, label: "work", line, due: core.addDays(day, 1) } },
+  ]);
+  const v = page("vocab");
+  await v.start();
+  v.openBook();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  await v.flush();
+  assert.deepEqual(v.data.bookRows.map(({ word, zh, common }) => [word, zh, common]), [["work", "合适；方便", false]]);
+  assert.deepEqual(core.savedMeanings(remote().progress.vocab, rank), [{ term: "work", zh: "合适；方便" }]);
+  v.onUnload();
 });

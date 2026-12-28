@@ -54,7 +54,7 @@
       <view wx:if="{{!bookCount}}" class="note">还没有收藏的词。</view>
       <view class="row correction" wx:for="{{bookRows}}" wx:key="key">
         <view class="book-word" data-rank="{{item.rank}}" bindtap="playMiss">
-          <view>{{item.base ? '' : '▶ '}}{{item.word}} · {{item.zh}}</view>
+          <view>{{item.base ? '' : '▶ '}}{{item.word}} · {{item.zh}}{{item.common ? '（常见义，请对照原句）' : ''}}</view>
           <view wx:if="{{item.base}}" class="muted">▶ 单词 {{item.base}}</view>
           <view wx:if="{{item.reminder}}" class="muted">{{item.reminder}}</view>
         </view>

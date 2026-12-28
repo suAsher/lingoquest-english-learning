@@ -12,7 +12,10 @@ async function setup(t, build) {
   const urls = [];
   globalThis.wx = {
     getStorageSync: (key) => structuredClone(storage.get(key) ?? ""),
-    setStorageSync: (key, value) => storage.set(key, structuredClone(value)),
+    setStorageSync(key, value) {
+      if (key.startsWith("lq.rejected.")) throw new Error("a page recorded something that cannot be saved");
+      storage.set(key, structuredClone(value));
+    },
     removeStorageSync: (key) => storage.delete(key),
     createInnerAudioContext: () => ({ play() {}, stop() {}, offEnded() {}, offError() {}, onEnded() {}, onError() {} }),
     setNavigationBarTitle() {}, pageScrollTo() {}, showToast() {}, navigateBack() {},

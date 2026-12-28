@@ -96,6 +96,14 @@ describe("meanings in a dialogue line", () => {
       ),
     ).toBeNull();
   });
+  it("gives everyday words the meaning they have in the line", () => {
+    expect(tap("Tuesdays at ten work for me", "work").meaning?.zh).toBe(
+      "合适；方便",
+    );
+    expect(tap("take these pills", "take").meaning?.zh).toContain("服用");
+    expect(tap("I'll take three boxes", "take").meaning?.zh).toBe("买；要");
+    expect(tap("Right, who's taking", "Right").meaning?.zh).not.toContain("右");
+  });
   it("has no use that the published dialogues never say", () => {
     expect(unusedSenses(lines)).toEqual([]);
   });
@@ -166,6 +174,53 @@ describe("entries saved word by word before 0.30", () => {
       null,
       { term: "hold up", zh: "拖延，耽误" },
     ]);
+  });
+  it("replace a single word's common meaning once its use here is described", () => {
+    const id = "career-3";
+    const episode = stories.find((story) => story.id === "career")!.episodes[2];
+    const line = episode.lines.findIndex(({ en }) =>
+      en.includes("ten work for me"),
+    );
+    const { rank } = find("work")!;
+    const task = {
+      type: "review" as const,
+      kind: "word" as const,
+      id,
+      index: rank,
+      label: "work",
+      line,
+      due: "2026-12-29",
+    };
+    const before = {
+      vocab: saveToBook(createVocabState(), rank),
+      listen: applyListenEvent(undefined, task),
+    };
+    const run = (record: typeof before) =>
+      applyPhraseMerges(
+        record,
+        id,
+        phraseMerges(
+          id,
+          episode,
+          episodeReviews(id, record.listen.episodes[id]),
+          find,
+          record.vocab,
+        ),
+      );
+    const after = run(before);
+    expect(savedMeanings(after.vocab, rank)).toEqual([
+      { term: "work", zh: "合适；方便" },
+    ]);
+    expect(episodeReviews(id, after.listen.episodes[id])).toEqual([
+      { kind: "word", id, index: rank, label: "work", line, due: "2026-12-29" },
+    ]);
+    expect(run(after)).toEqual(after);
+    // Chosen as the plain word, it stays the plain word.
+    const plain = {
+      ...before,
+      listen: applyListenEvent(undefined, { ...task, plain: true }),
+    };
+    expect(run(plain)).toEqual(plain);
   });
   it("can still be read by 0.30, which sees the first task", () => {
     const listen = applyListenEvent(

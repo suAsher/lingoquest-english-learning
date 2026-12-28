@@ -69,6 +69,7 @@
         <button wx:if="{{!meaning}}" class="btn" disabled="{{!plays}}" bindtap="showMeaning">对照释义</button>
         <block wx:else>
           <view class="notice">{{meaning}}</view>
+          <view wx:if="{{common}}" class="note">这是常见义，请结合本句：</view>
           <view wx:if="{{wordLine}}">{{wordLine.en}}</view>
           <view wx:if="{{wordLine}}" class="muted">{{wordLine.zh}}</view>
           <button class="btn" disabled="{{action}}" bindtap="finishReview">想起来了</button>

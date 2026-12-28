@@ -35,7 +35,10 @@ async function setup(t) {
   globalThis.wx = {
     plays: 0,
     getStorageSync: (key) => structuredClone(cache.get(key) ?? ""),
-    setStorageSync: (key, value) => cache.set(key, structuredClone(value)),
+    setStorageSync(key, value) {
+      if (key.startsWith("lq.rejected.")) throw new Error("a page recorded something that cannot be saved");
+      cache.set(key, structuredClone(value));
+    },
     removeStorageSync: (key) => cache.delete(key),
     createInnerAudioContext: () => audio,
     switchTab: ({ url }) => navigations.push(url),

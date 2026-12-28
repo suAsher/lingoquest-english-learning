@@ -21,7 +21,10 @@ function fakeWx(app) {
   const wx = {
     getStorageSync: (key) =>
       storage.has(key) ? structuredClone(storage.get(key)) : "",
-    setStorageSync: (key, value) => storage.set(key, structuredClone(value)),
+    setStorageSync(key, value) {
+      if (key.startsWith("lq.rejected.")) throw new Error("a page recorded something that cannot be saved");
+      storage.set(key, structuredClone(value));
+    },
     removeStorageSync: (key) => storage.delete(key),
     request({ url, method = "GET", data, header, success, fail }) {
       const path = url.slice(config.apiBase.length);

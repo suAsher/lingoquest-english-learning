@@ -16,7 +16,10 @@ function setup(t) {
   const storage = new Map();
   globalThis.wx = {
     getStorageSync: (key) => storage.get(key) ?? "",
-    setStorageSync: (key, value) => storage.set(key, structuredClone(value)),
+    setStorageSync(key, value) {
+      if (key.startsWith("lq.rejected.")) throw new Error("a page recorded something that cannot be saved");
+      storage.set(key, structuredClone(value));
+    },
     removeStorageSync: (key) => storage.delete(key),
   };
   let definition;

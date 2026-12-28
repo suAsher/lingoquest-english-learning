@@ -3,6 +3,7 @@ import { BookA, Search, Star, Volume2 } from "lucide-react";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
 import { removeSaved } from "../listen/senses";
+import { settleMeanings } from "../listen/settle";
 import { playWord, stopVocabAudio } from "./audio";
 import {
   CORE_SIZE,
@@ -125,6 +126,14 @@ export default function VocabStudio({
     },
     [update, notify],
   );
+
+  /** Entries saved before their meaning in the episode was known get it when the book opens. */
+  const settleBook = () =>
+    void settleMeanings(progress)
+      .then((apply) => apply && update(apply))
+      .catch(() => {
+        // Offline they keep the common meaning until the next visit.
+      });
 
   /** A star is about the plain word. Rows of the word book name their own meaning. */
   const onStar = (rank: number, as?: SavedAs | null) => {
@@ -543,12 +552,13 @@ export default function VocabStudio({
         notify={notify}
         support={support}
         onStar={onStar}
+        onBook={settleBook}
       />
 
       <p className="script-note">
         词表：New General Service List 1.2 与 New Academic Word List
         1.2（Browne, Culligan &amp; Phillips），CC BY-SA
-        4.0。释义、音标和例句为本应用编写；示范音为合成配音，口音在美式、英式、澳式之间轮换。
+        4.0。释义、音标和例句为本应用编写；示范音为合成配音，美式发音。
       </p>
     </div>
   );
@@ -560,12 +570,14 @@ function WordBrowser({
   notify,
   support,
   onStar,
+  onBook,
 }: {
   words: VocabWord[];
   state: VocabState;
   notify: (message: string) => void;
   support: Support;
   onStar: (rank: number, as?: SavedAs | null) => void;
+  onBook: () => void;
 }) {
   const [filter, setFilter] = useState<string>("L0");
   const [query, setQuery] = useState("");
@@ -614,6 +626,7 @@ function WordBrowser({
               onClick={() => {
                 setQuery("");
                 setFilter(id);
+                if (id === "book") onBook();
               }}
             >
               {label}

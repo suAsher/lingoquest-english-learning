@@ -170,6 +170,9 @@ export function WordReview({
             <small lang="zh">{line?.zh ?? word?.exampleZh}</small>
           </p>
           <p>{meaning?.zh ?? word?.zh}</p>
+          {!meaning && !review.plain && line && (
+            <p className="lq-note">这是常见义，请结合上面这句理解。</p>
+          )}
           <div className="lq-actions">
             <button
               type="button"

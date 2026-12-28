@@ -684,11 +684,42 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   await openTab("me");
   assert.equal((await data()).user.username, account);
 
+  // Finishing a dialogue once blocked every later upload. The server must have it, and what follows.
+  const cloud = () => {
+    const [row] = session.server.db
+      .prepare("SELECT progress_json AS json FROM cloud_progress")
+      .all();
+    return row ? JSON.parse(row.json) : null;
+  };
+  await session.mini.navigateTo("/pages/drills/talk?id=directions");
+  for (let turn = 0; turn < 12 && !(await data()).over; turn += 1) {
+    const { turn: now, log } = await data();
+    await tap(".option", now.choices[0].label);
+    await tap("button", "看看怎么说");
+    await has("right", true);
+    await tap("button", "继续");
+    await until(async () => {
+      const next = await data();
+      return next.over || next.log.length > log.length + 1;
+    }, "对话没有往下走");
+  }
+  await has("over", true);
+  await until(
+    () => cloud()?.starter?.days.length,
+    "完成对话后没有同步到服务器",
+  );
+  await session.mini.navigateTo("/pages/episode/index?id=city-1");
+  await onPage("episode");
+  await tap(".tools .toggle", "收藏本集");
+  await until(
+    () => cloud().listen?.episodes["city-1"]?.favorite,
+    "对话之后的记录没有同步到服务器",
+  );
+  await noError();
+
   // Report a question without leaving it. DevTools cannot type into WeChat's own dialog,
   // so its answer is supplied here; the last test opens a real dialog.
-  await session.mini.navigateTo(
-    `/pages/reader/index?id=${session.reader}`,
-  );
+  await session.mini.navigateTo(`/pages/reader/index?id=${session.reader}`);
   await onPage("reader");
   if ((await data()).step !== "questions") await tap("button", "再读原文");
   if ((await data()).step !== "questions") await tap("button", "查看理解题");
@@ -714,7 +745,10 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   const [box] = await (await current()).$$("textarea");
   await box.input("想要夜间模式，晚上看着不刺眼。");
   await tap("button", "提交");
-  await until(async () => (await data()).items?.length === 2, "没有列出两条反馈");
+  await until(
+    async () => (await data()).items?.length === 2,
+    "没有列出两条反馈",
+  );
   await noError();
   db.prepare(
     "UPDATE feedback SET status='done',reply='谢谢，已改好，更新后就能看到。',unread=1 WHERE kind='content'",
@@ -724,7 +758,10 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   await shot("me-feedback");
   await tap(".replied", "有新回复");
   await onPage("feedback");
-  await until(async () => (await data()).items?.some((item) => item.reply), "没有显示回复");
+  await until(
+    async () => (await data()).items?.some((item) => item.reply),
+    "没有显示回复",
+  );
   await shot("feedback");
 
   await openTab("me");

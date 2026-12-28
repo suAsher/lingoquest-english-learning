@@ -4,7 +4,6 @@ const progress = require("../../lib/progress");
 const study = require("../../lib/study-page");
 const kept = require("../../lib/kept");
 const short = require("../../lib/short");
-const note = require("../../lib/evidence");
 const { nextListenId } = require("../../lib/listen-action");
 const { feedback } = require("./tasks");
 const extraFor = require("./lesson-extras");
@@ -91,10 +90,14 @@ Page({
   },
   /** The same question as in the pattern drills, so it is recorded in the same place. */
   answered(ok, more = {}) {
-    this.record.evidence = note(this.store, this.record.evidence, [{
-      type: "answer", id: this.set.id, slot: core.evidenceSlot("pattern", core.patternIndex(this.set.pattern)), ok, ...more,
-    }]);
-    if (this.data.saveError && !this.store.dirty) return false;
+    const now = new Date().toISOString();
+    const event = { type: "answer", id: this.set.id, slot: core.evidenceSlot("pattern", core.patternIndex(this.set.pattern)), ok, ...more };
+    // Only a changed account refuses the answer. Waiting for the upload is not a reason to stop.
+    if (!progress.record(this.store, [{ t: "evidence", event, now }]) && !this.store.dirty) {
+      this.setData({ error: this.store.saveError });
+      return false;
+    }
+    this.record.evidence = core.applyEvidence(this.record.evidence, event, now);
     progress.retry(this.store);
     return true;
   },

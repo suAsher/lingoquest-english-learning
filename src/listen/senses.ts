@@ -4,8 +4,14 @@
  * door" is not about the left side. The course glossary comes first, then the uses below.
  */
 import { normalizeWord, tokenize } from "../reader/text";
-import { removeFromBook, savedMeanings, saveToBook } from "../vocab/engine";
+import {
+  isSavedAs,
+  removeFromBook,
+  savedMeanings,
+  saveToBook,
+} from "../vocab/engine";
 import type { SavedAs, VocabState } from "../vocab/types";
+import lineUses from "./line-uses.json" with { type: "json" };
 import { phraseTokens, type PhraseEntry } from "./phrases";
 import { applyListenEvent, episodeReviews, removeWordReviews } from "./state";
 import type { ListenEpisode, ListenReview, ListenState } from "./types";
@@ -26,7 +32,7 @@ interface Use {
   in?: string;
 }
 
-const uses: Use[] = [
+const special: Use[] = [
   // Forms that the word list files under a different word.
   { say: "willing", zh: "愿意的", base: null },
   { say: "provided we", on: "provided", zh: "只要；前提是" },
@@ -171,7 +177,11 @@ const uses: Use[] = [
   },
   { say: "turn down", zh: "调小；调低" },
   { say: "set up a call", on: "set up", zh: "安排" },
+  { say: "work for me", on: "work", zh: "合适；方便" },
 ];
+
+/** The rest was collected by reading every line of all series against the word list. */
+const uses: Use[] = [...special, ...(lineUses as Use[])];
 
 const wordsOf = (text: string) =>
   tokenize(text).map((token) => normalizeWord(token.text));
@@ -297,14 +307,16 @@ export interface PhraseMerge {
 }
 
 /**
- * Before 0.30 each word of a phrase was saved on its own. Finds the entries of an episode whose
- * line shows which phrase was meant. Words chosen on purpose and unclear ones are left alone.
+ * Before 0.30 each word of a phrase was saved on its own, and a word whose meaning here was not
+ * yet described kept the common one. Finds the entries of an episode whose line shows what was
+ * meant. Words chosen on purpose and unclear ones are left alone.
  */
 export function phraseMerges(
   id: string,
   episode: Pick<ListenEpisode, "lines" | "glossary">,
   reviews: readonly ListenReview[],
   find: (word: string) => SavedWord | null,
+  vocab?: VocabState,
 ): PhraseMerge[] {
   return reviews.flatMap((review) => {
     const { kind, index, label, line, plain } = review;
@@ -312,10 +324,16 @@ export function phraseMerges(
     if (kind !== "word" || plain || line === undefined || !text) return [];
     const meanings = lineMeanings(id, text, episode.glossary);
     const meaning = savedMeaning(text, meanings, review, find);
-    if (!meaning || meaning.term === label || !/\s/.test(meaning.term))
-      return [];
+    if (!meaning) return [];
     const at = [...meanings].find(([, item]) => item === meaning)![0];
     const word = savedWord(text, meanings, at, find);
+    // A single word is only looked at again when the book still has just its common meaning.
+    const settled = /\s/.test(meaning.term)
+      ? meaning.term === label
+      : !word ||
+        !isSavedAs(vocab, index) ||
+        isSavedAs(vocab, word.rank, meaning);
+    if (settled) return [];
     return word
       ? [
           {
@@ -375,6 +393,17 @@ export function applyPhraseMerges<
       merge.from,
       (item) => item.label === old.label && !item.plain,
     );
+    // The word stays when something else still needs it.
+    const needed =
+      latest.vocab.bookDue?.[merge.from] !== undefined ||
+      Object.entries(listen?.episodes ?? {}).some(([key, entry]) =>
+        episodeReviews(key, entry).some(
+          (item) =>
+            item.kind === "word" &&
+            item.index === merge.from &&
+            item.label === merge.label,
+        ),
+      );
     listen = applyListenEvent(
       listen,
       {
@@ -388,17 +417,6 @@ export function applyPhraseMerges<
       },
       now,
     );
-    // The word stays when something else still needs it.
-    const needed =
-      latest.vocab.bookDue?.[merge.from] !== undefined ||
-      Object.entries(listen.episodes).some(([key, entry]) =>
-        episodeReviews(key, entry).some(
-          (item) =>
-            item.kind === "word" &&
-            item.index === merge.from &&
-            item.label === merge.label,
-        ),
-      );
     const vocab = saveToBook(
       needed ? latest.vocab : removeFromBook(latest.vocab, merge.from),
       merge.to,

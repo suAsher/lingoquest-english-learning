@@ -7,6 +7,7 @@ const core = require("../../lib/core");
 const { methods } = require("./placement");
 const { sentenceBoard } = require("./board");
 const { report } = require("../../lib/report");
+const settle = require("../../lib/meanings");
 
 const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
@@ -119,7 +120,8 @@ Page({
       const today = progress.today();
       const vocab = record.vocab || core.createVocabState();
       this.bookChanged = false;
-      this.wordReviews = core.listenReviews(record.listen, "9999-12-31").filter((item) => item.kind === "word");
+      this.settled = false;
+      this.setWaiting(record.listen);
       const placement = wx.getStorageSync("lq.startPlacement");
       const book = wx.getStorageSync("lq.openBook");
       // Keep the current card or final recap when switching tabs. Rebuild
@@ -226,6 +228,10 @@ Page({
     const current = this.data.current;
     if (current) this.playClip(core.exampleAudioUrl(current.rank), current.kind === "build");
   },
+  setWaiting(listen) {
+    this.heard = listen;
+    this.wordReviews = core.listenReviews(listen, "9999-12-31").filter((item) => item.kind === "word");
+  },
   playMiss(event) {
     this.playClip(core.wordAudioUrl(Number(event.currentTarget.dataset.rank)));
   },
@@ -239,9 +245,23 @@ Page({
       const due = !as && this.vocab.bookDue && this.vocab.bookDue[rank];
       const reminder = episode ? "原句重听 · " + episode.due : due ? "词汇复习 · " + due : "";
       // A phrase saved from an episode keeps the meaning it had there.
-      return { key: rank + (as ? as.term : ""), rank, as, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word ? word : "", reminder };
+      const common = !as && Boolean(episode) && !episode.plain;
+      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word ? word : "", reminder };
     }));
     this.setData({ bookRows });
+    this.settle();
+  },
+  /** Entries saved before their meaning in the episode was known get it, once per visit. */
+  async settle() {
+    if (this.settled || !this.heard) return;
+    this.settled = true;
+    const { store } = this;
+    const changed = await settle(store, { vocab: this.vocab, listen: this.heard }).catch(() => null);
+    if (!changed || store !== this.store) return;
+    this.vocab = changed.vocab;
+    this.setWaiting(changed.listen);
+    if (this.data.bookRows) this.openBook();
+    this.flush();
   },
   closeBook() {
     this.stopClip();

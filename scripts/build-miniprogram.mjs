@@ -54,7 +54,7 @@ const result = await build({
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
       'export { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_NOTICE, FEEDBACK_NO_WORDS, feedbackKind, feedbackStatus } from "./src/study/feedback.ts";',
       'export { applyEvidence, evidenceSlot, newAids, firstTryAlone } from "./src/learning/evidence.ts";',
-      'export { applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
+      'export { addPracticeDay, applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { compareScript } from "./src/scripts/compare.ts";',
       'export { parseScriptDocument, splitScript, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, emptyStudy } from "./src/scripts/model.ts";',
       'export { applyReaderEvent, readerToday, wrongQuestions, nextPassage } from "./src/reader/state.ts";',

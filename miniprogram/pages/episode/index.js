@@ -48,7 +48,7 @@ Page({
       const find = await content.wordFinder().catch(() => null);
       if (this.unloaded) return;
       // Words saved one by one from a phrase become that phrase the next time the episode opens.
-      const merges = find ? core.phraseMerges(this.id, episode, core.episodeReviews(this.id, entry), find) : [];
+      const merges = find ? core.phraseMerges(this.id, episode, core.episodeReviews(this.id, entry), find, this.vocab) : [];
       const merged = review && merges.find((item) => item.from === review.index && item.label === review.label);
       if (merges.length) {
         progress.record(this.store, [{ t: "phrases", id: this.id, merges }]);
@@ -82,8 +82,6 @@ Page({
         if (question.options.some((item) => item.index === draft.picks[i])) question.picked = draft.picks[i];
       });
       const resumeFrom = draft && draft.line < episode.lines.length ? draft.line : -1;
-      const pending = this.store.ops.find((op) => op.t === "listen" && op.event.id === this.id &&
-        (op.event.type === "done" || op.event.type === "skip"));
       wx.setNavigationBarTitle({ title: `第 ${n} 集 · ${episode.titleZh}` });
       this.setData({
         loading: false, storyTitle: story.titleZh, bundled: this.id === "work-1", completed, favorite: Boolean(entry && entry.favorite),
@@ -95,25 +93,16 @@ Page({
         answered: questions.filter((question) => question.picked >= 0).length,
         review: review || null, reviewTitle: phrase ? phrase.term : review ? review.label : "",
         step: !review && resume ? "study" : "blind",
-        action: !review && pending ? pending.event.type : "",
+        action: "",
         resumeFrom, plays: draft ? draft.plays : 0,
         rate: audio.rate().label,
       });
       this.unsubscribe = progress.watch(this.store, (patch) => {
         this.setData(patch);
-        // The same acknowledgement path is used for manual and reconnection retries.
-        if (this.data.action && !patch.pending && !patch.saving && !patch.saveError && !this.timer) {
-          if (this.data.action === "done") {
-            this.setData({ completed: true, action: "", step: "summary" });
-            this.refreshReport();
-            if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
-          } else {
-            wx.showToast({ title: confirmation[this.data.action], icon: "success" });
-            this.timer = setTimeout(() => wx.navigateBack(), 800);
-          }
-        }
+        // The phone was full. Freeing space and trying again completes the action.
+        if (this.data.action && this.full && !this.store.dirty) this.completed();
       });
-      if (!review && !pending) this.save({ type: "open" });
+      if (!review) this.save({ type: "open" });
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
@@ -430,11 +419,28 @@ Page({
     this.stop();
     wx.navigateTo({ url: `/pages/drills/index?id=${this.id}&kind=${event.currentTarget.dataset.kind}` });
   },
+  /** Done as soon as it is safe on this phone. The upload goes on in the background. */
   complete(event) {
     if (this.data.action) return this.retry();
     this.stop();
     this.setData({ action: event.type });
-    return this.save({ ...event, day: progress.today() });
+    const day = progress.today();
+    if (progress.record(this.store, [{ t: "listen", event: { id: this.id, ...event, day } }])) this.completed();
+    else if (this.store.dirty) this.full = true;
+    else this.setData({ action: "" });
+    return this.retry();
+  },
+  completed() {
+    const { action } = this.data;
+    this.full = false;
+    if (action === "done") {
+      this.setData({ completed: true, action: "", step: "summary" });
+      this.refreshReport();
+      if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    } else if (!this.timer) {
+      wx.showToast({ title: confirmation[action], icon: "success" });
+      this.timer = setTimeout(() => wx.navigateBack(), 800);
+    }
   },
   skip() {
     if (!this.data.review && !this.data.completed) return this.complete({ type: "skip" });
@@ -449,7 +455,7 @@ Page({
     if (this.phrase) return this.setData({ meaning: this.phrase.zh });
     try {
       const word = (await content.loadWords())[review.index - 1];
-      if (!this.unloaded) this.setData({ meaning: word.zh });
+      if (!this.unloaded) this.setData({ meaning: word.zh, common: !review.plain && Boolean(this.data.wordLine) });
     } catch (error) {
       this.setData({ error: "词表加载失败，请联网后重试。" });
     }
