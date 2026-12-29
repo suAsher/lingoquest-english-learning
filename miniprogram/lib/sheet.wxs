@@ -1,0 +1,43 @@
+// A sheet follows the finger from its top edge and slides out when let go, as on iOS.
+// It runs beside the page, so a busy page does not make it stutter. The page's own close
+// method, named in data-close, runs once the sheet is off the screen.
+var CURVE = 'cubic-bezier(.32, 0.72, 0, 1)';
+var from = 0, at = 0, since = 0, dragging = false, leaving = false;
+
+function move(owner, y, seconds) {
+  var time = seconds ? seconds + 's ' + CURVE : '0s';
+  var sheet = owner.selectComponent('.sheet'), shade = owner.selectComponent('.shade');
+  if (sheet) sheet.setStyle({ transform: 'translateY(' + y + ')', transition: 'transform ' + time });
+  if (shade && seconds) shade.setStyle({ opacity: y === '0px' ? 1 : 0, transition: 'opacity ' + time });
+}
+function leave(event, owner) {
+  if (leaving) return;
+  leaving = true;
+  var close = event.currentTarget.dataset.close;
+  move(owner, '110%', 0.32);
+  owner.setTimeout(function () { leaving = false; owner.callMethod(close, {}); }, 260);
+}
+function start(event, owner) {
+  var box = owner.selectComponent('.sheet').getBoundingClientRect();
+  from = event.touches[0].clientY;
+  at = 0;
+  since = event.timeStamp;
+  dragging = !leaving && from - box.top < 72;
+}
+function drag(event, owner) {
+  if (!dragging) return;
+  at = event.touches[0].clientY - from;
+  // Pulled upwards it gives a little and no more.
+  move(owner, (at < 0 ? at / 8 : at) + 'px', 0);
+  return false;
+}
+function end(event, owner) {
+  if (!dragging) return;
+  dragging = false;
+  var speed = at / Math.max(1, event.timeStamp - since);
+  if (at > 110 || (at > 24 && speed > 0.5)) return leave(event, owner);
+  if (at) move(owner, '0px', 0.4);
+}
+/** Keeps the page behind from scrolling. */
+function none() { return false; }
+module.exports = { none: none, start: start, drag: drag, end: end, leave: leave };

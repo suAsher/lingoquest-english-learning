@@ -1,124 +1,100 @@
-<view class="page">
+<view class="page tabbed">
+  <view class="eyebrow date">{{date}}</view>
+  <view class="large">今天</view>
   <view wx:if="{{loading}}" class="muted">正在加载…</view>
   <block wx:else>
     <include src="../../lib/pending.wxml"/>
     <button wx:if="{{error && !vocab}}" class="btn secondary" bindtap="me">到「我的」检查连接</button>
     <block wx:if="{{vocab && starter && welcome}}">
-      <view class="welcome">
-        <image class="fox" src="/assets/fox.png" mode="aspectFit" aria-hidden="true"/>
+      <view class="ticket first">
         <view class="h1">能看懂到哪一句？</view>
-        <view class="muted">选看得懂的最难一句，我们从那里开始。选错也没关系，随时能调，所有内容都能看。</view>
+        <view>选看得懂的最难一句，我们从那里开始。选错也没关系，随时能调，所有内容都能看。</view>
       </view>
-      <view wx:for="{{levels}}" wx:key="id" class="option choice" data-id="{{item.id}}" bindtap="chooseLevel" aria-role="button">{{item.en || item.label}}</view>
+      <view wx:for="{{levels}}" wx:key="id" class="option choice" hover-class="down" data-id="{{item.id}}" bindtap="chooseLevel" aria-role="button">{{item.en || item.label}}</view>
       <button class="btn ghost" bindtap="skipWelcome">先随便看看</button>
       <button wx:if="{{!user}}" class="btn ghost" bindtap="login">已有账号，去登录</button>
     </block>
     <block wx:elif="{{vocab && starter}}">
-      <view class="hero {{highlight ? 'feature' : ''}}">
-        <view class="copy">
-          <view class="over">{{focus ? (warmup ? '热身完成' : '今天') + '  ·  下一步' : highlight ? '情景热身  ·  2 分钟' : '英语漫游'}}</view>
-          <view class="headline">{{focus ? focus.title : highlight ? starter.title : finished === 3 ? '今天三项都练完了' : warmup ? '情景热身已完成' : '今天也来练一句'}}</view>
-          <view class="hint" wx:if="{{highlight || focus}}">{{focus ? focus.hint : starter.phase === 'answer' ? '上次选过答案了，接着说一句。' : starter.phase === 'recall' ? '换个角色，试试能否接上对话。' : '听一句，接一句。也能静音练习。'}}</view>
-          <button wx:if="{{highlight || focus}}" class="warm" bindtap="resume">{{focus ? focus.action : starter.phase === 'listen' ? '先试一句' : starter.label}}</button>
-          <view wx:else class="hint">{{finished === 3 ? '词汇、听力和阅读都已完成，明天见。' : '下方可以选择想练的内容。'}}</view>
+      <!-- 眼前这张票：现在做什么，从哪里接着做 -->
+      <block wx:if="{{highlight || focus}}">
+        <view wx:if="{{cast.length}}" class="cast" aria-hidden="true">
+          <image wx:for="{{cast}}" wx:key="id" class="{{index === 1 ? 'tall' : ''}}" src="{{item.photo}}" binderror="noPhotos"/>
         </view>
-        <image class="fox" src="/assets/fox.png" mode="aspectFit" aria-hidden="true"/>
+        <view class="face {{cast.length ? '' : 'alone'}}">
+          <view wx:if="{{front.number}}" class="overprint print" aria-hidden="true">{{front.number}}</view>
+          <view class="eyebrow">{{front.over}}</view>
+          <view class="headline">{{front.title}}</view>
+          <view wx:if="{{front.en}}" class="title-en print">{{front.en}}</view>
+          <view class="why">{{front.why}}</view>
+        </view>
+        <view class="tear {{front.pins.length ? 'holes' : ''}}">
+          <view wx:if="{{front.pins.length}}" class="perf pins" aria-hidden="true"><view wx:for="{{front.pins}}" wx:key="index" class="pin {{item}}"></view></view>
+          <button class="btn warm" bindtap="resume">{{front.action}}</button>
+        </view>
+      </block>
+      <view wx:else class="rest">
+        <view class="h1">{{finished === 3 ? '今天的三项都做完了。' : warmup ? '情景热身已完成' : '今天也来练一句'}}</view>
+        <view class="muted">{{finished === 3 ? '可以合上手机了。隔一阵再来，走过的不会消失。' : '下面可以选想练的内容。'}}</view>
       </view>
-      <view wx:if="{{foxLine}}" class="fox-line">
-        <text class="info">{{foxLine}}</text>
-        <button class="more" bindtap="hideFox" aria-label="不再显示狐狸的话">不再显示</button>
-      </view>
-      <view wx:if="{{moment}}" class="moment" bindtap="growth" aria-role="button">
-        <view class="eyebrow">看得见的进步</view>
-        <view>{{moment}}</view>
-      </view>
+
       <button wx:if="{{firstStep}}" class="btn ghost" bindtap="showEverything">先看看全部内容</button>
       <block wx:else>
+      <!-- 压在下面的票：今天还剩什么 -->
+      <view class="stack {{highlight || focus ? '' : 'loose'}}">
+        <button wx:for="{{under}}" wx:key="id" class="task u{{index}} {{item.done ? 'over' : ''}}" data-id="{{item.id}}" bindtap="openTask">
+          <view class="info"><view class="title">{{item.name}}<text wx:if="{{item.done}}" class="tag">{{item.done}}</text></view><view class="muted">{{item.detail}}</view></view>
+          <text class="go">{{item.action}}</text>
+        </button>
+      </view>
       <button class="short" bindtap="short">
-        <view class="info"><view class="title">只练 3 分钟</view><view class="muted">{{shortNote}}</view></view>
-        <text class="go">›</text>
+        <view class="info"><view class="title">只练 3 分钟</view><view class="muted">{{shortNote}}</view></view><text class="go">›</text>
       </button>
-      <view class="row header">
-        <view class="h2">今日三项</view>
-        <view class="row progress"><text class="muted">{{finished ? '已完成 ' + finished + ' / 3' : '任选一项开始'}}</text>
-          <view wx:if="{{finished}}" class="meter" aria-hidden="true"><view wx:for="{{[1, 2, 3]}}" wx:key="*this" class="{{index < finished ? 'filled' : ''}}"></view></view>
-        </view>
+
+      <view wx:if="{{moment}}" class="card moment" hover-class="press" bindtap="growth" aria-role="button">
+        <image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/><view class="info">{{moment}}</view>
       </view>
-      <view class="card tasks">
-        <button class="task" bindtap="vocab">
-          <image class="icon" src="/assets/vocab-on.png" aria-hidden="true"/>
-          <view class="info">
-            <view class="title">核心词汇<text wx:if="{{vocab.done}}" class="done">今天已完成</text></view>
-            <view class="muted">{{vocabDetail}}</view>
-          </view>
-          <text class="go">{{vocabAction}}</text>
-        </button>
-        <button class="task" bindtap="listen">
-          <image class="icon sound" src="/assets/listen-on.png" aria-hidden="true"/>
-          <view class="info">
-            <view class="title">剧集听力<text wx:if="{{listened}}" class="done">今天已完成</text></view>
-            <view class="muted">{{listen ? (listened ? '接着听 · ' : '') + listen.story + ' · ' + listen.title : '所有剧集都听完了'}}</view>
-          </view>
-          <text class="go">{{!listen ? '剧集列表' : listen.started ? listen.action : listened ? '再听一集' : '开始听'}}</text>
-        </button>
-        <button class="task" bindtap="reader">
-          <image class="icon read" src="/assets/read-on.png" aria-hidden="true"/>
-          <view class="info">
-            <view class="title">分级阅读<text wx:if="{{reading.done}}" class="done">{{reading.aloud ? '今天已朗读' : '今天已精读'}}</text></view>
-            <view class="muted">{{reading.id ? (reading.done ? '接着读 · ' : '') + '《' + reading.title + '》' : '全部已读，可选篇重读'}}</view>
-          </view>
-          <text class="go">{{!reading.id ? '选文章' : reading.started ? '继续读' : reading.done ? '再读一篇' : '开始读'}}</text>
-        </button>
+      <view wx:elif="{{foxLine && !(focus && focus.target === 'listen')}}" class="card moment">
+        <view class="info">{{foxLine}}</view>
+        <button class="link" bindtap="hideFox" aria-label="不再显示狐狸的话">不再显示</button>
       </view>
-      <view class="card week" bindtap="growth" aria-role="button">
-        <view class="row"><view class="h2">{{week.text}}</view></view>
-        <view class="dots" aria-hidden="true"><view wx:for="{{week.dots}}" wx:key="day" class="{{item.done ? 'on' : ''}} {{item.today ? 'today' : ''}}"></view></view>
-        <view wx:if="{{week.change && !moment}}" class="muted">{{week.change}}</view>
+
+      <view class="card week" hover-class="press" bindtap="growth" aria-role="button">
+        <view class="h2">{{week.text}}</view>
+        <view class="passes" aria-hidden="true"><view wx:for="{{passes}}" wx:key="index" class="pass {{item ? 'on' : ''}}">{{item}}</view></view>
+        <view wx:if="{{week.change}}" class="muted">{{week.change}}</view>
       </view>
-      <view class="row header"><view class="h2">换个玩法</view></view>
-      <view class="card tasks">
-        <button class="task" bindtap="map"><view class="info"><view class="title">闯关地图</view><view class="muted">{{mapNote}}</view></view><text class="go">›</text></button>
-        <button class="task" bindtap="talk"><view class="info"><view class="title">接话闯关</view><view class="muted">点餐、问路、约时间，轮到你说</view></view><text class="go">›</text></button>
-        <button class="task" bindtap="rush"><view class="info"><view class="title">单词快闯</view><view class="muted">90 秒，复习学过的词</view></view><text class="go">›</text></button>
-      </view>
-      <view wx:if="{{vocab.priority || vocab.pending || vocab.forecast}}" class="muted detail">
-        <view wx:if="{{vocab.priority}}">复习含 {{vocab.priority}} 个错词或收藏词</view>
-        <view wx:if="{{vocab.pending}}">{{vocab.pending}} 个自评熟词待抽查</view>
-        <view wx:if="{{vocab.forecast}}">{{vocab.forecast}}</view>
-      </view>
-      <view wx:if="{{reviews.length || pendingTitle || mistakes.length}}" class="card">
-        <view class="row"><view class="h2">{{reviewLater && !pendingTitle && !mistakes.length ? '稍后复习' : '我的待练'}}</view><button class="more" bindtap="me">查看全部</button></view>
-        <view class="option" wx:if="{{mistakes.length}}" data-id="{{mistakes[0].id}}" bindtap="mistake" aria-role="button">阅读错题 · 《{{mistakes[0].title}}》<text class="tag">{{mistakes[0].wrong}} 题</text></view>
-        <view class="option" wx:if="{{pendingTitle}}" bindtap="aloud" aria-role="button">补朗读 · 《{{pendingTitle}}》<text class="tag">可选</text></view>
-        <block wx:for="{{reviews}}" wx:key="key">
-          <view wx:if="{{index < 2 && (reviewLater || index < dueCount)}}" class="option" data-index="{{index}}" bindtap="review" aria-role="button">
-            <view class="muted">{{item.source}} · {{item.when}}</view>{{item.label}}
-          </view>
-        </block>
-      </view>
-      <view wx:if="{{suggestion}}" class="card">
+
+      <view wx:if="{{suggestion}}" class="card suggest">
         <view class="muted">{{suggestion.small}}</view>
         <view class="h2">{{suggestion.title}}</view>
         <button class="btn secondary" bindtap="takeSuggestion">{{suggestion.action}}</button>
         <view class="row">
-          <button wx:if="{{suggestion.others}}" class="more" bindtap="otherSuggestion">换一个</button>
-          <button class="more" bindtap="laterSuggestion">{{suggestion.kind === 'focus' ? '稍后' : suggestion.kind === 'month' ? '这个月先不做' : '这周先不做'}}</button>
+          <button wx:if="{{suggestion.others}}" class="link" bindtap="otherSuggestion">换一个</button>
+          <button class="link" bindtap="laterSuggestion">{{suggestion.kind === 'focus' ? '稍后' : suggestion.kind === 'month' ? '这个月先不做' : '这周先不做'}}</button>
         </view>
       </view>
-      <view class="card extras">
-        <button wx:if="{{!highlight}}" class="extra" bindtap="starter">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}} · {{starter.title}}</button>
-        <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="extra" bindtap="placement">{{placementLabel}}</button>
-        <button class="extra" bindtap="route">职场路线 · {{routeNote}}</button>
-        <button class="extra" bindtap="growth">我的成长{{growthLine ? ' · ' + growthLine : ''}}</button>
-        <button class="extra" bindtap="scripts">我的讲稿</button>
+
+      <view class="section">换个玩法</view>
+      <view class="card rows">
+        <button class="line extra" bindtap="talk"><view class="info"><view class="name">接话闯关</view><view class="muted">点餐、问路、约时间，轮到你说</view></view><text class="go">›</text></button>
+        <button class="line extra" bindtap="rush"><view class="info"><view class="name">单词快闯</view><view class="muted">90 秒，复习学过的词</view></view><text class="go">›</text></button>
+        <button wx:if="{{!more}}" class="line extra" bindtap="toggleMore"><view class="info"><view class="name">全部玩法</view><view class="muted">地图、职场路线、讲稿</view></view><text class="go">展开</text></button>
+      <block wx:if="{{more}}">
+        <button class="line extra" bindtap="map"><view class="info"><view class="name">闯关地图</view><view class="muted">{{mapNote}}</view></view><text class="go">›</text></button>
+        <button class="line extra" bindtap="openRoute"><view class="info"><view class="name">职场路线</view><view class="muted">{{routeNote}}</view></view><text class="go">›</text></button>
+        <button wx:if="{{!highlight}}" class="line extra" bindtap="starter"><view class="info"><view class="name">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}}</view><view class="muted">{{starter.title}}</view></view><text class="go">›</text></button>
+        <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="line extra" bindtap="placement"><view class="info"><view class="name">{{placementLabel}}</view></view><text class="go">›</text></button>
+        <button class="line extra" bindtap="scripts"><view class="info"><view class="name">我的讲稿</view><view class="muted">练自己写的英文</view></view><text class="go">›</text></button>
+        <button class="line extra" bindtap="growth"><view class="info"><view class="name">我的成长</view><view class="muted">{{growthLine || '看看哪些是自己听懂的'}}</view></view><text class="go">›</text></button>
+      </block>
       </view>
       </block>
     </block>
-    <view wx:if="{{!user && !welcome && !firstStep}}" class="card">
-      <view class="h2">学习记录保存在本机</view>
-      <view class="muted">已有网页账号请用账号密码登录。微信未绑定时，一键登录会新建账号。空账号会自动带入本机游客学习进度，讲稿需单独复制。</view>
-      <button class="btn secondary" bindtap="login">用账号密码登录</button>
-      <button class="btn ghost" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
+    <view wx:if="{{!user && !welcome && !firstStep}}" class="card account">
+      <view class="h2">学习记录只在这台手机上</view>
+      <view class="muted">登录后换手机也能接着学。登录新账号时，这里的学习记录会一起带过去，讲稿要另外复制。</view>
+      <button class="btn secondary" bindtap="login">用过网页版，用账号密码登录</button>
+      <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '没用过，微信一键登录'}}</button>
       <view class="note">登录即表示同意用户协议和隐私政策，可在「我的」查看。</view>
     </view>
   </block>

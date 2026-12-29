@@ -1,12 +1,20 @@
 @import "../vocab/board.wxss";
-.under { margin-bottom: 24rpx; }
-.list { width: auto !important; margin: 0; padding: 0 16rpx; background: transparent; color: var(--primary); font-size: 28rpx; }
-.list::after { border: none; }
-.say { max-width: 84%; width: fit-content; padding: 18rpx 24rpx; margin: 14rpx 0; border-radius: 6rpx 24rpx 24rpx 24rpx; background: #f1f4f1; overflow-wrap: anywhere; }
-.say.me { margin-left: auto; border-radius: 24rpx 6rpx 24rpx 24rpx; background: var(--primary-soft); color: #1d4c3a; }
-.said { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-top: 2rpx solid var(--line); }
-.said .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.said .tag { flex: none; }
-.said .fixed, .said .shown { background: #fbefd9; color: #7a5210; }
-.twist { display: inline-block; margin: 0 0 14rpx; background: #fbefd9; color: #7a5210; }
-.typed { box-sizing: border-box; width: 100%; height: 170rpx; }
+.scenes { background: var(--surface); border-radius: var(--r-group); }
+.scenes .line { margin: 0; padding: 11px 0; border-radius: 0; background: transparent; }
+/* 像「信息」：对方在左，你在右，结果写在自己那句下面 */
+.turn { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.turn.me { justify-content: flex-end; }
+.bubble { max-width: 76%; box-sizing: border-box; padding: 8px 15px; border-radius: 20px 20px 20px 6px; background: var(--surface); }
+.now { background: var(--ticket); }
+.me .bubble { border-radius: 20px 20px 6px 20px; background: var(--table); color: var(--on-table); }
+.how { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 13px; line-height: 20px; }
+.how.me { justify-content: flex-end; padding-right: 4px; }
+.chop { flex: none; width: 20px; height: 20px; }
+.center { margin-top: 14px; }
+.ask { margin: 20px 0 4px; }
+.aids { margin-top: 6px; }
+.hint { padding: 4px 12px 8px; font-size: 15px; line-height: 21px; }
+.composer { display: flex; align-items: flex-end; gap: 8px; }
+.composer .input { flex: 1; width: auto; height: auto; max-height: 96px; margin: 0; border-radius: 26px; }
+.composer .btn { flex: none; width: auto !important; padding: 12px 18px; }
+.ear { flex: none; width: 22px; height: 22px; }

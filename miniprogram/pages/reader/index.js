@@ -2,6 +2,8 @@ const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
 const note = require("../../lib/evidence");
+const verdict = require("./verdict");
+const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
 const narration = new Map(core.readerAudio.entries.map((r) => [r.text, r.url]));
 const levels = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读", school: "校园中长文" };
@@ -22,18 +24,28 @@ function readDraft(key, passage) {
 
 Page({
   ...study,
-  data: { list: [], passage: null },
+  data: { list: [], passage: null, levels: Object.values(levels) },
   async onLoad({ id, aloud, retry } = {}) {
     try {
       await this.initStudy();
       if (id && core.findPassage(id)) this.open(id);
       else this.back();
-      if (aloud === "1" && this.data.pendingAloud)
+      if (aloud === "1" && this.data.pendingAloud) {
+        this.setData({ current: -1 });
         this.dispatch({ type: "step", step: "check" });
+      }
       if (retry === "1" && this.data.mistakes) this.redoWrong();
     } catch (error) {
       this.setData({ error: error.message });
     }
+  },
+  onHide() {
+    this.hush();
+  },
+  /** Stops the sentence being read out, if there is one. */
+  hush() {
+    audio.stop();
+    if (this.data.playing > -1) this.setData({ playing: -1 });
   },
   onShow() {
     if (this.data.quietDay && this.data.quietDay !== core.localDate())
@@ -45,7 +57,7 @@ Page({
   open(id) {
     const passage = core.findPassage(id);
     if (!passage || !this.record) return;
-    audio.stop();
+    this.hush();
     const entries = this.record.reader?.passages || {};
     const entry = entries[id];
     const choices = entry && entry.choices;
@@ -71,7 +83,9 @@ Page({
       ...this.results(entry, id),
       checks: entry ? entry.checks.length : 0,
       rate: audio.rate().label,
-      lines: passage.sentences.map((s) => s.chunks.join(" / ")),
+      current: step === "check" ? -1 : 0,
+      heard: [],
+      heardCount: 0,
       preview: passage.glossary.filter((g) => passage.preview.includes(g.term)),
     });
     this.dispatch({ type: "open" });
@@ -101,21 +115,39 @@ Page({
       questions: (entry && entry.questions) || null,
       first: (entry && entry.firstQuestions) || null,
       mistakes: core.wrongQuestions(id, entry).length,
+      ...this.marks(entry, id),
       pendingAloud: Boolean(entry && entry.pendingAloud),
       finished: Boolean(entry && (entry.checks.length || (entry.quietDays || []).length)),
+    };
+  },
+  /** What each checked answer shows: its mark, and one line for all of them. */
+  marks(entry, id) {
+    if (!entry || !entry.choices) return { marks: [], headline: "" };
+    const slots = this.record.evidence?.items[id] || {};
+    const right = core.findPassage(id).questions.map((q, i) => entry.choices[i] === q.answer);
+    const ok = right.filter(Boolean).length;
+    const miss = right.length - ok;
+    return {
+      marks: right.map((value, i) => verdict(slots[core.evidenceSlot("reader", i)], value)),
+      headline: !miss ? `${ok} 题都答对了` : ok ? `答对 ${ok} 题，还有 ${miss} 题没答对` : `这 ${miss} 题还没答对`,
     };
   },
   today() {
     wx.switchTab({ url: "/pages/today/index" });
   },
   back() {
-    audio.stop();
+    this.hush();
+    const { reader } = this.record;
+    const read = Object.entries(reader?.passages || {}).sort((a, b) => (a[1].lastAt < b[1].lastAt ? 1 : -1));
     const list = titles.map((p) => {
-      const e = this.record.reader?.passages[p.id];
+      const e = reader?.passages[p.id];
       const wrong = core.wrongQuestions(p.id, e).length;
-      return { ...p, status: !e ? "" : wrong ? wrong + " 题待巩固" : e.pendingAloud ? "待补朗读" : e.step === "summary" || this.results(e, p.id).finished ? "已读" : "继续读" };
+      const status = !e ? "" : wrong ? wrong + " 题待练" : e.pendingAloud ? "待补朗读" : e.step === "summary" || this.results(e, p.id).finished ? "已读" : "继续读";
+      return { ...p, status, todo: Boolean(status) && status !== "已读" };
     });
-    this.setData({ passage: null, list });
+    const half = read.map(([id]) => list.find((p) => p.id === id)).find((p) => p && p.status === "继续读");
+    const next = half || core.nextPassage(reader, read[0] && read[0][0]);
+    this.setData({ passage: null, list, lead: next && list.find((p) => p.id === next.id) });
     scrollToStart();
   },
   nextPassage() {
@@ -148,27 +180,37 @@ Page({
   readMode(e) {
     const { mode } = e.currentTarget.dataset;
     if (this.data.step !== "read" || !["full", "line"].includes(mode) || mode === this.data.mode) return;
-    audio.stop();
+    this.hush();
     this.setData({ mode, failedLine: -1 });
     scrollToStart();
   },
   go(e) {
-    audio.stop();
+    this.hush();
     const { step } = e.currentTarget.dataset;
     // Looking something up in the text does not widen the set of questions being corrected.
     const correcting = this.data.retry && !this.data.submitted && ["read", "questions"].includes(step);
-    this.setData({ failedLine: -1, ...(correcting ? {} : { retry: null }), ...(step === "check" ? { revealed: [] } : {}) });
+    this.setData({ failedLine: -1, ...(correcting ? {} : { retry: null }), ...(step === "check" ? { revealed: [], current: -1 } : {}) });
     this.dispatch({ type: "step", step });
     scrollToStart();
   },
+  /** One sentence at a time shows its buttons, so the rest stays a page to read. */
+  select(e) {
+    const { index } = e.currentTarget.dataset;
+    haptic.tap();
+    this.setData({ current: index === this.data.current ? -1 : index });
+  },
   play(e) {
     const index = Number(e.currentTarget.dataset.index);
+    if (this.data.playing === index) return this.hush();
     const path = narration.get(this.data.passage.sentences[index].en);
-    this.setData({ failedLine: -1 });
-    if (path)
-      audio.play(path, (ok) => {
-        if (!ok) this.setData({ failedLine: index });
-      });
+    if (!path) return;
+    this.setData({ failedLine: -1, playing: index, current: index });
+    audio.play(path, (ok) => {
+      if (!ok) return this.setData({ failedLine: index, playing: -1 });
+      const heard = this.data.heard.slice();
+      heard[index] = true;
+      this.setData({ heard, heardCount: heard.filter(Boolean).length, playing: -1 });
+    });
   },
   translate(e) {
     const i = e.currentTarget.dataset.index;
@@ -185,6 +227,7 @@ Page({
     const choices = this.data.choices.slice();
     choices[q] = Number(o);
     this.setData({ choices, canSubmit: !choices.includes(-1) });
+    haptic.tap();
     this.saveDraft();
   },
   check() {
@@ -204,6 +247,7 @@ Page({
       correct: passage.questions.filter((q, i) => q.answer === choices[i])
         .length,
     });
+    haptic.done();
     // Correcting an answer later is not another day of reading.
     const retrying = Boolean(this.data.retry && this.data.finished);
     this.setData({ submitted: true, step: "questions", quietDay: retrying ? "" : core.localDate() });
@@ -214,7 +258,7 @@ Page({
     const { passage, choices } = this.data;
     const wrong = passage.questions.map((q, i) => choices[i] !== q.answer);
     if (!this.data.mistakes) return;
-    audio.stop();
+    this.hush();
     const draft = readDraft(this.draftKey, passage);
     const kept = draft && draft.retry ? draft.choices : null;
     const next = choices.map((choice, i) => (!wrong[i] ? choice : kept ? kept[i] : -1));
@@ -249,14 +293,15 @@ Page({
   quiet() {
     if (!this.data.submitted || this.data.quietDay !== core.localDate())
       return this.setData({ quietDay: "" });
-    audio.stop();
+    this.hush();
     this.setData({ quietDay: "" });
     this.dispatch({ type: "quiet" });
     scrollToStart();
   },
   aloud() {
     if (this.data.step !== "check") return;
-    audio.stop();
+    haptic.done();
+    this.hush();
     this.setData({ quietDay: "" });
     const p = this.data.passage;
     this.dispatch(

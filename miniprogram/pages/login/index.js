@@ -20,6 +20,7 @@ Page({
     busy: false,
     error: "",
     agreed: false,
+    quick: false,
   },
   toggleAgree(event) {
     this.setData({ agreed: event.detail.value.length > 0 });
@@ -37,9 +38,10 @@ Page({
   togglePassword() {
     this.setData({ showPassword: !this.data.showPassword });
   },
-  async run(task) {
+  /** `quick` keeps the reason next to the button that was tapped. */
+  async run(task, quick = false) {
     if (this.data.busy) return;
-    this.setData({ busy: true, error: "" });
+    this.setData({ busy: true, error: "", quick });
     try {
       await task();
     } catch (error) {
@@ -61,7 +63,7 @@ Page({
     this.run(async () => {
       await auth.wechatOneTap();
       wx.switchTab({ url: "/pages/today/index" });
-    });
+    }, true);
   },
   submit() {
     const { mode, account, password, name, resetCode } = this.data;

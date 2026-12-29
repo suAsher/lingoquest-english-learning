@@ -1,40 +1,59 @@
-<view class="page">
+<view class="page {{view==='edit' || (view==='list' && !draft) ? 'docked' : ''}}">
   <view class="error" wx:if="{{error}}">{{error}}</view>
-  <view class="card" wx:if="{{view==='list'}}">
-    <view class="h1">我的讲稿</view>
+  <block wx:if="{{view==='list'}}">
     <view class="muted">{{cloud?'已保存讲稿与网页版共享。草稿只留在本机。':'游客讲稿只保存在本机。登录后请在这里单独复制到账号。'}}</view>
-    <button class="btn" wx:if="{{draft}}" bindtap="recover">恢复本机草稿</button>
-    <button class="btn" wx:else bindtap="create">新建讲稿</button>
-    <button wx:if="{{draft}}" class="btn ghost" bindtap="discard">丢弃本机草稿</button>
-    <view class="option" wx:for="{{items}}" wx:key="id" data-index="{{index}}" bindtap="pick">{{item.title}} ›</view>
-    <block wx:if="{{cloud}}">
-      <button class="btn ghost" bindtap="guests">查看本机游客讲稿</button>
-      <view wx:if="{{guestItems}}" class="note">{{guestItems.length?'仅选择自己的稿件。预览后点保存才会复制到账号，原稿仍保留在本机。':'暂无已保存的游客讲稿。'}}</view>
-      <view wx:for="{{guestItems}}" wx:key="id" class="option" bindtap="copy" data-index="{{index}}">预览副本 · {{item.title}}</view>
-    </block>
-  </view>
-  <view class="card" wx:elif="{{view==='edit'}}">
-    <view class="h2">准备自己的讲稿</view>
-    <view wx:if="{{sample}}" class="notice">这是示例。里面的人名、日期和承诺都不是你的，请改成自己的再保存。</view>
-    <input class="input" placeholder="讲稿标题" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
-    <textarea class="input" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" data-field="text" bindinput="input" disabled="{{busy}}"/>
-    <view class="note">改动正文后从头练习。{{cloud?'保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。':'讲稿只保存在本机。'}}</view>
-    <button class="btn" bindtap="save" disabled="{{busy || !title || !text}}">{{busy?'正在保存…':cloud?'保存到当前账号':'保存到本机'}}</button>
-    <button class="btn ghost" bindtap="back" disabled="{{busy}}">返回讲稿列表</button>
-  </view>
-  <view class="card" wx:else>
-    <view class="h2">{{title}}</view>
-    <view class="note">点击一句练习。这里仅核对文字，不录音，不记录评分。</view>
-    <view wx:for="{{lines}}" wx:key="selected" class="option {{index===selected?'selected':''}}" wx:for-index="selected" bindtap="change" data-index="{{selected}}">{{selected+1}}. {{item}} <text class="tag" wx:if="{{marks[selected]}}">{{marks[selected]}}</text></view>
-    <view class="notice">第 {{index+1}} 句 · {{lines[index]}}</view>
-    <textarea class="input" maxlength="10000" value="{{answer}}" placeholder="输入你记住的句子" bindinput="answer"/>
-    <button class="btn" disabled="{{!answer}}" bindtap="check">核对文字</button>
-    <view class="notice" wx:if="{{feedback}}">{{feedback}}</view>
-    <view class="note">点下方按钮记录或取消标记。{{cloud?'标记会同步到当前账号。':'标记保存在本机。'}}</view>
-    <view class="row">
-      <button class="btn secondary" disabled="{{busy}}" data-field="sentenceChecks" bindtap="mark">已自查</button>
-      <button class="btn secondary" disabled="{{busy}}" data-field="focusSentences" bindtap="mark">重点重练</button>
+    <view wx:if="{{draft}}" class="ticket draft">
+      <view class="eyebrow">有一份没保存的草稿</view>
+      <view class="h2">{{draftTitle || '还没有标题'}}</view>
+      <button class="btn" bindtap="recover">恢复本机草稿</button>
+      <button class="btn ghost" bindtap="discard">丢弃本机草稿</button>
     </view>
-    <button class="btn ghost" disabled="{{busy}}" bindtap="back">返回讲稿列表</button>
-  </view>
+    <view wx:if="{{items.length}}" class="card rows list">
+      <view class="line" wx:for="{{items}}" wx:key="id" data-index="{{index}}" hover-class="down" aria-role="button" bindtap="pick"><view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view>
+    </view>
+    <view wx:if="{{loaded && !items.length && !draft}}" class="notice">还没有讲稿。把要讲的英文放进来，就能一句一句练到能脱稿说。</view>
+    <view class="dock glass" wx:if="{{!draft}}"><button class="btn" bindtap="create">新建讲稿</button></view>
+    <block wx:if="{{cloud}}">
+      <button wx:if="{{!guestItems}}" class="btn ghost" bindtap="guests">查看本机游客讲稿</button>
+      <block wx:else>
+        <view class="section">本机游客讲稿</view>
+        <view wx:if="{{guestItems.length}}" class="card rows">
+        <view wx:for="{{guestItems}}" wx:key="id" class="line" hover-class="down" aria-role="button" bindtap="copy" data-index="{{index}}"><view class="info name">{{item.title}}</view><text class="muted">预览副本</text></view>
+        </view>
+        <view class="footer">{{guestItems.length?'仅选择自己的稿件。预览后点保存才会复制到账号，原稿仍保留在本机。':'暂无已保存的游客讲稿。'}}</view>
+      </block>
+    </block>
+  </block>
+  <block wx:elif="{{view==='edit'}}">
+    <view class="row"><view class="eyebrow">{{draft?'草稿已存在本机':'准备自己的讲稿'}}</view><button class="link" bindtap="back" disabled="{{busy}}">返回讲稿列表</button></view>
+    <view wx:if="{{sample}}" class="notice">这是示例。里面的人名、日期和承诺都不是你的，请改成自己的再保存。</view>
+    <view class="card">
+      <input class="h2" placeholder="讲稿标题" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
+      <textarea class="body" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" auto-height disable-default-padding cursor-spacing="100" data-field="text" bindinput="input" disabled="{{busy}}"/>
+    </view>
+    <view class="footer">{{text.length}} / 10000 字符。改动正文后从头练习。{{cloud?'保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。':'讲稿只保存在本机。'}}</view>
+    <view class="dock glass"><button class="btn" bindtap="save" disabled="{{busy || !title || !text}}">{{busy?'正在保存…':cloud?'保存到当前账号':'保存到本机'}}</button></view>
+  </block>
+  <block wx:else>
+    <view class="row"><view class="eyebrow">第 {{index+1}} 句，共 {{lines.length}} 句</view><button class="link" disabled="{{busy}}" bindtap="back">返回讲稿列表</button></view>
+    <view class="h1">{{title}}</view>
+    <view class="ticket">
+      <view class="en {{covered?'covered':''}}">{{covered?'原句遮住了，凭记忆写。':lines[index]}}</view>
+      <button class="small-btn" bindtap="cover">{{covered?'看原句':'遮住原句'}}</button>
+    </view>
+    <textarea class="input" maxlength="10000" cursor-spacing="80" value="{{answer}}" placeholder="输入你记住的句子" bindinput="answer"/>
+    <view class="notice appear" wx:if="{{feedback}}">{{feedback}}</view>
+    <button class="btn" disabled="{{!answer}}" bindtap="check">核对文字</button>
+    <view class="marks">
+      <button class="chip {{flags[index].checked?'on':''}}" aria-pressed="{{flags[index].checked}}" disabled="{{busy}}" data-field="sentenceChecks" bindtap="mark">已自查</button>
+      <button class="chip {{flags[index].focus?'on':''}}" aria-pressed="{{flags[index].focus}}" disabled="{{busy}}" data-field="focusSentences" bindtap="mark">重点重练</button>
+      <button wx:if="{{index + 1 < lines.length}}" class="link" data-index="{{index+1}}" bindtap="change">下一句</button>
+    </view>
+    <view class="note">标记由你自己点，再点一次取消。{{cloud?'会同步到当前账号。':'保存在本机。'}}</view>
+    <view class="section">全部句子</view>
+    <view class="card rows">
+    <view wx:for="{{lines}}" wx:key="selected" class="line {{index===selected?'now':''}}" wx:for-index="selected" hover-class="down" aria-role="button" bindtap="change" data-index="{{selected}}"><text class="count">{{selected+1}}</text><view class="info">{{item}}</view><text class="tag" wx:if="{{marks[selected]}}">{{marks[selected]}}</text></view>
+    </view>
+    <view class="footer">点击一句练习。这里仅核对文字，不录音，不记录评分。</view>
+  </block>
 </view>

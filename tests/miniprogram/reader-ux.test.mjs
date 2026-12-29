@@ -191,7 +191,7 @@ test("wrong answers stay in the review list after another text, and are correcte
   page.quiet();
   assert.equal(page.data.step, "summary");
   page.back();
-  assert.equal(page.data.list.find((p) => p.id === id).status, total + " 题待巩固");
+  assert.equal(page.data.list.find((p) => p.id === id).status, total + " 题待练");
   page = await open({ id: second.id });
   answer(page);
   page.quiet();

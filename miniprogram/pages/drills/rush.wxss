@@ -1,5 +1,3 @@
-.top { margin-bottom: 20rpx; font-weight: 600; }
-.clock { font-size: 40rpx; color: var(--primary); }
-.hurry { color: var(--bad); }
-.word { font-size: 52rpx; font-weight: 700; text-align: center; padding: 36rpx 0; overflow-wrap: anywhere; }
-.gap { margin-top: 28rpx; }
+@import "../vocab/word.wxss";
+.row { min-height: 44px; }
+.clock { font-size: 28px; line-height: 36px; }

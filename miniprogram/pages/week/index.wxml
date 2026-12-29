@@ -3,50 +3,48 @@
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <block wx:if="{{report}}">
     <view class="ranges">
-      <view wx:for="{{choices}}" wx:key="id" class="range {{item.id === choice ? 'on' : ''}}" data-choice="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
+      <view wx:for="{{choices}}" wx:key="id" class="range {{item.id === choice ? 'on' : ''}}" hover-class="down" data-choice="{{item.id}}" bindtap="choose" aria-role="tab" aria-selected="{{item.id === choice}}">{{item.label}}</view>
     </view>
-    <view class="card">
+    <!-- 一封短信：先说这一周，再说做到了什么，最后说接下来 -->
+    <view class="card letter">
       <view class="muted">{{report.dates}}{{choice === 'this' ? ' · 截至今天' : ''}}</view>
-      <view class="lead">{{report.headline}}</view>
-      <view wx:if="{{report.pair}}" class="sub">{{report.pair}}</view>
-    </view>
-    <view class="card">
-      <view class="muted">下一步</view>
-      <view class="step">{{report.next.text}}</view>
-      <button class="btn" bindtap="nextStep">{{report.next.action}}</button>
-    </view>
-    <block wx:if="{{report.days}}">
-      <view class="card">
-        <view class="h2">{{choice === 'this' ? '本周' : '上周'}}做过的</view>
-        <view wx:for="{{report.effort}}" wx:key="label" class="entry"><text class="name">{{item.label}}</text>　{{item.text}}</view>
-      </view>
-      <view wx:if="{{report.ahead.length}}" class="card">
-        <view class="h2">接下来 7 天要巩固的</view>
-        <view wx:for="{{report.ahead}}" wx:key="*this" class="entry">{{item}}</view>
-      </view>
-      <view wx:if="{{report.scenes.length || report.pair}}" class="card">
-        <view class="row"><view class="h2">独立做到的新情境</view><text class="count">{{report.scenes.length}}</text></view>
-        <view wx:for="{{report.scenes}}" wx:key="id" class="entry">{{item.prompt}}</view>
-        <view wx:if="{{!report.pair}}" class="muted">还没有可对照的新题。</view>
-        <button class="btn ghost" bindtap="challenge">看每次的结果</button>
-      </view>
-      <view wx:if="{{report.corrected.length}}" class="card">
-        <view class="row"><view class="h2">订正的题</view><text class="count">{{report.corrected.length}}</text></view>
-        <view wx:for="{{report.corrected}}" wx:key="key" class="line" data-index="{{index}}" bindtap="item" aria-role="button">
-          <view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.label}}</view></view><text class="go">›</text>
+      <view class="h1">{{report.headline}}</view>
+      <view wx:if="{{report.days && report.days < 7}}" class="muted">{{report.weekdays}}</view>
+      <view wx:if="{{report.letter}}" class="para">{{report.letter}}</view>
+
+      <block wx:if="{{report.days}}">
+        <view wx:if="{{report.scenes.length || report.pair}}" class="para">
+          <view wx:if="{{report.scenes.length}}" class="h2">自己说清楚的新情境，{{report.scenes.length}} 个</view>
+          <view wx:for="{{report.scenes}}" wx:key="id" class="says"><image class="seal small" src="/assets/mark-own.svg" aria-hidden="true"/><view class="info">{{item.prompt}}</view></view>
+          <view>{{report.pair || '还没有可对照的新题。'}}</view>
+          <button class="link" bindtap="challenge">看每次的结果</button>
         </view>
-      </view>
-      <view wx:if="{{report.words.length}}" class="card">
-        <view class="row"><view class="h2">新增稳定掌握的词</view><text class="count">{{report.words.length}}</text></view>
-        <view wx:for="{{report.words}}" wx:key="word" class="entry"><text class="name">{{item.word}}</text>　{{item.zh}}</view>
-        <view class="note">按到期复习连续答对计算，不含自评已会的词。</view>
-      </view>
-      <view wx:if="{{report.changes.length}}" class="card">
-        <view class="h2">和前一周比</view>
-        <view wx:for="{{report.changes}}" wx:key="*this" class="entry">{{item}}</view>
-        <view class="note">题目不同，只作参考，不代表英语等级。</view>
-      </view>
-      <view wx:if="{{report.later}}" class="note">{{report.later}}：要隔几天再练才会出现，现在没有很正常。</view>
-    </block>
+        <view wx:if="{{report.corrected.length}}" class="para">
+          <view class="h2">重练后答对了 {{report.corrected.length}} 题</view>
+          <view wx:for="{{report.corrected}}" wx:key="key" class="line" hover-class="down" data-index="{{index}}" bindtap="item" aria-role="button">
+            <image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>
+            <view class="info"><view>{{item.label}}</view><view class="muted">{{item.title}}</view></view><text class="go">›</text>
+          </view>
+        </view>
+        <view wx:if="{{report.words.length}}" class="para">
+          <view class="h2">{{report.words.length}} 个词走到了「稳定掌握」</view>
+          <view class="words"><view wx:for="{{report.words}}" wx:key="word" wx:if="{{allWords || index < 8}}" class="word"><text class="en">{{item.word}}</text><text class="muted">{{item.zh}}</text></view></view>
+          <button wx:if="{{!allWords && report.words.length > 8}}" class="link" bindtap="showWords">看全部 {{report.words.length}} 个</button>
+          <view class="note">按到期复习连续答对计算，不含自评已会的词。</view>
+        </view>
+        <view wx:if="{{report.changes.length}}" class="para">
+          <view class="h2">和前一周比</view>
+          <view wx:for="{{report.changes}}" wx:key="*this">{{item}}</view>
+          <view class="note">题目不同，只作参考，不代表英语等级。</view>
+        </view>
+        <view wx:if="{{report.ahead.length}}" class="para">
+          <view class="h2">接下来 7 天</view>
+          <view wx:for="{{report.ahead}}" wx:key="*this">{{item}}。</view>
+        </view>
+      </block>
+      <view class="para">{{report.next.text}}。</view>
+      <button class="btn" bindtap="nextStep">{{report.next.action}}</button>
+      <view wx:if="{{report.days && report.later}}" class="note">{{report.later}}：要隔几天再练才会出现，现在没有很正常。</view>
+    </view>
   </block>
 </view>

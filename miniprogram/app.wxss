@@ -1,43 +1,177 @@
+/*
+ * 规范见 DESIGN.md。想法和颜色来自方案 C，形状、字号和动态对齐 iOS 27。
+ * 页面只用这里的变量和类，不写死颜色、圆角、阴影和动画。尺寸用 px。
+ */
 page {
-  --primary: #215d49;
-  --primary-soft: #e5f2e9;
-  --ink: #19372f;
-  --muted: #546b61;
-  --line: #dce6df;
-  --ok: #176849;
-  --bad: #b53521;
-  background: #f5f7f3;
+  --table: #4a1d37;          /* 从孔里透出来的颜色：听过了、做到了 */
+  --ink: #2e0f24;            /* 文字，选中和正确答案 */
+  --muted: #6a4459;          /* 次要文字 */
+  --faint: #8d6b7d;          /* 只用于白底上的占位字 */
+  --on-table: #fbf3f2;
+  --on-table-soft: #dcb9c6;
+  --paper: #f8f0f0;          /* 分组列表的底 */
+  --surface: #fff;           /* 分组、选项、输入框 */
+  --ticket: #f6c9d0;         /* 眼前这张票 */
+  --ticket-print: #efb6c0;
+  --stub: #f5dee2;           /* 标签、提示、已选的底 */
+  --under-1: #eecad2;        /* 压在下面的三档票 */
+  --under-2: #f1d8dd;
+  --under-3: #f5e5e7;
+  --line: rgba(74, 29, 55, .16);   /* 细分隔线 */
+  --edge: #876376;           /* 必须看清的边界 */
+  --fill: rgba(74, 29, 55, .09);   /* 次按钮、分段控件的底 */
+  --fill-down: rgba(74, 29, 55, .17);
+  --act: #ff6b35;            /* 这一屏现在要做的那一件事 */
+  --act-down: #ec5a26;
+  --help: #edb440;
+  --alert: #a3281a;
+  --alert-soft: #fbe4df;
+  --r-group: 26px;           /* 分组、票 */
+  --r-inner: 16px;           /* 组内的块：外圆角减去内边距 */
+  --r-sheet: 34px;
+  --spring: cubic-bezier(.32, .72, 0, 1);  /* 接近 iOS 默认弹簧：0.5 秒，不回弹 */
+  --x: 16px;
+  background: var(--paper);
   color: var(--ink);
-  font-size: 30rpx;
-  line-height: 1.6;
+  font-family: -apple-system, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Roboto", "Noto Sans CJK SC", sans-serif;
+  font-size: 17px;
+  line-height: 24px;
 }
-.page { padding: 20rpx 30rpx calc(52rpx + env(safe-area-inset-bottom)); }
-.card { background: #fff; border-radius: 24rpx; padding: 32rpx; margin-bottom: 24rpx; box-shadow: 0 4rpx 16rpx rgba(23, 63, 42, 0.05); }
-.eyebrow { font-size: 24rpx; color: var(--muted); letter-spacing: 2rpx; }
-.h1 { font-size: 44rpx; font-weight: 700; margin: 8rpx 0 12rpx; }
-.h2 { font-size: 34rpx; font-weight: 700; margin-bottom: 8rpx; }
-.muted { color: var(--muted); font-size: 26rpx; }
-.note { color: var(--muted); font-size: 26rpx; margin-top: 16rpx; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
-.btn { width: 100% !important; box-sizing: border-box; background: var(--primary); color: #fff; border-radius: 20rpx; font-size: 30rpx; font-weight: 600; padding: 22rpx 0; text-align: center; margin-top: 20rpx; }
-.btn::after { border: none; }
-.btn.secondary { background: #fff; color: var(--ink); border: 2rpx solid var(--line); }
-.btn.ghost { background: transparent; color: var(--primary); padding: 16rpx 0; }
-/* WeChat's own disabled button is nearly white on white, and its selector is stronger than ours. */
-.btn[disabled] { background: #e3e7e4 !important; color: var(--muted) !important; }
+.page { padding: 8px var(--x) calc(32px + env(safe-area-inset-bottom)); }
+.tabbed { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+
+/* 文字：iOS 的字号表，中文行高放宽一档 */
+.large { font-size: 34px; line-height: 41px; font-weight: 700; margin: 2px 4px 12px; }
+.h1 { font-size: 28px; line-height: 36px; font-weight: 700; margin: 4px 0 8px; }
+.h2 { font-size: 20px; line-height: 27px; font-weight: 600; margin-bottom: 4px; }
+.headline { font-size: 17px; line-height: 24px; font-weight: 600; }
+.eyebrow { font-size: 15px; line-height: 21px; color: var(--muted); }
+.muted { font-size: 15px; line-height: 21px; color: var(--muted); }
+.note { font-size: 13px; line-height: 19px; color: var(--muted); margin-top: 8px; }
+.print { font-family: -apple-system, "SF Pro Display", "PingFang SC", "Roboto", sans-serif; font-weight: 800; letter-spacing: -.02em; }
+.en { font-size: 19px; line-height: 30px; overflow-wrap: anywhere; }
+.zh { font-size: 15px; line-height: 22px; color: var(--muted); }
+.center { text-align: center; }
+.under { margin-bottom: 14px; }
+.own { white-space: pre-wrap; overflow-wrap: anywhere; }
+.section { margin: 26px 16px 8px; font-size: 20px; line-height: 27px; font-weight: 600; } /* 组标题，不用全大写 */
+.footer { margin: 8px 16px 22px; font-size: 13px; line-height: 19px; color: var(--muted); }
+
+/* 分组：白底，大圆角，没有边框和阴影 */
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card { background: var(--surface); border-radius: var(--r-group); padding: 18px; margin-bottom: 16px; }
+.plain { background: transparent; padding: 0 4px; }
+.rows { padding: 0 18px; }
+.ticket { position: relative; background: var(--ticket); border-radius: var(--r-group); padding: 20px; }
+
+/* 列表行：分隔线从文字开始，最后一行没有 */
+.line { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 11px 0; transition: opacity .25s; }
+.line + .line::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line); transform: scaleY(.5); }
+.info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.name { font-weight: 400; }
+.info .muted { margin-top: 1px; }
+.go { flex: none; color: var(--muted); font-size: 17px; white-space: nowrap; }
+.count { color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 按钮：胶囊，居中。橙色每屏一个 */
+.btn { position: relative; width: 100% !important; box-sizing: border-box; min-height: 52px; margin: 12px 0 0; padding: 12px 20px; display: flex; align-items: center; justify-content: center; text-align: center; background: var(--act); color: var(--ink); border-radius: 26px; font-size: 17px; line-height: 24px; font-weight: 600; transition: transform .35s var(--spring), background-color .2s; }
+.btn::after { display: none; border: 0; }
+.btn.secondary { background: var(--fill); }
+.btn.ghost { min-height: 44px; margin-top: 4px; background: transparent; font-weight: 400; }
+/* 微信自带的禁用样式选择器更强，要用 !important 盖过 */
+.btn[disabled] { background: var(--fill) !important; color: var(--muted) !important; }
 .btn.ghost[disabled] { background: transparent !important; }
-.input { background: #f9fbf9; border: 2rpx solid var(--line); border-radius: 16rpx; padding: 20rpx 24rpx; margin-top: 12rpx; font-size: 32rpx; min-height: 48rpx; }
-.label { margin-top: 24rpx; font-size: 26rpx; color: var(--muted); }
-.error { background: #fff1ee; color: var(--bad); border-radius: 16rpx; padding: 18rpx 24rpx; margin: 16rpx 0; font-size: 26rpx; }
-.notice { background: var(--primary-soft); color: #255641; border-radius: 16rpx; padding: 18rpx 24rpx; margin: 16rpx 0; font-size: 26rpx; }
-.tag { display: inline-block; background: var(--primary-soft); color: var(--primary); border-radius: 10rpx; padding: 2rpx 14rpx; font-size: 24rpx; margin-left: 8rpx; }
-.option { border: 2rpx solid var(--line); border-radius: 18rpx; padding: 24rpx; margin-top: 16rpx; background: #fff; }
-.option.right { border-color: var(--ok); background: #ecf8f2; }
-.option.wrong { border-color: var(--bad); background: #fff1ee; }
-.stats { display: flex; gap: 16rpx; margin-top: 16rpx; }
-.stat { flex: 1; background: var(--primary-soft); border-radius: 18rpx; padding: 20rpx; text-align: center; }
-.stat .n { font-size: 40rpx; font-weight: 700; color: var(--primary); display: block; }
-.stat .t { font-size: 24rpx; color: var(--muted); }
-.btn.wechat { background: #067d46; }
-.report { display: block; color: var(--muted); font-size: 26rpx; padding: 20rpx 0 8rpx; }
-.sync {position:fixed;top:12rpx;right:24rpx;z-index:20;margin:0;padding:6rpx 18rpx;border-radius:24rpx;background:rgba(255,255,255,.94);font-size:24rpx;pointer-events:none}
+.btn.wechat { background: #067d46; color: #fff; }
+.btn.danger { color: var(--alert); }
+.pair { display: flex; gap: 10px; }
+.pair .btn { flex: 1; width: auto !important; padding: 12px 10px; }
+.small-btn { width: auto !important; min-height: 44px; margin: 0 !important; padding: 8px 16px; border-radius: 22px; background: var(--fill); color: var(--ink); font-size: 15px; line-height: 21px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.small-btn::after { display: none; border: 0; }
+.small-btn image, .round image { width: 20px; height: 20px; }
+.round { flex: none; display: flex; align-items: center; justify-content: center; width: 44px !important; height: 44px; min-height: 0; margin: 0 !important; padding: 0; border-radius: 50%; background: var(--fill); transition: transform .35s var(--spring); }
+.round::after { display: none; border: 0; }
+.link { display: inline-block; width: auto !important; margin: 0 !important; padding: 10px 0; min-height: 44px; box-sizing: border-box; background: transparent; color: var(--table); font-size: 17px; line-height: 24px; font-weight: 400; }
+.link::after { display: none; border: 0; }
+/* 按下：控件缩一点，行和文字变淡，松手弹回 */
+.button-hover, .down { opacity: .55; }
+.btn.button-hover, .small-btn.button-hover, .round.button-hover, .press { opacity: 1; transform: scale(.97); }
+.btn.button-hover { background: var(--act-down); }
+.btn.secondary.button-hover, .small-btn.button-hover, .round.button-hover { background: var(--fill-down); }
+.btn.ghost.button-hover { background: transparent; opacity: .5; }
+
+/* 浮在内容上面的一层才用玻璃：标签栏、底部操作条。边缘压深一点，保证看得清 */
+.glass { background: rgba(255, 250, 250, .78); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 0 0 .5px rgba(46, 15, 36, .14), inset 0 .5px 0 rgba(255, 255, 255, .9), 0 8px 28px rgba(46, 15, 36, .14); }
+.dock { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px; border-radius: 34px; }
+.dock .btn { margin: 0; }
+.dock.above { bottom: calc(86px + env(safe-area-inset-bottom)); } /* 在标签栏上面 */
+.docked { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+
+.tabbed.docked { padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
+
+/* 内容滚到悬浮条下面时淡出，不露半行字 */
+.tabbed::after, .docked::after, .stage::after { content: ""; position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; height: calc(76px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(248, 240, 240, 0), var(--paper) 62%); pointer-events: none; }
+.tabbed.docked::after { height: calc(150px + env(safe-area-inset-bottom)); }
+
+/* 选项 */
+.option { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; box-sizing: border-box; padding: 14px 16px; margin-top: 8px; background: var(--surface); border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--line); overflow-wrap: anywhere; transition: transform .35s var(--spring), box-shadow .2s, background-color .2s; }
+.card .option { background: var(--paper); box-shadow: none; }
+.option.picked, .option.chosen { background: var(--stub); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; }
+.option.right { background: var(--ink); box-shadow: none; color: var(--on-table); font-weight: 600; }
+.option.wrong { box-shadow: inset 0 0 0 2px var(--ink); }
+.option.waiting { color: var(--muted); font-weight: 400; }
+.mark { flex: none; font-size: 13px; line-height: 18px; font-weight: 600; }
+
+/* 记号：一个形状只说一件事，旁边一定有文字 */
+.seal { width: 44px; height: 44px; flex: none; }
+.seal.small { width: 28px; height: 28px; }
+.tag { display: inline-block; flex: none; padding: 2px 10px; border-radius: 12px; background: var(--stub); color: var(--ink); font-size: 13px; line-height: 19px; font-weight: 400; }
+
+/* 撕线：过了一句、过了一个词，就多一个针孔 */
+.perf { display: flex; justify-content: space-between; align-items: center; }
+.pin { flex: none; width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--edge); background: var(--paper); transition: background-color .25s; }
+.pin.on { background: var(--table); border-color: var(--table); }
+.pin.cur { border: 3px solid var(--ink); }
+/* 票上的撕线：两边各缺一个半圆，中间放针孔 */
+.rip { position: relative; display: flex; align-items: center; justify-content: space-between; height: 16px; margin: 14px -20px 2px; padding: 0 20px; }
+.rip::before, .rip::after { content: ""; position: absolute; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); }
+.rip::before { left: -8px; }
+.rip::after { right: -8px; }
+.track { height: 6px; border-radius: 3px; background: var(--fill); margin-top: 10px; overflow: hidden; }
+.track view { height: 100%; border-radius: 3px; background: var(--table); transition: width .5s var(--spring); }
+
+/* 分段控件 */
+.ranges { display: flex; padding: 3px; margin: 2px 0 16px; border-radius: 25px; background: var(--fill); }
+.range { flex: 1; width: auto !important; margin: 0 !important; background: transparent; color: var(--ink); min-height: 44px; padding: 10px 6px; box-sizing: border-box; border-radius: 22px; text-align: center; font-size: 15px; line-height: 24px; transition: background-color .25s; }
+.range::after, .chip::after, .kind::after { display: none; border: 0; }
+.range.on { background: var(--surface); font-weight: 600; box-shadow: 0 1px 4px rgba(46, 15, 36, .14); }
+.chip, .kind { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 48px; box-sizing: border-box; padding: 8px 16px; border-radius: 22px; background: var(--fill); font-size: 15px; line-height: 21px; }
+.chip.on, .kind.on { background: var(--ink); color: var(--on-table); font-weight: 600; }
+
+/* 输入 */
+.input { background: var(--surface); border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; margin-top: 8px; font-size: 17px; line-height: 24px; min-height: 24px; }
+.card .input { background: var(--paper); box-shadow: none; }
+textarea.input { width: 100%; box-sizing: border-box; height: 124px; }
+.label { margin: 18px 16px 0; font-size: 15px; line-height: 21px; color: var(--muted); }
+
+/* 提示和出错 */
+.notice { background: var(--stub); border-radius: var(--r-inner); padding: 14px 16px; margin: 12px 0; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.error { background: var(--alert-soft); color: var(--alert); border-radius: var(--r-inner); padding: 14px 16px; margin: 12px 0; font-size: 15px; line-height: 22px; }
+.sync { position: fixed; top: 6px; left: 50%; z-index: 20; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 20px; white-space: nowrap; background: var(--ink); color: var(--on-table); font-size: 13px; line-height: 18px; pointer-events: none; animation: drop .5s var(--spring); }
+.report { display: inline-block; padding: 12px 0; color: var(--muted); font-size: 13px; line-height: 20px; }
+
+/* 弹层：离屏幕边 8px，有把手，弹簧进入 */
+.shade { position: fixed; z-index: 1001; left: 0; right: 0; top: 0; bottom: 0; background: rgba(46, 15, 36, .32); animation: fade .3s ease-out; }
+.sheet { position: fixed; z-index: 1002; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom) / 3); max-height: 84vh; overflow-y: auto; box-sizing: border-box; background: var(--paper); border-radius: var(--r-sheet); padding: 24px 18px 20px; animation: rise .5s var(--spring); }
+.sheet::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--fill-down); }
+
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes drop { from { transform: translate(-50%, -48px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes punch { 0% { transform: scale(1.5); opacity: 0; } 60% { transform: scale(.94); opacity: 1; } 100% { transform: none; } }
+@keyframes appear { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.punch { animation: punch .45s var(--spring) both; }
+.appear { animation: appear .5s var(--spring) both; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sync, .appear, .punch { animation: fade .2s ease-out; }
+  .btn, .option, .round, .track view { transition: none; }
+}

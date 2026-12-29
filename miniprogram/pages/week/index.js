@@ -1,7 +1,13 @@
 const core = require("../../lib/core");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
+const haptic = require("../../lib/haptic");
 const { nextStep, openItem, dailyWords } = require("../../lib/growth-links");
+
+const WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+const VERBS = { 听过的场景: "听过", 读过的短文: "读过" };
+/** What was done, as the first paragraph of a letter. */
+const letter = (effort) => effort.map(({ label, text }) => (VERBS[label] || label) + text + "。").join("");
 
 Page({
   data: { loading: true, error: "", choice: "", choices: core.WEEK_CHOICES, report: null },
@@ -34,6 +40,8 @@ Page({
       loading: false, error: "", choice,
       report: {
         ...report,
+        letter: letter(report.effort),
+        weekdays: core.weekGoal(this.record, report.to).dots.flatMap(({ done }, i) => (done ? [WEEKDAYS[i]] : [])).join("、"),
         words: report.solid.map((rank) => words[rank - 1]).filter(Boolean).map(({ word, zh }) => ({ word, zh })),
         corrected: report.corrected.map(({ key, title, label, day }) => ({ key, title, label, day })),
         pair: report.pair && report.pair.headline,
@@ -42,7 +50,11 @@ Page({
     });
   },
   choose(event) {
+    haptic.tap();
     return this.show(event.currentTarget.dataset.choice).catch((error) => this.setData({ error: error.message }));
+  },
+  showWords() {
+    this.setData({ allWords: true });
   },
   item(event) {
     openItem(this.report.corrected[event.currentTarget.dataset.index], this.record);

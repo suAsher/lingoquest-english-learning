@@ -35,6 +35,7 @@ const types = {
   ".mp3": "audio/mpeg",
   ".jpg": "image/jpeg",
   ".png": "image/png",
+  ".svg": "image/svg+xml",
 };
 
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -122,7 +123,7 @@ async function copyProject(origin) {
   return { folder, prefix };
 }
 
-export async function start() {
+export async function start({ prepare } = {}) {
   if (!existsSync(cli))
     throw new Error(
       "没有找到微信开发者工具，可用 WECHAT_DEVTOOLS_CLI 指定 cli 路径",
@@ -147,6 +148,7 @@ export async function start() {
   }
   try {
     project = await copyProject(server.origin);
+    if (prepare) await prepare(project.folder);
     await rm(shots, { recursive: true, force: true });
     await mkdir(shots, { recursive: true });
     mini = await automator.launch({

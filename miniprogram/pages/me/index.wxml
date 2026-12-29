@@ -1,74 +1,81 @@
-<view class="page">
-  <view class="error" wx:if="{{error}}">{{error}}</view>
-  <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" aria-role="button">你的反馈有新回复，点这里看 →</view>
-  <view class="card" wx:if="{{reviews.length || mistakes.length || aloudList.length}}">
-    <view class="h2">我的待练</view>
-    <view class="option" wx:for="{{mistakes}}" wx:key="id" data-id="{{item.id}}" bindtap="mistake" aria-role="button">
-      <view class="muted">阅读错题 · 现在练</view>《{{item.title}}》{{item.wrong}} 题待巩固
+<view class="page tabbed">
+  <view class="large">我的</view>
+  <view class="error" wx:if="{{error && !webForm}}">{{error}}</view>
+  <view wx:if="{{user}}" class="card">
+    <view class="person">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{busy}}" aria-label="更换头像">
+        <image wx:if="{{avatarSrc}}" class="avatar" src="{{avatarSrc}}" mode="aspectFill" />
+        <view wx:else class="avatar placeholder">{{user.name[0]}}</view>
+      </button>
+      <view class="info">
+        <input class="name-input" type="nickname" value="{{user.name}}" maxlength="60" bindblur="saveName" bindconfirm="saveName" placeholder="点这里设置昵称" aria-label="昵称" />
+        <view class="muted">账号：{{user.username || user.email}}</view>
+        <view class="muted" wx:if="{{user.membership && user.membership.planId !== 'free'}}">会员：{{user.membership.planName}}</view>
+      </view>
     </view>
-    <view class="option" wx:for="{{reviews}}" wx:key="key" data-index="{{index}}" bindtap="review">
-      <view class="muted">{{item.source}} · {{item.when}}</view>{{item.label}}
-    </view>
-    <view class="option" wx:for="{{aloudList}}" wx:key="id" data-id="{{item.id}}" bindtap="aloud" aria-role="button">补朗读 · 《{{item.title}}》<text class="tag">可选</text></view>
-  </view>
-  <view class="row quick">
-    <button class="btn secondary" bindtap="book">生词本 · {{bookCount}}</button>
-    <button class="btn secondary" bindtap="scripts">我的讲稿</button>
-    <button class="btn secondary" bindtap="growth">我的成长</button>
-  </view>
-  <view wx:if="{{user}}" class="card profile">
-    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{busy}}">
-      <image wx:if="{{avatarSrc}}" class="avatar" src="{{avatarSrc}}" mode="aspectFill" />
-      <view wx:else class="avatar placeholder">{{user.name[0]}}</view>
-    </button>
-    <view class="note">点头像可更换图片。持有头像链接的人可以查看图片，请勿使用含个人隐私的照片。</view>
-    <input class="name-input" type="nickname" value="{{user.name}}" maxlength="60" bindblur="saveName" bindconfirm="saveName" placeholder="点这里设置昵称" />
-    <view class="muted">账号：{{user.username || user.email}}</view>
-    <view class="muted" wx:if="{{user.membership}}">会员：{{user.membership.planName}}</view>
+    <view class="photo" bindtap="photoNote" hover-class="down" aria-role="button">点头像可更换，有头像链接的人能看到图片。<text class="more">说明</text></view>
   </view>
   <view wx:else class="card">
-    <view class="h2">学习记录保存在本机</view>
-    <view class="muted">已有网页账号请用账号密码登录。微信未绑定时，一键登录会新建账号。空账号会自动带入本机游客学习进度，讲稿需单独复制。</view>
-    <button class="btn" bindtap="login">用账号密码登录</button>
-    <button class="btn ghost" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
+    <view class="h2">学习记录只在这台手机上</view>
+    <view class="muted">登录后换手机也能接着学。登录新账号时，这里的学习记录会一起带过去，讲稿要另外复制。</view>
+    <button class="btn secondary" bindtap="login">用过网页版，用账号密码登录</button>
+    <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '没用过，微信一键登录'}}</button>
   </view>
-  <view wx:if="{{user && user.passwordSet === false}}" class="card">
-    <view class="h2">在电脑上也能学</view>
-    <view class="muted">你用微信一键登录。设一个账号名和密码，就能在网页版登录同一个账号，学习记录同步。</view>
-    <view class="label">账号名</view>
-    <input class="input" value="{{username}}" data-field="username" bindinput="input" maxlength="20" />
-    <view class="label">网页登录密码</view>
-    <input class="input" password value="{{password}}" data-field="password" bindinput="input" maxlength="128" />
-    <view class="note">至少 8 个字符，不能是纯数字或常见密码。</view>
-    <button class="btn secondary" disabled="{{busy || !password}}" bindtap="setPassword">{{busy ? '正在保存…' : '保存'}}</button>
-  </view>
-  <view wx:if="{{user && wechat && wechat.available}}" class="card">
-    <view class="row"><view class="h2">微信登录</view><text class="tag">{{wechat.bound ? '已绑定' : '未绑定'}}</text></view>
-    <view class="muted" wx:if="{{wechat.bound}}">这个账号可以直接用微信登录小程序。</view>
-    <view class="muted" wx:else>绑定后，下次点“微信一键登录”就直接进入这个账号。</view>
-    <button wx:if="{{!wechat.bound}}" class="btn wechat" disabled="{{busy}}" bindtap="bind">绑定当前微信</button>
-    <button wx:if="{{wechat.bound && user.passwordSet}}" class="btn ghost" bindtap="unbind">解除绑定</button>
-  </view>
-  <view class="card">
-    <view class="h2">网页版</view>
-    <view class="muted">用同一个账号登录网页版可同步学习记录。改密码、找回码和设备管理在网页版的“账号与安全”。</view>
-    <button class="btn secondary" bindtap="copyWeb">复制网页版地址</button>
-  </view>
-  <view class="card feedback" bindtap="feedback" aria-role="button">
-    <view class="row"><view class="h2">问题和建议</view><text wx:if="{{replies}}" class="tag">有新回复</text></view>
-    <view class="muted">哪里出错了、内容不对，或者想要什么功能，都可以告诉我们。</view>
-  </view>
-  <button wx:if="{{user}}" class="btn ghost" bindtap="logout">退出登录</button>
-  <view class="note center"><text class="link" data-doc="terms" bindtap="openDoc">用户协议</text> · <text class="link" data-doc="privacy" bindtap="openDoc">隐私政策</text></view>
-  <view class="connection">
-    <view class="row">
-      <text class="muted">LingoQuest {{version}} · {{channel}}</text>
-      <button class="check-btn" disabled="{{checking}}" bindtap="checkConnection">{{checking ? '检查中…' : '检查连接'}}</button>
+
+  <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" hover-class="down" aria-role="button">你的反馈有新回复，点这里看 →</view>
+
+  <block wx:if="{{due.length}}">
+    <view class="section">我的待练</view>
+    <view class="card rows">
+      <view wx:for="{{due}}" wx:key="key" wx:if="{{allDue || index < 2}}" class="option line" hover-class="down" data-kind="{{item.kind}}" data-id="{{item.id}}" data-index="{{item.index}}" bindtap="openDue" aria-role="button">
+        <view class="info"><view>{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text>
+      </view>
+      <button wx:if="{{due.length > 2}}" class="link" bindtap="toggleDue">{{allDue ? '收起' : '查看全部 ' + due.length + ' 条'}}</button>
     </view>
-    <block wx:if="{{connection}}">
-      <view class="row">服务接口<text class="{{connection.health.ok ? 'good' : 'issue'}}">{{connection.health.text}}</text></view>
-      <view class="row">音频下载<text class="{{connection.audio.ok ? 'good' : 'issue'}}">{{connection.audio.text}}</text></view>
-    </block>
-    <view wx:else class="muted">{{checking ? '正在检查接口和音频下载…' : '加载失败时可检查接口和音频下载。'}}</view>
+  </block>
+
+  <view class="card rows">
+    <button class="line" bindtap="book"><view class="info">生词本</view><text class="go">{{bookCount}} 个 ›</text></button>
+    <button class="line" bindtap="scripts"><view class="info">我的讲稿</view><text class="go">›</text></button>
+    <button class="line" bindtap="growth"><view class="info">我的成长</view><text class="go">›</text></button>
+    <button class="line feedback" bindtap="feedback"><view class="info">问题和建议</view><text wx:if="{{replies}}" class="tag">有新回复</text><text class="go">›</text></button>
   </view>
+
+  <view class="section">账号和连接</view>
+  <block wx:if="{{user && user.passwordSet === false}}">
+    <view class="card rows">
+      <button class="line" bindtap="toggleWebForm" aria-expanded="{{webForm}}"><view class="info">在电脑上也能学</view><text class="go">{{webForm ? '收起' : '去设置'}}</text></button>
+      <view wx:if="{{webForm}}" class="web appear">
+        <view class="line"><text class="field">账号名</text><input class="info" value="{{username}}" data-field="username" bindinput="input" maxlength="20" cursor-spacing="160" /></view>
+        <view class="line"><text class="field">密码</text><input class="info" password value="{{password}}" data-field="password" bindinput="input" maxlength="128" cursor-spacing="120" placeholder="网页登录密码" /></view>
+        <view class="note">至少 8 个字符，不能是纯数字或常见密码。</view>
+        <view wx:if="{{error}}" class="error">{{error}}</view>
+        <button class="btn secondary" disabled="{{busy || !password}}" bindtap="setPassword">{{busy ? '正在保存…' : '保存'}}</button>
+      </view>
+    </view>
+    <view class="footer">你用微信一键登录。设一个账号名和密码，就能在网页版登录同一个账号，学习记录同步。</view>
+  </block>
+  <block wx:if="{{user && wechat && wechat.available}}">
+    <view class="card rows">
+      <view class="line"><view class="info">微信登录</view><text class="go">{{wechat.bound ? '已绑定' : '未绑定'}}</text></view>
+      <button wx:if="{{wechat.bound && user.passwordSet}}" class="line" bindtap="unbind">解除绑定</button>
+      <view wx:if="{{!wechat.bound}}" class="web"><button class="btn wechat" disabled="{{busy}}" bindtap="bind">绑定当前微信</button></view>
+    </view>
+    <view class="footer">{{wechat.bound ? '这个账号可以直接用微信登录小程序。' : '绑定后，下次点“微信一键登录”就直接进入这个账号。'}}</view>
+  </block>
+  <view class="card rows">
+    <button class="line" bindtap="copyWeb">复制网页版地址</button>
+  </view>
+  <view class="footer">用同一个账号登录网页版可同步学习记录。改密码、找回码和设备管理在网页版的“账号与安全”。</view>
+  <view class="card rows">
+    <button class="line" disabled="{{checking}}" bindtap="checkConnection">{{checking ? '检查中…' : '检查连接'}}</button>
+    <block wx:if="{{connection}}">
+      <view class="line"><text>服务接口</text><text class="{{connection.health.ok ? 'muted' : 'issue'}}">{{connection.health.text}}</text></view>
+      <view class="line"><text>音频下载</text><text class="{{connection.audio.ok ? 'muted' : 'issue'}}">{{connection.audio.text}}</text></view>
+    </block>
+  </view>
+  <view class="footer">{{checking ? '正在检查接口和音频下载…' : '加载失败时可检查接口和音频下载。'}}</view>
+  <view wx:if="{{user}}" class="card rows"><button class="line out" bindtap="logout">退出登录</button></view>
+  <view class="foot"><text class="link" data-doc="terms" bindtap="openDoc">用户协议</text><text class="link" data-doc="privacy" bindtap="openDoc">隐私政策</text></view>
+  <view class="note center">LingoQuest {{version}} · {{channel}}</view>
 </view>

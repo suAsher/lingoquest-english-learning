@@ -9,12 +9,6 @@
     "pages/episode/index",
     "pages/reader/index",
     "pages/starter/index",
-    "pages/growth/index",
-    "pages/challenge/index",
-    "pages/route/index",
-    "pages/week/index",
-    "pages/month/index",
-    "pages/map/index",
     "pages/scripts/index",
     "pages/feedback/index",
     "pages/legal/index"
@@ -23,24 +17,39 @@
     {
       "root": "pages/drills",
       "pages": ["index", "discuss", "short", "check", "talk", "rush"]
-    }
+    },
+    { "root": "pages/growth", "pages": ["index"] },
+    { "root": "pages/week", "pages": ["index"] },
+    { "root": "pages/month", "pages": ["index"] },
+    { "root": "pages/challenge", "pages": ["index"] },
+    { "root": "pages/route", "pages": ["index"] },
+    { "root": "pages/map", "pages": ["index"] }
   ],
   "preloadRule": {
     "pages/today/index": {
       "network": "all",
-      "packages": ["pages/drills"]
+      "packages": [
+        "pages/drills",
+        "pages/growth",
+        "pages/week",
+        "pages/month",
+        "pages/challenge",
+        "pages/route",
+        "pages/map"
+      ]
     }
   },
   "window": {
-    "navigationBarBackgroundColor": "#f5f7f3",
+    "navigationBarBackgroundColor": "#f8f0f0",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "LingoQuest",
-    "backgroundColor": "#f5f7f3"
+    "backgroundColor": "#f8f0f0"
   },
   "tabBar": {
-    "color": "#5b6b62",
-    "selectedColor": "#215d49",
-    "backgroundColor": "#ffffff",
+    "custom": true,
+    "color": "#6a4459",
+    "selectedColor": "#2e0f24",
+    "backgroundColor": "#f5dee2",
     "borderStyle": "white",
     "list": [
       {
@@ -57,7 +66,7 @@
       },
       {
         "pagePath": "pages/listen/index",
-        "text": "听力",
+        "text": "听读",
         "iconPath": "assets/listen.png",
         "selectedIconPath": "assets/listen-on.png"
       },

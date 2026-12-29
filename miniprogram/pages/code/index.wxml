@@ -1,17 +1,17 @@
 <view class="page">
-  <view class="card" wx:if="{{code}}">
+  <block wx:if="{{code}}">
     <view class="h1">请保存你的找回码</view>
-    <view>忘记密码时，可以用<text style="font-weight:700">账号名和找回码</text>重设密码。找回码只显示一次，请保存到仅本人可以访问的密码管理器中，勿发给他人。</view>
-    <view class="code" user-select>{{code}}</view>
+    <view>忘记密码时，可以用<text class="headline">账号名和找回码</text>重设密码。找回码只显示一次，请保存到仅本人可以访问的密码管理器中，勿发给他人。</view>
+    <view class="ticket code"><text user-select>{{code}}</text></view>
     <button class="btn secondary" bindtap="copy">复制找回码</button>
     <checkbox-group bindchange="toggle">
-      <label class="kept"><checkbox value="kept" />我已妥善保存找回码</label>
+      <label class="kept"><checkbox value="kept" color="#2e0f24" />我已妥善保存找回码</label>
     </checkbox-group>
     <button class="btn" disabled="{{!kept}}" bindtap="done">进入学习</button>
-  </view>
-  <view class="card" wx:else>
+  </block>
+  <block wx:else>
     <view class="h1">找回码仅显示一次</view>
     <view>如果还没有保存，请用当前密码登录网页版，在「账号与安全」里重新生成找回码。</view>
     <button class="btn" bindtap="done">回到今天</button>
-  </view>
+  </block>
 </view>

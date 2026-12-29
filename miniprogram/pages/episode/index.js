@@ -5,14 +5,29 @@ const audio = require("../../lib/audio");
 const note = require("../../lib/evidence");
 const core = require("../../lib/core");
 const { report } = require("../../lib/report");
+const { speakers } = require("../../lib/cast");
+const haptic = require("../../lib/haptic");
 
 const confirmation = { skip: "已跳过本集", reviewed: "复习完成", review: "明天再练" };
 const wordsIn = (line) => line.split(/([A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z0-9\u00C0-\u024F]+)*)/).map((text, i) => ({
   text, i, word: i % 2 === 1, at: (i - 1) / 2,
 }));
 
+/** Which mark one answer earns. The words say the same without the picture. */
+function markOf({ ok, again, aids = [] }) {
+  const early = aids.includes("early");
+  if (!ok) return { seal: "miss", word: early ? "没答对" : "没听准" };
+  if (aids.some((aid) => aid !== "early")) return { seal: "help", word: "看过原文后答对" };
+  if (again) return { seal: "redo", word: "这次答对" };
+  return early ? { seal: "", word: "没听就选对" } : { seal: "own", word: "自己听懂" };
+}
+/** "自己听懂 1 题，没听准 1 题" */
+const headline = (questions) => [...new Set(questions.map(({ mark }) => mark.word))]
+  .map((word) => `${word} ${questions.filter(({ mark }) => mark.word === word).length} 题`).join("，");
+
 Page({
   data: {
+    q: 0, ask: false, slow: false, photos: true, cast: [], holding: false,
     loading: true, error: "", step: "blind", episode: null, lines: [], questions: [],
     interrupted: false, plays: 0, playing: -1, resumeFrom: -1, submitted: false, answered: 0, correct: 0, early: 0, guessed: 0, discuss: false, showZh: false,
     storyTitle: "", review: null, favorite: false, completed: false, report: null, action: "",
@@ -84,11 +99,22 @@ Page({
       const resumeFrom = draft && draft.line < episode.lines.length ? draft.line : -1;
       wx.setNavigationBarTitle({ title: `第 ${n} 集 · ${episode.titleZh}` });
       this.setData({
-        loading: false, storyTitle: story.titleZh, bundled: this.id === "work-1", completed, favorite: Boolean(entry && entry.favorite),
+        loading: false, cast: speakers(storyId, n), storyTitle: story.titleZh, bundled: this.id === "work-1", completed, favorite: Boolean(entry && entry.favorite),
         episode: { titleZh: episode.titleZh, titleEn: episode.titleEn, scene: episode.sceneZh, level: episode.level },
         lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh, parts: wordsIn(line.en) })),
         discuss: !review && Boolean(core.discussionFor(this.id)),
         scene, wordLine,
+        // Everything after the transcript is optional: name, what it is, handler, kind of drill.
+        more: [
+          { name: "听写", note: "3 句，听着补上空的词", tap: "drills", kind: "dictation" },
+          { name: "套用句型", note: "9 题，用本集的说法造句", tap: "drills", kind: "pattern" },
+          { name: "开口说", note: "问答和复述", tap: "drills", kind: "speak" },
+          ...(core.discussionFor(this.id) ? [{ name: "追问", note: "说出你的理由", tap: "discuss" }] : []),
+          ...(scene ? [
+            { name: "接着读", note: scene.readerTitle, tap: "reader" },
+            { name: "写一段自己的讲稿", note: scene.model, tap: "scripts" },
+          ] : []),
+        ],
         questions: review ? (review.kind === "blind" ? [questions[review.index]] : []) : questions,
         answered: questions.filter((question) => question.picked >= 0).length,
         review: review || null, reviewTitle: phrase ? phrase.term : review ? review.label : "",
@@ -130,8 +156,12 @@ Page({
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index?scene=" + this.storyId });
   },
-  back() {
-    wx.navigateBack();
+  /** Enough for today: back to the first page, without another suggestion. */
+  rest() {
+    wx.switchTab({ url: "/pages/today/index" });
+  },
+  noPhotos() {
+    this.setData({ photos: false });
   },
   report(event) {
     const { review, storyTitle, episode } = this.data;
@@ -141,6 +171,7 @@ Page({
   /** Takes effect from the next sentence. */
   changeRate() {
     this.setData({ rate: audio.nextRate().label });
+    if (this.data.playing >= 0) wx.showToast({ title: "下一句开始生效", icon: "none" });
   },
   studyAgain() {
     this.setData({ step: "study" });
@@ -169,11 +200,23 @@ Page({
       const following = core.nextInStory(saved.listen, this.id);
       const more = following ? listenCard(this.store.id, saved.listen, following) : paused;
       const other = more && paused && paused.started && paused.id !== more.id ? paused : null;
-      this.setData({ report: { stats, count: reviews.length, next: next || null, when, more, other } });
+      const marks = this.marks(saved.evidence);
+      // The sentence to take away is one understood alone, if there is one.
+      const quote = marks.find(({ seal }) => seal === "own") || marks[0];
+      this.setData({ report: { marks, quote, stats, count: reviews.length, next: next || null, when, more, other } });
       if (following && !(more && more.started)) await this.tease(following);
     } catch (error) {
       if (!this.unloaded) this.setData({ error: error.message });
     }
+  },
+  /** The first result of both questions, and whether one was put right later. */
+  marks(evidence) {
+    const slots = (evidence && evidence.items[this.id]) || {};
+    return this.data.questions.flatMap(({ prompt, line }, i) => {
+      const { first, last } = slots["b" + i] || {};
+      if (!first) return [];
+      return [{ ...markOf(first), prompt, later: !first.ok && Boolean(last && last.ok), en: line >= 0 ? this.data.lines[line].en : "" }];
+    });
   },
   /** Only said when help was involved, so that 2/2 is not taken for two answers by ear. */
   howFirst(evidence) {
@@ -211,10 +254,23 @@ Page({
     this.unloaded = true;
     if (this.unsubscribe) this.unsubscribe();
     clearTimeout(this.timer);
+    clearTimeout(this.turning);
     this.stop();
   },
-  stop() {
+  /** A stalled download can leave the native player without an end or error event. */
+  watchLine(line) {
     clearTimeout(this.lineTimeout);
+    clearTimeout(this.slowTimeout);
+    if (this.data.slow && !this.unloaded) this.setData({ slow: false });
+    if (!line) return;
+    this.slowTimeout = setTimeout(() => this.setData({ slow: true }), 4000 + line.en.length * 110);
+    this.lineTimeout = setTimeout(() => {
+      this.stop();
+      this.playbackFailed();
+    }, 30000);
+  },
+  stop() {
+    this.watchLine();
     if (this.cancel) this.cancel();
     else audio.stop();
     this.cancel = null;
@@ -224,11 +280,28 @@ Page({
     this.setData({ resumeFrom: -1 });
     this.playAll();
   },
+  /** Reading first changes what a right answer can be called, so that is said before. */
+  toggleAsk() {
+    this.setData({ ask: !this.data.ask });
+  },
+  /** The sentence again: in the middle of the dialogue it goes on from there. */
+  repeat() {
+    const { resumeFrom, playing } = this.data;
+    if (resumeFrom < 0) return;
+    if (playing < 0 || !this.cancel) return this.playLine({ currentTarget: { dataset: { index: resumeFrom } } });
+    this.stop();
+    this.playAll();
+  },
+  turn(event) {
+    clearTimeout(this.turning);
+    haptic.tap();
+    this.setData({ q: Number(event.currentTarget.dataset.q) });
+  },
   readInstead() {
     if (this.data.step !== "blind" || this.data.review || this.data.submitted) return;
     this.stop();
     this.noteAid("text");
-    this.setData({ step: "text", showZh: false, error: "" });
+    this.setData({ step: "text", ask: false, showZh: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   questionsOnly() {
@@ -264,17 +337,12 @@ Page({
         const playing = selected[index].index;
         this.setData({ playing, resumeFrom: review ? -1 : playing });
         this.saveDraft();
-        // A stalled download can leave the native player without an end or error event.
-        clearTimeout(this.lineTimeout);
-        this.lineTimeout = setTimeout(() => {
-          this.stop();
-          this.playbackFailed();
-        }, 30000);
+        this.watchLine(selected[index]);
       },
       (ok) => {
         finished = true;
         this.cancel = null;
-        clearTimeout(this.lineTimeout);
+        this.watchLine();
         if (!ok) return this.playbackFailed();
         if (this.unloaded) return;
         this.setData({ playing: -1, resumeFrom: -1, plays: this.data.plays + 1 });
@@ -283,13 +351,15 @@ Page({
     );
     if (!finished) this.cancel = cancel;
   },
-  playLine(event) {
+  playLine(event, done) {
     const index = Number(event.currentTarget.dataset.index);
     if (!this.data.lines[index]) return this.playAll();
     this.stop();
     this.setData({ playing: index, error: "" });
     audio.play(core.lineAudioUrl(this.storyId, this.n, index), (ok) => {
-      if (!this.unloaded) this.setData({ playing: -1, error: ok ? "" : "播放失败，请检查网络后重试。" });
+      if (this.unloaded) return;
+      this.setData({ playing: -1, error: ok ? "" : "播放失败，请检查网络后重试。" });
+      if (ok && done) done();
     });
   },
   pick(event) {
@@ -298,10 +368,15 @@ Page({
     const questions = this.data.questions;
     if (!questions[q] || !questions[q].options.some((option) => option.index === Number(o))) return;
     questions[q].picked = Number(o);
+    haptic.tap();
     const { plays, playing, resumeFrom } = this.data;
     this.early[!plays && playing < 0 && resumeFrom < 0 ? "add" : "delete"](Number(q));
     this.setData({ questions, answered: questions.filter((question) => question.picked >= 0).length });
     this.saveDraft();
+    // The next open question follows once the choice has been seen.
+    clearTimeout(this.turning);
+    const rest = questions.findIndex((question) => question.picked < 0);
+    if (rest >= 0) this.turning = setTimeout(() => this.setData({ q: rest }), 350);
   },
   saveDraft() {
     const { questions, resumeFrom, plays, review, submitted, step } = this.data;
@@ -319,6 +394,7 @@ Page({
     const { questions, plays, submitted, step, review } = this.data;
     if (!plays || submitted || step !== "blind" || !questions.length || questions.some((q) => q.picked < 0)) return;
     this.stop();
+    haptic.done();
     const day = progress.today();
     let correct = 0;
     const misses = [];
@@ -336,15 +412,66 @@ Page({
     const guessed = early.filter((question) => question.picked === question.answer).length;
     this.setData({ questions, submitted: true, correct, early: early.length, guessed, resumeFrom: -1, interrupted: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    const slotOf = (i) => core.evidenceSlot("blind", review ? review.index : i);
     this.note(questions.map((question, i) => ({
-      type: "answer", id: this.id, slot: core.evidenceSlot("blind", review ? review.index : i),
+      type: "answer", id: this.id, slot: slotOf(i),
       ok: question.picked === question.answer, again: this.heardBefore, ...(!review && this.early.has(i) ? { aids: ["early"] } : {}),
     })));
+    questions.forEach((question, i) => {
+      const ok = question.picked === question.answer;
+      const { first, last } = this.evidence.items[this.id][slotOf(i)];
+      question.mark = markOf({ ok, again: review || this.heardBefore, aids: (last || first).aids });
+      question.mine = question.options.find((option) => option.index === question.picked).text;
+      question.right = question.options.find((option) => option.index === question.answer).text;
+      // A miss does not give the answer away yet.
+      question.hold = !ok;
+    });
+    this.show(questions);
     if (!review) {
       const pending = this.save({ type: "blind", day, plays, answered: questions.length, correct }, ...misses);
       if (!this.store.dirty) wx.removeStorageSync(this.draftKey);
       return pending;
     }
+  },
+  show(questions) {
+    this.setData({ questions, headline: headline(questions), holding: questions.some(({ hold }) => hold), trying: questions.some(({ hold, trying }) => hold && trying) });
+  },
+  /** One more try after a miss: the sentence first, then a new choice. */
+  tryAgain(event) {
+    const { questions, submitted, review } = this.data;
+    const question = questions[event.currentTarget.dataset.q];
+    if (!submitted || review || !question || !question.hold) return;
+    if (!question.trying && wx.pageScrollTo) wx.pageScrollTo({ selector: "#q" + event.currentTarget.dataset.q, offsetTop: -12 });
+    question.trying = question.trying || (question.line < 0 ? "pick" : "wait");
+    this.show(questions);
+    this.playLine({ currentTarget: { dataset: { index: question.line } } }, () => {
+      if (!question.hold) return;
+      question.trying = "pick";
+      this.show(questions);
+    });
+  },
+  /** Kept as a later try. The first result and tomorrow's review stay as they are. */
+  pickAgain(event) {
+    const { q, o } = event.currentTarget.dataset;
+    const { questions } = this.data;
+    const question = questions[q];
+    if (!question || !question.hold || question.trying !== "pick" || Number(o) === question.picked) return;
+    const ok = Number(o) === question.answer;
+    haptic.done();
+    this.note([{ type: "answer", id: this.id, slot: core.evidenceSlot("blind", Number(q)), ok, again: true }]);
+    question.later = ok ? { seal: "redo", word: "重听后答对" } : { seal: "miss", word: "再选还是没听准" };
+    question.hold = false;
+    this.show(questions);
+    return this.retry();
+  },
+  /** The answer without another try. */
+  tellAnswer(event) {
+    const { questions } = this.data;
+    const question = questions[event.currentTarget.dataset.q];
+    if (!question || !question.hold) return;
+    this.stop();
+    question.hold = false;
+    this.show(questions);
   },
   toStudy() {
     if (!this.data.submitted || this.data.review || this.data.step !== "blind") return;
@@ -485,6 +612,7 @@ Page({
       this.stop();
       const questions = this.data.questions;
       questions[0].picked = -1;
+      questions[0].hold = false;
       questions[0].options.forEach((o) => { o.state = ""; });
       return this.setData({ questions, submitted: false, plays: 0, answered: 0 });
     }

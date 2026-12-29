@@ -1,19 +1,21 @@
 const audio = require("../../lib/audio");
 const progress = require("../../lib/progress");
 const { report } = require("../../lib/report");
+const haptic = require("../../lib/haptic");
 const { sentenceBoard } = require("../vocab/board");
 const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio } = require("./talk-content");
 
 const KEY = "lq.talk.";
 const TYPE = "lq.talk.type";
 const HOW = { alone: "独立拼对", typed: "自己写对", judged: "自己判断说清楚了", fixed: "修改后说对", shown: "看了示范" };
+const ICON = { alone: "own", typed: "own", fixed: "redo", shown: "help" };
 
 /**
  * The learner's turn in a written dialogue: choose what to say, build the sentence, and hear the
  * answer to exactly that. Results stay on this phone; only the practice day joins the record.
  */
 Page({
-  data: { scenes: [], scene: null, turn: null, choice: null, board: null, right: false, wrong: false, shown: false, rounds: 0, alone: 0, log: [], over: false, results: null, waiting: 0, drill: null, typing: false, twist: "", text: "", doubt: false },
+  data: { scenes: [], scene: null, turn: null, choice: null, board: null, right: false, wrong: false, shown: false, rounds: 0, alone: 0, log: [], over: false, results: null, waiting: 0, drill: null, typing: false, twist: "", text: "", doubt: false, keys: 0 },
   onLoad({ id } = {}) {
     this.store = progress.open();
     this.setData({ typing: wx.getStorageSync(TYPE) === true });
@@ -80,9 +82,10 @@ Page({
       twist,
       turn: { partner: turn.partner, intent: turn.intent, choices: turn.choices.map(({ id, labelZh }) => ({ id, label: labelZh })) },
       choice: null, board: null, right: false, wrong: false, shown: false,
-      log: [...this.data.log, { id: this.data.log.length, me: false, text: turn.partner }],
+      log: [...this.data.log, { id: this.data.log.length, me: false, text: turn.partner, twist }],
     });
     this.source = turn;
+    this.follow();
     this.hear();
     // Saying the same thing again leaves nothing to choose.
     if (turn.choices.length === 1 && twist) this.choose({ currentTarget: { dataset: { id: turn.choices[0].id } } });
@@ -113,6 +116,7 @@ Page({
     this.missed = false;
     this.typed = "";
     this.setData({ choice: { label: choice.labelZh }, board: sentenceBoard(this.line, this.seed), text: "", doubt: false, message: "" });
+    this.follow();
   },
   other() {
     this.setData({ choice: null, board: null, wrong: false, shown: false, text: "", doubt: false });
@@ -121,6 +125,7 @@ Page({
     const typing = !this.data.typing;
     wx.setStorageSync(TYPE, typing);
     this.setData({ typing, wrong: false, doubt: false, message: "" });
+    if (this.data.choice) this.follow();
   },
   input(event) {
     this.setData({ text: event.detail.value, wrong: false, doubt: false });
@@ -138,6 +143,7 @@ Page({
     }
     if (outcome === "fix") this.missed = true;
     this.setData({ wrong: outcome === "fix", doubt: outcome === "self", message });
+    this.follow();
   },
   understood() {
     this.typed = "judged";
@@ -146,6 +152,7 @@ Page({
   },
   toggleToken(event) {
     if (this.data.right || event.currentTarget.dataset.used) return;
+    haptic.tap();
     const id = Number(event.currentTarget.dataset.id);
     const ids = this.data.board.built.map((token) => token.id);
     this.setData({ wrong: false, board: sentenceBoard(this.line, this.seed, ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]) });
@@ -168,16 +175,20 @@ Page({
     this.accept();
   },
   accept() {
-    const { log, rounds, alone, shown } = this.data;
-    this.said.push({
-      line: this.line, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "",
-      how: shown ? "shown" : this.missed ? "fixed" : this.typed || "alone",
-    });
+    haptic.done();
+    const { log, rounds, alone, shown, drill } = this.data;
+    const how = shown ? "shown" : this.missed ? "fixed" : this.typed || "alone";
+    // A sentence that once needed help can be said well later, but it is never punched as a first try.
+    const later = ICON[how] === "own" && (drill || [...this.again(), ...this.said.filter((item) => ICON[item.how] !== "own")].some((item) => item.line === this.line));
+    const icon = later ? "redo" : ICON[how] || "";
+    const tag = later ? "这次" + HOW[how] : HOW[how];
+    this.said.push({ line: this.line, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", how, icon, tag });
     const own = this.typed ? this.data.text.trim() : this.line;
     this.setData({
-      right: true, wrong: false, rounds: rounds + 1, doubt: false, alone: alone + Number(!this.missed && this.typed !== "judged"),
-      log: [...log, { id: log.length, me: true, text: own }],
+      right: true, wrong: false, keys: 0, rounds: rounds + 1, doubt: false, alone: alone + Number(!this.missed && this.typed !== "judged"),
+      log: [...log, { id: log.length, me: true, text: own, icon, tag }],
     });
+    this.follow();
     const path = talkAudio(this.line);
     if (path) audio.play(path);
   },
@@ -221,7 +232,7 @@ Page({
       waiting: Math.min(again.length, 30),
       results: {
         alone: count("alone") + count("typed"), judged: count("judged"), fixed: count("fixed"), shown: count("shown"), open: open.length,
-        lines: this.said.map((item, id) => ({ id, line: item.line, label: item.label, how: item.how, tag: HOW[item.how] })),
+        lines: this.said.map((item, id) => ({ id, ...item })),
         ready: !this.data.typing && !open.length && !this.data.drill,
       },
     });
@@ -251,6 +262,14 @@ Page({
       choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: "", doubt: false, twist: "",
     });
     if (item.partner) this.hear();
+  },
+  /** The latest line stays in sight, above the bar and above the keyboard. */
+  follow() {
+    wx.pageScrollTo({ scrollTop: 99999, duration: 300 });
+  },
+  keyboard(event) {
+    this.setData({ keys: event.detail.height });
+    this.follow();
   },
   hearLine(event) {
     const path = talkAudio(event.currentTarget.dataset.line);

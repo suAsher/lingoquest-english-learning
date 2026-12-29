@@ -4,6 +4,7 @@ const progress = require("../../lib/progress");
 const study = require("../../lib/study-page");
 const kept = require("../../lib/kept");
 const short = require("../../lib/short");
+const haptic = require("../../lib/haptic");
 const { nextListenId } = require("../../lib/listen-action");
 const { feedback } = require("./tasks");
 const extraFor = require("./lesson-extras");
@@ -53,6 +54,7 @@ Page({
     const picked = event.currentTarget.dataset.id;
     const { answer } = this.data.choice;
     const right = picked === answer;
+    haptic.tap();
     if (this.set.word) {
       const op = { t: "answer", rank: this.set.word, correct: right, day: progress.today() };
       if (!progress.record(this.store, [op]) && !this.store.dirty) return;
@@ -64,6 +66,7 @@ Page({
   },
   write() {
     this.setData({ step: 2 });
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   input(event) {
     const text = event.detail.value;
@@ -116,6 +119,7 @@ Page({
     if (!result || this.data.step === 3) return;
     if (result.self && !this.answered(null, { self: event.currentTarget.dataset.ok === "1" })) return;
     this.move(3);
+    haptic.done();
     const { finished } = core.studyToday(this.record, progress.today(), 10);
     this.setData({ step: 3, finished });
     wx.pageScrollTo({ scrollTop: 0 });

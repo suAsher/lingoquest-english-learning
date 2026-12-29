@@ -1,45 +1,42 @@
-.hero {display:flex; align-items:center; justify-content:space-between; padding:30rpx 0 30rpx 34rpx; border-radius:32rpx; color:white; background:#276351; overflow:hidden}
-.copy {flex:1; min-width:0}
-.fox {width:194rpx; height:194rpx; flex-shrink:0; margin-right:6rpx}
-.feature .fox {width:226rpx; height:226rpx}
-.over {color:#ffe2a0; font-size:26rpx; font-weight:600;letter-spacing:1rpx}
-.headline {font-size:39rpx; line-height:1.36; font-weight:700; margin:8rpx 0}
-.feature .headline {font-size:44rpx}
-.hint {color:#ecf7ef; font-size:25rpx}
-button {font-size:28rpx; color:var(--primary); line-height:1.5}
-button::after{border:none}
-.warm,.more {width:auto!important; margin:0; display:inline-flex; align-items:center; padding:0 30rpx; min-height:82rpx; border-radius:42rpx}
-.warm {margin-top:24rpx; background:#ffe1a1; color:#233d30;font-weight:650}
-.more {margin:0!important;background:transparent; padding:0 8rpx}
-.header {margin:32rpx 6rpx 16rpx}
-.h2 {margin-bottom:0}
-.tasks,.extras {padding:0 26rpx}
-.task,.extra {display:flex;gap:20rpx;align-items:center;text-align:left;background:white;width:100%!important;padding:28rpx 0;border-radius:0}
-.task + .task,.extra + .extra {border-top:2rpx solid #edf1ed}
-.icon {flex:none;width:44rpx;height:44rpx;padding:19rpx;border-radius:24rpx;background:#e1f1e6}
-.sound {background:#fff1d5}
-.read {background:#e8eefb}
-.info {min-width:0;flex:1;font-weight:400}
-.title {font-size:31rpx;font-weight:650;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center}
-.done {color:var(--ok);font-size:23rpx;margin-left:10rpx}
-.go {font-size:27rpx;font-weight:600;flex-shrink:0}
-.detail {margin:0 8rpx 24rpx}
-.extra {font-weight:500;justify-content:flex-start;padding:24rpx 0}
-.progress {gap:12rpx}
-.meter {display:flex;gap:6rpx}
-.meter view {width:33rpx;height:10rpx;border-radius:6rpx;background:#d5e2db}
-.meter .filled {background:var(--primary)}
-.welcome {text-align:center;padding:12rpx 20rpx 8rpx}
-.welcome .fox {margin:0 auto;width:170rpx;height:170rpx;border-radius:50%}
-.welcome .h1 {margin:8rpx 0}
-.choice {padding:26rpx 30rpx;line-height:1.5}
-.short {display:flex;gap:20rpx;align-items:center;text-align:left;width:100%!important;margin-top:24rpx;padding:24rpx 28rpx;border-radius:28rpx;background:white}
-.fox-line {display:flex;align-items:center;gap:16rpx;margin-top:20rpx;padding:8rpx 12rpx 8rpx 28rpx;border-radius:28rpx;background:#fff6e2;color:#5b4a22;font-size:27rpx}
-.fox-line .more {font-size:24rpx;color:#8a7440}
-.week {margin-top:24rpx}
-.dots {display:flex;gap:12rpx;margin:18rpx 0 6rpx}
-.dots view {flex:1;height:14rpx;border-radius:8rpx;background:#e2e9e4;box-sizing:border-box}
-.dots .today {border:3rpx solid var(--primary)}
-.dots .on {background:var(--primary)}
-.moment {margin-top:20rpx;padding:22rpx 28rpx;border-radius:28rpx;background:var(--primary-soft);color:#1d4c3a;overflow-wrap:anywhere}
-.moment .eyebrow {margin-bottom:6rpx;font-size:24rpx}
+/* 票叠：像钱包里的卡，一张压一张。第一张和撕条最亮 */
+.date { margin: 0 4px; font-weight: 600; }
+.first { padding: 24px 20px; }
+.choice { justify-content: flex-start; }
+.cast { display: flex; gap: 8px; height: 78px; overflow: hidden; padding-left: 20px; }
+.cast image { width: 74px; height: 90px; border-radius: 14px; transform: translateY(6px); }
+.cast .tall { transform: translateY(1px); }
+.face { position: relative; z-index: 5; overflow: hidden; background: var(--ticket); border-radius: var(--r-group) var(--r-group) 0 0; padding: 20px 20px 26px; }
+.face > view { position: relative; }
+.face .overprint { position: absolute; right: 12px; top: 0; font-size: 128px; line-height: 128px; color: var(--ticket-print); }
+.headline { font-size: 32px; line-height: 40px; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; }
+.title-en { font-size: 17px; line-height: 24px; font-weight: 700; margin-top: 2px; }
+.why { margin-top: 12px; }
+/* 撕线：两边各缺一个半圆，中间是针孔 */
+.tear { position: relative; z-index: 5; margin-top: -1px; background: var(--ticket); border-radius: 0 0 var(--r-group) var(--r-group); padding: 18px 12px 12px; }
+.tear::before, .tear::after { content: ""; position: absolute; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); }
+.tear::before { left: -8px; }
+.tear::after { right: -8px; }
+.pins { position: absolute; z-index: 1; left: 0; right: 0; top: -6px; padding: 0 20px; }
+.tear .btn { margin: 0; }
+.rest { padding: 4px 4px 14px; }
+.task, .short { position: relative; display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100% !important; margin: 0; padding: 12px 20px; color: var(--ink); text-align: left; font-size: 17px; line-height: 24px; font-weight: 400; transition: transform .35s var(--spring); }
+.task::after, .short::after, .extra::after { display: none; border: 0; }
+.stack .task { margin-top: -26px; padding-top: 38px; min-height: 92px; border-radius: 0 0 var(--r-group) var(--r-group); }
+.stack .u0 { z-index: 4; background: var(--under-1); }
+.stack .u1 { z-index: 3; background: var(--under-2); }
+.stack .u2 { z-index: 2; background: var(--under-3); }
+.stack .u3 { z-index: 1; background: var(--surface); }
+.stack .over { color: var(--muted); }
+.loose .task { margin-top: 0; padding-top: 12px; min-height: 66px; margin-bottom: 8px; border-radius: 22px; }
+.title { font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.task .go { font-size: 15px; color: var(--table); }
+.short { min-height: 66px; margin: 16px 0; border-radius: var(--r-group); background: var(--surface); }
+.moment { display: flex; align-items: center; gap: 12px; padding: 14px 18px; transition: transform .35s var(--spring); }
+.week { transition: transform .35s var(--spring); }
+.week .h2 { font-size: 17px; line-height: 24px; }
+.passes { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 12px 0 8px; }
+.pass { width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; background: var(--fill); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.pass.on { background: var(--table); color: var(--on-table); font-weight: 600; }
+.extra { width: 100% !important; margin: 0; padding: 11px 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; font-size: 17px; line-height: 24px; font-weight: 400; }
+.account { margin-top: 26px; }
+@media (max-height: 700px) { .headline { font-size: 28px; line-height: 35px; } .why { margin-top: 6px; } .face { padding: 14px 20px 22px; } }

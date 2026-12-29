@@ -1,5 +1,6 @@
 const api = require("../../lib/api");
 const core = require("../../lib/core");
+const haptic = require("../../lib/haptic");
 const { send } = require("../../lib/report");
 
 const day = (value) => {
@@ -49,6 +50,7 @@ Page({
   },
   pick(event) {
     const { id } = event.currentTarget.dataset;
+    haptic.tap();
     this.setData({ kind: id, hint: core.FEEDBACK_KINDS.find((item) => item.id === id).hint });
   },
   input(event) {
@@ -66,6 +68,7 @@ Page({
     try {
       await send({ requestId: this.last.requestId, kind, text, where: "" });
       this.last = null;
+      haptic.done();
       this.setData({ text: "", ready: false, sent: true });
       await this.load();
     } catch (error) {

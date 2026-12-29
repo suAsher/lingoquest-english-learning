@@ -2,6 +2,21 @@ const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
 const kept = require("../../lib/kept");
+const haptic = require("../../lib/haptic");
+
+// How each line was met while the app is open: heard, or read first. Never part of the record.
+const tries = new Map();
+const MARKS = {
+  own: ["own", "自己听懂", "第一次、没看原句就听懂，才打穿这样一个孔。以后每一集都这样记。"],
+  help: ["help", "看过原文后答对", "先看了原句再选对，就记成这样。不看也听懂，才会打穿。"],
+  missed: ["miss", "没听准", "第一次没听准，照实记下就好，不扣什么。"],
+  wrong: ["miss", "没答对", "第一次没选对，照实记下就好，不扣什么。"],
+  redo: ["redo", "后来答对", "这次选对了。第一次的结果不变。"],
+};
+const markOf = (kind) => {
+  const [icon, label, note] = MARKS[kind] || [];
+  return icon ? { icon, label, note } : null;
+};
 
 Page({
   ...study,
@@ -12,6 +27,9 @@ Page({
     reveal: false,
     visible: false,
     saved: false,
+    playing: false,
+    heard: false,
+    mark: null,
   },
   async onLoad({ id } = {}) {
     try {
@@ -21,7 +39,15 @@ Page({
       this.setData({ error: error.message });
     }
   },
+  /** What happened with this line since the app was opened. */
+  tried(id = this.data.item.id) {
+    const key = this.store.id + "/" + id;
+    if (!tries.has(key)) tries.set(key, {});
+    return tries.get(key);
+  },
   onShow() {
+    // Leaving the page stopped the sound.
+    if (this.data.playing) this.setData({ playing: false });
     const item = this.data.item;
     if (item?.phase === "summary" && this.day !== core.localDate()) this.select(item.id);
   },
@@ -40,6 +66,7 @@ Page({
     };
     this.setData({
       item,
+      back: item.due === core.addDays(this.day, 1) ? "明天" : item.due + " ",
       keep: kept.offer(this.entry),
       summaryNote: item.phase !== "summary" ? "" : last === this.day
         ? "今天已打卡。热身与“今日三项”分开记录。"
@@ -47,6 +74,9 @@ Page({
       mine,
       again: false,
       compare: null,
+      playing: false,
+      heard: Boolean(this.tried(item.id).heard),
+      mark: markOf(this.tried(item.id).first),
       check: "",
       answer: restore ? draft.answer : "",
       reveal: restore ? draft.reveal : false,
@@ -68,12 +98,20 @@ Page({
     this.select(id);
   },
   play() {
-    audio.play(this.data.item.audio, (ok) => {
-      if (!ok)
-        this.setData({ visible: true, error: "暂时无法播放，可以先读原句。" });
+    const { item } = this.data;
+    const tried = this.tried();
+    const before = tried.heard;
+    tried.heard = true;
+    this.setData({ playing: true, heard: true, error: "" });
+    audio.play(item.audio, (ok) => {
+      if (ok) return this.setData({ playing: false });
+      tried.heard = before;
+      tried.seen = true;
+      this.setData({ playing: false, heard: Boolean(before), visible: true, error: "暂时无法播放，可以先读原句。" });
     });
   },
   toggle() {
+    this.tried().seen = true;
     this.setData({ visible: !this.data.visible });
   },
   submit(event) {
@@ -84,12 +122,19 @@ Page({
   choose(e) {
     const item = this.data.item;
     if (item.phase !== "listen") return;
+    const choice = Number(e.currentTarget.dataset.index);
+    const right = choice === item.answer;
     if (this.data.again)
-      return this.setData({ item: { ...item, phase: "answer", choice: Number(e.currentTarget.dataset.index) }, visible: false });
+      // `item.choice` is still the first answer here.
+      return this.setData({ item: { ...item, phase: "answer", choice }, visible: false, mark: markOf(right && item.choice !== item.answer && "redo") });
+    haptic[right ? "done" : "tap"]();
+    const tried = this.tried();
+    // Only a line that was heard, and not read, counts as understood alone.
+    tried.first = right ? (tried.seen ? "help" : tried.heard ? "own" : "") : tried.heard && !tried.seen ? "missed" : "wrong";
     this.submit({
       id: item.id,
       type: "choose",
-      choice: Number(e.currentTarget.dataset.index),
+      choice,
       day: core.localDate(),
     });
   },
@@ -139,12 +184,13 @@ Page({
       // Without the kept answers there is only nothing to compare with.
     }
     this.before = before;
-    this.setData({ again: true, compare: null, item: { ...item, phase: item.due ? "listen" : "recall" }, answer: "", reveal: false, check: "", visible: false, keep: "" });
+    this.setData({ again: true, compare: null, item: { ...item, phase: item.due ? "listen" : "recall" }, answer: "", reveal: false, check: "", visible: false, keep: "", heard: false, mark: null });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   finish() {
     const { id, phase } = this.data.item;
     if (!this.data.reveal || !["answer", "recall"].includes(phase)) return;
+    haptic.done();
     if (this.data.again) {
       const now = this.data.answer.trim();
       if (now) this.mine = { ...this.mine, [id]: now };

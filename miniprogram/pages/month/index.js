@@ -4,6 +4,16 @@ const progress = require("../../lib/progress");
 
 const monthDay = (day) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
 
+const ACTIONS = { listen: "去听", read: "去读", speak: "去写" };
+
+/** Results as holes, read from the report's own sentences. When those read otherwise, only the text is shown. */
+function partView(part, index, parts) {
+  const side = (label, found) => (found ? [{ label, text: `${found[1]}/${found[2]}`, holes: Array.from({ length: found[2] }, (_, i) => i < found[1]) }] : []);
+  const now = side("这个月", /第一次独立答对 (\d+)\/(\d+)/.exec(part.text));
+  const then = side("最早，同难度", now[0] && /记录是 (\d+)\/(\d+)/.exec(part.change || ""));
+  return { ...part, action: ACTIONS[part.part], first: parts.findIndex(({ done }) => !done) === index, sides: [...then, ...now] };
+}
+
 // Each part happens on its usual page. This page only collects the three results.
 Page({
   ...study,
@@ -27,7 +37,7 @@ Page({
   },
   show() {
     const report = core.monthReport(this.record, progress.today());
-    this.setData({ loading: false, error: "", none: !report, report: report && { ...report, opens: monthDay(report.opens) } });
+    this.setData({ loading: false, error: "", none: !report, report: report && { ...report, opens: monthDay(report.opens), parts: report.parts.map(partView) } });
   },
   save(event) {
     if (!progress.record(this.store, [{ t: "month", event }]) && !this.store.dirty) return false;

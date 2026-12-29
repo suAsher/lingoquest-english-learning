@@ -1,18 +1,42 @@
-const { listenAction, nextListenId, reviewUrl } = require("../../lib/listen-action");
+const { listenAction, listenCard, pinsOf, nextListenId, reviewUrl } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
+const content = require("../../lib/content");
+const haptic = require("../../lib/haptic");
+
+// The face of each series. A list stays complete without them.
+const LEADS = { work: "lin", city: "wei", trip: "mei", campus: "chen", school: "jia", friends: "yan", health: "mei", community: "hao", career: "chenyu", ideas: "zoe" };
+const LEVELS = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读", school: "校园中长文" };
+
+/** The same words as in the list of the reading page. */
+function readingStatus(id, entry) {
+  if (!entry) return "";
+  const wrong = core.wrongQuestions(id, entry).length;
+  if (wrong) return wrong + " 题待练";
+  if (entry.pendingAloud) return "待补朗读";
+  return entry.step === "summary" || entry.checks.length || (entry.quietDays || []).length ? "已读" : "继续读";
+}
+/** Texts under the level they belong to, in reading order. */
+function textGroups(entries = {}) {
+  const groups = Object.entries(LEVELS).map(([key, title]) => ({ key, title, list: [] }));
+  for (const p of core.readerPassages)
+    groups.find((g) => g.key === (core.isSchoolText(p.id) ? "school" : p.stage)).list.push({
+      id: p.id, title: p.titleZh, en: p.titleEn, words: core.passageWords(p), status: readingStatus(p.id, entries[p.id]),
+    });
+  return groups;
+}
 
 Page({
   // Ten series is a long list: each is folded except the one with your next episode.
-  data: { signedIn: false, stories: [], next: "", error: "", expanded: {}, reviews: [], favorites: [] },
+  data: { side: "listen", texts: [], photos: true, signedIn: false, stories: [], next: "", error: "", expanded: {}, reviews: [], favorites: [] },
   onShow() {
     return this.refresh();
   },
   async refresh() {
     const signedIn = Boolean(api.session().token);
     this.setData({ signedIn });
-    let listen;
+    let record;
     try {
       const store = progress.open();
       if (store !== this.store) {
@@ -27,7 +51,7 @@ Page({
         if (synced && !this.loading) this.refresh();
       });
       this.loading = true;
-      listen = (await progress.load(false, store)).progress.listen;
+      record = (await progress.load(false, store)).progress;
       if (this.store !== store) return;
       this.setData({ error: "" });
     } catch (error) {
@@ -36,6 +60,7 @@ Page({
     } finally {
       this.loading = false;
     }
+    const { listen } = record;
     const episodes = (listen && listen.episodes) || {};
     const next = nextListenId(this.store.id, listen) || "";
     let resume = null;
@@ -46,6 +71,7 @@ Page({
       titleZh: story.titleZh,
       titleEn: story.titleEn,
       introZh: story.introZh,
+      photo: content.mediaUrl(`/media/cast/${story.id}-${LEADS[story.id]}.svg`),
       done: core.doneCount(listen, story.id),
       total: story.episodes.length,
       episodes: story.episodes.map((episode) => {
@@ -55,8 +81,8 @@ Page({
         if (entry.favorite) favorites.push({ id, title: episode.titleZh, source: names[id] });
         const level = episode.level === "L1" ? "慢速" : episode.level === "L3" ? "自然" : "正常";
         if (id === next) resume = {
-          title: episode.titleZh, source: names[id], level,
-          action: listenAction(this.store.id, id, entry),
+          title: episode.titleZh, en: episode.titleEn, source: names[id], level,
+          action: listenAction(this.store.id, id, entry), pins: pinsOf(listenCard(this.store.id, listen, id)),
         };
         return {
           id,
@@ -77,7 +103,7 @@ Page({
     const reviews = core.listenReviews(listen, progress.today()).map((item) => ({
       ...item, key: item.id + item.kind + item.index + item.label, source: names[item.id],
     }));
-    this.setData({ signedIn, stories, next, expanded, resume, reviews, favorites });
+    this.setData({ signedIn, stories, next, expanded, resume, reviews, favorites, texts: textGroups(record.reader?.passages) });
   },
   onHide() {
     if (this.unsubscribe) this.unsubscribe();
@@ -87,6 +113,18 @@ Page({
   },
   retry() {
     return progress.retry(this.store);
+  },
+  /** Kept while the app is open, not longer. */
+  choose(event) {
+    haptic.tap();
+    this.setData({ side: event.currentTarget.dataset.side });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  noPhotos() {
+    this.setData({ photos: false });
+  },
+  read(event) {
+    wx.navigateTo({ url: `/pages/reader/index?id=${event.currentTarget.dataset.id}` });
   },
   toggleFavorites() {
     this.setData({ allFavorites: !this.data.allFavorites });

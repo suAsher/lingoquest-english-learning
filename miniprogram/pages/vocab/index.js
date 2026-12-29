@@ -5,14 +5,17 @@ const audio = require("../../lib/audio");
 const core = require("../../lib/core");
 
 const { methods } = require("./placement");
-const { sentenceBoard } = require("./board");
+const { sentenceBoard, fit, twoByTwo, dayText } = require("./board");
 const { report } = require("../../lib/report");
 const settle = require("../../lib/meanings");
+const haptic = require("../../lib/haptic");
+const hideBar = require("../../lib/bar");
 
 const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
+const DOUBLE_TAP = 400;
 
 function needsAudio(item) {
   return item.kind === "sound" || item.kind === "build";
@@ -31,9 +34,11 @@ function stamp(v) {
 
 function task(item, words, seed) {
   const word = words[item.rank - 1];
-  if (item.kind === "intro") return { type: "intro", rank: item.rank, word };
+  const parts = word.example.split(new RegExp("\\b(" + word.form + ")\\b")).map((text) => ({ text, hit: text === word.form }));
+  const size = fit(word.word);
+  if (item.kind === "intro") return { type: "intro", rank: item.rank, word, parts, size };
   const card = {
-    ...item, type: "choice", word, needsAudio: needsAudio(item), showWord: item.kind === "sight",
+    ...item, parts, size, type: "choice", word, needsAudio: needsAudio(item), showWord: item.kind === "sight",
     label: item.retry ? "错词重练" : item.missed ? "上次答错" : item.fromBook ? "生词本复习" : item.fresh ? "新词自测" : "到期复习",
   };
   if (item.kind === "build") {
@@ -50,9 +55,8 @@ function task(item, words, seed) {
   const ranks = core.shuffled([item.rank, ...core.distractors(item.rank, seed, key, (rank) => words[rank - 1].zh)], seed + item.rank);
   const prompt = item.kind === "sound" ? "听音选义" : item.kind === "cloze" ? "听句填词" : cloze ? "读句填词" : english ? "看义选词" : grammar ? "看例句选义" : "看词选义";
   const sentence = cloze ? word.example.replace(new RegExp("\\b" + word.form + "\\b"), "_____") : "";
-  const context = grammar && !cloze ? word.example.split(new RegExp("\\b(" + word.form + ")\\b"))
-    .map((text) => ({ text, hit: text === word.form })) : null;
-  return { ...card, prompt, sentence, context, showWord: item.kind === "sight" && !cloze, options: ranks.map((rank) => ({ rank, text: key(rank), state: "" })) };
+  const options = ranks.map((rank) => ({ rank, text: key(rank), state: "" }));
+  return { ...card, prompt, sentence, english, context: grammar && !cloze ? parts : null, showWord: item.kind === "sight" && !cloze, options, grid: twoByTwo(options) };
 }
 
 Page({
@@ -72,7 +76,26 @@ Page({
       wx.showToast({ title: "发音偏好仅本次生效", icon: "none" });
     }
   },
-  data: { signedIn: false, loading: true, error: "", easy: false, daily: 10, extra: 0, dailyChoices: DAILY_WORDS, queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
+  toggleSettings() {
+    this.setData({ settings: !this.data.settings });
+    this.bar();
+  },
+  /** On a short screen the explanation needs the room of the tab bar until the next card. */
+  bar() {
+    const { settings, answered, current, error, bookRows } = this.data;
+    if (this.short === undefined) this.short = Boolean(wx.getWindowInfo) && wx.getWindowInfo().windowHeight < 640;
+    const aside = Boolean(this.short && answered && current && !error && !bookRows);
+    if (aside !== Boolean(this.data.aside)) this.setData({ aside });
+    hideBar(this, Boolean(settings || aside));
+  },
+  /** The second half of a double tap must not answer the card that has just appeared. */
+  early(event) {
+    return Boolean(event && event.timeStamp) && Date.now() - this.changedAt < DOUBLE_TAP;
+  },
+  changed() {
+    this.changedAt = Date.now();
+  },
+  data: { signedIn: false, loading: true, error: "", easy: false, daily: 10, extra: 0, dailyChoices: DAILY_WORDS, rates: ["慢速", "正常", "加快"], settings: false, sounding: "", queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
     return this.start(true);
   },
@@ -105,7 +128,6 @@ Page({
   async start(resume = false, more = false) {
     this.stopClip();
     const daily = Number(wx.getStorageSync("lq.minutes"));
-    if (this.data.placement || this.data.bookRows) this.titled();
     const keep = resume === true && !this.data.placement && !this.data.bookRows && !this.data.loading;
     this.setData({ signedIn: Boolean(api.session().token), autoRead: wx.getStorageSync(AUTO) === true, rate: audio.rate().label, loading: true, error: "", daily: DAILY_WORDS.includes(daily) ? daily : 10, bookRows: null, placement: null });
     try {
@@ -156,6 +178,7 @@ Page({
       else if (book) this.openBook();
     } catch (error) {
       this.setData({ loading: false, error: error.message });
+      this.bar();
     }
   },
   // Only a completed playback of the current question can unlock an answer.
@@ -163,14 +186,15 @@ Page({
     clearTimeout(this.clipTimer);
     this.clipTimer = null;
     audio.stop();
+    if (this.data.sounding) this.setData({ sounding: "" });
   },
   playClip(path, required = false) {
     this.stopClip();
-    this.setData({ audioFailed: false });
+    this.setData({ audioFailed: false, sounding: path });
     const finish = (ok) => {
       clearTimeout(this.clipTimer);
       this.clipTimer = null;
-      this.setData({ audioFailed: !ok, ...(required && ok ? { heard: true } : {}) });
+      this.setData({ audioFailed: !ok, sounding: "", ...(required && ok ? { heard: true } : {}) });
     };
     // A blocked media URL can leave the player without an end or error event.
     if (required) {
@@ -215,14 +239,20 @@ Page({
     current.step = group.indexOf(item) + 1;
     current.steps = group.length;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
-    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
+    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: core.isSavedAs(this.vocab, current.rank) }, () => this.changed());
+    this.changed();
+    this.bar();
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     if (silent || this.quiet || !this.data.autoRead) return;
     if (item.kind === "sound" || item.kind === "intro") this.playWord();
     else if (item.kind === "build" || item.kind === "cloze") this.playExample();
   },
   /** Takes effect from the next sentence. */
-  changeRate() {
-    this.setData({ rate: audio.nextRate().label });
+  changeRate(event) {
+    const { value } = event.currentTarget.dataset;
+    let { rate } = this.data;
+    for (let i = 0; i < 2 && rate !== value; i++) rate = audio.nextRate().label;
+    this.setData({ rate });
   },
   playWord() {
     const current = this.data.current;
@@ -241,21 +271,21 @@ Page({
   },
   openBook() {
     this.stopClip();
-    this.setData({ audioFailed: false });
+    this.setData({ audioFailed: false, settings: false });
     const bookRows = this.vocab.book.flatMap((rank) => core.savedMeanings(this.vocab, rank).map((as) => {
       const { word, zh } = this.words[rank - 1];
       const episode = this.wordReviews.find((item) => item.index === rank &&
         (as ? item.label === as.term && !item.plain : item.plain || item.label === word));
       const due = !as && this.vocab.bookDue && this.vocab.bookDue[rank];
-      const reminder = episode ? "原句重听 · " + episode.due : due ? "词汇复习 · " + due : "";
+      const reminder = episode ? dayText(episode.due, progress.today()) + "原句重听" : due ? dayText(due, progress.today()) + "复习" : "";
       // A phrase saved from an episode keeps the meaning it had there.
       // Saved by its sentence: the word it is filed under is not worth showing or playing.
       const loose = Boolean(as) && !as.term.split(/\s+/).some((part) => (this.find(part) || {}).rank === rank);
       const common = !as && Boolean(episode) && !episode.plain;
       return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder };
     }));
-    this.titled("生词本");
     this.setData({ bookRows, fromMe: this.from === "me" });
+    this.bar();
     this.settle();
   },
   /** Entries saved before their meaning in the episode was known get it, once per visit. */
@@ -270,10 +300,6 @@ Page({
     if (this.data.bookRows) this.openBook();
     this.flush();
   },
-  /** This tab also shows the word book and the placement test. */
-  titled(title = "核心词汇") {
-    wx.setNavigationBarTitle({ title });
-  },
   /** Back to the page that opened this part of the tab. False when it was opened here. */
   leave() {
     const { from } = this;
@@ -283,7 +309,6 @@ Page({
   },
   closeBook() {
     this.stopClip();
-    this.titled();
     this.setData({ bookRows: null, audioFailed: false });
     if (this.from) {
       // The words of today are put together again on the next visit.
@@ -316,7 +341,8 @@ Page({
     this.flush();
   },
   learn(event) {
-    if (!this.data.current || this.data.current.type !== "intro") return;
+    if (!this.data.current || this.data.current.type !== "intro" || this.early(event)) return;
+    haptic.tap();
     const known = Number(event.currentTarget.dataset.known) === 1;
     const rank = this.data.current.rank;
     const day = progress.today();
@@ -334,15 +360,18 @@ Page({
     this.next();
   },
   pick(event) {
-    if (this.data.answered) return;
+    if (this.data.answered || this.early(event)) return;
     const rank = Number(event.currentTarget.dataset.rank);
     const current = this.data.current;
     if (!current || current.type !== "choice" || (current.needsAudio && !this.data.heard)) return;
     const right = current.board ? rank !== -1 && current.board.correct : rank === current.rank;
+    haptic.tap();
     current.right = right;
     current.unknown = rank === -1;
     for (const option of current.options || []) {
       option.state = option.rank === current.rank ? "right" : option.rank === rank ? "wrong" : "";
+      // What the chosen answer does mean is worth one line.
+      if (option.state === "wrong") current.mixed = this.words[rank - 1];
     }
     this.tally = core.scoreAnswer(this.tally, current, right);
     if (!current.retry) {
@@ -351,7 +380,9 @@ Page({
       this.vocab = core.answer(this.vocab, current.rank, right, day);
     }
     const queue = right || current.retry ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
-    this.setData({ current, queue, answered: true });
+    this.setData({ current, queue, answered: true }, () => this.changed());
+    this.changed();
+    this.bar();
     if (current.kind !== "sound" && !this.quiet && this.data.autoRead) this.playWord();
   },
   skipAhead() {
@@ -383,7 +414,7 @@ Page({
   },
   next(event) {
     const { current, answered, index, queue } = this.data;
-    if (!current || (current.type !== "intro" && !answered)) return;
+    if (!current || (current.type !== "intro" && !answered) || this.early(event)) return;
     if (current.retry && !current.right) {
       // The first miss already scheduled tomorrow's review.
       if (event?.currentTarget.dataset.defer) this.deferred.push(current.rank);
@@ -402,9 +433,11 @@ Page({
     return progress.retry(this.store);
   },
   finish() {
+    haptic.done();
     this.stopClip();
     const extra = core.moreWords(this.vocab, this.planDaily).fresh.length;
     this.setData({ audioFailed: false, done: true, current: null, extra, summary: this.summary() });
+    this.bar();
     this.flush();
   },
   setDaily(event) {

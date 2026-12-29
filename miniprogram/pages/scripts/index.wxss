@@ -1,3 +1,11 @@
-textarea {box-sizing:border-box;width:100%;height:350rpx}
-.selected {background:var(--primary-soft);border-color:var(--primary)}
-.option,.notice {word-break:break-word}
+.draft, .list { margin-top: 16px; }
+/* 像备忘录：标题和正文在同一张纸上，正文跟着内容长高 */
+.body { width: 100%; min-height: 46vh; margin-top: 12px; padding-top: 14px; border-top: .5px solid var(--line); line-height: 27px; }
+.ticket .small-btn { margin-top: 12px !important; }
+.covered { color: var(--muted); }
+.input { margin-top: 12px; }
+.marks { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.marks button { flex: none; width: auto !important; margin: 0 !important; }
+.marks .link { margin-left: auto !important; }
+.page > .h1 { margin-bottom: 14px; }
+.now .info { font-weight: 600; }

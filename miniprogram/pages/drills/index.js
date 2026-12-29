@@ -7,6 +7,8 @@ const { cards, feedback } = require("./tasks");
 const extraFor = require("./lesson-extras");
 const note = require("../../lib/evidence");
 const kept = require("../../lib/kept");
+const verdict = require("../reader/verdict");
+const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
 
 const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
@@ -36,6 +38,7 @@ Page({
       if (!review && !core.canFinishEpisode(entry) && !(entry && entry.done)) throw new Error("请先完成本集盲听。");
       this.doneBefore = Boolean(review || (entry && entry[kind]));
       this.deck = cards(kind, episode, extra, entry, review);
+      this.log = [];
       this.tally = { shown: 0, firstTry: 0, self: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0, fixed: 0 };
       this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
       wx.setNavigationBarTitle({ title: titles[kind] });
@@ -46,7 +49,11 @@ Page({
     }
   },
   onHide() {
+    this.hush();
+  },
+  hush() {
     audio.stop();
+    if (this.data.playing) this.setData({ playing: false });
   },
   onUnload() {
     this.unloaded = true;
@@ -62,16 +69,17 @@ Page({
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
     this.revising = false;
-    this.setData({ card, index, board, text: "", ready: false, result: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "" });
+    this.setData({ card, index, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "" });
     if (card.clip) this.play(card.clip);
   },
   play(clip) {
-    this.setData({ error: "" });
+    this.setData({ error: "", playing: true });
     audio.play(`/media/listen/${this.storyId}/${clip}.m4a`, (ok) => {
-      if (!ok && !this.unloaded) this.setData({ error: "播放失败，请检查网络后重试。" });
+      if (!this.unloaded) this.setData({ playing: false, ...(ok ? {} : { error: "播放失败，请检查网络后重试。" }) });
     });
   },
   replay() {
+    if (this.data.playing) return this.hush();
     this.play(this.data.result ? this.data.card.sample : this.data.card.clip);
   },
   toggleToken(event) {
@@ -80,6 +88,7 @@ Page({
     const ids = this.data.board.built.map((t) => t.id);
     const built = ids.includes(id) ? ids.filter((token) => token !== id) : [...ids, id];
     const board = sentenceBoard(this.data.card.reference, this.seed, built);
+    haptic.tap();
     this.setData({ board, text: board.built.map((t) => t.text).join(" "), ready: !board.bank.length });
   },
   input(event) {
@@ -89,15 +98,32 @@ Page({
   submit() {
     if (!this.data.ready || this.data.result) return;
     this.check(this.data.text.trim());
+    this.mark();
   },
   reveal() {
-    if (!this.data.result && !(this.data.board && this.data.ready)) this.check("");
+    if (!this.data.result && !(this.data.board && this.data.ready)) {
+      this.check("");
+      this.mark();
+    }
+  },
+  /** The mark beside an answer the app can judge. */
+  mark() {
+    const { result, text, kind } = this.data;
+    if (!result) return;
+    haptic.done();
+    if (result.self || kind === "speak") return;
+    const entry = this.evidence?.items[this.id]?.[this.slot()];
+    this.setData({ mark: text ? verdict(entry, result.ok, "看过参考后答对") : { text: "先看了参考" } });
+  },
+  slot() {
+    const { kind, index, card } = this.data;
+    return core.evidenceSlot(kind, index, card.variant);
   },
   check(text) {
     const { card, kind } = this.data;
     const result = feedback(card, text);
     if (result.incomplete) return this.setData({ unfinished: result.message });
-    audio.stop();
+    this.hush();
     this.entry = kind === "pattern" && !card.arrange && text
       ? { title: "句型 · " + card.title, prompt: card.prompt, answer: text, sample: card.reference } : null;
     this.setData({ result, text, keep: kept.offer(this.entry), unfinished: "", judge: kind === "speak" || Boolean(result.self), fix: Boolean(result.fix), shown: !result.fix });
@@ -130,7 +156,7 @@ Page({
       this.recordResult(false);
     }
     this.revising = true;
-    this.setData({ result: null, fix: false, judge: false, keep: "" });
+    this.setData({ result: null, mark: null, fix: false, judge: false, keep: "" });
   },
   showReference() {
     this.setData({ shown: true });
@@ -146,14 +172,11 @@ Page({
   },
   /** `ok` is null where only the learner can judge. Their verdict is kept as such. */
   answered(ok, more = {}) {
-    const { kind, index, card } = this.data;
-    const slot = core.evidenceSlot(kind, index, card.variant);
-    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot, ok, again: this.doneBefore, ...more }]);
+    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot: this.slot(), ok, again: this.doneBefore, ...more }]);
   },
   /** Two different questions with the same clear mistake lead to a suggestion on Today. */
   mistake(cause) {
-    const { kind, index, card } = this.data;
-    const key = this.id + ":" + core.evidenceSlot(kind, index, card.variant);
+    const key = this.id + ":" + this.slot();
     progress.record(this.store, [{ t: "focus", event: { type: "mistake", key, cause } }]);
   },
   recordResult(ok) {
@@ -170,9 +193,9 @@ Page({
     return this.retry();
   },
   next(event) {
-    const { kind, index, result, total, text, review } = this.data;
+    const { kind, index, result, total, text, review, card, mark } = this.data;
     if (!result || this.data.done) return;
-    audio.stop();
+    this.hush();
     let ok = result.ok;
     const tally = this.tally;
     if (kind === "speak") {
@@ -189,6 +212,7 @@ Page({
         this.recordResult(ok);
       }
     }
+    this.log.push({ label: card.label, ...(mark || { text: !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : "你判断意思对" }) });
     if (!review && index + 1 < total) return this.show(index + 1);
     if (!review) {
       if (kind === "dictation") this.save({ type: kind, total, firstTry: tally.firstTry, shown: tally.shown });
@@ -203,7 +227,7 @@ Page({
         (tally.self ? `，另有 ${tally.self} 题你判断意思对` : "") +
         (tally.fixed ? `，修改后做对 ${tally.fixed} 题` : "") +
         (tally.firstTry + tally.self < total ? "。没有一次做对的题明天再练。" : "。");
-    this.setData({ done: true, card: null, summary });
+    this.setData({ done: true, card: null, summary, log: this.log });
   },
   report() {
     const { title, index, card } = this.data;

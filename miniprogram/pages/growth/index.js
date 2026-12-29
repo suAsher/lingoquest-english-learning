@@ -4,9 +4,47 @@ const core = require("../../lib/core");
 const { openItem, nextStep, dailyWords } = require("../../lib/growth-links");
 const kept = require("../../lib/kept");
 const fox = require("../../lib/fox");
+const haptic = require("../../lib/haptic");
 
 const TITLES = { listen: "听力", read: "阅读", write: "听写、句型和开口", corrected: "已订正的题", kept: "我保留的回答" };
 const PAGE = 30;
+const dayOf = ({ at }) => core.localDate(new Date(at));
+
+/** First tries the app could judge: a hole for right without help, a dot otherwise. One scale for all three. */
+function tickets({ items, from }) {
+  const list = [["listen", "听力"], ["read", "阅读"], ["write", "句型和听写"]].map(([id, name]) => {
+    const tries = items.map(({ group, first }) => (group === id ? first : {})).filter(({ at, ok, again, aids = [] }) =>
+      at && ok !== null && !again && !aids.includes("answer") && (!from || dayOf({ at }) >= from));
+    return { id, name, total: tries.length, alone: tries.filter((first) => seal({ first }) === "own").length };
+  });
+  const per = Math.max(1, Math.ceil(Math.max(...list.map(({ total }) => total)) / 21));
+  const drawn = (count, hole) => Array(count && Math.max(1, Math.round(count / per))).fill(hole);
+  return { per, any: list.some(({ total }) => total), list: list.map((item) => ({ ...item, holes: [...drawn(item.alone, 1), ...drawn(item.total - item.alone, 0)] })) };
+}
+
+/** The mark a record has earned. What only the learner judged has none. */
+function seal({ first, corrected }) {
+  const { ok, aids = [], again } = first;
+  if (corrected || (again && ok)) return "redo";
+  if (ok === false) return "miss";
+  return !ok || aids.includes("answer") || aids.includes("early") ? "" : aids.length ? "help" : "own";
+}
+
+/** Not right alone at first, right alone later. */
+const turns = (items) => items.flatMap(({ key, title, label, first, last }) => {
+  const from = seal({ first });
+  if (!last || !last.ok || last.aids || first.again || (from !== "miss" && from !== "help")) return [];
+  const gap = Math.round((Date.parse(dayOf(last)) - Date.parse(dayOf(first))) / 86400000);
+  return [{ key, title, label, from, then: from === "miss" ? "第一次没答对" : first.aids.includes("text") ? "看过原文后答对" : "看过翻译后答对", now: gap ? `${gap} 天后独立答对` : "当天重做答对" }];
+});
+
+/** The last 7 or 30 days, oldest first. */
+function calendar(record, today, range) {
+  const sunday = core.addDays(core.weekStart(today), 6);
+  const done = [0, 7, 14, 21, 28, 35].flatMap((back) => core.weekGoal(record, core.addDays(sunday, -back)).dots).filter((dot) => dot.done).map(({ day }) => day);
+  const span = range === "week" ? 7 : 30;
+  return Array.from({ length: span }, (_, i) => done.includes(core.addDays(today, i + 1 - span)));
+}
 
 // The overview and each list are separate visits of this page, so going back keeps the
 // chosen period and the place in the list.
@@ -52,22 +90,46 @@ Page({
       : view === "corrected" ? report.items.filter((item) => item.corrected)
       : view ? report.items.filter((item) => item.group === view) : [];
     this.rows = rows;
+    const most = Math.max(1, ...report.stages.map(({ count }) => count));
     this.setData({
       loading: false, error: "",
-      report: view ? null : { ...report, items: [], total: report.items.length },
+      report: view ? null : {
+        ...report, items: [], headline: report.headline.replace("，订正", "，\n订正"),
+        stages: report.stages.map((stage) => ({ ...stage, wide: Math.max(3, Math.round((stage.count / most) * 100)) })),
+      },
+      groupText: TITLES[view] && view !== "corrected" ? report.groups[view].text : "",
+      tickets: view ? null : tickets(report),
+      turns: view ? [] : turns(report.items).slice(0, 2),
+      days: view ? [] : calendar(this.record, today, range),
       rangeLabel: core.GROWTH_RANGES.find((item) => item.id === range).label,
       next: view ? null : core.growthNext(this.record, today, dailyWords()),
-      solid: report.stages.find((item) => item.id === "solid").count,
       count: rows.length,
-      keptNote: view ? "" : this.keptNote(),
-      routeNote: view ? "" : core.routeNote(this.record),
-      monthNote: view ? "" : core.monthNote(this.record, today),
-      mapNote: view ? "" : core.mapNote(this.record),
+      ...(view ? {} : this.doors(today)),
       focusOff: Boolean(this.record.focus && this.record.focus.off),
       foxOff: fox.off(),
-      challengeNote: view ? "" : core.challengeNote(this.record.challenge, today),
-      items: rows.slice(0, this.data.shown),
+      items: this.page(),
     });
+  },
+  doors(today) {
+    const keptNote = this.keptNote();
+    const monthNote = core.monthNote(this.record, today);
+    const challengeNote = core.challengeNote(this.record.challenge, today);
+    return { keptNote, monthNote, challengeNote, doors: [
+      { id: "week", name: "每周小结", note: "上周和本周练了什么" },
+      { id: "month", name: "月度挑战", note: monthNote },
+      { id: "challenge", name: "换个情境试试", note: challengeNote },
+      { id: "openRoute", name: "职场路线", note: core.routeNote(this.record) },
+      { id: "map", name: "闯关地图", note: core.mapNote(this.record) },
+      { id: "kept", name: "我保留的回答", note: keptNote },
+    ] };
+  },
+  door(event) {
+    const { id } = event.currentTarget.dataset;
+    if (id === "kept") this.open(event);
+    else this[id]();
+  },
+  page() {
+    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, seal: seal(item) } : item));
   },
   keptNote() {
     try {
@@ -115,14 +177,15 @@ Page({
       .sort((a, b) => a[1].d.localeCompare(b[1].d) || a[0] - b[0])
       .map(([rank, card]) => {
         const { word, zh } = this.words[rank - 1];
-        return { key: rank, title: word, label: zh, result: "下次复习 " + card.d.slice(5).replace("-", " 月 ") + " 日" };
+        return { key: rank, title: word, label: zh, result: `下次复习 ${Number(card.d.slice(5, 7))} 月 ${Number(card.d.slice(8))} 日` };
       });
   },
   more() {
     this.setData({ shown: this.data.shown + PAGE });
-    this.setData({ items: this.rows.slice(0, this.data.shown) });
+    this.setData({ items: this.page() });
   },
   choose(event) {
+    haptic.tap();
     this.setData({ range: event.currentTarget.dataset.range, shown: PAGE });
     this.show();
   },
@@ -136,7 +199,7 @@ Page({
   nextStep() {
     nextStep(this.data.next, this.record);
   },
-  route() {
+  openRoute() {
     wx.navigateTo({ url: "/pages/route/index" });
   },
   month() {

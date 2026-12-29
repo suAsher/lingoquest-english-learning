@@ -1,2 +1,6 @@
-.under { margin-bottom: 24rpx; }
-.name { font-size: 32rpx; font-weight: 600; }
+.sides { display: flex; gap: 10px; margin: 14px 0 10px; }
+.side { flex: 1; }
+.side .h2 { margin: 6px 0 0; }
+.stubs { display: flex; gap: 12px; margin-top: 4px; padding: 14px; background: var(--ticket); border-radius: var(--r-inner); }
+.stubs view { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--edge); }

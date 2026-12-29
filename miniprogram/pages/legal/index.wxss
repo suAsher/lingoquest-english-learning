@@ -1,2 +1,3 @@
-.section { margin-top: 32rpx; font-size: 32rpx; }
-.para { margin-top: 12rpx; color: #34405e; font-size: 28rpx; overflow-wrap: anywhere; word-break: break-all; }
+.notice view + view { margin-top: 8px; }
+.section { margin-left: 0; margin-right: 0; }
+.para { margin-top: 10px; line-height: 28px; overflow-wrap: anywhere; }

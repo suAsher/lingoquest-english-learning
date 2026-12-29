@@ -27,6 +27,27 @@ Page({
     aloudList: [],
     bookCount: 0,
     replies: 0,
+    due: [],
+    allDue: false,
+    webForm: false,
+  },
+  /** Two things to practise are enough at first sight; the rest is one tap away. */
+  toggleDue() {
+    this.setData({ allDue: !this.data.allDue });
+  },
+  openDue(event) {
+    this[event.currentTarget.dataset.kind](event);
+  },
+  toggleWebForm() {
+    this.setData({ webForm: !this.data.webForm, error: "" });
+  },
+  photoNote() {
+    wx.showModal({
+      title: "关于头像",
+      content: "点头像可更换图片。持有头像链接的人可以查看图片，请勿使用含个人隐私的照片。",
+      showCancel: false,
+      confirmText: "知道了",
+    });
   },
   async checkConnection() {
     if (this.data.checking) return;
@@ -74,6 +95,7 @@ Page({
       reviews: [],
       mistakes: [],
       aloudList: [],
+      due: [],
       bookCount: 0,
       replies: 0,
       username: user && user.passwordSet === false ? user.username : "",
@@ -95,6 +117,11 @@ Page({
         })),
         mistakes: readingTasks.mistakes,
         aloudList: readingTasks.aloud,
+        due: [
+          ...readingTasks.mistakes.map(({ id, title, wrong }) => ({ kind: "mistake", id, name: `《${title}》${wrong} 题待练`, note: "阅读错题，现在练" })),
+          ...reviews.map((r, index) => ({ kind: "review", index, name: r.label, note: `${r.source} · ${r.when}` })),
+          ...readingTasks.aloud.map(({ id, title }) => ({ kind: "aloud", id, name: `补朗读《${title}》`, note: "可选" })),
+        ].map((item, key) => ({ ...item, key })),
         bookCount: core.savedCount(record.vocab),
       });
     } catch (error) {

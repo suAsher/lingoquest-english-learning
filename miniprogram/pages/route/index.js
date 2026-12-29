@@ -2,11 +2,15 @@ const core = require("../../lib/core");
 const study = require("../../lib/study-page");
 const progress = require("../../lib/progress");
 const kept = require("../../lib/kept");
+const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
 
 // Unsent text stays in memory for this run of the app. It is never written to storage.
 const drafts = new Map();
 const LAST = core.routeSteps.length;
+
+/** Shape and words for one part of the last task. */
+const signOf = (verdict) => (verdict === "pass" ? { sign: "✓", say: "说清了" } : verdict === "unsure" ? { sign: "?", say: "待确认" } : { sign: "✕", say: "要改" });
 
 // The list and each task are separate visits, so going back returns to the list.
 Page({
@@ -99,6 +103,11 @@ Page({
     this.setData({ texts, short: 0 });
     this.ready();
   },
+  /** The bar follows the keyboard, and the box being written in stays in sight. */
+  keyboard({ detail, currentTarget }) {
+    this.setData({ keyboard: detail.height || 0 });
+    if (detail.height) wx.pageScrollTo({ selector: "#box" + currentTarget.dataset.index, offsetTop: -44, duration: 250 });
+  },
   async showHint() {
     const { step, again, hint } = this.data;
     if (hint) return;
@@ -119,15 +128,16 @@ Page({
       if (missing) return this.setData({ short: missing });
     }
     if (!this.save(parts ? parts.event : { type: "answer", id: step.id })) return;
+    haptic.done();
     drafts.delete(this.key());
     const answer = written.join(" ");
     this.entry = core.routeKept(step, answer);
     const passed = parts ? parts.checks.filter((check) => check.verdict === "pass").length : 0;
     this.setData({
-      keep: kept.offer(this.entry), error: "", short: 0,
+      keep: kept.offer(this.entry), error: "", short: 0, keyboard: 0,
       result: {
         answer, passed, all: Boolean(parts) && passed === parts.checks.length,
-        parts: parts && parts.checks.map((check, i) => ({ ...check, label: core.routeParts[i].label, text: written[i], sample: core.routeParts[i].sample })),
+        parts: parts && parts.checks.map((check, i) => ({ ...check, ...signOf(check.verdict), label: core.routeParts[i].label, text: written[i], sample: core.routeParts[i].sample })),
       },
     });
     this.inputs();
@@ -135,6 +145,7 @@ Page({
   },
   judge(event) {
     const ok = event.currentTarget.dataset.ok === "1";
+    haptic.tap();
     if (this.save({ type: "self", id: this.data.step.id, ok })) this.setData({ self: ok ? "yes" : "no" });
   },
   change() {

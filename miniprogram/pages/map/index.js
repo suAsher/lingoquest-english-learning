@@ -15,7 +15,7 @@ Page({
       if (place) wx.setNavigationBarTitle({ title: place.title });
       // A challenge stands on the trail right after the episode it follows.
       const levels = place && place.episodes.flatMap((item) => [
-        { ...item, marks: [item.stars.heard, item.stars.used, item.stars.said] },
+        { ...item, marks: [item.stars.heard && "听懂", item.stars.used && "会用", item.stars.said && "会说"].filter(Boolean).join(" · ") },
         ...place.checks.filter((check) => check.after === item.n).map((check) => ({ ...check, check: true })),
       ]);
       this.setData({
@@ -35,7 +35,7 @@ Page({
   check(event) {
     wx.navigateTo({ url: "/pages/drills/check?id=" + event.currentTarget.dataset.id });
   },
-  route() {
+  openRoute() {
     wx.navigateTo({ url: "/pages/route/index" });
   },
 });

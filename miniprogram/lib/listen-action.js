@@ -84,7 +84,16 @@ function listenCard(owner, listen, id = nextListenId(owner, listen)) {
   return {
     id, action, started: action !== "开始听",
     story: story.titleZh, title: `第 ${n} 集 · ${episode.titleZh}`,
+    storyId, n, name: episode.titleZh, nameEn: episode.titleEn, lines: episode.lines,
+    // Where the first listen stopped, or -1.
+    line: readDraft(draftKey(owner, id)).line,
   };
+}
+
+/** One pinhole for every sentence heard. An episode heard in full waits for its answers. */
+function pinsOf({ line, lines, action }) {
+  const heard = line > 0 ? line : action === "开始听" ? 0 : lines;
+  return Array.from({ length: lines }, (_, i) => (i < heard ? "on" : i === heard ? "cur" : ""));
 }
 
 /** A word can wait with more than one meaning, so its label is part of the address. */
@@ -101,4 +110,4 @@ function practiceUrl(review, listen) {
     : `/pages/episode/index?id=${id}&review=${kind}&index=${index}&practice=1${variant ? "&variant=" + variant : ""}`;
 }
 
-module.exports = { reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard };
+module.exports = { reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard, pinsOf };

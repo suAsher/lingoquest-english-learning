@@ -1,16 +1,16 @@
-.quick { margin-bottom:24rpx; }
-.quick .btn { margin-top:0; }
-.center { text-align: center; }
-.profile { text-align: center; }
-.avatar-btn { padding: 0; margin: 8rpx auto 0; width: 160rpx !important; height: 160rpx; border-radius: 50%; background: transparent; line-height: normal; }
-.avatar-btn::after { border: none; }
-.avatar { width: 160rpx; height: 160rpx; border-radius: 50%; display: block; }
-.avatar.placeholder { background: var(--primary-soft); color: var(--primary); font-size: 64rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.name-input { font-size: 40rpx; font-weight: 700; text-align: center; margin-top: 16rpx; }
-.link { color: var(--primary); }
-.connection { margin-top: 20rpx; padding: 16rpx 24rpx; border-radius: 20rpx; background: #fff; font-size: 26rpx; }
-.connection .row { flex-wrap: wrap; gap: 8rpx; padding: 6rpx 0; }
-.connection .check-btn { width: auto; margin: 0; padding: 20rpx 24rpx; line-height: 1.6; font-size: 26rpx; background: var(--primary-soft); color: var(--primary); border-radius: 16rpx; }
-.check-btn::after { border: none; }
-.connection .good { color: var(--ok); }
-.connection .issue { color: var(--bad); }
+.person { display: flex; align-items: center; gap: 14px; }
+.avatar-btn { flex: none; width: 64px !important; height: 64px; margin: 0; padding: 0; border-radius: 50%; background: transparent; }
+.avatar-btn::after, .rows button.line::after { border: 0; }
+.avatar { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; }
+.placeholder { background: var(--ticket); font-size: 26px; font-weight: 600; }
+.name-input { height: 30px; font-size: 22px; font-weight: 600; }
+.photo { margin: 10px 0 -6px; padding: 6px 0; font-size: 13px; line-height: 19px; color: var(--muted); }
+.more { color: var(--table); font-weight: 600; }
+.rows button.line { width: 100%; margin: 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; font-size: 17px; line-height: 24px; font-weight: 400; }
+.rows .option { margin: 0; padding: 11px 0; border-radius: 0; background: transparent; }
+.rows button.out { justify-content: center; }
+.footer { margin-top: -8px; }
+.web { padding-bottom: 16px; }
+.field { flex: none; width: 72px; }
+.issue { color: var(--alert); }
+.foot { display: flex; justify-content: center; gap: 28px; margin-top: 8px; }

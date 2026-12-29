@@ -1,3 +1,2 @@
-.gap { margin-top: 24rpx; }
-.picked { border-color: var(--primary); background: var(--primary-soft); }
-.waiting { opacity: .55; }
+.gap { margin-bottom: 16px; }
+.why { margin-top: 10px; }

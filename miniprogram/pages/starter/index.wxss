@@ -1,9 +1,17 @@
-.tabs { display:flex; gap:10rpx; flex-wrap:wrap; margin:0 0 24rpx; }
-.tab { width:auto!important; margin:0; color:var(--muted); background:#fff; padding:18rpx 16rpx; border-radius:22rpx; font-size:26rpx; line-height:1.65; }
-.tab::after { border:none; }
-.active { color:#fff; background:var(--primary); font-weight:600; }
-.eyebrow { color:var(--primary); margin-bottom:16rpx; font-weight:600; }
-textarea { box-sizing:border-box; width:100%; height:160rpx; }
-.compare { margin: 20rpx 0; padding: 24rpx; border-radius: 20rpx; background: #f3f5ef; overflow-wrap: anywhere; }
-.compare .eyebrow { margin: 0 0 6rpx; font-size: 26rpx; }
-.compare .eyebrow:not(:first-child) { margin-top: 18rpx; }
+.place, .told { display: flex; align-items: center; gap: 12px; }
+/* 还没打的孔：票上淡印的狐狸 */
+.hole { flex: none; width: 88px; height: 88px; opacity: .14; }
+.stamp { flex: none; width: 92px; text-align: center; }
+.stamp .seal { display: block; width: 60px; height: 60px; margin: 0 auto 2px; }
+.phrase { font-weight: 600; }
+.ask { margin: 22px 4px 0; }
+.ticket + .card { margin-top: 12px; }
+.said { margin: 12px 0; }
+.later { margin-top: 12px; }
+.ticket .small-btn { margin-top: 12px !important; }
+.word { margin-left: 10px; }
+.say { height: 88px; }
+.then { margin: 18px 0; }
+.then .line { width: 100%; margin: 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; font-size: 17px; line-height: 24px; font-weight: 400; }
+.then .line::after { border: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }

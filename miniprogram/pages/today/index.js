@@ -1,4 +1,4 @@
-const { listenCard, readGoal, goalKey, reviewUrl } = require("../../lib/listen-action");
+const { listenCard, pinsOf, readGoal, goalKey, reviewUrl } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
@@ -8,6 +8,7 @@ const audio = require("../../lib/audio");
 const short = require("../../lib/short");
 const fox = require("../../lib/fox");
 const { practiceUrl } = require("../../lib/listen-action");
+const { speakers } = require("../../lib/cast");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
 function talkPairs(owner) {
@@ -66,6 +67,51 @@ function suggestion(dashboard, listen, studying, record, correcting) {
   if (!reading.done && reading.id)
     return pick("reader", reading.title, "读一篇，再做几道理解题。", "开始阅读");
   return null;
+}
+
+/** The ticket on top: one thing to do now, and where it goes on. */
+function frontTicket(focus, starter, listen, warmup) {
+  if (!focus)
+    return {
+      over: "情景热身，2 分钟", title: starter.title, pins: [],
+      why: starter.phase === "answer" ? "上次选过答案了，接着说一句。" : starter.phase === "recall" ? "换个角色，试试能否接上对话。" : "听一句，接一句。也能静音练习。",
+      action: starter.phase === "listen" ? "先试一句" : starter.label,
+    };
+  if (focus.target !== "listen")
+    return { over: (warmup ? "热身完成，" : "") + "下一步", title: focus.title, why: focus.hint, action: focus.action, pins: [] };
+  const { story, n, name, nameEn, line, lines, action } = listen;
+  return {
+    over: `${story}，第 ${n} 集`, title: name, en: nameEn, number: n,
+    why: line > 0 ? `上次停在第 ${line + 1} 句，接着听就好。` : action !== "开始听" ? "已经听完一遍，接着做就好。" : `${lines} 句对话，先听一遍再答题。`,
+    action: line > 0 ? `从第 ${line + 1} 句继续听` : action,
+    pins: pinsOf(listen),
+  };
+}
+
+const WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+/** Four places a week, filled by the days that were studied. No day is ever shown as missed. */
+function weekPasses({ dots, goal }) {
+  const days = dots.flatMap(({ done }, i) => (done ? [WEEKDAYS[i]] : []));
+  return [...days, ...Array(Math.max(0, goal - days.length)).fill("")];
+}
+
+/** What is left today, the finished ones last. The task on the top ticket is not repeated. */
+function underTickets(data, focus) {
+  const { listen, reading, vocab } = data;
+  const tasks = [
+    { id: "vocab", name: "核心词汇", detail: data.vocabDetail, action: data.vocabAction, done: vocab.done && "今天已完成" },
+    { id: "listen", name: "剧集听力", detail: listen ? `${listen.story} · ${listen.title}` : "所有剧集都听完了",
+      action: !listen ? "剧集列表" : listen.started ? listen.action : data.listened ? "再听一集" : "开始听", done: data.listened && "今天已完成" },
+    { id: "reader", name: "分级阅读", detail: reading.id ? `《${reading.title}》` : "全部已读，可选篇重读",
+      action: !reading.id ? "选文章" : reading.started ? "继续读" : reading.done ? "再读一篇" : "开始读", done: reading.done && (reading.aloud ? "今天已朗读" : "今天已精读") },
+  ].filter(({ id }) => !focus || id !== focus.target);
+  const due = data.reviews.slice(0, data.dueCount);
+  const total = due.length + data.mistakes.length;
+  if (total) {
+    const { source, label } = due[0] || { source: "阅读错题", label: `《${data.mistakes[0].title}》` };
+    tasks.push({ id: "due", name: `今天到期 ${total} 条`, detail: `${source.split(" · ")[0]} · ${label}`, action: "复习" });
+  }
+  return [...tasks.filter(({ done }) => !done), ...tasks.filter(({ done }) => done)];
 }
 
 const untouched = (record) => !Object.keys(record.vocab?.cards || {}).length &&
@@ -158,8 +204,7 @@ Page({
       const draft = core.loadDraftAnswers(
         wx.getStorageSync(core.placementDraftKey(store.id)),
       );
-      this.setData({
-        loading: false,
+      const view = {
         ...dashboard,
         focus,
         mistakes: dashboard.readingTasks.mistakes,
@@ -185,6 +230,15 @@ Page({
         foxLine: fox.line(store.id, record, listen, day),
         moment: core.progressMoment(record, day, talkPairs(store.id)),
         listen,
+      };
+      this.setData({
+        ...view,
+        loading: false,
+        date: `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日 ${WEEKDAYS[(new Date(day + "T12:00:00").getDay() + 6) % 7]}`,
+        front: focus || view.highlight ? frontTicket(focus, starter, listen, dashboard.warmup) : null,
+        cast: focus && focus.target === "listen" && !this.photosFailed ? speakers(listen.storyId, listen.n).slice(0, 3) : [],
+        under: underTickets(view, focus),
+        passes: weekPasses(view.week),
       });
       this.record = record;
       this.suggest();
@@ -227,6 +281,21 @@ Page({
   showEverything() {
     this.setData({ showAll: true });
     return this.refresh();
+  },
+  /** Names and titles say everything, so a portrait that cannot load simply goes away. */
+  noPhotos() {
+    this.photosFailed = true;
+    this.setData({ cast: [] });
+  },
+  toggleMore() {
+    this.setData({ more: !this.data.more });
+  },
+  openTask(event) {
+    const { id } = event.currentTarget.dataset;
+    if (id !== "due") return this[id]();
+    const { reviews, dueCount, mistakes } = this.data;
+    if (dueCount) return wx.navigateTo({ url: reviewUrl(reviews[0]) });
+    wx.navigateTo({ url: "/pages/reader/index?id=" + mistakes[0].id + "&retry=1" });
   },
   placement() {
     wx.setStorageSync("lq.startPlacement", true);
@@ -273,7 +342,7 @@ Page({
   rush() {
     wx.navigateTo({ url: "/pages/drills/rush" });
   },
-  route() {
+  openRoute() {
     wx.navigateTo({ url: "/pages/route/index" });
   },
   /** One suggestion at most. "换一个" only turns to the next question of the same kind. */

@@ -1,6 +1,4 @@
-.sentence { font-size: 38rpx; font-weight: 600; line-height: 1.5; margin: 16rpx 0 12rpx; }
-.hit { color: var(--primary); }
-.prompt { font-size: 32rpx; line-height: 1.55; margin: 8rpx 0 16rpx; }
-.answer { height: 180rpx; }
-.own { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 600; }
-.center { text-align: center; }
+.line-en { margin: 6px 0; overflow-wrap: anywhere; }
+.line-en .hit { text-decoration: underline; text-underline-offset: 6px; }
+.word { margin: 6px 0 10px; font-size: 40px; line-height: 48px; }
+.part { margin-top: 12px; }

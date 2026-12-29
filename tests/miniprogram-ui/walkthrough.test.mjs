@@ -83,6 +83,12 @@ async function openTab(name) {
   await onPage(name);
 }
 
+/** 今天 keeps the rarer activities folded until they are asked for. */
+async function more(words) {
+  if (!(await data()).more) await tap(".extra", "全部玩法");
+  await tap(".extra", words);
+}
+
 test("新用户：只回答一个问题就开始第一次练习", async () => {
   await openTab("today");
   await find(".choice", "put off the match");
@@ -161,12 +167,20 @@ test("词汇：会的词换成下一个生词，学完一组进入自测", async
       const { current: next } = await data();
       return next?.type !== "intro" || next.rank !== card.rank;
     }, "点完后没有换到下一张卡");
+    // A tap this soon after a new card counts as the second half of a double tap.
+    await sleep(450);
   }
   const { current: quiz, done } = await data();
   assert.ok(!done && quiz && quiz.type !== "intro", "学过的词应进入自测");
   await noError();
   await shot("vocab-quiz");
 });
+
+/** The sheet slides out before the page is told. */
+async function closeWord() {
+  await tap(".toggle", "关闭");
+  await until(async () => !(await data()).selection, "释义没有关掉");
+}
 
 test(
   "听力：完整播放首集、答题、逐句查词并完成",
@@ -212,21 +226,21 @@ test(
       "点单词没有查到释义",
     );
     await shot("listen-word");
-    await tap(".toggle", "关闭");
+    await closeWord();
     // Either word of a phrase opens it, and saving one marks both.
     await tap(".en text", "worry");
     await until(async () => (await data()).selection?.word, "短语没有查到释义");
     assert.equal((await data()).selection.definition, "别担心");
     await tap("button", "收藏短语 Don't worry");
     await tap("button", "只收藏单词 worry");
-    await tap(".toggle", "关闭");
+    await closeWord();
     await tap(".en text", "Don't");
     await until(
       async () => (await data()).selection?.starred,
       "同一短语的另一个词没有显示已收藏",
     );
     await shot("listen-phrase");
-    await tap(".toggle", "关闭");
+    await closeWord();
     await tap("button", "听懂了，完成这一集");
     await has("step", "summary");
     await noError();
@@ -265,7 +279,7 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
   await onPage("today");
   await openTab("me");
   await shot("me-mistakes");
-  await tap(".option", "1 题待巩固");
+  await tap(".option", "1 题待练");
   await onPage("reader");
   await until(async () => (await data()).retry, "没有进入错题重做");
   const visible = [];
@@ -296,7 +310,7 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
 
 test("成长：数字对得上刚才的练习，点进去能回到原题", async () => {
   await openTab("today");
-  await tap(".extra", "我的成长");
+  await more("我的成长");
   await onPage("growth");
   const { report } = await data();
   assert.equal(report.corrected, 1, "刚才订正了一道阅读题");
@@ -346,7 +360,7 @@ test("保留回答：先说明再保存，在成长页能看到并删除", async
     await has("keep", "kept");
     await shot("keep-answer");
     await openTab("today");
-    await tap(".extra", "我的成长");
+    await more("我的成长");
     await onPage("growth");
     await tap(".line", "我保留的回答");
     await until(async () => (await data()).kept?.length === 1, "没有列出");
@@ -361,9 +375,10 @@ test("保留回答：先说明再保存，在成长页能看到并删除", async
 });
 test("新情境：写错星期再订正，第一次的结果不变，每周小结能打开", async () => {
   await openTab("today");
-  await tap(".extra", "我的成长");
+  await more("我的成长");
   await onPage("growth");
-  await tap(".line", "换个情境试试");
+  // The note of another row mentions this one, so its own name is tapped.
+  await tap(".line .name", "换个情境试试");
   await onPage("challenge");
   await shot("challenge-task");
   const { task } = await data();
@@ -397,7 +412,7 @@ test("新情境：写错星期再订正，第一次的结果不变，每周小�
 });
 test("职场路线：做第一次、跳过一次，综合挑战按三项给反馈", async () => {
   await openTab("today");
-  await tap(".extra", "职场路线");
+  await more("职场路线");
   await onPage("route");
   await until(async () => (await data()).report, "没有打开路线");
   await shot("route");
@@ -452,7 +467,7 @@ test("职场路线：做第一次、跳过一次，综合挑战按三项给反�
 });
 test("地图和月度挑战：能进一个地方，未到时间写明哪天开放", async () => {
   await openTab("today");
-  await tap(".extra", "我的成长");
+  await more("我的成长");
   await onPage("growth");
   await tap(".line", "闯关地图");
   await onPage("map");
@@ -477,7 +492,7 @@ test("地图和月度挑战：能进一个地方，未到时间写明哪天开�
 });
 test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听后答", async () => {
   await openTab("today");
-  await tap(".task", "接话闯关");
+  await tap(".extra", "接话闯关");
   await until(
     async () => (await data()).scenes?.length === 12,
     "没有列出接话场景",
@@ -503,7 +518,7 @@ test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听�
   await until(async () => (await data()).log.length === 3, "对方没有接着说");
 
   await openTab("today");
-  await tap(".task", "单词快闯");
+  await tap(".extra", "单词快闯");
   await until(async () => (await data()).loading === false, "没有准备好单词");
   await tap("button", "切换到安静模式");
   await tap("button", "开始");
@@ -798,7 +813,7 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   // so its answer is supplied here; the last test opens a real dialog.
   await session.mini.navigateTo(`/pages/reader/index?id=${session.reader}`);
   await onPage("reader");
-  if ((await data()).step !== "questions") await tap("button", "再读原文");
+  if ((await data()).step !== "questions") await tap(".line", "再读原文");
   if ((await data()).step !== "questions") await tap("button", "查看理解题");
   await has("submitted", true);
   await session.mini.mockWxMethod("showModal", {

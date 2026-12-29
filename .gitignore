@@ -28,3 +28,16 @@ venv/
 *.coverage
 miniprogram/.react-stub.js
 miniprogram-preview.png
+
+# 设计过程里的截图和原型留在本机，只提交报告、说明和工具
+design-lab/*
+!design-lab/REPORT.md
+!design-lab/REPORT-2.md
+!design-lab/shared/
+!design-lab/phase2/
+!design-lab/review/
+design-lab/review/*
+!design-lab/review/phase2-review.md
+!design-lab/screenshots/
+design-lab/screenshots/*
+!design-lab/screenshots/before-after.png

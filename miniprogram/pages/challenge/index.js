@@ -2,11 +2,15 @@ const core = require("../../lib/core");
 const study = require("../../lib/study-page");
 const progress = require("../../lib/progress");
 const kept = require("../../lib/kept");
+const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
 
 // Unsent text stays in memory for this run of the app. It is never written to storage.
 const drafts = new Map();
 const monthDay = (day) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
+
+/** Shape and words for one part. What the rules could not settle stays open. */
+const STATES = { ok: ["✓", "说到了"], miss: ["✕", "要改"], "": ["?", "待确认"] };
 
 Page({
   ...study,
@@ -70,6 +74,11 @@ Page({
     drafts.set(this.key(this.data.task), answer);
     this.setData({ answer });
   },
+  /** The bar follows the keyboard, and the box being written in stays in sight. */
+  keyboard({ detail, currentTarget }) {
+    this.setData({ keyboard: detail.height || 0 });
+    if (detail.height) wx.pageScrollTo({ selector: "#box" + currentTarget.dataset.index, offsetTop: -44, duration: 250 });
+  },
   async showHint() {
     const { task, again, hint } = this.data;
     if (hint) return;
@@ -90,18 +99,22 @@ Page({
     return true;
   },
   submit() {
-    const { task, answer, result } = this.data;
+    const { task, answer, result, again, hint } = this.data;
     const text = answer.trim();
     if (!task || result || !/[A-Za-z]/.test(text)) return;
     const { check, event } = core.answerChallenge(task, text);
     if (!this.save(event)) return;
+    haptic.done();
     drafts.delete(this.key(task));
     this.entry = core.challengeKept(task, text);
-    const checks = core.INVITE_CONDITIONS.map(({ id, label }) => ({
-      id, label, state: check.verdict === "pass" ? "ok" : check.miss.includes(id) ? "miss" : "",
-    }));
-    this.setData({ result: { ...check, text, checks }, keep: kept.offer(this.entry), error: "" });
+    const checks = core.INVITE_CONDITIONS.map(({ id, label }) => {
+      const state = check.verdict === "pass" ? "ok" : check.miss.includes(id) ? "miss" : "";
+      return { id, label, state, sign: STATES[state][0], say: STATES[state][1] };
+    });
+    const seal = check.verdict === "unsure" ? "" : check.verdict !== "pass" ? "miss" : again ? "redo" : hint ? "help" : "own";
+    this.setData({ result: { ...check, text, checks, seal }, keep: kept.offer(this.entry), error: "", keyboard: 0 });
     this.history();
+    wx.pageScrollTo({ scrollTop: 0 });
   },
   change() {
     const { result } = this.data;

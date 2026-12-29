@@ -2,6 +2,8 @@ const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
+const haptic = require("../../lib/haptic");
+const { fit, twoByTwo, dayText } = require("../vocab/board");
 
 const QUIET = "lq.rush.quiet";
 const BEST = "lq.rush.best.";
@@ -70,12 +72,13 @@ Page({
     const item = this.round[this.at];
     if (!item) return this.finish();
     const word = this.words[item.rank - 1];
+    const options = core.rushOptions(item, this.words, this.seed + this.at);
     this.setData({
       picked: -1, at: this.at + 1,
       task: {
         rank: item.rank, kind: item.kind, prompt: PROMPTS[item.kind],
         text: item.kind === "recall" ? word.zh : item.kind === "sight" ? word.word : "",
-        options: core.rushOptions(item, this.words, this.seed + this.at),
+        size: item.kind === "sight" ? fit(word.word) : 0, options, grid: twoByTwo(options),
       },
     });
     if (item.kind === "sound") this.hear();
@@ -88,6 +91,7 @@ Page({
     if (state !== "play" || picked >= 0) return;
     const rank = Number(event.currentTarget.dataset.rank);
     const ok = rank === task.rank;
+    haptic.tap();
     const item = this.round[this.at];
     if (item.due) {
       // The first answer of the day counts, exactly as in the vocabulary page.
@@ -108,6 +112,7 @@ Page({
   finish() {
     if (this.data.state !== "play") return;
     this.clear();
+    haptic.done();
     audio.stop();
     progress.retry(this.store);
     const { score, extra } = this.data;
@@ -131,7 +136,7 @@ Page({
   nextDay(rank, today) {
     const card = this.vocab.cards[rank];
     if (!card) return "";
-    return card.d <= today ? "今天还会出现" : card.d === core.addDays(today, 1) ? "明天复习" : `${Number(card.d.slice(5, 7))} 月 ${Number(card.d.slice(8))} 日复习`;
+    return card.d <= today ? "今天还会出现" : dayText(card.d, today) + "复习";
   },
   clear() {
     clearInterval(this.timer);

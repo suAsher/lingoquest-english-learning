@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 
@@ -97,4 +98,15 @@ test("the app starts the check, and both calm pages offer the restart", (t) => {
     page.onShow.call({ refresh() {}, setData() {}, data: {} });
     assert.equal(state.modals.length, before + 1, name);
   }
+});
+
+test("no page names a method `route`, which would hide WeChat's own page.route", () => {
+  // The update question and the tab bar both read page.route.
+  const root = new URL("../../miniprogram/pages/", import.meta.url);
+  const bad = readdirSync(root, { recursive: true })
+    .filter((name) => name.endsWith(".js"))
+    .filter((name) =>
+      /^ {2}(async )?route\s*[(:]/m.test(readFileSync(new URL(name, root), "utf8")),
+    );
+  assert.deepEqual(bad, []);
 });

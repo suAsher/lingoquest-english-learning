@@ -1,6 +1,7 @@
 const core = require("../../lib/core");
+const haptic = require("../../lib/haptic");
 
-const { sentenceBoard } = require("./board");
+const { sentenceBoard, fit, twoByTwo } = require("./board");
 
 const methods = {
   placementStatus() {
@@ -16,8 +17,8 @@ const methods = {
   },
   openPlacement() {
     this.stopClip();
-    this.titled("定级测试");
-    this.setData({ audioFailed: false, heard: false });
+    this.setData({ audioFailed: false, heard: false, settings: false });
+    this.bar();
     if (!this.draft) {
       this.setData({ placement: { phase: "intro" } });
       return;
@@ -61,7 +62,6 @@ const methods = {
     if (this.draft && !this.saveDraft()) return;
     this.stopClip();
     this.setData({ audioFailed: false, heard: false });
-    this.titled();
     this.placementStatus();
     this.leave();
   },
@@ -98,9 +98,16 @@ const methods = {
       card.options = ranks.map((id) => ({ id, text: meaning(id) }));
       card.skip = phase === "sound" ? "没听出来" : "不认识";
       if (phase === "sound") card.audio = core.wordAudioUrl(rank);
-      else card.prompt = this.words[rank - 1].word;
+      else {
+        card.prompt = this.words[rank - 1].word;
+        card.size = fit(card.prompt);
+      }
+      card.grid = twoByTwo(card.options);
     }
+    const { placement: last } = this.data;
     this.setData({ placement: card, audioFailed: false, heard: false });
+    // Moving a word inside one sentence is not a new question.
+    if (!last || last.number !== card.number || last.phase !== phase) this.changed();
     if (card.audio) this.replayPlacement();
   },
   replayPlacement() {
@@ -109,7 +116,8 @@ const methods = {
   },
   pickPlacement(event) {
     const { placement, heard } = this.data;
-    if (!placement || (placement.audio && !heard)) return;
+    if (!placement || (placement.audio && !heard) || this.early(event)) return;
+    haptic.tap();
     const { phase, index } = this.draft;
     const value = Number(event.currentTarget.dataset.id);
     let correct;
@@ -135,6 +143,7 @@ const methods = {
         this.pendingPlacement = { store: this.store, seed: this.draft.seed };
         if (!await this.flush()) return;
       }
+      haptic.done();
       this.pendingPlacement = null;
       if (core.readingOnly(this.draft)) wx.setStorageSync(this.draftKey, { ...this.draft, audio: true });
       else wx.removeStorageSync(this.draftKey);

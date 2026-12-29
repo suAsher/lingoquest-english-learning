@@ -1,48 +1,40 @@
 <view class="page">
-  <view class="card quick">
-    <view class="h1">登录 LingoQuest</view>
-    <view class="muted">已有网页账号请在下方用账号密码登录。微信未绑定时，一键登录会新建账号。空账号会自动带入本机游客学习进度，讲稿需单独复制。</view>
-    <view class="error" wx:if="{{error}}">{{error}}</view>
-    <button class="btn wechat" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
-    <view class="legal">登录即表示同意<text data-doc="terms" bindtap="openDoc">《用户协议》</text>和<text data-doc="privacy" bindtap="openDoc">《隐私政策》</text></view>
-  </view>
+  <view class="muted">没用过网页版，直接用微信登录，会新建一个账号。用过的请在下面用账号密码登录，不然会变成两个账号。新账号会带上这台手机的学习记录，讲稿要另外复制。</view>
+  <view class="error" wx:if="{{error && quick}}">{{error}}</view>
+  <button class="btn wechat" disabled="{{busy}}" bindtap="oneTap">{{busy && quick ? '正在登录…' : '微信一键登录'}}</button>
+  <view class="legal">登录即表示同意<text class="link" data-doc="terms" bindtap="openDoc">《用户协议》</text>和<text class="link" data-doc="privacy" bindtap="openDoc">《隐私政策》</text></view>
 
-  <view class="card">
-    <view class="eyebrow">已有网页版账号？</view>
-    <view class="h2">{{title}}</view>
-    <view wx:if="{{mode === 'login' || mode === 'register'}}" class="switch">
-      <view class="{{mode === 'login' ? 'on' : ''}}" data-mode="login" bindtap="go">登录</view>
-      <view class="{{mode === 'register' ? 'on' : ''}}" data-mode="register" bindtap="go">注册</view>
+  <view class="account">
+    <view class="eyebrow">用过网页版</view>
+    <view class="h2 under">{{title}}</view>
+    <view wx:if="{{mode === 'login' || mode === 'register'}}" class="ranges switch">
+      <view class="range {{mode === 'login' ? 'on' : ''}}" hover-class="down" data-mode="login" bindtap="go" aria-role="tab" aria-selected="{{mode === 'login'}}">登录</view>
+      <view class="range {{mode === 'register' ? 'on' : ''}}" hover-class="down" data-mode="register" bindtap="go" aria-role="tab" aria-selected="{{mode === 'register'}}">注册</view>
     </view>
     <view class="muted" wx:if="{{mode === 'login'}}">用网页版的账号名（或邮箱）和密码登录。登录后可以在“我的”里绑定微信，以后一键登录。</view>
     <view class="muted" wx:if="{{mode === 'register'}}">账号名和密码在网页版和小程序通用。</view>
     <view class="muted" wx:if="{{mode === 'recover'}}">输入注册时保存的找回码，直接设置新密码。</view>
 
-    <view class="label">{{mode === 'register' ? '账号名' : '账号'}}</view>
-    <input class="input" value="{{account}}" data-field="account" bindinput="input" maxlength="254"
-      placeholder="{{mode === 'login' ? '账号名（老用户可填邮箱）' : '3–20 位字母、数字或下划线'}}" />
-    <block wx:if="{{mode === 'register'}}">
-      <view class="label">昵称（可不填）</view>
-      <input class="input" value="{{name}}" data-field="name" bindinput="input" maxlength="60" />
-    </block>
-    <block wx:if="{{mode === 'recover'}}">
-      <view class="label">找回码</view>
-      <input class="input" value="{{resetCode}}" data-field="resetCode" bindinput="input" maxlength="64" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" />
-    </block>
-    <view class="label">{{mode === 'login' ? '密码' : (mode === 'recover' ? '新密码' : '设置密码')}}</view>
-    <view class="pw">
-      <input class="input" password="{{!showPassword}}" value="{{password}}" data-field="password" bindinput="input" maxlength="128" />
-      <text class="eye" bindtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</text>
+    <view class="card rows fields">
+      <view class="line"><text class="field">{{mode === 'register' ? '账号名' : '账号'}}</text>
+        <input class="info" value="{{account}}" data-field="account" bindinput="input" maxlength="254" cursor-spacing="180" placeholder-class="hint"
+          placeholder="{{mode === 'login' ? '账号名（老用户可填邮箱）' : '3–20 位字母、数字或下划线'}}" /></view>
+      <view wx:if="{{mode === 'register'}}" class="line"><text class="field">昵称</text>
+        <input class="info" value="{{name}}" data-field="name" bindinput="input" maxlength="60" cursor-spacing="140" placeholder-class="hint" placeholder="可不填" /></view>
+      <view wx:if="{{mode === 'recover'}}" class="line"><text class="field">找回码</text>
+        <input class="info" value="{{resetCode}}" data-field="resetCode" bindinput="input" maxlength="64" cursor-spacing="140" placeholder-class="hint" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" /></view>
+      <view class="line"><text class="field">{{mode === 'login' ? '密码' : (mode === 'recover' ? '新密码' : '设置密码')}}</text>
+        <input class="info" password="{{!showPassword}}" value="{{password}}" data-field="password" bindinput="input" maxlength="128" cursor-spacing="110" />
+        <button class="link" bindtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</button></view>
     </view>
-    <view class="note" wx:if="{{mode !== 'login'}}">至少 8 个字符，不能是纯数字或常见密码，也不要包含账号名。</view>
+    <view class="footer" wx:if="{{mode !== 'login'}}">至少 8 个字符，不能是纯数字或常见密码，也不要包含账号名。</view>
     <checkbox-group wx:if="{{mode === 'register'}}" bindchange="toggleAgree">
-      <label class="agree"><checkbox value="yes" />我已阅读并同意<text data-doc="terms" catchtap="openDoc">《用户协议》</text>和<text data-doc="privacy" catchtap="openDoc">《隐私政策》</text></label>
+      <label class="agree"><checkbox value="yes" color="#2e0f24" />我已阅读并同意<text class="link" data-doc="terms" catchtap="openDoc">《用户协议》</text>和<text class="link" data-doc="privacy" catchtap="openDoc">《隐私政策》</text></label>
     </checkbox-group>
-    <button class="btn secondary" disabled="{{busy}}" bindtap="submit">{{busy ? '正在处理…' : (mode === 'login' ? '登录' : (mode === 'recover' ? '重设密码并登录' : '创建账号'))}}</button>
-    <view class="links">
-      <text wx:if="{{mode === 'login'}}" data-mode="recover" bindtap="go">忘记密码</text>
-      <text wx:if="{{mode === 'recover'}}" data-mode="login" bindtap="go">返回登录</text>
-    </view>
+    <view class="error" wx:if="{{error && !quick}}">{{error}}</view>
+    <button class="btn" disabled="{{busy || !account || !password}}" bindtap="submit">{{busy && !quick ? '正在处理…' : (mode === 'login' ? '登录' : (mode === 'recover' ? '重设密码并登录' : '创建账号'))}}</button>
+    <button wx:if="{{mode === 'login'}}" class="btn ghost" data-mode="recover" bindtap="go">忘记密码</button>
+    <button wx:if="{{mode === 'recover'}}" class="btn ghost" data-mode="login" bindtap="go">返回登录</button>
     <view class="note" wx:if="{{mode === 'register'}}">注册后，账号信息和上传的学习进度保存在本站服务器，获授权的管理员可为提供服务查看已上传的学习记录。</view>
   </view>
 </view>

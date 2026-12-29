@@ -1,33 +1,31 @@
 <view class="page">
   <view class="error" wx:if="{{error}}">{{error}}</view>
-  <view wx:if="{{signedIn}}" class="card">
-    <view class="h2">遇到问题，或者有想法</view>
+  <block wx:if="{{signedIn}}">
+    <view class="h1">遇到问题，或者有想法</view>
     <view class="kinds">
-      <view wx:for="{{kinds}}" wx:key="id" class="kind {{kind === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="pick" aria-role="radio" aria-checked="{{kind === item.id}}">{{item.label}}</view>
+      <view wx:for="{{kinds}}" wx:key="id" class="kind {{kind === item.id ? 'on' : ''}}" hover-class="down" data-id="{{item.id}}" bindtap="pick" aria-role="radio" aria-checked="{{kind === item.id}}">{{item.label}}</view>
     </view>
-    <textarea class="input" maxlength="{{max}}" value="{{text}}" bindinput="input" placeholder="{{hint}}" />
-    <view class="note">{{notice}}</view>
+    <textarea class="input" maxlength="{{max}}" value="{{text}}" bindinput="input" cursor-spacing="150" placeholder="{{hint}}" />
     <button class="btn" disabled="{{busy || !ready}}" bindtap="submit">{{busy ? '正在提交…' : '提交'}}</button>
     <view wx:if="{{sent}}" class="notice">已提交。处理后会在下面显示结果。</view>
-  </view>
-  <view wx:else class="card">
-    <view class="h2">登录后可以提交和看回复</view>
+    <view class="note">{{notice}}</view>
+  </block>
+  <block wx:else>
+    <view class="h1">登录后可以提交和看回复</view>
     <view class="muted">登录后写的内容会记在你的账号下，处理结果和回复都能在这里看到。</view>
     <button class="btn" bindtap="login">去登录</button>
-  </view>
-  <view wx:if="{{signedIn && items}}" class="card">
-    <view class="h2">我的反馈</view>
-    <view wx:if="{{!items.length}}" class="muted">还没有提交过。做练习时，也可以在题目下面点「这题有问题」。</view>
-    <view wx:for="{{items}}" wx:key="id" class="item">
-      <view class="row"><view class="muted title">{{item.title}}</view><text class="tag state">{{item.state}}{{item.unread ? ' · 新' : ''}}</text></view>
-      <view class="body">{{item.text}}</view>
-      <view wx:if="{{item.reply}}" class="notice body">回复：{{item.reply}}</view>
-      <view class="row"><text class="muted">{{item.day}}</text><text class="remove" data-id="{{item.id}}" bindtap="remove" aria-role="button">删除</text></view>
+  </block>
+  <block wx:if="{{signedIn && items}}">
+    <view class="section">我的反馈</view>
+    <view wx:if="{{!items.length}}" class="footer">还没有提交过。做练习时，也可以在题目下面点「这题有问题」。</view>
+    <view wx:for="{{items}}" wx:key="id" class="card">
+      <view class="row"><view class="muted info">{{item.title}}</view><text class="tag">{{item.state}}{{item.unread ? ' · 新' : ''}}</text></view>
+      <view class="own">{{item.text}}</view>
+      <view wx:if="{{item.reply}}" class="notice own">回复：{{item.reply}}</view>
+      <view class="row"><text class="muted">{{item.day}}</text><text class="link remove" data-id="{{item.id}}" bindtap="remove" aria-role="button">删除</text></view>
     </view>
-  </view>
-  <view class="card">
-    <view class="h2">不想登录，或者要传截图</view>
-    <view class="muted">可以用微信自带的反馈。内容由微信收集后交给我们查看，这里看不到回复。</view>
-    <button class="btn secondary" open-type="feedback">用微信自带的反馈</button>
-  </view>
+  </block>
+  <view class="section">不想登录，或者要传截图</view>
+  <button class="btn secondary" open-type="feedback">用微信自带的反馈</button>
+  <view class="footer">可以用微信自带的反馈。内容由微信收集后交给我们查看，这里看不到回复。</view>
 </view>

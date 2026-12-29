@@ -1,0 +1,21 @@
+/* 一道单词题：票上是词，下面是选项。背词和快闯共用。票的高度固定，作答后选项不挪位置 */
+.lead { box-sizing: border-box; min-height: 208px; padding: 12px 18px 46px; margin-bottom: 4px; display: flex; flex-direction: column; justify-content: center; }
+.low { min-height: 200px; }
+.tall { min-height: 236px; }
+.big { line-height: 1.25; white-space: nowrap; }
+.ask { font-size: 21px; line-height: 30px; font-weight: 600; }
+.hear { display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 6px; }
+.hear .first { width: 68px !important; height: 68px; background: var(--act); }
+.first image { width: 28px; height: 28px; }
+/* 撕线：两边各缺一个半圆，和「今天」的票一样 */
+.tear { position: absolute; left: 20px; right: 20px; bottom: 22px; }
+.tear .track { margin: 2px 0 3px; }
+.tear::before, .tear::after { content: ""; position: absolute; top: -2px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); }
+.tear::before { left: -28px; }
+.tear::after { right: -28px; }
+.grid { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.grid .option { width: calc(50% - 4px); min-height: 76px; padding: 8px 14px; flex-direction: column-reverse; align-items: flex-start; justify-content: center; gap: 0; font-weight: 600; line-height: 22px; }
+.ear { width: 18px; height: 18px; margin-left: 8px; vertical-align: -2px; }
+.top { margin-top: 16px; }
+@media (max-height: 640px) { .lead { min-height: 200px; } .low { min-height: 150px; } .grid .option { min-height: 64px; } }
+@media (min-height: 760px) { .lead { min-height: 250px; } .grid .option { min-height: 84px; } }

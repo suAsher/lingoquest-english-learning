@@ -1,42 +1,52 @@
-<view class="page">
+<template name="few"><view class="section">{{title}}</view><view class="card rows"><block wx:for="{{list}}" wx:key="index"><view wx:if="{{all || index < 3}}" class="line" hover-class="down" data-index="{{index}}" data-id="{{item.id}}" bindtap="{{tap}}" aria-role="button"><view class="info"><view class="name">{{item.label || item.title}}</view><view class="muted">{{item.source}}</view></view><text class="go">{{go}}</text></view></block><view wx:if="{{list.length > 3}}" class="line fold" hover-class="down" bindtap="{{toggle}}" aria-role="button">{{all ? '收起' : '查看全部'}}</view></view></template>
+<view class="page tabbed">
+  <view class="large">听读</view>
   <include src="../../lib/pending.wxml"/>
   <button wx:if="{{error}}" class="btn secondary" bindtap="refresh">重新加载剧集</button>
-  <view wx:if="{{next && resume}}" class="card continue" data-id="{{next}}" bindtap="open" aria-role="button">
-    <view class="muted">{{resume.source}} · {{resume.level}}</view>
-    <view class="row"><view class="h1">{{resume.title}}</view><text class="go">{{resume.action}} →</text></view>
+  <view class="ranges">
+    <view class="range {{side === 'listen' ? 'on' : ''}}" data-side="listen" bindtap="choose" aria-role="tab" aria-selected="{{side === 'listen'}}">剧集</view>
+    <view class="range {{side === 'read' ? 'on' : ''}}" data-side="read" bindtap="choose" aria-role="tab" aria-selected="{{side === 'read'}}">文章</view>
   </view>
-  <view class="card" wx:if="{{reviews.length}}">
-    <view class="h2">今天再练 · {{reviews.length}}</view>
-    <block wx:for="{{reviews}}" wx:key="key">
-      <view wx:if="{{allReviews || index < 3}}" class="ep" data-index="{{index}}" bindtap="review">
-        <view class="t"><view class="muted">{{item.source}}</view>{{item.label}}</view>
-        <text class="tag">再练</text>
-      </view>
-    </block>
-    <view class="fold" wx:if="{{reviews.length > 3}}" bindtap="toggleReviews">{{allReviews ? '收起' : '查看全部待练'}}</view>
-  </view>
-  <view wx:if="{{!signedIn}}" class="muted guest">游客进度保存在本机，登录后可与网页同步。</view>
-  <view class="card" wx:if="{{favorites.length}}">
-    <view class="h2">收藏的剧集 · {{favorites.length}}</view>
-    <block wx:for="{{favorites}}" wx:key="id">
-      <view wx:if="{{allFavorites || index < 3}}" class="ep" data-id="{{item.id}}" bindtap="open">
-        <view class="t"><view class="muted">{{item.source}}</view>{{item.title}}</view>
-        <text class="tag">去听</text>
-      </view>
-    </block>
-    <view class="fold" wx:if="{{favorites.length > 3}}" bindtap="toggleFavorites">{{allFavorites ? '收起' : '查看全部收藏'}}</view>
-  </view>
-  <view wx:for="{{stories}}" wx:for-item="story" wx:key="id" class="card">
-    <view class="row"><view class="h2">{{story.titleZh}}</view><text class="tag">{{story.done}}/{{story.total}}</text></view>
-    <view class="muted">{{story.titleEn}} · {{story.introZh}}</view>
-    <view class="fold" data-story="{{story.id}}" bindtap="toggle">{{expanded[story.id] ? '收起' : '展开 ' + story.total + ' 集'}}</view>
-    <view class="episodes" wx:if="{{expanded[story.id]}}">
-      <view wx:for="{{story.episodes}}" wx:key="id" class="ep {{item.done ? 'done' : ''}}" data-id="{{item.id}}" bindtap="open">
-        <text class="n">{{item.n}}</text>
-        <text class="t">{{item.favorite ? '★ ' : ''}}{{item.titleZh}}</text>
-        <text class="tag" wx:if="{{item.id === next}}">{{resume.action}}</text>
-        <text class="l" wx:else>{{item.done ? '已完成' : (item.skipped ? '已跳过' : item.level)}}</text>
+
+  <block wx:if="{{side === 'listen'}}">
+    <view wx:if="{{next && resume}}" class="ticket continue" hover-class="press" data-id="{{next}}" bindtap="open" aria-role="button">
+      <view class="eyebrow">{{resume.source}} · {{resume.level}}</view>
+      <view class="h1">{{resume.title}}</view>
+      <view class="print en">{{resume.en}}</view>
+      <view class="rip" aria-hidden="true"><view wx:for="{{resume.pins}}" wx:key="index" class="pin {{item}}"></view></view>
+      <view class="btn">{{resume.action}}</view>
+    </view>
+    <template wx:if="{{reviews.length}}" is="few" data="{{title: '今天待练 ' + reviews.length + ' 项', list: reviews, all: allReviews, tap: 'review', toggle: 'toggleReviews', go: '再练'}}"/>
+    <template wx:if="{{favorites.length}}" is="few" data="{{title: '收藏的剧集', list: favorites, all: allFavorites, tap: 'open', toggle: 'toggleFavorites', go: '去听'}}"/>
+    <view wx:if="{{stories.length}}" class="section">全部剧集</view>
+    <view wx:if="{{stories.length}}" class="card rows">
+      <block wx:for="{{stories}}" wx:for-item="story" wx:key="id">
+        <view class="line" hover-class="down" data-story="{{story.id}}" bindtap="toggle" aria-role="button" aria-expanded="{{expanded[story.id]}}">
+          <image wx:if="{{photos}}" class="lead" src="{{story.photo}}" mode="aspectFill" lazy-load binderror="noPhotos" aria-hidden="true"/>
+          <view class="info"><view class="name">{{story.titleZh}}</view><view class="muted">{{story.done ? '听完 ' + story.done + ' 集，共 ' + story.total + ' 集' : '共 ' + story.total + ' 集'}}</view></view>
+          <text class="go">{{expanded[story.id] ? '收起' : '展开'}}</text>
+        </view>
+        <block wx:if="{{expanded[story.id]}}">
+          <view class="muted intro">{{story.introZh}}</view>
+          <view wx:for="{{story.episodes}}" wx:key="id" class="line ep" hover-class="down" data-id="{{item.id}}" bindtap="open" aria-role="button">
+            <text class="count">{{item.n}}</text>
+            <view class="info {{item.id === next ? 'name' : ''}}">{{item.titleZh}}</view>
+            <image wx:if="{{item.favorite}}" class="star" src="/assets/star-on.svg" aria-label="已收藏"/>
+            <text class="{{item.id === next ? 'tag' : 'go'}}">{{item.id === next ? resume.action : item.done ? '已完成' : item.skipped ? '已跳过' : item.level}}</text>
+          </view>
+        </block>
+      </block>
+    </view>
+    <view wx:if="{{!signedIn && stories.length}}" class="footer">游客进度保存在本机，登录后可与网页同步。</view>
+  </block>
+
+  <block wx:for="{{side === 'read' ? texts : []}}" wx:key="key">
+    <view class="section">{{item.title}}</view>
+    <view class="card rows">
+      <view wx:for="{{item.list}}" wx:for-item="text" wx:key="id" class="line" hover-class="down" data-id="{{text.id}}" bindtap="read" aria-role="button">
+        <view class="info"><view class="name">{{text.title}}</view><view class="muted">{{text.en}} · {{text.words}} 词</view></view>
+        <text class="{{text.status && text.status !== '已读' ? 'tag' : 'go'}}">{{text.status || '›'}}</text>
       </view>
     </view>
-  </view>
+  </block>
 </view>

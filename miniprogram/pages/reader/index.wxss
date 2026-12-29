@@ -1,9 +1,18 @@
-.option.chosen {border-color:var(--primary);background:var(--primary-soft)}
-.list { margin:0!important; padding:20rpx; color:var(--primary); background:transparent; line-height:1.6; width:auto!important; font-size:28rpx; flex-shrink:0; }
-.list::after { border:none; }
-.modes {display:flex; padding:6rpx; border-radius:21rpx; background:#e3ebe4; margin:12rpx 0 24rpx}
-.mode {flex:1; margin:0; padding:18rpx 0; font-size:28rpx; line-height:1.5; color:var(--primary); background:transparent; border-radius:16rpx}
-.mode::after {border:none}
-.mode.selected {background:white; font-weight:650; box-shadow:0 2rpx 6rpx rgba(23,63,42,.1)}
-.paragraph {font-size:33rpx; line-height:1.8; margin-top:24rpx; word-break:normal; overflow-wrap:break-word}
-.speed { display: block; text-align: right; color: var(--primary); font-size: 28rpx; padding: 8rpx 8rpx 20rpx; }
+.page > .h1 { margin-bottom: 14px; }
+.words { margin: 16px 0; }
+/* 正文：长时间读，行距比练习里的例句再松一档 */
+.paragraph, .sentence .en { line-height: 33px; overflow-wrap: break-word; }
+.paragraph { margin: 0 4px 18px; }
+/* 选中的一句托起来，两侧的留白不变，文字不会跳 */
+.lines { margin: 0 -4px; }
+.sentence { display: flex; gap: 12px; padding: 8px 12px 8px 8px; border-radius: var(--r-inner); transition: background-color .25s; }
+.sentence.now { background: var(--surface); }
+.sentence .pin { margin-top: 11px; }
+.cut { color: var(--faint); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 6px; }
+.ask { margin: 28px 4px 0; }
+.why { margin-top: 12px; }
+.verdict + .option { margin-top: 0; }
+.card .report { margin-bottom: -12px; }
+.verdict { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 6px 0 12px; }
+.top { align-items: flex-start; }

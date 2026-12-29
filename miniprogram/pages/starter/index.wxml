@@ -1,57 +1,93 @@
 <view class="page">
   <include src="../../lib/pending.wxml"/>
   <block wx:if="{{item}}">
-    <view class="tabs">
-      <button wx:for="{{scenes}}" aria-pressed="{{item.id===scene.id}}" wx:key="id" wx:for-item="scene" class="tab {{item.id===scene.id ? 'active' : ''}}" data-id="{{scene.id}}" bindtap="change">{{scene.title}}</button>
-    </view>
-    <view class="card" wx:if="{{item.phase === 'listen'}}">
-      <view class="eyebrow">{{again ? '再练一次' : '第 1 / 3 步'}} · 听一句</view>
-      <view class="h2">{{item.question}}</view>
-      <button class="btn" bindtap="play">听一句</button>
+    <block wx:if="{{item.phase === 'listen'}}">
+      <view class="ticket">
+        <view class="eyebrow">{{again ? '再练一次' : '第 1 步，共 3 步'}}</view>
+        <view class="h1">先听一句。</view>
+        <view class="place">
+          <view class="info">不看原句就选对，这里打一个孔，记作“自己听懂”。</view>
+          <image class="hole" src="/assets/mark-own.svg" aria-hidden="true"/>
+        </view>
+        <view class="rip" aria-hidden="true"><view class="pin cur"></view><view class="pin"></view><view class="pin"></view></view>
+        <button class="btn {{heard ? 'secondary' : ''}}" bindtap="play">{{playing ? '正在播放…' : heard ? '再听一次' : '听一句'}}</button>
+      </view>
+      <view class="h2 ask">{{item.question}}</view>
+      <view class="option" hover-class="press" wx:for="{{item.options}}" wx:key="*this" data-index="{{index}}" bindtap="choose" aria-role="button">{{item}}</view>
       <button class="btn ghost" bindtap="toggle">{{visible?'收起原句':'不方便听？看原句'}}</button>
-      <view wx:if="{{visible}}" class="notice">{{item.phrase}}</view>
-      <view class="option" wx:for="{{item.options}}" wx:key="*this" data-index="{{index}}" bindtap="choose">{{item}}</view>
-    </view>
-    <view class="card" wx:elif="{{item.phase === 'answer' || item.phase === 'recall'}}">
-      <view class="eyebrow">{{again ? '再练一次 · ' : item.phase === 'answer' ? '第 2 / 3 步 · ' : ''}}{{item.phase === 'answer' ? '试着回答' : '换位练习'}}</view>
+      <view wx:if="{{visible}}" class="notice en">{{item.phrase}}</view>
+    </block>
+    <block wx:elif="{{item.phase === 'answer' || item.phase === 'recall'}}">
       <block wx:if="{{item.phase === 'answer'}}">
-        <view class="muted">{{item.choice===item.answer?'✓ 理解正确':'你选了「'+item.options[item.choice]+'」，再看看原句。'}} {{item.options[item.answer]}}</view>
-        <view class="h2">{{item.phrase}}</view>
-        <view class="notice">{{item.word}} · {{item.meaning}}</view>
-        <button class="btn ghost" disabled="{{saved}}" bindtap="bookmark">{{saved?'已收藏':'收藏，明天练'}}</button>
+        <view class="ticket">
+          <view class="told">
+            <view wx:if="{{mark}}" class="stamp"><image class="seal punch" src="/assets/mark-{{mark.icon}}.svg" aria-hidden="true"/><view class="mark">{{mark.label}}</view></view>
+            <view class="info">
+              <view class="en phrase">{{item.phrase}}</view>
+              <view>{{item.options[item.answer]}}</view>
+            </view>
+          </view>
+          <view class="note">{{item.choice === item.answer ? (mark ? mark.note : again ? '这次也选对了。第一次的结果不变。' : '选对了。') : '你选了「' + item.options[item.choice] + '」。' + (mark ? mark.note : again ? '第一次的结果不变。' : '')}}</view>
+          <button class="small-btn" bindtap="play"><image src="/assets/sound.svg" aria-hidden="true"/>{{playing ? '正在播放…' : '再听这句'}}</button>
+        </view>
+        <view class="card rows"><view class="line">
+          <view class="info"><text class="headline">{{item.word}}</text><text class="muted word">{{item.meaning}}</text></view>
+          <button class="link" disabled="{{saved}}" bindtap="bookmark">{{saved?'已收藏':'收藏，明天练'}}</button>
+        </view></view>
       </block>
+      <view class="eyebrow step">{{again ? '再练一次' : item.phase === 'answer' ? '第 2 步，共 3 步' : '换位练习'}}</view>
       <view class="h2">{{item.phase === 'answer'?'轮到你了':'换个角色'}}</view>
       <view>{{item.phase === 'answer'?item.cue:item.swap}}</view>
-      <textarea class="input" maxlength="400" value="{{answer}}" bindinput="input" placeholder="开口说，或用英文回答"/>
+      <textarea class="input say" maxlength="400" value="{{answer}}" bindinput="input" cursor-spacing="140" placeholder="开口说，或用英文回答"/>
       <view class="note">自己对照表达，不录音。输入只在当前页显示，除非你选择保留。</view>
-      <button class="btn" wx:if="{{!reveal}}" bindtap="reveal">看看一种说法</button>
+      <button class="btn {{answer ? '' : 'secondary'}}" wx:if="{{!reveal}}" bindtap="reveal">看看一种说法</button>
       <block wx:else>
-        <view wx:if="{{check}}" class="error">{{check}}<button class="btn ghost" bindtap="retryAnswer">改一改再核对</button></view>
-        <view class="notice">{{item.phase === 'answer'?item.model:item.reply}}</view>
-        <view>{{item.phase === 'answer'?item.hint:item.tip}}</view>
+        <view wx:if="{{check}}" class="notice">{{check}}<button class="btn secondary" bindtap="retryAnswer">改一改再核对</button></view>
+        <view class="card said appear">
+          <view class="eyebrow">一种说法</view>
+          <view class="en">{{item.phase === 'answer'?item.model:item.reply}}</view>
+          <view class="note">{{item.phase === 'answer'?item.hint:item.tip}}</view>
+        </view>
         <button class="btn" bindtap="finish">我已练过，查看小结</button>
       </block>
-    </view>
-    <view class="card" wx:else>
-      <view class="eyebrow">{{item.due ? '第 3 / 3 步 · 小结' : '换位练习 · 小结'}}</view>
-      <view class="h2">{{item.due?'情景练习完成':'换位练习完成'}}</view>
-      <view class="notice">{{item.due?item.model:item.reply}}</view>
-      <view>{{item.due?item.due+' 回来换个角色，不看提示再说一次。':'两种角色都练过了，可以换成自己的说法。'}}</view>
-      <view wx:if="{{compare}}" class="compare">
+    </block>
+    <block wx:else>
+      <view class="eyebrow">{{item.due ? '第 3 步，共 3 步' : '换位练习'}}</view>
+      <view class="h1">{{item.due?'情景练习完成':'换位练习完成'}}</view>
+      <view class="ticket">
+        <view class="told">
+          <view wx:if="{{mark && item.due}}" class="stamp"><image class="seal" src="/assets/mark-{{mark.icon}}.svg" aria-hidden="true"/><view class="mark">{{mark.label}}</view></view>
+          <view class="info"><view class="en phrase">{{item.due?item.model:item.reply}}</view></view>
+        </view>
+        <view class="note">{{item.due?back+'回来换个角色，不看提示再说一次。':'两种角色都练过了，可以换成自己的说法。'}}</view>
+      </view>
+      <view wx:if="{{compare}}" class="card said">
         <view class="eyebrow">上次</view>
-        <view>{{compare.before || '没有保留上次的回答'}}</view>
-        <view class="eyebrow">这次</view>
-        <view>{{compare.now || '开口说的，没有写下来'}}</view>
+        <view class="own">{{compare.before || '没有保留上次的回答'}}</view>
+        <view class="eyebrow later">这次</view>
+        <view class="own">{{compare.now || '开口说的，没有写下来'}}</view>
+        <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+        <button wx:elif="{{keep}}" class="link" bindtap="keepAnswer">保留这次回答</button>
+      </view>
+      <view wx:elif="{{mine}}" class="card said">
+        <view class="eyebrow">你的回答</view>
+        <view class="own">{{mine}}</view>
+        <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+        <button wx:elif="{{keep}}" class="link" bindtap="keepAnswer">保留这次回答</button>
       </view>
       <view class="note">{{compare ? '重练不改变第一次的记录，也不重复打卡。' : summaryNote}}</view>
-      <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
-      <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这次回答</button>
       <button class="btn" bindtap="listen">听完整一集</button>
-      <button class="btn secondary" bindtap="again">再练一次，不看答案</button>
-      <button wx:if="{{mine}}" class="btn secondary" data-own="1" bindtap="scripts">用我的回答写讲稿</button>
-      <button class="btn secondary" bindtap="scripts">{{mine ? '看范文，写讲稿' : '改成我的讲稿'}}</button>
-      <button class="btn secondary" bindtap="reader">读《{{item.readerTitle}}》</button>
-      <button class="btn ghost" bindtap="today">回到今天</button>
+      <view class="card rows then">
+        <button class="line" bindtap="again"><view class="info">再练一次，不看答案</view><text class="go">›</text></button>
+        <button wx:if="{{mine}}" class="line" data-own="1" bindtap="scripts"><view class="info">用我的回答写讲稿</view><text class="go">›</text></button>
+        <button class="line" bindtap="scripts"><view class="info">{{mine ? '看范文，写讲稿' : '改成我的讲稿'}}</view><text class="go">›</text></button>
+        <button class="line" bindtap="reader"><view class="info">读《{{item.readerTitle}}》</view><text class="go">›</text></button>
+        <button class="line" bindtap="today"><view class="info">回到今天</view><text class="go">›</text></button>
+      </view>
+    </block>
+    <view class="section">换个情景</view>
+    <view class="chips">
+      <view wx:for="{{scenes}}" wx:key="id" wx:for-item="scene" class="chip {{item.id===scene.id ? 'on' : ''}}" hover-class="down" data-id="{{scene.id}}" bindtap="change" aria-role="button" aria-selected="{{item.id===scene.id}}">{{scene.title}}</view>
     </view>
   </block>
 </view>

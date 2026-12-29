@@ -1,84 +1,84 @@
-<view class="page">
+<view class="page {{report && !report.empty ? 'docked' : ''}}">
   <view wx:if="{{loading}}" class="muted">正在整理学习记录…</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
 
   <block wx:if="{{report}}">
-    <view class="ranges">
-      <view wx:for="{{ranges}}" wx:key="id" class="range {{item.id === range ? 'on' : ''}}" data-range="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
+    <view wx:if="{{report.empty}}" class="ticket blank">
+      <view class="h1">这里会记下，哪些是你自己答对的。</view>
+      <view class="side"><image class="seal" src="/assets/mark-own.svg" aria-hidden="true"/><view class="info">第一次、没看提示就答对的题，在票上打一个孔。</view></view>
+      <view class="side"><image class="seal" src="/assets/mark-redo.svg" aria-hidden="true"/><view class="info">没答对也没关系。以后重练答对，会另外记下来。</view></view>
+      <button class="btn" bindtap="today">去今天的练习</button>
     </view>
-    <view class="card">
-      <view class="lead">{{report.headline}}</view>
-      <button wx:if="{{report.empty}}" class="btn" bindtap="today">去今天的练习</button>
-      <view wx:else class="numbers">
-        <view class="number"><view class="n">{{report.days}}</view><view class="t">学习天数</view></view>
-        <view class="number" data-view="corrected" bindtap="open" aria-role="button"><view class="n">{{report.corrected}}</view><view class="t">已订正的题 ›</view></view>
-        <view class="number" data-stage="solid" bindtap="open" aria-role="button"><view class="n">{{solid}}</view><view class="t">稳定掌握的词 ›</view></view>
+    <block wx:else>
+      <view class="ranges">
+        <view wx:for="{{ranges}}" wx:key="id" class="range {{item.id === range ? 'on' : ''}}" hover-class="down" data-range="{{item.id}}" bindtap="choose" aria-role="tab" aria-selected="{{item.id === range}}">{{item.label}}</view>
       </view>
-    </view>
-    <view wx:if="{{!report.empty}}" class="card">
-      <view class="muted">下一步</view>
-      <view class="step">{{next.text}}</view>
-      <button class="btn" bindtap="nextStep">{{next.action}}</button>
-    </view>
-    <block wx:if="{{!report.empty}}">
-      <view class="h2 section">{{rangeLabel}}练了什么</view>
+      <view class="h1 own">{{report.headline}}</view>
+
+      <block wx:if="{{tickets.any}}">
+        <view class="card racks">
+          <view wx:for="{{tickets.list}}" wx:key="id" class="rack" hover-class="press" data-view="{{item.id}}" bindtap="open" aria-role="button" aria-label="{{item.name}}，{{item.total}} 题里第一次独立答对 {{item.alone}} 题，看明细">
+            <view class="holes {{item.total ? '' : 'none'}}"><view wx:for="{{item.holes}}" wx:for-item="hole" wx:key="index" class="{{hole ? '' : 'dot'}}"><image wx:if="{{hole}}" src="/assets/mark-own.svg"/></view></view>
+            <view class="h2 print">{{item.total ? item.alone + '/' + item.total : '–'}}</view>
+            <view class="muted">{{item.name}}</view>
+          </view>
+        </view>
+        <view class="footer">{{tickets.per > 1 ? '每个孔代表约 ' + tickets.per + ' 道' : '一个孔，是一道'}}第一次就独立答对的题。小点是没答对，或先看了原文、提前选的。</view>
+      </block>
+      <view wx:else class="footer">这段时间没有逐题记录。做过的题会在这里打孔。</view>
+      <view wx:for="{{report.older}}" wx:key="*this" class="footer">更早的成绩，没有逐题记录：{{item}}</view>
+
+      <view class="section">后来自己答对的</view>
       <view class="card rows">
-        <view class="line">
-          <view class="info"><view class="name">词汇</view><view class="muted">{{report.words.answered ? '答对 ' + report.words.correct + '/' + report.words.answered + ' 次' + (report.words.fresh ? '，新学 ' + report.words.fresh + ' 个' : '') : report.words.fresh ? '新学 ' + report.words.fresh + ' 个' : '没有作答'}}</view></view>
+        <view class="line number" hover-class="down" data-view="corrected" bindtap="open" aria-role="button">
+          <view class="info">已订正的题</view><text class="count">{{report.corrected}}</text><text class="go">›</text>
         </view>
-        <view class="line" data-view="listen" bindtap="open" aria-role="button">
-          <view class="info"><view class="name">听力</view><view class="muted">{{report.groups.listen.text}}</view></view><text class="go">›</text>
-        </view>
-        <view class="line" data-view="read" bindtap="open" aria-role="button">
-          <view class="info"><view class="name">阅读</view><view class="muted">{{report.groups.read.text}}</view></view><text class="go">›</text>
-        </view>
-        <view class="line" data-view="write" bindtap="open" aria-role="button">
-          <view class="info"><view class="name">听写、句型和开口</view><view class="muted">{{report.groups.write.text}}</view></view><text class="go">›</text>
+        <view wx:for="{{turns}}" wx:key="key" class="turn">
+          <view class="muted">{{item.title}} {{item.label}}</view>
+          <view class="side"><image class="seal small" src="/assets/mark-{{item.from}}.svg" aria-hidden="true"/>{{item.then}}</view>
+          <view class="side"><image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>{{item.now}}</view>
         </view>
       </view>
-      <view wx:if="{{report.older.length}}" class="card">
-        <view class="muted">更早的成绩，没有逐题记录</view>
-        <view wx:for="{{report.older}}" wx:key="*this">{{item}}</view>
-      </view>
-      <view class="h2 section">词汇现在到哪一步</view>
+      <view wx:if="{{!turns.length}}" class="footer">没答对的题，以后重练答对就会列在这里。</view>
+
+      <view class="section">学过的词走到哪一步</view>
       <view class="card rows">
-        <view wx:for="{{report.stages}}" wx:key="id" class="line" data-stage="{{item.id}}" bindtap="open" aria-role="button">
-          <view class="info"><view class="name">{{item.label}}</view><view class="muted">{{item.hint}}</view></view><text class="count">{{item.count}} ›</text>
+        <view wx:for="{{report.stages}}" wx:key="id" wx:if="{{item.count || index < 3}}" class="line {{index ? '' : 'number'}}" hover-class="down" data-stage="{{item.id}}" bindtap="open" aria-role="button">
+          <view class="info">
+            <view class="row"><view class="info">{{index ? item.label : '稳定掌握的词'}}</view><text class="count">{{item.count}}</text><text class="go">›</text></view>
+            <view class="note">{{item.hint}}</view>
+            <view wx:if="{{item.count}}" class="bar {{item.id}}" style="width:{{item.wide}}%" aria-hidden="true"></view>
+          </view>
         </view>
       </view>
-      <view class="note">按应用里的作答统计，不代表英语等级或考试成绩。“第一次”只算没有提示、没有提前选的作答。</view>
+      <view class="footer">{{rangeLabel}}{{report.words.fresh ? '新学 ' + report.words.fresh + ' 个' : ''}}{{report.words.fresh && report.words.answered ? '，' : ''}}{{report.words.answered ? '答对 ' + report.words.correct + '/' + report.words.answered + ' 次' : report.words.fresh ? '' : '没有背词'}}。</view>
+
+      <view class="section">学了几天</view>
+      <view class="card rows">
+        <view class="line number"><view class="info">学习天数</view><text class="count">{{report.days}}</text></view>
+        <view class="days {{range === 'week' ? 'seven' : ''}}" aria-hidden="true"><view wx:for="{{days}}" wx:key="index" class="{{item ? 'on' : ''}}"></view></view>
+      </view>
+      <view class="footer">{{range === 'all' ? '图里是最近 30 天。' : ''}}按应用里的作答统计，不代表英语等级或考试成绩。“第一次”只算没有提示、没有提前选的作答。</view>
     </block>
+
+    <view class="section">再看看别的</view>
     <view class="card rows">
-      <view class="line" bindtap="week" aria-role="button">
-        <view class="info"><view class="name">每周小结</view><view class="muted">上周和本周练了什么</view></view><text class="go">›</text>
-      </view>
-      <view class="line" bindtap="route" aria-role="button">
-        <view class="info"><view class="name">职场路线</view><view class="muted">{{routeNote}}</view></view><text class="go">›</text>
-      </view>
-      <view class="line" bindtap="challenge" aria-role="button">
-        <view class="info"><view class="name">换个情境试试</view><view class="muted">{{challengeNote}}</view></view><text class="go">›</text>
-      </view>
-      <view class="line" bindtap="month" aria-role="button">
-        <view class="info"><view class="name">月度挑战</view><view class="muted">{{monthNote}}</view></view><text class="go">›</text>
-      </view>
-      <view class="line" bindtap="map" aria-role="button">
-        <view class="info"><view class="name">闯关地图</view><view class="muted">{{mapNote}}</view></view><text class="go">›</text>
-      </view>
-      <view class="line" data-view="kept" bindtap="open" aria-role="button">
-        <view class="info"><view class="name">我保留的回答</view><view class="muted">{{keptNote}}</view></view><text class="go">›</text>
+      <view wx:for="{{doors}}" wx:key="id" class="line" hover-class="down" data-id="{{item.id}}" data-view="{{item.id}}" bindtap="door" aria-role="button">
+        <view class="info"><view class="name">{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text>
       </view>
     </view>
-    <view class="h2 section">学习偏好</view>
+    <view class="section">学习偏好</view>
     <view class="card rows">
       <view class="line">
-        <view class="info"><view class="name">按错题推荐练习</view><view class="muted">两道不同的题犯同一类错时，在「今天」推荐一题。</view></view>
-        <switch checked="{{!focusOff}}" color="#215d49" bindchange="switchFocus" aria-label="按错题推荐练习" />
+        <view class="info"><view>按错题推荐练习</view><view class="muted">两道不同的题犯同一类错时，在「今天」推荐一题。</view></view>
+        <switch checked="{{!focusOff}}" color="#4a1d37" bindchange="switchFocus" aria-label="按错题推荐练习" />
       </view>
       <view class="line">
-        <view class="info"><view class="name">狐狸的话</view><view class="muted">在「今天」说一句和你的练习有关的话。</view></view>
-        <switch checked="{{!foxOff}}" color="#215d49" bindchange="switchFox" aria-label="狐狸的话" />
+        <view class="info"><view>狐狸的话</view><view class="muted">在「今天」说一句和你的练习有关的话。</view></view>
+        <switch checked="{{!foxOff}}" color="#4a1d37" bindchange="switchFox" aria-label="狐狸的话" />
       </view>
     </view>
+    <view wx:if="{{!report.empty}}" class="dock glass"><button class="btn" bindtap="nextStep">{{next.text}}，{{next.action}}</button></view>
   </block>
 
   <block wx:if="{{!loading && view === 'kept'}}">
@@ -86,20 +86,19 @@
     <view class="muted under">只存在这台设备，不会上传。清除小程序数据或换设备后无法恢复。退出登录后仍留在本机，登录同一账号还能看到。</view>
     <button wx:if="{{broken}}" class="btn secondary" bindtap="clearKept">清空并重新开始</button>
     <block wx:else>
-      <view wx:if="{{!kept.length}}" class="card">还没有保留过。做完情景练习或句型练习后，点「保留这次回答」就会出现在这里。</view>
+      <view wx:if="{{!kept.length}}" class="notice">还没有保留过。做完情景练习或句型练习后，点「保留这次回答」就会出现在这里。</view>
       <view wx:for="{{kept}}" wx:key="at" class="card">
         <view class="muted">{{item.day}} · {{item.title}}</view>
-        <view>{{item.prompt}}</view>
-        <view class="eyebrow under-top">我的回答</view>
-        <view class="name own">{{item.answer}}</view>
-        <view class="eyebrow under-top">参考说法</view>
-        <view>{{item.sample}}</view>
-        <button class="btn ghost" data-at="{{item.at}}" bindtap="removeKept">删除</button>
+        <view class="muted">{{item.prompt}}</view>
+        <view class="en own gap">{{item.answer}}</view>
+        <view class="muted gap">参考说法</view>
+        <view class="own">{{item.sample}}</view>
+        <button class="link" data-at="{{item.at}}" bindtap="removeKept">删除</button>
       </view>
       <view class="card rows">
         <view class="line">
-          <view class="info"><view class="name">不再询问，也不保存</view><view class="muted">已保留的不受影响，仍可删除。</view></view>
-          <switch checked="{{off}}" color="#215d49" bindchange="switchKept" aria-label="不再询问，也不保存" />
+          <view class="info"><view>不再询问，也不保存</view><view class="muted">已保留的不受影响，仍可删除。</view></view>
+          <switch checked="{{off}}" color="#4a1d37" bindchange="switchKept" aria-label="不再询问，也不保存" />
         </view>
       </view>
     </block>
@@ -107,18 +106,23 @@
 
   <block wx:elif="{{!loading && view}}">
     <view class="h1">{{title}}</view>
-    <view class="muted under">{{view === 'words' ? hint : rangeLabel}} · 共 {{count}} {{view === 'words' ? '个' : '题'}}</view>
-    <view wx:if="{{!count}}" class="card">{{view === 'words' ? '现在没有处在这一步的词。' : view === 'corrected' ? '这段时间没有订正过的题。' : '这段时间没有逐题记录。'}}</view>
+    <view class="muted under">{{view === 'words' ? hint : rangeLabel}} · 共 {{count}} {{view === 'words' ? '个' : '题'}}{{groupText && count ? '。' + groupText : ''}}</view>
+    <view wx:if="{{!count}}" class="notice">{{view === 'words' ? '现在没有处在这一步的词。' : view === 'corrected' ? '这段时间没有订正过的题。' : '这段时间没有逐题记录。'}}</view>
     <view wx:else class="card rows">
-      <view wx:for="{{items}}" wx:key="key" class="line" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">
-        <view class="info">
-          <view class="name">{{item.title}}</view>
-          <view>{{item.label}}</view>
-          <view class="muted">{{item.day ? item.day + ' · ' : ''}}{{item.result}}</view>
-          <view wx:if="{{item.trail}}" class="muted trail">{{item.trail}}</view>
-          <view wx:if="{{item.trail}}" class="muted">现在：{{item.state}}</view>
-        </view>
-        <text wx:if="{{view !== 'words'}}" class="go">›</text>
+      <view wx:for="{{items}}" wx:key="key" class="line" hover-class="{{view === 'words' ? 'none' : 'down'}}" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">
+        <block wx:if="{{view === 'words'}}">
+          <view class="info"><view class="en">{{item.title}}</view><view class="muted">{{item.label}}</view></view>
+          <text class="go">{{item.result}}</text>
+        </block>
+        <block wx:else>
+          <view class="seal small"><image wx:if="{{item.seal}}" class="seal small" src="/assets/mark-{{item.seal}}.svg" aria-hidden="true"/></view>
+          <view class="info">
+            <view>{{item.title}} {{item.label}}</view>
+            <view class="muted">{{item.trail ? '' : item.day + ' · '}}{{item.result}}</view>
+            <view wx:if="{{item.trail}}" class="note">{{item.trail}}。{{item.state}}。</view>
+          </view>
+          <text class="go">›</text>
+        </block>
       </view>
     </view>
     <button wx:if="{{items.length < count}}" class="btn secondary" bindtap="more">再看 {{count - items.length > 30 ? 30 : count - items.length}} 条</button>
