@@ -206,3 +206,29 @@ describe("a reply typed by the learner", () => {
     }
   });
 });
+
+describe("short and courteous replies", () => {
+  const say = (accepted: string[], text: string, others: string[] = []) =>
+    talkTyped(accepted, others, text).outcome;
+  const size = ["I'd like a large one, please.", "Can I have a large, please?"];
+  it("are clear without another question", () => {
+    expect(say(size, "Large, please.")).toBe("right");
+    expect(say(["Yes, that's right. Thank you."], "Yes, that's right.")).toBe(
+      "right",
+    );
+    expect(
+      say(
+        ["Can I have water, please?", "I'd like water, please."],
+        "Water would be great, thanks!",
+      ),
+    ).toBe("right");
+  });
+  it("still have to say the right thing, in an order that makes sense", () => {
+    expect(say(size, "Small, please.", ["I'd like a small one."])).toBe("fix");
+    expect(say(size, "Thanks, please.")).toBe("fix");
+    expect(say(["I'd like water, please."], "Water I please like")).not.toBe(
+      "right",
+    );
+    expect(say(["Yes, that's right."], "No, that's not right.")).toBe("fix");
+  });
+});

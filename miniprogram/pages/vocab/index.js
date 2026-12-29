@@ -15,6 +15,7 @@ const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
+const { markDone } = require("../../lib/day");
 const DOUBLE_TAP = 280;
 
 function needsAudio(item) {
@@ -124,7 +125,8 @@ Page({
     this.flush();
   },
   /** "再学一组" after the day's words are done. */
-  learnMore() {
+  async learnMore() {
+    await this.dayDone();
     return this.start(false, true);
   },
   async start(resume = false, more = false) {
@@ -395,12 +397,14 @@ Page({
     if (!wx.createSelectorQuery || !this.createSelectorQuery) return;
     setTimeout(() => {
       const query = this.createSelectorQuery();
+      // The reason and what happens to the word next stand below the sentence.
+      query.select(".next").boundingClientRect();
       query.select(".use").boundingClientRect();
       query.select(".dock").boundingClientRect();
       query.selectViewport().scrollOffset();
-      query.exec(([use, bar, view]) => {
+      query.exec(([why, use, bar, view]) => {
         if (!use || !bar || !view || !this.data.answered) return;
-        const hidden = use.bottom + 12 - bar.top;
+        const hidden = (why || use).bottom + 12 - bar.top;
         if (hidden > 0) wx.pageScrollTo({ scrollTop: view.scrollTop + hidden, duration: 250 });
       });
     }, 380);
@@ -419,15 +423,44 @@ Page({
   stay() {
     this.setData({ easy: false });
   },
+  /** The groups of today, in order. Kept on this phone, for the summary only. */
+  groups() {
+    const saved = wx.getStorageSync("lq.vocab.groups." + (this.store.id || "guest"));
+    return saved && saved.day === this.day && Array.isArray(saved.list) ? saved.list : [];
+  },
+  addGroup() {
+    const { fresh, known, answered, correct, missed, recovered } = this.tally;
+    if (!answered && !fresh && !known) return;
+    try {
+      wx.setStorageSync("lq.vocab.groups." + (this.store.id || "guest"), { day: this.day, list: [...this.groups(), { fresh, answered, correct, missed: missed.length, recovered }].slice(-20) });
+    } catch (error) {
+      // Today's totals come from the study record.
+    }
+  },
   summary() {
     // Only first attempts and word counts survive a relaunch.
-    const log = !this.data.queue.length && this.vocab.log[this.day];
+    const day = this.vocab.log[this.day];
+    const log = !this.data.queue.length && day;
+    const more = Boolean(day && !log && (day.r > this.tally.answered || day.n > this.tally.fresh));
     return {
       ...this.tally,
       ...(log ? { daily: true, fresh: log.n, known: log.k || 0, answered: log.r, correct: log.c } : {}),
+      // Another group was done today as well, so the day and this group are told apart.
+      today: more ? { fresh: day.n, answered: day.r, correct: day.c } : null,
+      groups: this.groups(),
       missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),
       preview: core.reviewPreview(this.vocab, progress.today()),
     };
+  },
+  /** These words may have been the last of the three parts. What follows is extra. */
+  async dayDone() {
+    const { store, day, planDaily } = this;
+    try {
+      const { progress: record } = await progress.load(false, store);
+      if (core.studyToday(record, day, planDaily).finished === 3) markDone(store.id, day);
+    } catch (error) {
+      // Today works it out from the record again. Learning goes on either way.
+    }
   },
   listen() {
     wx.switchTab({ url: "/pages/listen/index" });
@@ -455,6 +488,8 @@ Page({
   finish() {
     haptic.done();
     this.stopClip();
+    this.addGroup();
+    this.dayDone();
     const extra = core.moreWords(this.vocab, this.planDaily).fresh.length;
     this.setData({ audioFailed: false, done: true, current: null, extra, summary: this.summary() });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });

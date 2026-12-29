@@ -2,3 +2,7 @@
 .row { min-height: 44px; }
 .clock { font-size: 28px; line-height: 36px; }
 .rules { margin-top: 14px; }
+.grid .option { min-height: 84px; }
+.long { font-size: 15px; line-height: 20px; }
+.figures { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.figure { font-size: 30px; line-height: 38px; }

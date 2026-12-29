@@ -14,6 +14,7 @@ import {
   checkPattern,
   checkRetelling,
   isPersonalQuestion,
+  contradiction,
   keywordCoverage,
   needsFix,
   type PatternCheck,
@@ -679,6 +680,19 @@ export function SpeakStep({
       ? []
       : question.keywords;
   const sample = retelling ? extra.retell.sample : question.sample;
+  // The sample is one possible answer. Only the same sentence turned round is pointed out.
+  const against =
+    answer?.text && !retelling && !personal
+      ? contradiction(sample, answer.text)
+      : null;
+  /** Back to the sentence. It was one answer, so it is not counted twice. */
+  const revise = () => {
+    tally.current.answers -= 1;
+    tally.current.keywordHits -= answer!.hit.length;
+    tally.current.keywordTotal -= keywords.length;
+    onTry(index, null, { self: false });
+    setAnswer(null);
+  };
   const sampleAudio = retelling ? `r${episode.n}` : `a${episode.n}-${index}`;
 
   return (
@@ -759,7 +773,8 @@ export function SpeakStep({
                 ? "这是开放题。说出自己的想法就好，可以和示例完全不同。"
                 : retelling
                   ? checkRetelling(keywords, answer.text).message
-                  : "对照参考，检查有没有答到问题的重点。不同说法也可以。"}
+                  : (against?.message ??
+                    "对照参考，检查有没有答到问题的重点。不同说法也可以。")}
           </p>
           {answer.text && !personal && answer.hit.length > 0 && (
             <p className="lq-note">
@@ -785,10 +800,21 @@ export function SpeakStep({
             <button
               type="button"
               className="lq-primary"
-              onClick={() => (answer.text ? rate(true) : setAnswer(null))}
+              onClick={() =>
+                against ? revise() : answer.text ? rate(true) : setAnswer(null)
+              }
             >
-              {answer.text ? "我说出来了" : "再试一次"}
+              {against ? "修改后再试" : answer.text ? "我说出来了" : "再试一次"}
             </button>
+            {against && (
+              <button
+                type="button"
+                className="lq-secondary"
+                onClick={() => rate(true)}
+              >
+                我的意思也对
+              </button>
+            )}
             <button
               type="button"
               className="lq-secondary"

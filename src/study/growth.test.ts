@@ -99,7 +99,7 @@ describe("the growth report", () => {
       report.items.map((item) => [item.key, item.result]),
     );
     expect(results).toEqual({
-      "career-2:b0": "播放前已选，答对",
+      "career-2:b0": "没听到就先选了，答对",
       "career-2:b1": "第一次答对",
       "career-2:p0": "先看了参考，后来答对",
       "career-2:p1": "自己判断会了",
@@ -117,7 +117,7 @@ describe("the growth report", () => {
     const item = (slot: string) =>
       report.items.find(({ key }) => key === `career-1:${slot}`)!;
     expect(item("p1")).toMatchObject({
-      result: "从还要练到答对",
+      result: "自己判断还要练，后来核对答对",
       state: "隔了几天也能独立做对",
       corrected: true,
     });

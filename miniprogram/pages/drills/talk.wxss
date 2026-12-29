@@ -18,3 +18,4 @@
 .composer .input { flex: 1; width: auto; height: auto; max-height: 96px; margin: 0; border-radius: 26px; }
 .composer .btn { flex: none; width: auto !important; padding: 12px 18px; }
 .ear { flex: none; width: 22px; height: 22px; }
+.sample { margin-top: 4px; font-weight: 600; }

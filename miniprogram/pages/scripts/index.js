@@ -14,8 +14,11 @@ const decode = (value) => {
     return String(value).trim();
   }
 };
+/** "Touch it here." as "T____ i_ h___." */
+const initials = (text) => text.replace(/[A-Za-z]+(?:['’][A-Za-z]+)*/g, (word) => word[0] + word.slice(1).replace(/[A-Za-z]/g, "_"));
+
 Page({
-  data: { view: "list", cloud: false, items: [], busy: false, error: "", draft: false, guestItems: null, title: "", text: "" },
+  data: { modes: [{ id: "show", name: "显示原句" }, { id: "hint", name: "只留首字母" }, { id: "hide", name: "全部遮住" }], mode: "show", onlyFocus: false, view: "list", cloud: false, items: [], busy: false, error: "", draft: false, guestItems: null, title: "", text: "" },
   async onLoad({ scene, mine } = {}) {
     const { token, user } = api.session();
     this.token = token;
@@ -59,7 +62,9 @@ Page({
         items: items.map((item) => {
           const flags = this.flags(item);
           const checked = flags.filter((f) => f.checked).length;
-          return { id: item.id, title: item.title, note: flags.length + " 句" + (checked ? `，已自查 ${checked} 句` : "") };
+          const focus = flags.filter((f) => f.focus).length;
+          const at = this.places()[item.id] || 0;
+          return { id: item.id, title: item.title, note: `已自查 ${checked}/${flags.length} 句${focus ? `，重点 ${focus} 句` : ""}${at && at < flags.length ? `，上次练到第 ${at + 1} 句` : ""}` };
         }),
       });
     } catch (error) {
@@ -76,17 +81,53 @@ Page({
     }
   },
   copy(e) {
+    this.target = null;
     this.edit(this.guestRows[e.currentTarget.dataset.index]);
   },
   create() {
+    this.target = null;
     this.edit({ title: "", text: "", study: core.emptyStudy() });
   },
   edit(item, requestId) {
     if (this.data.draft && !requestId) return this.setData({ error: "请先恢复并保存当前草稿，以免覆盖。" });
     this.base = item;
     this.requestId = requestId || api.uuid();
-    this.setData({ view: "edit", title: item.title, text: item.text, sample: false, error: "" });
+    this.setData({ view: "edit", updating: false, title: item.title, text: item.text, sample: false, error: "" });
     this.top();
+  },
+  /** The saved script itself, not another copy of it. */
+  editSaved() {
+    const { current } = this;
+    if (this.data.draft) return this.setData({ error: "本机还有一份没保存的草稿。请先回到列表，恢复或丢弃它。" });
+    this.target = { id: current.id, revision: current.revision };
+    this.edit(current);
+    this.setData({ updating: true });
+  },
+  remove() {
+    const { current } = this;
+    wx.showModal({
+      title: `删除「${current.title.slice(0, 20)}」？`,
+      content: this.token ? "网页版里也会一起删除，删除后不能恢复。" : "讲稿只在这台手机上，删除后不能恢复。",
+      confirmText: "删除",
+      confirmColor: "#a3281a",
+      success: async ({ confirm }) => {
+        if (!confirm || this.data.busy) return;
+        this.setData({ busy: true, error: "" });
+        try {
+          this.guard();
+          if (this.token) await api.request("/api/me/scripts/" + current.id, { method: "DELETE", data: { expectedRevision: current.revision } });
+          else wx.setStorageSync(guestKey, readGuest().filter(({ id }) => id !== current.id));
+          this.current = null;
+          this.setData({ view: "list" });
+          await this.load();
+          this.top();
+        } catch (error) {
+          this.fail(error);
+        } finally {
+          this.setData({ busy: false });
+        }
+      },
+    });
   },
   discard() {
     wx.showModal({
@@ -108,8 +149,10 @@ Page({
   recover() {
     try {
       this.guard();
-      const { item, requestId } = wx.getStorageSync(this.key);
+      const { item, requestId, target } = wx.getStorageSync(this.key);
+      this.target = target || null;
       this.edit(item, requestId);
+      this.setData({ updating: Boolean(target) });
     } catch (error) {
       this.fail(error);
     }
@@ -124,7 +167,7 @@ Page({
       this.guard();
       const { title, text } = this.data;
       const item = { title, text, study: text === this.base.text ? this.base.study : core.emptyStudy() };
-      wx.setStorageSync(this.key, { item, requestId: this.requestId });
+      wx.setStorageSync(this.key, { item, requestId: this.requestId, ...(this.target ? { target: this.target } : {}) });
       if (!this.data.draft) this.setData({ draft: true });
       return item;
     } catch (error) {
@@ -141,7 +184,20 @@ Page({
       const clean = core.normalizeScriptInput(item);
       const requestId = this.requestId;
       let created;
-      if (this.token) {
+      const { target } = this;
+      if (target && this.token) {
+        created = core.parseScriptDocument(
+          await api.request("/api/me/scripts/" + target.id, { method: "PUT", data: { ...clean, expectedRevision: target.revision } }),
+        );
+        this.guard();
+      } else if (target) {
+        const rows = readGuest();
+        const at = rows.findIndex(({ id }) => id === target.id);
+        if (at < 0 || rows[at].revision !== target.revision) throw new Error("本机讲稿已变化，请返回列表重新打开。");
+        created = core.parseScriptDocument({ ...rows[at], ...clean, updatedAt: new Date().toISOString(), revision: target.revision + 1 });
+        rows[at] = created;
+        wx.setStorageSync(guestKey, rows);
+      } else if (this.token) {
         created = core.parseScriptDocument(
           await api.request("/api/me/scripts", { method: "POST", data: { ...clean, requestId } }),
         );
@@ -157,6 +213,7 @@ Page({
         }
       }
       wx.removeStorageSync(this.key);
+      this.target = null;
       this.setData({ draft: false });
       haptic.done();
       this.practice(created);
@@ -215,6 +272,7 @@ Page({
       this.current = next;
       if (this.items) this.items = this.items.map((r) => (r.id === item.id ? next : r));
       this.setData(this.marks(next));
+      this.place();
       haptic.tap();
     } catch (error) {
       this.fail(error);
@@ -227,12 +285,27 @@ Page({
     this.setData({
       view: "practice",
       ...this.marks(item),
-      covered: false,
+      mode: "show",
+      onlyFocus: false,
       title: item.title,
       lines: core.scriptSentences(item.text).map((sentence) => sentence.text),
       error: "",
     });
-    this.show(0);
+    const at = this.places()[item.id] || 0;
+    this.show(at < this.data.lines.length ? at : 0);
+  },
+  /** The sentence each script was left at, on this phone. */
+  places() {
+    const saved = wx.getStorageSync("lq.scriptPlace." + (this.owner || "guest"));
+    return saved && typeof saved === "object" ? saved : {};
+  },
+  toggleFocus() {
+    const onlyFocus = !this.data.onlyFocus;
+    this.setData({ onlyFocus });
+    const { flags, index } = this.data;
+    const first = flags.findIndex(({ focus }) => focus);
+    if (onlyFocus && !flags[index].focus && first >= 0) this.show(first);
+    else this.place();
   },
   change(e) {
     this.show(Number(e.currentTarget.dataset.index));
@@ -240,13 +313,31 @@ Page({
   /** The sentence being practised is at the top, above the list it was picked from. */
   show(index) {
     this.setData({ index, answer: "", feedback: "" });
+    this.place();
+    try {
+      wx.setStorageSync("lq.scriptPlace." + (this.owner || "guest"), { ...this.places(), [this.current.id]: index });
+    } catch (error) {
+      // It starts from the first sentence next time.
+    }
     this.top();
+  },
+  /** What of each sentence may be seen, in the ticket and in the list below it alike. */
+  place() {
+    const { mode, lines, index, flags, onlyFocus } = this.data;
+    const next = lines.findIndex((_, i) => i > index && (!onlyFocus || flags[i].focus));
+    this.setData({
+      next,
+      checkedCount: flags.filter(({ checked }) => checked).length,
+      focusCount: flags.filter(({ focus }) => focus).length,
+      seen: lines.map((text, i) => ({ text: mode === "show" ? text : mode === "hint" ? initials(text) : i === index ? "凭记忆写出这一句" : "已遮住", hidden: onlyFocus && !flags[i].focus })),
+    });
+  },
+  setMode(e) {
+    this.setData({ mode: e.currentTarget.dataset.mode });
+    this.place();
   },
   top() {
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
-  },
-  cover() {
-    this.setData({ covered: !this.data.covered });
   },
   answer(e) {
     this.setData({ answer: e.detail.value, feedback: "" });

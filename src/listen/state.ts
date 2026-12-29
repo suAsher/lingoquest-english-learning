@@ -457,6 +457,11 @@ export function applyListenEvent(
           : { ...previous, lookups: Math.min(previous.lookups + 1, 100_000) };
       break;
     case "dictation":
+      // The first round is a result. Practising again is recorded question by question.
+      if (previous.dictation) {
+        next = { ...previous };
+        break;
+      }
       next = {
         ...previous,
         dictation: {
@@ -471,6 +476,10 @@ export function applyListenEvent(
       };
       break;
     case "pattern":
+      if (previous.pattern) {
+        next = { ...previous };
+        break;
+      }
       next = {
         ...previous,
         pattern: {

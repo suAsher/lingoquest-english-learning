@@ -19,23 +19,25 @@
     </block>
   </block>
   <block wx:if="{{state === 'play' && task}}">
-    <view class="row"><view class="muted">第 {{at}} 题，共 {{total}} 题</view><view><text class="print clock">{{left}}</text><text class="muted"> 秒</text></view></view>
+    <view class="row"><view class="muted">第 {{at}} 题，共 {{total}} 题</view><view wx:if="{{!calm}}"><text class="print clock">{{left}}</text><text class="muted"> 秒</text></view><view wx:else class="muted">不计时</view></view>
     <view class="ticket lead">
       <view class="eyebrow">{{task.prompt}}</view>
       <view wx:if="{{task.kind === 'sound'}}" class="hear" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="hear" aria-role="button"><view class="round"><image src="/assets/sound.svg" aria-hidden="true"/></view><text>再听一次</text></view>
       <view wx:elif="{{task.size}}" class="print big" style="font-size:{{task.size}}px">{{task.text}}</view>
       <view wx:else class="ask">{{task.text}}</view>
-      <view class="tear" aria-hidden="true"><view class="track"><view style="width:{{100 * left / seconds}}%"></view></view></view>
+      <view class="tear" aria-hidden="true"><view class="track"><view style="width:{{calm ? 100 * at / total : 100 * left / seconds}}%"></view></view></view>
     </view>
-    <view class="{{task.grid ? 'grid' : ''}}">
-      <view wx:for="{{task.options}}" wx:key="rank" class="option {{item.state}} {{picked !== -1 && !item.state ? 'waiting' : ''}}" hover-class="{{picked === -1 ? 'press' : ''}}" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="pick" aria-role="button"><text>{{item.text}}</text><text wx:if="{{item.state}}" class="mark">{{item.state === 'wrong' ? '你选了' : picked === item.rank ? '你选对了' : '正确答案'}}</text></view>
+    <!-- 整局都是两行两列，长词缩小字号，不挪位置 -->
+    <view class="grid">
+      <view wx:for="{{task.options}}" wx:key="rank" class="option {{item.long ? 'long' : ''}} {{item.state}} {{picked !== -1 && !item.state ? 'waiting' : ''}}" hover-class="{{picked === -1 ? 'press' : ''}}" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="pick" aria-role="button"><text>{{item.text}}</text><text wx:if="{{item.state}}" class="mark">{{item.state === 'wrong' ? '你选了' : picked === item.rank ? '你选对了' : '正确答案'}}</text></view>
     </view>
     <view class="note">答对 {{score.right}} 个{{score.run > 2 ? '，连对 ' + score.run + ' 个' : ''}}</view>
   </block>
   <block wx:if="{{state === 'over'}}">
-    <view class="h1">答对 {{score.right}} / {{answered}} 个</view>
+    <view class="h1">{{!open ? '这一局做完了' : left || calm ? '先练到这里' : '时间到'}}</view>
     <view class="ticket">
-      <view>最长连对 {{score.best}} 个。{{result.record ? '刷新了自己的最好成绩。' : extra ? '重练不改变复习安排。' : result.done ? '这一局的词都做完了。' : ''}}</view>
+      <view class="figures"><view><view class="figure print">{{score.right}}</view><view class="muted">答对</view></view><view><view class="figure print">{{wrong}}</view><view class="muted">答错</view></view><view wx:if="{{open}}"><view class="figure print">{{open}}</view><view class="muted">没做到</view></view><view wx:if="{{answered}}"><view class="figure print">{{rate}}%</view><view class="muted">正确率</view></view></view>
+      <view>最长连对 {{score.best}} 个。{{result.record ? '刷新了自己的最好成绩。' : extra ? '重练不改变复习安排。' : ''}}</view>
       <view wx:if="{{result.best && !extra && !result.record}}">最好成绩：答对 {{result.best.right}} 个，连对 {{result.best.run}} 个。</view>
       <view wx:if="{{result.reviewed}}">顺便完成了 {{result.reviewed}} 个到期词的复习{{due ? '，还有 ' + due + ' 个待复习' : '，今天的都复习完了'}}。</view>
     </view>
@@ -44,6 +46,7 @@
       <view class="card rows"><view wx:for="{{missed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="say" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.next}}</view></view></view>
       <button class="btn secondary" bindtap="start">再来一局</button>
     </block>
+    <button wx:if="{{open}}" class="btn secondary" bindtap="rest">不计时，做完剩下 {{open}} 题</button>
     <button class="btn ghost" bindtap="learn">去背词</button>
     <view class="dock glass"><button class="btn" bindtap="{{missed.length ? 'again' : 'start'}}">{{missed.length ? '重练这 ' + missed.length + ' 个词' : '再来一局'}}</button></view>
   </block>

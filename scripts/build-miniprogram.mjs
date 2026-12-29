@@ -54,7 +54,7 @@ const result = await build({
       'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
       'export { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_NOTICE, FEEDBACK_NO_WORDS, feedbackKind, feedbackStatus } from "./src/study/feedback.ts";',
-      'export { applyEvidence, evidenceSlot, newAids, firstTryAlone, firstTryText } from "./src/learning/evidence.ts";',
+      'export { applyEvidence, evidenceSlot, newAids, firstTryAlone, firstTryText, isCorrected, drillResult } from "./src/learning/evidence.ts";',
       'export { addPracticeDay, applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { compareScript } from "./src/scripts/compare.ts";',
       'export { parseScriptDocument, splitScript, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, emptyStudy } from "./src/scripts/model.ts";',
@@ -66,7 +66,7 @@ const result = await build({
        const lines = new Set(passages.flatMap((p) => [...p.sentences.map((s) => s.en), ...p.glossary.map((g) => g.term)]).map((t) => t.normalize("NFKC").replace(/\\s+/g, " ").trim()));
        const ids = "${narration.map(([, id]) => id).join("")}";
        export const readerAudio = { entries: [...lines].map((text, i) => ({ text, url: "/media/reader/" + ids.slice(i * 24, i * 24 + 24) + ".m4a" })) };`,
-      'export { keywordCoverage,compareToReference,checkFrame,checkPattern,needsFix,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
+      'export { keywordCoverage,compareToReference,checkFrame,checkPattern,needsFix,contradiction,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
       'export { lineMeanings, savedWord, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
       'export { checkDictation, dictationCause, orderFeedback } from "./src/listen/spelling.ts";',
       'export { discussionFor, checkArgument } from "./src/listen/discuss.ts";',

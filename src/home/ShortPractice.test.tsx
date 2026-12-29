@@ -102,7 +102,7 @@ it("stays on the question when saving fails, and lets the learner judge other wo
   fireEvent.click(await button(word.zh));
   fireEvent.click(await button("下一步：写一句话"));
   fireEvent.change(await screen.findByLabelText("我写的句子"), {
-    target: { value: "Let me show you the big new kitchen." },
+    target: { value: "Let me show you the way there myself." },
   });
   fireEvent.click(await button("核对"));
   fireEvent.click(await button("还要再练"));

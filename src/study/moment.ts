@@ -6,7 +6,8 @@ import { localDate } from "../learning/activity-dates";
 import type { Progress } from "../learning/types";
 import { listenCatalog } from "../listen/catalog";
 import { addDays, STAGE_INTERVALS } from "../vocab/engine";
-import { growthItems, isCorrected, type GrowthItem } from "./growth";
+import { isCorrected } from "../learning/evidence";
+import { growthItems, type GrowthItem } from "./growth";
 
 /** Older changes are no news any more. */
 const RECENT = 7;

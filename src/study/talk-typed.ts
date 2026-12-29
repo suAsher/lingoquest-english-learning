@@ -3,7 +3,7 @@
  * which day. A known wording is right, a missing or different fact is named, and any other
  * wording is left to the learner. It does not judge grammar.
  */
-import { changedNegation } from "../listen/answers";
+import { changedNegation, contradiction } from "../listen/answers";
 import { answerKey, expandedSentence } from "./answer-key";
 import { naturalOrders, plainWords } from "./talk-order";
 
@@ -14,6 +14,12 @@ export interface TypedCheck {
 
 const COMMON = new Set(
   "a an the i you we it he she they my your me us is are am be do does did will would can could should have has to of in on at by for with from and or but so that this there not no yes please thank thanks sorry actually like want need get take make let go going one just really very too also some any how what when where which who if as then now i'm i'd i'll it's that's let's".split(
+    " ",
+  ),
+);
+/** Said to be polite. Adding or leaving them out changes nothing. */
+const COURTESY = new Set(
+  "please thank thanks you yes yeah yep sure ok okay great good perfect lovely nice fine wonderful cool would be will be do just oh well hi hello so much very that'd it'd".split(
     " ",
   ),
 );
@@ -102,6 +108,30 @@ export function talkTyped(
     return {
       outcome: "fix",
       message: "肯定和否定跟你想说的不同，检查一下有没有说反。",
+    };
+  // Something is turned round against every known wording: that is changed first.
+  const against = accepted.map((line) => contradiction(line, text));
+  if (against.every(Boolean))
+    return { outcome: "fix", message: against[0]!.message };
+  // "Large, please." and "Water would be great, thanks!" say all of it. What is left without the
+  // courtesies has to stand in this order in a known wording, so that a jumble does not pass.
+  const bare = given.filter((word) => !COURTESY.has(word));
+  if (
+    bare.length &&
+    !instead.length &&
+    accepted.some((line) => {
+      let from = 0;
+      const whole = tokens(line);
+      return bare.every((word) => {
+        const at = whole.findIndex((item, i) => i >= from && same(item, word));
+        from = at + 1;
+        return at >= 0;
+      });
+    })
+  )
+    return {
+      outcome: "right",
+      message: `说清楚了。完整一点可以说：${accepted[0]}`,
     };
   return {
     outcome: "self",

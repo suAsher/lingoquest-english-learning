@@ -4,6 +4,7 @@
  */
 import { localDate } from "../learning/activity-dates";
 import type { Evidence, Try } from "../learning/evidence";
+import { isCorrected } from "../learning/evidence";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
@@ -67,21 +68,12 @@ const helped = ({ aids = [] }: Try) =>
   aids.includes("answer")
     ? "先看了参考"
     : aids.includes("early")
-      ? "播放前已选"
+      ? "没听到就先选了"
       : aids.includes("text")
         ? "先看了原文"
         : aids.includes("translation")
           ? "先看了翻译"
           : "";
-
-/**
- * Not there at first, by the app's check or the learner's own, and right later. Looking the
- * answer up first is not a mistake to correct.
- */
-export const isCorrected = ({ first, last }: Evidence) =>
-  (first?.ok === false || (first?.ok === null && first.self === false)) &&
-  !first.aids?.includes("answer") &&
-  last?.ok === true;
 
 /** One try in a few words. */
 const outcome = ({ ok, self, aids }: Try) =>
@@ -120,7 +112,9 @@ function progressOf(first: Try, last: Try): { trail: string; state: string } {
 function describe({ first, last }: Evidence & { first: Try }): string {
   if (first.ok === null) {
     if (last?.ok)
-      return first.self ? "自己判断会了，核对也答对" : "从还要练到答对";
+      return first.self
+        ? "自己判断会了，核对也答对"
+        : "自己判断还要练，后来核对答对";
     if (last?.ok === false && !last.aids?.includes("answer"))
       return "后来核对没答对，还要练";
     return (last ?? first).self ? "自己判断会了" : "自己判断还要练";

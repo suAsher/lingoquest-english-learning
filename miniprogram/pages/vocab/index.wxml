@@ -182,8 +182,13 @@
       <block wx:elif="{{done}}">
         <view class="row"><view class="large">词汇</view><button class="link" bindtap="toggleSettings">设置</button></view>
         <view class="ticket">
-          <view class="h2">{{summary.daily ? '今日词汇小结' : remainingDue ? '这一组完成了' : '今天的词练完了'}}</view>
-          <view wx:if="{{summary.answered || summary.fresh}}" class="figures">
+          <view class="h2">{{summary.daily ? '今日词汇小结' : remainingDue || summary.today ? '这一组完成了' : '今天的词练完了'}}</view>
+          <block wx:if="{{summary.today}}">
+            <view class="eyebrow">今日累计</view>
+            <view class="figures"><view><view class="figure print">{{summary.today.correct}}/{{summary.today.answered}}</view><view class="muted">首轮答对</view></view><view><view class="figure print">{{summary.today.fresh}}</view><view class="muted">个新学的词</view></view></view>
+            <view class="eyebrow">这一组</view>
+          </block>
+          <view wx:if="{{summary.answered || summary.fresh}}" class="figures {{summary.today ? 'less' : ''}}">
             <view wx:if="{{summary.answered}}"><view class="figure print">{{summary.correct}}/{{summary.answered}}</view><view class="muted">首轮答对</view></view>
             <view wx:if="{{summary.fresh}}"><view class="figure print">{{summary.fresh}}</view><view class="muted">个新学的词</view></view>
             <view wx:if="{{summary.missed.length && !summary.daily}}"><view class="figure print">{{summary.recovered}}/{{summary.missed.length}}</view><view class="muted">错词已订正</view></view>
@@ -192,6 +197,10 @@
           <view wx:if="{{summary.known}}">自评已会 {{summary.known}} 个，待验证。</view>
           <view>{{summary.preview}}</view>
         </view>
+        <block wx:if="{{summary.groups.length > 1}}">
+          <view class="section">今天的每一组</view>
+          <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view></view><text class="count">{{item.correct}}/{{item.answered}}</text></view></view>
+        </block>
         <block wx:if="{{summary.missed.length}}">
           <view class="section">首轮没答对的词</view>
           <view class="card rows"><view wx:for="{{summary.missed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.deferred ? '明天再练' : '后来答对'}}</view></view></view>

@@ -11,6 +11,7 @@ const { practiceUrl } = require("../../lib/listen-action");
 const { speakers } = require("../../lib/cast");
 const { stand } = require("../../lib/bar");
 const haptic = require("../../lib/haptic");
+const { isDone, markDone } = require("../../lib/day");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
 function talkPairs(owner) {
@@ -72,7 +73,7 @@ function suggestion(dashboard, listen, studying, record, correcting) {
 }
 
 /** The ticket on top: one thing to do now, and where it goes on. */
-function frontTicket(focus, starter, listen, warmup) {
+function frontTicket(focus, starter, listen, warmup, over) {
   if (!focus)
     return {
       over: "情景热身，2 分钟", title: starter.title, pins: [],
@@ -80,10 +81,10 @@ function frontTicket(focus, starter, listen, warmup) {
       action: starter.phase === "listen" ? "先试一句" : starter.label,
     };
   if (focus.target !== "listen")
-    return { over: (warmup ? "热身完成，" : "") + "下一步", title: focus.title, why: focus.hint, action: focus.action, pins: [] };
+    return { over: over ? "加练，做多少都行" : (warmup ? "热身完成，" : "") + "下一步", title: focus.title, why: focus.hint, action: focus.action, pins: [] };
   const { story, n, name, nameEn, line, lines, action } = listen;
   return {
-    over: `${story}，第 ${n} 集`, title: name, en: nameEn, number: n,
+    over: `${over ? "加练 · " : ""}${story}，第 ${n} 集`, title: name, en: nameEn, number: n,
     why: line > 0 ? `上次停在第 ${line + 1} 句，接着听就好。` : action !== "开始听" ? "已经听完一遍，接着做就好。" : `${lines} 句对话，先听一遍再答题。`,
     action: line > 0 ? `从第 ${line + 1} 句继续听` : action,
     pins: pinsOf(listen),
@@ -98,7 +99,7 @@ function weekPasses({ dots, goal }) {
 }
 
 /** What is left today, the finished ones last. The task on the top ticket is not repeated. */
-function underTickets(data, focus, did) {
+function underTickets(data, focus, did, over) {
   const { listen, reading, vocab } = data;
   const heard = did.episodes.map(({ story, n, title }) => `${story} · 第 ${n} 集 · ${title}`).join("、");
   const read = did.texts.map(({ title }) => `《${title}》`).join("、");
@@ -106,7 +107,8 @@ function underTickets(data, focus, did) {
   const text = reading.id ? `《${reading.title}》` : "全部已读，可选篇重读";
   // A finished task says what was done. What comes next is a line of its own.
   const tasks = [
-    { id: "vocab", name: "核心词汇", detail: data.vocabDetail, action: data.vocabAction, done: vocab.done && "今天已完成" },
+    { id: "vocab", name: "核心词汇", detail: over && !vocab.done ? `新学 ${did.words.fresh} 个，作答 ${did.words.answered} 次` : data.vocabDetail, next: over && !vocab.done ? `加练还剩：${data.vocabDetail}` : "",
+      action: over && !vocab.done ? "继续加练" : data.vocabAction, done: (vocab.done || over) && "今天已完成" },
     { id: "listen", name: "剧集听力", detail: data.listened ? heard : upNext, next: data.listened ? (listen ? "下一集：" : "") + upNext : "",
       action: !listen ? "剧集列表" : listen.started ? listen.action : data.listened ? "再听一集" : "开始听", done: data.listened && "今天已完成" },
     { id: "reader", name: "分级阅读", detail: reading.done ? read : text, next: reading.done ? (reading.id ? "下一篇：" : "") + text : "",
@@ -128,8 +130,8 @@ function dayResult({ words, episodes, texts, corrected }) {
     words.answered && `单词作答 ${words.answered} 次，答对 ${words.correct} 次`,
     episodes.length && `听完 ${episodes.length} 集：${episodes.map(({ title }) => title).join("、")}`,
     texts.length && `读完 ${texts.length} 篇：${texts.map(({ title }) => `《${title}》`).join("、")}`,
-    corrected && `订正 ${corrected} 道题`,
-  ].filter(Boolean);
+    corrected && { text: `订正 ${corrected} 道题`, open: true },
+  ].filter(Boolean).map((item) => (item.text ? item : { text: item }));
 }
 const RESTED = "lq.rested";
 
@@ -256,15 +258,17 @@ Page({
       // All three done: the day is complete, and nothing is pushed until more is asked for.
       const rested = wx.getStorageSync(RESTED) === day;
       if (this.moreDay !== day || rested) this.moreDay = "";
-      const complete = dashboard.finished === 3 && !this.moreDay;
+      if (dashboard.finished === 3) markDone(store.id, day);
+      const over = isDone(store.id, day);
+      const complete = over && !this.moreDay;
       this.setData({
         ...view,
         loading: false,
-        complete, rested: complete && rested, result: complete ? dayResult(did) : [],
+        over, complete, rested: complete && rested, result: complete ? dayResult(did) : [],
         date: `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日 ${WEEKDAYS[(new Date(day + "T12:00:00").getDay() + 6) % 7]}`,
-        front: !complete && (focus || view.highlight) ? frontTicket(focus, starter, listen, dashboard.warmup) : null,
+        front: !complete && (focus || view.highlight) ? frontTicket(focus, starter, listen, dashboard.warmup, over) : null,
         cast: !complete && focus && focus.target === "listen" && !this.photosFailed ? speakers(listen.storyId, listen.n).slice(0, 3) : [],
-        under: underTickets(view, complete ? null : focus, did),
+        under: underTickets(view, complete ? null : focus, did, over),
         passes: weekPasses(view.week),
       });
       this.record = record;
@@ -284,6 +288,15 @@ Page({
     haptic.done();
     this.setData({ rested: true });
     wx.pageScrollTo({ scrollTop: 0, duration: 200 });
+  },
+  corrected() {
+    wx.navigateTo({ url: "/pages/growth/index?view=corrected&day=" + progress.today() });
+  },
+  /** Back from extra practice to what the day brought. */
+  seeResult() {
+    this.moreDay = "";
+    wx.pageScrollTo({ scrollTop: 0, duration: 200 });
+    return this.refresh();
   },
   goOn() {
     wx.removeStorageSync(RESTED);

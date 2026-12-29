@@ -264,7 +264,7 @@ test("a pattern the learner judged right is not counted as checked", async (t) =
       drills.next(event({}));
     }
   }
-  assert.match(drills.data.summary, /第一次就做对 4 \/ 9，另有 1 题你判断意思对/);
+  assert.match(drills.data.summary, /第一次答对 4 \/ 9，另有 1 题你判断意思对/);
   const { pattern } = saved().listen.episodes["work-1"];
   assert.deepEqual(pattern, { items: 9, firstTry: 4, self: 1 });
   const { p0, p1, p2, p4 } = saved().evidence.items["work-1"];

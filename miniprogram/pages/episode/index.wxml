@@ -47,7 +47,7 @@
   <!-- 交卷后：每题一个记号，答错的先不说答案 -->
   <block wx:if="{{step === 'blind' && submitted}}">
     <view class="h1">{{review ? (correct ? '这次答对了。' : '这次还没听准。') : headline}}</view>
-    <view class="muted under">{{review ? '第一次的成绩不会变。' : correct === questions.length ? (guessed ? '没听就先选好的题，答对不一定是听懂了。' + (discuss ? '听完可以试试没有选项的「追问」。' : '可以点「重听原句」确认一下。') : '第一次的结果会一直留着。') : '第一次的结果会一直留着，没答对的题明天再练。'}}</view>
+    <view class="muted under">{{review ? '第一次的成绩不会变。' : correct === questions.length ? (guessed ? '没听到就先选好的题，答对不一定是听懂了。' + (discuss ? '听完可以试试没有选项的「追问」。' : '可以点「重听原句」确认一下。') : '第一次的结果会一直留着。') : '第一次的结果会一直留着，没答对的题明天再练。'}}</view>
     <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" id="q{{qi}}" class="card answer">
       <view class="verdict">
         <image wx:if="{{question.mark.seal}}" class="seal punch" src="/assets/mark-{{question.later && question.later.seal === 'redo' ? 'redo' : question.mark.seal}}.svg" aria-hidden="true"/>

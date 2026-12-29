@@ -20,7 +20,7 @@ function markOf({ ok, again, aids = [] }) {
   if (!ok) return { seal: "miss", word: early ? "没答对" : "没听准" };
   if (aids.some((aid) => aid !== "early")) return { seal: "help", word: "看过原文后答对" };
   if (again) return { seal: "redo", word: "这次答对" };
-  return early ? { seal: "", word: "没听就选对" } : { seal: "own", word: "自己听懂" };
+  return early ? { seal: "", word: "没听到就选对" } : { seal: "own", word: "自己听懂" };
 }
 /** "自己听懂 1 题，没听准 1 题" */
 const headline = (questions) => [...new Set(questions.map(({ mark }) => mark.word))]
@@ -191,8 +191,14 @@ Page({
       const reviews = core.episodeReviews(this.id, entry);
       const stats = [];
       if (blind) stats.push(`首次答对 ${blind.correct}/${blind.answered}` + this.howFirst(saved.evidence));
-      if (dictation) stats.push(`听写一次写对 ${dictation.firstTry}/${dictation.total}`);
-      if (pattern) stats.push(`句型第一次就做对 ${pattern.firstTry}/${pattern.items}` + (pattern.self ? `，自己判断会了 ${pattern.self} 题` : ""));
+      // One source for every page: the single questions. Older rounds have only their totals.
+      const drill = (kind, name, total) => {
+        const result = core.drillResult(saved.evidence, this.id, kind, total);
+        if (result) stats.push(`${name}：第一次答对 ${result.first}/${result.total}${result.corrected ? `，后来订正 ${result.corrected} 题` : ""}${result.self ? `，自己判断会了 ${result.self} 题` : ""}`);
+        return Boolean(result);
+      };
+      if (dictation && !drill("dictation", "听写", dictation.total)) stats.push(`听写：做对 ${dictation.firstTry}/${dictation.total}`);
+      if (pattern && !drill("pattern", "句型", pattern.items)) stats.push(`句型：做对 ${pattern.firstTry}/${pattern.items}` + (pattern.self ? `，自己判断会了 ${pattern.self} 题` : ""));
       if (speak) stats.push(`自评能独立说出 ${speak.selfOk} 题`);
       const next = reviews.slice().sort((a, b) => a.due.localeCompare(b.due))[0];
       const today = progress.today();
@@ -375,7 +381,9 @@ Page({
     questions[q].picked = Number(o);
     haptic.tap();
     const { plays, playing, resumeFrom } = this.data;
-    this.early[!plays && playing < 0 && resumeFrom < 0 ? "add" : "delete"](Number(q));
+    // Understood means: chosen once the sentence with the answer had been reached.
+    const reached = playing >= 0 ? playing : resumeFrom;
+    this.early[!plays && (reached < 0 || reached < questions[q].line) ? "add" : "delete"](Number(q));
     this.setData({ questions, answered: questions.filter((question) => question.picked >= 0).length });
     this.saveDraft();
     // The next open question follows once the choice has been seen.

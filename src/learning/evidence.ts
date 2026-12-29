@@ -202,6 +202,60 @@ export const newAids = (
     })
     .map((slot) => ({ type: "aid", id, slot, aid }));
 
+/**
+ * Not there at first, by the app's check or the learner's own, and right later. Looking the
+ * answer up first is not a mistake to correct. The only definition: every page counts by it.
+ */
+export const isCorrected = ({ first, last }: Evidence) =>
+  (first?.ok === false || (first?.ok === null && first.self === false)) &&
+  !first.aids?.includes("answer") &&
+  last?.ok === true;
+
+export interface DrillResult {
+  total: number;
+  /** Right at the very first try, whatever was practised since. */
+  first: number;
+  /** First missed, right by now. */
+  corrected: number;
+  /** Judged right by the learner alone at the first try. */
+  self: number;
+  /** Right at the latest try. */
+  now: number;
+}
+/** What the single questions of a drill say. Null while some of them have no first try on record. */
+export function drillResult(
+  state: EvidenceState | undefined,
+  id: string,
+  kind: "dictation" | "pattern",
+  total: number,
+): DrillResult | null {
+  const slots = state?.items[id] ?? {};
+  // A situation has two versions of one question: the one tried first counts.
+  const tried = Array.from({ length: total }, (_, index) =>
+    [0, 1]
+      .flatMap((variant) => slots[evidenceSlot(kind, index, variant)] ?? [])
+      .filter(({ first }) => first)
+      .sort((a, b) => a.first!.at.localeCompare(b.first!.at)),
+  );
+  const entries = tried.flatMap(([entry]) => entry ?? []);
+  const latest = tried.map((versions) =>
+    versions
+      .map(({ first, last }) => last ?? first!)
+      .sort((a, b) => b.at.localeCompare(a.at)),
+  );
+  if (!total || entries.length < total || entries.some((e) => e.first!.again))
+    return null;
+  const right = ({ ok, self }: Try) => ok === true || (ok === null && self);
+  return {
+    total,
+    first: entries.filter(({ first }) => first!.ok).length,
+    corrected: entries.filter(isCorrected).length,
+    self: entries.filter(({ first }) => first!.ok === null && first!.self)
+      .length,
+    now: latest.filter(([most]) => right(most)).length,
+  };
+}
+
 /** Right on the first try, judged by the app, without any help. */
 export const firstTryAlone = (entry: Evidence | undefined) =>
   entry?.first?.ok === true && !entry.first.again && !entry.first.aids?.length;
@@ -224,7 +278,7 @@ export function firstTryText(entries: (Evidence | undefined)[]): string {
   return [
     `答对 ${right}/${firsts.length}`,
     free ? `独立答对 ${own}` : "暂无独立作答",
-    early && `听之前就选了 ${early} 题`,
+    early && `没听到就先选了 ${early} 题`,
     read && `先看了原文或翻译 ${read} 题`,
   ]
     .filter(Boolean)

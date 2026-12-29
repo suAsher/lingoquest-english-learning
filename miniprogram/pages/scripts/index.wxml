@@ -31,29 +31,35 @@
       <input class="h2" placeholder="讲稿标题" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
       <textarea class="body" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" auto-height disable-default-padding cursor-spacing="100" data-field="text" bindinput="input" disabled="{{busy}}"/>
     </view>
-    <view class="footer">{{text.length}} / 10000 字符。改动正文后从头练习。{{cloud?'保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。':'讲稿只保存在本机。'}}</view>
-    <view class="dock glass"><button class="btn" bindtap="save" disabled="{{busy || !title || !text}}">{{busy?'正在保存…':cloud?'保存到当前账号':'保存到本机'}}</button></view>
+    <view class="footer">{{text.length}} / 10000 字符。改动正文后自查和重点标记会清空。{{updating ? '保存后替换原来这篇。' : cloud ? '保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。' : '讲稿只保存在本机。'}}没保存前是草稿，只在这台手机上。</view>
+    <view class="dock glass"><button class="btn" bindtap="save" disabled="{{busy || !title || !text}}">{{busy?'正在保存…':updating?'保存修改':cloud?'保存到当前账号':'保存到本机'}}</button></view>
   </block>
   <block wx:else>
     <view class="row"><view class="eyebrow">第 {{index+1}} 句，共 {{lines.length}} 句</view><button class="link" disabled="{{busy}}" bindtap="back">返回讲稿列表</button></view>
     <view class="h1">{{title}}</view>
-    <view class="ticket">
-      <view class="en {{covered?'covered':''}}">{{covered?'原句遮住了，凭记忆写。':lines[index]}}</view>
-      <button class="small-btn" bindtap="cover">{{covered?'看原句':'遮住原句'}}</button>
+    <view class="ranges">
+      <view wx:for="{{modes}}" wx:key="id" class="range {{item.id === mode ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-mode="{{item.id}}" bindtap="setMode" aria-role="tab" aria-selected="{{item.id === mode}}">{{item.name}}</view>
     </view>
+    <view class="ticket"><view class="en {{mode === 'hide' ? 'covered' : ''}}">{{seen[index].text}}</view></view>
     <textarea class="input" maxlength="10000" cursor-spacing="80" value="{{answer}}" placeholder="输入你记住的句子" bindinput="answer"/>
     <view class="notice appear" wx:if="{{feedback}}">{{feedback}}</view>
     <button class="btn" disabled="{{!answer}}" bindtap="check">核对文字</button>
     <view class="marks">
       <button class="chip {{flags[index].checked?'on':''}}" aria-pressed="{{flags[index].checked}}" disabled="{{busy}}" data-field="sentenceChecks" bindtap="mark">已自查</button>
       <button class="chip {{flags[index].focus?'on':''}}" aria-pressed="{{flags[index].focus}}" disabled="{{busy}}" data-field="focusSentences" bindtap="mark">重点重练</button>
-      <button wx:if="{{index + 1 < lines.length}}" class="link" data-index="{{index+1}}" bindtap="change">下一句</button>
+      <button wx:if="{{next > index}}" class="link" data-index="{{next}}" bindtap="change">下一句</button>
     </view>
     <view class="note">标记由你自己点，再点一次取消。{{cloud?'会同步到当前账号。':'保存在本机。'}}</view>
     <view class="section">全部句子</view>
+    <view class="sofar"><view class="muted">已自查 {{checkedCount}} / {{lines.length}} 句</view><view class="track"><view style="width:{{100 * checkedCount / lines.length}}%"></view></view></view>
+    <button wx:if="{{focusCount || onlyFocus}}" class="chip only {{onlyFocus ? 'on' : ''}}" aria-pressed="{{onlyFocus}}" bindtap="toggleFocus">只练重点句 {{focusCount}}</button>
     <view class="card rows">
-    <view wx:for="{{lines}}" wx:key="selected" class="line {{index===selected?'now':''}}" wx:for-index="selected" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="change" data-index="{{selected}}"><text class="count">{{selected+1}}</text><view class="info">{{item}}</view><text class="tag" wx:if="{{marks[selected]}}">{{marks[selected]}}</text></view>
+    <view wx:for="{{seen}}" wx:key="index" wx:if="{{!item.hidden}}" class="line {{index===selected?'now':''}}" wx:for-index="selected" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="change" data-index="{{selected}}"><text class="count">{{selected+1}}</text><view class="info {{mode === 'hide' ? 'muted' : ''}}">{{item.text}}</view><text class="tag" wx:if="{{marks[selected]}}">{{marks[selected]}}</text></view>
     </view>
     <view class="footer">点击一句练习。这里仅核对文字，不录音，不记录评分。</view>
+    <view class="card rows">
+      <button class="line plainrow" disabled="{{busy}}" bindtap="editSaved"><view class="info">修改标题或正文</view><text class="go">›</text></button>
+      <button class="line plainrow danger" disabled="{{busy}}" bindtap="remove"><view class="info">删除这篇讲稿</view></button>
+    </view>
   </block>
 </view>

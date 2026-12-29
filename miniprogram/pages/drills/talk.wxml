@@ -3,6 +3,7 @@
   <block wx:if="{{!scene}}">
     <view class="h1">轮到你接话</view>
     <view class="muted under">对方说一句，你决定怎么回。选的不一样，后面的对话也不一样。同一句话换个自然的语序也算对。</view>
+    <view wx:if="{{open}}" class="ticket under"><view class="eyebrow">上次没聊完</view><view class="h2">{{open.title}}</view><view>已经说了 {{open.rounds}} 句，可以接着聊。</view><button class="btn" bindtap="goOn">接着聊</button><button class="btn ghost" bindtap="startOver">重新开始</button></view>
     <button wx:if="{{waiting}}" class="btn secondary under" bindtap="practise">再练 {{waiting}} 句没独立完成的</button>
     <view class="rows scenes">
       <view wx:for="{{scenes}}" wx:key="id" class="card line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="open" aria-role="button">
@@ -49,7 +50,7 @@
       <button wx:if="{{right}}" class="btn" bindtap="next">继续</button>
       <button wx:elif="{{!typing}}" class="btn" disabled="{{board.bank.length > 0}}" bindtap="say">就这么说</button>
       <block wx:else>
-        <view class="hint">{{wrong || doubt ? message : '你想说：' + choice.label}}</view>
+        <view class="hint">{{wrong || doubt ? message : '你想说：' + choice.label}}<view wx:if="{{doubt}}" class="sample">参考说法：{{sample}}</view></view>
         <view class="composer">
           <textarea class="input" fixed auto-height maxlength="200" value="{{text}}" bindinput="input" adjust-position="{{false}}" show-confirm-bar="{{false}}" confirm-type="send" bindconfirm="send" bindkeyboardheightchange="keyboard" placeholder="用英文写下你会怎么说" />
           <button class="btn" disabled="{{!text}}" bindtap="send">{{wrong || doubt ? '再说一次' : '就这么说'}}</button>

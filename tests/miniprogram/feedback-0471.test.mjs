@@ -85,8 +85,8 @@ test("three parts done is an end, not another next step", async (t) => {
   assert.equal(today.data.finished, 3);
   assert.equal(today.data.complete, true);
   assert.equal(today.data.front, null);
-  assert.ok(today.data.result.some((line) => line.includes("第一天")));
-  assert.ok(today.data.result.some((line) => line.includes("《新同事》")));
+  assert.ok(today.data.result.some(({ text }) => text.includes("第一天")));
+  assert.ok(today.data.result.some(({ text }) => text.includes("《新同事》")));
   today.enough();
   assert.equal(today.data.rested, true);
   await today.refresh();

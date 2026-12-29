@@ -3,7 +3,7 @@ const audio = require("../../lib/audio");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
 const haptic = require("../../lib/haptic");
-const { fit, twoByTwo, dayText } = require("../vocab/board");
+const { fit, dayText } = require("../vocab/board");
 
 const QUIET = "lq.rush.quiet";
 const BEST = "lq.rush.best.";
@@ -51,14 +51,18 @@ Page({
     this.seed = 1 + (Date.now() % 99991);
     this.play(core.rushAgain(this.data.missed.map(({ rank }) => rank), this.seed, this.data.quiet), true);
   },
-  play(round, extra) {
+  /** What the clock cut off, without a clock. Words due today are still today's review. */
+  rest() {
+    this.play(this.left, this.data.extra, true);
+  },
+  play(round, extra, calm = false) {
     this.round = round;
     this.reviewed = 0;
     if (!this.round.length) return this.prepare();
     this.at = -1;
     this.ends = Date.now() + core.RUSH_SECONDS * 1000;
-    this.setData({ state: "play", extra, at: 0, total: round.length, left: core.RUSH_SECONDS, score: core.rushStart(), missed: [], result: null });
-    this.timer = setInterval(() => this.tick(), 500);
+    this.setData({ state: "play", calm, extra, at: 0, total: round.length, left: core.RUSH_SECONDS, score: core.rushStart(), missed: [], result: null });
+    if (!calm) this.timer = setInterval(() => this.tick(), 500);
     this.next();
   },
   tick() {
@@ -78,7 +82,7 @@ Page({
       task: {
         rank: item.rank, kind: item.kind, prompt: PROMPTS[item.kind],
         text: item.kind === "recall" ? word.zh : item.kind === "sight" ? word.word : "",
-        size: item.kind === "sight" ? fit(word.word) : 0, options, grid: twoByTwo(options),
+        size: item.kind === "sight" ? fit(word.word) : 0, options: options.map((option) => ({ ...option, long: option.text.length > 11 })),
       },
     });
     if (item.kind === "sound") this.hear();
@@ -120,7 +124,9 @@ Page({
     const today = progress.today();
     const answered = score.right + score.wrong.length;
     const before = this.best();
-    const best = !extra && score.right > 0 && (!before || score.right > before.right || score.best > before.run);
+    // The question on the screen counts as open until it is answered.
+    this.left = this.round.slice(this.at + Number(this.data.picked >= 0));
+    const best = !extra && !this.data.calm && score.right > 0 && (!before || score.right > before.right || score.best > before.run);
     if (best)
       try {
         wx.setStorageSync(BEST + (this.store.id || "guest"), { right: Math.max(score.right, before ? before.right : 0), run: Math.max(score.best, before ? before.run : 0) });
@@ -128,7 +134,7 @@ Page({
         // The round counts all the same. Only the record is missing.
       }
     this.setData({
-      state: "over", task: null, answered,
+      state: "over", task: null, answered, wrong: score.wrong.length, open: this.left.length, rate: answered ? Math.round((100 * score.right) / answered) : 0,
       missed: score.wrong.map((rank) => ({ rank, word: this.words[rank - 1].word, zh: this.words[rank - 1].zh, next: this.nextDay(rank, today) })),
       result: { reviewed: this.reviewed, record: Boolean(best && before), best: this.best(), done: answered >= this.round.length },
       due: core.rushWords(this.vocab, today).due.length,

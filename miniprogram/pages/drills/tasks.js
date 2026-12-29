@@ -58,6 +58,9 @@ function feedback(card, text) {
     if (retelling && retelling.incomplete) return { incomplete: true, message: retelling.message };
     const { hit } = core.keywordCoverage(card.keywords, text);
     const used = hit.length ? "你用到了 " + hit.join("、") + "。" : "";
+    // The sample is one possible answer. Only the same sentence turned round is pointed out.
+    const against = !retelling && core.contradiction(card.reference, text);
+    if (against) return { hit, message: against.message, fix: true };
     return { hit, message: used + (retelling ? retelling.message : "对照参考，看看是否答到了重点。也可以用近义词。") };
   }
   if (card.check) {
@@ -67,6 +70,13 @@ function feedback(card, text) {
     if (outcome === "incomplete") return { incomplete: true, message };
     // Another wording can be just as good, so the learner decides.
     return outcome === "self" ? { self: true, message, fix } : { ok: outcome === "match", message, cause, fix };
+  }
+  if (card.answer) {
+    // Writing the whole sentence shows at least as much as filling the gaps.
+    if (card.reference && core.compareToReference(card.reference, text).verdict === "match") return { ok: true, message: "整句都写对了。" };
+    const count = (value) => (value.match(/[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g) || []).length;
+    if (card.reference && count(text) > count(card.answer))
+      return { incomplete: true, message: `只写空着的 ${count(card.answer)} 个词就行。想写整句也可以，要和听到的一样完整。这次不算错，改一下再核对。` };
   }
   if (card.answer) return { ...core.checkDictation(card.answer, text), cause: core.dictationCause(card.answer, text) };
   // The tiles hold exactly the words of the recording, so only their order can differ.

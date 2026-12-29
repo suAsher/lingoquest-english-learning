@@ -16,11 +16,12 @@
     </block>
     <block wx:elif="{{vocab && starter}}">
       <!-- 眼前这张票：现在做什么，从哪里接着做 -->
+      <view wx:if="{{over && !complete}}" class="card overbar"><view class="info"><text class="tag did">✓ 今天三项已完成</text></view><button class="small-btn" bindtap="seeResult">查看今日成果</button></view>
       <!-- 三项都做完：先看今天得到了什么，不再催下一件 -->
       <view wx:if="{{complete}}" class="ticket complete">
         <view class="told"><image class="seal punch" src="/assets/mark-own.svg" aria-hidden="true"/><view class="info"><view class="h1">{{rested ? '今天就到这里' : '今天的学习完成了'}}</view><view>{{rested ? '记录都存好了，明天见。' : '三项都做完了。'}}</view></view></view>
         <view class="rip" aria-hidden="true"><view class="pin on"></view><view class="pin on"></view><view class="pin on"></view></view>
-        <view wx:for="{{result}}" wx:key="*this" class="gain">{{item}}</view>
+        <block wx:for="{{result}}" wx:key="text"><view wx:if="{{item.open}}" class="gain link-line" bindtap="corrected" aria-role="button">{{item.text}} ›</view><view wx:else class="gain">{{item.text}}</view></block>
         <button wx:if="{{!rested}}" class="btn" bindtap="enough">今天学到这里</button>
         <button class="btn ghost" bindtap="goOn">{{rested ? '还想再学一点' : '继续挑战'}}</button>
       </view>
@@ -41,8 +42,8 @@
         </view>
       </block>
       <view wx:else class="rest">
-        <view class="h1">{{finished === 3 ? '今天的三项都做完了。' : warmup ? '情景热身已完成' : '今天也来练一句'}}</view>
-        <view class="muted">{{finished === 3 ? '想多练一点，挑一个就行，随时可以停。' : '下面可以选想练的内容。'}}</view>
+        <view class="h1">{{over ? '想再练点什么？' : warmup ? '情景热身已完成' : '今天也来练一句'}}</view>
+        <view class="muted">{{over ? '想多练一点，挑一个就行，随时可以停。' : '下面可以选想练的内容。'}}</view>
       </view>
 
       <button wx:if="{{firstStep}}" class="btn ghost" bindtap="showEverything">先看看全部内容</button>

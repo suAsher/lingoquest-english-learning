@@ -2,6 +2,7 @@
  * Episodes as levels. Every star, keepsake and weekly count is read from saved results, so
  * nothing is stored twice and nothing can be lost by a break.
  */
+import { drillResult } from "../learning/evidence";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { addDays } from "../vocab/engine";
@@ -11,7 +12,7 @@ import { growthItems } from "./growth";
 export interface Stars {
   /** Both questions right on the first listen, without help. */
   heard: boolean;
-  /** At least half of the drills done well at the first try. */
+  /** At least half of the drills done well, at first or by now. */
   used: boolean;
   /** The learner's own verdict, and called that wherever it is shown. */
   said: boolean;
@@ -24,7 +25,13 @@ export function episodeStars(
 ): Stars {
   const entry = progress.listen?.episodes[id];
   const { dictation, pattern, speak } = entry ?? {};
+  const enough = (kind: "dictation" | "pattern", total = 0) => {
+    const result = drillResult(progress.evidence, id, kind, total);
+    return Boolean(result && result.now * 2 >= result.total);
+  };
   const used = Boolean(
+    enough("dictation", dictation?.total) ||
+    enough("pattern", pattern?.items) ||
     (pattern &&
       (pattern.firstTry + (pattern.self ?? 0)) * 2 >= pattern.items) ||
     (dictation && dictation.firstTry * 2 >= dictation.total),

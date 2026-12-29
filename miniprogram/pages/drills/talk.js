@@ -1,3 +1,4 @@
+const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const progress = require("../../lib/progress");
 const { report } = require("../../lib/report");
@@ -31,14 +32,52 @@ Page({
     this.store = progress.open();
     this.setData({ typing: wx.getStorageSync(TYPE) === true });
     this.list();
-    if (id) this.enter(id);
+    const open = this.waitingDialogue();
+    if (id && open && open.id === id) this.goOn();
+    else if (id) this.enter(id);
   },
   onUnload() {
+    this.keep();
     this.unloaded = true;
     audio.stop();
   },
   onHide() {
+    this.keep();
     audio.stop();
+  },
+  /** Where an unfinished dialogue stands: at the start of the turn on the screen. */
+  keep() {
+    const { scene, over, drill } = this.data;
+    const key = KEY + "open." + (this.store.id || "guest");
+    if (!scene || !scene.id || drill || !this.point) return;
+    try {
+      if (!over) return this.point.rounds ? wx.setStorageSync(key, { ...this.point, id: scene.id, day: progress.today() }) : undefined;
+      const saved = wx.getStorageSync(key);
+      if (saved && saved.id === scene.id) wx.removeStorageSync(key);
+    } catch (error) {
+      // The dialogue starts again next time.
+    }
+  },
+  /** Called at each new turn, before anything is chosen. */
+  mark() {
+    const { rounds, alone, log, twist } = this.data;
+    this.point = { variant: this.variant, kind: this.kind, fallback: this.fallback, after: this.after, node: this.node, slots: this.slots, said: [...this.said], source: this.source, rounds, alone, log, twist };
+  },
+  waitingDialogue() {
+    const saved = wx.getStorageSync(KEY + "open." + (this.store.id || "guest"));
+    const scene = saved && talkScenes.find((item) => item.id === saved.id);
+    return scene && core.addDays(saved.day, 14) >= progress.today() ? { ...saved, scene } : null;
+  },
+  goOn() {
+    const saved = this.waitingDialogue();
+    if (!saved) return this.list();
+    for (const name of ["variant", "kind", "fallback", "after", "node", "slots", "source"]) this[name] = saved[name];
+    this.said = saved.said;
+    this.setData({ open: null, scene: saved.scene, rounds: saved.rounds, alone: saved.alone, log: saved.log, twist: saved.twist, over: false, results: null, drill: null, choice: null, board: null, right: false, wrong: false, shown: false, message: "",
+      turn: { partner: saved.source.partner, intent: saved.source.intent, choices: saved.source.choices.map(({ id, labelZh }) => ({ id, label: labelZh })) } });
+    this.mark();
+    this.follow();
+    this.hear();
   },
   done() {
     const saved = wx.getStorageSync(KEY + (this.store.id || "guest"));
@@ -58,7 +97,9 @@ Page({
   },
   list() {
     const done = this.done();
+    const open = this.waitingDialogue();
     this.setData({
+      open: open ? { title: open.scene.title, rounds: open.rounds } : null,
       scene: null, over: false, drill: null, turn: null, board: null, results: null, waiting: this.again().length,
       scenes: talkScenes.map(({ id, title, goal }) => ({
         id, title, goal,
@@ -98,6 +139,7 @@ Page({
       log: [...this.data.log, { id: this.data.log.length, me: false, text: turn.partner, twist }],
     });
     this.source = turn;
+    this.mark();
     this.follow();
     this.hear();
     // Saying the same thing again leaves nothing to choose.
@@ -127,8 +169,9 @@ Page({
     this.line = choice.accepted[Date.now() % choice.accepted.length];
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;
+    this.compared = false;
     this.typed = "";
-    this.setData({ choice: { label: choice.labelZh }, board: sentenceBoard(this.line, this.seed), text: "", doubt: false, message: "" });
+    this.setData({ sample: this.line, choice: { label: choice.labelZh }, board: sentenceBoard(this.line, this.seed), text: "", doubt: false, message: "" });
     this.follow();
   },
   other() {
@@ -150,11 +193,14 @@ Page({
     const others = this.data.drill || !this.source ? [] : this.source.choices.filter((item) => item !== this.picked).flatMap((item) => item.accepted);
     const { outcome, message } = talkTyped(this.picked.accepted, others, text);
     if (outcome === "right") {
+      if (this.compared) this.missed = true;
       this.typed = "typed";
       this.setData({ message });
       return this.accept();
     }
     if (outcome === "fix") this.missed = true;
+    // The wording to compare with is shown right away. Changing the sentence after that is a correction.
+    if (outcome === "self") this.compared = true;
     this.setData({ wrong: outcome === "fix", doubt: outcome === "self", message });
     this.follow();
   },
@@ -235,6 +281,7 @@ Page({
     progress.record(this.store, [{ t: "talk", day: progress.today() }]);
     progress.retry(this.store);
     this.setData({ over: true, turn: null });
+    this.keep();
     // The list of sentences replaces the dialogue, so it starts at the top.
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
@@ -272,11 +319,12 @@ Page({
     this.line = item.line;
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;
+    this.compared = false;
     this.typed = "";
     this.setData({
       drill: { left: this.queue.length + 1 }, turn: item.partner ? { partner: item.partner } : null,
       log: item.partner ? [{ id: 0, me: false, text: item.partner }] : [],
-      choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: "", doubt: false, twist: "",
+      sample: this.line, choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: "", doubt: false, twist: "",
     });
     if (item.partner) this.hear();
   },
@@ -304,9 +352,16 @@ Page({
     if (!this.data.typing) this.switchTyping();
     this.replay();
   },
+  /** The same scene from its first line. */
+  startOver() {
+    const saved = this.waitingDialogue();
+    if (saved) this.enter(saved.id);
+  },
   back() {
+    this.keep();
     audio.stop();
     this.list();
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   report() {
     report(`接话闯关 · ${this.data.scene.title} · ${this.data.turn ? this.data.turn.partner : this.line}`);

@@ -296,6 +296,193 @@ function opposite(
   return null;
 }
 
+/** Who a sentence is about or for. "you" and "your" are one person, "him" and "her" are two. */
+const PERSONS: Record<string, string> = Object.fromEntries(
+  [
+    "i me my mine myself",
+    "you your yours yourself",
+    "he him his himself",
+    "she her hers herself",
+    "they them their theirs",
+    "we us our ours",
+  ].flatMap((group) =>
+    group.split(" ").map((word, _, all) => [word, all[0]] as const),
+  ),
+);
+const OTHERS = list("he she they");
+/**
+ * Somebody of the reference is gone and somebody else stands there instead. "I", "we" and "you"
+ * change places in ordinary rewordings ("works for me", "let's"), so one of the two has to be
+ * a third person.
+ */
+function otherPerson(
+  expected: string,
+  answer: string,
+): [string, string] | null {
+  const people = (text: string) =>
+    new Map(
+      answerTokens(
+        expandedSentence(text.replace(/\bthank you\b/gi, "")),
+      ).flatMap((word) => {
+        const own = word.replace(/['’].*$/, "");
+        return PERSONS[own] ? [[PERSONS[own], own] as const] : [];
+      }),
+    );
+  const wanted = people(expected);
+  const written = people(answer);
+  const gone = [...wanted].filter(([who]) => !written.has(who));
+  const added = [...written].filter(([who]) => !wanted.has(who));
+  for (const [from, was] of gone)
+    for (const [to, now] of added)
+      if (OTHERS.has(from) || OTHERS.has(to)) return [was, now];
+  return null;
+}
+
+const BEFORE_NOUN = list(
+  "a an the this that these those my your his her its our their some any another",
+);
+/** Words between "the" and its noun. */
+const DESCRIBES = list(
+  "first next last new old big small good nice other same right wrong large hot cold",
+);
+const NOT_NOUN = list(
+  "is are was were be been am do does did have has had will would can could should may might must to of in on at by for from with about into and or but so than as if when because here there now today tomorrow tonight please too also just only very really not near close next instead more most little few lot bit thank thanks correct fine sure one",
+);
+/** Different words for one thing, as learners mix them. */
+const SAME_THING = [
+  "phone telephone mobile smartphone",
+  "film movie",
+  "shop store",
+  "flat apartment",
+  "lift elevator",
+  "holiday vacation trip",
+  "job work position",
+  "meeting call",
+  "photo picture",
+  "bus coach",
+  "test exam",
+  "mail email message",
+  "bill check",
+  "doctor physician",
+  "rubbish trash garbage",
+  "colleague coworker teammate",
+  "road street",
+  "problem issue trouble",
+  "bag suitcase luggage baggage",
+  "form paper document",
+  "toilet bathroom restroom washroom",
+  "computer laptop pc",
+  "taxi cab car",
+  "child kid",
+  "boss manager",
+  "sofa couch",
+  "idea plan suggestion",
+].map(list);
+const oneThing = (a: string, b: string) => {
+  const base = (word: string) => plain(word).replace(/(?:ings?|ed|es|s)$/, "");
+  return (
+    base(a) === base(b) ||
+    SAME_THING.some((set) =>
+      [a, b].every((word) =>
+        [...set].some((item) => base(item) === base(word)),
+      ),
+    )
+  );
+};
+/** The things a sentence names after "the", "my", "a" …: the last word of each short group. */
+function things(text: string): string[] {
+  return text.split(/[.!?;,]+(?:\s|$)/).flatMap((part) => {
+    const words = answerTokens(expandedSentence(part));
+    return words.flatMap((word, start) => {
+      if (!BEFORE_NOUN.has(word)) return [];
+      const group: string[] = [];
+      for (const next of words.slice(start + 1, start + 5)) {
+        if (
+          NOT_NOUN.has(next) ||
+          BEFORE_NOUN.has(next) ||
+          PERSONS[next] ||
+          next.length < 3
+        )
+          break;
+        if (!DESCRIBES.has(next)) group.push(next);
+      }
+      return group.length ? [group[group.length - 1]] : [];
+    });
+  });
+}
+/** How much two sentences have in common, apart from small words: 1 means the same words. */
+function overlap(a: string[], b: string[]): number {
+  const content = (words: string[]) => [
+    ...new Set(
+      words.filter((word) => !FUNCTION_WORDS.has(word) && !NEGATIVE.test(word)),
+    ),
+  ];
+  const [one, two] = [content(a), content(b)];
+  const [few, many] = one.length <= two.length ? [one, two] : [two, one];
+  if (!many.length) return 0;
+  const shared = few.filter((word) =>
+    many.some((item) => oneThing(item, word)),
+  );
+  return shared.length / many.length;
+}
+const NEGATIVE = /^(?:no|not|never|none|nothing|nobody|cannot)$|n't$/;
+
+/** "the phone" became "the printer". */
+function otherThing(
+  reference: string,
+  answer: string,
+): [string, string] | null {
+  const said = (text: string) => answerTokens(expandedSentence(text));
+  const missing = (from: string, to: string) =>
+    things(from).find((word) => !said(to).some((item) => oneThing(item, word)));
+  const gone = missing(reference, answer);
+  const added = missing(answer, reference);
+  return gone && added ? [gone, added] : null;
+}
+
+/**
+ * What an answer clearly turns round, for every exercise with a sentence to compare with. Only
+ * plain contradictions: another wording is never one. Null when there is nothing to point at.
+ */
+export function contradiction(
+  reference: string,
+  answer: string,
+): { message: string; cause?: PatternCheck["cause"] } | null {
+  // Two sentences can say a thing in halves. Comparing them word by word would accuse wrongly.
+  const many = (text: string) =>
+    text
+      .replace(/\b(?:thank you|thanks|please)\b[^.!?]*[.!?]?/gi, "")
+      .split(/[.!?]+\s+(?=\S)/).length > 1;
+  if (many(reference) || many(answer)) return null;
+  const expected = answerTokens(expandedSentence(reference));
+  const given = answerTokens(expandedSentence(answer));
+  // "I've lost it" and "I can't find it" agree. Only the same words with a "not" turn round.
+  if (changedNegation(reference, answer) && overlap(expected, given) >= 0.6)
+    return {
+      message: "肯定和否定与参考相反，检查一下有没有说反。",
+      cause: "negation",
+    };
+  const turned = opposite(expected, given);
+  if (turned)
+    return {
+      message: `参考里是 ${turned[0]}，你写的是 ${turned[1]}，意思可能反了。`,
+    };
+  const person = otherPerson(reference, answer);
+  if (person)
+    return {
+      message: `参考里说的是 ${person[0]}，你写的是 ${person[1]}，人变了。`,
+      cause: "who",
+    };
+  const thing = otherThing(reference, answer);
+  const rest = (words: string[]) =>
+    words.filter((word) => word !== thing?.[0] && word !== thing?.[1]);
+  if (thing && overlap(rest(expected), rest(given)) >= 0.5)
+    return {
+      message: `参考里说的是 ${thing[0]}，你写的是 ${thing[1]}，说的不是同一样东西。`,
+    };
+  return null;
+}
+
 const GROUP_CAUSES = ["time", "time", "time", "time", "number"] as const;
 
 export interface PatternCheck {
@@ -388,13 +575,9 @@ export function checkPattern(
       `数量变了。参考是再要 ${digit(wantedMore)} 个，你写的是再要 ${digit(writtenMore)} 个。`,
       "number",
     );
-  const turned = opposite(expected, given);
-  if (turned && kind === "translate")
-    return {
-      outcome: "self",
-      message: `参考里是 ${turned[0]}，你写的是 ${turned[1]}，意思可能反了。`,
-      doubt: true,
-    };
+  const against = kind === "translate" && contradiction(reference, answer);
+  if (against)
+    return { outcome: "self", message: against.message, doubt: true };
   const who = whoActs(reference, answer);
   if (kind === "situation")
     return {

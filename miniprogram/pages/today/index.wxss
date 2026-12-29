@@ -48,3 +48,4 @@
 .extra { width: 100% !important; margin: 0; padding: 11px 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; font-size: 17px; line-height: 24px; font-weight: 400; }
 .account { margin-top: 26px; }
 @media (max-height: 700px) { .headline { font-size: 28px; line-height: 35px; } .why { margin-top: 6px; } .face { padding: 14px 20px 22px; } }
+.overbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; }

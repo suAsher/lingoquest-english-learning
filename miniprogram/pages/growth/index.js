@@ -30,7 +30,7 @@ function tickets({ items, from }) {
       id, name, count, total: tries.length,
       result: !tries.length ? "还没有练" : own ? `${own} 题自己答对` : alone ? "还没有自己答对的" : "待独立验证",
       detail: [help && `借助提示答对 ${help} 题`, redo && `后来答对 ${redo} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
-      tip: tries.length && !alone ? "都是看过原文、翻译，或没听就先选的。下次不看提示做一遍，就能验证。" : "",
+      tip: tries.length && !alone ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
     };
   });
   const per = Math.max(1, Math.ceil(Math.max(...list.map(({ total }) => total)) / 24));
@@ -66,7 +66,8 @@ function calendar(record, today, range) {
 // chosen period and the place in the list.
 Page({
   data: { loading: true, error: "", range: "week", ranges: core.GROWTH_RANGES, view: "", stage: "", items: [], shown: PAGE },
-  onLoad({ range, view, stage } = {}) {
+  onLoad({ range, view, stage, day } = {}) {
+    this.day = /^\d{4}-\d\d-\d\d$/.test(day || "") ? day : "";
     const title = TITLES[view];
     const word = core.WORD_STAGES.find((item) => item.id === stage);
     this.setData({
@@ -103,7 +104,7 @@ Page({
     const today = progress.today();
     const report = core.growthReport(this.record, today, range);
     const rows = view === "words" ? this.wordRows(stage)
-      : view === "corrected" ? report.items.filter((item) => item.corrected)
+      : view === "corrected" ? report.items.filter((item) => item.corrected && (!this.day || item.day === this.day))
       : view ? report.items.filter((item) => item.group === view) : [];
     this.rows = rows;
     const most = Math.max(1, ...report.stages.map(({ count }) => count));
@@ -117,7 +118,8 @@ Page({
       tickets: view ? null : tickets(report),
       turns: view ? [] : turns(report.items).slice(0, 2),
       days: view ? [] : calendar(this.record, today, range),
-      rangeLabel: core.GROWTH_RANGES.find((item) => item.id === range).label,
+      judged: view === "corrected" ? rows.filter(({ first }) => first.ok === null).length : 0,
+      rangeLabel: this.day ? (this.day === today ? "今天" : this.day) : core.GROWTH_RANGES.find((item) => item.id === range).label,
       next: view ? null : core.growthNext(this.record, today, dailyWords()),
       count: rows.length,
       ...(view ? {} : this.doors(today)),

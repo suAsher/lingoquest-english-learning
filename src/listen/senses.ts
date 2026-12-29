@@ -30,9 +30,18 @@ interface Use {
   base?: string | null;
   /** An episode or series, where the same words mean something else elsewhere. */
   in?: string;
+  /** Written in capitals, the word is another one: "He works in IT". */
+  capitals?: true;
 }
 
 const special: Use[] = [
+  {
+    say: "it",
+    zh: "信息技术；IT 部门",
+    term: "IT",
+    base: null,
+    capitals: true,
+  },
   // Forms that the word list files under a different word.
   { say: "willing", zh: "愿意的", base: null },
   { say: "provided we", on: "provided", zh: "只要；前提是" },
@@ -222,6 +231,7 @@ export function lineMeanings(
   glossary: readonly PhraseEntry[],
 ): Map<number, Meaning> {
   const words = wordsOf(line);
+  const spoken = tokenize(line).map(({ text }) => text);
   const result = new Map<number, Meaning>(phraseTokens(line, glossary));
   const size = new Map<Meaning, number>();
   for (const meaning of result.values())
@@ -230,7 +240,11 @@ export function lineMeanings(
     .filter((use) => !use.in || use.in === id || id.startsWith(`${use.in}-`))
     .flatMap((use) =>
       words.flatMap((_, start) =>
-        use.say.every((word, i) => words[start + i] === word)
+        use.say.every(
+          (word, i) =>
+            words[start + i] === word &&
+            (!use.capitals || spoken[start + i] === word.toUpperCase()),
+        )
           ? [{ use, tokens: use.at.map((i) => start + i) }]
           : [],
       ),

@@ -4,6 +4,7 @@ import {
   checkFrame,
   checkPattern,
   compareToReference,
+  contradiction,
   keywordCoverage,
   needsFix,
 } from "./answers";
@@ -381,6 +382,43 @@ describe("a sentence that says the opposite", () => {
     expect(needsFix(result)).toBe(true);
     expect(result.message).toContain("cold");
     expect(result.message).toContain("hot");
+  });
+  it("notices another person and another thing", () => {
+    const happy = (text: string) =>
+      checkPattern(
+        "translate",
+        ["I'm", "happy to"],
+        "I'm happy to help you.",
+        text,
+      );
+    expect(needsFix(happy("I'm happy to help him."))).toBe(true);
+    expect(happy("I'm happy to help him.").message).toMatch(/you.*him/);
+    expect(needsFix(happy("I'm happy to help you out."))).toBe(false);
+    const phone = (text: string) =>
+      checkPattern(
+        "translate",
+        ["How do I"],
+        "How do I use the phone here?",
+        text,
+      );
+    expect(phone("How do I use the printer here?").message).toMatch(
+      /phone.*printer/,
+    );
+    expect(needsFix(phone("How do I use the telephone here?"))).toBe(false);
+    expect(needsFix(phone("How do I make a call with this phone?"))).toBe(
+      false,
+    );
+  });
+  it("never calls a published sentence a contradiction of itself, nor its two situations", () => {
+    expect(
+      contradiction("She sits next to the window.", "She sits by the window."),
+    ).toBeNull();
+    expect(
+      contradiction(
+        "She sits next to the window.",
+        "She does not sit next to the window.",
+      )?.message,
+    ).toContain("相反");
   });
   it("leaves other wordings, synonyms and both words together alone", () => {
     for (const text of ["I'm a little chilly.", "I'm a little cool."])

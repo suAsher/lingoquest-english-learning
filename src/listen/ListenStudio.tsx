@@ -28,6 +28,7 @@ import {
 } from "./senses";
 import {
   applyEvidence,
+  drillResult,
   evidenceSlot,
   newAids,
   type EvidenceEvent,
@@ -749,6 +750,19 @@ function EpisodeView({
           ...(review?.line !== undefined ? { line: review.line } : {}),
         };
   };
+  /** The first round, and what has been put right since. The numbers of every other page. */
+  const drillNote = (
+    name: string,
+    kind: "dictation" | "pattern",
+    total: number,
+  ) => {
+    const result = drillResult(progress.evidence, id, kind, total);
+    return (
+      `${name}第一次答对` +
+      (result?.corrected ? `，后来订正 ${result.corrected} 题` : "")
+    );
+  };
+
   /** Keeps the first try at each question, with the help seen before it. */
   const note = (events: EvidenceEvent[]) => {
     if (!events.length) return;
@@ -1158,7 +1172,9 @@ function EpisodeView({
                 <strong>
                   {entry.dictation.firstTry}/{entry.dictation.total}
                 </strong>
-                <span>听写一次写对</span>
+                <span>
+                  {drillNote("听写", "dictation", entry.dictation.total)}
+                </span>
               </li>
             )}
             {entry?.pattern && (
@@ -1169,7 +1185,7 @@ function EpisodeView({
                     ? `，自己判断会了 ${entry.pattern.self} 题`
                     : ""}
                 </strong>
-                <span>句型第一次就做对</span>
+                <span>{drillNote("句型", "pattern", entry.pattern.items)}</span>
               </li>
             )}
             {entry?.speak && (

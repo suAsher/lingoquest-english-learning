@@ -45,10 +45,53 @@ Page({
       this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
       wx.setNavigationBarTitle({ title: titles[kind] });
       this.setData({ loading: false, kind, title: titles[kind], total: this.deck.length, review: Boolean(review) });
-      this.show(review ? review.index : 0);
+      this.order = review ? [review.index] : this.deck.map((_, i) => i);
+      const half = review ? null : this.halfway();
+      if (half) this.setData({ half: { at: half.pos + 1, total: this.deck.length } });
+      else this.show(0);
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
+  },
+  key() {
+    return "lq.drill." + (this.store.id || "guest");
+  },
+  /** Where this set was left within the last two weeks. */
+  halfway() {
+    const saved = wx.getStorageSync(this.key());
+    return saved && saved.id === this.id && saved.kind === this.data.kind && saved.total === this.deck.length &&
+      saved.pos > 0 && saved.pos < saved.total && core.addDays(saved.day, 14) >= progress.today() ? saved : null;
+  },
+  /** Only the place and the counts. The answers themselves are in the study record. */
+  bookmark(pos) {
+    try {
+      if (pos) wx.setStorageSync(this.key(), { id: this.id, kind: this.data.kind, total: this.deck.length, pos, day: progress.today(), tally: this.tally, log: this.log });
+      else wx.removeStorageSync(this.key());
+    } catch (error) {
+      // The set can still be finished in one go.
+    }
+  },
+  resume() {
+    const { pos, tally, log } = this.halfway() || { pos: 0, tally: this.tally, log: [] };
+    this.tally = tally;
+    this.log = log;
+    this.setData({ half: null });
+    this.show(pos);
+  },
+  restart() {
+    this.bookmark(0);
+    this.setData({ half: null });
+    this.show(0);
+  },
+  /** The questions not right in this round, at once. Tomorrow's review stays as it is. */
+  redo() {
+    this.order = this.log.filter(({ ok }) => !ok).map(({ index }) => index);
+    if (!this.order.length) return;
+    this.again = true;
+    this.log = [];
+    this.tally = { shown: 0, firstTry: 0, self: 0, answers: 0, keywordHits: 0, keywordTotal: 0, selfOk: 0, fixed: 0 };
+    this.setData({ done: false });
+    this.show(0);
   },
   onHide() {
     this.hush();
@@ -65,13 +108,17 @@ Page({
   retry() {
     return progress.retry(this.store);
   },
-  show(index) {
+  show(pos) {
+    const index = this.order[pos];
     const card = this.deck[index];
     const { kind } = this.data;
+    // Met before, in a round that was left or on its own: this round is not the first try of all.
+    const met = this.evidence?.items[this.id]?.[core.evidenceSlot(kind, index, card.variant)];
+    if (met && met.first) this.retried = true;
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
     this.revising = false;
-    this.setData({ card, index, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "" });
+    this.setData({ card, index, pos, total: this.order.length, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "" });
     toTop();
     if (card.clip) this.play(card.clip);
   },
@@ -132,7 +179,7 @@ Page({
     this.setData({ result, text, keep: kept.offer(this.entry), unfinished: "", judge: kind === "speak" || Boolean(result.self), fix: Boolean(result.fix), shown: !result.fix });
     // The first try is on record already. A corrected sentence is noted next to it.
     if (this.revising) {
-      if (result.self) return;
+      if (result.self || kind === "speak") return;
       this.tally.fixed += Number(result.ok);
       return this.answered(result.ok, text ? {} : { aids: ["answer"] });
     }
@@ -154,7 +201,7 @@ Page({
   revise() {
     const { result } = this.data;
     if (!result || !this.data.fix) return;
-    if (!this.revising && result.self) {
+    if (!this.revising && (result.self || this.data.kind === "speak")) {
       this.answered(null, { self: false });
       this.recordResult(false);
     }
@@ -196,7 +243,7 @@ Page({
     return this.retry();
   },
   next(event) {
-    const { kind, index, result, total, text, review, card, mark } = this.data;
+    const { kind, index, pos, result, total, text, review, card, mark } = this.data;
     if (!result || this.data.done) return;
     this.hush();
     let ok = result.ok;
@@ -215,22 +262,35 @@ Page({
         this.recordResult(ok);
       }
     }
-    this.log.push({ label: card.label, ...(mark || { text: !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : "你判断意思对" }) });
-    if (!review && index + 1 < total) return this.show(index + 1);
-    if (!review) {
-      if (kind === "dictation") this.save({ type: kind, total, firstTry: tally.firstTry, shown: tally.shown });
-      if (kind === "pattern") this.save({ type: kind, items: total, firstTry: tally.firstTry, self: tally.self });
+    this.log.push({ index, ok: Boolean(ok), label: card.label, ...(mark || { text: !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : "你判断意思对" }) });
+    if (!review && pos + 1 < total) {
+      if (!this.again) this.bookmark(pos + 1);
+      return this.show(pos + 1);
+    }
+    // The first result never changes. It is said next to this round, with the same count as everywhere.
+    const overall = !review && kind !== "speak" ? core.drillResult(this.evidence, this.id, kind, this.deck.length) : null;
+    const later = this.again || this.doneBefore || this.retried;
+    if (!review && !this.again) {
+      this.bookmark(0);
+      const { firstTry, self } = overall ? { firstTry: overall.first, self: overall.self } : tally;
+      if (kind === "dictation") this.save({ type: kind, total, firstTry, shown: tally.shown });
+      if (kind === "pattern") this.save({ type: kind, items: total, firstTry, self });
       if (kind === "speak") this.save({
         type: kind, answers: tally.answers, selfOk: tally.selfOk, keywordHits: tally.keywordHits, keywordTotal: tally.keywordTotal,
       });
     }
+    const right = this.log.filter((item) => item.ok).length;
     const summary = review ? (ok ? (this.revising ? "改对了，明天再独立写一次。" : "这道题练过了。") : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
-      : `第一次就做对 ${tally.firstTry} / ${total}` +
+      : later ? `这次答对 ${right} / ${total}` : `第一次答对 ${tally.firstTry} / ${total}` +
         (tally.self ? `，另有 ${tally.self} 题你判断意思对` : "") +
-        (tally.fixed ? `，修改后做对 ${tally.fixed} 题` : "") +
-        (tally.firstTry + tally.self < total ? "。没有一次做对的题明天再练。" : "。");
-    this.setData({ done: true, card: null, summary, log: this.log });
+        (tally.fixed ? `，修改后做对 ${tally.fixed} 题` : "");
+    const ever = later ? overall : null;
+    const missed = this.log.length - right;
+    this.setData({
+      done: true, card: null, summary, log: this.log, missed: review ? 0 : missed,
+      history: ever ? `第一次答对 ${ever.first} / ${ever.total}${ever.corrected ? `，后来订正 ${ever.corrected} 题` : ""}。${ever.now === ever.total ? "现在每一题都答对过了。" : `还有 ${ever.total - ever.now} 题没答对。`}` : "",
+    });
     toTop();
   },
   report() {

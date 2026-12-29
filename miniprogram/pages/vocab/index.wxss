@@ -14,3 +14,4 @@
 .quiet { color: var(--muted); }
 .figures { display: flex; gap: 28px; margin: 4px 0 8px; }
 .figure { font-size: 40px; line-height: 48px; }
+.less .figure { font-size: 26px; line-height: 34px; }

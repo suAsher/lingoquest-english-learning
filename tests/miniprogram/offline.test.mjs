@@ -576,7 +576,7 @@ test("a sentence that is clearly off is changed first, with the learner's words 
   assert.deepEqual([entry().p2.first.ok, entry().p2.first.self, entry().p2.last.ok], [null, false, true]);
   const report = core.growthReport(remote().progress, progress.today(), "week");
   const item = report.items.find(({ key }) => key === id + ":p2");
-  assert.equal(item.result, "从还要练到答对");
+  assert.equal(item.result, "自己判断还要练，后来核对答对");
   assert.match(item.trail, /第一次还要练.*最近答对（同一天）/);
   assert.equal(report.corrected, 2);
   assert.deepEqual(remote().progress.listen.episodes[id].reviews.map(({ index }) => index), [0, 1, 2], "all three come back tomorrow");

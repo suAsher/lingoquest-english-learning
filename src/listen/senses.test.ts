@@ -63,6 +63,16 @@ describe("meanings in a dialogue line", () => {
     expect(tap("bottles and cans", "cans").meaning?.zh).toContain("罐");
     expect(tap("Fine. But if it rains", "Fine").meaning?.zh).toBe("好吧；行");
   });
+  it("tells IT the department from it the pronoun, also when it is saved", () => {
+    const it = tap("He works in IT", "IT");
+    expect(it.meaning?.zh).toContain("信息技术");
+    expect(it.saved).toBeNull();
+    const at = tokenize(it.line.en).findIndex(({ text }) => text === "IT");
+    const kept = savable(it.line.en, it.meanings, at, find);
+    expect(kept?.as?.term).toBe("IT");
+    expect(kept?.word.rank).not.toBe(find("it")?.rank);
+    expect(tap("Touch it here", "it").meaning?.zh ?? "它").toContain("它");
+  });
   it("never shows a denied word as if it were said", () => {
     const denied = lines.flatMap((line) => {
       const meanings = lineMeanings(line.id, line.en, line.glossary);
