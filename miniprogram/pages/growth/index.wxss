@@ -1,12 +1,8 @@
-/* 三张打了孔的票：同一比例，底对齐，像三根柱子 */
-.racks { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 0; }
-.rack { flex: 1; }
-.holes { display: flex; flex-wrap: wrap; padding: 10px 8px; margin-bottom: 8px; background: var(--ticket); border-radius: var(--r-inner); }
-.holes.none { height: 14px; background: var(--under-3); }
-.holes view, .days view { display: flex; align-items: center; justify-content: center; width: 33.33%; height: 30px; }
-.holes image { width: 25px; height: 25px; }
-.dot::after, .days view::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--edge); }
-.rack .h2 { margin: 0; }
+/* 每项一张票，一道题一个记号 */
+.holes { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; margin: 8px 0 6px; background: var(--ticket); border-radius: var(--r-inner); }
+.holes image { width: 24px; height: 24px; }
+.days view { display: flex; align-items: center; justify-content: center; height: 30px; }
+.days view::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--edge); }
 
 .turn { position: relative; padding: 12px 0; }
 .turn::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line); transform: scaleY(.5); }

@@ -3,13 +3,16 @@
   <include src="../../lib/pending.wxml"/>
   <block wx:if="{{!loading && !error && state === 'ready'}}">
     <view class="h1">{{seconds}} 秒，能答对几个？</view>
-    <view>只出你学过的词。今天到期的词排在前面，第一次作答算复习。</view>
+    <view>只出你学过的词，时间到就结束。</view>
     <block wx:if="{{need}}">
       <view class="notice">再学 {{need}} 个词就能玩了。</view>
       <view class="dock glass"><button class="btn" bindtap="learn">去学几个词</button></view>
     </block>
     <block wx:else>
-      <view class="note">这一局共 {{total}} 题{{due ? '，其中 ' + due + ' 个是今天到期的词' : '，都是巩固，不改变复习安排'}}。{{total < 25 ? '题目做完就结束，不用等到 ' + seconds + ' 秒。' : ''}}</view>
+      <view class="card rows rules">
+        <view class="line"><view class="info">这一局</view><text class="count">{{total}} 题</text></view>
+        <view class="line"><view class="info"><view>{{due ? '算进复习' : '不影响复习'}}</view><view class="muted">{{due ? '其中 ' + due + ' 个词今天到期，第一次作答就是今天的复习，会决定下次什么时候再练。其余是巩固。' : '今天没有到期的词，都是巩固。答对答错都不改变下次复习的时间。'}}</view></view></view>
+      </view>
       <view wx:if="{{best}}" class="note">最好成绩：答对 {{best.right}} 个，连对 {{best.run}} 个</view>
       <view class="dock glass"><button class="btn" bindtap="start">开始</button></view>
       <button class="btn secondary top" bindtap="toggleQuiet">{{quiet ? '现在是安静模式，不出听音题' : '不方便听？切换到安静模式'}}</button>

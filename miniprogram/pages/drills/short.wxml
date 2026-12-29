@@ -14,7 +14,7 @@
 
   <block wx:if="{{step === 2}}">
     <view class="card">
-      <view class="eyebrow">第 2 步，共 2 步，写一句话</view>
+      <view class="eyebrow">{{redone ? '同一句，再写一次' : '第 2 步，共 2 步，写一句话'}}</view>
       <view class="h2">{{prompt}}</view>
       <block wx:if="{{!result}}">
         <view class="muted part">用这个句型说：</view>
@@ -31,7 +31,7 @@
           <view class="eyebrow">参考说法</view>
           <view class="en">{{reference}}</view>
           <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
-          <button wx:elif="{{keep}}" class="link" bindtap="keepAnswer">保留这次回答</button>
+          <button wx:elif="{{keep}}" class="small-btn keep" bindtap="keepAnswer">保留这次回答</button>
         </view>
       </block>
     </view>
@@ -57,13 +57,18 @@
 
   <block wx:if="{{step === 3}}">
     <view class="ticket">
-      <view class="h1">短练已完成</view>
-      <view>{{first}}，又写了一句话。</view>
+      <view class="h1">{{later ? '这句还要再练' : '短练已完成'}}</view>
+      <view wx:if="{{later}}">「{{prompt}}」已放进待练，{{later}}会出现在「今天」的到期内容里。想现在就练，也可以马上再写一次。</view>
+      <view wx:else>{{redone ? '同一句又写了一次，这次写出来了。' : first + '，又写了一句话。'}}</view>
       <view class="note">今日三项仍按实际完成算，现在是 {{finished}} / 3。</view>
     </view>
-    <button class="btn" bindtap="back">回到今天</button>
-    <button class="btn ghost" bindtap="more">再来一组</button>
+    <block wx:if="{{later}}">
+      <button class="btn" bindtap="redo">马上再写一次</button>
+      <button class="btn secondary" bindtap="back">{{later}}再练，回到今天</button>
+    </block>
+    <button wx:else class="btn" bindtap="back">回到今天</button>
+    <button class="btn ghost" bindtap="more">换一组新的</button>
   </block>
 
-  <view wx:if="{{step === 1 || step === 2}}" class="footer">不用出声，也不用听。随时可以离开，今天回来会接着做。</view>
+  <view wx:if="{{step === 1 || step === 2}}" class="footer">不用出声，也不用听。随时可以离开，今天回来会接着做，写了一半的句子也在（只存在这台手机，提交后清除）。</view>
 </view>

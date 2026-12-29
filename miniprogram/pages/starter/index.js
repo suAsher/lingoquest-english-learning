@@ -18,6 +18,20 @@ const markOf = (kind) => {
   return icon ? { icon, label, note } : null;
 };
 
+/** Every step begins at its heading. */
+const toTop = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+
+/** What the sentence chosen a moment ago decided, and where to change it. */
+function startNote(id) {
+  const level = core.findLevel(id);
+  if (!level) return null;
+  const story = core.listenCatalog.find((item) => item.id === level.story);
+  return {
+    title: level.en ? "起点定好了" : "从最基础的开始",
+    text: `${level.en ? `能看懂「${level.en}」，` : ""}新词从第 ${level.from} 个常用词学起，听力从《${story.titleZh}》开始${level.slow ? "，先放慢速" : ""}。`,
+  };
+}
+
 Page({
   ...study,
   data: {
@@ -31,10 +45,11 @@ Page({
     heard: false,
     mark: null,
   },
-  async onLoad({ id } = {}) {
+  async onLoad({ id, level } = {}) {
     try {
       await this.initStudy();
       this.select(id);
+      this.setData({ level: startNote(level) });
     } catch (error) {
       this.setData({ error: error.message });
     }
@@ -118,6 +133,7 @@ Page({
     this.record.starter = core.applyStarterEvent(this.record.starter, event);
     this.saveStudy([{ t: "starter", event }]);
     this.select(event.id);
+    toTop();
   },
   choose(e) {
     const item = this.data.item;
@@ -126,7 +142,7 @@ Page({
     const right = choice === item.answer;
     if (this.data.again)
       // `item.choice` is still the first answer here.
-      return this.setData({ item: { ...item, phase: "answer", choice }, visible: false, mark: markOf(right && item.choice !== item.answer && "redo") });
+      return toTop(), this.setData({ item: { ...item, phase: "answer", choice }, visible: false, mark: markOf(right && item.choice !== item.answer && "redo") });
     haptic[right ? "done" : "tap"]();
     const tried = this.tried();
     // Only a line that was heard, and not read, counts as understood alone.
@@ -185,7 +201,7 @@ Page({
     }
     this.before = before;
     this.setData({ again: true, compare: null, item: { ...item, phase: item.due ? "listen" : "recall" }, answer: "", reveal: false, check: "", visible: false, keep: "", heard: false, mark: null });
-    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    toTop();
   },
   finish() {
     const { id, phase } = this.data.item;
@@ -196,6 +212,7 @@ Page({
       if (now) this.mine = { ...this.mine, [id]: now };
       const compare = { before: this.before, now };
       this.select(id);
+      toTop();
       return this.setData({ compare });
     }
     if (this.drafts) this.drafts.delete(id);

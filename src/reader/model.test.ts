@@ -228,12 +228,12 @@ describe("reader state", () => {
   it("continues the most recent unfinished passage", () => {
     let state = applyReaderEvent(
       undefined,
-      { type: "open", id },
+      { type: "step", id, step: "read" },
       "2026-11-28T01:00:00.000Z",
     );
     state = applyReaderEvent(
       state,
-      { type: "open", id: "new-phone" },
+      { type: "step", id: "new-phone", step: "read" },
       "2026-11-28T02:00:00.000Z",
     );
     expect(currentPassageId(state)).toBe("new-phone");

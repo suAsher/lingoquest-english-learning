@@ -36,7 +36,7 @@ const result = await build({
       'export { buildSession, moreWords, swapKnown, startFrom, DAILY_WORDS, introduce, markKnown, answer, distractors, needsContext, shuffled, createVocabState, bandStats, vocabBands, wordAudioUrl, exampleAudioUrl, dueRanks, MAX_BOOK, WORD_STAGES, wordStage, toggleBook, isSavedAs, saveToBook, removeFromBook, savedMeanings, savedCount, addDays, sessionQueue, requeueMiss, reviewPreview, sessionTally, scoreAnswer } from "./src/vocab/engine.ts";',
       'export { samplePlacement,scorePlacement,placementListening,placementSentences,sentenceTokens,loadDraftAnswers,draftAnswered,placementTotal,placementTextTotal,placementTextAnswered,placementLabel,readingOnly,switchToText,placementDraftKey } from "./src/vocab/placement-model.ts";',
       'export { recordPlacement } from "./src/vocab/state.ts";',
-      'export { studyToday } from "./src/study/today.ts";',
+      'export { studyToday, doneToday } from "./src/study/today.ts";',
       'export { challengeTasks, CHALLENGE_GOAL, CHALLENGE_HINT, CHALLENGE_HINT_NOTICE, applyChallenge, answerChallenge, nextChallenge, offerChallenge, challengeRecords, challengePair, tryText, alone, weekStart, challengeNote, challengeKept } from "./src/study/challenge.ts";',
       'export { INVITE_CONDITIONS, checkInvite, dayZh } from "./src/study/invite-check.ts";',
       'export { ROUTE_TITLE, routeSteps, routeParts, applyRoute, answerFinal, sentencesShort, routeReport, nextRouteStep, routeNote, routeKept } from "./src/study/route.ts";',
@@ -58,7 +58,7 @@ const result = await build({
       'export { addPracticeDay, applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { compareScript } from "./src/scripts/compare.ts";',
       'export { parseScriptDocument, splitScript, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, emptyStudy } from "./src/scripts/model.ts";',
-      'export { applyReaderEvent, readerToday, wrongQuestions, nextPassage } from "./src/reader/state.ts";',
+      'export { applyReaderEvent, readerToday, wrongQuestions, begun } from "./src/reader/state.ts";',
       'export { findPassage, readerPassages, passageWords, isSchoolText } from "./src/reader/content.ts";',
       // The manifest lists each sentence and glossary term once, in this order. Repeating the
       // texts here would cost tens of kilobytes; a test compares the result with the manifest.

@@ -4,7 +4,7 @@
  * 场景文件：export default async ({ go, tab, tap, find, data, set, shot, sleep, store, login, mini, server }) => { … }
  *   store("rich" | "new")   写入示例学习记录（新用户用 "new"），之后再打开页面
  *   go("/pages/x/index?…")、tab("today") 打开页面；tap("button", "文字")；shot("名字")
- * SIZE=375x667 换机型（375x667 375x812 390x844 393x852 430x932）。
+ * SIZE=375x667 换机型，只能用开发者工具内置的尺寸（375x667 是电脑小窗口，327x327 最小，361x804 是窄安卓）。会改掉开发者工具默认机型，用完再跑一次 430x932。
  * 同一时间只能一个人用，工具自己排队（最多等 15 分钟）。
  */
 import { createHash } from "node:crypto";
@@ -34,13 +34,15 @@ async function size(folder) {
     const at = (key) => resolve(base, id, "WeappLocalData", `localstorage_${createHash("md5").update(key).digest("hex")}.json`);
     if (!existsSync(at("reduxPersist:toolbar"))) continue;
     const bar = JSON.parse(readFileSync(at("reduxPersist:toolbar"), "utf8")), list = bar.device.list;
-    let i = list.findIndex(({ info }) => info?.screenWidth === w && info.screenHeight === h);
-    if (i < 0) { const old = list[0]; const name = `SE ${w}x${h}`; list.push({ ...old, name, info: { ...old.info, title: name, model: name, dpr: 2, screenWidth: w, screenHeight: h, statusbarHeight: 20, tabbarHeight: 48, singlePageFootHeight: 48, hasNotch: false, hasIsland: false, safeAreaInsetBottom: 0, safeAreaInsetBottomLandscape: 0 } }); i = list.length - 1; }
+    const i = list.findIndex(({ info }) => info?.screenWidth === w && info.screenHeight === h);
+    if (i < 0) throw new Error(`开发者工具没有 ${w}x${h} 这种机型，可选：` + [...new Set(list.map(({ info }) => `${info.screenWidth}x${info.screenHeight}`))].join(" "));
     bar.device.current = i; bar.deviceInfo = list[i].info;
     writeFileSync(at(`toolbar_${folder}`), JSON.stringify(bar));
   }
 }
 let s;
+// 被中断时也要关掉模拟器窗口、让出锁，否则下一次会连到旧窗口。
+for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, async () => { try { await s?.close(); } finally { rmSync(lock, { recursive: true, force: true }); process.exit(1); } });
 try {
   s = await start({ prepare: size });
   const { mini, prefix, server, problems } = s;

@@ -2,6 +2,7 @@
   <include src="../../lib/pending.wxml"/>
   <block wx:if="{{item}}">
     <block wx:if="{{item.phase === 'listen'}}">
+      <view wx:if="{{level}}" class="notice level"><view class="headline">{{level.title}}</view><view>{{level.text}}</view><view class="note">觉得太难或太简单，随时到「词汇」的设置里重新定起点。下面先热身两分钟。</view></view>
       <view class="ticket">
         <view class="eyebrow">{{again ? '再练一次' : '第 1 步，共 3 步'}}</view>
         <view class="h1">先听一句。</view>

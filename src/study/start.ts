@@ -5,7 +5,8 @@
 import { episodeId } from "../listen/catalog";
 import { nextEpisodeId } from "../listen/state";
 import type { ListenState } from "../listen/types";
-import { isSchoolText, readerPassages } from "../reader/content";
+import { isSchoolText, passageWords, readerPassages } from "../reader/content";
+import { begun } from "../reader/state";
 import type { ReaderState } from "../reader/types";
 
 export interface StartLevel {
@@ -71,12 +72,45 @@ export const startEpisode = (
     ? episodeId(level.story, 1)
     : nextEpisodeId(listen);
 
-/** The next unread text. Longer ones come first once the first thousand words are behind. */
+/**
+ * The next unread text, the same one wherever it is offered. It stays close to what was read
+ * last: a little longer after everything was understood, about as long after a mistake. Before
+ * anything is read, longer texts come first once the first thousand words are behind.
+ */
 export function nextText(
   reader: ReaderState | undefined,
   startRank = 1,
+  /** The text on the screen, which is not its own successor. */
+  open = "",
 ): string | null {
-  const unread = readerPassages.filter(({ id }) => !reader?.passages[id]);
+  const unread = readerPassages.filter(
+    ({ id }) => id !== open && !begun(reader?.passages[id]),
+  );
+  const [latest] = Object.entries(reader?.passages ?? {})
+    .filter(([, entry]) => entry.questions)
+    .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
+  const at = readerPassages.findIndex(({ id }) => id === (open || latest?.[0]));
+  if (at >= 0) {
+    const before = readerPassages[at];
+    const length = passageWords(before);
+    const entry = reader?.passages[before.id];
+    const result = entry?.firstQuestions ?? entry?.questions;
+    const missed = Boolean(result && result.correct < result.answered);
+    const near = unread.filter((passage) => {
+      const words = passageWords(passage);
+      return words >= length * 0.7 && words <= length * (missed ? 1.2 : 1.6);
+    });
+    const gap = (passage: (typeof unread)[number]) =>
+      Math.abs(passageWords(passage) - length);
+    return (
+      (
+        near.find(({ stage }) => stage === before.stage) ??
+        near.find((passage) => readerPassages.indexOf(passage) > at) ??
+        near[0] ??
+        [...unread].sort((a, b) => gap(a) - gap(b))[0]
+      )?.id ?? null
+    );
+  }
   const long = unread.filter(({ id }) => isSchoolText(id));
   const short = unread.filter(({ id }) => !isSchoolText(id));
   return (

@@ -436,7 +436,11 @@ test("the three-minute set goes on where it stopped and changes none of the thre
   const second = await openShort(page);
   assert.equal(second.data.step, 2, "the first step is not asked again");
   second.input(typed("zebra crossing"));
-  assert.ok(!JSON.stringify([...storage]).includes("zebra"));
+  // The unfinished words stay on this phone and never enter the record.
+  assert.ok(!JSON.stringify(saved()).includes("zebra"));
+  const back = await openShort(page);
+  assert.deepEqual([back.data.step, back.data.text, back.data.ready], [2, "zebra crossing", true]);
+  back.onUnload();
   second.input(typed("Let me show you the"));
   second.submit();
   assert.equal(second.data.result, null, "half a sentence stays open");
@@ -446,6 +450,8 @@ test("the three-minute set goes on where it stopped and changes none of the thre
   assert.equal(second.data.result.ok, true);
   second.finish(event({}));
   assert.equal(second.data.step, 3);
+  assert.equal(second.data.later, "");
+  assert.ok(!JSON.stringify([...storage]).includes("zebra"), "handed in, so the draft is gone");
   assert.equal(second.data.finished, 0);
   const record = saved();
   assert.equal(record.evidence.items["work-1"].p1.first.ok, true);

@@ -6,6 +6,9 @@
 .tools { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .keyword { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .next, .use { margin: 12px 4px 0; }
+/* 喇叭有自己的位置，不跟着句子换行 */
+.use { position: relative; padding-right: 34px; }
+.use .ear { position: absolute; right: 0; top: 4px; width: 22px; height: 22px; margin: 0; }
 .report { margin: 0 4px; }
 .meaning { margin: 12px 4px 0; font-size: 20px; line-height: 27px; font-weight: 600; }
 .quiet { color: var(--muted); }

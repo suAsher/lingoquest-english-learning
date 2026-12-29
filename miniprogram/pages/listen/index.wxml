@@ -14,6 +14,7 @@
       <view class="h1">{{resume.title}}</view>
       <view class="print en">{{resume.en}}</view>
       <view class="rip" aria-hidden="true"><view wx:for="{{resume.pins}}" wx:key="index" class="pin {{item}}"></view></view>
+      <view class="muted sofar">{{resume.progress}}</view>
       <view class="btn">{{resume.action}}</view>
     </view>
     <template wx:if="{{reviews.length}}" is="few" data="{{title: '今天待练 ' + reviews.length + ' 项', list: reviews, all: allReviews, tap: 'review', toggle: 'toggleReviews', go: '再练'}}"/>

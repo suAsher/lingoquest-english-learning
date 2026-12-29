@@ -18,7 +18,9 @@ function sentenceBoard(sentence, seed, built = []) {
 /** The largest size in px at which a word stays on one line. Widths are measured from the heavy system font. */
 function fit(word) {
   const width = wx.getWindowInfo ? wx.getWindowInfo().windowWidth : 375;
-  return Math.min(56, Math.floor((width - 70) / (0.5 * word.length + 1.4)));
+  // 32 outside the ticket, 36 inside it, and 16 to spare: other systems draw wider letters.
+  const ems = [...word].reduce((sum, letter) => sum + (/[mwMW]/.test(letter) ? 0.95 : /[iljtfrI.,' -]/.test(letter) ? 0.4 : 0.66), 0);
+  return Math.max(22, Math.min(56, Math.floor((width - 84) / Math.max(1, ems))));
 }
 
 /** Four short answers sit two by two. Anything longer gets a line of its own. */

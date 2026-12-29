@@ -2,17 +2,15 @@ const { listenAction, listenCard, pinsOf, nextListenId, reviewUrl } = require(".
 const api = require("../../lib/api");
 const progress = require("../../lib/progress");
 const core = require("../../lib/core");
-const content = require("../../lib/content");
+const { leadPhoto } = require("../../lib/cast");
 const haptic = require("../../lib/haptic");
 const { stand } = require("../../lib/bar");
 
-// The face of each series. A list stays complete without them.
-const LEADS = { work: "lin", city: "wei", trip: "mei", campus: "chen", school: "jia", friends: "yan", health: "mei", community: "hao", career: "chenyu", ideas: "zoe" };
 const LEVELS = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读", school: "校园中长文" };
 
 /** The same words as in the list of the reading page. */
 function readingStatus(id, entry) {
-  if (!entry) return "";
+  if (!core.begun(entry)) return ""; // its word list alone is not reading
   const wrong = core.wrongQuestions(id, entry).length;
   if (wrong) return wrong + " 题待练";
   if (entry.pendingAloud) return "待补朗读";
@@ -27,6 +25,12 @@ function textGroups(entries = {}) {
     });
   return groups;
 }
+
+/** The pinholes on the ticket are the sentences of this one episode, and that is said below them. */
+const progressOf = (card) => ({
+  pins: pinsOf(card),
+  progress: card.line > 0 ? `听到第 ${card.line + 1} 句，共 ${card.lines} 句` : card.started ? `${card.lines} 句都听过了，接着做就好` : `这一集共 ${card.lines} 句`,
+});
 
 Page({
   // Ten series is a long list: each is folded except the one with your next episode.
@@ -73,7 +77,7 @@ Page({
       titleZh: story.titleZh,
       titleEn: story.titleEn,
       introZh: story.introZh,
-      photo: content.mediaUrl(`/media/cast/${story.id}-${LEADS[story.id]}.svg`),
+      photo: leadPhoto(story.id),
       done: core.doneCount(listen, story.id),
       total: story.episodes.length,
       episodes: story.episodes.map((episode) => {
@@ -83,8 +87,8 @@ Page({
         if (entry.favorite) favorites.push({ id, title: episode.titleZh, source: names[id] });
         const level = episode.level === "L1" ? "慢速" : episode.level === "L3" ? "自然" : "正常";
         if (id === next) resume = {
-          title: episode.titleZh, en: episode.titleEn, source: names[id], level,
-          action: listenAction(this.store.id, id, entry), pins: pinsOf(listenCard(this.store.id, listen, id)),
+          title: episode.titleZh, en: episode.titleEn, source: `${story.titleZh} · 第 ${episode.n} 集，共 ${story.episodes.length} 集`, level,
+          action: listenAction(this.store.id, id, entry), ...progressOf(listenCard(this.store.id, listen, id)),
         };
         return {
           id,

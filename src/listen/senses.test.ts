@@ -56,6 +56,24 @@ describe("meanings in a dialogue line", () => {
     );
     expect(tap("cutting corners", "corners").meaning?.term).toBe("cut corners");
   });
+  it("gives the sense of the line, not the first one of the word list", () => {
+    expect(tap("You must be Lin", "must").meaning?.zh).toBe("一定；想必");
+    expect(tap("Then you must rest", "must").meaning).toBeUndefined();
+    expect(tap("ones you must take", "must").meaning).toBeUndefined();
+    expect(tap("bottles and cans", "cans").meaning?.zh).toContain("罐");
+    expect(tap("Fine. But if it rains", "Fine").meaning?.zh).toBe("好吧；行");
+  });
+  it("never shows a denied word as if it were said", () => {
+    const denied = lines.flatMap((line) => {
+      const meanings = lineMeanings(line.id, line.en, line.glossary);
+      return tokenize(line.en).flatMap((token, at) =>
+        /n['’]t$/i.test(token.text) && !meanings.get(at)
+          ? [`${line.id}: ${token.text}`]
+          : [],
+      );
+    });
+    expect(denied).toEqual([]);
+  });
   it("tells apart uses of the same word", () => {
     expect(tap("I left it at your", "left").meaning?.zh).toBe("留下；落下");
     expect(tap("I have two left", "left").meaning?.zh).toBe("剩下的");

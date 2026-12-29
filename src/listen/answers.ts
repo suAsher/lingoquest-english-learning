@@ -232,6 +232,70 @@ const capital = (word: string) =>
     ? word[0].toUpperCase() + word.slice(1)
     : word;
 
+/** Words that turn a sentence round. Only clear pairs: anything arguable stays with the learner. */
+const OPPOSITES = [
+  "hot warm|cold cool",
+  "big large huge|small little tiny",
+  "long tall|short",
+  "high|low",
+  "early earlier|late later",
+  "fast quick quickly|slow slowly",
+  "easy|hard difficult",
+  "good great nice|bad terrible awful",
+  "better|worse",
+  "best|worst",
+  "right correct|wrong",
+  "left|right",
+  "open|closed shut",
+  "always|never",
+  "more|less fewer",
+  "many|few",
+  "new|old",
+  "young|old",
+  "happy glad|sad unhappy upset",
+  "full|empty",
+  "cheap cheaper|expensive",
+  "buy|sell",
+  "start begin|finish stop end",
+  "love like|hate dislike",
+  "same|different",
+  "inside|outside",
+  "upstairs|downstairs",
+  "near|far",
+  "safe|dangerous",
+  "strong|weak",
+  "heavy|light",
+  "clean|dirty",
+  "noisy loud|quiet",
+  "busy|free",
+  "remember|forget",
+  "win|lose",
+  "before|after",
+  "with|without",
+  "arrive|leave",
+].map((pair) => pair.split("|").map((side) => side.split(" ")));
+
+/** A word of the reference and the opposite one written in its place. */
+function opposite(
+  expected: string[],
+  given: string[],
+): [string, string] | null {
+  const only = (side: string[], here: string[], there: string[]) =>
+    side.find((word) => here.includes(word) && !there.includes(word));
+  for (const [one, other] of OPPOSITES)
+    for (const [from, to] of [
+      [one, other],
+      [other, one],
+    ]) {
+      const wanted = only(from, expected, given);
+      const written = only(to, given, expected);
+      // A synonym of the wanted word in the answer means nothing was turned round.
+      if (wanted && written && !from.some((word) => given.includes(word)))
+        return [wanted, written];
+    }
+  return null;
+}
+
 const GROUP_CAUSES = ["time", "time", "time", "time", "number"] as const;
 
 export interface PatternCheck {
@@ -324,6 +388,13 @@ export function checkPattern(
       `数量变了。参考是再要 ${digit(wantedMore)} 个，你写的是再要 ${digit(writtenMore)} 个。`,
       "number",
     );
+  const turned = opposite(expected, given);
+  if (turned && kind === "translate")
+    return {
+      outcome: "self",
+      message: `参考里是 ${turned[0]}，你写的是 ${turned[1]}，意思可能反了。`,
+      doubt: true,
+    };
   const who = whoActs(reference, answer);
   if (kind === "situation")
     return {

@@ -7,6 +7,7 @@ const core = require("../../lib/core");
 const { report } = require("../../lib/report");
 const { speakers } = require("../../lib/cast");
 const haptic = require("../../lib/haptic");
+const room = require("../../lib/room");
 
 const confirmation = { skip: "已跳过本集", reviewed: "复习完成", review: "明天再练" };
 const wordsIn = (line) => line.split(/([A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z0-9\u00C0-\u024F]+)*)/).map((text, i) => ({
@@ -33,6 +34,7 @@ Page({
     storyTitle: "", review: null, favorite: false, completed: false, report: null, action: "",
   },
   async onLoad(query) {
+    room.watch(this);
     this.id = query.id;
     try {
       this.store = progress.open();
@@ -215,7 +217,10 @@ Page({
     return this.data.questions.flatMap(({ prompt, line }, i) => {
       const { first, last } = slots["b" + i] || {};
       if (!first) return [];
-      return [{ ...markOf(first), prompt, later: !first.ok && Boolean(last && last.ok), en: line >= 0 ? this.data.lines[line].en : "" }];
+      const mark = markOf(first);
+      const later = !first.ok && Boolean(last && last.ok);
+      // Put right in the end: that is what the mark shows. The first result is still said.
+      return [{ ...mark, ...(later ? { seal: "redo", word: `后来答对（第一次${mark.word}）` } : {}), prompt, later, en: line >= 0 ? this.data.lines[line].en : "" }];
     });
   },
   /** Only said when help was involved, so that 2/2 is not taken for two answers by ear. */
@@ -505,6 +510,8 @@ Page({
       const definition = phrase ? phrase.zh : word && !loose ? word.zh : "词表未收录，可以对照整句中文理解。";
       this.setData({ selection: { ...selection, definition, word, loose, single, singleText: single ? (single.as ? single.as.term : single.word.word) : "", as: target && target.as, name: !target,
         wordZh: phrase && word && !loose && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "",
+        // The sense of this line first, the usual one after it.
+        usual: phrase && word && !loose && phrase.term.toLowerCase() === word.word.toLowerCase() && phrase.zh !== word.zh ? word.zh : "",
         // Without a note for this line the card shows the usual meaning, so the sentence goes with it.
         common: !phrase, zh: this.data.lines[line].zh, ...this.stars(word, target && target.as, loose, single) } });
     } catch (error) {

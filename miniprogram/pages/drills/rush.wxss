@@ -1,3 +1,4 @@
 @import "../vocab/word.wxss";
 .row { min-height: 44px; }
 .clock { font-size: 28px; line-height: 36px; }
+.rules { margin-top: 14px; }

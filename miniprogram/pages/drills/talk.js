@@ -3,12 +3,22 @@ const progress = require("../../lib/progress");
 const { report } = require("../../lib/report");
 const haptic = require("../../lib/haptic");
 const { sentenceBoard } = require("../vocab/board");
+const room = require("../../lib/room");
 const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio } = require("./talk-content");
 
 const KEY = "lq.talk.";
 const TYPE = "lq.talk.type";
 const HOW = { alone: "独立拼对", typed: "自己写对", judged: "自己判断说清楚了", fixed: "修改后说对", shown: "看了示范" };
 const ICON = { alone: "own", typed: "own", fixed: "redo", shown: "help" };
+
+/** The learner's own order of the tiles, written as a sentence. The recording may say it another way. */
+function written(built, line) {
+  const words = built.map(({ text, id }, at) => {
+    const name = /^I\b/.test(text) || (id > 0 && /^[A-Z]/.test(text));
+    return at === 0 ? text[0].toUpperCase() + text.slice(1) : id === 0 && !name ? text[0].toLowerCase() + text.slice(1) : text;
+  });
+  return words.join(" ") + (/[.?!]$/.exec(line) || ["."])[0];
+}
 
 /**
  * The learner's turn in a written dialogue: choose what to say, build the sentence, and hear the
@@ -17,12 +27,14 @@ const ICON = { alone: "own", typed: "own", fixed: "redo", shown: "help" };
 Page({
   data: { scenes: [], scene: null, turn: null, choice: null, board: null, right: false, wrong: false, shown: false, rounds: 0, alone: 0, log: [], over: false, results: null, waiting: 0, drill: null, typing: false, twist: "", text: "", doubt: false, keys: 0 },
   onLoad({ id } = {}) {
+    room.watch(this);
     this.store = progress.open();
     this.setData({ typing: wx.getStorageSync(TYPE) === true });
     this.list();
     if (id) this.enter(id);
   },
   onUnload() {
+    this.unloaded = true;
     audio.stop();
   },
   onHide() {
@@ -69,6 +81,7 @@ Page({
     this.fallback = saved ? saved.times : 0;
     this.after = null;
     this.setData({ scene, rounds: 0, alone: 0, log: [], over: false, results: null, drill: null });
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     const { nodeId, slots } = talkStart(id, this.variant);
     this.turn(nodeId, slots);
   },
@@ -165,12 +178,15 @@ Page({
       this.missed = true;
       return this.setData({ wrong: true, message: check.message });
     }
+    // Another natural order is kept as it was built.
+    this.own = check.message ? written(board.built, this.line) : "";
     this.setData({ message: check.message });
     this.accept();
   },
   /** Seeing the sentence is fine. It just does not count as built alone. */
   show() {
     this.missed = true;
+    this.own = "";
     this.setData({ shown: true, message: "" });
     this.accept();
   },
@@ -182,8 +198,9 @@ Page({
     const later = ICON[how] === "own" && (drill || [...this.again(), ...this.said.filter((item) => ICON[item.how] !== "own")].some((item) => item.line === this.line));
     const icon = later ? "redo" : ICON[how] || "";
     const tag = later ? "这次" + HOW[how] : HOW[how];
-    this.said.push({ line: this.line, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", how, icon, tag });
-    const own = this.typed ? this.data.text.trim() : this.line;
+    const own = this.typed ? this.data.text.trim() : this.own || this.line;
+    this.own = "";
+    this.said.push({ line: this.line, mine: own === this.line ? "" : own, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", how, icon, tag });
     this.setData({
       right: true, wrong: false, keys: 0, rounds: rounds + 1, doubt: false, alone: alone + Number(!this.missed && this.typed !== "judged"),
       log: [...log, { id: log.length, me: true, text: own, icon, tag }],
@@ -266,6 +283,10 @@ Page({
   /** The latest line stays in sight, above the bar and above the keyboard. */
   follow() {
     wx.pageScrollTo({ scrollTop: 99999, duration: 300 });
+  },
+  /** The bar changed its height. */
+  settled() {
+    if (this.data.scene && !this.data.over) this.follow();
   },
   keyboard(event) {
     this.setData({ keys: event.detail.height });

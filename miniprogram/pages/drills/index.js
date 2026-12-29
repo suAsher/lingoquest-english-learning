@@ -13,6 +13,8 @@ const { report } = require("../../lib/report");
 
 const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
 
+const toTop = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+
 Page({
   data: { loading: true, error: "", card: null, done: false, review: false },
   async onLoad({ id, kind, index, practice, variant }) {
@@ -70,6 +72,7 @@ Page({
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
     this.revising = false;
     this.setData({ card, index, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "" });
+    toTop();
     if (card.clip) this.play(card.clip);
   },
   play(clip) {
@@ -228,6 +231,7 @@ Page({
         (tally.fixed ? `，修改后做对 ${tally.fixed} 题` : "") +
         (tally.firstTry + tally.self < total ? "。没有一次做对的题明天再练。" : "。");
     this.setData({ done: true, card: null, summary, log: this.log });
+    toTop();
   },
   report() {
     const { title, index, card } = this.data;

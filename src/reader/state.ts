@@ -7,7 +7,6 @@ import { findPassage, isPassageId, readerPassages } from "./content";
 import {
   READER_STEPS,
   type ReaderCheckRecord,
-  type ReaderPassage,
   type ReaderPassageProgress,
   type ReaderState,
   type ReaderStep,
@@ -241,12 +240,22 @@ export function applyReaderEvent(
   });
 }
 
+/** Looking at the word list of a text is not reading it. */
+export const begun = (entry: ReaderPassageProgress | undefined): boolean =>
+  Boolean(
+    entry &&
+    (entry.step !== "preview" ||
+      entry.questions ||
+      entry.checks.length ||
+      entry.quietDays?.length),
+  );
+
 /** Where to continue: the most recently touched unfinished passage. */
 export function currentPassageId(
   state: ReaderState | undefined,
 ): string | null {
   const entries = Object.entries(state?.passages ?? {})
-    .filter(([, entry]) => entry.step !== "summary")
+    .filter(([, entry]) => entry.step !== "summary" && begun(entry))
     .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
   return entries[0]?.[0] ?? null;
 }
@@ -254,22 +263,6 @@ export function currentPassageId(
 export function aloudDays(entry: ReaderPassageProgress): string[] {
   return (
     entry.readDays ?? entry.checks.map((check) => localDate(new Date(check.at)))
-  );
-}
-
-/** The next unread text: the same level first, then harder ones, then what was skipped. */
-export function nextPassage(state: ReaderState | undefined, id: string) {
-  const at = readerPassages.findIndex((passage) => passage.id === id);
-  const unread = (passage: ReaderPassage) =>
-    passage.id !== id && !state?.passages[passage.id];
-  const level = readerPassages.filter(
-    (passage) => passage.stage === readerPassages[at]?.stage,
-  );
-  return (
-    level.find(unread) ??
-    readerPassages.slice(at + 1).find(unread) ??
-    readerPassages.slice(0, at).reverse().find(unread) ??
-    null
   );
 }
 
@@ -313,7 +306,7 @@ export function readerToday(state: ReaderState | undefined, day: string) {
   const current = currentPassageId(state);
   const passage =
     findPassage(current ?? pending ?? "") ??
-    readerPassages.find((p) => !state?.passages[p.id]) ??
+    readerPassages.find((p) => !begun(state?.passages[p.id])) ??
     readerPassages[0];
   return {
     done: aloud || quiet,

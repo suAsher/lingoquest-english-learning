@@ -26,7 +26,15 @@
 .stack .u1 { z-index: 3; background: var(--under-2); }
 .stack .u2 { z-index: 2; background: var(--under-3); }
 .stack .u3 { z-index: 1; background: var(--surface); }
-.stack .over { color: var(--muted); }
+/* 做完的：白底加勾，和还没做的粉票分开 */
+.stack .over { background: var(--surface); }
+.did { background: var(--ink); color: var(--on-table); }
+.upnext { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.complete { margin-bottom: 16px; }
+.told { display: flex; align-items: center; gap: 14px; }
+.told .seal { width: 60px; height: 60px; }
+.gain { padding: 5px 0; font-weight: 600; }
+.have { justify-content: center; gap: 6px; }
 .loose .task { margin-top: 0; padding-top: 12px; min-height: 66px; margin-bottom: 8px; border-radius: 22px; }
 .title { font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .task .go { font-size: 15px; color: var(--table); }

@@ -287,6 +287,7 @@ Page({
       return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder };
     }));
     this.setData({ bookRows, fromMe: this.from === "me" });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     this.bar();
     this.settle();
   },
@@ -387,6 +388,22 @@ Page({
       this.vocab = core.answer(this.vocab, current.rank, right, day);
     }
     if (current.kind !== "sound" && !this.quiet && this.data.autoRead) this.playWord();
+    this.reveal();
+  },
+  /** In a small window the sentence and its translation would start behind the bar. */
+  reveal() {
+    if (!wx.createSelectorQuery || !this.createSelectorQuery) return;
+    setTimeout(() => {
+      const query = this.createSelectorQuery();
+      query.select(".use").boundingClientRect();
+      query.select(".dock").boundingClientRect();
+      query.selectViewport().scrollOffset();
+      query.exec(([use, bar, view]) => {
+        if (!use || !bar || !view || !this.data.answered) return;
+        const hidden = use.bottom + 12 - bar.top;
+        if (hidden > 0) wx.pageScrollTo({ scrollTop: view.scrollTop + hidden, duration: 250 });
+      });
+    }, 380);
   },
   skipAhead() {
     this.setData({ easy: false });
@@ -440,6 +457,7 @@ Page({
     this.stopClip();
     const extra = core.moreWords(this.vocab, this.planDaily).fresh.length;
     this.setData({ audioFailed: false, done: true, current: null, extra, summary: this.summary() });
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     this.bar();
     this.flush();
   },

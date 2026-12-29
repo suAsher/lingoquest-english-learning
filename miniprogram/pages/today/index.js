@@ -10,6 +10,7 @@ const fox = require("../../lib/fox");
 const { practiceUrl } = require("../../lib/listen-action");
 const { speakers } = require("../../lib/cast");
 const { stand } = require("../../lib/bar");
+const haptic = require("../../lib/haptic");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
 function talkPairs(owner) {
@@ -30,11 +31,11 @@ const finishedReading = (entry) => Boolean(entry.checks?.length || entry.quietDa
 function readingCard(reading, entries = {}, preferred = "") {
   const active = Object.keys(entries)
     // Looking at a finished text again does not make it unfinished.
-    .filter((id) => entries[id].step !== "summary" && !finishedReading(entries[id]) &&
+    .filter((id) => core.begun(entries[id]) && entries[id].step !== "summary" && !finishedReading(entries[id]) &&
       !(entries[id].pendingAloud && entries[id].step === "check"))
     .sort((a, b) => entries[b].lastAt.localeCompare(entries[a].lastAt))[0];
   const passage = core.findPassage(active || "") ||
-    core.findPassage(preferred) || core.readerPassages.find((p) => !entries[p.id]);
+    core.findPassage(preferred) || core.readerPassages.find((p) => !core.begun(entries[p.id]));
   return { ...reading, id: passage?.id || "", title: passage?.titleZh || "", started: Boolean(active) };
 }
 
@@ -49,7 +50,7 @@ function suggestion(dashboard, listen, studying, record, correcting) {
     return pick("listen", listen.story, listen.title, listen.action);
   if (reading.started) {
     const step = record.reader.passages[reading.id].step;
-    const hint = { preview: "从关键词开始，再读全文。", read: "继续读原文，遇到难句可逐句听。",
+    const hint = { read: "继续读原文，遇到难句可逐句听。",
       questions: "回到阅读理解，查看题目和答案。", check: "回到上次的朗读练习。" };
     return pick("reader", reading.title, hint[step], "继续阅读");
   }
@@ -97,15 +98,20 @@ function weekPasses({ dots, goal }) {
 }
 
 /** What is left today, the finished ones last. The task on the top ticket is not repeated. */
-function underTickets(data, focus) {
+function underTickets(data, focus, did) {
   const { listen, reading, vocab } = data;
+  const heard = did.episodes.map(({ story, n, title }) => `${story} · 第 ${n} 集 · ${title}`).join("、");
+  const read = did.texts.map(({ title }) => `《${title}》`).join("、");
+  const upNext = listen ? `${listen.story} · ${listen.title}` : "所有剧集都听完了";
+  const text = reading.id ? `《${reading.title}》` : "全部已读，可选篇重读";
+  // A finished task says what was done. What comes next is a line of its own.
   const tasks = [
     { id: "vocab", name: "核心词汇", detail: data.vocabDetail, action: data.vocabAction, done: vocab.done && "今天已完成" },
-    { id: "listen", name: "剧集听力", detail: listen ? `${listen.story} · ${listen.title}` : "所有剧集都听完了",
+    { id: "listen", name: "剧集听力", detail: data.listened ? heard : upNext, next: data.listened ? (listen ? "下一集：" : "") + upNext : "",
       action: !listen ? "剧集列表" : listen.started ? listen.action : data.listened ? "再听一集" : "开始听", done: data.listened && "今天已完成" },
-    { id: "reader", name: "分级阅读", detail: reading.id ? `《${reading.title}》` : "全部已读，可选篇重读",
+    { id: "reader", name: "分级阅读", detail: reading.done ? read : text, next: reading.done ? (reading.id ? "下一篇：" : "") + text : "",
       action: !reading.id ? "选文章" : reading.started ? "继续读" : reading.done ? "再读一篇" : "开始读", done: reading.done && (reading.aloud ? "今天已朗读" : "今天已精读") },
-  ].filter(({ id }) => !focus || id !== focus.target);
+  ].filter(({ id, done }) => done || !focus || id !== focus.target);
   const due = data.reviews.slice(0, data.dueCount);
   const total = due.length + data.mistakes.length;
   if (total) {
@@ -114,6 +120,18 @@ function underTickets(data, focus) {
   }
   return [...tasks.filter(({ done }) => !done), ...tasks.filter(({ done }) => done)];
 }
+
+/** The three parts are done: what the day brought, in the learner's own numbers. */
+function dayResult({ words, episodes, texts, corrected }) {
+  return [
+    words.fresh && `新学 ${words.fresh} 个单词`,
+    words.answered && `单词作答 ${words.answered} 次，答对 ${words.correct} 次`,
+    episodes.length && `听完 ${episodes.length} 集：${episodes.map(({ title }) => title).join("、")}`,
+    texts.length && `读完 ${texts.length} 篇：${texts.map(({ title }) => `《${title}》`).join("、")}`,
+    corrected && `订正 ${corrected} 道题`,
+  ].filter(Boolean);
+}
+const RESTED = "lq.rested";
 
 const untouched = (record) => !Object.keys(record.vocab?.cards || {}).length &&
   !record.vocab?.placements?.length && !record.listen && !record.starter && !record.reader;
@@ -234,13 +252,19 @@ Page({
         moment: core.progressMoment(record, day, talkPairs(store.id)),
         listen,
       };
+      const did = core.doneToday(record, day);
+      // All three done: the day is complete, and nothing is pushed until more is asked for.
+      const rested = wx.getStorageSync(RESTED) === day;
+      if (this.moreDay !== day || rested) this.moreDay = "";
+      const complete = dashboard.finished === 3 && !this.moreDay;
       this.setData({
         ...view,
         loading: false,
+        complete, rested: complete && rested, result: complete ? dayResult(did) : [],
         date: `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日 ${WEEKDAYS[(new Date(day + "T12:00:00").getDay() + 6) % 7]}`,
-        front: focus || view.highlight ? frontTicket(focus, starter, listen, dashboard.warmup) : null,
-        cast: focus && focus.target === "listen" && !this.photosFailed ? speakers(listen.storyId, listen.n).slice(0, 3) : [],
-        under: underTickets(view, focus),
+        front: !complete && (focus || view.highlight) ? frontTicket(focus, starter, listen, dashboard.warmup) : null,
+        cast: !complete && focus && focus.target === "listen" && !this.photosFailed ? speakers(listen.storyId, listen.n).slice(0, 3) : [],
+        under: underTickets(view, complete ? null : focus, did),
         passes: weekPasses(view.week),
       });
       this.record = record;
@@ -249,6 +273,22 @@ Page({
       if (this.request !== request) return;
       this.setData({ loading: false, error: error.message });
     }
+  },
+  /** Enough for today. Everything stays reachable, only the pushing stops. */
+  enough() {
+    try {
+      wx.setStorageSync(RESTED, progress.today());
+    } catch (error) {
+      // The page says goodnight all the same.
+    }
+    haptic.done();
+    this.setData({ rested: true });
+    wx.pageScrollTo({ scrollTop: 0, duration: 200 });
+  },
+  goOn() {
+    wx.removeStorageSync(RESTED);
+    this.moreDay = progress.today();
+    return this.refresh();
   },
   async oneTap() {
     if (this.data.busy) return;
@@ -274,7 +314,8 @@ Page({
     if (level.slow) wx.setStorageSync(audio.RATE, 0.8);
     progress.retry(this.store);
     await this.refresh();
-    this.starter();
+    // The answer is explained above the first practice.
+    wx.navigateTo({ url: `/pages/starter/index?id=${this.data.starter.id}&level=${level.id}` });
   },
   /** For people who would rather look around first. */
   skipWelcome() {

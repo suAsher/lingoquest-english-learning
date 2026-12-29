@@ -156,7 +156,7 @@
         <block wx:if="{{answered || !current.prompt}}">
           <view wx:if="{{!current.options || current.english}}" class="meaning">{{current.word.zh}}</view>
           <view class="use appear" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="playExample" aria-role="button" aria-label="听例句 {{current.word.example}} {{current.word.exampleZh}}">
-            <view class="en"><text wx:for="{{current.parts}}" wx:key="index" class="{{item.hit ? 'keyword' : ''}}">{{item.text}}</text><image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view>
+            <image class="ear" src="/assets/sound.svg" aria-hidden="true"/><view class="en"><text wx:for="{{current.parts}}" wx:key="index" class="{{item.hit ? 'keyword' : ''}}">{{item.text}}</text></view>
             <view class="zh">{{current.word.exampleZh}}</view>
           </view>
           <view wx:if="{{current.prompt && (!current.right || current.retry)}}" class="next">
@@ -186,8 +186,9 @@
           <view wx:if="{{summary.answered || summary.fresh}}" class="figures">
             <view wx:if="{{summary.answered}}"><view class="figure print">{{summary.correct}}/{{summary.answered}}</view><view class="muted">首轮答对</view></view>
             <view wx:if="{{summary.fresh}}"><view class="figure print">{{summary.fresh}}</view><view class="muted">个新学的词</view></view>
-            <view wx:if="{{summary.retries && !summary.daily}}"><view class="figure print">{{summary.recovered}}/{{summary.retries}}</view><view class="muted">重练答对</view></view>
+            <view wx:if="{{summary.missed.length && !summary.daily}}"><view class="figure print">{{summary.recovered}}/{{summary.missed.length}}</view><view class="muted">错词已订正</view></view>
           </view>
+          <view wx:if="{{summary.missed.length && !summary.daily}}">{{summary.recovered === summary.missed.length ? '答错的词都重练到答对了' : '还有 ' + (summary.missed.length - summary.recovered) + ' 个错词没重练对，明天再练'}}，一共重练 {{summary.retries}} 次。</view>
           <view wx:if="{{summary.known}}">自评已会 {{summary.known}} 个，待验证。</view>
           <view>{{summary.preview}}</view>
         </view>

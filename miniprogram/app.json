@@ -5,13 +5,9 @@
     "pages/listen/index",
     "pages/me/index",
     "pages/login/index",
-    "pages/code/index",
     "pages/episode/index",
     "pages/reader/index",
-    "pages/starter/index",
-    "pages/scripts/index",
-    "pages/feedback/index",
-    "pages/legal/index"
+    "pages/starter/index"
   ],
   "subPackages": [
     {
@@ -23,7 +19,11 @@
     { "root": "pages/month", "pages": ["index"] },
     { "root": "pages/challenge", "pages": ["index"] },
     { "root": "pages/route", "pages": ["index"] },
-    { "root": "pages/map", "pages": ["index"] }
+    { "root": "pages/map", "pages": ["index"] },
+    { "root": "pages/scripts", "pages": ["index"] },
+    { "root": "pages/feedback", "pages": ["index"] },
+    { "root": "pages/code", "pages": ["index"] },
+    { "root": "pages/legal", "pages": ["index"] }
   ],
   "preloadRule": {
     "pages/today/index": {
@@ -35,6 +35,10 @@
         "pages/challenge",
         "pages/route",
         "pages/map",
+        "pages/scripts",
+        "pages/feedback",
+        "pages/code",
+        "pages/legal",
         "pages/drills"
       ]
     }

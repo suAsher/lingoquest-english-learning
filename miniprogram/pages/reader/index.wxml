@@ -69,7 +69,8 @@
     </block>
 
     <block wx:if="{{step==='questions'}}">
-      <view class="h1">{{submitted ? headline : retry ? '只练错题 · ' + retryCount + ' 题' : '读懂了吗？'}}</view>
+      <view class="h1">{{submitted ? (retry && round ? round : headline) : retry ? '只练错题 · ' + retryCount + ' 题' : '读懂了吗？'}}</view>
+      <view wx:if="{{retry && submitted && round}}" class="muted under">{{whole}}</view>
       <view wx:if="{{retry && !submitted}}" class="muted under">只列出上次答错的题。拿不准时可以先回到原文。</view>
       <view class="card" wx:for="{{passage.questions}}" wx:key="promptZh" wx:for-item="q" wx:for-index="qi" hidden="{{retry && !retry[qi]}}">
         <view class="h2">{{q.promptZh}}</view>

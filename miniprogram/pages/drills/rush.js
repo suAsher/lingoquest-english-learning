@@ -113,6 +113,7 @@ Page({
     if (this.data.state !== "play") return;
     this.clear();
     haptic.done();
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     audio.stop();
     progress.retry(this.store);
     const { score, extra } = this.data;

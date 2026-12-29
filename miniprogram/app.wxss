@@ -90,7 +90,9 @@ page {
 .small-btn image, .round image { width: 20px; height: 20px; }
 .round { flex: none; display: flex; align-items: center; justify-content: center; width: 44px !important; height: 44px; min-height: 0; margin: 0 !important; padding: 0; border-radius: 50%; background: var(--fill); transition: transform .25s var(--spring); }
 .round::after { display: none; border: 0; }
-.link { display: inline-block; width: auto !important; margin: 0 !important; padding: 10px 0; min-height: 44px; box-sizing: border-box; background: transparent; color: var(--table); font-size: 17px; line-height: 24px; font-weight: 400; }
+.link { display: inline-block; width: auto !important; margin: 0 !important; padding: 10px 0; min-height: 44px; box-sizing: border-box; background: transparent; color: var(--table); font-size: 17px; line-height: 24px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 5px; }
+/* 已经做过的（已收藏、已保留）不再像能点的 */
+.link[disabled] { background: transparent !important; color: var(--muted) !important; text-decoration: none; }
 .link::after { display: none; border: 0; }
 /* 按下：控件缩一点，行和文字变淡，松手弹回 */
 .button-hover, .down { opacity: .55; }
@@ -157,7 +159,11 @@ textarea.input { width: 100%; box-sizing: border-box; height: 124px; }
 .notice { background: var(--stub); border-radius: var(--r-inner); padding: 14px 16px; margin: 12px 0; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
 .error { background: var(--alert-soft); color: var(--alert); border-radius: var(--r-inner); padding: 14px 16px; margin: 12px 0; font-size: 15px; line-height: 22px; }
 .sync { position: fixed; top: 6px; left: 50%; z-index: 20; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 20px; white-space: nowrap; background: var(--ink); color: var(--on-table); font-size: 13px; line-height: 18px; pointer-events: none; animation: drop .5s var(--spring); }
-.report { display: inline-block; padding: 12px 0; color: var(--muted); font-size: 13px; line-height: 20px; }
+.report { display: inline-block; padding: 12px 0; color: var(--muted); font-size: 13px; line-height: 20px; text-decoration: underline; text-underline-offset: 4px; }
+/* 四种记号的说明，出现记号统计的页面都带上 */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 16px 0; font-size: 13px; line-height: 20px; color: var(--muted); }
+.legend view { display: flex; align-items: center; gap: 5px; }
+.legend image { width: 20px; height: 20px; }
 
 /* 弹层：离屏幕边 8px，有把手，弹簧进入 */
 .shade { position: fixed; z-index: 1001; left: 0; right: 0; top: 0; bottom: 0; background: rgba(46, 15, 36, .32); animation: fade .3s ease-out; }

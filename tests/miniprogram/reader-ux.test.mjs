@@ -80,6 +80,7 @@ test("pending narration can be deferred for a new text without crediting yesterd
   assert.equal(reader.data.step, "preview");
   assert.equal(reader.data.submitted, false);
   assert.equal(entry().pendingAloud, true);
+  reader.go(event({ step: "read" }));
   assert.equal(today().reading.id, second.id);
   assert.equal(today().finished, 0);
   const resumed = await open({ id, aloud: "1" });
@@ -136,7 +137,10 @@ test("the last available passage leads to the list and keeps pending narration v
   const reader = await open();
   answer(reader);
   reader.quiet();
-  for (const passage of core.readerPassages.slice(1)) reader.open(passage.id);
+  for (const passage of core.readerPassages.slice(1)) {
+    reader.open(passage.id);
+    reader.go(event({ step: "read" })); // Its word list alone does not count as reading.
+  }
   reader.open(id);
   assert.equal(reader.data.next, null);
   reader.nextPassage();

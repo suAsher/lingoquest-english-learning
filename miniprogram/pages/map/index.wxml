@@ -4,14 +4,16 @@
 
   <block wx:if="{{report}}">
     <view class="muted under">每个地方是一套故事，一集一关，都可以直接去。隔一阵再来，走过的不会消失。</view>
-    <view class="card rows trail">
-      <view wx:for="{{report.places}}" wx:key="id" class="line stop" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="visit" aria-role="button">
-        <view class="pin at {{item.left === 0 ? 'on' : item.heard ? 'cur' : ''}}" aria-hidden="true"></view>
-        <view class="info">
-          <view class="row"><view class="name">{{item.title}}</view><text wx:if="{{item.stars}}" class="go">★ {{item.stars}}/{{item.most}}</text></view>
-          <view class="muted">{{item.heard ? '听过 ' + item.heard + ' 集' + (item.alone ? '，独立听懂 ' + item.alone + ' 集' : '') + '，还剩 ' + item.left + ' 集' : '还没去过，共 ' + item.total + ' 集'}}</view>
-          <view wx:if="{{item.heard}}" class="track" aria-hidden="true"><view style="width: {{item.heard * 100 / item.total}}%"></view></view>
-          <view wx:if="{{item.keepsake.earned}}" class="muted">狐狸带回：{{item.keepsake.name}}</view>
+    <!-- 一条弯弯的路，一站一个人物。走过的路是实线 -->
+    <view class="trail">
+      <view wx:for="{{report.places}}" wx:key="id" class="stop {{index % 2 ? 'far' : ''}} {{item.here ? 'here' : item.heard ? 'been' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="visit" aria-role="button" aria-label="{{item.title}}，听过 {{item.heard}} 集，共 {{item.total}} 集{{item.here ? '，现在在这里' : ''}}">
+        <image wx:if="{{index + 1 < report.places.length}}" class="road" src="/assets/road{{item.left === 0 ? '-on' : ''}}.svg" aria-hidden="true"/>
+        <view class="node"><image wx:if="{{photos}}" src="{{item.photo}}" mode="aspectFill" binderror="noPhotos" aria-hidden="true"/><view wx:else class="h2">{{index + 1}}</view><view wx:if="{{item.left === 0}}" class="full">✓</view></view>
+        <view class="sign">
+          <text wx:if="{{item.here}}" class="tag now">现在在这里</text>
+          <view class="name">{{item.title}}</view>
+          <view class="muted">{{item.left === 0 ? item.total + ' 集都听过了' : item.heard ? '听过 ' + item.heard + ' / ' + item.total + ' 集' : '还没去过，' + item.total + ' 集'}}{{item.alone ? '，听懂 ' + item.alone + ' 集' : ''}}</view>
+          <view wx:if="{{item.keepsake.earned || item.stars}}" class="muted">{{item.stars ? '★ ' + item.stars : ''}}{{item.stars && item.keepsake.earned ? '　' : ''}}{{item.keepsake.earned ? '带回：' + item.keepsake.name : ''}}</view>
         </view>
       </view>
     </view>

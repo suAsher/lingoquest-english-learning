@@ -1,7 +1,7 @@
 <wxs src="../../lib/sheet.wxs" module="sheet" />
 <template name="aside"><text class="toggle link" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="favorite" aria-role="button">{{favorite ? '取消收藏' : '收藏本集'}}</text><text wx:if="{{!completed}}" class="toggle link" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="skip" aria-role="button">先跳过，不计完成</text></template>
 <template name="more"><view wx:for="{{more}}" wx:key="name" wx:if="{{item.kind ? step === 'study' : item.tap === 'discuss' || completed}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="{{item.tap}}" data-kind="{{item.kind}}" aria-role="button"><view class="info"><view class="name">{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view></template>
-<view class="page {{step === 'blind' && !submitted ? (interrupted || error ? 'stage cut' : 'stage') : step === 'summary' ? 'docked two' : submitted && step === 'blind' ? 'docked' : ''}}">
+<view class="page {{step === 'blind' && !submitted ? (interrupted || error ? 'stage cut' : 'stage') : step === 'summary' ? 'docked two' : submitted && step === 'blind' ? 'docked' : ''}}" style="{{room ? 'padding-bottom:' + room + 'px' : ''}}">
   <view wx:if="{{loading}}" class="muted">正在准备剧集…</view>
   <view class="error" wx:if="{{error && !interrupted && !(episode && step === 'blind' && !submitted)}}">{{error}}</view>
   <view class="notice" wx:if="{{saveError}}">
@@ -50,8 +50,8 @@
     <view class="muted under">{{review ? '第一次的成绩不会变。' : correct === questions.length ? (guessed ? '没听就先选好的题，答对不一定是听懂了。' + (discuss ? '听完可以试试没有选项的「追问」。' : '可以点「重听原句」确认一下。') : '第一次的结果会一直留着。') : '第一次的结果会一直留着，没答对的题明天再练。'}}</view>
     <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" id="q{{qi}}" class="card answer">
       <view class="verdict">
-        <image wx:if="{{question.mark.seal}}" class="seal punch" src="/assets/mark-{{question.mark.seal}}.svg" aria-hidden="true"/>
-        <view class="info"><view class="muted">{{question.mark.word}}</view><view class="h2">{{question.prompt}}</view></view>
+        <image wx:if="{{question.mark.seal}}" class="seal punch" src="/assets/mark-{{question.later && question.later.seal === 'redo' ? 'redo' : question.mark.seal}}.svg" aria-hidden="true"/>
+        <view class="info"><view class="muted">{{question.later && question.later.seal === 'redo' ? '已订正，' + question.later.word + '。第一次' + question.mark.word : question.mark.word}}</view><view class="h2">{{question.prompt}}</view></view>
       </view>
       <block wx:if="{{question.trying && question.hold}}">
         <view class="muted">{{question.trying === 'pick' ? '再选一次。这次另外记，第一次的结果不变。' : playing >= 0 ? '先听完这一句，再选。' : '这一句还没听完。'}}</view>
@@ -67,7 +67,7 @@
         </block>
         <block wx:else>
           <view wx:if="{{question.mine !== question.right}}" class="pickline"><text class="muted">正确答案</text><text class="name">{{question.right}}</text></view>
-          <view wx:if="{{question.later}}" class="verdict later"><image class="seal small punch" src="/assets/mark-{{question.later.seal}}.svg" aria-hidden="true"/><view class="info">{{question.later.word}}</view></view>
+          <view wx:if="{{question.later && question.later.seal !== 'redo'}}" class="verdict later"><image class="seal small punch" src="/assets/mark-{{question.later.seal}}.svg" aria-hidden="true"/><view class="info">{{question.later.word}}</view></view>
           <view wx:if="{{question.line >= 0}}" class="en">{{lines[question.line].en}}</view>
           <view class="zh">{{question.why}}</view>
           <view class="acts"><button class="small-btn" data-index="{{question.line}}" bindtap="playLine">{{question.line >= 0 ? '重听原句' : '重听对话'}}</button><text class="report" data-index="{{qi}}" bindtap="report" aria-role="button">这题有问题</text></view>
@@ -119,7 +119,7 @@
       </view>
       <view class="card rows results"><view wx:for="{{report.marks}}" wx:key="prompt" class="line">
         <image wx:if="{{item.seal}}" class="seal" src="/assets/mark-{{item.seal}}.svg" aria-hidden="true"/>
-        <view class="info"><view class="name">{{item.prompt}}</view><view class="muted">{{item.word}}{{item.later ? '，后来答对' : ''}}</view></view>
+        <view class="info"><view class="name">{{item.prompt}}</view><view class="muted">{{item.word}}</view></view>
       </view><view wx:for="{{report.stats}}" wx:key="*this" wx:if="{{index || !report.marks.length}}" class="line">{{item}}</view></view>
       <view class="card rows">
         <view wx:if="{{report.next}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="replayNext" aria-role="button"><view class="info"><view class="muted">待练 {{report.count}} 项 · {{report.when}}先练这一项</view><view class="name">{{report.next.label}}</view></view><text class="go">现在重练</text></view>
@@ -189,7 +189,8 @@
       </view>
       <view wx:if="{{selection.wordZh}}">{{selection.definition}}</view>
       <button wx:if="{{selection.word && !selection.loose}}" class="link sound" bindtap="playWord"><image class="ico" src="/assets/sound.svg" aria-label="听发音"/>{{selection.word.word}} {{selection.word.ipa}}{{selection.wordZh ? ' · ' + selection.wordZh : ''}}</button>
-      <view wx:if="{{!selection.wordZh}}">{{selection.definition}}</view>
+      <view wx:if="{{!selection.wordZh}}"><text wx:if="{{selection.usual}}" class="muted">这句里：</text>{{selection.definition}}</view>
+      <view wx:if="{{selection.usual}}" class="muted">常见意思：{{selection.usual}}</view>
       <view wx:if="{{selection.common}}" class="note">{{selection.word && !selection.loose ? '这是常见义，请结合本句：' : '本句：'}}{{selection.zh}}</view>
       <view wx:if="{{selection.name}}" class="note">这是名字，不用收藏。</view>
       <button wx:if="{{selection.word}}" class="btn" bindtap="starWord">{{selection.inPhrase ? (selection.starred ? '取消收藏短语' : '收藏短语 ' + selection.token) : selection.starred ? '取消收藏' : '收藏，明天重听原句'}}</button>

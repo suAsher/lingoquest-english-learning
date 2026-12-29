@@ -1,7 +1,7 @@
 {
   "name": "lingoquest",
   "private": true,
-  "version": "0.47.1",
+  "version": "0.48.0",
   "type": "module",
   "scripts": {
     "check:project": "node scripts/check-project.mjs",

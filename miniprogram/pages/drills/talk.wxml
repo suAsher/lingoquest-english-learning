@@ -11,7 +11,7 @@
       </view>
     </view>
   </block>
-  <view wx:elif="{{!over}}" class="chat {{choice ? 'docked' : ''}}" style="{{choice && typing && !right ? 'padding-bottom:' + ((keys || 46) + (doubt ? 210 : 140)) + 'px' : ''}}">
+  <view wx:elif="{{!over}}" class="chat {{choice ? 'docked' : ''}}" style="{{room ? 'padding-bottom:' + room + 'px' : ''}}">
     <view class="row"><view class="h2 info">{{scene.title}}</view><button class="link" bindtap="back">换一个</button></view>
     <view wx:if="{{drill}}" class="muted">还剩 {{drill.left}} 句</view>
     <block wx:for="{{log}}" wx:key="id">
@@ -63,7 +63,7 @@
     <view class="under">独立说对 {{results.alone}} 句{{results.judged ? '，自己判断说清楚 ' + results.judged + ' 句' : ''}}{{results.fixed ? '，修改后说对 ' + results.fixed + ' 句' : ''}}{{results.shown ? '，看了示范 ' + results.shown + ' 句' : ''}}。</view>
     <view class="card rows">
     <view wx:for="{{results.lines}}" wx:key="id" class="line said" hover-class="down" hover-start-time="20" hover-stay-time="70" data-line="{{item.line}}" bindtap="hearLine" aria-role="button" aria-label="听这句：{{item.line}}">
-      <view class="info"><view wx:if="{{item.partner}}" class="muted">{{item.partner}}</view><view class="en">{{item.line}}</view><view class="how"><image wx:if="{{item.icon}}" class="chop" src="/assets/mark-{{item.icon}}.svg" aria-hidden="true"/>{{item.tag}}</view></view>
+      <view class="info"><view wx:if="{{item.partner}}" class="muted">{{item.partner}}</view><view class="en">{{item.mine || item.line}}</view><view wx:if="{{item.mine}}" class="muted">录音里的说法：{{item.line}}</view><view class="how"><image wx:if="{{item.icon}}" class="chop" src="/assets/mark-{{item.icon}}.svg" aria-hidden="true"/>{{item.tag}}</view></view>
       <image class="ear" src="/assets/sound.svg" aria-hidden="true"/>
     </view>
     </view>

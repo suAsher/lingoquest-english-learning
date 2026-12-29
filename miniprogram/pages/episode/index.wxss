@@ -26,19 +26,19 @@
 .state .link { padding: 10px 6px; font-size: 15px; }
 .state .muted { margin-left: auto; }
 .keys { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.key { flex: none; width: 74px !important; min-height: 60px; margin: 0; padding: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 400; line-height: 19px; }
+.key { flex: 1 1 0; width: auto !important; min-width: 0; max-width: 92px; min-height: 60px; margin: 0; padding: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 400; line-height: 19px; }
 .key[disabled] { background: transparent !important; color: var(--ink) !important; opacity: .4; }
 .key::after { border: 0; }
-.play { width: 150px !important; }
+.play { flex: 1.7 1 0; max-width: 170px; }
 .ico { display: block; flex: none; width: 24px; height: 24px; margin: 0 auto; }
 .disc { display: flex; align-items: center; width: 68px; height: 68px; margin: 0 auto 4px; border-radius: 50%; background: var(--act); }
 .disc .ico { width: 32px; height: 32px; }
 .rate { height: 24px; font-size: 17px; line-height: 24px; font-weight: 600; }
 .heard .disc { background: var(--fill); }
-.ready .play { width: 74px !important; }
+.ready .play { flex: 1 1 0; max-width: 92px; }
 .ready .disc { width: 44px; height: 44px; }
 .ready .disc .ico { width: 22px; height: 22px; }
-.ready .btn { flex: 1; width: auto !important; margin: 0; }
+.ready .btn { flex: 2 1 0; width: auto !important; min-width: 96px; padding: 12px 8px; margin: 0; }
 
 .verdict { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .later { margin: 8px 0; }

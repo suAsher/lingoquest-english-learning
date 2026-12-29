@@ -16,14 +16,18 @@
       <view class="h1 own">{{report.headline}}</view>
 
       <block wx:if="{{tickets.any}}">
-        <view class="card racks">
-          <view wx:for="{{tickets.list}}" wx:key="id" class="rack" hover-class="press" hover-start-time="20" hover-stay-time="70" data-view="{{item.id}}" bindtap="open" aria-role="button" aria-label="{{item.name}}，{{item.total}} 题里第一次独立答对 {{item.alone}} 题，看明细">
-            <view class="holes {{item.total ? '' : 'none'}}"><view wx:for="{{item.holes}}" wx:for-item="hole" wx:key="index" class="{{hole ? '' : 'dot'}}"><image wx:if="{{hole}}" src="/assets/mark-own.svg"/></view></view>
-            <view class="h2 print">{{item.total ? item.alone + '/' + item.total : '–'}}</view>
-            <view class="muted">{{item.name}}</view>
+        <view class="card rows">
+          <view wx:for="{{tickets.list}}" wx:key="id" class="line rack" hover-class="down" hover-start-time="20" hover-stay-time="70" data-view="{{item.id}}" bindtap="open" aria-role="button" aria-label="{{item.name}}，{{item.result}}。{{item.detail}}，看明细">
+            <view class="info">
+              <view class="row"><view class="name">{{item.name}}</view><view class="go">{{item.result}} ›</view></view>
+              <view wx:if="{{item.total}}" class="holes" aria-hidden="true"><image wx:for="{{item.holes}}" wx:for-item="hole" wx:key="index" src="/assets/mark-{{hole}}.svg"/></view>
+              <view wx:if="{{item.detail}}" class="muted">{{item.detail}}</view>
+              <view wx:if="{{item.tip}}" class="note">{{item.tip}}</view>
+            </view>
           </view>
         </view>
-        <view class="footer">{{tickets.per > 1 ? '每个孔代表约 ' + tickets.per + ' 道' : '一个孔，是一道'}}第一次就独立答对的题。小点是没答对，或先看了原文、提前选的。</view>
+        <view class="legend"><view><image src="/assets/mark-own.svg" aria-hidden="true"/>自己答对</view><view><image src="/assets/mark-help.svg" aria-hidden="true"/>借助提示答对</view><view><image src="/assets/mark-redo.svg" aria-hidden="true"/>后来答对</view><view><image src="/assets/mark-miss.svg" aria-hidden="true"/>还要练</view></view>
+        <view class="footer">{{tickets.per > 1 ? '每个记号代表约 ' + tickets.per + ' 道题。' : '一个记号是一道题。'}}“自己答对”只算第一次、没看提示的。</view>
       </block>
       <view wx:else class="footer">这段时间没有逐题记录。做过的题会在这里打孔。</view>
       <view wx:for="{{report.older}}" wx:key="*this" class="footer">更早的成绩，没有逐题记录：{{item}}</view>

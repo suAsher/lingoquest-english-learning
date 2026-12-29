@@ -1,7 +1,8 @@
+import { localDate } from "../learning/activity-dates";
 import type { Progress } from "../learning/types";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { listenReviews, type ListenReview } from "../listen/state";
-import { readerTasks, readerToday } from "../reader/state";
+import { aloudDays, readerTasks, readerToday } from "../reader/state";
 import { findPassage } from "../reader/content";
 import {
   addDays,
@@ -85,5 +86,53 @@ export function studyToday(
       ? findPassage(reading.pending)?.titleZh
       : null,
     finished: Number(vocab.done) + Number(listened) + Number(reading.done),
+  };
+}
+
+export interface DoneToday {
+  /** New words, words answered and words the learner said they knew. */
+  words: { fresh: number; answered: number; correct: number };
+  episodes: { id: string; story: string; n: number; title: string }[];
+  texts: { id: string; title: string }[];
+  /** Questions first missed and answered right today. */
+  corrected: number;
+}
+/** What was really finished today, so that it is never mixed up with what comes next. */
+export function doneToday(record: Progress, today: string): DoneToday {
+  const log = record.vocab?.log[today];
+  const on = (at: string | undefined) =>
+    Boolean(at) && localDate(new Date(at!)) === today;
+  const episodes = Object.entries(record.listen?.episodes ?? {})
+    .filter(([, entry]) => entry.done === today)
+    .sort((a, b) => a[1].lastAt.localeCompare(b[1].lastAt))
+    .flatMap(([id]) => {
+      const { storyId, n } = parseEpisodeId(id);
+      const story = listenCatalog.find((item) => item.id === storyId);
+      const episode = story?.episodes.find((item) => item.n === n);
+      return story && episode
+        ? [{ id, story: story.titleZh, n, title: episode.titleZh }]
+        : [];
+    });
+  const texts = Object.entries(record.reader?.passages ?? {})
+    .filter(
+      ([, entry]) =>
+        entry.quietDays?.includes(today) || aloudDays(entry).includes(today),
+    )
+    .map(([id]) => ({ id, title: findPassage(id)?.titleZh ?? "" }));
+  const corrected = Object.values(record.evidence?.items ?? {})
+    .flatMap((slots) => Object.values(slots))
+    .filter(
+      ({ first, last }) =>
+        first?.ok === false && last?.ok === true && !last.aids && on(last.at),
+    ).length;
+  return {
+    words: {
+      fresh: log?.n ?? 0,
+      answered: log?.r ?? 0,
+      correct: log?.c ?? 0,
+    },
+    episodes,
+    texts,
+    corrected,
   };
 }

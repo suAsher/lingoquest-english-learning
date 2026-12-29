@@ -37,11 +37,12 @@ Page({
       ? core.wordChoice(set.word, cards[set.word] ? cards[set.word].s : 0, await content.loadWords(), seed)
       : core.sentenceChoice(story, n, set.pattern, seed);
     short.write(this.store.id, set);
+    const text = short.readDraft(this.store.id, set);
     this.setData({
       loading: false, error: "", step: set.step, first: set.word ? "复习一个词" : "看懂一句话",
       choice, picked: null, right: false,
       pattern: { en: pattern.en, zh: pattern.zh, example }, prompt: target.zh,
-      text: "", ready: false, unfinished: "", result: null, fix: false, keep: "",
+      text, ready: /[A-Za-z]/.test(text), unfinished: "", result: null, fix: false, keep: "", later: "", redone: false,
     });
   },
   /** Saves the place, so that leaving at any step goes on from there today. */
@@ -71,6 +72,7 @@ Page({
   input(event) {
     const text = event.detail.value;
     this.setData({ text, ready: /[A-Za-z]/.test(text), unfinished: "" });
+    short.writeDraft(this.store.id, this.set, text);
   },
   submit() {
     if (this.data.ready && !this.data.result) this.check(this.data.text.trim());
@@ -117,12 +119,30 @@ Page({
   finish(event) {
     const { result } = this.data;
     if (!result || this.data.step === 3) return;
-    if (result.self && !this.answered(null, { self: event.currentTarget.dataset.ok === "1" })) return;
+    const ok = result.self ? event.currentTarget.dataset.ok === "1" : Boolean(result.ok);
+    if (result.self && !this.answered(null, { self: ok })) return;
+    if (!ok) this.comeBack();
     this.move(3);
+    short.writeDraft(this.store.id, this.set, "");
     haptic.done();
     const { finished } = core.studyToday(this.record, progress.today(), 10);
-    this.setData({ step: 3, finished });
+    this.setData({ step: 3, finished, later: ok ? "" : "明天" });
     wx.pageScrollTo({ scrollTop: 0 });
+  },
+  /** The sentence waits with everything else that is due, and is offered on Today from tomorrow. */
+  comeBack() {
+    const day = progress.today();
+    progress.record(this.store, [{ t: "listen", event: {
+      type: "review", id: this.set.id, kind: "pattern", index: core.patternIndex(this.set.pattern),
+      day, label: this.card.prompt.slice(0, 180), due: core.addDays(day, 1),
+    } }]);
+    progress.retry(this.store);
+  },
+  /** The same sentence at once, from an empty box. */
+  redo() {
+    this.move(2);
+    this.setData({ step: 2, text: "", ready: false, unfinished: "", result: null, fix: false, keep: "", later: "", redone: true });
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   async keepAnswer() {
     const { entry } = this;

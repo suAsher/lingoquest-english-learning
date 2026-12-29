@@ -1,8 +1,20 @@
-/* 一条撕线，一站一个孔：实心听完了，粗框去过，空心还没去 */
-.stop { align-items: flex-start; }
-.at { margin-top: 7px; }
+/* 一条弯路：站点左右交替，路画在站点之间 */
+.trail { margin: 8px 0 20px; }
+.stop { position: relative; display: flex; align-items: center; gap: 14px; height: 116px; }
+.stop.far { padding-left: 64px; }
+.node { position: relative; z-index: 1; flex: none; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; box-sizing: border-box; border: 3px solid var(--under-1); border-radius: 50%; background: var(--under-3); }
+.node image { width: 66px; height: 66px; border-radius: 50%; opacity: .6; }
+.been .node, .here .node { border-color: var(--table); background: var(--ticket); }
+.been .node image, .here .node image { opacity: 1; }
+.here .node { border-color: var(--act); border-width: 4px; }
+.here .node image { width: 64px; height: 64px; }
+.full { position: absolute; right: -4px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: var(--table); color: var(--on-table); font-size: 14px; line-height: 24px; text-align: center; }
+.road { position: absolute; left: 36px; top: 58px; width: 64px; height: 116px; }
+.far .road { transform: scaleX(-1); }
+.sign { flex: 1; min-width: 0; }
+.sign .name { font-weight: 600; }
+.now { margin-bottom: 2px; background: var(--ink); color: var(--on-table); }
 .levels { margin-top: 16px; overflow: hidden; }
 .levels .count { flex: none; width: 26px; }
 .levels .ico { flex: none; width: 24px; height: 24px; }
-.marks { flex: none; letter-spacing: 2px; }
 .boss { background: var(--stub); margin: 0 -18px; padding: 11px 18px; }

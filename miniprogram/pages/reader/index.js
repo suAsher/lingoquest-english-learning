@@ -72,7 +72,6 @@ Page({
       paragraphs: passage.checkSegments.map((group) =>
         group.map((i) => passage.sentences[i].en).join(" ")),
       failedLine: -1,
-      next: titles.find((p) => p.id === core.nextPassage(this.record.reader, id)?.id) || null,
       quietDay: choices && !entry.checks.length && !entry.quietDays?.length &&
         core.localDate(new Date(entry.openedAt)) === day ? day : "",
       step,
@@ -110,8 +109,15 @@ Page({
   slots() {
     return this.data.passage.questions.map((_, i) => core.evidenceSlot("reader", i));
   },
+  /** The same suggestion as on Today. */
+  suggested(id) {
+    const { reader, vocab } = this.record;
+    const next = core.nextText(reader, vocab?.startRank, id);
+    return titles.find((p) => p.id === next) || null;
+  },
   results(entry, id) {
     return {
+      next: this.suggested(id),
       questions: (entry && entry.questions) || null,
       first: (entry && entry.firstQuestions) || null,
       mistakes: core.wrongQuestions(id, entry).length,
@@ -129,6 +135,7 @@ Page({
     const miss = right.length - ok;
     return {
       marks: right.map((value, i) => verdict(slots[core.evidenceSlot("reader", i)], value)),
+      whole: `整篇 ${right.length} 题，现在答对 ${ok} 题。`,
       headline: !miss ? `${ok} 题都答对了` : ok ? `答对 ${ok} 题，还有 ${miss} 题没答对` : `这 ${miss} 题还没答对`,
     };
   },
@@ -142,11 +149,11 @@ Page({
     const list = titles.map((p) => {
       const e = reader?.passages[p.id];
       const wrong = core.wrongQuestions(p.id, e).length;
-      const status = !e ? "" : wrong ? wrong + " 题待练" : e.pendingAloud ? "待补朗读" : e.step === "summary" || this.results(e, p.id).finished ? "已读" : "继续读";
+      const status = !core.begun(e) ? "" : wrong ? wrong + " 题待练" : e.pendingAloud ? "待补朗读" : e.step === "summary" || this.results(e, p.id).finished ? "已读" : "继续读";
       return { ...p, status, todo: Boolean(status) && status !== "已读" };
     });
     const half = read.map(([id]) => list.find((p) => p.id === id)).find((p) => p && p.status === "继续读");
-    const next = half || core.nextPassage(reader, read[0] && read[0][0]);
+    const next = half || this.suggested();
     this.setData({ passage: null, list, lead: next && list.find((p) => p.id === next.id) });
     scrollToStart();
   },
@@ -250,7 +257,12 @@ Page({
     haptic.done();
     // Correcting an answer later is not another day of reading.
     const retrying = Boolean(this.data.retry && this.data.finished);
-    this.setData({ submitted: true, step: "questions", quietDay: retrying ? "" : core.localDate() });
+    const redone = retry ? passage.questions.flatMap((question, i) => (retry[i] ? [question.answer === choices[i]] : [])) : [];
+    const fixed = redone.filter(Boolean).length;
+    this.setData({
+      submitted: true, step: "questions", quietDay: retrying ? "" : core.localDate(),
+      round: !retry ? "" : fixed === redone.length ? `这次订正 ${fixed} 题，都答对了` : `这次重练 ${redone.length} 题，答对 ${fixed} 题`,
+    });
     scrollToStart();
   },
   /** Shows the wrong questions alone. Right answers stay as they are. */

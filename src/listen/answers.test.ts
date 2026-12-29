@@ -5,6 +5,7 @@ import {
   checkPattern,
   compareToReference,
   keywordCoverage,
+  needsFix,
 } from "./answers";
 import { listenCatalog } from "./catalog";
 import { loadStory } from "./stories";
@@ -367,5 +368,35 @@ describe("checkPattern", () => {
         "To sum up, we need another 2 weeks.",
       ).message,
     ).not.toMatch(/two|数量|核对/);
+  });
+});
+
+describe("a sentence that says the opposite", () => {
+  const frame = ["I'm", "a little"];
+  const check = (text: string, reference = "I'm a little cold.") =>
+    checkPattern("translate", frame, reference, text);
+  it("asks for a change before it is called right", () => {
+    const result = check("I'm a little hot.");
+    expect(result.outcome).toBe("self");
+    expect(needsFix(result)).toBe(true);
+    expect(result.message).toContain("cold");
+    expect(result.message).toContain("hot");
+  });
+  it("leaves other wordings, synonyms and both words together alone", () => {
+    for (const text of ["I'm a little chilly.", "I'm a little cool."])
+      expect(needsFix(check(text)), text).toBe(false);
+    expect(
+      needsFix(check("I'm a little cold, not hot.", "I'm a little cold.")),
+    ).toBe(true); // the added "not" is asked about, as before
+    expect(
+      needsFix(
+        checkPattern(
+          "translate",
+          ["I'm"],
+          "I'm tired after work.",
+          "I'm tired because of work.",
+        ),
+      ),
+    ).toBe(false);
   });
 });

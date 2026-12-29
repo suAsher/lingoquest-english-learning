@@ -1,15 +1,19 @@
 const core = require("../../lib/core");
 const progress = require("../../lib/progress");
+const { leadPhoto } = require("../../lib/cast");
+const { nextListenId } = require("../../lib/listen-action");
 
 // The map and one place are separate visits, so going back returns to the map.
 Page({
-  data: { loading: true, error: "", report: null, place: null },
+  data: { photos: true, loading: true, error: "", report: null, place: null },
   onLoad({ place } = {}) {
     this.place = place;
   },
   async onShow() {
     try {
-      const { progress: record } = await progress.load();
+      const store = progress.open();
+      const { progress: record } = await progress.load(false, store);
+      const here = (nextListenId(store.id, record.listen) || "").split("-")[0];
       const report = core.mapReport(record);
       const place = report.places.find(({ id }) => id === this.place) || null;
       if (place) wx.setNavigationBarTitle({ title: place.title });
@@ -20,11 +24,14 @@ Page({
       ]);
       this.setData({
         loading: false, error: "", place, levels, note: core.STAR_NOTE, most: place ? place.total * 3 : 0,
-        report: place ? null : { ...report, places: report.places.map(({ episodes, checks, ...item }) => ({ ...item, most: item.total * 3 })) },
+        report: place ? null : { ...report, places: report.places.map(({ episodes, checks, ...item }) => ({ ...item, photo: leadPhoto(item.id), here: item.id === here })) },
       });
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
+  },
+  noPhotos() {
+    this.setData({ photos: false });
   },
   visit(event) {
     wx.navigateTo({ url: "/pages/map/index?place=" + event.currentTarget.dataset.id });

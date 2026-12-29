@@ -13,4 +13,8 @@ function speakers(storyId, n) {
   });
 }
 
-module.exports = { speakers };
+// The face of each series. A list stays complete without them.
+const LEADS = { work: "lin", city: "wei", trip: "mei", campus: "chen", school: "jia", friends: "yan", health: "mei", community: "hao", career: "chenyu", ideas: "zoe" };
+const leadPhoto = (storyId) => content.mediaUrl(`/media/cast/${storyId}-${LEADS[storyId]}.svg`);
+
+module.exports = { speakers, leadPhoto };
