@@ -11,13 +11,13 @@
     </view>
     <block wx:else>
       <view class="ranges">
-        <view wx:for="{{ranges}}" wx:key="id" class="range {{item.id === range ? 'on' : ''}}" hover-class="down" data-range="{{item.id}}" bindtap="choose" aria-role="tab" aria-selected="{{item.id === range}}">{{item.label}}</view>
+        <view wx:for="{{ranges}}" wx:key="id" class="range {{item.id === range ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-range="{{item.id}}" bindtap="choose" aria-role="tab" aria-selected="{{item.id === range}}">{{item.label}}</view>
       </view>
       <view class="h1 own">{{report.headline}}</view>
 
       <block wx:if="{{tickets.any}}">
         <view class="card racks">
-          <view wx:for="{{tickets.list}}" wx:key="id" class="rack" hover-class="press" data-view="{{item.id}}" bindtap="open" aria-role="button" aria-label="{{item.name}}，{{item.total}} 题里第一次独立答对 {{item.alone}} 题，看明细">
+          <view wx:for="{{tickets.list}}" wx:key="id" class="rack" hover-class="press" hover-start-time="20" hover-stay-time="70" data-view="{{item.id}}" bindtap="open" aria-role="button" aria-label="{{item.name}}，{{item.total}} 题里第一次独立答对 {{item.alone}} 题，看明细">
             <view class="holes {{item.total ? '' : 'none'}}"><view wx:for="{{item.holes}}" wx:for-item="hole" wx:key="index" class="{{hole ? '' : 'dot'}}"><image wx:if="{{hole}}" src="/assets/mark-own.svg"/></view></view>
             <view class="h2 print">{{item.total ? item.alone + '/' + item.total : '–'}}</view>
             <view class="muted">{{item.name}}</view>
@@ -30,7 +30,7 @@
 
       <view class="section">后来自己答对的</view>
       <view class="card rows">
-        <view class="line number" hover-class="down" data-view="corrected" bindtap="open" aria-role="button">
+        <view class="line number" hover-class="down" hover-start-time="20" hover-stay-time="70" data-view="corrected" bindtap="open" aria-role="button">
           <view class="info">已订正的题</view><text class="count">{{report.corrected}}</text><text class="go">›</text>
         </view>
         <view wx:for="{{turns}}" wx:key="key" class="turn">
@@ -43,7 +43,7 @@
 
       <view class="section">学过的词走到哪一步</view>
       <view class="card rows">
-        <view wx:for="{{report.stages}}" wx:key="id" wx:if="{{item.count || index < 3}}" class="line {{index ? '' : 'number'}}" hover-class="down" data-stage="{{item.id}}" bindtap="open" aria-role="button">
+        <view wx:for="{{report.stages}}" wx:key="id" wx:if="{{item.count || index < 3}}" class="line {{index ? '' : 'number'}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-stage="{{item.id}}" bindtap="open" aria-role="button">
           <view class="info">
             <view class="row"><view class="info">{{index ? item.label : '稳定掌握的词'}}</view><text class="count">{{item.count}}</text><text class="go">›</text></view>
             <view class="note">{{item.hint}}</view>
@@ -63,7 +63,7 @@
 
     <view class="section">再看看别的</view>
     <view class="card rows">
-      <view wx:for="{{doors}}" wx:key="id" class="line" hover-class="down" data-id="{{item.id}}" data-view="{{item.id}}" bindtap="door" aria-role="button">
+      <view wx:for="{{doors}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" data-view="{{item.id}}" bindtap="door" aria-role="button">
         <view class="info"><view class="name">{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text>
       </view>
     </view>
@@ -109,7 +109,7 @@
     <view class="muted under">{{view === 'words' ? hint : rangeLabel}} · 共 {{count}} {{view === 'words' ? '个' : '题'}}{{groupText && count ? '。' + groupText : ''}}</view>
     <view wx:if="{{!count}}" class="notice">{{view === 'words' ? '现在没有处在这一步的词。' : view === 'corrected' ? '这段时间没有订正过的题。' : '这段时间没有逐题记录。'}}</view>
     <view wx:else class="card rows">
-      <view wx:for="{{items}}" wx:key="key" class="line" hover-class="{{view === 'words' ? 'none' : 'down'}}" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">
+      <view wx:for="{{items}}" wx:key="key" class="line" hover-class="{{view === 'words' ? 'none' : 'down'}}" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">
         <block wx:if="{{view === 'words'}}">
           <view class="info"><view class="en">{{item.title}}</view><view class="muted">{{item.label}}</view></view>
           <text class="go">{{item.result}}</text>

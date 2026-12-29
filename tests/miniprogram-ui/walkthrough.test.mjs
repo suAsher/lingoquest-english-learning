@@ -78,9 +78,21 @@ async function noError() {
   const { error, saveError } = await data();
   assert.equal(error || saveError || "", "");
 }
+const TABS = ["today", "vocab", "listen", "me"];
+/** The page on the screen and the tab that is lit. They have to be the same one. */
+const litTab = () =>
+  session.mini.evaluate(() => {
+    const page = getCurrentPages().slice(-1)[0];
+    const bar = page.getTabBar && page.getTabBar();
+    return [page.route, bar ? bar.data.selected : null];
+  });
 async function openTab(name) {
   await session.mini.switchTab(`/pages/${name}/index`);
   await onPage(name);
+  assert.deepEqual(await litTab(), [
+    `pages/${name}/index`,
+    TABS.indexOf(name),
+  ]);
 }
 
 /** 今天 keeps the rarer activities folded until they are asked for. */
@@ -126,6 +138,40 @@ test("四个标签页都能打开，且包里没有 AI 页面", async () => {
     pages.filter((page) => /^pages\/(ai|chat)\//.test(page)),
     [],
   );
+});
+
+test("点标签：马上高亮，连续快点之后高亮和页面仍一致", async () => {
+  await openTab("today");
+  const taps = (order, gap) =>
+    session.mini.evaluate(
+      (list, wait) =>
+        new Promise((done) => {
+          const lit = [];
+          const step = () => {
+            if (!list.length) return done(lit);
+            const index = list.shift();
+            const bar = getCurrentPages().slice(-1)[0].getTabBar();
+            bar.open({ currentTarget: { dataset: { index } } });
+            lit.push(bar.data.selected);
+            setTimeout(step, wait);
+          };
+          step();
+        }),
+      order,
+      gap,
+    );
+  assert.deepEqual(await taps([1, 2, 3, 0], 900), [1, 2, 3, 0]);
+  for (const order of [
+    [1, 2],
+    [3, 1, 2],
+    [0, 3, 0, 1],
+  ]) {
+    await taps([...order], 60);
+    await sleep(1200);
+    const [route, lit] = await litTab();
+    assert.equal(route, `pages/${TABS[lit]}/index`);
+  }
+  await openTab("today");
 });
 
 test("首课：看原句、作答、对照说法，小结改成讲稿并保存", async () => {

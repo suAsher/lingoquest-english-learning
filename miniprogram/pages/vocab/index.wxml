@@ -9,15 +9,15 @@
 </template>
 <template name="choices">
   <view class="{{card.grid ? 'grid' : ''}}">
-    <view wx:for="{{card.options}}" wx:key="text" class="option {{item.state}} {{(answered ? !item.state : wait) ? 'waiting' : ''}}" hover-class="{{answered || wait ? '' : 'press'}}" data-id="{{item.id}}" data-rank="{{item.rank}}" bindtap="{{tap}}" aria-role="button"><text>{{item.text}}</text><text wx:if="{{item.state}}" class="mark">{{item.state === 'wrong' ? '你选了' : card.right ? '你选对了' : '正确答案'}}</text></view>
+    <view wx:for="{{card.options}}" wx:key="text" class="option {{item.state}} {{(answered ? !item.state : wait) ? 'waiting' : ''}}" hover-class="{{answered || wait ? '' : 'press'}}" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" data-rank="{{item.rank}}" bindtap="{{tap}}" aria-role="button"><text>{{item.text}}</text><text wx:if="{{item.state}}" class="mark">{{item.state === 'wrong' ? '你选了' : card.right ? '你选对了' : '正确答案'}}</text></view>
   </view>
 </template>
 <template name="places">
-  <view class="line" hover-class="down" bindtap="openBook" aria-role="button"><view class="info name">生词本</view><view class="go">{{bookCount}} 个词 ›</view></view>
-  <view class="line" hover-class="down" bindtap="openPlacement" aria-role="button"><view class="info name">{{placementLabel}}</view><view class="go">›</view></view>
+  <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="openBook" aria-role="button"><view class="info name">生词本</view><view class="go">{{bookCount}} 个词 ›</view></view>
+  <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="openPlacement" aria-role="button"><view class="info name">{{placementLabel}}</view><view class="go">›</view></view>
 </template>
 <template name="hear">
-  <view class="hear" hover-class="down" bindtap="{{tap}}" aria-role="button"><view class="round {{first ? 'first' : ''}}"><image src="/assets/{{sounding ? 'wait' : 'sound'}}.svg" aria-hidden="true"/></view><text>{{audioFailed ? '重试播放' : sounding ? '正在播放…' : idle || (first ? '播放，听完后作答' : '再听一遍')}}</text></view>
+  <view class="hear" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="{{tap}}" aria-role="button"><view class="round {{first ? 'first' : ''}}"><image src="/assets/{{sounding ? 'wait' : 'sound'}}.svg" aria-hidden="true"/></view><text>{{audioFailed ? '重试播放' : sounding ? '正在播放…' : idle || (first ? '播放，听完后作答' : '再听一遍')}}</text></view>
 </template>
 <view class="page {{aside ? '' : 'tabbed'}} docked">
   <view wx:if="{{loading || error}}" class="large">词汇</view>
@@ -93,7 +93,7 @@
       <view wx:if="{{!bookCount}}">还没有收藏的词。在单词卡上点星星，就会收在这里，第二天复习。</view>
       <view wx:else class="muted">{{bookCount}} 个词，收藏后次日复习。情景和听力里收藏的词可在“我的待练”中重听原句。</view>
       <view wx:if="{{bookCount}}" class="card rows top"><view class="line" wx:for="{{bookRows}}" wx:key="key">
-        <view class="info saved" hover-class="{{item.loose ? '' : 'down'}}" data-rank="{{item.rank}}" bindtap="{{item.loose ? '' : 'playMiss'}}" aria-role="{{item.loose ? 'text' : 'button'}}">
+        <view class="info saved" hover-class="{{item.loose ? '' : 'down'}}" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="{{item.loose ? '' : 'playMiss'}}" aria-role="{{item.loose ? 'text' : 'button'}}">
           <view class="en name">{{item.word}}<image wx:if="{{!item.loose && !item.base}}" class="ear" src="/assets/sound.svg" aria-label="听发音"/></view>
           <view>{{item.zh}}{{item.common ? '（常见义，请对照原句）' : ''}}</view>
           <view wx:if="{{item.base}}" class="muted">单词 {{item.base}}<image class="ear" src="/assets/sound.svg" aria-label="听发音"/></view>
@@ -124,9 +124,9 @@
           <block wx:if="{{answered || current.showWord || !current.prompt}}">
             <view class="print big" style="font-size:{{current.size}}px">{{current.word.word}}</view>
             <view class="tools">
-              <view class="round" hover-class="press" bindtap="playWord" aria-role="button" aria-label="听单词 {{current.word.word}}"><image src="/assets/sound.svg" aria-hidden="true"/></view>
+              <view class="round" hover-class="press" hover-start-time="20" hover-stay-time="70" bindtap="playWord" aria-role="button" aria-label="听单词 {{current.word.word}}"><image src="/assets/sound.svg" aria-hidden="true"/></view>
               <view class="info muted">{{answered || !current.prompt ? '/' + current.word.ipa + '/' : '听一遍'}}</view>
-              <view wx:if="{{answered || !current.prompt}}" class="round bare" hover-class="press" data-rank="{{current.rank}}" bindtap="toggleBook" aria-role="button" aria-label="{{starred ? '已收藏，点一下取消' : '收藏'}}"><image src="/assets/{{starred ? 'star-on' : 'star'}}.svg" aria-hidden="true"/></view>
+              <view wx:if="{{answered || !current.prompt}}" class="round bare" hover-class="press" hover-start-time="20" hover-stay-time="70" data-rank="{{current.rank}}" bindtap="toggleBook" aria-role="button" aria-label="{{starred ? '已收藏，点一下取消' : '收藏'}}"><image src="/assets/{{starred ? 'star-on' : 'star'}}.svg" aria-hidden="true"/></view>
             </view>
             <view wx:if="{{current.context && !answered}}" class="en"><text wx:for="{{current.context}}" wx:key="index" class="{{item.hit ? 'keyword' : ''}}">{{item.text}}</text></view>
           </block>
@@ -155,7 +155,7 @@
         </block>
         <block wx:if="{{answered || !current.prompt}}">
           <view wx:if="{{!current.options || current.english}}" class="meaning">{{current.word.zh}}</view>
-          <view class="use appear" hover-class="down" bindtap="playExample" aria-role="button" aria-label="听例句 {{current.word.example}} {{current.word.exampleZh}}">
+          <view class="use appear" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="playExample" aria-role="button" aria-label="听例句 {{current.word.example}} {{current.word.exampleZh}}">
             <view class="en"><text wx:for="{{current.parts}}" wx:key="index" class="{{item.hit ? 'keyword' : ''}}">{{item.text}}</text><image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view>
             <view class="zh">{{current.word.exampleZh}}</view>
           </view>
@@ -193,7 +193,7 @@
         </view>
         <block wx:if="{{summary.missed.length}}">
           <view class="section">首轮没答对的词</view>
-          <view class="card rows"><view wx:for="{{summary.missed}}" wx:key="rank" class="line" hover-class="down" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.deferred ? '明天再练' : '后来答对'}}</view></view></view>
+          <view class="card rows"><view wx:for="{{summary.missed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.deferred ? '明天再练' : '后来答对'}}</view></view></view>
           <view class="footer">点一下听发音。重练不改变首轮成绩。</view>
         </block>
         <button wx:if="{{remainingDue}}" class="btn secondary" bindtap="listen">去练听力</button>
@@ -211,9 +211,9 @@
   <view class="sheet" data-close="toggleSettings" bindtouchstart="{{sheet.start}}" bindtouchmove="{{sheet.drag}}" bindtouchend="{{sheet.end}}" bindtouchcancel="{{sheet.end}}" aria-role="dialog" aria-label="词汇设置">
     <view class="row"><view class="h2">词汇设置</view><button class="link" data-close="toggleSettings" bindtap="{{sheet.leave}}">完成</button></view>
     <view class="label">每天新词</view>
-    <view class="ranges"><view wx:for="{{dailyChoices}}" wx:key="*this" class="range {{item === daily ? 'on' : ''}}" hover-class="down" data-value="{{item}}" bindtap="setDaily" aria-role="tab" aria-selected="{{item === daily}}">{{item}}</view></view>
+    <view class="ranges"><view wx:for="{{dailyChoices}}" wx:key="*this" class="range {{item === daily ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-value="{{item}}" bindtap="setDaily" aria-role="tab" aria-selected="{{item === daily}}">{{item}}</view></view>
     <view class="label">语速</view>
-    <view class="ranges"><view wx:for="{{rates}}" wx:key="*this" class="range {{item === rate ? 'on' : ''}}" hover-class="down" data-value="{{item}}" bindtap="changeRate" aria-role="tab" aria-selected="{{item === rate}}">{{item}}</view></view>
+    <view class="ranges"><view wx:for="{{rates}}" wx:key="*this" class="range {{item === rate ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-value="{{item}}" bindtap="changeRate" aria-role="tab" aria-selected="{{item === rate}}">{{item}}</view></view>
     <view class="card rows"><view class="line"><view class="info"><view class="name">自动发音</view><view class="muted">出现新词和答完后自动读一遍</view></view><switch checked="{{autoRead}}" color="#4a1d37" bindchange="toggleAudio" aria-label="自动发音"/></view>
     <template wx:if="{{current && index === 0 && !answered}}" is="places" data="{{bookCount, placementLabel}}"/></view>
   </view>

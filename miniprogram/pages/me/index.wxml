@@ -13,7 +13,7 @@
         <view class="muted" wx:if="{{user.membership && user.membership.planId !== 'free'}}">会员：{{user.membership.planName}}</view>
       </view>
     </view>
-    <view class="photo" bindtap="photoNote" hover-class="down" aria-role="button">点头像可更换，有头像链接的人能看到图片。<text class="more">说明</text></view>
+    <view class="photo" bindtap="photoNote" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button">点头像可更换，有头像链接的人能看到图片。<text class="more">说明</text></view>
   </view>
   <view wx:else class="card">
     <view class="h2">学习记录只在这台手机上</view>
@@ -22,12 +22,12 @@
     <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '没用过，微信一键登录'}}</button>
   </view>
 
-  <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" hover-class="down" aria-role="button">你的反馈有新回复，点这里看 →</view>
+  <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button">你的反馈有新回复，点这里看 →</view>
 
   <block wx:if="{{due.length}}">
     <view class="section">我的待练</view>
     <view class="card rows">
-      <view wx:for="{{due}}" wx:key="key" wx:if="{{allDue || index < 2}}" class="option line" hover-class="down" data-kind="{{item.kind}}" data-id="{{item.id}}" data-index="{{item.index}}" bindtap="openDue" aria-role="button">
+      <view wx:for="{{due}}" wx:key="key" wx:if="{{allDue || index < 2}}" class="option line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-kind="{{item.kind}}" data-id="{{item.id}}" data-index="{{item.index}}" bindtap="openDue" aria-role="button">
         <view class="info"><view>{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text>
       </view>
       <button wx:if="{{due.length > 2}}" class="link" bindtap="toggleDue">{{allDue ? '收起' : '查看全部 ' + due.length + ' 条'}}</button>

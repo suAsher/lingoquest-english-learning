@@ -10,7 +10,7 @@
         <view class="h1">能看懂到哪一句？</view>
         <view>选看得懂的最难一句，我们从那里开始。选错也没关系，随时能调，所有内容都能看。</view>
       </view>
-      <view wx:for="{{levels}}" wx:key="id" class="option choice" hover-class="down" data-id="{{item.id}}" bindtap="chooseLevel" aria-role="button">{{item.en || item.label}}</view>
+      <view wx:for="{{levels}}" wx:key="id" class="option choice" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="chooseLevel" aria-role="button">{{item.en || item.label}}</view>
       <button class="btn ghost" bindtap="skipWelcome">先随便看看</button>
       <button wx:if="{{!user}}" class="btn ghost" bindtap="login">已有账号，去登录</button>
     </block>
@@ -50,7 +50,7 @@
         <view class="info"><view class="title">只练 3 分钟</view><view class="muted">{{shortNote}}</view></view><text class="go">›</text>
       </button>
 
-      <view wx:if="{{moment}}" class="card moment" hover-class="press" bindtap="growth" aria-role="button">
+      <view wx:if="{{moment}}" class="card moment" hover-class="press" hover-start-time="20" hover-stay-time="70" bindtap="growth" aria-role="button">
         <image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/><view class="info">{{moment}}</view>
       </view>
       <view wx:elif="{{foxLine && !(focus && focus.target === 'listen')}}" class="card moment">
@@ -58,7 +58,7 @@
         <button class="link" bindtap="hideFox" aria-label="不再显示狐狸的话">不再显示</button>
       </view>
 
-      <view class="card week" hover-class="press" bindtap="growth" aria-role="button">
+      <view class="card week" hover-class="press" hover-start-time="20" hover-stay-time="70" bindtap="growth" aria-role="button">
         <view class="h2">{{week.text}}</view>
         <view class="passes" aria-hidden="true"><view wx:for="{{passes}}" wx:key="index" class="pass {{item ? 'on' : ''}}">{{item}}</view></view>
         <view wx:if="{{week.change}}" class="muted">{{week.change}}</view>

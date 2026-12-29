@@ -7,7 +7,7 @@
       <view class="eyebrow">第 1 步，共 2 步，{{first}}</view>
       <view class="{{choice.text.length === 1 && choice.text[0].hit ? 'word print' : 'h2 line-en'}}"><text wx:for="{{choice.text}}" wx:key="index" class="{{item.hit ? 'hit' : ''}}">{{item.text}}</text></view>
       <view>{{choice.prompt}}</view>
-      <view wx:for="{{choice.options}}" wx:key="id" class="option {{picked === null ? '' : item.id === choice.answer ? 'right' : item.id === picked ? 'wrong' : 'waiting'}}" hover-class="{{picked === null ? 'press' : 'none'}}" data-id="{{item.id}}" bindtap="pick" aria-role="button"><text class="info">{{item.text}}</text><text wx:if="{{picked !== null && (item.id === picked || item.id === choice.answer)}}" class="mark">{{item.id === choice.answer ? '正确' : '你选的'}}</text></view>
+      <view wx:for="{{choice.options}}" wx:key="id" class="option {{picked === null ? '' : item.id === choice.answer ? 'right' : item.id === picked ? 'wrong' : 'waiting'}}" hover-class="{{picked === null ? 'press' : 'none'}}" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="pick" aria-role="button"><text class="info">{{item.text}}</text><text wx:if="{{picked !== null && (item.id === picked || item.id === choice.answer)}}" class="mark">{{item.id === choice.answer ? '正确' : '你选的'}}</text></view>
     </view>
     <button wx:if="{{picked !== null}}" class="btn appear" bindtap="write">下一步：写一句话</button>
   </block>

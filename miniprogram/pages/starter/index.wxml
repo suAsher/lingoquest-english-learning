@@ -13,7 +13,7 @@
         <button class="btn {{heard ? 'secondary' : ''}}" bindtap="play">{{playing ? '正在播放…' : heard ? '再听一次' : '听一句'}}</button>
       </view>
       <view class="h2 ask">{{item.question}}</view>
-      <view class="option" hover-class="press" wx:for="{{item.options}}" wx:key="*this" data-index="{{index}}" bindtap="choose" aria-role="button">{{item}}</view>
+      <view class="option" hover-class="press" hover-start-time="20" hover-stay-time="70" wx:for="{{item.options}}" wx:key="*this" data-index="{{index}}" bindtap="choose" aria-role="button">{{item}}</view>
       <button class="btn ghost" bindtap="toggle">{{visible?'收起原句':'不方便听？看原句'}}</button>
       <view wx:if="{{visible}}" class="notice en">{{item.phrase}}</view>
     </block>
@@ -87,7 +87,7 @@
     </block>
     <view class="section">换个情景</view>
     <view class="chips">
-      <view wx:for="{{scenes}}" wx:key="id" wx:for-item="scene" class="chip {{item.id===scene.id ? 'on' : ''}}" hover-class="down" data-id="{{scene.id}}" bindtap="change" aria-role="button" aria-selected="{{item.id===scene.id}}">{{scene.title}}</view>
+      <view wx:for="{{scenes}}" wx:key="id" wx:for-item="scene" class="chip {{item.id===scene.id ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{scene.id}}" bindtap="change" aria-role="button" aria-selected="{{item.id===scene.id}}">{{scene.title}}</view>
     </view>
   </block>
 </view>

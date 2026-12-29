@@ -3,7 +3,7 @@
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <block wx:if="{{report}}">
     <view class="ranges">
-      <view wx:for="{{choices}}" wx:key="id" class="range {{item.id === choice ? 'on' : ''}}" hover-class="down" data-choice="{{item.id}}" bindtap="choose" aria-role="tab" aria-selected="{{item.id === choice}}">{{item.label}}</view>
+      <view wx:for="{{choices}}" wx:key="id" class="range {{item.id === choice ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-choice="{{item.id}}" bindtap="choose" aria-role="tab" aria-selected="{{item.id === choice}}">{{item.label}}</view>
     </view>
     <!-- 一封短信：先说这一周，再说做到了什么，最后说接下来 -->
     <view class="card letter">
@@ -21,7 +21,7 @@
         </view>
         <view wx:if="{{report.corrected.length}}" class="para">
           <view class="h2">重练后答对了 {{report.corrected.length}} 题</view>
-          <view wx:for="{{report.corrected}}" wx:key="key" class="line" hover-class="down" data-index="{{index}}" bindtap="item" aria-role="button">
+          <view wx:for="{{report.corrected}}" wx:key="key" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="item" aria-role="button">
             <image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>
             <view class="info"><view>{{item.label}}</view><view class="muted">{{item.title}}</view></view><text class="go">›</text>
           </view>

@@ -5,7 +5,7 @@
   <block wx:if="{{report}}">
     <view class="muted under">每个地方是一套故事，一集一关，都可以直接去。隔一阵再来，走过的不会消失。</view>
     <view class="card rows trail">
-      <view wx:for="{{report.places}}" wx:key="id" class="line stop" hover-class="down" data-id="{{item.id}}" bindtap="visit" aria-role="button">
+      <view wx:for="{{report.places}}" wx:key="id" class="line stop" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="visit" aria-role="button">
         <view class="pin at {{item.left === 0 ? 'on' : item.heard ? 'cur' : ''}}" aria-hidden="true"></view>
         <view class="info">
           <view class="row"><view class="name">{{item.title}}</view><text wx:if="{{item.stars}}" class="go">★ {{item.stars}}/{{item.most}}</text></view>
@@ -16,7 +16,7 @@
       </view>
     </view>
     <view class="card rows">
-      <view class="line" hover-class="down" bindtap="openRoute" aria-role="button">
+      <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="openRoute" aria-role="button">
         <view class="info"><view class="name">职场路线{{report.badge.earned ? ' · 参与纪念章' : '纪念章'}}</view><view class="muted">{{report.badge.text}}</view></view><text class="go">›</text>
       </view>
       <view wx:if="{{report.abilities.length}}" class="line"><view class="info"><view class="name">独立做到的事</view><view wx:for="{{report.abilities}}" wx:key="*this" class="muted">{{item}}</view></view></view>
@@ -34,10 +34,10 @@
     <view class="footer">{{note}}</view>
     <view class="card rows levels">
       <block wx:for="{{levels}}" wx:key="id">
-        <view wx:if="{{item.check}}" class="line boss" hover-class="down" data-id="{{item.id}}" bindtap="check" aria-role="button">
+        <view wx:if="{{item.check}}" class="line boss" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="check" aria-role="button">
           <image class="ico" src="/assets/sound.svg" aria-hidden="true"/><view class="info"><view class="name">挑战关 · {{item.title}}</view><view class="muted">{{item.first ? '第一次答对 ' + item.first.correct + '/' + item.first.total : '一段没听过的新对话'}}</view></view><text class="go">›</text>
         </view>
-        <view wx:else class="line" hover-class="down" data-id="{{item.id}}" bindtap="episode" aria-role="button">
+        <view wx:else class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="episode" aria-role="button">
           <text class="count">{{item.n}}</text>
           <view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.text}}</view></view>
           <text class="go">{{item.marks ? '★ ' + item.marks : '›'}}</text>

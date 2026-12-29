@@ -1,6 +1,6 @@
 <view class="bar {{hidden ? 'away' : ''}}" aria-hidden="{{hidden}}">
-  <view wx:for="{{tabs}}" wx:key="route" class="tab {{index === selected ? 'on' : ''}}" hover-class="hit" hover-stay-time="120" data-index="{{index}}" bindtap="open" aria-role="tab" aria-selected="{{index === selected}}" aria-label="{{item.text}}">
-    <image src="/assets/{{item.icon}}{{index === selected ? '-on' : ''}}.png" aria-hidden="true"/>
+  <view wx:for="{{tabs}}" wx:key="route" class="tab {{index === selected ? 'on' : ''}}" hover-class="hit" hover-start-time="0" hover-stay-time="60" data-index="{{index}}" bindtap="open" aria-role="tab" aria-selected="{{index === selected}}" aria-label="{{item.text}}">
+    <view class="icon" aria-hidden="true"><image class="off" src="/assets/{{item.icon}}.png"/><image class="lit" src="/assets/{{item.icon}}-on.png"/></view>
     <view>{{item.text}}</view>
   </view>
 </view>

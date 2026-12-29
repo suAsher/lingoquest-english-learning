@@ -1,4 +1,4 @@
-<template name="few"><view class="section">{{title}}</view><view class="card rows"><block wx:for="{{list}}" wx:key="index"><view wx:if="{{all || index < 3}}" class="line" hover-class="down" data-index="{{index}}" data-id="{{item.id}}" bindtap="{{tap}}" aria-role="button"><view class="info"><view class="name">{{item.label || item.title}}</view><view class="muted">{{item.source}}</view></view><text class="go">{{go}}</text></view></block><view wx:if="{{list.length > 3}}" class="line fold" hover-class="down" bindtap="{{toggle}}" aria-role="button">{{all ? '收起' : '查看全部'}}</view></view></template>
+<template name="few"><view class="section">{{title}}</view><view class="card rows"><block wx:for="{{list}}" wx:key="index"><view wx:if="{{all || index < 3}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" data-id="{{item.id}}" bindtap="{{tap}}" aria-role="button"><view class="info"><view class="name">{{item.label || item.title}}</view><view class="muted">{{item.source}}</view></view><text class="go">{{go}}</text></view></block><view wx:if="{{list.length > 3}}" class="line fold" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="{{toggle}}" aria-role="button">{{all ? '收起' : '查看全部'}}</view></view></template>
 <view class="page tabbed">
   <view class="large">听读</view>
   <include src="../../lib/pending.wxml"/>
@@ -9,7 +9,7 @@
   </view>
 
   <block wx:if="{{side === 'listen'}}">
-    <view wx:if="{{next && resume}}" class="ticket continue" hover-class="press" data-id="{{next}}" bindtap="open" aria-role="button">
+    <view wx:if="{{next && resume}}" class="ticket continue" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{next}}" bindtap="open" aria-role="button">
       <view class="eyebrow">{{resume.source}} · {{resume.level}}</view>
       <view class="h1">{{resume.title}}</view>
       <view class="print en">{{resume.en}}</view>
@@ -21,14 +21,14 @@
     <view wx:if="{{stories.length}}" class="section">全部剧集</view>
     <view wx:if="{{stories.length}}" class="card rows">
       <block wx:for="{{stories}}" wx:for-item="story" wx:key="id">
-        <view class="line" hover-class="down" data-story="{{story.id}}" bindtap="toggle" aria-role="button" aria-expanded="{{expanded[story.id]}}">
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-story="{{story.id}}" bindtap="toggle" aria-role="button" aria-expanded="{{expanded[story.id]}}">
           <image wx:if="{{photos}}" class="lead" src="{{story.photo}}" mode="aspectFill" lazy-load binderror="noPhotos" aria-hidden="true"/>
           <view class="info"><view class="name">{{story.titleZh}}</view><view class="muted">{{story.done ? '听完 ' + story.done + ' 集，共 ' + story.total + ' 集' : '共 ' + story.total + ' 集'}}</view></view>
           <text class="go">{{expanded[story.id] ? '收起' : '展开'}}</text>
         </view>
         <block wx:if="{{expanded[story.id]}}">
           <view class="muted intro">{{story.introZh}}</view>
-          <view wx:for="{{story.episodes}}" wx:key="id" class="line ep" hover-class="down" data-id="{{item.id}}" bindtap="open" aria-role="button">
+          <view wx:for="{{story.episodes}}" wx:key="id" class="line ep" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="open" aria-role="button">
             <text class="count">{{item.n}}</text>
             <view class="info {{item.id === next ? 'name' : ''}}">{{item.titleZh}}</view>
             <image wx:if="{{item.favorite}}" class="star" src="/assets/star-on.svg" aria-label="已收藏"/>
@@ -43,7 +43,7 @@
   <block wx:for="{{side === 'read' ? texts : []}}" wx:key="key">
     <view class="section">{{item.title}}</view>
     <view class="card rows">
-      <view wx:for="{{item.list}}" wx:for-item="text" wx:key="id" class="line" hover-class="down" data-id="{{text.id}}" bindtap="read" aria-role="button">
+      <view wx:for="{{item.list}}" wx:for-item="text" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{text.id}}" bindtap="read" aria-role="button">
         <view class="info"><view class="name">{{text.title}}</view><view class="muted">{{text.en}} · {{text.words}} 词</view></view>
         <text class="{{text.status && text.status !== '已读' ? 'tag' : 'go'}}">{{text.status || '›'}}</text>
       </view>

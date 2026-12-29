@@ -65,7 +65,7 @@ page {
 .ticket { position: relative; background: var(--ticket); border-radius: var(--r-group); padding: 20px; }
 
 /* 列表行：分隔线从文字开始，最后一行没有 */
-.line { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 11px 0; transition: opacity .25s; }
+.line { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 11px 0; }
 .line + .line::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line); transform: scaleY(.5); }
 .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .name { font-weight: 400; }
@@ -74,7 +74,7 @@ page {
 .count { color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 按钮：胶囊，居中。橙色每屏一个 */
-.btn { position: relative; width: 100% !important; box-sizing: border-box; min-height: 52px; margin: 12px 0 0; padding: 12px 20px; display: flex; align-items: center; justify-content: center; text-align: center; background: var(--act); color: var(--ink); border-radius: 26px; font-size: 17px; line-height: 24px; font-weight: 600; transition: transform .35s var(--spring), background-color .2s; }
+.btn { position: relative; width: 100% !important; box-sizing: border-box; min-height: 52px; margin: 12px 0 0; padding: 12px 20px; display: flex; align-items: center; justify-content: center; text-align: center; background: var(--act); color: var(--ink); border-radius: 26px; font-size: 17px; line-height: 24px; font-weight: 600; transition: transform .25s var(--spring); }
 .btn::after { display: none; border: 0; }
 .btn.secondary { background: var(--fill); }
 .btn.ghost { min-height: 44px; margin-top: 4px; background: transparent; font-weight: 400; }
@@ -88,19 +88,19 @@ page {
 .small-btn { width: auto !important; min-height: 44px; margin: 0 !important; padding: 8px 16px; border-radius: 22px; background: var(--fill); color: var(--ink); font-size: 15px; line-height: 21px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .small-btn::after { display: none; border: 0; }
 .small-btn image, .round image { width: 20px; height: 20px; }
-.round { flex: none; display: flex; align-items: center; justify-content: center; width: 44px !important; height: 44px; min-height: 0; margin: 0 !important; padding: 0; border-radius: 50%; background: var(--fill); transition: transform .35s var(--spring); }
+.round { flex: none; display: flex; align-items: center; justify-content: center; width: 44px !important; height: 44px; min-height: 0; margin: 0 !important; padding: 0; border-radius: 50%; background: var(--fill); transition: transform .25s var(--spring); }
 .round::after { display: none; border: 0; }
 .link { display: inline-block; width: auto !important; margin: 0 !important; padding: 10px 0; min-height: 44px; box-sizing: border-box; background: transparent; color: var(--table); font-size: 17px; line-height: 24px; font-weight: 400; }
 .link::after { display: none; border: 0; }
 /* 按下：控件缩一点，行和文字变淡，松手弹回 */
 .button-hover, .down { opacity: .55; }
-.btn.button-hover, .small-btn.button-hover, .round.button-hover, .press { opacity: 1; transform: scale(.97); }
+.btn.button-hover, .small-btn.button-hover, .round.button-hover, .press { opacity: 1; transform: scale(.97); transition-duration: .06s !important; }
 .btn.button-hover { background: var(--act-down); }
 .btn.secondary.button-hover, .small-btn.button-hover, .round.button-hover { background: var(--fill-down); }
 .btn.ghost.button-hover { background: transparent; opacity: .5; }
 
-/* 浮在内容上面的一层才用玻璃：标签栏、底部操作条。边缘压深一点，保证看得清 */
-.glass { background: rgba(255, 250, 250, .78); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 0 0 .5px rgba(46, 15, 36, .14), inset 0 .5px 0 rgba(255, 255, 255, .9), 0 8px 28px rgba(46, 15, 36, .14); }
+/* 浮在内容上面的一层：标签栏、底部操作条。不用实时模糊，手机上会拖慢滚动和点按 */
+.glass { background: rgba(255, 251, 251, .96); box-shadow: 0 0 0 .5px rgba(46, 15, 36, .14), 0 6px 20px rgba(46, 15, 36, .14); }
 .dock { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px; border-radius: 34px; }
 .dock .btn { margin: 0; }
 .dock.above { bottom: calc(86px + env(safe-area-inset-bottom)); } /* 在标签栏上面 */
@@ -113,7 +113,7 @@ page {
 .tabbed.docked::after { height: calc(150px + env(safe-area-inset-bottom)); }
 
 /* 选项 */
-.option { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; box-sizing: border-box; padding: 14px 16px; margin-top: 8px; background: var(--surface); border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--line); overflow-wrap: anywhere; transition: transform .35s var(--spring), box-shadow .2s, background-color .2s; }
+.option { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; box-sizing: border-box; padding: 14px 16px; margin-top: 8px; background: var(--surface); border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--line); overflow-wrap: anywhere; transition: transform .25s var(--spring), box-shadow .1s, background-color .1s; }
 .card .option { background: var(--paper); box-shadow: none; }
 .option.picked, .option.chosen { background: var(--stub); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; }
 .option.right { background: var(--ink); box-shadow: none; color: var(--on-table); font-weight: 600; }
@@ -141,7 +141,7 @@ page {
 
 /* 分段控件 */
 .ranges { display: flex; padding: 3px; margin: 2px 0 16px; border-radius: 25px; background: var(--fill); }
-.range { flex: 1; width: auto !important; margin: 0 !important; background: transparent; color: var(--ink); min-height: 44px; padding: 10px 6px; box-sizing: border-box; border-radius: 22px; text-align: center; font-size: 15px; line-height: 24px; transition: background-color .25s; }
+.range { flex: 1; width: auto !important; margin: 0 !important; background: transparent; color: var(--ink); min-height: 44px; padding: 10px 6px; box-sizing: border-box; border-radius: 22px; text-align: center; font-size: 15px; line-height: 24px; }
 .range::after, .chip::after, .kind::after { display: none; border: 0; }
 .range.on { background: var(--surface); font-weight: 600; box-shadow: 0 1px 4px rgba(46, 15, 36, .14); }
 .chip, .kind { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 48px; box-sizing: border-box; padding: 8px 16px; border-radius: 22px; background: var(--fill); font-size: 15px; line-height: 21px; }
@@ -161,7 +161,7 @@ textarea.input { width: 100%; box-sizing: border-box; height: 124px; }
 
 /* 弹层：离屏幕边 8px，有把手，弹簧进入 */
 .shade { position: fixed; z-index: 1001; left: 0; right: 0; top: 0; bottom: 0; background: rgba(46, 15, 36, .32); animation: fade .3s ease-out; }
-.sheet { position: fixed; z-index: 1002; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom) / 3); max-height: 84vh; overflow-y: auto; box-sizing: border-box; background: var(--paper); border-radius: var(--r-sheet); padding: 24px 18px 20px; animation: rise .5s var(--spring); }
+.sheet { position: fixed; z-index: 1002; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom) / 3); max-height: 84vh; overflow-y: auto; box-sizing: border-box; background: var(--paper); border-radius: var(--r-sheet); padding: 24px 18px 20px; animation: rise .4s var(--spring); }
 .sheet::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--fill-down); }
 
 @keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
@@ -170,7 +170,7 @@ textarea.input { width: 100%; box-sizing: border-box; height: 124px; }
 @keyframes punch { 0% { transform: scale(1.5); opacity: 0; } 60% { transform: scale(.94); opacity: 1; } 100% { transform: none; } }
 @keyframes appear { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 .punch { animation: punch .45s var(--spring) both; }
-.appear { animation: appear .5s var(--spring) both; }
+.appear { animation: appear .3s var(--spring) both; }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .sync, .appear, .punch { animation: fade .2s ease-out; }
   .btn, .option, .round, .track view { transition: none; }

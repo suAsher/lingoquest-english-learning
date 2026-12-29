@@ -9,6 +9,7 @@ const short = require("../../lib/short");
 const fox = require("../../lib/fox");
 const { practiceUrl } = require("../../lib/listen-action");
 const { speakers } = require("../../lib/cast");
+const { stand } = require("../../lib/bar");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
 function talkPairs(owner) {
@@ -139,10 +140,12 @@ Page({
     mistakes: [],
   },
   onShow() {
+    stand(this, 0);
     update.offer();
     this.refresh();
   },
   onHide() {
+    stand(this, 0);
     if (this.unsubscribe) this.unsubscribe();
   },
   onUnload() {

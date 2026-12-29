@@ -8,8 +8,8 @@
     <view class="eyebrow">用过网页版</view>
     <view class="h2 under">{{title}}</view>
     <view wx:if="{{mode === 'login' || mode === 'register'}}" class="ranges switch">
-      <view class="range {{mode === 'login' ? 'on' : ''}}" hover-class="down" data-mode="login" bindtap="go" aria-role="tab" aria-selected="{{mode === 'login'}}">登录</view>
-      <view class="range {{mode === 'register' ? 'on' : ''}}" hover-class="down" data-mode="register" bindtap="go" aria-role="tab" aria-selected="{{mode === 'register'}}">注册</view>
+      <view class="range {{mode === 'login' ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-mode="login" bindtap="go" aria-role="tab" aria-selected="{{mode === 'login'}}">登录</view>
+      <view class="range {{mode === 'register' ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-mode="register" bindtap="go" aria-role="tab" aria-selected="{{mode === 'register'}}">注册</view>
     </view>
     <view class="muted" wx:if="{{mode === 'login'}}">用网页版的账号名（或邮箱）和密码登录。登录后可以在“我的”里绑定微信，以后一键登录。</view>
     <view class="muted" wx:if="{{mode === 'register'}}">账号名和密码在网页版和小程序通用。</view>

@@ -7,6 +7,7 @@ const config = require("../../config");
 const { reviewUrl } = require("../../lib/listen-action");
 const checkConnection = require("../../lib/connection-check");
 const recovery = require("../../lib/recovery-code");
+const { stand } = require("../../lib/bar");
 
 Page({
   data: {
@@ -83,7 +84,11 @@ Page({
     wx.setStorageSync("lq.openBook", true);
     wx.switchTab({ url: "/pages/vocab/index" });
   },
+  onHide() {
+    stand(this, 3);
+  },
   async onShow() {
+    stand(this, 3);
     update.offer();
     const request = (this.request = {});
     const user = await api.currentUser();

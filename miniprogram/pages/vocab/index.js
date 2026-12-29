@@ -9,13 +9,13 @@ const { sentenceBoard, fit, twoByTwo, dayText } = require("./board");
 const { report } = require("../../lib/report");
 const settle = require("../../lib/meanings");
 const haptic = require("../../lib/haptic");
-const hideBar = require("../../lib/bar");
+const { stand, hideBar } = require("../../lib/bar");
 
 const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
-const DOUBLE_TAP = 400;
+const DOUBLE_TAP = 280;
 
 function needsAudio(item) {
   return item.kind === "sound" || item.kind === "build";
@@ -88,7 +88,7 @@ Page({
     if (aside !== Boolean(this.data.aside)) this.setData({ aside });
     hideBar(this, Boolean(settings || aside));
   },
-  /** The second half of a double tap must not answer the card that has just appeared. */
+  /** The second half of a double tap must not answer the card that has just appeared. Counted from the first tap. */
   early(event) {
     return Boolean(event && event.timeStamp) && Date.now() - this.changedAt < DOUBLE_TAP;
   },
@@ -97,6 +97,7 @@ Page({
   },
   data: { signedIn: false, loading: true, error: "", easy: false, daily: 10, extra: 0, dailyChoices: DAILY_WORDS, rates: ["慢速", "正常", "加快"], settings: false, sounding: "", queue: [], index: 0, current: null, answered: false, done: false, summary: null, saving: false },
   onShow() {
+    stand(this, 1);
     return this.start(true);
   },
   report() {
@@ -104,6 +105,7 @@ Page({
     report(`词汇 · ${word.word} · ${prompt}`);
   },
   onHide() {
+    stand(this, 1);
     // Retries are local to this tab. A first miss already advances the
     // schedule, so the shared record alone cannot describe the next screen.
     const { current, answered, queue, index, placement, bookRows } = this.data;
@@ -239,7 +241,7 @@ Page({
     current.step = group.indexOf(item) + 1;
     current.steps = group.length;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
-    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: core.isSavedAs(this.vocab, current.rank) }, () => this.changed());
+    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
     this.changed();
     this.bar();
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
@@ -374,15 +376,16 @@ Page({
       if (option.state === "wrong") current.mixed = this.words[rank - 1];
     }
     this.tally = core.scoreAnswer(this.tally, current, right);
+    const queue = right || current.retry ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
+    // The result is on its way to the screen while the answer is written, all in this one step.
+    this.setData({ current, queue, answered: true });
+    this.changed();
+    this.bar();
     if (!current.retry) {
       const day = progress.today();
       this.record({ t: "answer", rank: current.rank, correct: right, day });
       this.vocab = core.answer(this.vocab, current.rank, right, day);
     }
-    const queue = right || current.retry ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
-    this.setData({ current, queue, answered: true }, () => this.changed());
-    this.changed();
-    this.bar();
     if (current.kind !== "sound" && !this.quiet && this.data.autoRead) this.playWord();
   },
   skipAhead() {

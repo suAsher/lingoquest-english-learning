@@ -4,6 +4,7 @@ const progress = require("../../lib/progress");
 const core = require("../../lib/core");
 const content = require("../../lib/content");
 const haptic = require("../../lib/haptic");
+const { stand } = require("../../lib/bar");
 
 // The face of each series. A list stays complete without them.
 const LEADS = { work: "lin", city: "wei", trip: "mei", campus: "chen", school: "jia", friends: "yan", health: "mei", community: "hao", career: "chenyu", ideas: "zoe" };
@@ -31,6 +32,7 @@ Page({
   // Ten series is a long list: each is folded except the one with your next episode.
   data: { side: "listen", texts: [], photos: true, signedIn: false, stories: [], next: "", error: "", expanded: {}, reviews: [], favorites: [] },
   onShow() {
+    stand(this, 2);
     return this.refresh();
   },
   async refresh() {
@@ -106,6 +108,7 @@ Page({
     this.setData({ signedIn, stories, next, expanded, resume, reviews, favorites, texts: textGroups(record.reader?.passages) });
   },
   onHide() {
+    stand(this, 2);
     if (this.unsubscribe) this.unsubscribe();
   },
   onUnload() {

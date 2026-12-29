@@ -5,7 +5,7 @@
     <view class="muted under">对方说一句，你决定怎么回。选的不一样，后面的对话也不一样。同一句话换个自然的语序也算对。</view>
     <button wx:if="{{waiting}}" class="btn secondary under" bindtap="practise">再练 {{waiting}} 句没独立完成的</button>
     <view class="rows scenes">
-      <view wx:for="{{scenes}}" wx:key="id" class="card line" hover-class="down" data-id="{{item.id}}" bindtap="open" aria-role="button">
+      <view wx:for="{{scenes}}" wx:key="id" class="card line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="open" aria-role="button">
         <view class="info"><view>{{item.title}}</view><view class="muted">{{item.note || item.goal}}</view></view>
         <text wx:if="{{item.note}}" class="tag">已完成</text><text wx:else class="go">›</text>
       </view>
@@ -30,7 +30,7 @@
       <view wx:if="{{!choice || !typing}}" class="headline ask">{{choice ? '你想说：' + choice.label : turn.intent}}</view>
       <view wx:if="{{twist && choice}}" class="muted">{{turn.intent}}</view>
       <block wx:if="{{!choice}}">
-        <view wx:for="{{turn.choices}}" wx:key="id" class="option" hover-class="press" data-id="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
+        <view wx:for="{{turn.choices}}" wx:key="id" class="option" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="choose" aria-role="button">{{item.label}}</view>
       </block>
       <block wx:else>
         <block wx:if="{{!typing}}">
@@ -62,7 +62,7 @@
     <view class="h1">{{drill ? '这几句练完了' : '这段对话聊完了'}}</view>
     <view class="under">独立说对 {{results.alone}} 句{{results.judged ? '，自己判断说清楚 ' + results.judged + ' 句' : ''}}{{results.fixed ? '，修改后说对 ' + results.fixed + ' 句' : ''}}{{results.shown ? '，看了示范 ' + results.shown + ' 句' : ''}}。</view>
     <view class="card rows">
-    <view wx:for="{{results.lines}}" wx:key="id" class="line said" hover-class="down" data-line="{{item.line}}" bindtap="hearLine" aria-role="button" aria-label="听这句：{{item.line}}">
+    <view wx:for="{{results.lines}}" wx:key="id" class="line said" hover-class="down" hover-start-time="20" hover-stay-time="70" data-line="{{item.line}}" bindtap="hearLine" aria-role="button" aria-label="听这句：{{item.line}}">
       <view class="info"><view wx:if="{{item.partner}}" class="muted">{{item.partner}}</view><view class="en">{{item.line}}</view><view class="how"><image wx:if="{{item.icon}}" class="chop" src="/assets/mark-{{item.icon}}.svg" aria-hidden="true"/>{{item.tag}}</view></view>
       <image class="ear" src="/assets/sound.svg" aria-hidden="true"/>
     </view>

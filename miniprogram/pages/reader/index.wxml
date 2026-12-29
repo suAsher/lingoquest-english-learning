@@ -10,7 +10,7 @@
     <block wx:for="{{levels}}" wx:for-item="level" wx:key="*this">
       <view class="section">{{level}}</view>
       <view class="card rows">
-        <view wx:for="{{list}}" wx:key="id" wx:if="{{item.level===level}}" class="line" hover-class="down" aria-role="button" data-id="{{item.id}}" bindtap="pick">
+        <view wx:for="{{list}}" wx:key="id" wx:if="{{item.level===level}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick">
           <view class="info"><view class="name">{{item.titleZh}}</view><view class="muted">{{item.titleEn}}</view></view>
           <text class="{{item.todo ? 'tag' : 'muted'}}">{{item.status || item.words + ' 词'}}</text>
         </view>
@@ -48,7 +48,7 @@
           <view class="sentence {{current===index ? 'now' : ''}}" wx:for="{{passage.sentences}}" wx:key="en">
             <view class="pin {{playing===index ? 'cur' : heard[index] ? 'on' : ''}}" aria-hidden="true"></view>
             <view class="info">
-              <view class="en" hover-class="down" aria-role="button" data-index="{{index}}" bindtap="select"><text wx:for="{{item.chunks}}" wx:for-item="chunk" wx:for-index="c" wx:key="c">{{chunk}}<text wx:if="{{c + 1 < item.chunks.length}}" class="cut"> / </text></text></view>
+              <view class="en" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-index="{{index}}" bindtap="select"><text wx:for="{{item.chunks}}" wx:for-item="chunk" wx:for-index="c" wx:key="c">{{chunk}}<text wx:if="{{c + 1 < item.chunks.length}}" class="cut"> / </text></text></view>
               <view class="zh" wx:if="{{revealed[index]}}">{{item.zh}}</view>
               <view class="tools appear" wx:if="{{current===index}}">
                 <button class="small-btn" data-index="{{index}}" bindtap="play"><image src="/assets/{{playing===index ? 'pause' : 'sound'}}.svg" aria-hidden="true"/>{{playing===index ? '停止' : '听原句'}}</button>
@@ -74,7 +74,7 @@
       <view class="card" wx:for="{{passage.questions}}" wx:key="promptZh" wx:for-item="q" wx:for-index="qi" hidden="{{retry && !retry[qi]}}">
         <view class="h2">{{q.promptZh}}</view>
         <view wx:if="{{submitted}}" class="verdict"><image wx:if="{{marks[qi].seal}}" class="seal small {{marks[qi].seal==='own' ? 'punch' : ''}}" src="/assets/mark-{{marks[qi].seal}}.svg" aria-hidden="true"/><text>{{marks[qi].text}}</text></view>
-        <view wx:for="{{q.options}}" wx:key="*this" class="option {{submitted ? index === q.answer ? 'right' : choices[qi]===index ? 'wrong' : 'waiting' : choices[qi]===index ? 'chosen' : ''}}" hover-class="{{submitted ? 'none' : 'press'}}" bindtap="choose" data-q="{{qi}}" data-o="{{index}}" aria-role="button" aria-pressed="{{choices[qi]===index}}"><view class="info">{{item}}</view><text class="mark" wx:if="{{submitted && index === q.answer}}">{{choices[qi]===index ? '答对了' : '正确答案'}}</text><text class="mark" wx:elif="{{choices[qi]===index}}">{{submitted ? '我的选择' : '已选'}}</text></view>
+        <view wx:for="{{q.options}}" wx:key="*this" class="option {{submitted ? index === q.answer ? 'right' : choices[qi]===index ? 'wrong' : 'waiting' : choices[qi]===index ? 'chosen' : ''}}" hover-class="{{submitted ? 'none' : 'press'}}" hover-start-time="20" hover-stay-time="70" bindtap="choose" data-q="{{qi}}" data-o="{{index}}" aria-role="button" aria-pressed="{{choices[qi]===index}}"><view class="info">{{item}}</view><text class="mark" wx:if="{{submitted && index === q.answer}}">{{choices[qi]===index ? '答对了' : '正确答案'}}</text><text class="mark" wx:elif="{{choices[qi]===index}}">{{submitted ? '我的选择' : '已选'}}</text></view>
         <view wx:if="{{submitted}}" class="muted why">{{q.whyZh}}</view>
         <text wx:if="{{submitted}}" class="report" data-index="{{qi}}" bindtap="report" aria-role="button">这题有问题</text>
       </view>
@@ -109,9 +109,9 @@
       <button wx:if="{{mistakes}}" class="btn" bindtap="redoWrong">只练错题 · {{mistakes}} 题</button>
       <button class="btn {{mistakes ? 'secondary' : ''}}" bindtap="today">返回今日三项</button>
       <view class="card rows words">
-        <view class="line" hover-class="down" aria-role="button" bindtap="nextPassage"><view class="info">{{next ? '接着读《' + next.titleZh + '》' : '选其他文章'}}</view><text class="go">›</text></view>
-        <view class="line" hover-class="down" aria-role="button" bindtap="go" data-step="check"><view class="info">{{pendingAloud?'补朗读':'再朗读一遍'}}</view><text class="go">›</text></view>
-        <view class="line" hover-class="down" aria-role="button" bindtap="go" data-step="read"><view class="info">再读原文</view><text class="go">›</text></view>
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="nextPassage"><view class="info">{{next ? '接着读《' + next.titleZh + '》' : '选其他文章'}}</view><text class="go">›</text></view>
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="check"><view class="info">{{pendingAloud?'补朗读':'再朗读一遍'}}</view><text class="go">›</text></view>
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="read"><view class="info">再读原文</view><text class="go">›</text></view>
       </view>
     </block>
   </block>

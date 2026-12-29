@@ -10,7 +10,7 @@
     <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" class="card">
       <view class="row"><view class="h2 info">{{qi + 1}}. {{question.prompt}}</view><image wx:if="{{submitted}}" class="seal small" src="/assets/mark-{{question.picked !== question.answer ? 'miss' : first ? 'redo' : 'own'}}.svg" aria-hidden="true"/></view>
       <view wx:if="{{submitted}}" class="muted">{{question.picked !== question.answer ? '没听准' : first ? '这次答对' : '自己听懂'}}</view>
-      <view wx:for="{{question.options}}" wx:key="index" class="option {{item.state}} {{question.picked === item.index && !submitted ? 'picked' : ''}} {{!plays ? 'waiting' : ''}}" hover-class="{{submitted ? 'none' : 'down'}}" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick" aria-role="radio" aria-checked="{{question.picked === item.index}}">{{item.text}}<text class="mark" wx:if="{{item.state}}">{{item.state === 'right' ? '正确答案' : '你选的'}}</text></view>
+      <view wx:for="{{question.options}}" wx:key="index" class="option {{item.state}} {{question.picked === item.index && !submitted ? 'picked' : ''}} {{!plays ? 'waiting' : ''}}" hover-class="{{submitted ? 'none' : 'down'}}" hover-start-time="20" hover-stay-time="70" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick" aria-role="radio" aria-checked="{{question.picked === item.index}}">{{item.text}}<text class="mark" wx:if="{{item.state}}">{{item.state === 'right' ? '正确答案' : '你选的'}}</text></view>
       <block wx:if="{{submitted}}">
         <view class="zh why">{{question.why}}</view>
         <text class="report" data-index="{{qi}}" bindtap="report" aria-role="button">这题有问题</text>

@@ -9,7 +9,7 @@
       <button class="btn ghost" bindtap="discard">丢弃本机草稿</button>
     </view>
     <view wx:if="{{items.length}}" class="card rows list">
-      <view class="line" wx:for="{{items}}" wx:key="id" data-index="{{index}}" hover-class="down" aria-role="button" bindtap="pick"><view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view>
+      <view class="line" wx:for="{{items}}" wx:key="id" data-index="{{index}}" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="pick"><view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view>
     </view>
     <view wx:if="{{loaded && !items.length && !draft}}" class="notice">还没有讲稿。把要讲的英文放进来，就能一句一句练到能脱稿说。</view>
     <view class="dock glass" wx:if="{{!draft}}"><button class="btn" bindtap="create">新建讲稿</button></view>
@@ -18,7 +18,7 @@
       <block wx:else>
         <view class="section">本机游客讲稿</view>
         <view wx:if="{{guestItems.length}}" class="card rows">
-        <view wx:for="{{guestItems}}" wx:key="id" class="line" hover-class="down" aria-role="button" bindtap="copy" data-index="{{index}}"><view class="info name">{{item.title}}</view><text class="muted">预览副本</text></view>
+        <view wx:for="{{guestItems}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="copy" data-index="{{index}}"><view class="info name">{{item.title}}</view><text class="muted">预览副本</text></view>
         </view>
         <view class="footer">{{guestItems.length?'仅选择自己的稿件。预览后点保存才会复制到账号，原稿仍保留在本机。':'暂无已保存的游客讲稿。'}}</view>
       </block>
@@ -52,7 +52,7 @@
     <view class="note">标记由你自己点，再点一次取消。{{cloud?'会同步到当前账号。':'保存在本机。'}}</view>
     <view class="section">全部句子</view>
     <view class="card rows">
-    <view wx:for="{{lines}}" wx:key="selected" class="line {{index===selected?'now':''}}" wx:for-index="selected" hover-class="down" aria-role="button" bindtap="change" data-index="{{selected}}"><text class="count">{{selected+1}}</text><view class="info">{{item}}</view><text class="tag" wx:if="{{marks[selected]}}">{{marks[selected]}}</text></view>
+    <view wx:for="{{lines}}" wx:key="selected" class="line {{index===selected?'now':''}}" wx:for-index="selected" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="change" data-index="{{selected}}"><text class="count">{{selected+1}}</text><view class="info">{{item}}</view><text class="tag" wx:if="{{marks[selected]}}">{{marks[selected]}}</text></view>
     </view>
     <view class="footer">点击一句练习。这里仅核对文字，不录音，不记录评分。</view>
   </block>

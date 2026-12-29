@@ -29,13 +29,13 @@
     "pages/today/index": {
       "network": "all",
       "packages": [
-        "pages/drills",
         "pages/growth",
         "pages/week",
         "pages/month",
         "pages/challenge",
         "pages/route",
-        "pages/map"
+        "pages/map",
+        "pages/drills"
       ]
     }
   },

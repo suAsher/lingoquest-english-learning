@@ -15,7 +15,7 @@
 
     <view wx:if="{{!report.finished}}" class="section">已完成 {{report.done}} / {{total}}</view>
     <view class="card rows stops">
-      <view wx:for="{{report.steps}}" wx:key="id" class="line {{report.current && report.current.id === item.id ? 'now' : ''}}" hover-class="down" data-id="{{item.id}}" bindtap="go" aria-role="button">
+      <view wx:for="{{report.steps}}" wx:key="id" class="line {{report.current && report.current.id === item.id ? 'now' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="go" aria-role="button">
         <view class="badge print {{item.status}}" aria-hidden="true">{{index + 1}}</view>
         <view class="info"><view class="headline">{{item.title}}</view><view>{{item.goal}}</view><view class="muted">{{item.text}}</view></view>
         <text class="go">›</text>
@@ -28,7 +28,7 @@
       <view class="muted">第 {{index + 1}} / {{total}} 次 · {{step.goal}}</view>
       <view class="h1">{{step.title}}</view>
       <view wx:if="{{step.inputs.length}}" class="card rows">
-        <view wx:for="{{inputs}}" wx:key="id" class="line" hover-class="down" data-index="{{index}}" bindtap="material" aria-role="button">
+        <view wx:for="{{inputs}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="material" aria-role="button">
           <view class="info">{{item.type === 'episode' ? '先听' : '先读'}}<text>《{{item.title}}》</text></view>
           <text class="go">{{item.done ? '已完成 ›' : '›'}}</text>
         </view>

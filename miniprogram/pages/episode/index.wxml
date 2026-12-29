@@ -1,6 +1,6 @@
 <wxs src="../../lib/sheet.wxs" module="sheet" />
-<template name="aside"><text class="toggle link" hover-class="down" bindtap="favorite" aria-role="button">{{favorite ? '取消收藏' : '收藏本集'}}</text><text wx:if="{{!completed}}" class="toggle link" hover-class="down" bindtap="skip" aria-role="button">先跳过，不计完成</text></template>
-<template name="more"><view wx:for="{{more}}" wx:key="name" wx:if="{{item.kind ? step === 'study' : item.tap === 'discuss' || completed}}" class="line" hover-class="down" bindtap="{{item.tap}}" data-kind="{{item.kind}}" aria-role="button"><view class="info"><view class="name">{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view></template>
+<template name="aside"><text class="toggle link" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="favorite" aria-role="button">{{favorite ? '取消收藏' : '收藏本集'}}</text><text wx:if="{{!completed}}" class="toggle link" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="skip" aria-role="button">先跳过，不计完成</text></template>
+<template name="more"><view wx:for="{{more}}" wx:key="name" wx:if="{{item.kind ? step === 'study' : item.tap === 'discuss' || completed}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="{{item.tap}}" data-kind="{{item.kind}}" aria-role="button"><view class="info"><view class="name">{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view></template>
 <view class="page {{step === 'blind' && !submitted ? (interrupted || error ? 'stage cut' : 'stage') : step === 'summary' ? 'docked two' : submitted && step === 'blind' ? 'docked' : ''}}">
   <view wx:if="{{loading}}" class="muted">正在准备剧集…</view>
   <view class="error" wx:if="{{error && !interrupted && !(episode && step === 'blind' && !submitted)}}">{{error}}</view>
@@ -37,7 +37,7 @@
     </view>
     <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" wx:if="{{qi === q}}" class="appear">
       <view class="h2">{{question.prompt}}</view>
-      <view wx:for="{{question.options}}" wx:key="index" class="option {{question.picked === item.index ? 'picked' : ''}}" hover-class="press" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick" aria-role="radio" aria-checked="{{question.picked === item.index}}">{{item.text}}<text class="mark" wx:if="{{question.picked === item.index}}">已选</text></view>
+      <view wx:for="{{question.options}}" wx:key="index" class="option {{question.picked === item.index ? 'picked' : ''}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick" aria-role="radio" aria-checked="{{question.picked === item.index}}">{{item.text}}<text class="mark" wx:if="{{question.picked === item.index}}">已选</text></view>
     </view>
     <view wx:if="{{!review && !action}}" class="tools">
       <template is="aside" data="{{favorite, completed}}"/>
@@ -55,7 +55,7 @@
       </view>
       <block wx:if="{{question.trying && question.hold}}">
         <view class="muted">{{question.trying === 'pick' ? '再选一次。这次另外记，第一次的结果不变。' : playing >= 0 ? '先听完这一句，再选。' : '这一句还没听完。'}}</view>
-        <view wx:for="{{question.options}}" wx:key="index" class="option {{question.trying !== 'pick' || item.index === question.picked ? 'waiting' : ''}}" hover-class="press" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pickAgain" aria-role="button">{{item.text}}<text class="mark" wx:if="{{item.index === question.picked}}">第一次选的</text></view>
+        <view wx:for="{{question.options}}" wx:key="index" class="option {{question.trying !== 'pick' || item.index === question.picked ? 'waiting' : ''}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pickAgain" aria-role="button">{{item.text}}<text class="mark" wx:if="{{item.index === question.picked}}">第一次选的</text></view>
         <view class="acts"><button class="small-btn" data-q="{{qi}}" bindtap="tryAgain">重听原句</button><button class="link" data-q="{{qi}}" bindtap="tellAnswer">直接看答案</button></view>
       </block>
       <block wx:else>
@@ -122,10 +122,10 @@
         <view class="info"><view class="name">{{item.prompt}}</view><view class="muted">{{item.word}}{{item.later ? '，后来答对' : ''}}</view></view>
       </view><view wx:for="{{report.stats}}" wx:key="*this" wx:if="{{index || !report.marks.length}}" class="line">{{item}}</view></view>
       <view class="card rows">
-        <view wx:if="{{report.next}}" class="line" hover-class="down" bindtap="replayNext" aria-role="button"><view class="info"><view class="muted">待练 {{report.count}} 项 · {{report.when}}先练这一项</view><view class="name">{{report.next.label}}</view></view><text class="go">现在重练</text></view>
-        <view wx:if="{{report.other}}" class="line" hover-class="down" data-other="1" bindtap="nextEpisode" aria-role="button"><view class="info"><view class="name">{{report.other.story}}</view><view class="muted">{{report.other.title}}</view></view><text class="go">{{report.other.action}}</text></view>
+        <view wx:if="{{report.next}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="replayNext" aria-role="button"><view class="info"><view class="muted">待练 {{report.count}} 项 · {{report.when}}先练这一项</view><view class="name">{{report.next.label}}</view></view><text class="go">现在重练</text></view>
+        <view wx:if="{{report.other}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-other="1" bindtap="nextEpisode" aria-role="button"><view class="info"><view class="name">{{report.other.story}}</view><view class="muted">{{report.other.title}}</view></view><text class="go">{{report.other.action}}</text></view>
         <template is="more" data="{{more, step, completed}}"/>
-        <view class="line" hover-class="down" bindtap="studyAgain" aria-role="button"><view class="info name">重听或加练</view><text class="go">›</text></view>
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="studyAgain" aria-role="button"><view class="info name">重听或加练</view><text class="go">›</text></view>
       </view>
       <view wx:if="{{report.teaser}}" class="card">
         <view class="muted">下一集开头 · {{report.teaser.who}}</view>
@@ -185,7 +185,7 @@
     <view class="sheet" aria-role="dialog" data-close="closeWord" bindtouchstart="{{sheet.start}}" bindtouchmove="{{sheet.drag}}" bindtouchend="{{sheet.end}}" bindtouchcancel="{{sheet.end}}">
       <view class="row">
         <view class="h1 print">{{selection.token}}</view>
-        <text class="toggle link" hover-class="down" data-close="closeWord" bindtap="{{sheet.leave}}" aria-role="button">关闭</text>
+        <text class="toggle link" hover-class="down" hover-start-time="20" hover-stay-time="70" data-close="closeWord" bindtap="{{sheet.leave}}" aria-role="button">关闭</text>
       </view>
       <view wx:if="{{selection.wordZh}}">{{selection.definition}}</view>
       <button wx:if="{{selection.word && !selection.loose}}" class="link sound" bindtap="playWord"><image class="ico" src="/assets/sound.svg" aria-label="听发音"/>{{selection.word.word}} {{selection.word.ipa}}{{selection.wordZh ? ' · ' + selection.wordZh : ''}}</button>

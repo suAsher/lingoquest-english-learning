@@ -3,7 +3,7 @@
   <block wx:if="{{signedIn}}">
     <view class="h1">遇到问题，或者有想法</view>
     <view class="kinds">
-      <view wx:for="{{kinds}}" wx:key="id" class="kind {{kind === item.id ? 'on' : ''}}" hover-class="down" data-id="{{item.id}}" bindtap="pick" aria-role="radio" aria-checked="{{kind === item.id}}">{{item.label}}</view>
+      <view wx:for="{{kinds}}" wx:key="id" class="kind {{kind === item.id ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="pick" aria-role="radio" aria-checked="{{kind === item.id}}">{{item.label}}</view>
     </view>
     <textarea class="input" maxlength="{{max}}" value="{{text}}" bindinput="input" cursor-spacing="150" placeholder="{{hint}}" />
     <button class="btn" disabled="{{busy || !ready}}" bindtap="submit">{{busy ? '正在提交…' : '提交'}}</button>
