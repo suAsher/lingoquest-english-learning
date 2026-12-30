@@ -756,20 +756,24 @@ describe("stage check", () => {
       }),
     ).toBeTruthy();
     expect(screen.queryByText(check.lines[0].en)).toBeNull();
-    expect(screen.getByRole("button", { name: "提交" })).toHaveProperty(
+    // A later question can tell the answer to an earlier one.
+    expect(screen.queryByRole("button", { name: "提交" })).toBeNull();
+    expect(screen.getByRole("button", { name: "下一题" })).toHaveProperty(
       "disabled",
       true,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "播放对话" }));
     await screen.findByText("已听 1/2 遍");
-    check.questions.forEach((question, index) =>
+    check.questions.forEach((question, index) => {
       fireEvent.click(
         screen.getByLabelText(
           index === 3 ? question.options[1] : question.options[0],
         ),
-      ),
-    );
+      );
+      if (index < 3)
+        fireEvent.click(screen.getByRole("button", { name: "下一题" }));
+    });
     fireEvent.click(screen.getByRole("button", { name: "提交" }));
     expect(latest.listen!.checks![checkId("work", 4)]).toEqual([
       expect.objectContaining({ plays: 1, correct: 3, total: 4 }),

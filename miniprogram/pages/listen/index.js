@@ -29,7 +29,7 @@ function textGroups(entries = {}) {
 /** The pinholes on the ticket are the sentences of this one episode, and that is said below them. */
 const progressOf = (card) => ({
   pins: pinsOf(card),
-  progress: card.line > 0 ? `听到第 ${card.line + 1} 句，共 ${card.lines} 句` : card.started ? `${card.lines} 句都听过了，接着做就好` : `这一集共 ${card.lines} 句`,
+  progress: card.heard >= card.lines ? `${card.lines} 句都听过了，接着做就好` : card.heard > 0 ? `听到第 ${card.heard + 1} 句，共 ${card.lines} 句` : `${card.chosen ? `选了 ${card.chosen} 题，还没开始听。` : ""}这一集共 ${card.lines} 句`,
 });
 
 Page({
@@ -148,6 +148,6 @@ Page({
     this.setData({ [`expanded.${id}`]: !this.data.expanded[id] });
   },
   open(event) {
-    wx.navigateTo({ url: `/pages/episode/index?id=${event.currentTarget.dataset.id}` });
+    wx.navigateTo({ url: `/pages/episode/index?id=${event.currentTarget.dataset.id}&main=1` });
   },
 });

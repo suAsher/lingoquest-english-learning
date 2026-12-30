@@ -10,6 +10,7 @@ const kept = require("../../lib/kept");
 const verdict = require("../reader/verdict");
 const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
+const { nextReview } = require("../../lib/listen-action");
 
 const titles = { dictation: "听写", pattern: "套用句型", speak: "开口说" };
 
@@ -47,7 +48,7 @@ Page({
       this.setData({ loading: false, kind, title: titles[kind], total: this.deck.length, review: Boolean(review) });
       this.order = review ? [review.index] : this.deck.map((_, i) => i);
       const half = review ? null : this.halfway();
-      if (half) this.setData({ half: { at: half.pos + 1, total: this.deck.length } });
+      if (half) this.setData({ half: { at: half.pos + 1, total: this.deck.length, text: Boolean(half.text) } });
       else this.show(0);
     } catch (error) {
       this.setData({ loading: false, error: error.message });
@@ -60,23 +61,24 @@ Page({
   halfway() {
     const saved = wx.getStorageSync(this.key());
     return saved && saved.id === this.id && saved.kind === this.data.kind && saved.total === this.deck.length &&
-      saved.pos > 0 && saved.pos < saved.total && core.addDays(saved.day, 14) >= progress.today() ? saved : null;
+      (saved.pos > 0 || saved.text) && saved.pos < saved.total && core.addDays(saved.day, 14) >= progress.today() ? saved : null;
   },
-  /** Only the place and the counts. The answers themselves are in the study record. */
-  bookmark(pos) {
+  /** The place, the counts and the sentence being written. It stays on this phone until it is handed in. */
+  bookmark(pos, text = "") {
     try {
-      if (pos) wx.setStorageSync(this.key(), { id: this.id, kind: this.data.kind, total: this.deck.length, pos, day: progress.today(), tally: this.tally, log: this.log });
+      if (pos || text) wx.setStorageSync(this.key(), { id: this.id, kind: this.data.kind, total: this.deck.length, pos, text, day: progress.today(), tally: this.tally, log: this.log });
       else wx.removeStorageSync(this.key());
     } catch (error) {
       // The set can still be finished in one go.
     }
   },
   resume() {
-    const { pos, tally, log } = this.halfway() || { pos: 0, tally: this.tally, log: [] };
+    const { pos, tally, log, text } = this.halfway() || { pos: 0, tally: this.tally, log: [] };
     this.tally = tally;
     this.log = log;
     this.setData({ half: null });
     this.show(pos);
+    if (text && !this.data.board) this.setData({ text, ready: /[A-Za-z]/.test(text) });
   },
   restart() {
     this.bookmark(0);
@@ -144,6 +146,7 @@ Page({
   input(event) {
     const text = event.detail.value;
     this.setData({ text, ready: /[A-Za-z]/.test(text), unfinished: "" });
+    if (!this.data.review && !this.again && !this.revising) this.bookmark(this.data.pos, text);
   },
   submit() {
     if (!this.data.ready || this.data.result) return;
@@ -163,7 +166,7 @@ Page({
     haptic.done();
     if (result.self || kind === "speak") return;
     const entry = this.evidence?.items[this.id]?.[this.slot()];
-    this.setData({ mark: text ? verdict(entry, result.ok, "看过参考后答对") : { text: "先看了参考" } });
+    this.setData({ mark: text ? verdict(entry, result.ok, "看过参考后答对", this.revising) : { text: "先看了参考" } });
   },
   slot() {
     const { kind, index, card } = this.data;
@@ -181,7 +184,7 @@ Page({
     if (this.revising) {
       if (result.self || kind === "speak") return;
       this.tally.fixed += Number(result.ok);
-      return this.answered(result.ok, text ? {} : { aids: ["answer"] });
+      return this.answered(result.ok, { aids: [text ? "hint" : "answer"] });
     }
     if (!text) this.answered(false, { aids: ["answer"] });
     if (result.self) return;
@@ -280,7 +283,7 @@ Page({
       });
     }
     const right = this.log.filter((item) => item.ok).length;
-    const summary = review ? (ok ? (this.revising ? "改对了，明天再独立写一次。" : "这道题练过了。") : "明天再练这道题。")
+    const summary = review ? (ok ? (this.revising ? "改对了，明天再独立写一次。" : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
       : later ? `这次答对 ${right} / ${total}` : `第一次答对 ${tally.firstTry} / ${total}` +
         (tally.self ? `，另有 ${tally.self} 题你判断意思对` : "") +
@@ -289,9 +292,22 @@ Page({
     const missed = this.log.length - right;
     this.setData({
       done: true, card: null, summary, log: this.log, missed: review ? 0 : missed,
-      history: ever ? `第一次答对 ${ever.first} / ${ever.total}${ever.corrected ? `，后来订正 ${ever.corrected} 题` : ""}。${ever.now === ever.total ? "现在每一题都答对过了。" : `还有 ${ever.total - ever.now} 题没答对。`}` : "",
+      history: ever ? `一共 ${ever.total} 题：${core.drillText(ever)}。` : "",
     });
+    if (review) this.offerNext({ id: this.id, kind, index, label: "" });
     toTop();
+  },
+  /** One way in for everything that is due today. */
+  async offerNext(done) {
+    try {
+      const { progress: record } = await progress.load(false, this.store);
+      if (!this.unloaded) this.setData({ more: nextReview(record.listen, progress.today(), done) });
+    } catch (error) {
+      // The list on Today still has them.
+    }
+  },
+  nextReview() {
+    wx.redirectTo({ url: this.data.more.url });
   },
   report() {
     const { title, index, card } = this.data;

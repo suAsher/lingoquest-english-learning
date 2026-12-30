@@ -79,14 +79,14 @@ test("P1-01: practising again never replaces the first dictation result", async 
   assert.equal(page.data.total, total - 1);
   while (!page.data.done) right(page);
   assert.equal(page.data.summary, `这次答对 ${total - 1} / ${total - 1}`);
-  assert.equal(page.data.history, `第一次答对 1 / ${total}，后来订正 ${total - 1} 题。现在每一题都答对过了。`);
+  assert.equal(page.data.history, `一共 ${total} 题：第一次答对 1/${total}，后来订正 ${total - 1} 题。`);
   const { dictation, reviews } = (await state.saved()).listen.episodes["work-1"];
   assert.equal(dictation.firstTry, 1);
   assert.equal(reviews.filter(({ kind }) => kind === "dictation").length, total - 1, "tomorrow's review stays");
   // A whole new round says the same first result.
   const second = await open(state, "dictation");
   while (!second.data.done) right(second);
-  assert.match(second.data.history, new RegExp(`^第一次答对 1 / ${total}，后来订正 ${total - 1} 题`));
+  assert.match(second.data.history, new RegExp(`第一次答对 1/${total}，后来订正 ${total - 1} 题`));
   assert.equal((await state.saved()).listen.episodes["work-1"].dictation.firstTry, 1);
 });
 
@@ -160,7 +160,7 @@ test("P2-09: a drill goes on where it was left, or starts again", async (t) => {
   wrong(page);
   page.onUnload();
   const back = await open(state, "dictation");
-  assert.deepEqual(back.data.half, { at: 2, total });
+  assert.deepEqual(back.data.half, { at: 2, total, text: false });
   back.resume();
   assert.equal(back.data.pos, 1);
   while (!back.data.done) right(back);
@@ -180,7 +180,7 @@ test("P2-09: starting again does not turn a second try into a first one", async 
   back.restart();
   while (!back.data.done) right(back);
   assert.equal(back.data.summary, `这次答对 ${total} / ${total}`);
-  assert.match(back.data.history, new RegExp(`^第一次答对 ${total - 1} / ${total}，后来订正 1 题`));
+  assert.match(back.data.history, new RegExp(`第一次答对 ${total - 1}/${total}，后来订正 1 题`));
   assert.equal((await state.saved()).listen.episodes["work-1"].dictation.firstTry, total - 1);
 });
 

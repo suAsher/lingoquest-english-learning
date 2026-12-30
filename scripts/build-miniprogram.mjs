@@ -54,11 +54,12 @@ const result = await build({
       'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
       'export { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_NOTICE, FEEDBACK_NO_WORDS, feedbackKind, feedbackStatus } from "./src/study/feedback.ts";',
-      'export { applyEvidence, evidenceSlot, newAids, firstTryAlone, firstTryText, isCorrected, drillResult } from "./src/learning/evidence.ts";',
+      'export { applyEvidence, evidenceSlot, newAids, firstTryAlone, firstTryText, isCorrected, isRemembered, drillResult, drillText } from "./src/learning/evidence.ts";',
       'export { addPracticeDay, applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { compareScript } from "./src/scripts/compare.ts";',
-      'export { parseScriptDocument, splitScript, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, emptyStudy } from "./src/scripts/model.ts";',
+      'export { parseScriptDocument, splitScript, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, carryStudy, emptyStudy } from "./src/scripts/model.ts";',
       'export { applyReaderEvent, readerToday, wrongQuestions, begun } from "./src/reader/state.ts";',
+      'export { helpedQuestions } from "./src/reader/help.ts";',
       'export { findPassage, readerPassages, passageWords, isSchoolText } from "./src/reader/content.ts";',
       // The manifest lists each sentence and glossary term once, in this order. Repeating the
       // texts here would cost tens of kilobytes; a test compares the result with the manifest.
@@ -68,10 +69,11 @@ const result = await build({
        export const readerAudio = { entries: [...lines].map((text, i) => ({ text, url: "/media/reader/" + ids.slice(i * 24, i * 24 + 24) + ".m4a" })) };`,
       'export { keywordCoverage,compareToReference,checkFrame,checkPattern,needsFix,contradiction,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
       'export { lineMeanings, savedWord, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
-      'export { checkDictation, dictationCause, orderFeedback } from "./src/listen/spelling.ts";',
+      'export { answerKey, sentencesIn } from "./src/study/answer-key.ts";',
+      'export { checkDictation, dictationCause, gapsOf, orderFeedback } from "./src/listen/spelling.ts";',
       'export { discussionFor, checkArgument } from "./src/listen/discuss.ts";',
       'export { checkScene } from "./src/study/directions.ts";',
-      'export { applyListenEvent, removeWordReviews, listenReviews, episodeReviews, canFinishEpisode, nextEpisodeId, nextInStory, doneCount, recordCheck, checkSpoils } from "./src/listen/state.ts";',
+      'export { applyListenEvent, removeWordReviews, listenReviews, episodeReviews, canFinishEpisode, courseOf, nextEpisodeId, nextInStory, doneCount, recordCheck, checkSpoils } from "./src/listen/state.ts";',
       'export { listenCatalog, episodeId, lineAudioUrl, audioUrl, checkId, parseEpisodeId } from "./src/listen/catalog.ts";',
       'export { legalDocuments, LEGAL_VERSION, PUBLIC_FEEDBACK_URL } from "./src/legal/content.ts";',
     ].join("\n"),
@@ -109,7 +111,7 @@ const spoken = JSON.parse(
 await build({
   stdin: {
     contents: `export { talkScenes, talkVariants, talkStart, talkTurn, talkCheck } from "./src/study/talk.ts";
-      export { talkTwist, twistOf } from "./src/study/talk-twist.ts";
+      export { talkTwist, twistOf, wordingsOf } from "./src/study/talk-twist.ts";
       export { talkTyped } from "./src/study/talk-typed.ts";
       const files = ${JSON.stringify(Object.fromEntries(spoken.map(({ text, id }) => [text, id])))};
       export const talkAudio = (text) => files[text] ? "/media/conversation/" + files[text] + ".m4a" : "";`,

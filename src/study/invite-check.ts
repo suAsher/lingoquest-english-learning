@@ -4,7 +4,7 @@
  * for a clear conflict or gap. Anything else stays open, because a mistaken "right" would later
  * be shown to the learner as progress.
  */
-import { expandedSentence } from "./answer-key";
+import { expandedSentence, sentencesIn } from "./answer-key";
 
 export const INVITE_CONDITIONS = [
   { id: "who", label: "请对方本人", issue: "对象" },
@@ -266,11 +266,7 @@ const labels = (miss: InviteCondition[]) =>
     .join("、");
 
 export function checkInvite(task: InviteTask, answer: string): InviteCheck {
-  const sentences = answer
-    .replace(/\b([ap])\.m\./gi, "$1m")
-    .split(/[.!?;\n]+/)
-    .map(normalize)
-    .filter(Boolean);
+  const sentences = sentencesIn(answer).map(normalize).filter(Boolean);
   const text = sentences.join(" ");
   const wanted = dayZh(task.day);
 

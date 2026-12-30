@@ -316,13 +316,17 @@ export function parseListenState(value: unknown): ListenState {
         .map(([id, entry]) => [id, parseEpisode(entry)]),
     ),
     ...(kept.length ? { checks: Object.fromEntries(kept) } : {}),
+    ...(listenCatalog.some(({ id }) => id === raw.course)
+      ? { course: raw.course as string }
+      : {}),
   };
 }
 
 export const createListenState = (): ListenState => ({ episodes: {} });
 
 export type ListenEvent =
-  | { type: "open"; id: string }
+  /** `course` when the learner chose to go on with this series. */
+  | { type: "open"; id: string; course?: boolean }
   | { type: "skip"; id: string; day: string }
   | { type: "favorite"; id: string; value: boolean }
   | ({ type: "review"; day?: string } & ListenReview)
@@ -426,6 +430,14 @@ export function applyListenEvent(
         });
         remaining.push(...packed([...others, added]));
       } else if (!task) return base;
+      // Right again before the day it is due shows memory of today. The question still comes back.
+      // A saved word has its own days in the vocabulary.
+      else if (
+        event.kind !== "word" &&
+        validDay(event.day) &&
+        task.due > event.day
+      )
+        remaining.push(...packed(tasks));
       else remaining.push(...packed(others));
       next = { ...previous };
       if (remaining.length) next.reviews = remaining;
@@ -520,6 +532,9 @@ export function applyListenEvent(
   }
   return {
     ...base,
+    ...(event.type === "open" && event.course
+      ? { course: storyOf(event.id) }
+      : {}),
     episodes: { ...base.episodes, [event.id]: { ...next, lastAt: now } },
   };
 }
@@ -544,27 +559,79 @@ export function recordCheck(
   return { ...base, checks: { ...base.checks, [id]: [...previous, entry] } };
 }
 
-/** Continue the latest unfinished episode; otherwise the next unopened one, story by story. */
-export function nextEpisodeId(state: ListenState | undefined): string | null {
+const storyOf = (id: string) => id.slice(0, id.lastIndexOf("-"));
+const isOpen = (entry: ListenEpisodeProgress | undefined) =>
+  !entry?.done && !entry?.skipped;
+
+/**
+ * The series the learner follows. Practising a sentence of another one, or hearing an episode
+ * for a workplace task, does not change it. Records from before it was stored: the series with
+ * the most episodes heard that is not finished yet.
+ */
+export function courseOf(state: ListenState | undefined): string | null {
+  if (state?.course) return state.course;
+  const heard = new Map<string, { count: number; at: string }>();
+  for (const [id, entry] of Object.entries(state?.episodes ?? {})) {
+    if (!entry.blind && !entry.done) continue;
+    const { count, at } = heard.get(storyOf(id)) ?? { count: 0, at: "" };
+    heard.set(storyOf(id), {
+      count: count + 1,
+      at: entry.openedAt > at ? entry.openedAt : at,
+    });
+  }
+  const left = (story: string) =>
+    listenCatalog
+      .find((item) => item.id === story)
+      ?.episodes.some((item) =>
+        isOpen(state?.episodes[episodeId(story, item.n)]),
+      );
+  const [first] = [...heard].sort(
+    ([a, x], [b, y]) =>
+      Number(left(b)) - Number(left(a)) ||
+      y.count - x.count ||
+      y.at.localeCompare(x.at),
+  );
+  return first?.[0] ?? null;
+}
+
+/**
+ * Where the followed series goes on: an episode begun in it, the one after the last finished,
+ * then any left out before. After its end the series next in the list follows.
+ */
+export function nextEpisodeId(
+  state: ListenState | undefined,
+  /** Whether a first listen is half done. Only the device knows. */
+  begun: (id: string) => boolean = () => false,
+): string | null {
   const episodes = state?.episodes ?? {};
-  const unfinished = Object.entries(episodes)
-    .filter(([, entry]) => !entry.done && !entry.skipped)
-    .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
-  if (unfinished[0]) return unfinished[0][0];
-  // Stay in the storyline touched most recently.
-  const recent = Object.entries(episodes).sort((a, b) =>
-    b[1].lastAt.localeCompare(a[1].lastAt),
-  )[0]?.[0];
-  const recentStory = recent?.slice(0, recent.lastIndexOf("-"));
-  const ordered = [
-    ...listenCatalog.filter((story) => story.id === recentStory),
-    ...listenCatalog.filter((story) => story.id !== recentStory),
-  ];
-  for (const story of ordered)
-    for (const episode of story.episodes) {
-      const id = episodeId(story.id, episode.n);
-      if (!episodes[id]) return id;
-    }
+  const course = courseOf(state);
+  if (!course) {
+    // Nothing heard yet: an episode that was opened, not one that only lent a sentence.
+    const [opened] = Object.entries(episodes)
+      .filter(([, e]) => isOpen(e) && !e.reviews && !e.pattern)
+      .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
+    if (opened) return opened[0];
+  }
+  const from = Math.max(
+    0,
+    listenCatalog.findIndex(({ id }) => id === course),
+  );
+  for (const story of [
+    ...listenCatalog.slice(from),
+    ...listenCatalog.slice(0, from),
+  ]) {
+    const ids = story.episodes.map(({ n }) => episodeId(story.id, n));
+    const open = ids.filter((id) => isOpen(episodes[id]));
+    const [half] = open
+      .filter((id) => canFinishEpisode(episodes[id]) || begun(id))
+      .sort((a, b) =>
+        (episodes[b]?.lastAt ?? "").localeCompare(episodes[a]?.lastAt ?? ""),
+      );
+    if (half) return half;
+    const last = ids.reduce((at, id, i) => (episodes[id]?.done ? i : at), -1);
+    const next = open.find((id) => ids.indexOf(id) > last) ?? open[0];
+    if (next) return next;
+  }
   return Object.entries(episodes).find(([, entry]) => !entry.done)?.[0] ?? null;
 }
 

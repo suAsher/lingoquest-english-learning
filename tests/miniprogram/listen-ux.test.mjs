@@ -248,7 +248,7 @@ test("the list names the actual next episode and distinguishes transcript study 
   assert.match(list.data.resume.source, /第 1 集/);
   assert.equal(list.data.resume.action, "开始听");
   list.open(event({ id: list.data.next }));
-  assert.deepEqual(routes, ["/pages/episode/index?id=work-1"]);
+  assert.deepEqual(routes, ["/pages/episode/index?id=work-1&main=1"]);
   list.onHide();
   const ep = page("episode");
   await ep.onLoad({ id });
@@ -257,7 +257,9 @@ test("the list names the actual next episode and distinguishes transcript study 
   list.onHide();
   ep.pick(event({ q: 0, o: 1 }));
   await list.onShow();
-  assert.equal(list.data.resume.action, "继续听");
+  assert.equal(list.data.resume.action, "先听一遍");
+  assert.ok(!list.data.resume.pins.includes("on"), "a chosen answer is not a sentence heard");
+  assert.match(list.data.resume.progress, /选了 1 题，还没开始听/);
   list.onHide();
   ep.playAll();
   ep.data.lines.forEach(advance);
@@ -294,12 +296,12 @@ test("a vocabulary bookmark cannot replace a real blind-listening draft in the l
   const list = page("listen");
   await list.onShow();
   assert.equal(list.data.next, "trip-1");
-  assert.equal(list.data.resume.action, "继续听");
+  assert.equal(list.data.resume.action, "先听一遍");
   assert.equal(list.data.expanded.trip, true);
   list.onUnload();
 });
 
-test("resume prioritizes this account's latest work and never reads unrelated drafts", (t) => {
+test("the followed series goes on, whatever was opened elsewhere, and drafts of others are never read", (t) => {
   setup(t);
   const core = require("../../miniprogram/lib/core");
   const { draftKey, nextListenId } = require("../../miniprogram/lib/listen-action");
@@ -310,39 +312,32 @@ test("resume prioritizes this account's latest work and never reads unrelated dr
   };
   const blind = (id) => apply({ type: "blind", id, plays: 1, answered: 2, correct: 1 });
   const owner = "sam";
-  const keys = [
-    draftKey(owner, "work-1"), draftKey(owner, "work-2"),
-    draftKey(owner, "work-3"), draftKey("", "trip-1"),
-  ];
+  const keys = [draftKey(owner, "work-1"), draftKey("", "trip-1")];
   for (const key of keys) wx.setStorageSync(key, [0, -1]);
   const read = wx.getStorageSync;
   const reads = [];
   wx.getStorageSync = (key) => { reads.push(key); return read(key); };
   wx.getStorageInfoSync = () => ({ keys });
   assert.equal(nextListenId(owner), "work-1");
-  // Before any episode only the chosen purpose is looked up, never another draft.
-  assert.deepEqual(reads.splice(0), ["lq.goal.sam"]);
-  blind("work-2");
-  apply({ type: "done", id: "work-2", day: "2026-12-12" });
-  blind("work-3");
-  apply({ type: "skip", id: "work-3", day: "2026-12-12" });
-  assert.equal(nextListenId(owner, listen), core.nextEpisodeId(listen));
+  assert.ok(!reads.includes(keys[1]));
+  for (const id of ["work-2", "work-3"]) {
+    blind(id);
+    apply({ type: "done", id, day: "2026-12-12" });
+  }
+  assert.equal(nextListenId("alex", listen), "work-4");
+  // A workplace task leads through another series. A pattern of a third one is practised.
   blind("career-1");
-  assert.equal(nextListenId(owner, listen), "career-1");
-  assert.deepEqual(reads, []);
-  apply({ type: "open", id: "work-1" });
+  apply({ type: "done", id: "career-1", day: "2026-12-12" });
+  apply({ type: "review", id: "city-9", kind: "pattern", index: 1, label: "x", due: "2026-12-13" });
   apply({ type: "open", id: "trip-1" });
-  apply({ type: "favorite", id: "career-2", value: true });
-  assert.equal(nextListenId("alex", listen), "career-1");
-  assert.deepEqual(reads, []);
-  assert.equal(nextListenId(owner, listen), "work-1");
-  assert.deepEqual(reads, [keys[0]]);
-  assert.equal(nextListenId("", listen), "trip-1");
-  assert.deepEqual(reads, [keys[0], keys[3]]);
-  wx.setStorageSync(keys[0], [-1, 999]);
-  assert.equal(nextListenId(owner, listen), "career-1");
+  assert.equal(nextListenId("alex", listen), "work-4");
+  assert.equal(nextListenId(owner, listen), "work-1", "begun in the same series");
+  // Only choosing it does.
+  apply({ type: "open", id: "career-1", course: true });
+  assert.equal(nextListenId(owner, listen), "career-2");
+  assert.equal(core.parseProgress(core.serializeProgress({ ...core.createInitialProgress(), listen })).listen.course, "career");
   wx.getStorageInfoSync = () => { throw new Error("unavailable"); };
-  assert.equal(nextListenId("", listen), "trip-1");
+  assert.equal(nextListenId("alex", listen), "career-2");
 });
 
 test("an old role-swap summary does not claim today's check-in, even after another warm-up", async (t) => {
@@ -444,19 +439,17 @@ test("episode recap follows the same course and keeps the paused draft of anothe
   await ep.refreshReport();
   assert.equal(ep.data.report.more.id, "work-3");
   assert.equal(ep.data.report.other.id, "trip-1");
-  assert.equal(ep.data.report.other.action, "继续听");
+  assert.equal(ep.data.report.other.action, "先听一遍");
   const today = page("today");
   await today.refresh();
-  assert.equal(today.data.listen.id, "trip-1");
-  assert.equal(today.data.focus.target, "listen");
-  today.resume();
-  assert.deepEqual(routes, ["/pages/episode/index?id=trip-1"]);
+  assert.equal(today.data.listen.id, "work-3", "the same as at the end of the episode");
+  assert.deepEqual(routes, []);
   const redirects = [];
   wx.redirectTo = ({ url }) => redirects.push(url);
   ep.nextEpisode(event({ other: "1" }));
-  assert.deepEqual(redirects, routes);
+  assert.deepEqual(redirects, ["/pages/episode/index?id=trip-1"]);
   ep.nextEpisode(event({}));
-  assert.equal(redirects.at(-1), "/pages/episode/index?id=work-3");
+  assert.equal(redirects.at(-1), "/pages/episode/index?id=work-3&main=1");
   ep.onUnload();
   today.onUnload();
 });

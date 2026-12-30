@@ -178,4 +178,6 @@ export interface ListenState {
   episodes: Record<string, ListenEpisodeProgress>;
   /** Stage-check attempts by check id, oldest first. Only the first is truly "unseen". */
   checks?: Record<string, ListenCheckResult[]>;
+  /** The series the learner chose to follow. Detours never change it. */
+  course?: string;
 }

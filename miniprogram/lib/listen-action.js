@@ -46,32 +46,38 @@ function listenAction(owner, id, entry) {
   const key = draftKey(owner, id);
   if (!hasDraft(key)) return "开始听";
   const { line, plays } = readDraft(key);
-  return plays && line < 0 ? "继续答题" : "继续听";
+  return plays && line < 0 ? "继续答题" : line < 0 ? "先听一遍" : "继续听";
 }
 
-// Saving a warm-up word also creates an episode. Prefer real work over
-// a newer bookmark, but keep the usual storyline when nothing can resume.
+/** Where the followed series goes on. What was opened on the way elsewhere does not lead away from it. */
 function nextListenId(owner, listen) {
-  const open = Object.entries(listen?.episodes || {})
-    .filter(([, e]) => !e.done && !e.skipped)
-    .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
-  if (!open.length) {
-    const goal = Object.keys(listen?.episodes || {}).length ? "" : readGoal(owner);
-    return goal && goal !== "skip" ? core.episodeId(goal, 1) : core.nextEpisodeId(listen);
-  }
-  if (open.length === 1 || core.canFinishEpisode(open[0][1])) return open[0][0];
   let keys;
   try {
     if (wx.getStorageInfoSync) keys = new Set(wx.getStorageInfoSync().keys);
   } catch {
     // Without the index, check just this owner's unfinished episodes.
   }
-  for (const [id, entry] of open) {
-    if (core.canFinishEpisode(entry)) return id;
+  const begun = (id) => {
     const key = draftKey(owner, id);
-    if ((!keys || keys.has(key)) && hasDraft(key)) return id;
+    return (!keys || keys.has(key)) && hasDraft(key);
+  };
+  if (!core.courseOf(listen)) {
+    // Nothing heard yet: what was begun, then the purpose chosen at the start.
+    const [half] = Object.entries(listen?.episodes || {}).filter(([id, e]) => !e.done && !e.skipped && begun(id))
+      .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
+    if (half) return half[0];
+    const goal = Object.keys(listen?.episodes || {}).length ? "" : readGoal(owner);
+    if (goal && goal !== "skip") return core.episodeId(goal, 1);
   }
-  return open[0][0];
+  return core.nextEpisodeId(listen, begun);
+}
+
+/** A first listen left half done in another series. It stays one tap away. */
+function pausedCard(owner, listen, except) {
+  const [found] = Object.entries(listen?.episodes || {})
+    .filter(([id, entry]) => !entry.done && !entry.skipped && !except.includes(id) && (core.canFinishEpisode(entry) || hasDraft(draftKey(owner, id))))
+    .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
+  return found ? listenCard(owner, listen, found[0]) : null;
 }
 
 function listenCard(owner, listen, id = nextListenId(owner, listen)) {
@@ -80,19 +86,23 @@ function listenCard(owner, listen, id = nextListenId(owner, listen)) {
   const story = core.listenCatalog.find((item) => item.id === storyId);
   const episode = story?.episodes.find((item) => item.n === n);
   if (!episode) return null;
-  const action = listenAction(owner, id, listen?.episodes[id]);
+  const entry = listen?.episodes[id];
+  const action = listenAction(owner, id, entry);
+  const { line, plays, picks } = readDraft(draftKey(owner, id));
   return {
     id, action, started: action !== "开始听",
+    // Answers chosen before any sound are answers, not listening.
+    heard: core.canFinishEpisode(entry) || plays > 0 ? episode.lines : Math.max(0, line),
+    chosen: picks.filter((x, i) => i < 2 && [0, 1, 2].includes(x)).length,
     story: story.titleZh, title: `第 ${n} 集 · ${episode.titleZh}`,
     storyId, n, name: episode.titleZh, nameEn: episode.titleEn, lines: episode.lines,
     // Where the first listen stopped, or -1.
-    line: readDraft(draftKey(owner, id)).line,
+    line,
   };
 }
 
 /** One pinhole for every sentence heard. An episode heard in full waits for its answers. */
-function pinsOf({ line, lines, action }) {
-  const heard = line > 0 ? line : action === "开始听" ? 0 : lines;
+function pinsOf({ heard, lines }) {
   return Array.from({ length: lines }, (_, i) => (i < heard ? "on" : i === heard ? "cur" : ""));
 }
 
@@ -100,6 +110,12 @@ function pinsOf({ line, lines, action }) {
 const reviewUrl = ({ id, kind, index, label, plain }) =>
   `/pages/episode/index?id=${id}&review=${kind}&index=${index}` +
   (kind === "word" ? `&label=${encodeURIComponent(label)}${plain ? "&plain=1" : ""}` : "");
+
+/** What else is due today after this one, so that a round of reviews needs one way in. */
+function nextReview(listen, today, done) {
+  const rest = core.listenReviews(listen, today).filter((item) => !(item.id === done.id && item.kind === done.kind && item.index === done.index && (item.kind !== "word" || item.label === done.label)));
+  return rest.length ? { left: rest.length, url: reviewUrl(rest[0]) } : null;
+}
 
 /** Opens a question from the growth page. Practising it again does not need a waiting review. */
 function practiceUrl(review, listen) {
@@ -110,4 +126,4 @@ function practiceUrl(review, listen) {
     : `/pages/episode/index?id=${id}&review=${kind}&index=${index}&practice=1${variant ? "&variant=" + variant : ""}`;
 }
 
-module.exports = { reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard, pinsOf };
+module.exports = { nextReview, reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard, pausedCard, pinsOf };

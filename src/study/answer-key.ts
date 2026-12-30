@@ -60,3 +60,58 @@ export function answerKey(value: string): string {
       )
   );
 }
+
+/** "Dr. Sam", "10 a.m." and "Jun. 16" do not end a sentence. */
+const SHORTENED =
+  /\b(Mr|Mrs|Ms|Dr|Prof|St|No|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun|etc|vs|approx)\.(?=\s*[\w])/gi;
+/** The sentences of a typed answer, without their end marks. */
+export const sentencesIn = (text: string): string[] =>
+  text
+    .replace(/\b([ap])\.\s?m\.?(?=\W|$)/gi, "$1m")
+    .replace(/\b(e)\.g\.|\b(i)\.e\./gi, "$1$2")
+    .replace(SHORTENED, "$1")
+    .split(/[.!?;]+(?=\s|$)|\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+const ORDINALS =
+  "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth".split(
+    " ",
+  );
+const CARDINALS =
+  "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(
+    " ",
+  );
+const MONTHS =
+  "(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)";
+const DAY_WORD = `(?:(?:twenty|thirty)[- ])?(?:${[...ORDINALS, ...CARDINALS, "thirtieth", "thirty"].join("|")})`;
+function dayNumber(word: string): number | null {
+  const one = (part: string) =>
+    part === "thirtieth" || part === "thirty"
+      ? 30
+      : Math.max(ORDINALS.indexOf(part), CARDINALS.indexOf(part)) + 1;
+  const [tens, unit] = word.toLowerCase().split(/[- ]/);
+  const day = unit ? one(tens) + one(unit) : one(tens);
+  return day >= 1 && day <= 31 ? day : null;
+}
+/** "June sixteenth", "the sixteenth of June" and "June 16" are written alike. */
+export const datesInDigits = (text: string): string =>
+  text
+    .replace(
+      new RegExp(`\\b(${MONTHS}\\.? (?:the )?)(${DAY_WORD})\\b`, "gi"),
+      (whole, before: string, word: string) =>
+        dayNumber(word) ? before + dayNumber(word) : whole,
+    )
+    .replace(
+      new RegExp(`\\b(${DAY_WORD})( of ${MONTHS})\\b`, "gi"),
+      (whole, word: string, after: string) =>
+        dayNumber(word) ? dayNumber(word) + after : whole,
+    )
+    .replace(
+      new RegExp(
+        `\\bthe ((?:twenty|thirty)[- ](?:${ORDINALS.slice(0, 9).join("|")})|${ORDINALS.slice(9).join("|")}|thirtieth)\\b`,
+        "gi",
+      ),
+      (whole, word: string) =>
+        dayNumber(word) ? `the ${dayNumber(word)}th` : whole,
+    );

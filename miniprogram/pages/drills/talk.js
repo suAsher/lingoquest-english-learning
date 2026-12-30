@@ -5,20 +5,32 @@ const { report } = require("../../lib/report");
 const haptic = require("../../lib/haptic");
 const { sentenceBoard } = require("../vocab/board");
 const room = require("../../lib/room");
-const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio } = require("./talk-content");
+const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio, wordingsOf } = require("./talk-content");
 
 const KEY = "lq.talk.";
 const TYPE = "lq.talk.type";
+const MISHEARD = "对方没听清";
 const HOW = { alone: "独立拼对", typed: "自己写对", judged: "自己判断说清楚了", fixed: "修改后说对", shown: "看了示范" };
 const ICON = { alone: "own", typed: "own", fixed: "redo", shown: "help" };
 
-/** The learner's own order of the tiles, written as a sentence. The recording may say it another way. */
+/**
+ * The learner's own order of the tiles, written out. Two sentences stay two, whichever comes
+ * first. The recording may say it another way.
+ */
 function written(built, line) {
-  const words = built.map(({ text, id }, at) => {
-    const name = /^I\b/.test(text) || (id > 0 && /^[A-Z]/.test(text));
-    return at === 0 ? text[0].toUpperCase() + text.slice(1) : id === 0 && !name ? text[0].toLowerCase() + text.slice(1) : text;
-  });
-  return words.join(" ") + (/[.?!]$/.exec(line) || ["."])[0];
+  const sentences = line.split(/(?<=[.!?])\s+(?=[A-Z])/);
+  const part = sentences.flatMap((text, at) => core.sentenceTokens(text).map(() => at));
+  const starts = new Set(sentences.map((_, at) => part.indexOf(at)));
+  const groups = [];
+  for (const token of built) {
+    const at = part[token.id] || 0;
+    if (!groups.length || groups[groups.length - 1].at !== at) groups.push({ at, words: [] });
+    groups[groups.length - 1].words.push(token);
+  }
+  return groups.map(({ at, words }) => words.map(({ text, id }, i) => {
+    const name = /^I\b/.test(text) || (!starts.has(id) && /^[A-Z]/.test(text));
+    return i === 0 ? text[0].toUpperCase() + text.slice(1) : starts.has(id) && !name ? text[0].toLowerCase() + text.slice(1) : text;
+  }).join(" ") + (/[.?!]$/.exec(sentences[at]) || ["."])[0]).join(" ");
 }
 
 /**
@@ -190,6 +202,10 @@ Page({
   send() {
     const { text, right } = this.data;
     if (right || !text.trim()) return;
+    // Asked to say it another way: the very same words are not another way.
+    const last = this.said[this.said.length - 1];
+    if (this.data.twist === MISHEARD && last && core.answerKey(text) === core.answerKey(last.mine || last.line))
+      return this.setData({ wrong: true, doubt: false, message: "对方没听清，刚才就是这样说的。换个说法，再说一遍。" });
     const others = this.data.drill || !this.source ? [] : this.source.choices.filter((item) => item !== this.picked).flatMap((item) => item.accepted);
     const { outcome, message } = talkTyped(this.picked.accepted, others, text);
     if (outcome === "right") {
@@ -271,7 +287,7 @@ Page({
       if (!twist) return this.turn(this.picked.next, slots);
       this.after = { next: this.picked.next };
       this.slots = slots;
-      return this.present(twist, { again: "对方没听清", wrong: "对方听错了", change: "情况变了" }[twist.kind]);
+      return this.present(twist, { again: MISHEARD, wrong: "对方听错了", change: "情况变了" }[twist.kind]);
     }
     const { scene, rounds, alone } = this.data;
     const before = this.done()[scene.id] || {};
@@ -315,7 +331,8 @@ Page({
       this.settle({});
       return this.setData({ over: true, turn: null, choice: null, board: null });
     }
-    this.picked = { accepted: [item.line] };
+    // Judged as in the dialogue, with every wording that passes there.
+    this.picked = { accepted: wordingsOf(item.line) };
     this.line = item.line;
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;

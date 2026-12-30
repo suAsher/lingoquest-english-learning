@@ -68,7 +68,7 @@ describe("the growth report", () => {
     expect(report.headline).toBe("这 7 天学了 2 天，订正了 2 道题。");
     expect(report.items[0]).toMatchObject({
       title: "《我的早晨》",
-      result: "第一次没答对，已订正",
+      result: "第一次没答对，已订正（隔天自己答对）",
       passage: "my-morning",
     });
   });

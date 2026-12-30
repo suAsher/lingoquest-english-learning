@@ -19,12 +19,17 @@ export default function WeekPage({
   back,
   openItem,
   onChallenge,
+  onResults,
+  onRoute,
   onNext,
 }: {
   progress: Progress;
   back: () => void;
   openItem: (item: GrowthItem) => void;
   onChallenge: () => void;
+  /** The results of each try, without opening another task. */
+  onResults: () => void;
+  onRoute: () => void;
   onNext: (next: NextStep) => void;
 }) {
   const today = localDate();
@@ -133,7 +138,7 @@ export default function WeekPage({
               <button
                 type="button"
                 className="text-button"
-                onClick={onChallenge}
+                onClick={report.sceneFrom === "route" ? onRoute : onResults}
               >
                 看每次的结果 ›
               </button>

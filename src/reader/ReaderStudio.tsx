@@ -48,6 +48,7 @@ import {
   type EvidenceEvent,
 } from "../learning/evidence";
 import { loadReaderDraft, saveReaderDraft } from "./draft";
+import { helpedQuestions } from "./help";
 import { getSupport } from "../study/support";
 import { loadLookup } from "../vocab/lookup";
 import type { VocabWord } from "../vocab/types";
@@ -290,16 +291,32 @@ function PassageView({
     // Only when the passage is opened this way.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  /** Reading a translation first is help for questions not answered yet. */
-  const translated = () => {
+  // Sentences read in translation before the answers were handed in.
+  const seen = useRef<number[]>(
+    loadReaderDraft(accountId, passage)?.seen ?? [],
+  );
+  const noteHelp = (questions: number[]) =>
     note(
       newAids(
         progress.evidence,
         passage.id,
-        passage.questions.map((_, i) => evidenceSlot("reader", i)),
+        questions.map((i) => evidenceSlot("reader", i)),
         "translation",
       ),
     );
+  /** A translation helps the questions answered from that sentence, not the whole text. */
+  const translated = (sentence: number) => {
+    if (!submitted) {
+      seen.current = [...new Set([...seen.current, sentence])];
+      saveReaderDraft(accountId, passage.id, {
+        choices: answers,
+        retry: retry !== null,
+        seen: seen.current,
+      });
+      noteHelp(
+        helpedQuestions(passage, [sentence]).filter((q) => answers[q] === null),
+      );
+    }
     void dispatch({ type: "aid", id: passage.id, aid: "translation" });
   };
   const quiet = async () => {
@@ -570,7 +587,7 @@ function PassageView({
                       if (next.has(index)) next.delete(index);
                       else {
                         next.add(index);
-                        translated();
+                        translated(index);
                       }
                       return next;
                     });
@@ -657,10 +674,13 @@ function PassageView({
                       const choices = answers.map((value, index) =>
                         index === qi ? oi : value,
                       );
+                      if (helpedQuestions(passage, seen.current).includes(qi))
+                        noteHelp([qi]);
                       setAnswers(choices);
                       saveReaderDraft(accountId, passage.id, {
                         choices,
                         retry: retry !== null,
+                        seen: seen.current,
                       });
                     }}
                   />

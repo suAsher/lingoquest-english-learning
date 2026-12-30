@@ -2,11 +2,15 @@
  * What a learner managed on the first try, kept apart from later corrections and from their own
  * judgement. Only results, times and the help used are stored, never the learner's words.
  */
+import { localDate } from "./activity-dates";
 import { isEpisodeId } from "../listen/catalog";
 import { findPassage } from "../reader/content";
 
-/** Help that was on screen before an answer. */
-export const AIDS = ["early", "text", "translation", "answer"] as const;
+/**
+ * Help that was on screen before an answer. "hint" is the app having said what was wrong with the
+ * sentence just handed in.
+ */
+export const AIDS = ["early", "text", "translation", "answer", "hint"] as const;
 export type Aid = (typeof AIDS)[number];
 
 export interface Try {
@@ -204,12 +208,19 @@ export const newAids = (
 
 /**
  * Not there at first, by the app's check or the learner's own, and right later. Looking the
- * answer up first is not a mistake to correct. The only definition: every page counts by it.
+ * answer up first is not a mistake to correct, and a choice made before listening corrects
+ * nothing. The only definition: every page counts by it.
  */
 export const isCorrected = ({ first, last }: Evidence) =>
   (first?.ok === false || (first?.ok === null && first.self === false)) &&
   !first.aids?.includes("answer") &&
-  last?.ok === true;
+  last?.ok === true &&
+  !last.aids?.some((aid) => aid === "early" || aid === "answer");
+
+/** Right on a later day than the first try, without any help: the only proof of remembering. */
+export const isRemembered = ({ first, last }: Evidence) =>
+  Boolean(first && last?.ok && !last.aids?.length) &&
+  localDate(new Date(last!.at)) > localDate(new Date(first!.at));
 
 export interface DrillResult {
   total: number;
@@ -219,6 +230,8 @@ export interface DrillResult {
   corrected: number;
   /** Judged right by the learner alone at the first try. */
   self: number;
+  /** Looked up first, right by now. */
+  looked: number;
   /** Right at the latest try. */
   now: number;
 }
@@ -252,8 +265,29 @@ export function drillResult(
     corrected: entries.filter(isCorrected).length,
     self: entries.filter(({ first }) => first!.ok === null && first!.self)
       .length,
+    looked: entries.filter(
+      ({ first, last }) => first!.aids?.includes("answer") && last?.ok,
+    ).length,
     now: latest.filter(([most]) => right(most)).length,
   };
+}
+/** The result in words whose numbers add up to all the questions. */
+export function drillText({
+  total,
+  first,
+  corrected,
+  self,
+  looked,
+  now,
+}: DrillResult): string {
+  const parts = [
+    `第一次答对 ${first}/${total}`,
+    self && `自己判断会了 ${self} 题`,
+    corrected && `后来订正 ${corrected} 题`,
+    looked && `看参考后再做对 ${looked} 题`,
+    now < total && `还要练 ${total - now} 题`,
+  ];
+  return parts.filter(Boolean).join("，");
 }
 
 /** Right on the first try, judged by the app, without any help. */

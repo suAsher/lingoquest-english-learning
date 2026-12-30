@@ -370,7 +370,8 @@ test("answers chosen while correcting are still there after leaving", async (t) 
   reader.choose(event({ q: 0, o: first.answer }));
   reader.check();
   const { q0, q1 } = saved().evidence.items["my-morning"];
+  // The sentence that was translated belongs to neither question.
   for (const entry of [q0, q1])
-    assert.deepEqual([entry.first.ok, entry.first.aids, entry.last.ok, entry.tries], [false, ["translation"], true, 2]);
+    assert.deepEqual([entry.first.ok, entry.first.aids, entry.last.ok, entry.tries], [false, undefined, true, 2]);
   reader.onUnload?.();
 });

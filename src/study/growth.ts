@@ -4,7 +4,7 @@
  */
 import { localDate } from "../learning/activity-dates";
 import type { Evidence, Try } from "../learning/evidence";
-import { isCorrected } from "../learning/evidence";
+import { isRemembered, isCorrected } from "../learning/evidence";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
@@ -73,7 +73,9 @@ const helped = ({ aids = [] }: Try) =>
         ? "先看了原文"
         : aids.includes("translation")
           ? "先看了翻译"
-          : "";
+          : aids.includes("hint")
+            ? "按提示改过"
+            : "";
 
 /** One try in a few words. */
 const outcome = ({ ok, self, aids }: Try) =>
@@ -84,7 +86,11 @@ const outcome = ({ ok, self, aids }: Try) =>
         ? "自己判断会了"
         : "还要练"
       : ok
-        ? "答对"
+        ? aids?.includes("hint")
+          ? "按提示改对"
+          : aids?.includes("early")
+            ? "没听到就选对"
+            : "答对"
         : "没答对";
 const monthDay = (at: string) => {
   const day = localDate(new Date(at));
@@ -99,13 +105,17 @@ function progressOf(first: Try, last: Try): { trail: string; state: string } {
       `最近${outcome(last)}（${sameDay ? "同一天" : monthDay(last.at)}）`,
     state: last.aids?.includes("answer")
       ? "看过参考，等你不看参考再做一次"
-      : last.ok
-        ? sameDay
-          ? "当天做对了，隔天再独立做对一次就更稳"
-          : "隔了几天也能独立做对"
-        : last.ok === null && last.self
-          ? "自己判断会了，还没有核对过"
-          : "还没稳，再练一次",
+      : last.ok && last.aids?.includes("hint")
+        ? "是看着提示改对的，等你不看提示再做一次"
+        : last.ok && last.aids?.includes("early")
+          ? "还没听到答案就先选了，等你听完再选一次"
+          : last.ok
+            ? sameDay
+              ? "当天做对了，隔天再独立做对一次就更稳"
+              : "隔了几天也能独立做对"
+            : last.ok === null && last.self
+              ? "自己判断会了，还没有核对过"
+              : "还没稳，再练一次",
   };
 }
 
@@ -124,7 +134,8 @@ function describe({ first, last }: Evidence & { first: Try }): string {
     return last?.ok ? "先看了参考，后来答对" : "先看了参考";
   const start = first.again ? "再练时" : "第一次";
   if (first.ok) return help ? `${help}，答对` : `${start}答对`;
-  if (last?.ok) return `${start}没答对，已订正`;
+  if (isCorrected({ first, last }))
+    return `${start}没答对，已订正（${isRemembered({ first, last }) ? "隔天自己答对" : last!.aids?.includes("hint") ? "按提示改对" : "当天重做答对"}）`;
   return `${start}没答对，还没订正`;
 }
 

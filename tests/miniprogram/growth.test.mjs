@@ -592,7 +592,7 @@ test("the map opens a place, and the preferences switch both extras", async (t) 
   await trip.onShow();
   assert.equal(trip.data.place.episodes.length, 14);
   trip.episode(event({ id: trip.data.place.next }));
-  assert.equal(urls.at(-1), "/pages/episode/index?id=trip-1");
+  assert.equal(urls.at(-1), "/pages/episode/index?main=1&id=trip-1");
   const growth = await visit();
   assert.match(growth.data.monthNote, /满 30 天/);
   await growth.switchFocus(typed(false));

@@ -5,6 +5,8 @@ export interface ReaderDraft {
   choices: (number | null)[];
   /** Made while correcting mistakes, when only the wrong questions are open. */
   retry: boolean;
+  /** Sentences read in translation before the answers were handed in. */
+  seen?: number[];
 }
 
 const key = (owner: string, id: string) => `lq-reading-draft:${owner}:${id}`;
@@ -28,7 +30,13 @@ export function loadReaderDraft(
             choice >= 0 &&
             choice < questions[i].options.length),
       )
-      ? { choices: raw.choices, retry: raw.retry === true }
+      ? {
+          choices: raw.choices,
+          retry: raw.retry === true,
+          seen: Array.isArray(raw.seen)
+            ? raw.seen.filter(Number.isInteger)
+            : [],
+        }
       : null;
   } catch {
     return null;

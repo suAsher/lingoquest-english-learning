@@ -244,7 +244,7 @@ Page({
     wx.navigateTo({ url: "/pages/reader/index?id=" + this.data.item.reader });
   },
   listen() {
-    wx.navigateTo({ url: "/pages/episode/index?id=" + this.data.item.episode });
+    wx.navigateTo({ url: "/pages/episode/index?main=1&id=" + this.data.item.episode });
   },
   today() {
     wx.switchTab({ url: "/pages/today/index" });

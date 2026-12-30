@@ -3,6 +3,7 @@ const audio = require("../../lib/audio");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
 const haptic = require("../../lib/haptic");
+const { noteMiss } = require("../../lib/day");
 const { fit, dayText } = require("../vocab/board");
 
 const QUIET = "lq.rush.quiet";
@@ -53,6 +54,8 @@ Page({
   },
   /** What the clock cut off, without a clock. Words due today are still today's review. */
   rest() {
+    const { score, answered } = this.data;
+    this.timed = { right: score.right, answered, run: score.best };
     this.play(this.left, this.data.extra, true);
   },
   play(round, extra, calm = false) {
@@ -103,6 +106,7 @@ Page({
       progress.record(this.store, [{ t: "answer", rank: task.rank, correct: ok, day }]);
       this.vocab = core.answer(this.vocab, task.rank, ok, day);
       this.reviewed += 1;
+      if (!ok) noteMiss(this.store.id, day, task.rank, false);
     }
     this.setData({
       picked: rank, score: core.rushAnswer(score, task.rank, ok),
@@ -136,6 +140,7 @@ Page({
     this.setData({
       state: "over", task: null, answered, wrong: score.wrong.length, open: this.left.length, rate: answered ? Math.round((100 * score.right) / answered) : 0,
       missed: score.wrong.map((rank) => ({ rank, word: this.words[rank - 1].word, zh: this.words[rank - 1].zh, next: this.nextDay(rank, today) })),
+      timed: this.data.calm ? this.timed : null,
       result: { reviewed: this.reviewed, record: Boolean(best && before), best: this.best(), done: answered >= this.round.length },
       due: core.rushWords(this.vocab, today).due.length,
     });

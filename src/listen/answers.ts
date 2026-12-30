@@ -2,7 +2,7 @@
  * Text checks for typed or transcribed answers. They compare words only: they cannot
  * judge grammar, meaning or pronunciation, and the screens say so.
  */
-import { expandedSentence } from "../study/answer-key";
+import { expandedSentence, sentencesIn } from "../study/answer-key";
 import type { ListenEpisode, ListenQuestion } from "./types";
 
 const WORD = /[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g;
@@ -46,24 +46,25 @@ export function compareToReference(
   return { verdict, missing, extra: pool };
 }
 
-/** Find the quoted evidence in the authored explanation, independent of punctuation.
- * If the content ever changes, prefer replaying the whole dialogue to guessing. */
-export function questionLine(
-  episode: Pick<ListenEpisode, "lines">,
-  question: ListenQuestion,
-): number {
+/** The sentences an authored explanation quotes, longest quote first, whatever the punctuation. */
+export function quotedLines(
+  lines: readonly { en: string }[],
+  why: string,
+): number[] {
   const phrase = (text: string) => " " + answerTokens(text).join(" ") + " ";
-  const quotes = (question.whyZh.match(/[A-Za-z][ A-Za-z0-9’'.,?!$-]+/g) ?? [])
+  const quotes = (why.match(/[A-Za-z][ A-Za-z0-9’'.,?!$-]+/g) ?? [])
     .filter((part) => answerTokens(part).length >= 2)
     .sort((a, b) => b.length - a.length);
-  for (const quote of quotes) {
-    const line = episode.lines.findIndex((item) =>
-      phrase(item.en).includes(phrase(quote)),
-    );
-    if (line >= 0) return line;
-  }
-  return -1;
+  const found = quotes.map((quote) =>
+    lines.findIndex((item) => phrase(item.en).includes(phrase(quote))),
+  );
+  return [...new Set(found.filter((line) => line >= 0))];
 }
+/** Where the answer is heard. If the content ever changes, replay the whole dialogue instead. */
+export const questionLine = (
+  episode: Pick<ListenEpisode, "lines">,
+  question: ListenQuestion,
+): number => quotedLines(episode.lines, question.whyZh)[0] ?? -1;
 
 /** Fixed words must occur in order, with an actual completion and no reversed polarity. */
 export function checkFrame(frame: string[], sample: string, answer: string) {
@@ -88,9 +89,9 @@ export function checkFrame(frame: string[], sample: string, answer: string) {
 export function checkRetelling(keywords: readonly string[], answer: string) {
   const prompts = new Set(keywords.flatMap(answerTokens));
   const added = answerTokens(answer).filter((word) => !prompts.has(word));
-  const sentences = answer
-    .split(/[.!?]+(?:\s|$)|\n+/)
-    .filter((part) => answerTokens(part).length > 1).length;
+  const sentences = sentencesIn(answer).filter(
+    (part) => answerTokens(part).length > 1,
+  ).length;
   if (added.length < 3)
     return {
       incomplete: true,
@@ -143,6 +144,7 @@ const FACTS = [
     "two three four five six seven eight nine ten eleven twelve fifteen twenty thirty forty fifty sixty hundred thousand",
   ),
 ];
+const GROUP_CAUSES = ["time", "time", "time", "time", "number"] as const;
 const NUMBERS = FACTS[4];
 /** A sentence never stops at the first group. The second can end a full one: "I'd like to." */
 const NEVER_LAST = list(
@@ -273,6 +275,12 @@ const OPPOSITES = [
   "before|after",
   "with|without",
   "arrive|leave",
+  "borrow|lend",
+  "push|pull",
+  "above|below",
+  "winter|summer",
+  "north|south",
+  "east|west",
 ].map((pair) => pair.split("|").map((side) => side.split(" ")));
 
 /** A word of the reference and the opposite one written in its place. */
@@ -348,6 +356,57 @@ const DESCRIBES = list(
 const NOT_NOUN = list(
   "is are was were be been am do does did have has had will would can could should may might must to of in on at by for from with about into and or but so than as if when because here there now today tomorrow tonight please too also just only very really not near close next instead more most little few lot bit thank thanks correct fine sure one",
 );
+/** "Turn off the TV" and "turn on the TV": the small word decides. */
+const SWITCH =
+  /\b(?:turn|switch|put)(?:s|ed|ing)?\b(?: \w+){0,3}? (on|off|up|down)\b/;
+function switched(expected: string, answer: string): [string, string] | null {
+  const wanted = SWITCH.exec(expandedSentence(expected))?.[1];
+  const written = SWITCH.exec(expandedSentence(answer))?.[1];
+  const pairs = [
+    ["on", "off"],
+    ["up", "down"],
+  ];
+  return wanted &&
+    written &&
+    pairs.some((pair) => pair.includes(wanted) && pair.includes(written)) &&
+    wanted !== written
+    ? [wanted, written]
+    : null;
+}
+
+/** One word for another without any change of meaning, whatever the sentence. */
+const SYNONYMS = [
+  "phone telephone",
+  "film movie",
+  "shop store",
+  "flat apartment",
+  "lift elevator",
+  "photo picture photograph",
+  "near by beside",
+  "begin start",
+  "big large",
+  "quick fast",
+  "ok okay",
+  "hi hello",
+  "taxi cab",
+  "colleague coworker",
+  "bathroom restroom toilet",
+  "tv television",
+  "bike bicycle",
+  "fridge refrigerator",
+  "mum mom",
+  "maybe perhaps",
+].map((group) => group.split(" "));
+const usual = (word: string) => {
+  const set = SYNONYMS.find((group) => group.includes(word));
+  return set ? set[0] : word;
+};
+/** The sentence with every such word replaced by one of them, and "next to" as "near". */
+const canonical = (text: string) =>
+  answerTokens(expandedSentence(text).replace(/\bnext to\b/g, "near"))
+    .map(usual)
+    .join(" ");
+
 /** Different words for one thing, as learners mix them. */
 const SAME_THING = [
   "phone telephone mobile smartphone",
@@ -372,6 +431,8 @@ const SAME_THING = [
   "form paper document",
   "toilet bathroom restroom washroom",
   "computer laptop pc",
+  "tv television",
+  "seat sit",
   "taxi cab car",
   "child kid",
   "boss manager",
@@ -410,14 +471,14 @@ function things(text: string): string[] {
     });
   });
 }
+const contentOf = (words: string[]) => [
+  ...new Set(
+    words.filter((word) => !FUNCTION_WORDS.has(word) && !NEGATIVE.test(word)),
+  ),
+];
 /** How much two sentences have in common, apart from small words: 1 means the same words. */
 function overlap(a: string[], b: string[]): number {
-  const content = (words: string[]) => [
-    ...new Set(
-      words.filter((word) => !FUNCTION_WORDS.has(word) && !NEGATIVE.test(word)),
-    ),
-  ];
-  const [one, two] = [content(a), content(b)];
+  const [one, two] = [contentOf(a), contentOf(b)];
   const [few, many] = one.length <= two.length ? [one, two] : [two, one];
   if (!many.length) return 0;
   const shared = few.filter((word) =>
@@ -448,12 +509,34 @@ export function contradiction(
   reference: string,
   answer: string,
 ): { message: string; cause?: PatternCheck["cause"] } | null {
-  // Two sentences can say a thing in halves. Comparing them word by word would accuse wrongly.
-  const many = (text: string) =>
-    text
-      .replace(/\b(?:thank you|thanks|please)\b[^.!?]*[.!?]?/gi, "")
-      .split(/[.!?]+\s+(?=\S)/).length > 1;
-  if (many(reference) || many(answer)) return null;
+  const courteous = /\b(?:thank you|thanks|please)\b[^.!?]*[.!?]?/gi;
+  const partsOf = (text: string) => sentencesIn(text.replace(courteous, ""));
+  const parts = partsOf(reference);
+  const own = partsOf(answer);
+  // Two sentences can say a thing in halves. Then only one sentence turned round word for word
+  // counts: comparing the halves would accuse wrongly.
+  if (parts.length > 1 || own.length > 1) {
+    const words = (text: string) => answerTokens(expandedSentence(text));
+    const denied = (text: string) =>
+      Boolean(expandedSentence(text).match(NEGATION));
+    // Only a "not" brought into something said without one.
+    const turnedRound =
+      !denied(reference) &&
+      own.some((said) =>
+        parts.some(
+          (part) =>
+            changedNegation(part, said) &&
+            contentOf(words(part)).length > 1 &&
+            overlap(words(part), words(said)) >= 0.65,
+        ),
+      );
+    return turnedRound && own.length === 1
+      ? {
+          message: "肯定和否定与参考相反，检查一下有没有说反。",
+          cause: "negation",
+        }
+      : null;
+  }
   const expected = answerTokens(expandedSentence(reference));
   const given = answerTokens(expandedSentence(answer));
   // "I've lost it" and "I can't find it" agree. Only the same words with a "not" turn round.
@@ -462,11 +545,29 @@ export function contradiction(
       message: "肯定和否定与参考相反，检查一下有没有说反。",
       cause: "negation",
     };
-  const turned = opposite(expected, given);
+  const turned = opposite(expected, given) ?? switched(reference, answer);
   if (turned)
     return {
       message: `参考里是 ${turned[0]}，你写的是 ${turned[1]}，意思可能反了。`,
     };
+  // The same sentence with another number, day or time of day.
+  for (const group of FACTS.keys()) {
+    const wanted = factsIn(expected, group);
+    const written = factsIn(given, group);
+    const missing = wanted.filter((fact) => !written.includes(fact));
+    const other = written.filter((fact) => !wanted.includes(fact));
+    const rest = (words: string[], facts: string[]) =>
+      words.filter((word) => !facts.includes(factOf(word, group) ?? ""));
+    if (
+      missing.length &&
+      other.length &&
+      overlap(rest(expected, wanted), rest(given, written)) >= 0.5
+    )
+      return {
+        message: `参考里是 ${missing.map(capital).join("、")}，你写的是 ${other.map(capital).join("、")}，请核对。`,
+        cause: GROUP_CAUSES[group],
+      };
+  }
   const person = otherPerson(reference, answer);
   if (person)
     return {
@@ -482,8 +583,6 @@ export function contradiction(
     };
   return null;
 }
-
-const GROUP_CAUSES = ["time", "time", "time", "time", "number"] as const;
 
 export interface PatternCheck {
   /** `self` asks the learner, `incomplete` lets them finish the same sentence. */
@@ -513,6 +612,8 @@ export function checkPattern(
   const given = answerTokens(expandedSentence(answer));
   if (expandedSentence(reference) === expandedSentence(answer))
     return { outcome: "match", message: "和例句一致。" };
+  if (kind === "translate" && canonical(reference) === canonical(answer))
+    return { outcome: "match", message: "意思和例句一样，换的词也对。" };
 
   const used = checkFrame(frame, reference, answer);
   // Every published reference uses its frame; skip the hint if one ever does not.
@@ -601,6 +702,7 @@ export function checkPattern(
         (word) =>
           !FUNCTION_WORDS.has(word) &&
           !words.has(plain(word)) &&
+          !given.some((item) => oneThing(item, plain(word))) &&
           !(sameAmount && MORE.has(word)),
       ),
     ),

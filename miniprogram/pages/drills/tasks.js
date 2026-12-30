@@ -74,6 +74,8 @@ function feedback(card, text) {
   if (card.answer) {
     // Writing the whole sentence shows at least as much as filling the gaps.
     if (card.reference && core.compareToReference(card.reference, text).verdict === "match") return { ok: true, message: "整句都写对了。" };
+    const gaps = card.reference && core.gapsOf(card.reference, card.answer, text);
+    if (gaps) return { ...core.checkDictation(card.answer, gaps), cause: core.dictationCause(card.answer, gaps) };
     const count = (value) => (value.match(/[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g) || []).length;
     if (card.reference && count(text) > count(card.answer))
       return { incomplete: true, message: `只写空着的 ${count(card.answer)} 个词就行。想写整句也可以，要和听到的一样完整。这次不算错，改一下再核对。` };

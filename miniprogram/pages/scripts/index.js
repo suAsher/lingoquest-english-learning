@@ -166,7 +166,7 @@ Page({
     try {
       this.guard();
       const { title, text } = this.data;
-      const item = { title, text, study: text === this.base.text ? this.base.study : core.emptyStudy() };
+      const item = { title, text, study: core.carryStudy(this.base, text) };
       wx.setStorageSync(this.key, { item, requestId: this.requestId, ...(this.target ? { target: this.target } : {}) });
       if (!this.data.draft) this.setData({ draft: true });
       return item;

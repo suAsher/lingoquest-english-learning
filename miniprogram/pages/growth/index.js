@@ -17,19 +17,20 @@ const dayOf = ({ at }) => core.localDate(new Date(at));
  */
 function tickets({ items, from }) {
   const list = [["listen", "听力"], ["read", "阅读"], ["write", "句型和听写"]].map(([id, name]) => {
-    const tries = items.filter(({ group, first: { at, ok, again, aids = [] } }) =>
-      group === id && at && ok !== null && !again && !aids.includes("answer") && (!from || dayOf({ at }) >= from));
+    // Corrected questions are the very ones counted under "已订正的题", whoever judged the first try.
+    const tries = items.filter(({ group, corrected, first: { at, ok, again, aids = [] } }) =>
+      group === id && (corrected || (at && ok !== null && !again && !aids.includes("answer") && (!from || dayOf({ at }) >= from))));
     const count = { own: 0, help: 0, redo: 0, miss: 0 };
     let alone = 0;
-    for (const { first, last } of tries) {
+    for (const { first, corrected } of tries) {
       alone += Number(!(first.aids || []).length);
-      count[first.ok ? ((first.aids || []).length ? "help" : "own") : last && last.ok ? "redo" : "miss"] += 1;
+      count[corrected ? "redo" : first.ok ? ((first.aids || []).length ? "help" : "own") : "miss"] += 1;
     }
     const { own, help, redo, miss } = count;
     return {
       id, name, count, total: tries.length,
       result: !tries.length ? "还没有练" : own ? `${own} 题自己答对` : alone ? "还没有自己答对的" : "待独立验证",
-      detail: [help && `借助提示答对 ${help} 题`, redo && `后来答对 ${redo} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
+      detail: [help && `借助提示答对 ${help} 题`, redo && `订正 ${redo} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
       tip: tries.length && !alone ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
     };
   });

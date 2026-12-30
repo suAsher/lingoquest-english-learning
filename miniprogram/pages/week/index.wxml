@@ -15,9 +15,9 @@
       <block wx:if="{{report.days}}">
         <view wx:if="{{report.scenes.length || report.pair}}" class="para">
           <view wx:if="{{report.scenes.length}}" class="h2">自己说清楚的新情境，{{report.scenes.length}} 个</view>
-          <view wx:for="{{report.scenes}}" wx:key="id" class="says"><image class="seal small" src="/assets/mark-own.svg" aria-hidden="true"/><view class="info">{{item.prompt}}</view></view>
+          <view wx:for="{{report.scenes}}" wx:key="id" class="says" data-id="{{item.id}}" bindtap="results" aria-role="button"><image class="seal small" src="/assets/mark-own.svg" aria-hidden="true"/><view class="info">{{item.prompt}}</view></view>
           <view>{{report.pair || '还没有可对照的新题。'}}</view>
-          <button class="link" bindtap="challenge">看每次的结果</button>
+          <button class="link" bindtap="results">看每次的结果</button>
         </view>
         <view wx:if="{{report.corrected.length}}" class="para">
           <view class="h2">重练后答对了 {{report.corrected.length}} 题</view>

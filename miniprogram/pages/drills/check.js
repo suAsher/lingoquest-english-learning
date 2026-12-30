@@ -9,7 +9,7 @@ const MAX_PLAYS = 2;
 
 /** A dialogue not met before: heard at most twice, without its text, then four questions. */
 Page({
-  data: { loading: true, error: "", max: MAX_PLAYS, plays: 0, playing: -1, questions: [], submitted: false, answered: 0, correct: 0, first: null },
+  data: { loading: true, error: "", max: MAX_PLAYS, plays: 0, playing: -1, questions: [], submitted: false, answered: 0, at: 0, correct: 0, first: null },
   async onLoad({ id }) {
     try {
       this.id = id;
@@ -33,7 +33,7 @@ Page({
         ...(spoils ? {
           title: `第 ${this.after} 集之后的对话`,
           scene: `你还没听第 ${this.after} 集。这段对话会讲到后面的剧情，先听完再来更好。现在也可以直接挑战。`,
-        } : this.about),
+        } : { title: `第 ${this.after} 集之后的新对话`, scene: "一段没听过的对话。听听他们遇到了什么事、后来怎么办。" }),
       });
       this.source = check.questions;
     } catch (error) {
@@ -72,9 +72,17 @@ Page({
   pick(event) {
     if (this.data.submitted || !this.data.plays) return;
     const { q, o } = event.currentTarget.dataset;
+    if (Number(q) !== this.data.at) return;
     const questions = this.data.questions.slice();
     questions[q] = { ...questions[q], picked: Number(o) };
     this.setData({ questions, answered: questions.filter((item) => item.picked >= 0).length });
+  },
+  /** A later question can tell the answer to an earlier one, so each is settled before the next. */
+  nextQuestion() {
+    const { at, questions, submitted } = this.data;
+    if (submitted || !questions[at] || questions[at].picked < 0 || at + 1 >= questions.length) return;
+    this.setData({ at: at + 1 });
+    if (wx.pageScrollTo) wx.pageScrollTo({ selector: "#q" + (at + 1), offsetTop: -12, duration: 250 });
   },
   submit() {
     const { questions, plays, submitted, answered } = this.data;

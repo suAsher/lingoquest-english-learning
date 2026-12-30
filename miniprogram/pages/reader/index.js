@@ -94,11 +94,13 @@ Page({
     this.draftKey = draftKey(this.store, passage.id);
     const draft = choices ? null : readDraft(this.draftKey, passage);
     const list = choices || (draft && !draft.retry ? draft.choices : passage.questions.map(() => -1));
+    // Sentences read in translation before the answers were handed in.
+    this.seen = draft && Array.isArray(draft.seen) ? draft.seen : [];
     return { choices: list, submitted: Boolean(choices), canSubmit: !list.includes(-1) };
   },
   saveDraft() {
     try {
-      wx.setStorageSync(this.draftKey, { choices: this.data.choices, retry: Boolean(this.data.retry) });
+      wx.setStorageSync(this.draftKey, { choices: this.data.choices, retry: Boolean(this.data.retry), seen: this.seen });
     } catch (error) {
       // The answers stay on the page. Only leaving now would lose them.
     }
@@ -106,8 +108,10 @@ Page({
   note(events) {
     this.record.evidence = note(this.store, this.record.evidence, events);
   },
-  slots() {
-    return this.data.passage.questions.map((_, i) => core.evidenceSlot("reader", i));
+  /** A translation helps the questions answered from that sentence, not the whole text. */
+  noteHelp(questions) {
+    const { id } = this.data.passage;
+    this.note(core.newAids(this.record.evidence, id, questions.map((i) => core.evidenceSlot("reader", i)), "translation"));
   },
   /** The same suggestion as on Today. */
   suggested(id) {
@@ -225,13 +229,18 @@ Page({
     revealed[i] = !revealed[i];
     this.setData({ revealed });
     if (!revealed[i]) return;
-    this.note(core.newAids(this.record.evidence, this.data.passage.id, this.slots(), "translation"));
+    if (!this.data.submitted) {
+      this.seen = [...new Set([...this.seen, Number(i)])];
+      this.saveDraft();
+      this.noteHelp(core.helpedQuestions(this.data.passage, [Number(i)]).filter((q) => this.data.choices[q] < 0));
+    }
     this.dispatch({ type: "aid", aid: "translation" });
   },
   choose(e) {
     if (this.data.submitted) return;
     const { q, o } = e.currentTarget.dataset;
     const choices = this.data.choices.slice();
+    if (choices[q] !== Number(o) && core.helpedQuestions(this.data.passage, this.seen).includes(Number(q))) this.noteHelp([Number(q)]);
     choices[q] = Number(o);
     this.setData({ choices, canSubmit: !choices.includes(-1) });
     haptic.tap();

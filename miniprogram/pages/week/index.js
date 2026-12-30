@@ -59,8 +59,11 @@ Page({
   item(event) {
     openItem(this.report.corrected[event.currentTarget.dataset.index], this.record);
   },
-  challenge() {
-    wx.navigateTo({ url: "/pages/challenge/index" });
+  /** The results themselves, not another new task. */
+  results(event) {
+    const id = event.currentTarget.dataset.id;
+    const route = id ? core.routeSteps.some((step) => step.id === id) : this.report.sceneFrom === "route";
+    wx.navigateTo({ url: route ? "/pages/route/index" : "/pages/challenge/index?view=results" });
   },
   nextStep() {
     nextStep(this.report.next, this.record);

@@ -201,10 +201,11 @@
           <view class="section">今天的每一组</view>
           <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view></view><text class="count">{{item.correct}}/{{item.answered}}</text></view></view>
         </block>
-        <block wx:if="{{summary.missed.length}}">
-          <view class="section">首轮没答对的词</view>
-          <view class="card rows"><view wx:for="{{summary.missed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.deferred ? '明天再练' : '后来答对'}}</view></view></view>
-          <view class="footer">点一下听发音。重练不改变首轮成绩。</view>
+        <block wx:if="{{summary.dayMissed.length}}">
+          <view class="section">今天答错过的词，{{summary.dayMissed.length}} 个</view>
+          <view class="card rows"><view wx:for="{{summary.dayMissed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.ok ? '已订正' : '明天再练'}}</view></view></view>
+          <button class="btn secondary" bindtap="practiseMissed">重练这 {{summary.dayMissed.length}} 个词</button>
+          <view class="footer">点一下听发音。重练不改变首轮成绩，明天仍会复习。</view>
         </block>
         <button wx:if="{{remainingDue}}" class="btn secondary" bindtap="listen">去练听力</button>
         <block wx:elif="{{extra}}"><button class="btn secondary" bindtap="learnMore">再学 {{extra}} 个新词</button><view class="footer">多学的词明天也要复习，量力而行。</view></block>
@@ -225,6 +226,6 @@
     <view class="label">语速</view>
     <view class="ranges"><view wx:for="{{rates}}" wx:key="*this" class="range {{item === rate ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-value="{{item}}" bindtap="changeRate" aria-role="tab" aria-selected="{{item === rate}}">{{item}}</view></view>
     <view class="card rows"><view class="line"><view class="info"><view class="name">自动发音</view><view class="muted">出现新词和答完后自动读一遍</view></view><switch checked="{{autoRead}}" color="#4a1d37" bindchange="toggleAudio" aria-label="自动发音"/></view>
-    <template wx:if="{{current && index === 0 && !answered}}" is="places" data="{{bookCount, placementLabel}}"/></view>
+    <template wx:if="{{sheetPlaces}}" is="places" data="{{bookCount, placementLabel}}"/></view>
   </view>
 </block>

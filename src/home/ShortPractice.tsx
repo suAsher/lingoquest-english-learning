@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { localDate } from "../learning/activity-dates";
 import { applyEvidence, evidenceSlot, type Aid } from "../learning/evidence";
 import { getProfileStorageKey } from "../learning/storage";
@@ -197,6 +197,11 @@ export default function ShortPractice({
         : {}),
     }));
   };
+  /** Told what was wrong with this sentence, so getting it right is no proof yet. */
+  const hinted = useRef(false);
+  useEffect(() => {
+    hinted.current = false;
+  }, [material]);
   const check = async (answer: string) => {
     if (!material || result) return;
     const outcome: PatternCheck = answer
@@ -214,7 +219,12 @@ export default function ShortPractice({
       outcome.outcome !== "self" &&
       !(await record(
         outcome.outcome === "match",
-        answer ? { cause: outcome.cause } : { aids: ["answer"] },
+        answer
+          ? {
+              cause: outcome.cause,
+              ...(hinted.current ? { aids: ["hint"] } : {}),
+            }
+          : { aids: ["answer"] },
       ))
     )
       return;
@@ -226,6 +236,7 @@ export default function ShortPractice({
   const revise = async () => {
     if (result?.outcome === "self" && !(await record(null, { self: false })))
       return;
+    hinted.current = true;
     setResult(null);
   };
   const doubt = Boolean(given && result && needsFix(result));

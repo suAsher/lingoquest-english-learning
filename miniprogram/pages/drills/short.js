@@ -30,6 +30,7 @@ Page({
     const { frame } = extras.episodes.find((item) => item.n === n).patterns[set.pattern];
     const [example, target] = pattern.examples;
     this.set = set;
+    this.hinted = false;
     this.card = { title: pattern.en, prompt: target.zh, reference: target.en, check: "translate", frame };
     const seed = Date.now() % 100000;
     const { cards = {} } = this.record.vocab || {};
@@ -84,7 +85,7 @@ Page({
     const result = text ? feedback(this.card, text) : { ok: false, message: "没关系，看看参考说法。" };
     if (result.incomplete) return this.setData({ unfinished: result.message });
     // Another wording can be just as good, so the learner decides before it is saved.
-    if (!result.self && !this.answered(text ? result.ok : false, text ? {} : { aids: ["answer"] })) return;
+    if (!result.self && !this.answered(text ? result.ok : false, !text ? { aids: ["answer"] } : this.hinted ? { aids: ["hint"] } : {})) return;
     if (text && result.cause) {
       const key = this.set.id + ":" + core.evidenceSlot("pattern", core.patternIndex(this.set.pattern));
       progress.record(this.store, [{ t: "focus", event: { type: "mistake", key, cause: result.cause } }]);
@@ -98,6 +99,7 @@ Page({
     const { result, fix } = this.data;
     if (!result || !fix) return;
     if (result.self && !this.answered(null, { self: false })) return;
+    this.hinted = true;
     this.setData({ result: null, fix: false, keep: "" });
   },
   showReference() {
@@ -140,6 +142,7 @@ Page({
   },
   /** The same sentence at once, from an empty box. */
   redo() {
+    this.hinted = false;
     this.move(2);
     this.setData({ step: 2, text: "", ready: false, unfinished: "", result: null, fix: false, keep: "", later: "", redone: true });
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });

@@ -44,17 +44,20 @@ export default function ChallengePage({
   profileId,
   update,
   back,
+  results = false,
 }: {
   progress: Progress;
   profileId: string;
   update: SaveStudy;
   back: () => void;
+  /** Opened to look at what was done. */
+  results?: boolean;
 }) {
   const state = progress.challenge;
   const next = nextChallenge(state);
   const ready = next && (!next.opens || next.opens <= localDate());
   const [task, setTask] = useState<ChallengeTask | null>(
-    ready ? next.task : null,
+    ready && !results ? next.task : null,
   );
   const [result, setResult] = useState<(InviteCheck & { text: string }) | null>(
     null,

@@ -15,7 +15,7 @@ const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
-const { markDone } = require("../../lib/day");
+const { markDone, missedToday, noteMiss } = require("../../lib/day");
 const DOUBLE_TAP = 280;
 
 function needsAudio(item) {
@@ -78,7 +78,9 @@ Page({
     }
   },
   toggleSettings() {
-    this.setData({ settings: !this.data.settings });
+    const { settings, current, index, answered } = this.data;
+    // Decided once: a row that comes or goes while it is open would move every button.
+    this.setData({ settings: !settings, sheetPlaces: Boolean(current && index === 0 && !answered) });
     this.bar();
   },
   /** On a short screen the explanation needs the room of the tab bar until the next card. */
@@ -389,6 +391,7 @@ Page({
       this.record({ t: "answer", rank: current.rank, correct: right, day });
       this.vocab = core.answer(this.vocab, current.rank, right, day);
     }
+    if (!right || current.retry) noteMiss(this.store.id, this.day, current.rank, right);
     if (current.kind !== "sound" && !this.quiet && this.data.autoRead) this.playWord();
     this.reveal();
   },
@@ -399,12 +402,15 @@ Page({
       const query = this.createSelectorQuery();
       // The reason and what happens to the word next stand below the sentence.
       query.select(".next").boundingClientRect();
+      query.select(".report").boundingClientRect();
       query.select(".use").boundingClientRect();
       query.select(".dock").boundingClientRect();
       query.selectViewport().scrollOffset();
-      query.exec(([why, use, bar, view]) => {
+      query.exec(([why, link, use, bar, view]) => {
         if (!use || !bar || !view || !this.data.answered) return;
-        const hidden = (why || use).bottom + 12 - bar.top;
+        const below = (item) => item.bottom + 12 - bar.top;
+        // Down to the link for a wrong question, as long as the sentence itself stays in sight.
+        const hidden = link && use.top - below(link) > 24 ? below(link) : below(why || use);
         if (hidden > 0) wx.pageScrollTo({ scrollTop: view.scrollTop + hidden, duration: 250 });
       });
     }, 380);
@@ -422,6 +428,16 @@ Page({
   },
   stay() {
     this.setData({ easy: false });
+  },
+  /** Every word missed today, once more. The first answers and the review plan stay as they are. */
+  practiseMissed() {
+    const ranks = this.data.summary.dayMissed.map(({ rank }) => rank);
+    if (!ranks.length) return;
+    this.tally = { ...core.sessionTally(), missed: ranks };
+    this.deferred = [];
+    this.seed = Date.now() % 100000;
+    this.setData({ queue: core.shuffled(ranks, this.seed).map((rank) => ({ rank, kind: "sight", retry: true })), done: false, summary: null });
+    this.show(0);
   },
   /** The groups of today, in order. Kept on this phone, for the summary only. */
   groups() {
@@ -448,6 +464,7 @@ Page({
       // Another group was done today as well, so the day and this group are told apart.
       today: more ? { fresh: day.n, answered: day.r, correct: day.c } : null,
       groups: this.groups(),
+      dayMissed: missedToday(this.store.id, this.day).flatMap(({ rank, ok }) => (this.words[rank - 1] ? [{ ...this.words[rank - 1], rank, ok }] : [])),
       missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),
       preview: core.reviewPreview(this.vocab, progress.today()),
     };

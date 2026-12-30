@@ -119,6 +119,13 @@ interface Props {
   onScriptNext?: (id: string) => void;
 }
 
+const withCourse = (events: ListenEvent[], id: string): ListenEvent[] =>
+  events.flatMap((event) =>
+    event.type === "blind" && event.id === id
+      ? [event, { type: "open", id, course: true } as const]
+      : [event],
+  );
+
 export default function ListenStudio(props: Props) {
   return (
     <SupportContext.Provider value={getSupport(props.progress)}>
@@ -154,11 +161,13 @@ function ListenPages({
     storyId: string;
     after: number;
   } | null>(null);
+  /** Opened from the list here. Really listening to it makes its series the one to follow. */
+  const chosen = useRef("");
   const dispatch = useCallback(
     (...events: ListenEvent[]) =>
       void update((latest) => ({
         ...latest,
-        listen: events.reduce(
+        listen: withCourse(events, chosen.current).reduce(
           (state, event) => applyListenEvent(state, event),
           latest.listen,
         ),
@@ -240,6 +249,7 @@ function ListenPages({
     (item) => item.n === nextInfo?.n,
   );
   const open = (id: string) => {
+    chosen.current = id;
     dispatch({ type: "open", id });
     setOpenId(id);
   };

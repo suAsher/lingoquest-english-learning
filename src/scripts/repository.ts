@@ -1,5 +1,6 @@
 import type { ApiCall } from "../account/api";
 import {
+  carryStudy,
   emptyStudy,
   MAX_SCRIPTS,
   normalizeScriptInput,
@@ -46,7 +47,7 @@ function contentForUpdate(
 ): ScriptInput {
   const clean = normalizeScriptInput({ ...input, study: emptyStudy() });
   return previous && clean.text !== previous.text
-    ? clean
+    ? { ...clean, study: carryStudy(previous, clean.text) }
     : normalizeScriptInput(input);
 }
 export function getScriptStorageKey(profileId: string): string {

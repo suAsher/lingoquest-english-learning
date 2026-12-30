@@ -15,10 +15,10 @@ const STATES = { ok: ["✓", "说到了"], miss: ["✕", "要改"], "": ["?", "�
 Page({
   ...study,
   data: { loading: true, error: "", goal: core.CHALLENGE_GOAL, hintText: core.CHALLENGE_HINT, task: null, answer: "", result: null, keep: "" },
-  async onLoad() {
+  async onLoad({ view } = {}) {
     try {
       await this.initStudy();
-      this.show();
+      this.show(view === "results");
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
@@ -28,12 +28,17 @@ Page({
     if (this.record && !this.data.loading) this.history();
   },
   /** Opens the next task if it is time for it, otherwise only what was done so far. */
-  show() {
+  show(results = false) {
     const next = core.nextChallenge(this.record.challenge);
     const ready = next && (!next.opens || next.opens <= progress.today());
     this.setData({ loading: false, opens: next && !ready ? monthDay(next.opens) : "", over: !next });
-    this.open(ready ? next.task : null);
+    this.open(ready && !results ? next.task : null);
+    this.setData({ waiting: Boolean(ready && results) });
     this.history();
+  },
+  begin() {
+    this.show();
+    if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   open(task) {
     this.entry = null;

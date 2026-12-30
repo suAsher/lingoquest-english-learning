@@ -4,6 +4,7 @@ import { createRateLimiter } from "./session.mjs";
 import {
   normalizeScriptInput,
   parseScriptDocument,
+  carryStudy,
   emptyStudy,
 } from "./runtime/scripts-validator.mjs";
 
@@ -171,10 +172,15 @@ export function createPersonalScriptStore(ctx) {
   const update = db.transaction((userId, id, revision, value) => {
     const saved = current(userId, id, revision);
     const previous = document(saved);
-    // Reset stale evidence before validating it against the edited sentence boundaries.
+    // Marks belong to sentences. Those left unchanged keep theirs, the others start again.
     const cleanText = normalize({ ...value, study: emptyStudy() });
     const next =
-      cleanText.text === previous.text ? normalize(value) : cleanText;
+      cleanText.text === previous.text
+        ? normalize(value)
+        : normalize({
+            ...cleanText,
+            study: carryStudy(previous, cleanText.text),
+          });
     db.prepare(
       "UPDATE personal_scripts SET content_json=?,revision=revision+1,updated_at=? WHERE id=? AND user_id=?",
     ).run(JSON.stringify(next), ctx.now().toISOString(), id, userId);

@@ -37,6 +37,7 @@ type List =
   | "corrected"
   | "kept"
   | "challenge"
+  | "results"
   | "week"
   | "route"
   | "month"
@@ -166,9 +167,11 @@ export default function GrowthPage({
 
   if (list === "kept")
     return <KeptList profile={profileId} back={() => go(null)} />;
-  if (list === "challenge")
+  if (list === "challenge" || list === "results")
     return (
       <ChallengePage
+        key={list}
+        results={list === "results"}
         progress={progress}
         profileId={profileId}
         update={update}
@@ -216,6 +219,8 @@ export default function GrowthPage({
         back={() => go(null)}
         openItem={(item) => open(targetOf(item))}
         onChallenge={() => go("challenge")}
+        onResults={() => go("results")}
+        onRoute={() => go("route")}
         onNext={start}
       />
     );

@@ -11,6 +11,7 @@ import {
   saveToBook,
 } from "../vocab/engine";
 import type { SavedAs, VocabState } from "../vocab/types";
+import { shortForm } from "./contractions";
 import lineUses from "./line-uses.json" with { type: "json" };
 import { phraseTokens, type PhraseEntry } from "./phrases";
 import { applyListenEvent, episodeReviews, removeWordReviews } from "./state";
@@ -261,6 +262,13 @@ export function lineMeanings(
       taken.add(at);
       result.set(at, use.meaning);
     }
+  }
+  // "I'd" is not "I". What the course says about it comes first.
+  const low = spoken.map((word) => word.toLowerCase());
+  for (const [at, word] of spoken.entries()) {
+    if (result.has(at)) continue;
+    const short = shortForm(word, low.slice(at + 1, at + 4));
+    if (short) result.set(at, { ...short, base: null });
   }
   return result;
 }

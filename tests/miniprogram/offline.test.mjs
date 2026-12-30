@@ -445,7 +445,7 @@ test("favorite and skip leave the episode unfinished, a missed question can be r
   review.pick(event({ q: 0, o: review.data.questions[0].answer }));
   review.submit();
   await review.finishReview();
-  assert.equal(saved().reviews, undefined);
+  assert.equal(saved().reviews.length, 1, "right again on the same day, it still comes back tomorrow");
   assert.equal(saved().blind.correct, 1);
   assert.equal(saved().done, null);
   review.onUnload();
@@ -577,7 +577,7 @@ test("a sentence that is clearly off is changed first, with the learner's words 
   const report = core.growthReport(remote().progress, progress.today(), "week");
   const item = report.items.find(({ key }) => key === id + ":p2");
   assert.equal(item.result, "自己判断还要练，后来核对答对");
-  assert.match(item.trail, /第一次还要练.*最近答对（同一天）/);
+  assert.match(item.trail, /第一次还要练.*最近按提示改对（同一天）/);
   assert.equal(report.corrected, 2);
   assert.deepEqual(remote().progress.listen.episodes[id].reviews.map(({ index }) => index), [0, 1, 2], "all three come back tomorrow");
   d.onUnload();
@@ -672,7 +672,7 @@ test("dictation, all nine pattern tasks, independent answers and retell share re
   retry.submit();
   retry.next();
   await progress.retry();
-  assert.equal(saved().reviews, undefined);
+  assert.equal(saved().reviews.length, 1, "it still comes back tomorrow");
   assert.equal(saved().pattern.firstTry, 8);
   assert.equal(saved().done, null);
   retry.onUnload();

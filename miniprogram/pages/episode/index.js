@@ -1,4 +1,4 @@
-const { draftKey, listenCard, readDraft, reviewUrl } = require("../../lib/listen-action");
+const { draftKey, listenCard, nextReview, pausedCard, readDraft, reviewUrl } = require("../../lib/listen-action");
 const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
@@ -19,7 +19,7 @@ function markOf({ ok, again, aids = [] }) {
   const early = aids.includes("early");
   if (!ok) return { seal: "miss", word: early ? "没答对" : "没听准" };
   if (aids.some((aid) => aid !== "early")) return { seal: "help", word: "看过原文后答对" };
-  if (again) return { seal: "redo", word: "这次答对" };
+  if (again && !early) return { seal: "redo", word: "这次答对" };
   return early ? { seal: "", word: "没听到就选对" } : { seal: "own", word: "自己听懂" };
 }
 /** "自己听懂 1 题，没听准 1 题" */
@@ -36,6 +36,8 @@ Page({
   async onLoad(query) {
     room.watch(this);
     this.id = query.id;
+    // Opened to go on with this series, not on the way through something else.
+    this.main = query.main === "1" && !query.review;
     try {
       this.store = progress.open();
       const { storyId, n } = core.parseEpisodeId(this.id);
@@ -60,6 +62,7 @@ Page({
         return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` +
           (practice ? `&practice=1&variant=${query.variant || 0}` : "") });
       }
+      this.course = core.courseOf(saved.listen);
       this.evidence = saved.evidence;
       this.heardBefore = Boolean(entry && entry.blind);
       const find = await content.wordFinder().catch(() => null);
@@ -185,6 +188,7 @@ Page({
     try {
       const { progress: saved } = await progress.load(false, this.store);
       if (this.unloaded || this.data.step !== "summary") return;
+      this.record = saved;
       const entry = saved.listen && saved.listen.episodes[this.id];
       if (!entry || !entry.done) return;
       const { blind, dictation, pattern, speak } = entry;
@@ -194,7 +198,7 @@ Page({
       // One source for every page: the single questions. Older rounds have only their totals.
       const drill = (kind, name, total) => {
         const result = core.drillResult(saved.evidence, this.id, kind, total);
-        if (result) stats.push(`${name}：第一次答对 ${result.first}/${result.total}${result.corrected ? `，后来订正 ${result.corrected} 题` : ""}${result.self ? `，自己判断会了 ${result.self} 题` : ""}`);
+        if (result) stats.push(`${name}：${core.drillText(result)}`);
         return Boolean(result);
       };
       if (dictation && !drill("dictation", "听写", dictation.total)) stats.push(`听写：做对 ${dictation.firstTry}/${dictation.total}`);
@@ -204,15 +208,19 @@ Page({
       const today = progress.today();
       const when = !next ? "" : next.due <= today ? "今天" : next.due === core.addDays(today, 1) ? "明天" : next.due;
       // Follow this course first. Something left half-heard elsewhere stays one tap away.
-      const paused = listenCard(this.store.id, saved.listen);
+      const { id: owner } = this.store;
       const following = core.nextInStory(saved.listen, this.id);
-      const more = following ? listenCard(this.store.id, saved.listen, following) : paused;
-      const other = more && paused && paused.started && paused.id !== more.id ? paused : null;
+      const own = following && listenCard(owner, saved.listen, following);
+      const main = listenCard(owner, saved.listen);
+      // After a detour the followed series comes first, and this one second.
+      const detour = Boolean(main && core.courseOf(saved.listen) !== this.storyId);
+      const more = detour ? main : own || main;
+      const other = detour ? own : more ? pausedCard(owner, saved.listen, [this.id, more.id]) : null;
       const marks = this.marks(saved.evidence);
       // The sentence to take away is one understood alone, if there is one.
       const quote = marks.find(({ seal }) => seal === "own") || marks[0];
       this.setData({ report: { marks, quote, stats, count: reviews.length, next: next || null, when, more, other } });
-      if (following && !(more && more.started)) await this.tease(following);
+      if (more && !more.started) await this.tease(more.id);
     } catch (error) {
       if (!this.unloaded) this.setData({ error: error.message });
     }
@@ -252,7 +260,14 @@ Page({
     const previous = stack[stack.length - 2];
     if (previous?.route === "pages/episode/index" && previous.options?.id === more.id && !previous.options.review)
       return wx.navigateBack();
-    wx.redirectTo({ url: "/pages/episode/index?id=" + more.id });
+    const main = more.storyId === core.courseOf(this.record.listen);
+    wx.redirectTo({ url: `/pages/episode/index?id=${more.id}${main ? "&main=1" : ""}` });
+  },
+  nextReview() {
+    wx.redirectTo({ url: this.data.nextUp.url });
+  },
+  back() {
+    wx.navigateBack();
   },
   replayNext() {
     const next = this.data.report && this.data.report.next;
@@ -332,9 +347,17 @@ Page({
       error: "播放中断，请检查网络后重试。",
     });
   },
+  /** Listening to an episode chosen in the list makes its series the one that is followed. */
+  follow() {
+    if (!this.main || this.course === this.storyId) return;
+    if (this.course) wx.showToast({ title: `主线换成《${this.data.storyTitle}》`, icon: "none" });
+    this.course = this.storyId;
+    this.save({ type: "open", course: true });
+  },
   playAll() {
     if (this.data.step === "text") return;
     if (this.cancel || this.data.playing >= 0) return this.stop();
+    this.follow();
     const { review, questions, lines } = this.data;
     const line = review && (review.kind === "blind" ? questions[0].line : review.line);
     // Only full playback advances this cursor, and it is saved for the next visit.
@@ -421,14 +444,14 @@ Page({
         option.state = option.index === question.answer ? "right" : option.index === question.picked ? "wrong" : "";
       });
     });
-    const early = review ? [] : questions.filter((question, i) => this.early.has(i));
+    const early = questions.filter((question, i) => this.early.has(i));
     const guessed = early.filter((question) => question.picked === question.answer).length;
     this.setData({ questions, submitted: true, correct, early: early.length, guessed, resumeFrom: -1, interrupted: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     const slotOf = (i) => core.evidenceSlot("blind", review ? review.index : i);
     this.note(questions.map((question, i) => ({
       type: "answer", id: this.id, slot: slotOf(i),
-      ok: question.picked === question.answer, again: this.heardBefore, ...(!review && this.early.has(i) ? { aids: ["early"] } : {}),
+      ok: question.picked === question.answer, again: this.heardBefore, ...(this.early.has(i) ? { aids: ["early"] } : {}),
     })));
     questions.forEach((question, i) => {
       const ok = question.picked === question.answer;
@@ -471,7 +494,7 @@ Page({
     if (!question || !question.hold || question.trying !== "pick" || Number(o) === question.picked) return;
     const ok = Number(o) === question.answer;
     haptic.done();
-    this.note([{ type: "answer", id: this.id, slot: core.evidenceSlot("blind", Number(q)), ok, again: true }]);
+    this.note([{ type: "answer", id: this.id, slot: core.evidenceSlot("blind", Number(q)), ok, again: true, ...(ok ? { aids: ["hint"] } : {}) }]);
     question.later = ok ? { seal: "redo", word: "重听后答对" } : { seal: "miss", word: "再选还是没听准" };
     question.hold = false;
     this.show(questions);
@@ -592,8 +615,19 @@ Page({
       this.refreshReport();
       if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     } else if (!this.timer) {
-      wx.showToast({ title: confirmation[action], icon: "success" });
-      this.timer = setTimeout(() => wx.navigateBack(), 800);
+      const waits = action === "reviewed" && this.data.review && this.data.review.due > progress.today();
+      wx.showToast({ title: waits ? "练过了，到期那天还会再练" : confirmation[action], icon: waits ? "none" : "success" });
+      const leave = () => { this.timer = setTimeout(() => wx.navigateBack(), 800); };
+      this.timer = 1;
+      const { review } = this.data;
+      if (!review) return leave();
+      // Whatever else is due today follows from here, without the way back.
+      progress.load(false, this.store).then(({ progress: record }) => {
+        const next = nextReview(record.listen, progress.today(), { id: this.id, ...review });
+        if (this.unloaded) return;
+        if (next) this.setData({ step: "next", nextUp: next });
+        else leave();
+      }, leave);
     }
   },
   skip() {
@@ -620,7 +654,7 @@ Page({
     return this.complete({ ...review, type: "review", due: core.addDays(progress.today(), 1) });
   },
   finishReview() {
-    const { review, plays, correct } = this.data;
+    const { review, plays, correct, early } = this.data;
     if (!review || !plays) return;
     if (review.kind === "word" && !this.data.meaning) return;
     if (review.kind === "blind" && !correct) {
@@ -632,6 +666,9 @@ Page({
       return this.setData({ questions, submitted: false, plays: 0, answered: 0 });
     }
     const { kind, index, label, plain } = review;
+    // Chosen before the sentence was heard: that says nothing about hearing it, so it comes back.
+    if (kind === "blind" && early)
+      return this.complete({ type: "review", kind, index, label: this.data.questions[0].prompt, due: core.addDays(progress.today(), 1), ...(this.data.questions[0].line >= 0 ? { line: this.data.questions[0].line } : {}) });
     return this.complete({ type: "reviewed", kind, index, ...(kind === "word" ? { label, ...(plain ? { plain } : {}) } : {}) });
   },
 });

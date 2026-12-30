@@ -39,6 +39,8 @@ export default function StageCheck({
   const [answers, setAnswers] = useState<(number | null)[]>(
     check.questions.map(() => null),
   );
+  // A later question can tell the answer to an earlier one, so each is settled before the next.
+  const [at, setAt] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const orders = useMemo(
@@ -81,6 +83,11 @@ export default function StageCheck({
               你还没听第 {check.after}{" "}
               集。这段对话会讲到后面的剧情，先听完再来更好。现在也可以直接挑战。
             </p>
+          </>
+        ) : !submitted ? (
+          <>
+            <h1>第 {check.after} 集之后的新对话</h1>
+            <p>一段没听过的对话。听听他们遇到了什么事、后来怎么办。</p>
           </>
         ) : (
           <>
@@ -129,10 +136,10 @@ export default function StageCheck({
 
       <section className="lq-card listen-questions" aria-label="检查题">
         {check.questions.map((question, qi) => (
-          <div key={qi}>
+          <div key={qi} hidden={!submitted && qi > at}>
             <fieldset
               className="lq-question"
-              disabled={submitted || plays === 0}
+              disabled={submitted || plays === 0 || qi < at}
             >
               <legend>
                 {qi + 1}. {(english && question.promptEn) || question.promptZh}
@@ -181,20 +188,36 @@ export default function StageCheck({
           </p>
         )}
         {!submitted ? (
-          <div className="lq-actions">
-            <button
-              type="button"
-              className="lq-primary"
-              disabled={plays === 0 || answers.some((value) => value === null)}
-              onClick={() => {
-                onStop();
-                setSubmitted(true);
-                onResult({ plays, correct, total: check.questions.length });
-              }}
-            >
-              提交
-            </button>
-          </div>
+          at + 1 < check.questions.length ? (
+            <div className="lq-actions">
+              <button
+                type="button"
+                className="lq-primary"
+                disabled={plays === 0 || answers[at] === null}
+                onClick={() => setAt(at + 1)}
+              >
+                下一题
+              </button>
+              <p className="lq-note">进入下一题后，这一题不能再改。</p>
+            </div>
+          ) : (
+            <div className="lq-actions">
+              <button
+                type="button"
+                className="lq-primary"
+                disabled={
+                  plays === 0 || answers.some((value) => value === null)
+                }
+                onClick={() => {
+                  onStop();
+                  setSubmitted(true);
+                  onResult({ plays, correct, total: check.questions.length });
+                }}
+              >
+                提交
+              </button>
+            </div>
+          )
         ) : (
           <>
             <ul className="lq-stats">

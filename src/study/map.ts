@@ -5,7 +5,6 @@
 import { firstTryAlone, firstTryText } from "../learning/evidence";
 import type { Progress } from "../learning/types";
 import { checkId, episodeId, listenCatalog } from "../listen/catalog";
-import { checkSpoils } from "../listen/state";
 import { alone, CHALLENGE_GOAL } from "./challenge";
 import { episodeStars, keepsake, type Stars } from "./levels";
 import { routeReport, routeSteps } from "./route";
@@ -95,9 +94,8 @@ export const places = (progress: Progress): Place[] =>
         return {
           id,
           after: check.after,
-          title: checkSpoils(progress.listen, story.id, check.after)
-            ? `第 ${check.after} 集之后`
-            : check.titleZh,
+          // Its own title says what the dialogue is about, which is the first question.
+          title: `第 ${check.after} 集之后`,
           first: first ? { correct: first.correct, total: first.total } : null,
         };
       }),

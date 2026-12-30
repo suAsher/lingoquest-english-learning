@@ -56,6 +56,8 @@ export interface WeekReport {
   corrected: GrowthItem[];
   /** New situations handled alone. */
   scenes: { id: string; prompt: string }[];
+  /** Where the results of these situations are listed. */
+  sceneFrom: "challenge" | "route";
   pair: ChallengePair | null;
   /** First tries right in both weeks, where each has at least five. */
   changes: string[];
@@ -88,13 +90,16 @@ function effortOf(
       answers += log.r;
     }
   const touched = new Set(done.map(({ key }) => key.split(":")[0]));
+  // Writing a pattern of an episode is not hearing it. Its questions are asked by ear only.
+  const listened = new Set(
+    done.flatMap(({ key }) => {
+      const [id, slot] = key.split(":");
+      return /^b/.test(slot) ? [id] : [];
+    }),
+  );
   for (const [id, entry] of Object.entries(progress.listen?.episodes ?? {}))
-    if (
-      (entry.done && within(entry.done)) ||
-      (entry.reviewDays ?? []).some(within)
-    )
-      touched.add(id);
-  const heard = [...touched].filter(isEpisodeId).map((id) => {
+    if (entry.done && within(entry.done)) listened.add(id);
+  const heard = [...listened].filter(isEpisodeId).map((id) => {
     const { storyId, n } = parseEpisodeId(id);
     const story = listenCatalog.find((item) => item.id === storyId);
     return `《${story?.episodes.find((item) => item.n === n)?.titleZh}》`;
@@ -114,7 +119,7 @@ function effortOf(
   return [
     {
       label: "单词",
-      text: [fresh && `新学 ${fresh} 个`, answers && `复习作答 ${answers} 次`]
+      text: [fresh && `新学 ${fresh} 个`, answers && `一共作答 ${answers} 次`]
         .filter(Boolean)
         .join("，"),
     },
@@ -211,6 +216,10 @@ export function weekReport(
     solid,
     corrected,
     scenes,
+    sceneFrom:
+      scenes.some(({ id }) => id !== last.id) || pair || !scenes.length
+        ? "challenge"
+        : "route",
     pair,
     changes,
     next: offered

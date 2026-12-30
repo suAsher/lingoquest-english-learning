@@ -6,6 +6,7 @@ import {
 } from "./repository";
 import {
   countWords,
+  carryStudy,
   emptyStudy,
   normalizeScriptInput,
   splitScript,
@@ -238,7 +239,9 @@ export function useScriptStudio(profileId: string, api?: ApiCall) {
       [field]: value,
       study:
         field === "text" && value !== work.input.text
-          ? emptyStudy()
+          ? selected
+            ? carryStudy(selected, value)
+            : emptyStudy()
           : work.input.study,
     });
   };

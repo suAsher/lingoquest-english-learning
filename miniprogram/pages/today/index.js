@@ -82,10 +82,10 @@ function frontTicket(focus, starter, listen, warmup, over) {
     };
   if (focus.target !== "listen")
     return { over: over ? "加练，做多少都行" : (warmup ? "热身完成，" : "") + "下一步", title: focus.title, why: focus.hint, action: focus.action, pins: [] };
-  const { story, n, name, nameEn, line, lines, action } = listen;
+  const { story, n, name, nameEn, line, lines, heard, chosen, action } = listen;
   return {
     over: `${over ? "加练 · " : ""}${story}，第 ${n} 集`, title: name, en: nameEn, number: n,
-    why: line > 0 ? `上次停在第 ${line + 1} 句，接着听就好。` : action !== "开始听" ? "已经听完一遍，接着做就好。" : `${lines} 句对话，先听一遍再答题。`,
+    why: line > 0 ? `上次停在第 ${line + 1} 句，接着听就好。` : heard >= lines ? "已经听完一遍，接着做就好。" : chosen ? `选了 ${chosen} 题，还没开始听。先听一遍，听完可以改。` : `${lines} 句对话，先听一遍再答题。`,
     action: line > 0 ? `从第 ${line + 1} 句继续听` : action,
     pins: pinsOf(listen),
   };
@@ -163,8 +163,14 @@ Page({
     stand(this, 0);
     update.offer();
     this.refresh();
+    // Left open over midnight, the page would still show yesterday as done.
+    const now = new Date();
+    clearTimeout(this.midnight);
+    this.midnight = setTimeout(() => this.onShow(), new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime() + 1500);
+    if (this.midnight.unref) this.midnight.unref();
   },
   onHide() {
+    clearTimeout(this.midnight);
     stand(this, 0);
     if (this.unsubscribe) this.unsubscribe();
   },
@@ -444,7 +450,7 @@ Page({
   },
   listen() {
     const { listen } = this.data;
-    if (listen) wx.navigateTo({ url: `/pages/episode/index?id=${listen.id}` });
+    if (listen) wx.navigateTo({ url: `/pages/episode/index?id=${listen.id}&main=1` });
     else wx.switchTab({ url: "/pages/listen/index" });
   },
 });

@@ -4,7 +4,7 @@
   <include src="../../lib/pending.wxml"/>
   <button wx:if="{{error && !card && !done}}" class="btn secondary" bindtap="back">返回</button>
   <block wx:if="{{half}}">
-    <view class="ticket"><view class="eyebrow">{{title}}</view><view class="h1">上次做到第 {{half.at}} 题</view><view>一共 {{half.total}} 题，前面做过的都记着。</view></view>
+    <view class="ticket"><view class="eyebrow">{{title}}</view><view class="h1">上次做到第 {{half.at}} 题</view><view>一共 {{half.total}} 题，前面做过的都记着。{{half.text ? '写了一半的句子也还在。' : ''}}</view></view>
     <button class="btn" bindtap="resume">接着做第 {{half.at}} 题</button>
     <button class="btn secondary" bindtap="restart">从头开始</button>
   </block>
@@ -74,6 +74,7 @@
       <button class="btn secondary" bindtap="back">明天再练，先返回</button>
       <view class="footer">没答对的题明天也会到期。马上重练不改变第一次的成绩。</view>
     </block>
+    <block wx:elif="{{more}}"><button class="btn" bindtap="nextReview">继续下一条，还剩 {{more.left}} 条</button><button class="btn secondary" bindtap="back">先到这里</button></block>
     <button wx:else class="btn" bindtap="back">返回</button>
   </block>
 </view>

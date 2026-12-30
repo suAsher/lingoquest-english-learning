@@ -37,7 +37,7 @@ Page({
     wx.navigateTo({ url: "/pages/map/index?place=" + event.currentTarget.dataset.id });
   },
   episode(event) {
-    wx.navigateTo({ url: "/pages/episode/index?id=" + event.currentTarget.dataset.id });
+    wx.navigateTo({ url: "/pages/episode/index?main=1&id=" + event.currentTarget.dataset.id });
   },
   check(event) {
     wx.navigateTo({ url: "/pages/drills/check?id=" + event.currentTarget.dataset.id });

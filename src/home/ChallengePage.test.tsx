@@ -170,7 +170,9 @@ describe("WeekPage", () => {
         }}
         back={vi.fn()}
         openItem={vi.fn()}
-        onChallenge={onChallenge}
+        onChallenge={vi.fn()}
+        onResults={onChallenge}
+        onRoute={vi.fn()}
         onNext={vi.fn()}
       />,
     );

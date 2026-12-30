@@ -3,7 +3,7 @@
  * why not, offers a date and asks whether it is acceptable. Each part is checked on its own.
  * As with the invitation, only sentences that are understood as a whole can pass.
  */
-import { expandedSentence } from "./answer-key";
+import { datesInDigits, expandedSentence, sentencesIn } from "./answer-key";
 import type { InviteVerdict } from "./invite-check";
 
 export const NEGOTIATION = {
@@ -45,7 +45,7 @@ const MONTH = "(?:june|jun)";
 /** "June 17th", "the 17th", "17 June" and "6/17" all become "d17". */
 function normalize(text: string): string {
   return expandedSentence(
-    text
+    datesInDigits(text)
       .replace(/\b0?6\s*[/.-]\s*(\d{1,2})\b/g, " d$1 ")
       .replace(/\b(\d{1,2})\s*[/.-]\s*0?6\b/g, " d$1 "),
   )
@@ -65,10 +65,7 @@ function normalize(text: string): string {
     .trim();
 }
 const sentencesOf = (text: string) =>
-  text
-    .split(/[.!?;\n]+(?=\s|$)/)
-    .map(normalize)
-    .filter(Boolean);
+  sentencesIn(text).map(normalize).filter(Boolean);
 const whole = (source: string) => new RegExp(`^(?:${source})$`);
 
 const HELLO =

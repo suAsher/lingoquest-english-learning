@@ -109,6 +109,13 @@
     </block>
   </block>
 
+  <!-- 今天到期的一条接一条，不用回首页 -->
+  <block wx:if="{{step === 'next'}}">
+    <view class="ticket"><view class="eyebrow">今天到期的练习</view><view class="h1">这一条练完了</view><view>还剩 {{nextUp.left}} 条。</view></view>
+    <button class="btn" bindtap="nextReview">继续下一条</button>
+    <button class="btn secondary" bindtap="back">先到这里</button>
+  </block>
+
   <!-- 小结：一件接下来的事，和一个出口 -->
   <block wx:if="{{step === 'summary'}}">
     <view class="h1">这一集完成了</view>

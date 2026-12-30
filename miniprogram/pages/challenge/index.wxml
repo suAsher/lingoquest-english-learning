@@ -43,7 +43,8 @@
     <block wx:else>
       <view class="h1">{{goal}}</view>
       <view class="muted">同一件事，换个人、换个时间，看看还能不能自己说出来。</view>
-      <view class="notice">{{over ? '四道题都做过了。先复习，等新的任务。' : '下一题 ' + opens + '开放，会换一个人和时间。'}}</view>
+      <view class="notice">{{waiting ? '有新的一题可以做，换了人和时间。' : over ? '四道题都做过了。先复习，等新的任务。' : '下一题 ' + opens + '开放，会换一个人和时间。'}}</view>
+      <button wx:if="{{waiting}}" class="btn secondary" bindtap="begin">做新的一题</button>
     </block>
 
     <view wx:if="{{pair && (!task || result)}}" >

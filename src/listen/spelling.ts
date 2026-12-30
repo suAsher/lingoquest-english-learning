@@ -60,6 +60,31 @@ export function dictationCause(
     : undefined;
 }
 
+/**
+ * A whole sentence written where only the gaps were asked for: the words that stand in the gaps,
+ * so that they are judged as if written alone. Null when the sentence cannot be lined up.
+ */
+export function gapsOf(
+  sentence: string,
+  expected: string,
+  answer: string,
+): string | null {
+  const words = answerTokens(sentence);
+  const typed = answerTokens(answer);
+  const wanted = answerTokens(expected);
+  if (typed.length !== words.length || words.length <= wanted.length)
+    return null;
+  // The gaps are filled in the order of the sentence.
+  const at: number[] = [];
+  for (const [i, word] of words.entries())
+    if (word === wanted[at.length]) at.push(i);
+  if (at.length !== wanted.length) return null;
+  const rest = words.filter((_, i) => !at.includes(i));
+  const around = typed.filter((_, i) => !at.includes(i));
+  const same = rest.filter((word, i) => word === around[i]).length;
+  return same >= rest.length * 0.6 ? at.map((i) => typed[i]).join(" ") : null;
+}
+
 /** What to fix in the typed gaps, in the order of the sentence. */
 export function checkDictation(
   expected: string,

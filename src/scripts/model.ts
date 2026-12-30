@@ -274,3 +274,32 @@ export function parseScriptDocument(value: unknown): ScriptDocument {
     updatedAt,
   };
 }
+
+/**
+ * The marks after the text was changed: a sentence that is still there word for word keeps what
+ * was noted about it, wherever it now stands. Results of the whole text belong to the old one.
+ */
+export function carryStudy(
+  before: Pick<ScriptInput, "text" | "study">,
+  text: string,
+): ScriptStudy {
+  const source = (value: string) => value.replace(/\r\n?/g, "\n").trim();
+  if (source(before.text) === source(text)) return before.study;
+  const old = splitScript(source(before.text));
+  const taken = new Set<number>();
+  const from = splitScript(source(text)).map((sentence) => {
+    const at = old.findIndex((item, i) => item === sentence && !taken.has(i));
+    if (at >= 0) taken.add(at);
+    return at;
+  });
+  const moved = (marks: readonly number[]) =>
+    from.flatMap((at, i) => (at >= 0 && marks.includes(at) ? [i] : []));
+  return {
+    sentenceChecks: moved(before.study.sentenceChecks),
+    focusSentences: moved(before.study.focusSentences),
+    attempts: before.study.attempts.flatMap((attempt) => {
+      const index = attempt.index === null ? -1 : from.indexOf(attempt.index);
+      return index >= 0 ? [{ ...attempt, index }] : [];
+    }),
+  };
+}

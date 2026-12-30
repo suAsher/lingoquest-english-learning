@@ -69,7 +69,14 @@ test("a challenge is heard at most twice, scored once, and shown on the map", as
   listen();
   check.play();
   assert.equal(check.data.playing, -1, "a third listen is refused");
-  check.data.questions.forEach((question, q) => check.pick(event({ q, o: q ? question.answer : (question.answer + 1) % 3 })));
+  // One question at a time: the next one can tell the answer to this one.
+  check.data.questions.forEach((question, q) => {
+    check.pick(event({ q: q + 1, o: 0 }));
+    assert.equal(check.data.answered, q, "a later question is not open yet");
+    check.pick(event({ q, o: q ? question.answer : (question.answer + 1) % 3 }));
+    check.nextQuestion();
+    if (q === 1) check.pick(event({ q: 0, o: check.data.questions[0].answer }));
+  });
   check.submit();
   assert.equal(check.data.correct, 3);
   const { progress: saved } = await progress.load();

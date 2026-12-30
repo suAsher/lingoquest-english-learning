@@ -250,10 +250,11 @@ describe("weekReport", () => {
     const effort = Object.fromEntries(
       report.effort.map(({ label, text }) => [label, text]),
     );
-    expect(effort["单词"]).toBe("新学 1 个，复习作答 1 次");
+    expect(effort["单词"]).toBe("新学 1 个，一共作答 1 次");
     expect(effort["题目"]).toBe("做了 2 道");
     expect(effort["句型"]).toBe("练了 1 个");
-    expect(effort["听过的场景"]).toMatch(/^《.+》$/);
+    // Writing its patterns is not hearing the episode.
+    expect(effort["听过的场景"]).toBeUndefined();
     expect(report.ahead).toEqual(["1 个词到了复习时间"]);
     expect(report.later).toBe("独立做到的新情境、订正的题、稳定掌握的词");
   });

@@ -4,6 +4,7 @@
  * what was done alone is counted apart. Learners' words are never stored here.
  */
 import type { Progress } from "../learning/types";
+import { sentencesIn } from "./answer-key";
 import { addAttempt, validTime, validTries, type Attempts } from "./attempts";
 import { alone as invitedAlone } from "./challenge";
 import type { InviteVerdict } from "./invite-check";
@@ -306,9 +307,9 @@ export function answerFinal(texts: string[]): {
 
 /** How many sentences are still missing from what the task asks for. */
 export function sentencesShort(step: RouteStep, text: string): number {
-  const written = text
-    .split(/[.!?]+(?:\s|$)|\n+/)
-    .filter((part) => (part.match(/[A-Za-z']+/g) ?? []).length > 1).length;
+  const written = sentencesIn(text).filter(
+    (part) => (part.match(/[A-Za-z']+/g) ?? []).length > 1,
+  ).length;
   return Math.max(0, (step.sentences ?? 1) - written);
 }
 

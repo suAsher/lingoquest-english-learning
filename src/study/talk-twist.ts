@@ -291,3 +291,43 @@ export const twistNarration = (): string[] => [
     ]),
   ]),
 ];
+
+let known: Map<string, Set<string>> | undefined;
+/**
+ * Every published wording of the reply this line belongs to. A sentence practised again on its
+ * own is judged exactly as in its dialogue.
+ */
+export function wordingsOf(line: string): string[] {
+  if (!known) {
+    known = new Map();
+    const groups = allTwists().flatMap(({ choices, moment }) => [
+      ...choices.map(({ accepted }) => accepted),
+      moment.chosen.accepted,
+      ...moment.others.map(({ accepted }) => accepted),
+    ]);
+    for (const { id: scene } of conversationScenarios)
+      for (const variant of conversationVariants) {
+        const start = createConversationContext(scene, variant);
+        const open: [string, Slots][] = [[start.nodeId, start.slots]];
+        const seen = new Set<string>();
+        for (const [node, slots] of open) {
+          const key = node + JSON.stringify(slots);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          for (const choice of getConversationTurn(scene, variant, node, slots)
+            ?.choices ?? []) {
+            groups.push(choice.accepted);
+            if (choice.next)
+              open.push([choice.next, { ...slots, ...choice.updates }]);
+          }
+        }
+      }
+    for (const group of groups)
+      for (const text of group) {
+        const all = known.get(text) ?? new Set([text]);
+        group.forEach((other) => all.add(other));
+        known.set(text, all);
+      }
+  }
+  return [...(known.get(line) ?? [line])];
+}

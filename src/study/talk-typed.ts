@@ -99,6 +99,18 @@ export function talkTyped(
       outcome: "fix",
       message: `你说的是 ${instead.join("、")}，想说的应该是 ${missing.join("、")}。`,
     };
+  // Room 206 is not Room 205, whichever wording was meant.
+  const numbers = (text: string) =>
+    tokens(text).filter(
+      (word) => /^\d+$/.test(word) || DIGITS.indexOf(word) > 1,
+    );
+  const right = [...new Set(accepted.flatMap(numbers))];
+  const off = numbers(text).filter((number) => !right.includes(number));
+  if (right.length && off.length)
+    return {
+      outcome: "fix",
+      message: `数字不对。想说的是 ${right.join("、")}，你写的是 ${off.join("、")}。`,
+    };
   if (missing.length)
     return {
       outcome: "fix",

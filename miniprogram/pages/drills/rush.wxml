@@ -37,8 +37,9 @@
     <view class="h1">{{!open ? '这一局做完了' : left || calm ? '先练到这里' : '时间到'}}</view>
     <view class="ticket">
       <view class="figures"><view><view class="figure print">{{score.right}}</view><view class="muted">答对</view></view><view><view class="figure print">{{wrong}}</view><view class="muted">答错</view></view><view wx:if="{{open}}"><view class="figure print">{{open}}</view><view class="muted">没做到</view></view><view wx:if="{{answered}}"><view class="figure print">{{rate}}%</view><view class="muted">正确率</view></view></view>
-      <view>最长连对 {{score.best}} 个。{{result.record ? '刷新了自己的最好成绩。' : extra ? '重练不改变复习安排。' : ''}}</view>
-      <view wx:if="{{result.best && !extra && !result.record}}">最好成绩：答对 {{result.best.right}} 个，连对 {{result.best.run}} 个。</view>
+      <view wx:if="{{timed}}">上面是补做的成绩。限时那一局答对 {{timed.right}} / {{timed.answered}} 个，最长连对 {{timed.run}} 个。</view>
+      <view>{{calm ? '补做' : '这一局'}}最长连对 {{score.best}} 个。{{result.record ? '刷新了自己的最好成绩。' : extra ? '重练不改变复习安排。' : ''}}</view>
+      <view wx:if="{{result.best && !extra && !result.record}}">90 秒最好成绩：答对 {{result.best.right}} 个，连对 {{result.best.run}} 个。{{calm ? '补做不计入。' : ''}}</view>
       <view wx:if="{{result.reviewed}}">顺便完成了 {{result.reviewed}} 个到期词的复习{{due ? '，还有 ' + due + ' 个待复习' : '，今天的都复习完了'}}。</view>
     </view>
     <block wx:if="{{missed.length}}">

@@ -303,7 +303,7 @@ export function PatternStep({
     else if (revising.current)
       onTry(index, check.outcome === "match", {
         ...slot,
-        ...(text ? {} : { aids: ["answer"] }),
+        aids: [text ? "hint" : "answer"],
       });
     else record(check.outcome === "match", zh, Boolean(text), check.cause);
     if (text)
