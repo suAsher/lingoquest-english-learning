@@ -70,5 +70,5 @@
     <button class="btn ghost" bindtap="more">换一组新的</button>
   </block>
 
-  <view wx:if="{{step === 1 || step === 2}}" class="footer">不用出声，也不用听。随时可以离开，今天回来会接着做，写了一半的句子也在（只存在这台手机，提交后清除）。</view>
+  <view wx:if="{{step === 1 || step === 2}}" class="footer">不用出声，也不用听。随时可以离开，今天回来会接着做，写了一半的句子也在（只存在这台设备，提交后清除）。</view>
 </view>

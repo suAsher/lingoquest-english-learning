@@ -13,7 +13,7 @@ import SpeakingRecorder from "../components/SpeakingRecorder";
 import PronunciationPractice from "../pronunciation/PronunciationPractice";
 import type { ApiCall } from "../account/api";
 import { saveRecording } from "../recordings/storage";
-import { compareScript } from "./compare";
+import { compareScript, scriptNotes } from "./compare";
 import { countWords, hasPiece, scriptSentences, togglePieces } from "./model";
 import { attemptHistory, sentenceAttempts } from "./practice";
 import useScriptPlayback from "./useScriptPlayback";
@@ -78,6 +78,7 @@ export default function ScriptTraining({
     [checked, setChecked] = useState<{
       result: ScriptComparison;
       source: ScriptSource;
+      notes: string[];
     } | null>(null);
   const voices = useScriptVoices();
   const playback = useScriptPlayback({
@@ -218,7 +219,8 @@ export default function ScriptTraining({
   ) => {
     try {
       const result = compareScript(target, text);
-      setChecked({ result, source });
+      const notes = source === "recognition" ? [] : scriptNotes(target, text);
+      setChecked({ result, source, notes });
       if (selectedWord) return true;
       return await saveAttempt(source, result);
     } catch (e) {
@@ -725,6 +727,11 @@ export default function ScriptTraining({
               · 多读 {checked.result.extraWords}
             </p>
           )}
+          {checked.notes.map((note) => (
+            <p key={note} role="status">
+              {note}。
+            </p>
+          ))}
           <div className="script-diff" lang="en">
             {checked.result.tokens.map((token, n) => (
               <span

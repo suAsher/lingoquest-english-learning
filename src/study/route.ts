@@ -3,10 +3,11 @@
  * thing to listen to or read and one thing to say. Handing something in opens the next task;
  * what was done alone is counted apart. Learners' words are never stored here.
  */
+import { localDate } from "../learning/activity-dates";
 import type { Progress } from "../learning/types";
 import { sentencesIn } from "./answer-key";
 import { addAttempt, validTime, validTries, type Attempts } from "./attempts";
-import { alone as invitedAlone } from "./challenge";
+import { alone as invitedAlone, challengeRecords, tryText } from "./challenge";
 import type { InviteVerdict } from "./invite-check";
 import {
   checkNegotiation,
@@ -410,6 +411,78 @@ export function routeReport(progress: Progress): RouteReport {
     finalAlone: finalAlone(progress.route?.items[FINAL.id]),
   };
 }
+export interface RouteResult {
+  id: string;
+  title: string;
+  prompt: string;
+  /** The first result and, once there is one, the latest. */
+  first: { day: string; text: string };
+  last: { day: string; text: string } | null;
+  tries: number;
+}
+const monthDay = (at: string) => {
+  const day = localDate(new Date(at));
+  return `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
+};
+/** Every task handed in so far with its results, the latest on top. */
+export function routeResults(progress: Progress): RouteResult[] {
+  const [invited] = challengeRecords(progress.challenge);
+  const rows = routeSteps.flatMap((step) => {
+    const { id, title, prompt } = step;
+    if (step.kind === "invite") {
+      if (!invited) return [];
+      const { first, last, tries } = invited.entry;
+      return [
+        {
+          at: (last ?? first).at,
+          id,
+          title,
+          prompt: invited.task.prompt,
+          first: { day: monthDay(first.at), text: tryText(first) },
+          last: last ? { day: monthDay(last.at), text: tryText(last) } : null,
+          tries: tries ?? 1,
+        },
+      ];
+    }
+    const entry = progress.route?.items[id];
+    if (!entry?.first) return [];
+    const { first, last, tries, self } = entry;
+    const own =
+      self === undefined
+        ? "已提交，还没有自己对照"
+        : self
+          ? "自己对照：说到了"
+          : "自己对照：还要改";
+    const said = (attempt: RouteTry, latest: boolean) => {
+      const open = routeParts.filter((_, i) => attempt.parts?.[i] !== "pass");
+      return (
+        (attempt.hint ? "看了提示，" : "") +
+        (!attempt.parts
+          ? latest
+            ? own
+            : "已提交"
+          : open.length
+            ? `说清 ${passedParts(attempt)}/${routeParts.length} 项，没说清：${open.map(({ label }) => label).join("、")}`
+            : `${routeParts.length} 项都说清了`)
+      );
+    };
+    return [
+      {
+        at: (last ?? first).at,
+        id,
+        title,
+        prompt,
+        first: { day: monthDay(first.at), text: said(first, !last) },
+        last: last ? { day: monthDay(last.at), text: said(last, true) } : null,
+        tries: tries ?? 1,
+      },
+    ];
+  });
+  return rows
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .map(({ at: _at, ...row }) => row);
+}
+
 /** The task after this one that is still open. */
 export function nextRouteStep(
   progress: Progress,

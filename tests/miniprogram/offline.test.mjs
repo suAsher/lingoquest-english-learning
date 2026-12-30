@@ -475,7 +475,8 @@ test("a transcript bookmark retains its source line and a word review never comp
   await review.showMeaning();
   assert.ok(review.data.meaning);
   await review.finishReview();
-  assert.equal(saved().reviews, undefined);
+  // Practised before its day: it still comes back then.
+  assert.equal(saved().reviews.length, 1);
   assert.equal(saved().done, null);
   assert.deepEqual(remote().progress.vocab.book, [2078]);
   review.onUnload();

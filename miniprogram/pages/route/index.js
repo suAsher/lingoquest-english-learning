@@ -16,12 +16,14 @@ const signOf = (verdict) => (verdict === "pass" ? { sign: "✓", say: "说清了
 Page({
   ...study,
   data: { loading: true, error: "", total: LAST, report: null, step: null, texts: [""], result: null, keep: "" },
-  async onLoad({ id } = {}) {
+  async onLoad({ id, view } = {}) {
     this.id = id;
+    this.view = view;
     try {
       await this.initStudy();
       this.setData({ loading: false });
       if (core.routeSteps.some((step) => step.id === id)) this.open();
+      else if (view === "results") this.results();
       else this.list();
     } catch (error) {
       this.setData({ loading: false, error: error.message });
@@ -33,10 +35,27 @@ Page({
     try {
       this.record = (await progress.load(false, this.store)).progress;
       if (this.data.step) this.inputs();
+      else if (this.view === "results") this.results();
       else this.list();
     } catch (error) {
       this.setData({ error: error.message });
     }
+  },
+  /** Every task handed in: the first result, the latest, and the answer where it was kept. */
+  results() {
+    let own = {};
+    try {
+      own = Object.fromEntries(kept.read().items.map(({ prompt, answer }) => [prompt, answer]).reverse());
+    } catch (error) {
+      // The results stand without the texts.
+    }
+    this.setData({ history: core.routeResults(this.record).map((row) => ({ ...row, own: own[row.prompt] || "" })) });
+  },
+  seeResults() {
+    wx.navigateTo({ url: "/pages/route/index?view=results" });
+  },
+  seeRoute() {
+    wx.navigateTo({ url: "/pages/route/index" });
   },
   list() {
     const report = core.routeReport(this.record);

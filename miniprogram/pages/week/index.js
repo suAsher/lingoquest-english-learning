@@ -63,7 +63,7 @@ Page({
   results(event) {
     const id = event.currentTarget.dataset.id;
     const route = id ? core.routeSteps.some((step) => step.id === id) : this.report.sceneFrom === "route";
-    wx.navigateTo({ url: route ? "/pages/route/index" : "/pages/challenge/index?view=results" });
+    wx.navigateTo({ url: route ? "/pages/route/index?view=results" : "/pages/challenge/index?view=results" });
   },
   nextStep() {
     nextStep(this.report.next, this.record);

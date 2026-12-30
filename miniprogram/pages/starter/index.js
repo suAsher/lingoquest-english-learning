@@ -93,6 +93,7 @@ Page({
       heard: Boolean(this.tried(item.id).heard),
       mark: markOf(this.tried(item.id).first),
       check: "",
+      recheck: false,
       answer: restore ? draft.answer : "",
       reveal: restore ? draft.reveal : false,
       visible: false,
@@ -179,14 +180,17 @@ Page({
     this.setData({ saved: true });
   },
   input(e) {
-    this.setData({ answer: e.detail.value });
+    const answer = e.detail.value;
+    // What was said about the old sentence no longer holds for the new one.
+    const { reveal, answer: before, recheck } = this.data;
+    this.setData({ answer, check: "", recheck: Boolean(answer.trim()) && (recheck || (reveal && answer !== before)) });
   },
   reveal() {
     const { item, answer } = this.data;
-    this.setData({ reveal: true, check: core.checkScene(item, item.phase === "recall", answer) || "" });
+    this.setData({ reveal: true, recheck: false, check: core.checkScene(item, item.phase === "recall", answer) || "" });
   },
   retryAnswer() {
-    this.setData({ reveal: false, check: "" });
+    this.setData({ reveal: false, check: "", recheck: false });
   },
   /** The same scene from the start with nothing shown. It changes no record and no first result. */
   again() {

@@ -30,7 +30,8 @@ describe("first tries", () => {
     const state = play([answer(false), 1], [answer(true), 5]);
     expect(entry(state)).toEqual({
       first: { at: at(1), ok: false },
-      last: { at: at(5), ok: true },
+      // The answer had just been shown: put right, not remembered.
+      last: { at: at(5), ok: true, soon: true },
       tries: 2,
     });
     expect(firstTryAlone(entry(state))).toBe(false);

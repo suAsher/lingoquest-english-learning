@@ -5,7 +5,7 @@
 import { localDate } from "../learning/activity-dates";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
-import { episodeId, listenCatalog } from "../listen/catalog";
+import { episodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
 import type { ListenReview } from "../listen/types";
 import { addDays } from "../vocab/engine";
 import { CAUSES, FOCUS_DAYS, type Cause, type Mistake } from "./causes";
@@ -168,9 +168,20 @@ function targets(
   ];
 }
 
+function placeOf(target: FocusTarget): string {
+  if (target.type === "challenge") return "换个情境写一条邀请";
+  const { storyId, n } = parseEpisodeId(target.review.id);
+  const story = listenCatalog.find((item) => item.id === storyId);
+  const title = story?.episodes.find((item) => item.n === n)?.titleZh;
+  const kind = target.review.kind === "pattern" ? "句型" : "听写";
+  return `${story?.titleZh}《${title}》${kind}第 ${target.review.index + 1} 题`;
+}
+
 export interface FocusSuggestion {
   cause: Cause;
   text: string;
+  /** Which question it is, so that "换一个" shows a change. */
+  place: string;
   /** How many other questions "换一个" can offer. */
   others: number;
   target: FocusTarget;
@@ -191,11 +202,15 @@ export function focusSuggestion(
     const list = targets(progress, cause, today);
     if (!list.length) continue;
     const { label, hint } = CAUSES.find((item) => item.id === cause)!;
+    const at = turn % list.length;
     return {
+      place:
+        placeOf(list[at]) +
+        (list.length > 1 ? `（第 ${at + 1} 题，共 ${list.length} 题）` : ""),
       cause,
       text: `最近两周有 ${count} 道题把${label}弄错了，${hint}。`,
       others: list.length - 1,
-      target: list[turn % list.length],
+      target: list[at],
     };
   }
   return null;

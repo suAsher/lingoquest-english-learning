@@ -3,8 +3,9 @@
  * which day. A known wording is right, a missing or different fact is named, and any other
  * wording is left to the learner. It does not judge grammar.
  */
-import { changedNegation, contradiction } from "../listen/answers";
+import { changedNegation, contradiction, usual } from "../listen/answers";
 import { answerKey, expandedSentence } from "./answer-key";
+import { checkDetails, type TalkContext } from "./talk-details";
 import { naturalOrders, plainWords } from "./talk-order";
 
 export interface TypedCheck {
@@ -49,16 +50,23 @@ function almost(a: string, b: string): boolean {
     end += 1;
   return Math.max(a.length, b.length) - start - end <= 1;
 }
+/** The words that matter, each group of synonyms by one name: "elevator" is "lift". */
 const facts = (text: string) =>
-  tokens(text).filter((word) => !COMMON.has(word));
+  tokens(text)
+    .filter((word) => !COMMON.has(word))
+    .map(usual);
+const ordered = (text: string) =>
+  plainWords(text).split(" ").map(usual).join(" ");
 
 export function talkTyped(
   accepted: readonly string[],
   /** Accepted wordings of the other answers of this turn. */
   others: readonly string[],
   text: string,
+  /** What the dialogue has settled so far. Left out for a sentence on its own. */
+  context?: TalkContext,
 ): TypedCheck {
-  const given = tokens(text);
+  const given = tokens(text).map(usual);
   if (given.length < 1 || !/[a-z]/i.test(text))
     return { outcome: "fix", message: "用英文写下你会怎么说。" };
   const key = plainWords(expandedSentence(text));
@@ -75,6 +83,16 @@ export function talkTyped(
         message: `说清楚了。录音里说的是：${line}`,
       };
   }
+  // The same sentence with "reservation" for "booking" is that sentence.
+  const own = ordered(expandedSentence(text));
+  if (
+    accepted.some((line) =>
+      naturalOrders(line).some(
+        (order) => ordered(expandedSentence(order)) === own,
+      ),
+    )
+  )
+    return { outcome: "right", message: "说清楚了，换的词也对。" };
   // The facts of this answer are the words every wording of it shares.
   const [first, ...rest] = accepted.map(facts);
   const needed = [...new Set(first)].filter((word) =>
@@ -88,17 +106,24 @@ export function talkTyped(
       !accepted.some((line) => facts(line).some((own) => same(own, word))) &&
       given.some((other) => same(word, other)),
   );
+  /** As the reference writes it: "lift", not the name of its group. */
+  const written = (word: string) =>
+    accepted.flatMap(tokens).find((item) => usual(item) === word) ?? word;
   const typo = missing.flatMap((word) => {
     const near = given.find((other) => almost(other, word));
-    return near ? [`${near} → ${word}`] : [];
+    return near ? [`${near} → ${written(word)}`] : [];
   });
-  if (typo.length)
-    return { outcome: "fix", message: `检查一下拼写：${typo.join("，")}。` };
   if (missing.length && instead.length)
     return {
       outcome: "fix",
-      message: `你说的是 ${instead.join("、")}，想说的应该是 ${missing.join("、")}。`,
+      message: `你说的是 ${instead.join("、")}，想说的应该是 ${missing.map(written).join("、")}。`,
     };
+  // What was settled earlier: the room, the nights, the day.
+  const details = context && checkDetails(context, accepted, text);
+  if (details?.off.length)
+    return { outcome: "fix", message: details.off.join("") };
+  if (typo.length)
+    return { outcome: "fix", message: `检查一下拼写：${typo.join("，")}。` };
   // Room 206 is not Room 205, whichever wording was meant.
   const numbers = (text: string) =>
     tokens(text).filter(
@@ -114,7 +139,7 @@ export function talkTyped(
   if (missing.length)
     return {
       outcome: "fix",
-      message: `还没说到 ${missing.join("、")}，对方可能不明白。`,
+      message: `还没说到 ${missing.map(written).join("、")}，对方可能不明白。`,
     };
   if (accepted.every((line) => changedNegation(line, text)))
     return {
@@ -133,7 +158,7 @@ export function talkTyped(
     !instead.length &&
     accepted.some((line) => {
       let from = 0;
-      const whole = tokens(line);
+      const whole = tokens(line).map(usual);
       return bare.every((word) => {
         const at = whole.findIndex((item, i) => i >= from && same(item, word));
         from = at + 1;
@@ -147,6 +172,8 @@ export function talkTyped(
     };
   return {
     outcome: "self",
-    message: "和参考说法不同。对照一下，对方能听懂你的意思吗？",
+    message: details?.right.length
+      ? `${details.right.join("、")}都说对了，说法和参考不同。对照一下，对方能听懂吗？`
+      : "和参考说法不同。对照一下，对方能听懂你的意思吗？",
   };
 }

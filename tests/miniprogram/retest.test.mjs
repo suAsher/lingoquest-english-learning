@@ -308,7 +308,8 @@ test("the single word can be saved next to its phrase and is reviewed with its o
     review.onUnload();
   }
   assert.deepEqual(meanings, [["hold up", "拖延，耽误"], ["hold", "拿着；握住"]]);
-  assert.deepEqual(core.episodeReviews("career-1", saved().listen.episodes["career-1"]), []);
+  // Both were practised before their day, so both still wait for it.
+  assert.equal(core.episodeReviews("career-1", saved().listen.episodes["career-1"]).length, 2);
   // Both stay in the word book, and removing one leaves the other.
   const words = page("vocab");
   await words.start();

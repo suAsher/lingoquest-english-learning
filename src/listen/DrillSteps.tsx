@@ -608,6 +608,13 @@ export function SpeakStep({
   const total = extra.speak.length + 1;
   const [index, setIndex] = useState(review?.index ?? 0);
   const [showQuestion, setShowQuestion] = useState(false);
+  /** The same answer is being added to, so it is not counted a second time. */
+  const extend = () => {
+    tally.current.answers -= 1;
+    tally.current.keywordHits -= answer!.hit.length;
+    tally.current.keywordTotal -= extra.retell.keywords.length;
+    setAnswer(null);
+  };
   const [answer, setAnswer] = useState<{
     text: string;
     hit: string[];
@@ -806,6 +813,11 @@ export function SpeakStep({
             >
               {against ? "修改后再试" : answer.text ? "我说出来了" : "再试一次"}
             </button>
+            {retelling && answer.text && (
+              <button type="button" className="lq-secondary" onClick={extend}>
+                继续补写
+              </button>
+            )}
             {against && (
               <button
                 type="button"

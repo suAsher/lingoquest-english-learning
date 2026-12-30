@@ -430,13 +430,9 @@ export function applyListenEvent(
         });
         remaining.push(...packed([...others, added]));
       } else if (!task) return base;
-      // Right again before the day it is due shows memory of today. The question still comes back.
-      // A saved word has its own days in the vocabulary.
-      else if (
-        event.kind !== "word" &&
-        validDay(event.day) &&
-        task.due > event.day
-      )
+      // Right again before the day it is due shows memory of today. It still comes back then,
+      // a saved word like any question.
+      else if (validDay(event.day) && task.due > event.day)
         remaining.push(...packed(tasks));
       else remaining.push(...packed(others));
       next = { ...previous };

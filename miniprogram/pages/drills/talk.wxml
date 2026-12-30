@@ -4,7 +4,7 @@
     <view class="h1">轮到你接话</view>
     <view class="muted under">对方说一句，你决定怎么回。选的不一样，后面的对话也不一样。同一句话换个自然的语序也算对。</view>
     <view wx:if="{{open}}" class="ticket under"><view class="eyebrow">上次没聊完</view><view class="h2">{{open.title}}</view><view>已经说了 {{open.rounds}} 句，可以接着聊。</view><button class="btn" bindtap="goOn">接着聊</button><button class="btn ghost" bindtap="startOver">重新开始</button></view>
-    <button wx:if="{{waiting}}" class="btn secondary under" bindtap="practise">再练 {{waiting}} 句没独立完成的</button>
+    <button wx:if="{{waiting}}" class="btn secondary under" bindtap="practise">重练全部没独立完成的 {{waiting}} 句</button>
     <view class="rows scenes">
       <view wx:for="{{scenes}}" wx:key="id" class="card line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="open" aria-role="button">
         <view class="info"><view>{{item.title}}</view><view class="muted">{{item.note || item.goal}}</view></view>
@@ -14,7 +14,7 @@
   </block>
   <view wx:elif="{{!over}}" class="chat {{choice ? 'docked' : ''}}" style="{{room ? 'padding-bottom:' + room + 'px' : ''}}">
     <view class="row"><view class="h2 info">{{scene.title}}</view><button class="link" bindtap="back">换一个</button></view>
-    <view wx:if="{{drill}}" class="muted">还剩 {{drill.left}} 句</view>
+    <view wx:if="{{drill}}" class="muted">还剩 {{drill.left}} 句{{drill.from ? ' · ' + drill.from : ''}}</view>
     <block wx:for="{{log}}" wx:key="id">
       <view wx:if="{{item.twist}}" class="center"><text class="tag">{{item.twist}}</text></view>
       <view class="turn {{item.me ? 'me' : ''}} appear">
@@ -68,8 +68,9 @@
       <image class="ear" src="/assets/sound.svg" aria-hidden="true"/>
     </view>
     </view>
-    <view wx:if="{{results.open}}" class="note">没独立完成的 {{results.open}} 句留在「接话闯关」首页，明天再拼一次。</view>
-    <button wx:if="{{results.open}}" class="btn" bindtap="practise">只练没独立完成的句子</button>
+    <view wx:if="{{results.open}}" class="note">{{drill ? '还有' : '这一局有'}} {{results.open}} 句没独立完成，会留在「接话闯关」首页。</view>
+    <button wx:if="{{results.open}}" class="btn" data-round="1" bindtap="practise">只重练这 {{results.open}} 句</button>
+    <button wx:if="{{waiting > results.open}}" class="btn secondary" bindtap="practise">重练全部没独立完成的 {{waiting}} 句</button>
     <view wx:if="{{results.ready}}" class="note">每一句都能独立拼对了，下次可以试试自己打字。</view>
     <button wx:if="{{results.ready}}" class="btn" bindtap="replayTyping">自己打字，再聊一次</button>
     <button wx:if="{{!drill}}" class="btn {{results.open || results.ready ? 'secondary' : ''}}" bindtap="replay">换个条件再聊一次</button>

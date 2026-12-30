@@ -148,6 +148,8 @@ function touch(
   id: string,
   now: string,
   change: (entry: ReaderPassageProgress) => ReaderPassageProgress,
+  /** Only looked at. What to read next follows the texts that were worked on. */
+  looking = false,
 ): ReaderState {
   if (!findPassage(id)) return state ?? createReaderState();
   const base = state ?? createReaderState();
@@ -164,7 +166,7 @@ function touch(
   return {
     passages: {
       ...base.passages,
-      [id]: { ...change(previous), lastAt: now },
+      [id]: { ...change(previous), lastAt: looking ? previous.lastAt : now },
     },
   };
 }
@@ -189,7 +191,10 @@ export function applyReaderEvent(
   event: ReaderEvent,
   now = new Date().toISOString(),
 ): ReaderState {
-  return touch(state, event.id, now, (entry) => {
+  const looking =
+    ["open", "step", "aid"].includes(event.type) &&
+    Boolean(state?.passages[event.id]?.questions);
+  const change = (entry: ReaderPassageProgress): ReaderPassageProgress => {
     switch (event.type) {
       case "open":
         return entry;
@@ -237,7 +242,8 @@ export function applyReaderEvent(
       case "self-smooth":
         return { ...entry, selfSmooth: event.value ? now : null };
     }
-  });
+  };
+  return touch(state, event.id, now, change, looking);
 }
 
 /** Looking at the word list of a text is not reading it. */
@@ -255,7 +261,14 @@ export function currentPassageId(
   state: ReaderState | undefined,
 ): string | null {
   const entries = Object.entries(state?.passages ?? {})
-    .filter(([, entry]) => entry.step !== "summary" && begun(entry))
+    // Going back into a finished text does not make it unfinished.
+    .filter(
+      ([, entry]) =>
+        entry.step !== "summary" &&
+        begun(entry) &&
+        !entry.checks.length &&
+        !entry.quietDays?.length,
+    )
     .sort((a, b) => b[1].lastAt.localeCompare(a[1].lastAt));
   return entries[0]?.[0] ?? null;
 }

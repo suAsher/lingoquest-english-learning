@@ -41,6 +41,7 @@
           <view class="muted">{{item.title}} {{item.label}}</view>
           <view class="side"><image class="seal small" src="/assets/mark-{{item.from}}.svg" aria-hidden="true"/>{{item.then}}</view>
           <view class="side"><image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>{{item.now}}</view>
+          <view wx:if="{{item.still}}" class="side"><image class="seal small" src="/assets/mark-own.svg" aria-hidden="true"/>{{item.still}}</view>
         </view>
       </view>
       <view wx:if="{{!turns.length}}" class="footer">没答对的题，以后重练答对就会列在这里。</view>
@@ -110,7 +111,7 @@
 
   <block wx:elif="{{!loading && view}}">
     <view class="h1">{{title}}</view>
-    <view class="muted under">{{view === 'words' ? hint : rangeLabel}} · 共 {{count}} {{view === 'words' ? '个' : '题'}}{{groupText && count ? '。' + groupText : ''}}{{view === 'corrected' && count ? '。第一次没答对，后来核对答对的才算' + (judged ? '；其中 ' + judged + ' 题，第一次是你自己判断还要练' : '') + '。' : ''}}</view>
+    <view class="muted under">{{view === 'words' ? hint : rangeLabel}} · 共 {{count}} {{view === 'words' ? '个' : '题'}}{{groupText && count ? '。' + groupText : ''}}{{view === 'corrected' && count ? '。听力、阅读、听写和句型题里，第一次没答对' + (judged ? '或自己判断还要练' : '') + '、后来核对答对的都算。开口题和单词不在内。' : ''}}</view>
     <view wx:if="{{!count}}" class="notice">{{view === 'words' ? '现在没有处在这一步的词。' : view === 'corrected' ? '这段时间没有订正过的题。' : '这段时间没有逐题记录。'}}</view>
     <view wx:else class="card rows">
       <view wx:for="{{items}}" wx:key="key" class="line" hover-class="{{view === 'words' ? 'none' : 'down'}}" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">

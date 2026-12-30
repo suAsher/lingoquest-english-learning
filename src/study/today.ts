@@ -1,6 +1,6 @@
 import { localDate } from "../learning/activity-dates";
 import type { Progress } from "../learning/types";
-import { isCorrected } from "../learning/evidence";
+import { correction } from "../learning/evidence";
 import { listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { listenReviews, type ListenReview } from "../listen/state";
 import { aloudDays, readerTasks, readerToday } from "../reader/state";
@@ -122,7 +122,7 @@ export function doneToday(record: Progress, today: string): DoneToday {
     .map(([id]) => ({ id, title: findPassage(id)?.titleZh ?? "" }));
   const corrected = Object.values(record.evidence?.items ?? {})
     .flatMap((slots) => Object.values(slots))
-    .filter((entry) => isCorrected(entry) && on(entry.last?.at)).length;
+    .filter((entry) => on(correction(entry)?.at)).length;
   return {
     words: {
       fresh: log?.n ?? 0,

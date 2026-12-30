@@ -425,7 +425,7 @@ describe("a sentence that says the opposite", () => {
       expect(needsFix(check(text)), text).toBe(false);
     expect(
       needsFix(check("I'm a little cold, not hot.", "I'm a little cold.")),
-    ).toBe(true); // the added "not" is asked about, as before
+    ).toBe(false); // what is ruled out besides does not change the claim
     expect(
       needsFix(
         checkPattern(

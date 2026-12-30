@@ -50,7 +50,21 @@ export function checkRoute(route: Route, answer: string): string | null {
       .replace(/\b(?:that|this|it|all|is) right\b/g, " ")
       .match(/[a-z]+|\d+/g) ?? []
   ).map((word) => (word === "ahead" ? "straight" : word));
+  // "Don't turn right" tells what not to do.
+  const denied = [
+    ...text.matchAll(
+      /\b(?:don't|do not|never|not) (?:(?:go|turn|walk|keep|take|the) ){0,3}(straight|left|right)\b/g,
+    ),
+  ].map(([, step]) => step);
   const said = words.filter((word) => word === "straight" || TURN.test(word));
+  const against = route.steps.find(
+    (step) =>
+      denied.includes(step) &&
+      said.filter((word) => word === step).length <=
+        denied.filter((word) => word === step).length,
+  );
+  if (against)
+    return `意思反了。要告诉对方${zh[against]}，你说的是不要${zh[against]}。`;
   if (!said.length)
     return words.length ? `走法说了吗？你要告诉对方先做什么、再做什么。` : null;
   const order = route.steps.map((step) => zh[step]).join("，再");

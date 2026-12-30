@@ -103,6 +103,9 @@ export function splitScript(text: string): string[] {
 const CALENDAR =
   /^(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b|^(?:January|February|March|April|May|June|July|August|September|October|November|December)\b|^(?:EST|EDT|CST|PST|PDT|GMT|UTC)\b/;
 
+/** Words that begin a sentence far more often than they follow "U.S." in a name. */
+const STARTS =
+  /^(?:I|You|He|She|It|We|They|This|That|These|Those|There|Here|The|A|An|My|Your|His|Her|Its|Our|Their|And|But|So|Or|If|When|While|Then|Now|After|Before|Because|Since|As|At|In|On|For|From|With|What|Who|Why|How|Where|Is|Are|Was|Were|Do|Does|Did|Can|Could|Will|Would|Should|May|Please|Yes|No|Not|Next|First|Finally|However|Today|Tomorrow|Yesterday|Many|Some|Most|All|One|Both|Each)\b/;
 /** A full stop that belongs to "9:30 a.m." or "No. 3" rather than ending the sentence. */
 function continues(before: string, after: string): boolean {
   const next = after.trimStart();
@@ -110,6 +113,9 @@ function continues(before: string, after: string): boolean {
     return false;
   const small = /^[a-z(]/.test(next);
   const number = /^\d/.test(next);
+  // "the U.S. Army": letters with full stops go on, unless the next word begins a sentence.
+  if (/\b(?:[A-Z]\.){2,}$/.test(before) && /^[A-Z][a-z]/.test(next))
+    return !STARTS.test(next);
   if (/\b[ap]\.m\.$/i.test(before))
     return small || number || CALENDAR.test(next);
   if (/\b(?:No|Nos|Fig|Vol|Ch|pp?|approx|ext)\.$/i.test(before)) return number;
@@ -130,8 +136,14 @@ export interface ScriptSentence {
   parts: string[];
 }
 
-/** The sentences a learner practises, each with the stored pieces it covers. */
-export function scriptSentences(text: string): ScriptSentence[] {
+/**
+ * The sentences a learner practises, each with the stored pieces it covers. `joined` holds the
+ * pieces after which the learner put two sentences together.
+ */
+export function scriptSentences(
+  text: string,
+  joined: readonly string[] = [],
+): ScriptSentence[] {
   const source = text.replace(/\r\n?/g, "\n");
   const sentences: (ScriptSentence & { start: number })[] = [];
   let piece = 0;
@@ -148,7 +160,9 @@ export function scriptSentences(text: string): ScriptSentence[] {
       } else
         sentences.push({ start, text: part, pieces: [piece], parts: [part] });
       piece += 1;
-      open = continues(source.slice(0, end), source.slice(end));
+      open =
+        continues(source.slice(0, end), source.slice(end)) ||
+        joined.includes(part);
     }
     start = end;
   }

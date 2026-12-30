@@ -192,6 +192,7 @@ function ListenPages({
         key={`${openCheck.storyId}-${openCheck.after}`}
         storyId={openCheck.storyId}
         after={openCheck.after}
+        profileId={profileId}
         progress={progress}
         update={update}
         notify={notify}
@@ -474,6 +475,7 @@ function ListenPages({
 function CheckLoader({
   storyId,
   after,
+  profileId,
   progress,
   update,
   notify,
@@ -481,6 +483,7 @@ function CheckLoader({
 }: {
   storyId: string;
   after: number;
+  profileId?: string;
   progress: Progress;
   update: Props["update"];
   notify: (message: string) => void;
@@ -530,6 +533,7 @@ function CheckLoader({
       check={check}
       history={history}
       spoils={spoils}
+      draftKey={`lingoquest.check.${profileId ?? ""}.${checkId(storyId, after)}`}
       playing={playing}
       onPlay={(focus = -1) =>
         playLines(

@@ -76,6 +76,7 @@
       <view wx:if="{{suggestion}}" class="card suggest">
         <view class="muted">{{suggestion.small}}</view>
         <view class="h2">{{suggestion.title}}</view>
+        <block wx:for="{{suggestion.place ? [suggestion.place] : []}}" wx:key="*this"><view class="appear">{{item}}</view></block>
         <button class="btn secondary" bindtap="takeSuggestion">{{suggestion.action}}</button>
         <view class="row">
           <button wx:if="{{suggestion.others}}" class="link" bindtap="otherSuggestion">换一个</button>
@@ -100,7 +101,7 @@
       </block>
     </block>
     <view wx:if="{{!user && !welcome && !firstStep}}" class="card account">
-      <view class="h2">学习记录只在这台手机上</view>
+      <view class="h2">学习记录只在这台设备上</view>
       <view class="muted">登录后换手机也能接着学。登录新账号时，这里的学习记录会一起带过去，讲稿要另外复制。</view>
       <button class="btn secondary" bindtap="login">用过网页版，用账号密码登录</button>
       <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '没用过，微信一键登录'}}</button>

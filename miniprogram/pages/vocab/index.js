@@ -15,7 +15,7 @@ const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
-const { markDone, missedToday, noteMiss } = require("../../lib/day");
+const { markDone, missedToday, noteMiss, readGroup, keepGroup } = require("../../lib/day");
 const DOUBLE_TAP = 280;
 
 function needsAudio(item) {
@@ -167,25 +167,46 @@ Page({
       this.day = today;
       this.planDaily = this.data.daily;
       this.quiet = false;
-      this.tally = core.sessionTally();
-      this.knownRun = 0;
-      this.deferred = [];
       this.vocab = vocab;
+      const group = resume === true && !more ? this.leftGroup() : null;
+      this.tally = group ? group.tally : core.sessionTally();
+      this.knownRun = group ? group.knownRun : 0;
+      this.deferred = group ? group.deferred : [];
       // Another helping holds new words only. Coming back to it later is an ordinary session.
       const plan = more ? core.moreWords(vocab, this.planDaily) : core.buildSession(vocab, today, this.planDaily);
-      this.seed = Date.now() % 100000;
-      const queue = core.sessionQueue(plan);
-      this.setData({ loading: false, queue, index: 0, done: queue.length === 0, summary: null, remainingDue: plan.remainingDue, bookCount: core.savedCount(this.vocab) });
+      this.seed = group ? group.seed : Date.now() % 100000;
+      const queue = group ? group.queue : core.sessionQueue(plan);
+      const at = group ? group.index : 0;
+      this.setData({ loading: false, queue, index: at, done: queue.length === 0, summary: null, remainingDue: group ? group.remainingDue : plan.remainingDue, bookCount: core.savedCount(this.vocab) });
       this.placementStatus();
       if (placement) wx.removeStorageSync("lq.startPlacement");
       if (book) wx.removeStorageSync("lq.openBook");
-      this.show(0, Boolean(placement || book));
+      this.show(at, Boolean(placement || book));
       if (placement) this.openPlacement();
       else if (book) this.openBook();
     } catch (error) {
       this.setData({ loading: false, error: error.message });
       this.bar();
     }
+  },
+  /**
+   * The group left earlier today, from the question after the last answer: its words, its own
+   * results and the ones still to be tried again. What was answered elsewhere since is left out.
+   */
+  leftGroup() {
+    const saved = readGroup(this.store.id, this.day);
+    if (!saved || saved.daily !== this.planDaily) return null;
+    const { cards } = this.vocab;
+    const due = new Set(core.dueRanks(this.vocab, this.day));
+    const left = saved.queue.slice(saved.index);
+    const coming = new Set(left.filter(({ kind, rank }) => kind === "intro" && !cards[rank]).map(({ rank }) => rank));
+    const rest = left.filter((item) => item.kind === "intro" ? coming.has(item.rank) : item.retry ? cards[item.rank] : due.has(item.rank) || coming.has(item.rank));
+    const waiting = new Set(rest.map(({ rank }) => rank));
+    return { ...saved, queue: [...saved.queue.slice(0, saved.index), ...rest], remainingDue: [...due].filter((rank) => !waiting.has(rank)).length };
+  },
+  /** `index` is the next question to ask. */
+  saveGroup(index, queue = this.data.queue) {
+    keepGroup(this.store.id, { day: this.day, daily: this.planDaily, seed: this.seed, queue, index, tally: this.tally, deferred: this.deferred, knownRun: this.knownRun });
   },
   // Only a completed playback of the current question can unlock an answer.
   stopClip() {
@@ -246,6 +267,7 @@ Page({
     current.steps = group.length;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
     this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
+    this.saveGroup(index);
     this.changed();
     this.bar();
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
@@ -323,7 +345,7 @@ Page({
       this.leave();
       return;
     }
-    if (this.bookChanged && !this.data.done) return this.start();
+    if (this.bookChanged && !this.data.done) return this.start(true);
   },
   // The star on a card is about the plain word. A row of the word book names its own meaning.
   toggleBook(event) {
@@ -391,6 +413,8 @@ Page({
       this.record({ t: "answer", rank: current.rank, correct: right, day });
       this.vocab = core.answer(this.vocab, current.rank, right, day);
     }
+    // Left now, the next visit goes on after this answer.
+    this.saveGroup(this.data.index + 1, current.retry && !right ? core.requeueMiss(queue, this.data.index) : queue);
     if (!right || current.retry) noteMiss(this.store.id, this.day, current.rank, right);
     if (current.kind !== "sound" && !this.quiet && this.data.autoRead) this.playWord();
     this.reveal();
@@ -405,12 +429,15 @@ Page({
       query.select(".report").boundingClientRect();
       query.select(".use").boundingClientRect();
       query.select(".dock").boundingClientRect();
+      query.select(".lead .big").boundingClientRect();
       query.selectViewport().scrollOffset();
-      query.exec(([why, link, use, bar, view]) => {
+      query.exec(([why, link, use, bar, word, view]) => {
         if (!use || !bar || !view || !this.data.answered) return;
         const below = (item) => item.bottom + 12 - bar.top;
         // Down to the link for a wrong question, as long as the sentence itself stays in sight.
-        const hidden = link && use.top - below(link) > 24 ? below(link) : below(why || use);
+        const wanted = link && use.top - below(link) > 24 ? below(link) : below(why || use);
+        // The word itself and its right meaning come first. What does not fit is a scroll away.
+        const hidden = word ? Math.min(wanted, word.top - 12) : wanted;
         if (hidden > 0) wx.pageScrollTo({ scrollTop: view.scrollTop + hidden, duration: 250 });
       });
     }, 380);
@@ -429,9 +456,10 @@ Page({
   stay() {
     this.setData({ easy: false });
   },
-  /** Every word missed today, once more. The first answers and the review plan stay as they are. */
-  practiseMissed() {
-    const ranks = this.data.summary.dayMissed.map(({ rank }) => rank);
+  /** The words missed today, all or only those still open. First answers and the review plan stay. */
+  practiseMissed(event) {
+    const open = event && event.currentTarget.dataset.open;
+    const ranks = this.data.summary.dayMissed.filter(({ ok }) => !open || !ok).map(({ rank }) => rank);
     if (!ranks.length) return;
     this.tally = { ...core.sessionTally(), missed: ranks };
     this.deferred = [];
@@ -457,6 +485,7 @@ Page({
     // Only first attempts and word counts survive a relaunch.
     const day = this.vocab.log[this.day];
     const log = !this.data.queue.length && day;
+    const dayMissed = missedToday(this.store.id, this.day).flatMap(({ rank, ok, was }) => (this.words[rank - 1] ? [{ ...this.words[rank - 1], rank, ok, state: ok ? "已订正" : was ? "订正过，这次又错了" : "还没答对" }] : []));
     const more = Boolean(day && !log && (day.r > this.tally.answered || day.n > this.tally.fresh));
     return {
       ...this.tally,
@@ -464,7 +493,8 @@ Page({
       // Another group was done today as well, so the day and this group are told apart.
       today: more ? { fresh: day.n, answered: day.r, correct: day.c } : null,
       groups: this.groups(),
-      dayMissed: missedToday(this.store.id, this.day).flatMap(({ rank, ok }) => (this.words[rank - 1] ? [{ ...this.words[rank - 1], rank, ok }] : [])),
+      dayMissed,
+      stillOpen: dayMissed.filter(({ ok }) => !ok).length,
       missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),
       preview: core.reviewPreview(this.vocab, progress.today()),
     };
@@ -505,6 +535,7 @@ Page({
   finish() {
     haptic.done();
     this.stopClip();
+    keepGroup(this.store.id, null);
     this.addGroup();
     this.dayDone();
     const extra = core.moreWords(this.vocab, this.planDaily).fresh.length;

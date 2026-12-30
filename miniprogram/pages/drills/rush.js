@@ -8,11 +8,12 @@ const { fit, dayText } = require("../vocab/board");
 
 const QUIET = "lq.rush.quiet";
 const BEST = "lq.rush.best.";
+const GAME = "lq.rush.game.";
 const PROMPTS = { sight: "选意思", recall: "选英文", sound: "听音选意思" };
 
 /** Ninety seconds with words already met. Only words due today change the review plan. */
 Page({
-  data: { loading: true, error: "", state: "ready", seconds: core.RUSH_SECONDS, left: core.RUSH_SECONDS, quiet: false, need: 0, due: 0, task: null, score: null, picked: -1, missed: [], total: 0, best: null, result: null, extra: false },
+  data: { loading: true, error: "", state: "ready", seconds: core.RUSH_SECONDS, left: core.RUSH_SECONDS, quiet: false, need: 0, due: 0, task: null, score: null, picked: -1, missed: [], still: 0, last: null, total: 0, best: null, result: null, extra: false },
   async onLoad() {
     try {
       this.store = progress.open();
@@ -21,13 +22,28 @@ Page({
       this.words = words;
       this.vocab = saved.vocab;
       this.unsubscribe = progress.watch(this.store, (patch) => this.setData(patch));
+      this.game = this.savedGame();
       this.setData({ loading: false, quiet: wx.getStorageSync(QUIET) === true });
       this.prepare();
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
   },
+  /** The latest timed round of today: what was missed in it and what the clock cut off. */
+  savedGame() {
+    const saved = wx.getStorageSync(GAME + (this.store.id || "guest"));
+    return saved && saved.day === progress.today() && Array.isArray(saved.missed) && Array.isArray(saved.left) ? saved : { missed: [], left: [], timed: null };
+  },
+  saveGame() {
+    try {
+      wx.setStorageSync(GAME + (this.store.id || "guest"), { day: progress.today(), ...this.game });
+    } catch (error) {
+      // It can still be finished while this page is open.
+    }
+  },
   prepare() {
+    const still = this.game.missed.filter(({ ok }) => !ok).length;
+    this.setData({ last: still || this.game.left.length ? { still, left: this.game.left.length } : null });
     const { due, more } = core.rushWords(this.vocab, progress.today());
     this.setData({ state: "ready", total: Math.min(core.RUSH_ROUND, due.length + more.length), best: this.best(), due: due.length, need: Math.max(0, core.RUSH_MIN - due.length - more.length) });
   },
@@ -45,18 +61,22 @@ Page({
   },
   start() {
     this.seed = 1 + (Date.now() % 99991);
+    this.game = { missed: [], left: [], timed: null };
     this.play(core.rushRound(this.vocab, progress.today(), this.seed, this.data.quiet), false);
   },
   /** The words just missed, once more. Practice only: the plan was set by the first answer. */
   again() {
     this.seed = 1 + (Date.now() % 99991);
-    this.play(core.rushAgain(this.data.missed.map(({ rank }) => rank), this.seed, this.data.quiet), true);
+    const open = this.game.missed.filter(({ ok }) => !ok);
+    const ranks = (open.length ? open : this.game.missed).map(({ rank }) => rank);
+    this.play(core.rushAgain(ranks, this.seed, this.data.quiet), true, true);
   },
   /** What the clock cut off, without a clock. Words due today are still today's review. */
   rest() {
-    const { score, answered } = this.data;
-    this.timed = { right: score.right, answered, run: score.best };
-    this.play(this.left, this.data.extra, true);
+    this.seed = 1 + (Date.now() % 99991);
+    // Words due earlier may have been reviewed somewhere else since.
+    const due = new Set(core.rushWords(this.vocab, progress.today()).due);
+    this.play(this.game.left.map((item) => ({ ...item, due: item.due && due.has(item.rank) })), false, true);
   },
   play(round, extra, calm = false) {
     this.round = round;
@@ -124,12 +144,25 @@ Page({
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     audio.stop();
     progress.retry(this.store);
-    const { score, extra } = this.data;
+    const { score, extra, calm } = this.data;
     const today = progress.today();
     const answered = score.right + score.wrong.length;
     const before = this.best();
     // The question on the screen counts as open until it is answered.
-    this.left = this.round.slice(this.at + Number(this.data.picked >= 0));
+    const left = this.round.slice(this.at + Number(this.data.picked >= 0));
+    // One account of the whole round, whichever of its parts is done first.
+    const wrong = new Set(score.wrong);
+    const asked = this.round.slice(0, this.round.length - left.length).map(({ rank }) => rank);
+    if (!extra) {
+      this.game.left = left;
+      if (!calm) this.game.timed = { right: score.right, answered, run: score.best };
+    }
+    this.game.missed = [
+      ...this.game.missed.map((item) => (asked.includes(item.rank) ? { rank: item.rank, ok: !wrong.has(item.rank) } : item)),
+      ...score.wrong.filter((rank) => !this.game.missed.some((item) => item.rank === rank)).map((rank) => ({ rank, ok: false })),
+    ];
+    this.saveGame();
+    const { missed } = this.game;
     const best = !extra && !this.data.calm && score.right > 0 && (!before || score.right > before.right || score.best > before.run);
     if (best)
       try {
@@ -138,9 +171,9 @@ Page({
         // The round counts all the same. Only the record is missing.
       }
     this.setData({
-      state: "over", task: null, answered, wrong: score.wrong.length, open: this.left.length, rate: answered ? Math.round((100 * score.right) / answered) : 0,
-      missed: score.wrong.map((rank) => ({ rank, word: this.words[rank - 1].word, zh: this.words[rank - 1].zh, next: this.nextDay(rank, today) })),
-      timed: this.data.calm ? this.timed : null,
+      state: "over", task: null, answered, wrong: score.wrong.length, open: this.game.left.length, still: missed.filter(({ ok }) => !ok).length, cut: left.length, rate: answered ? Math.round((100 * score.right) / answered) : 0,
+      missed: missed.map(({ rank, ok }) => ({ rank, word: this.words[rank - 1].word, zh: this.words[rank - 1].zh, next: (ok ? "已订正，" : "") + this.nextDay(rank, today) })),
+      timed: calm ? this.game.timed : null,
       result: { reviewed: this.reviewed, record: Boolean(best && before), best: this.best(), done: answered >= this.round.length },
       due: core.rushWords(this.vocab, today).due.length,
     });

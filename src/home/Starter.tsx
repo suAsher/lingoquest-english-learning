@@ -62,6 +62,8 @@ export default function Starter({
   const [reveal, setReveal] = useState(false);
   const [answer, setAnswer] = useState("");
   const [check, setCheck] = useState<string | null>(null);
+  /** Changed since it was compared. */
+  const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const today = localDate();
@@ -222,7 +224,14 @@ export default function Starter({
             <textarea
               aria-label="我的回答"
               value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
+              onChange={(e) => {
+                setAnswer(e.target.value);
+                // What was said about the old sentence no longer holds for the new one.
+                if (reveal) {
+                  setCheck(null);
+                  setStale(Boolean(e.target.value.trim()));
+                }
+              }}
               maxLength={400}
               placeholder="开口说，或在这里用英文回答"
             />
@@ -234,6 +243,7 @@ export default function Starter({
                 className="primary-button"
                 onClick={() => {
                   setCheck(checkScene(item, recall, answer));
+                  setStale(false);
                   setReveal(true);
                 }}
               >
@@ -241,6 +251,17 @@ export default function Starter({
               </button>
             ) : (
               <>
+                {stale && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCheck(checkScene(item, recall, answer));
+                      setStale(false);
+                    }}
+                  >
+                    重新核对
+                  </button>
+                )}
                 {check && (
                   <p role="alert">
                     {check}{" "}

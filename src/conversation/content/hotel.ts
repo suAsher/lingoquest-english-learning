@@ -147,11 +147,24 @@ export const resolveHotel: TurnResolver = (variant, nodeId, slots) => {
     };
   }
   if (slots.booking === "reserved" && slots.checked !== "yes") return null;
+  // What was in doubt is settled first: the booking was checked again, or changed.
+  const settled =
+    slots.booking !== "reserved"
+      ? ""
+      : variant === "baseline"
+        ? slots.breakfast === "outside"
+          ? "No problem, a room without breakfast. "
+          : "You're right, breakfast is included. "
+        : slots.nights === c.nights
+          ? variant === "followup"
+            ? "You're right, your booking starts today. "
+            : "You're right, it's two nights. "
+          : "I've changed your booking to one night. ";
   if (nodeId === "room")
     return {
       id: nodeId,
       expressionId: "preference",
-      partner: `Your stay for ${slots.nights} is confirmed. Would you prefer a quiet room, or a room near the lift?`,
+      partner: `${settled}Your stay for ${slots.nights} is confirmed. Would you prefer a quiet room, or a room near the lift?`,
       intent: "入住时间已经确认。选择安静的房间，或靠近电梯的房间。",
       focus: "说明对房间位置的偏好，让前台按你的需要安排。",
       choices: [

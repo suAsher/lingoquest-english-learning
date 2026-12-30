@@ -22,12 +22,18 @@ export interface Try {
   aids?: Aid[];
   /** Answered before single questions were recorded, so the real first try is not known. */
   again?: true;
+  /** On the same day as an earlier try that had shown the answer: seen again, not remembered. */
+  soon?: true;
 }
 
 export interface Evidence {
   /** Never replaced by practice, only by a try that was in fact earlier. */
   first?: Try;
   last?: Try;
+  /** The first time it was put right after a miss. Later slips never take it away. */
+  fixed?: Try;
+  /** The first time it was right on a later day without any help. */
+  kept?: Try;
   tries?: number;
   /** Help seen since the last answer, so that leaving and returning does not clear it. */
   aids?: Aid[];
@@ -95,6 +101,7 @@ function parseTry(value: unknown): Try {
     ...(raw.self === undefined ? {} : { self: raw.self }),
     ...(aids.length ? { aids } : {}),
     ...(raw.again === true ? { again: true as const } : {}),
+    ...(raw.soon === true ? { soon: true as const } : {}),
   };
 }
 function parseEvidence(value: unknown): Evidence {
@@ -106,12 +113,15 @@ function parseEvidence(value: unknown): Evidence {
     !Number.isSafeInteger(tries) ||
     tries < 0 ||
     tries > MAX_TRIES ||
-    (raw.last !== undefined && raw.first === undefined)
+    ((raw.last ?? raw.fixed ?? raw.kept) !== undefined &&
+      raw.first === undefined)
   )
     fail();
   return {
     ...(raw.first === undefined ? {} : { first: parseTry(raw.first) }),
     ...(raw.last === undefined ? {} : { last: parseTry(raw.last) }),
+    ...(raw.fixed === undefined ? {} : { fixed: parseTry(raw.fixed) }),
+    ...(raw.kept === undefined ? {} : { kept: parseTry(raw.kept) }),
     ...(tries ? { tries } : {}),
     ...(aids.length ? { aids } : {}),
   };
@@ -145,6 +155,30 @@ export function parseEvidenceState(value: unknown): EvidenceState {
 const union = (a: readonly Aid[] = [], b: readonly Aid[] = []) =>
   AIDS.filter((aid) => a.includes(aid) || b.includes(aid));
 
+const dayOf = ({ at }: Try) => localDate(new Date(at));
+/** Judged right after the answer had been missed: neither guessed early nor looked up. */
+const putRight = (attempt: Try | undefined) =>
+  attempt?.ok === true &&
+  !attempt.aids?.some((aid) => aid === "early" || aid === "answer");
+/** Right with nothing on the screen and nothing just seen. */
+const unaided = (attempt: Try | undefined) =>
+  attempt?.ok === true && !attempt.aids?.length && !attempt.soon;
+const missed = (first: Try | undefined) =>
+  (first?.ok === false || (first?.ok === null && first.self === false)) &&
+  !first.aids?.includes("answer");
+
+/** What was reached once, taken from the latest try before another one replaces it. */
+function reached({ first, last, fixed, kept }: Evidence) {
+  const right = fixed ?? (missed(first) && putRight(last) ? last : undefined);
+  const later =
+    kept ??
+    (first && unaided(last) && dayOf(last!) > dayOf(first) ? last : undefined);
+  return {
+    ...(right ? { fixed: right } : {}),
+    ...(later ? { kept: later } : {}),
+  };
+}
+
 function answered(
   entry: Evidence,
   event: Extract<EvidenceEvent, { type: "answer" }>,
@@ -154,11 +188,19 @@ function answered(
   // A resent or doubly tapped submission carries the same time.
   if (at === first?.at || at === last?.at) return entry;
   const aids = union(entry.aids, event.aids);
+  const before = last ?? first;
   const attempt: Try = {
     at,
     ok: event.ok,
     ...(event.self === undefined ? {} : { self: event.self }),
     ...(aids.length ? { aids } : {}),
+    // Every checked answer is followed by the right one. Knowing it already is no new help.
+    ...(before &&
+    at > before.at &&
+    !unaided(before) &&
+    localDate(new Date(at)) === dayOf(before)
+      ? { soon: true as const }
+      : {}),
   };
   const count = { tries: Math.min(tries + 1, MAX_TRIES) };
   if (!first)
@@ -167,8 +209,20 @@ function answered(
       ...count,
     };
   // Another device answered earlier and has only now come online.
-  if (at < first.at) return { first: attempt, last: last ?? first, ...count };
-  return { first, last: last && at < last.at ? last : attempt, ...count };
+  if (at < first.at)
+    return {
+      ...reached({ ...entry, first: attempt, last: last ?? first }),
+      first: attempt,
+      last: last ?? first,
+      ...count,
+    };
+  return {
+    first,
+    last: last && at < last.at ? last : attempt,
+    // Only now that another try replaces it does the one before need a place of its own.
+    ...reached(entry),
+    ...count,
+  };
 }
 
 export function applyEvidence(
@@ -209,18 +263,20 @@ export const newAids = (
 /**
  * Not there at first, by the app's check or the learner's own, and right later. Looking the
  * answer up first is not a mistake to correct, and a choice made before listening corrects
- * nothing. The only definition: every page counts by it.
+ * nothing. Missing it again later does not undo it. The only definition: every page counts by it.
  */
-export const isCorrected = ({ first, last }: Evidence) =>
-  (first?.ok === false || (first?.ok === null && first.self === false)) &&
-  !first.aids?.includes("answer") &&
-  last?.ok === true &&
-  !last.aids?.some((aid) => aid === "early" || aid === "answer");
+export const isCorrected = (entry: Evidence) => Boolean(correction(entry));
+/** The try that put it right, the first of them. */
+export const correction = (entry: Evidence): Try | undefined =>
+  missed(entry.first) ? reached(entry).fixed : undefined;
 
-/** Right on a later day than the first try, without any help: the only proof of remembering. */
-export const isRemembered = ({ first, last }: Evidence) =>
-  Boolean(first && last?.ok && !last.aids?.length) &&
-  localDate(new Date(last!.at)) > localDate(new Date(first!.at));
+/**
+ * The first time it was right on a later day than the first try, without any help and without
+ * having just seen the answer: the only proof of remembering.
+ */
+export const remembered = (entry: Evidence): Try | undefined =>
+  reached(entry).kept;
+export const isRemembered = (entry: Evidence) => Boolean(remembered(entry));
 
 export interface DrillResult {
   total: number;
@@ -234,6 +290,8 @@ export interface DrillResult {
   looked: number;
   /** Right at the latest try. */
   now: number;
+  /** Right before, missed at the latest try. */
+  slipped: number;
 }
 /** What the single questions of a drill say. Null while some of them have no first try on record. */
 export function drillResult(
@@ -259,6 +317,10 @@ export function drillResult(
   if (!total || entries.length < total || entries.some((e) => e.first!.again))
     return null;
   const right = ({ ok, self }: Try) => ok === true || (ok === null && self);
+  const reachedOnce = (entry: Evidence) =>
+    right(entry.first!) ||
+    isCorrected(entry) ||
+    (entry.first!.aids?.includes("answer") && isRemembered(entry));
   return {
     total,
     first: entries.filter(({ first }) => first!.ok).length,
@@ -266,9 +328,14 @@ export function drillResult(
     self: entries.filter(({ first }) => first!.ok === null && first!.self)
       .length,
     looked: entries.filter(
-      ({ first, last }) => first!.aids?.includes("answer") && last?.ok,
+      (entry) =>
+        entry.first!.aids?.includes("answer") &&
+        (entry.last?.ok || isRemembered(entry)),
     ).length,
     now: latest.filter(([most]) => right(most)).length,
+    slipped: latest.filter(
+      ([most], i) => !right(most) && reachedOnce(entries[i]),
+    ).length,
   };
 }
 /** The result in words whose numbers add up to all the questions. */
@@ -279,13 +346,16 @@ export function drillText({
   self,
   looked,
   now,
+  slipped,
 }: DrillResult): string {
+  const open = total - now - slipped;
   const parts = [
     `第一次答对 ${first}/${total}`,
     self && `自己判断会了 ${self} 题`,
     corrected && `后来订正 ${corrected} 题`,
     looked && `看参考后再做对 ${looked} 题`,
-    now < total && `还要练 ${total - now} 题`,
+    open > 0 && `还要练 ${open} 题`,
+    slipped && `其中 ${slipped} 题最近又没答对，要巩固`,
   ];
   return parts.filter(Boolean).join("，");
 }

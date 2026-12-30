@@ -2,6 +2,26 @@
   <view wx:if="{{loading}}" class="muted">正在打开路线…</view>
   <include src="../../lib/pending.wxml"/>
 
+  <block wx:if="{{history}}">
+    <view class="h1">每次的结果</view>
+    <view class="muted under">职场路线里交过的任务，最近的在前面。</view>
+    <view wx:if="{{!history.length}}" class="notice">还没有交过任务。</view>
+    <view wx:for="{{history}}" wx:key="id" class="card">
+      <view class="h2">{{item.title}}</view>
+      <view class="muted">{{item.prompt}}</view>
+      <view class="gap"><text class="headline">第一次</text><text class="muted"> · {{item.first.day}}</text></view>
+      <view>{{item.first.text}}</view>
+      <block wx:if="{{item.last}}">
+        <view class="gap"><text class="headline">最近一次</text><text class="muted"> · {{item.last.day}}，一共交过 {{item.tries}} 次</text></view>
+        <view>{{item.last.text}}</view>
+      </block>
+      <block wx:if="{{item.own}}"><view class="gap headline">你保留的回答</view><view class="en own">{{item.own}}</view></block>
+      <view wx:else class="note">没有保留原文。提交后点「保留这次回答」，下次就能在这里对照。</view>
+      <button class="link" data-id="{{item.id}}" bindtap="go">再做一次</button>
+    </view>
+    <button class="btn secondary" bindtap="seeRoute">打开职场路线</button>
+  </block>
+
   <block wx:if="{{report}}">
     <view class="h1"><view>从入职第一天，</view>到和客户协商</view>
     <view class="muted">七次任务，每次听或读一点，再自己说一件事。做完就能往下走，也可以先跳过。</view>
@@ -13,6 +33,7 @@
     <button wx:else class="btn" data-id="{{report.current.id}}" bindtap="go">{{report.done || report.started ? '接着做' : '从第一次开始'}}：{{report.current.title}}</button>
     <view wx:if="{{report.passed}}" class="note">上次打开到这里，前面还有 {{report.passed}} 次没做。</view>
 
+    <button wx:if="{{report.done}}" class="link" bindtap="seeResults">看每次的结果</button>
     <view wx:if="{{!report.finished}}" class="section">已完成 {{report.done}} / {{total}}</view>
     <view class="card rows stops">
       <view wx:for="{{report.steps}}" wx:key="id" class="line {{report.current && report.current.id === item.id ? 'now' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="go" aria-role="button">

@@ -163,7 +163,9 @@ export function weekReport(
 
   const days = getLearningDays(progress).filter(within).length;
   const items = growthItems(progress);
-  const corrected = items.filter((item) => item.corrected && within(item.day));
+  const corrected = items.filter(
+    ({ correctedDay }) => correctedDay && within(correctedDay),
+  );
   const solid = Object.entries(progress.vocab?.cards ?? {})
     // A card stays on this stage for its whole interval, so the due date tells when it got there.
     .filter(

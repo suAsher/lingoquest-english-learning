@@ -12,6 +12,7 @@ import {
   routeKept,
   routeParts,
   routeReport,
+  routeResults,
   routeSteps,
   sentencesShort,
   type RouteEvent,
@@ -69,6 +70,7 @@ function Overview({
   const report = routeReport(progress);
   const { current, done, hinted } = report;
   const final = report.steps[report.steps.length - 1];
+  const results = routeResults(progress);
   return (
     <div className="lq-page growth-page">
       <button type="button" className="lq-back" onClick={back}>
@@ -139,6 +141,18 @@ function Overview({
           </li>
         ))}
       </ol>
+      {results.length > 0 && (
+        <section className="lq-card week-part" aria-label="每次的结果">
+          <h2>每次的结果</h2>
+          {results.map(({ id, title, first, last, tries }) => (
+            <p key={id}>
+              <strong>{title}</strong> 第一次 {first.day}：{first.text}
+              {last &&
+                `。最近一次 ${last.day}：${last.text}（一共交过 ${tries} 次）`}
+            </p>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

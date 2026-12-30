@@ -207,7 +207,10 @@ Page({
     if (this.data.twist === MISHEARD && last && core.answerKey(text) === core.answerKey(last.mine || last.line))
       return this.setData({ wrong: true, doubt: false, message: "对方没听清，刚才就是这样说的。换个说法，再说一遍。" });
     const others = this.data.drill || !this.source ? [] : this.source.choices.filter((item) => item !== this.picked).flatMap((item) => item.accepted);
-    const { outcome, message } = talkTyped(this.picked.accepted, others, text);
+    // Said once more, any wording of this reply will do, the one shown a moment ago included.
+    const accepted = this.data.twist === MISHEARD ? [...new Set([...this.picked.accepted, ...wordingsOf(this.line)])] : this.picked.accepted;
+    const context = this.data.drill || !this.source ? undefined : { scene: this.data.scene.id, slots: { ...this.slots, ...this.picked.updates }, partner: this.source.partner };
+    const { outcome, message } = talkTyped(accepted, others, text, context);
     if (outcome === "right") {
       if (this.compared) this.missed = true;
       this.typed = "typed";
@@ -306,7 +309,12 @@ Page({
     const count = (how) => this.said.filter((item) => item.how === how).length;
     const open = this.said.filter((item) => item.how === "fixed" || item.how === "shown");
     const lines = new Set(this.said.map((item) => item.line));
-    const again = [...open.map(({ line, label, partner }) => ({ line, label, partner })), ...this.again().filter((item) => !lines.has(item.line))];
+    const { drill, scene } = this.data;
+    const before = this.again();
+    const from = (line) => (drill ? (before.find((item) => item.line === line) || {}).scene : scene.title);
+    const again = [...open.map(({ line, label, partner }) => ({ line, label, partner, scene: from(line) })), ...before.filter((item) => !lines.has(item.line))];
+    // Only these come back when the learner goes on from here.
+    this.round = again.filter(({ line }) => open.some((item) => item.line === line));
     this.save({ ...change, again: again.slice(0, 30) });
     this.setData({
       waiting: Math.min(again.length, 30),
@@ -317,12 +325,13 @@ Page({
       },
     });
   },
-  /** Only the sentences that were not built alone, without the rest of the dialogue. */
-  practise() {
-    this.queue = this.again();
+  /** Only the sentences that were not built alone: those of this round, or all that wait. */
+  practise(event) {
+    const round = event && event.currentTarget.dataset.round;
+    this.queue = round ? [...(this.round || [])] : this.again();
     if (!this.queue.length) return;
     this.said = [];
-    this.setData({ scene: { title: "再练没独立完成的句子" }, rounds: 0, alone: 0, log: [], over: false, results: null });
+    this.setData({ scene: { title: round ? "重练这一局的句子" : "重练所有没独立完成的句子" }, rounds: 0, alone: 0, log: [], over: false, results: null });
     this.drillNext();
   },
   drillNext() {
@@ -339,7 +348,7 @@ Page({
     this.compared = false;
     this.typed = "";
     this.setData({
-      drill: { left: this.queue.length + 1 }, turn: item.partner ? { partner: item.partner } : null,
+      drill: { left: this.queue.length + 1, from: item.scene || "" }, turn: item.partner ? { partner: item.partner } : null,
       log: item.partner ? [{ id: 0, me: false, text: item.partner }] : [],
       sample: this.line, choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: "", doubt: false, twist: "",
     });

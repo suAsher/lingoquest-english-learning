@@ -20,9 +20,30 @@ function noteMiss(owner, day, rank, ok) {
   const known = list.find((item) => item.rank === rank);
   if (ok && !known) return;
   try {
-    wx.setStorageSync(missKey(owner), { day, list: known ? list.map((item) => (item === known ? { rank, ok: known.ok || ok } : item)) : [...list, { rank, ok: false }].slice(-300) });
+    // How it stands now, and whether it was right in between.
+    wx.setStorageSync(missKey(owner), { day, list: known ? list.map((item) => (item === known ? { rank, ok, ...(known.was || known.ok || ok ? { was: true } : {}) } : item)) : [...list, { rank, ok: false }].slice(-300) });
   } catch (error) {
     // The review plan already knows the word. Only this list is shorter.
   }
 }
-module.exports = { isDone, markDone, missedToday, noteMiss };
+
+/** The group of words being practised, as it stands. Kept on this phone for the day. */
+const groupKey = (owner) => "lq.vocab.group." + (owner || "guest");
+function readGroup(owner, day) {
+  const saved = wx.getStorageSync(groupKey(owner));
+  return saved && saved.day === day && Array.isArray(saved.queue) && saved.index > 0 && saved.tally ? saved : null;
+}
+function keepGroup(owner, group) {
+  try {
+    if (group) wx.setStorageSync(groupKey(owner), group);
+    else wx.removeStorageSync(groupKey(owner));
+  } catch (error) {
+    // The answers are in the record. Only the place in this group would be lost.
+  }
+}
+/** Words missed in this group still wait to be tried again. */
+const isCorrecting = (owner, day) => {
+  const group = readGroup(owner, day);
+  return Boolean(group && group.queue.slice(group.index).some(({ retry }) => retry));
+};
+module.exports = { isDone, markDone, missedToday, noteMiss, readGroup, keepGroup, isCorrecting };

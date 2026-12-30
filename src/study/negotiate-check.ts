@@ -64,6 +64,38 @@ function normalize(text: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+const MONTHS =
+  "january february march april may june july august september october november december".split(
+    " ",
+  );
+/** "July 17", "17 July" and "7/17": a day in another month than June. */
+function otherMonth(text: string): { month: number; day: number } | null {
+  const said = datesInDigits(text).toLowerCase();
+  const names = MONTHS.filter((name) => name !== "june")
+    .map((name) =>
+      name.length > 4 ? `${name.slice(0, 3)}(?:${name.slice(3)}|t)?` : name,
+    )
+    .join("|");
+  const word =
+    new RegExp(`\\b(${names})\\.? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?\\b`).exec(
+      said,
+    ) ??
+    new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (${names})\\b`)
+      .exec(said)
+      ?.map((part, i, all) => (i === 1 ? all[2] : i === 2 ? all[1] : part));
+  if (word)
+    return {
+      month:
+        MONTHS.findIndex((name) => name.startsWith(word[1].slice(0, 3))) + 1,
+      day: Number(word[2]),
+    };
+  const figures = /\b(\d{1,2})\s*\/\s*(\d{1,2})\b/.exec(said);
+  if (!figures) return null;
+  const [month, day] = figures.slice(1).map(Number);
+  return month !== 6 && day !== 6 && month <= 12 && day <= 31
+    ? { month, day }
+    : null;
+}
 const sentencesOf = (text: string) =>
   sentencesIn(text).map(normalize).filter(Boolean);
 const whole = (source: string) => new RegExp(`^(?:${source})$`);
@@ -154,7 +186,15 @@ const conflict = (message: string): PartCheck => ({
   message,
 });
 
-function checkReason(lines: string[], text: string): PartCheck {
+function checkReason(
+  lines: string[],
+  text: string,
+  other: ReturnType<typeof otherMonth>,
+): PartCheck {
+  if (other)
+    return conflict(
+      `月份不对。测试到 6 月 16 日做完，你写的是 ${other.month} 月 ${other.day} 日。`,
+    );
   if (
     /\b(?:we|i) (?:can|could|will) (?:launch|go live|make it|do it) (?:on|by) d13\b/.test(
       text,
@@ -177,7 +217,15 @@ function checkReason(lines: string[], text: string): PartCheck {
   return unsure("说清是测试还没做完了吗？");
 }
 
-function checkDate(lines: string[], text: string): PartCheck {
+function checkDate(
+  lines: string[],
+  text: string,
+  other: ReturnType<typeof otherMonth>,
+): PartCheck {
+  if (other)
+    return conflict(
+      `${other.day === NEGOTIATION.offer ? "月份不对" : "日期不对"}。你能做到的是 6 月 17 日，你写的是 ${other.month} 月 ${other.day} 日。`,
+    );
   const dates = [...new Set(text.match(/\bd\d{1,2}\b/g) ?? [])];
   const fill = whole(HELLO);
   if (dates.length && !dates.includes("d17"))
@@ -189,6 +237,15 @@ function checkDate(lines: string[], text: string): PartCheck {
     lines.every((line) => OFFER.test(line) || fill.test(line))
   )
     return { verdict: "pass", message: "日期和做法都说清楚了。" };
+  if (!dates.length && /\b17\b/.test(text))
+    return incomplete("17 是哪个月的？把月份也写上，比如 June 17。");
+  if (
+    !dates.length &&
+    /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\bnext week\b/.test(text)
+  )
+    return incomplete(
+      "写成几月几日，对方才不会弄错。你能做到的是 6 月 17 日。",
+    );
   if (!dates.length) return incomplete("还没说是哪一天。");
   return unsure("看得出这是你提议的上线日期吗？");
 }
@@ -211,11 +268,12 @@ export function checkNegotiation(
   if (!/[A-Za-z]/.test(answer)) return incomplete("用英文写这一句。");
   const lines = sentencesOf(answer);
   const text = lines.join(" ");
+  const other = otherMonth(answer);
   const check =
     part === "reason"
-      ? checkReason(lines, text)
+      ? checkReason(lines, text, other)
       : part === "date"
-        ? checkDate(lines, text)
+        ? checkDate(lines, text, other)
         : checkAccept(lines, text);
   // A clear mistake says more than "unfinished", and a match is never unfinished.
   return check.verdict !== "pass" &&

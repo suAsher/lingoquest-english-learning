@@ -247,7 +247,7 @@ export default function GrowthPage({
           })
       : report.items
           .filter((item) =>
-            list === "corrected" ? item.corrected : item.group === list,
+            list === "corrected" ? item.correctedIn : item.group === list,
           )
           .map((item) => ({
             key: item.key,

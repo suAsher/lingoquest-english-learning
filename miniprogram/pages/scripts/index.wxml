@@ -31,7 +31,7 @@
       <input class="h2" placeholder="讲稿标题" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
       <textarea class="body" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" auto-height disable-default-padding cursor-spacing="100" data-field="text" bindinput="input" disabled="{{busy}}"/>
     </view>
-    <view class="footer">{{text.length}} / 10000 字符。没改动的句子保留自查和重点标记，改过的句子重新练。{{updating ? '保存后替换原来这篇。' : cloud ? '保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。' : '讲稿只保存在本机。'}}没保存前是草稿，只在这台手机上。</view>
+    <view class="footer">{{text.length}} / 10000 字符。没改动的句子保留自查和重点标记，改过的句子重新练。{{updating ? '保存后替换原来这篇。' : cloud ? '保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。' : '讲稿只保存在本机。'}}没保存前是草稿，只在这台设备上。</view>
     <view class="dock glass"><button class="btn" bindtap="save" disabled="{{busy || !title || !text}}">{{busy?'正在保存…':updating?'保存修改':cloud?'保存到当前账号':'保存到本机'}}</button></view>
   </block>
   <block wx:else>
@@ -48,6 +48,10 @@
       <button class="chip {{flags[index].checked?'on':''}}" aria-pressed="{{flags[index].checked}}" disabled="{{busy}}" data-field="sentenceChecks" bindtap="mark">已自查</button>
       <button class="chip {{flags[index].focus?'on':''}}" aria-pressed="{{flags[index].focus}}" disabled="{{busy}}" data-field="focusSentences" bindtap="mark">重点重练</button>
       <button wx:if="{{next > index}}" class="link" data-index="{{next}}" bindtap="change">下一句</button>
+    </view>
+    <view class="marks">
+      <button wx:if="{{index + 1 < lines.length}}" class="link" bindtap="join">断错了，和下一句合并</button>
+      <button wx:if="{{joinedHere}}" class="link" bindtap="split">拆开合并的句子</button>
     </view>
     <view class="note">标记由你自己点，再点一次取消。{{cloud?'会同步到当前账号。':'保存在本机。'}}</view>
     <view class="section">全部句子</view>

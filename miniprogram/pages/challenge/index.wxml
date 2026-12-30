@@ -66,7 +66,9 @@
         <view wx:for="{{records}}" wx:key="id" class="line">
           <view class="info">
             <view>{{item.prompt}}</view>
-            <view class="muted">{{item.day}} · {{item.text}}</view>
+            <view class="muted">第一次 {{item.day}}：{{item.text}}</view>
+            <view wx:if="{{item.latest}}" class="muted">{{item.latest}}</view>
+            <view wx:if="{{item.own}}" class="en own">{{item.own}}</view>
           </view>
           <button wx:if="{{!task}}" class="small-btn" data-id="{{item.id}}" bindtap="retryTask">{{item.retry ? '去订正' : '再练'}}</button>
         </view>

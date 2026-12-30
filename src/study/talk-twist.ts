@@ -200,15 +200,15 @@ function change({
     return {
       partner:
         "I'm sorry, the price tag was wrong. It's five dollars more. Is that okay?",
-      intent: "价格标错了，要多付五美元。接受，或者请店员再核对一次。",
+      intent: "价格标错了，要多付五美元。接受，或者说要再考虑一下。",
       choices: [
         reply("accept", "没关系，我还是要", [
           "That's okay. I still want it.",
           "Five dollars more is fine.",
         ]),
-        reply("check", "请再核对一下价格", [
-          "Could you check the price again, please?",
-          "Are you sure? Could you check it, please?",
+        reply("think", "我再考虑一下", [
+          "I'd like to think about it first.",
+          "Let me think about it for a moment.",
         ]),
       ],
     };

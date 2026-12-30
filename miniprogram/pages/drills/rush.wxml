@@ -13,6 +13,12 @@
         <view class="line"><view class="info">这一局</view><text class="count">{{total}} 题</text></view>
         <view class="line"><view class="info"><view>{{due ? '算进复习' : '不影响复习'}}</view><view class="muted">{{due ? '其中 ' + due + ' 个词今天到期，第一次作答就是今天的复习，会决定下次什么时候再练。其余是巩固。' : '今天没有到期的词，都是巩固。答对答错都不改变下次复习的时间。'}}</view></view></view>
       </view>
+      <view wx:if="{{last}}" class="ticket">
+        <view class="eyebrow">今天的上一局</view>
+        <view>{{last.left ? '还有 ' + last.left + ' 题没做到' : ''}}{{last.left && last.still ? '，' : ''}}{{last.still ? last.still + ' 个词还没订正' : ''}}。</view>
+        <button wx:if="{{last.left}}" class="btn secondary" bindtap="rest">不计时，做完剩下 {{last.left}} 题</button>
+        <button wx:if="{{last.still}}" class="btn secondary" bindtap="again">重练这 {{last.still}} 个词</button>
+      </view>
       <view wx:if="{{best}}" class="note">最好成绩：答对 {{best.right}} 个，连对 {{best.run}} 个</view>
       <view class="dock glass"><button class="btn" bindtap="start">开始</button></view>
       <button class="btn secondary top" bindtap="toggleQuiet">{{quiet ? '现在是安静模式，不出听音题' : '不方便听？切换到安静模式'}}</button>
@@ -34,21 +40,22 @@
     <view class="note">答对 {{score.right}} 个{{score.run > 2 ? '，连对 ' + score.run + ' 个' : ''}}</view>
   </block>
   <block wx:if="{{state === 'over'}}">
-    <view class="h1">{{!open ? '这一局做完了' : left || calm ? '先练到这里' : '时间到'}}</view>
+    <view class="h1">{{cut ? (left || calm ? '先练到这里' : '时间到') : open || still ? '这一部分做完了' : '这一局做完了'}}</view>
     <view class="ticket">
-      <view class="figures"><view><view class="figure print">{{score.right}}</view><view class="muted">答对</view></view><view><view class="figure print">{{wrong}}</view><view class="muted">答错</view></view><view wx:if="{{open}}"><view class="figure print">{{open}}</view><view class="muted">没做到</view></view><view wx:if="{{answered}}"><view class="figure print">{{rate}}%</view><view class="muted">正确率</view></view></view>
-      <view wx:if="{{timed}}">上面是补做的成绩。限时那一局答对 {{timed.right}} / {{timed.answered}} 个，最长连对 {{timed.run}} 个。</view>
-      <view>{{calm ? '补做' : '这一局'}}最长连对 {{score.best}} 个。{{result.record ? '刷新了自己的最好成绩。' : extra ? '重练不改变复习安排。' : ''}}</view>
+      <view class="figures"><view><view class="figure print">{{score.right}}</view><view class="muted">答对</view></view><view><view class="figure print">{{wrong}}</view><view class="muted">答错</view></view><view wx:if="{{cut}}"><view class="figure print">{{cut}}</view><view class="muted">没做到</view></view><view wx:if="{{answered}}"><view class="figure print">{{rate}}%</view><view class="muted">正确率</view></view></view>
+      <view wx:if="{{timed}}">上面是{{extra ? '重练' : '补做'}}的成绩。限时那一局答对 {{timed.right}} / {{timed.answered}} 个，最长连对 {{timed.run}} 个。</view>
+      <view>{{extra ? '重练' : calm ? '补做' : '这一局'}}最长连对 {{score.best}} 个。{{result.record ? '刷新了自己的最好成绩。' : extra ? '重练不改变复习安排。' : ''}}</view>
       <view wx:if="{{result.best && !extra && !result.record}}">90 秒最好成绩：答对 {{result.best.right}} 个，连对 {{result.best.run}} 个。{{calm ? '补做不计入。' : ''}}</view>
       <view wx:if="{{result.reviewed}}">顺便完成了 {{result.reviewed}} 个到期词的复习{{due ? '，还有 ' + due + ' 个待复习' : '，今天的都复习完了'}}。</view>
     </view>
     <block wx:if="{{missed.length}}">
-      <view class="section">还不熟的词</view>
+      <view class="section">这一局答错过的词，{{missed.length}} 个</view>
       <view class="card rows"><view wx:for="{{missed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="say" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.next}}</view></view></view>
-      <button class="btn secondary" bindtap="start">再来一局</button>
+      <button wx:if="{{still}}" class="btn secondary" bindtap="start">再来一局</button>
     </block>
     <button wx:if="{{open}}" class="btn secondary" bindtap="rest">不计时，做完剩下 {{open}} 题</button>
+    <button wx:if="{{missed.length && !still}}" class="btn secondary" bindtap="again">再练一遍这 {{missed.length}} 个词</button>
     <button class="btn ghost" bindtap="learn">去背词</button>
-    <view class="dock glass"><button class="btn" bindtap="{{missed.length ? 'again' : 'start'}}">{{missed.length ? '重练这 ' + missed.length + ' 个词' : '再来一局'}}</button></view>
+    <view class="dock glass"><button class="btn" bindtap="{{still ? 'again' : 'start'}}">{{still ? '重练还没订正的 ' + still + ' 个词' : '再来一局'}}</button></view>
   </block>
 </view>

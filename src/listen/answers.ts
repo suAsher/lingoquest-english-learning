@@ -14,9 +14,31 @@ export type Verdict = "match" | "close" | "differs";
 
 const NEGATION =
   /\b(?:not|never|no|nobody|nothing|neither|nor|without|nowhere|none)\b/g;
-export const changedNegation = (a: string, b: string) =>
-  (expandedSentence(a).match(NEGATION) ?? []).join(" ") !==
-  (expandedSentence(b).match(NEGATION) ?? []).join(" ");
+/**
+ * "by the window, not by the door" says where, and then only what it is not. The part that is
+ * ruled out is left aside, so that its "not" and its words are not taken for the claim.
+ */
+export const claimOf = (text: string) =>
+  text
+    .replace(/[’‘]/g, "'")
+    .replace(/\bnot (?:very |too |that )?far(?: away)? from\b/gi, "near")
+    .replace(
+      /\b(?:not|isn't|aren't|wasn't|don't|doesn't)((?: [a-z']+){1,7}?),? but (?=(?:by|at|in|on|near|next|the|a|an|to|for|with|from)\b)/gi,
+      (whole, between: string) =>
+        /^ (?:by|at|in|on|near|next|the|a|an|to|for|with|from)\b/i.test(between)
+          ? ""
+          : whole,
+    )
+    .replace(
+      /(\w+ [\w' ]+?)(?:,| -| –| —) (?:and |but )?not (?:(?:by|at|in|on|near|next to|the|a|an|to|for|with|from|my|your|his|her) )?(?!only\b|really\b|yet\b|too\b|very\b)[^.,!?;]+/gi,
+      "$1",
+    )
+    .replace(/ (?:instead of|rather than) (?!that\b)[^.,!?;]+/gi, "");
+export const changedNegation = (a: string, b: string) => {
+  const words = (text: string) =>
+    (expandedSentence(claimOf(text)).match(NEGATION) ?? []).join(" ");
+  return words(a) !== words(b);
+};
 
 /** The word diff is a hint. Only an ordered match counts as the reference sentence. */
 export function compareToReference(
@@ -374,6 +396,46 @@ function switched(expected: string, answer: string): [string, string] | null {
     : null;
 }
 
+const NEAR =
+  /\b(?:near|nearby|beside|next to|close to|not far(?: away)? from|by (?:the|a|my|your|his|her|our|their))\b/;
+const FAR =
+  /\b(?:far(?: away)? from|(?:a )?long way (?:away )?from|away from)\b/;
+/** Where something is, in the words both sentences use for it. */
+function distance(expected: string, answer: string): [string, string] | null {
+  const place = (text: string) => {
+    const said = expandedSentence(text);
+    const near = NEAR.exec(said)?.[0];
+    // "not far from" is near, "not near" is a matter of "not".
+    const far = FAR.exec(said.replace(/\bnot far(?: away)? from\b/g, ""))?.[0];
+    return near && !far
+      ? ([near, 1] as const)
+      : far && !near
+        ? ([far, 0] as const)
+        : null;
+  };
+  const wanted = place(expected);
+  const written = place(answer);
+  return wanted && written && wanted[1] !== written[1]
+    ? [wanted[0], written[0]]
+    : null;
+}
+/** One small or plain word that turns the whole sentence round. */
+function turnedRound(
+  reference: string,
+  answer: string,
+): [string, string] | null {
+  const words = (text: string) => answerTokens(expandedSentence(text));
+  const found =
+    switched(reference, answer) ??
+    distance(reference, answer) ??
+    opposite(words(reference), words(answer));
+  if (!found) return null;
+  const about = found.flatMap((text) => text.split(" ")).concat("away", "next");
+  const rest = (text: string) =>
+    words(text).filter((word) => !about.includes(word));
+  return overlap(rest(reference), rest(answer)) >= 0.5 ? found : null;
+}
+
 /** One word for another without any change of meaning, whatever the sentence. */
 const SYNONYMS = [
   "phone telephone",
@@ -396,8 +458,20 @@ const SYNONYMS = [
   "fridge refrigerator",
   "mum mom",
   "maybe perhaps",
+  "booking reservation",
+  "book reserve",
+  "booked reserved",
+  "luggage baggage",
+  "holiday vacation",
+  "autumn fall",
+  "rubbish trash garbage",
+  "sofa couch",
+  "colour color",
+  "favourite favorite",
+  "centre center",
+  "email mail",
 ].map((group) => group.split(" "));
-const usual = (word: string) => {
+export const usual = (word: string) => {
   const set = SYNONYMS.find((group) => group.includes(word));
   return set ? set[0] : word;
 };
@@ -438,6 +512,9 @@ const SAME_THING = [
   "boss manager",
   "sofa couch",
   "idea plan suggestion",
+  "booking reservation",
+  "money cash",
+  "shop store market",
 ].map(list);
 const oneThing = (a: string, b: string) => {
   const base = (word: string) => plain(word).replace(/(?:ings?|ed|es|s)$/, "");
@@ -501,14 +578,18 @@ function otherThing(
   return gone && added ? [gone, added] : null;
 }
 
+const opposed = ([wanted, written]: [string, string]) =>
+  `参考里是 ${wanted}，你写的是 ${written}，意思可能反了。`;
 /**
  * What an answer clearly turns round, for every exercise with a sentence to compare with. Only
  * plain contradictions: another wording is never one. Null when there is nothing to point at.
  */
 export function contradiction(
-  reference: string,
-  answer: string,
+  whole: string,
+  written: string,
 ): { message: string; cause?: PatternCheck["cause"] } | null {
+  const reference = claimOf(whole);
+  const answer = claimOf(written);
   const courteous = /\b(?:thank you|thanks|please)\b[^.!?]*[.!?]?/gi;
   const partsOf = (text: string) => sentencesIn(text.replace(courteous, ""));
   const parts = partsOf(reference);
@@ -520,7 +601,7 @@ export function contradiction(
     const denied = (text: string) =>
       Boolean(expandedSentence(text).match(NEGATION));
     // Only a "not" brought into something said without one.
-    const turnedRound =
+    const denies =
       !denied(reference) &&
       own.some((said) =>
         parts.some(
@@ -530,7 +611,12 @@ export function contradiction(
             overlap(words(part), words(said)) >= 0.65,
         ),
       );
-    return turnedRound && own.length === 1
+    // One of the sentences says the opposite of one that was meant.
+    const other = own
+      .flatMap((said) => parts.map((part) => turnedRound(part, said)))
+      .find(Boolean);
+    if (other) return { message: opposed(other) };
+    return denies && own.length === 1
       ? {
           message: "肯定和否定与参考相反，检查一下有没有说反。",
           cause: "negation",
@@ -545,10 +631,13 @@ export function contradiction(
       message: "肯定和否定与参考相反，检查一下有没有说反。",
       cause: "negation",
     };
-  const turned = opposite(expected, given) ?? switched(reference, answer);
+  const turned =
+    opposite(expected, given) ??
+    switched(reference, answer) ??
+    (turnedRound(reference, answer) as [string, string] | null);
   if (turned)
     return {
-      message: `参考里是 ${turned[0]}，你写的是 ${turned[1]}，意思可能反了。`,
+      message: opposed(turned),
     };
   // The same sentence with another number, day or time of day.
   for (const group of FACTS.keys()) {
@@ -676,6 +765,10 @@ export function checkPattern(
       `数量变了。参考是再要 ${digit(wantedMore)} 个，你写的是再要 ${digit(writtenMore)} 个。`,
       "number",
     );
+  // A situation leaves the wording open, not whether the light goes on or off.
+  const turned =
+    kind === "situation" && turnedRound(claimOf(reference), claimOf(answer));
+  if (turned) return { outcome: "self", message: opposed(turned), doubt: true };
   const against = kind === "translate" && contradiction(reference, answer);
   if (against)
     return { outcome: "self", message: against.message, doubt: true };

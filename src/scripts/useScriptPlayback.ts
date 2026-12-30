@@ -273,6 +273,15 @@ export function useScriptPlayback({
     playSequence(sentences, startIndex, mode, slow);
   const playText = (text: string, slow = false) =>
     playSequence([text], 0, "sentence", slow);
-  return { play, playText, stop, currentIndex, playing, error, voiceName, notice };
+  return {
+    play,
+    playText,
+    stop,
+    currentIndex,
+    playing,
+    error,
+    voiceName,
+    notice,
+  };
 }
 export default useScriptPlayback;

@@ -268,7 +268,7 @@ export function lineMeanings(
   for (const [at, word] of spoken.entries()) {
     if (result.has(at)) continue;
     const short = shortForm(word, low.slice(at + 1, at + 4));
-    if (short) result.set(at, { ...short, base: null });
+    if (short) result.set(at, { base: null, ...short });
   }
   return result;
 }

@@ -598,7 +598,7 @@ test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听�
   await has("state", "over", 95000);
   await shot("rush-over");
   assert.ok((await data()).missed[0].next, "没有写明错词哪天复习");
-  await tap("button", "重练这");
+  await tap("button", "重练还没订正的");
   await has("extra", true);
   await openTab("today");
 
@@ -821,7 +821,7 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   await has("over", true);
   await shot("talk-over");
   assert.ok((await data()).results.open, "看了示范的句子应留下来再练");
-  await tap("button", "只练没独立完成的句子");
+  await tap("button", "只重练这");
   await until(async () => (await data()).drill, "没有开始重练");
   await shot("talk-again");
   // The second visit brings something unexpected, and replies can be typed.

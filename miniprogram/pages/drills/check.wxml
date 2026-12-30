@@ -5,8 +5,9 @@
     <view class="eyebrow">{{story}} · 挑战关</view>
     <view class="h1">{{submitted ? '答对 ' + correct + ' 题，共 ' + questions.length + ' 题' : title}}</view>
     <view class="muted">{{submitted ? (first ? '第一次是 ' + first.correct + '/' + first.total + '。第一次的结果最能说明听懂多少。' : correct === questions.length ? '没听过的新对话，全听懂了。' : '下面有解析，过几天可以再来一次。') : scene}}</view>
-    <view wx:if="{{!submitted}}" class="note gap">不显示文字，最多听 {{max}} 遍，再答 {{questions.length}} 题。{{first ? '这次算重练。' : ''}}</view>
-    <button wx:if="{{plays || submitted}}" class="btn secondary gap" disabled="{{plays >= max && !submitted && playing < 0}}" bindtap="play">{{playing >= 0 ? '停止 · 第 ' + (playing + 1) + ' 句，共 ' + total + ' 句' : submitted ? '再听一遍' : plays >= max ? '两遍都听完了' : '再听最后一遍'}}</button>
+    <view wx:if="{{!submitted}}" class="note gap">不显示文字，最多听 {{max}} 遍，再答 {{questions.length}} 题。{{first ? '这次算重练。' : ''}}中途离开会从停下的地方接着来，不重新计次。</view>
+    <view wx:if="{{resumed && !submitted}}" class="notice">接着上次的挑战：听完 {{plays}} 遍，做到第 {{at + 1}} 题。</view>
+    <button wx:if="{{plays || submitted}}" class="btn secondary gap" disabled="{{plays >= max && !submitted && playing < 0}}" bindtap="play">{{playing >= 0 ? '停止 · 第 ' + (playing + 1) + ' 句，共 ' + total + ' 句' : submitted ? '再听一遍' : plays >= max ? '两遍都听完了' : line ? '从第 ' + (line + 1) + ' 句接着听' : '再听最后一遍'}}</button>
     <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" wx:if="{{submitted || qi <= at}}" id="q{{qi}}" class="card">
       <view class="row"><view class="h2 info">{{qi + 1}}. {{question.prompt}}</view><image wx:if="{{submitted}}" class="seal small" src="/assets/mark-{{question.picked !== question.answer ? 'miss' : first ? 'redo' : 'own'}}.svg" aria-hidden="true"/></view>
       <view wx:if="{{submitted}}" class="muted">{{question.picked !== question.answer ? '没听准' : first ? '这次答对' : '自己听懂'}}</view>
@@ -18,7 +19,7 @@
     </view>
     <view class="dock glass">
       <button wx:if="{{submitted}}" class="btn" bindtap="back">回到地图</button>
-      <button wx:elif="{{!plays}}" class="btn" bindtap="play">{{playing >= 0 ? '停止 · 第 ' + (playing + 1) + ' 句，共 ' + total + ' 句' : '开始播放'}}</button>
+      <button wx:elif="{{!plays}}" class="btn" bindtap="play">{{playing >= 0 ? '停止 · 第 ' + (playing + 1) + ' 句，共 ' + total + ' 句' : line ? '从第 ' + (line + 1) + ' 句接着听' : '开始播放'}}</button>
       <button wx:elif="{{at + 1 < questions.length}}" class="btn" disabled="{{questions[at].picked < 0}}" bindtap="nextQuestion">{{questions[at].picked < 0 ? '第 ' + (at + 1) + ' 题，共 ' + questions.length + ' 题' : '下一题，这题就不能改了'}}</button>
       <button wx:else class="btn" disabled="{{answered !== questions.length}}" bindtap="submit">{{answered === questions.length ? '提交答案' : '最后一题'}}</button>
     </view>

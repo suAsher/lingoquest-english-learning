@@ -11,7 +11,7 @@ const { practiceUrl } = require("../../lib/listen-action");
 const { speakers } = require("../../lib/cast");
 const { stand } = require("../../lib/bar");
 const haptic = require("../../lib/haptic");
-const { isDone, markDone } = require("../../lib/day");
+const { isDone, markDone, isCorrecting } = require("../../lib/day");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
 function talkPairs(owner) {
@@ -225,7 +225,7 @@ Page({
       const listen = listenCard(store.id, record.listen);
       const studying = Boolean(n + r + k);
       const count = vocab.fresh + vocab.reviews;
-      const correcting = vocab.done && store.correctingDay === day;
+      const correcting = vocab.done && (store.correctingDay === day || isCorrecting(store.id, day));
       const focus = suggestion(dashboard, listen, studying, record, correcting);
       const details = count
         ? [vocab.fresh && `${vocab.fresh} 个新词`, vocab.reviews && `${vocab.reviews} 个待复习`]
@@ -412,7 +412,7 @@ Page({
   suggest() {
     this.suggestion = core.suggestion(this.record, progress.today(), this.turn || 0);
     const { kind, small, title, action, focus } = this.suggestion || {};
-    this.setData({ suggestion: kind ? { kind, small, title, action, others: focus ? focus.others : 0 } : null });
+    this.setData({ suggestion: kind ? { kind, small, title, action, place: focus ? focus.place : "", others: focus ? focus.others : 0 } : null });
   },
   takeSuggestion() {
     const { kind, focus } = this.suggestion;
@@ -422,6 +422,7 @@ Page({
   },
   otherSuggestion() {
     this.turn = (this.turn || 0) + 1;
+    haptic.tap();
     this.suggest();
   },
   laterSuggestion() {

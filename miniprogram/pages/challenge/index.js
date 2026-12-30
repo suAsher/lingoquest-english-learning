@@ -57,6 +57,7 @@ Page({
   history() {
     const texts = this.texts();
     const view = ({ task, day, text, entry, corrected }) => ({
+      latest: entry.last ? `最近一次 ${monthDay(core.localDate(new Date(entry.last.at)))}：${core.tryText(entry.last)}` : "",
       id: task.id, prompt: task.prompt, day: monthDay(day), text, own: texts[task.prompt] || "",
       retry: entry.first.verdict !== "pass" && !corrected,
     });

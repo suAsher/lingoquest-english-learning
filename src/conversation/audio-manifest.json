@@ -2636,11 +2636,11 @@
       "url": "/media/conversation/a8ed685157ed17c22c9b1908.m4a"
     },
     {
-      "id": "b8b3c69c35b9267a03dd1e3e",
-      "text": "Your stay for two nights is confirmed. Would you prefer a quiet room, or a room near the lift?",
+      "id": "8ebe1037b58dd4b3d09d558d",
+      "text": "You're right, it's two nights. Your stay for two nights is confirmed. Would you prefer a quiet room, or a room near the lift?",
       "voice": "Samantha",
       "rate": 150,
-      "url": "/media/conversation/b8b3c69c35b9267a03dd1e3e.m4a"
+      "url": "/media/conversation/8ebe1037b58dd4b3d09d558d.m4a"
     },
     {
       "id": "34a1267c93c8f84079c16b09",
@@ -2783,11 +2783,11 @@
       "url": "/media/conversation/3322da3a9b31eff1065602be.m4a"
     },
     {
-      "id": "f1bd2426541b78e4ecf238c2",
-      "text": "Your stay for one night is confirmed. Would you prefer a quiet room, or a room near the lift?",
+      "id": "a4c59f5d86c6c42fe60c63da",
+      "text": "I've changed your booking to one night. Your stay for one night is confirmed. Would you prefer a quiet room, or a room near the lift?",
       "voice": "Samantha",
       "rate": 150,
-      "url": "/media/conversation/f1bd2426541b78e4ecf238c2.m4a"
+      "url": "/media/conversation/a4c59f5d86c6c42fe60c63da.m4a"
     },
     {
       "id": "285c1569ab9b667700863252",
@@ -2832,6 +2832,13 @@
       "url": "/media/conversation/a02b32ec71df46f68c139aa0.m4a"
     },
     {
+      "id": "f1bd2426541b78e4ecf238c2",
+      "text": "Your stay for one night is confirmed. Would you prefer a quiet room, or a room near the lift?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/conversation/f1bd2426541b78e4ecf238c2.m4a"
+    },
+    {
       "id": "c6f329ac9c9ce4bdccf9961e",
       "text": "Welcome to Garden Hotel. Do you have a booking, or would you like a room for tonight?",
       "voice": "Samantha",
@@ -2874,11 +2881,11 @@
       "url": "/media/conversation/0f42293eee89cea3a9b4cc75.m4a"
     },
     {
-      "id": "e5f04e16774df10fa4ce98b0",
-      "text": "Your stay for three nights is confirmed. Would you prefer a quiet room, or a room near the lift?",
+      "id": "605bd8be6c1f5b355781a12b",
+      "text": "You're right, breakfast is included. Your stay for three nights is confirmed. Would you prefer a quiet room, or a room near the lift?",
       "voice": "Samantha",
       "rate": 150,
-      "url": "/media/conversation/e5f04e16774df10fa4ce98b0.m4a"
+      "url": "/media/conversation/605bd8be6c1f5b355781a12b.m4a"
     },
     {
       "id": "70fa30ce667917e793f9a682",
@@ -2935,6 +2942,13 @@
       "voice": "Samantha",
       "rate": 150,
       "url": "/media/conversation/696a7ea6ad62ecb35f2bdaf3.m4a"
+    },
+    {
+      "id": "4cc65eaefceab7026e724697",
+      "text": "No problem, a room without breakfast. Your stay for three nights is confirmed. Would you prefer a quiet room, or a room near the lift?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/conversation/4cc65eaefceab7026e724697.m4a"
     },
     {
       "id": "78f8cbfebc7ac7a0605e8f4b",
@@ -3007,11 +3021,11 @@
       "url": "/media/conversation/b505799c8286c2b2a4a6c68a.m4a"
     },
     {
-      "id": "bac670773eee3244a101c3d8",
-      "text": "Your stay for four nights is confirmed. Would you prefer a quiet room, or a room near the lift?",
+      "id": "a5fa603b2cdc5c9c555ccd8a",
+      "text": "You're right, your booking starts today. Your stay for four nights is confirmed. Would you prefer a quiet room, or a room near the lift?",
       "voice": "Samantha",
       "rate": 150,
-      "url": "/media/conversation/bac670773eee3244a101c3d8.m4a"
+      "url": "/media/conversation/a5fa603b2cdc5c9c555ccd8a.m4a"
     },
     {
       "id": "144e1408042d16b6ebd0b198",
@@ -9216,18 +9230,18 @@
       "url": "/media/conversation/49e9f7ef24070ae0b57c68be.m4a"
     },
     {
-      "id": "418554e901f9f9b19fb2e42b",
-      "text": "Could you check the price again, please?",
+      "id": "0b774ddaa31eb9c15520696b",
+      "text": "I'd like to think about it first.",
       "voice": "Samantha",
       "rate": 150,
-      "url": "/media/conversation/418554e901f9f9b19fb2e42b.m4a"
+      "url": "/media/conversation/0b774ddaa31eb9c15520696b.m4a"
     },
     {
-      "id": "fdee1c11b2f294470d07ebda",
-      "text": "Are you sure? Could you check it, please?",
+      "id": "185d68fc9deeea16ecbae4bf",
+      "text": "Let me think about it for a moment.",
       "voice": "Samantha",
       "rate": 150,
-      "url": "/media/conversation/fdee1c11b2f294470d07ebda.m4a"
+      "url": "/media/conversation/185d68fc9deeea16ecbae4bf.m4a"
     },
     {
       "id": "61aceef6a25662db79d07b5d",

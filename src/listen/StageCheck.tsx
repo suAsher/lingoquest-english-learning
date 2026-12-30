@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useSupport } from "../study/support";
 import { shuffled } from "../vocab/engine";
@@ -7,6 +7,27 @@ import { Explanation } from "./ReviewCards";
 import type { ListenCheck, ListenCheckResult, ListenStory } from "./types";
 
 const MAX_PLAYS = 2;
+
+interface Draft {
+  seed: number;
+  plays: number;
+  at: number;
+  answers: (number | null)[];
+}
+/** An attempt left half done, kept in this browser until it is handed in. */
+function readDraft(key: string, questions: number): Draft | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null") as Draft;
+    return Array.isArray(saved?.answers) &&
+      saved.answers.length === questions &&
+      saved.plays <= MAX_PLAYS &&
+      saved.at < questions
+      ? saved
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * A dialogue the learner has not met, heard at most twice with no text. The first
@@ -18,6 +39,7 @@ export default function StageCheck({
   history,
   spoils,
   playing,
+  draftKey,
   onPlay,
   onStop,
   onResult,
@@ -29,20 +51,37 @@ export default function StageCheck({
   /** The episode before it has not been heard, so the story is not told here. */
   spoils: boolean;
   playing: number | null;
+  /** Where an unfinished attempt is kept: the plays used up and the answers settled. */
+  draftKey: string;
   onPlay: (focus?: number) => Promise<boolean>;
   onStop: () => void;
   onResult: (result: { plays: number; correct: number; total: number }) => void;
   onBack: () => void;
 }) {
-  const [plays, setPlays] = useState(0);
+  const [draft] = useState(() => readDraft(draftKey, check.questions.length));
+  const [plays, setPlays] = useState(draft?.plays ?? 0);
   const [interrupted, setInterrupted] = useState(false);
   const [answers, setAnswers] = useState<(number | null)[]>(
-    check.questions.map(() => null),
+    draft?.answers ?? check.questions.map(() => null),
   );
   // A later question can tell the answer to an earlier one, so each is settled before the next.
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(draft?.at ?? 0);
   const [submitted, setSubmitted] = useState(false);
-  const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
+  const [seed] = useState(
+    () => draft?.seed ?? Math.floor(Math.random() * 1_000_000),
+  );
+  useEffect(() => {
+    try {
+      if (submitted) localStorage.removeItem(draftKey);
+      else if (plays)
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({ seed, plays, at, answers }),
+        );
+    } catch {
+      // The attempt goes on. Only leaving now would start it again.
+    }
+  }, [draftKey, submitted, seed, plays, at, answers]);
   const orders = useMemo(
     () =>
       check.questions.map((question, index) =>
@@ -102,6 +141,7 @@ export default function StageCheck({
           这是一段没出现过的新对话：不显示文字，最多听 {MAX_PLAYS} 遍，然后答 4
           道题。它用来看你真正听懂了多少，
           {first ? "第一次的结果最有参考价值。" : "这是重做，结果会标为重做。"}
+          中途离开会接着来，不重新计次。
         </p>
         <div className="listen-player">
           <button

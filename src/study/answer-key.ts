@@ -31,12 +31,16 @@ const OPTIONAL = new Set([
 ]);
 const QUANTITY = /\b(a|one) (glass|cup|bottle|can|piece|slice|bowl) of\b/g;
 
+/** Written with a hyphen, a space or in one, they are the same word. */
+export const ONE_WORD = /\b(wi|e)[- ](fi|mail)\b/gi;
+
 /** Keep word order, negation and articles for sentence-level listening drills. */
 export function expandedSentence(value: string): string {
   let text = value
     .normalize("NFKC")
     .toLowerCase()
     .replace(/[’‘`]/g, "'")
+    .replace(ONE_WORD, "$1$2")
     .replace(/[^\p{L}\p{N}' ]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();

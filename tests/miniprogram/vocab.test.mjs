@@ -578,6 +578,11 @@ test("a changed owner, day, plan or external update rebuilds the current round",
   assert.equal(page.data.current.rank, 2);
   progress.reset();
   await page.onShow();
+  // The same person on the same day goes on where the group was left.
+  assert.equal(page.data.current.rank, 2);
+  cache.delete("lq.vocab.group.guest");
+  progress.reset();
+  await page.onShow();
   assert.equal(page.data.current.rank, 1);
   assert.equal(page.data.current.type, "choice");
   page.day = "2000-01-01";

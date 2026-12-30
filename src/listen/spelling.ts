@@ -64,11 +64,10 @@ export function dictationCause(
  * A whole sentence written where only the gaps were asked for: the words that stand in the gaps,
  * so that they are judged as if written alone. Null when the sentence cannot be lined up.
  */
-export function gapsOf(
-  sentence: string,
-  expected: string,
-  answer: string,
-): string | null {
+export const gapsOf = (sentence: string, expected: string, answer: string) =>
+  lineUp(sentence, expected, answer)?.gaps ?? null;
+
+function lineUp(sentence: string, expected: string, answer: string) {
   const words = answerTokens(sentence);
   const typed = answerTokens(answer);
   const wanted = answerTokens(expected);
@@ -82,7 +81,50 @@ export function gapsOf(
   const rest = words.filter((_, i) => !at.includes(i));
   const around = typed.filter((_, i) => !at.includes(i));
   const same = rest.filter((word, i) => word === around[i]).length;
-  return same >= rest.length * 0.6 ? at.map((i) => typed[i]).join(" ") : null;
+  // Half of the sentence has to be there, or it is another sentence.
+  if (same < rest.length * 0.5) return null;
+  // Neighbouring words that differ are shown together: "next to" and "far from".
+  const off: { wanted: string[]; written: string[]; end: number }[] = [];
+  for (const [i, word] of words.entries()) {
+    if (at.includes(i) || word === typed[i]) continue;
+    const last = off[off.length - 1];
+    if (last?.end === i - 1) {
+      last.wanted.push(word);
+      last.written.push(typed[i]);
+      last.end = i;
+    } else off.push({ wanted: [word], written: [typed[i]], end: i });
+  }
+  return {
+    gaps: at.map((i) => typed[i]).join(" "),
+    off: off.map(({ wanted, written }) =>
+      [wanted, written].map((part) => part.join(" ").replace(/\bi\b/g, "I")),
+    ),
+  };
+}
+
+/**
+ * A whole sentence in place of the gaps. The gaps decide the result, as if written alone. What
+ * else differs is said, so that "far from" does not pass for "next to". Null when the answer
+ * cannot be lined up with the sentence.
+ */
+export function checkWhole(
+  sentence: string,
+  expected: string,
+  answer: string,
+): { ok: boolean; gaps: string; message: string; off?: true } | null {
+  const found = lineUp(sentence, expected, answer);
+  if (!found) return null;
+  const { ok, message } = checkDictation(expected, found.gaps);
+  if (!found.off.length) return { ok, gaps: found.gaps, message };
+  const rest = found.off
+    .map(([wanted, written]) => `原文是 ${wanted}，你写的是 ${written}`)
+    .join("；");
+  return {
+    ok,
+    gaps: found.gaps,
+    off: true,
+    message: `${ok ? "空格都填对了，但整句和原文有差异" : message + "另外，空格以外也有差异"}：${rest}。`,
+  };
 }
 
 /** What to fix in the typed gaps, in the order of the sentence. */

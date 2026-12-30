@@ -44,9 +44,16 @@ const PARTICIPLE =
   /^(?:been|got|gone|done|had|seen|made|taken|come|become|given|found|left|lost|started|finished|stopped|changed|\w{3,}ed)$/;
 const BETWEEN = /^(?:not|never|already|just|always|only|really|also)$/;
 
+/** After a noun and "'s": what shows "has", and what shows "is" rather than "of". */
+const HAS = /^(?:been|got|gone|had|left|started|finished|arrived|become)$/;
+const IS =
+  /^(?:a|an|not|so|too|very|ready|fine|good|great|ok|okay|happy|sad|kind|busy|late|early|full|free|open|closed|here|there|in|on|at|for|from|inside|outside|(?!(?:meet|morn|even|build|wedd|paint|noth|someth|anyth|everyth)ing$)\w{3,}ing)$/;
+
 export interface ShortForm {
   term: string;
   zh: string;
+  /** The word it is built on, where that is in the word list. */
+  base?: string;
 }
 /** `rest` are the words after it, in lower case. */
 export function shortForm(word: string, rest: string[]): ShortForm | null {
@@ -59,7 +66,24 @@ export function shortForm(word: string, rest: string[]): ShortForm | null {
   if (not) return { term, zh: `= ${not[0]}，${not[1]}` };
   const [, who, end] = /^([a-z]+)'(m|re|ve|ll|d|s)$/.exec(low) ?? [];
   const zh = WHO[who];
-  if (!zh) return null;
+  if (!zh) {
+    // "Everyone's been" and "the team's happy", but never "Lin's desk".
+    const [first = ""] = rest;
+    if (end !== "s") return null;
+    if (HAS.test(first))
+      return {
+        term,
+        zh: `= ${who} has，这里的 's 是 has，和 ${first} 一起表示“到现在已经……”`,
+        base: who,
+      };
+    return IS.test(first)
+      ? {
+          term,
+          zh: `= ${who} is，这里的 's 是 is，表示“${/ing$/.test(first) ? "正在……" : "是；处于……"}”`,
+          base: who,
+        }
+      : null;
+  }
   const next = rest.find((item) => !BETWEEN.test(item)) ?? "";
   const full = (verb: string) => `= ${who === "i" ? "I" : who} ${verb}，${zh}`;
   if (end === "m" || end === "re")

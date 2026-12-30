@@ -78,7 +78,7 @@ Page({
     this.log = log;
     this.setData({ half: null });
     this.show(pos);
-    if (text && !this.data.board) this.setData({ text, ready: /[A-Za-z]/.test(text) });
+    if (text && !this.data.board) this.setData({ text, ready: /[A-Za-z]/.test(text), said: this.sentences(text) });
   },
   restart() {
     this.bookmark(0);
@@ -120,7 +120,7 @@ Page({
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
     this.revising = false;
-    this.setData({ card, index, pos, total: this.order.length, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "" });
+    this.setData({ card, index, pos, total: this.order.length, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "", said: 0 });
     toTop();
     if (card.clip) this.play(card.clip);
   },
@@ -145,8 +145,22 @@ Page({
   },
   input(event) {
     const text = event.detail.value;
-    this.setData({ text, ready: /[A-Za-z]/.test(text), unfinished: "" });
+    this.setData({ text, ready: /[A-Za-z]/.test(text), unfinished: "", said: this.data.card.retell ? this.sentences(text) : 0 });
     if (!this.data.review && !this.again && !this.revising) this.bookmark(this.data.pos, text);
+  },
+  sentences(text) {
+    return core.sentencesIn(text).filter((part) => /\s/.test(part)).length;
+  },
+  /** On with the same retelling. It is one answer, so it is counted when it is handed in again. */
+  extend() {
+    const { result, text, card, kind } = this.data;
+    if (!result || !text || kind !== "speak") return;
+    this.hush();
+    this.tally.answers -= 1;
+    this.tally.keywordTotal -= card.keywords.length;
+    this.tally.keywordHits -= result.hit ? result.hit.length : 0;
+    this.setData({ result: null, mark: null, fix: false, keep: "", said: this.sentences(text), ready: true });
+    toTop();
   },
   submit() {
     if (!this.data.ready || this.data.result) return;
@@ -166,7 +180,9 @@ Page({
     haptic.done();
     if (result.self || kind === "speak") return;
     const entry = this.evidence?.items[this.id]?.[this.slot()];
-    this.setData({ mark: text ? verdict(entry, result.ok, "看过参考后答对", this.revising) : { text: "先看了参考" } });
+    // Right just after the answer was on the screen: that is said, and not taken for knowing it.
+    const seen = result.ok && entry && entry.last && entry.last.soon && !(entry.first && entry.first.ok === false && core.localDate(new Date(entry.first.at)) === progress.today());
+    this.setData({ mark: !text ? { text: "先看了参考" } : result.ok && result.off ? { text: "空格答对，整句有差异" } : seen && !this.revising ? { seal: "redo", text: "看过答案后答对" } : verdict(entry, result.ok, "看过参考后答对", this.revising) });
   },
   slot() {
     const { kind, index, card } = this.data;

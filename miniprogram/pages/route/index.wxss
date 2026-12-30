@@ -17,3 +17,4 @@ textarea.small { height: 84px; margin-top: 8px; }
 .badge.skipped { border: 1.5px dashed var(--edge); background: var(--surface); }
 .now .badge { border: 3px solid var(--ink); }
 .pair .on { background: var(--ink); color: var(--on-table); }
+.gap { margin-top: 12px; }

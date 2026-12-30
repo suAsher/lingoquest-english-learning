@@ -4,9 +4,12 @@
  * as "Can I have coffee, please?". The orders come from a few rules whose results were read
  * through for every published reply; whatever they do not produce is not accepted.
  */
+import { ONE_WORD } from "./answer-key";
+
 const words = (text: string) =>
   text
     .toLowerCase()
+    .replace(ONE_WORD, "$1$2")
     .replace(/([ap])\.m\b\.*/g, "$1m")
     .replace(/[’‘]/g, "'")
     .replace(/[^a-z0-9' ]/g, " ")
@@ -14,6 +17,8 @@ const words = (text: string) =>
     .filter(Boolean);
 export const plainWords = (text: string) => words(text).join(" ");
 
+/** "just for tonight" can also stand before the verb, or after "for". */
+const JUST = /^((?:can|could|may) i) (\w+)( .+?)? just for (\w+)/;
 const MODAL = /^((?:can|could|will|may) (?:i|you|we)) /;
 const IMPERATIVE = /^(?:ask|check|keep|print|write) /;
 const STATEMENT = /^(?:i|i'll|i'm|i'd|i've|we|we'll|we'd|it|my) /;
@@ -54,6 +59,10 @@ function moved(sentence: string): string[] {
     const reason = /^(.+?) (because .+|when it's .+)$/.exec(text);
     return [reason && `${reason[2]} ${reason[1]}`];
   });
+  each((text) => [
+    text.replace(JUST, "$1 $2$3 for just $4"),
+    text.replace(JUST, "$1 just $2$3 for $4"),
+  ]);
   each((text) => [
     text.replace(/ (the details) down\b/, " down $1"),
     text.replace(/\blast saw it\b/, "saw it last"),

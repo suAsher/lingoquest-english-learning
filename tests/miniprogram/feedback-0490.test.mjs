@@ -206,7 +206,7 @@ test("06: the week counts what was heard, and leads to results instead of a new 
   await week.onShow();
   await week.choose(event({ choice: "this" }));
   week.results(event());
-  assert.equal(state.urls.at(-1), "/pages/route/index");
+  assert.equal(state.urls.at(-1), "/pages/route/index?view=results");
   const results = state.page("challenge/index");
   await results.onLoad({ view: "results" });
   assert.equal(results.data.task, null);
@@ -294,7 +294,7 @@ test("16: every word missed today can be seen and practised after leaving", asyn
   noteMiss("", DAY, 9, false);
   noteMiss("", DAY, 9, true);
   noteMiss("", DAY, 11, true);
-  assert.deepEqual(missedToday("", DAY), [{ rank: 5, ok: false }, { rank: 9, ok: true }]);
+  assert.deepEqual(missedToday("", DAY), [{ rank: 5, ok: false }, { rank: 9, ok: true, was: true }]);
   assert.deepEqual(missedToday("", TOMORROW), []);
   const vocab = state.page("vocab/index");
   await vocab.start();

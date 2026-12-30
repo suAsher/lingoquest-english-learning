@@ -466,7 +466,8 @@ describe("ListenStudio", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "对照释义" }));
     fireEvent.click(screen.getByRole("button", { name: "想起来了" }));
-    expect(latest.listen!.episodes[id].reviews).toBeUndefined();
+    // Practised before its day: the plan stays, as the page says.
+    expect(latest.listen!.episodes[id].reviews).toHaveLength(1);
     expect(latest.vocab?.book).toContain(2078);
   });
 

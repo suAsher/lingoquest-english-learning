@@ -6,7 +6,6 @@ import { localDate } from "../learning/activity-dates";
 import type { Progress } from "../learning/types";
 import { listenCatalog } from "../listen/catalog";
 import { addDays, STAGE_INTERVALS } from "../vocab/engine";
-import { isCorrected } from "../learning/evidence";
 import { growthItems, type GrowthItem } from "./growth";
 
 /** Older changes are no news any more. */
@@ -44,12 +43,16 @@ const when = (day: string, today: string) => {
 };
 
 function question(item: GrowthItem, today: string): Moment[] {
-  const { first, last, group, title, label } = item;
-  if (!last?.ok || last.aids?.length) return [];
+  const { first, last, kept, corrected, group, title, label } = item;
   const looked = first.aids?.includes("answer");
-  if (!looked && !isCorrected(item)) return [];
+  if (!looked && !corrected) return [];
   const start = localDate(new Date(first.at));
-  const day = localDate(new Date(last.at));
+  if (!last?.ok || last.aids?.length) return [];
+  // Right after seeing the answer proves nothing, except that a miss was put right that day.
+  const fresh = localDate(new Date(last.at)) === start && !looked;
+  const better = !last.soon || fresh ? last : kept;
+  if (!better) return [];
+  const day = localDate(new Date(better.at));
   const before = looked
     ? "要看参考"
     : first.ok === null

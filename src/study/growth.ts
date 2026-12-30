@@ -4,7 +4,7 @@
  */
 import { localDate } from "../learning/activity-dates";
 import type { Evidence, Try } from "../learning/evidence";
-import { isRemembered, isCorrected } from "../learning/evidence";
+import { correction, isCorrected, remembered } from "../learning/evidence";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
@@ -58,7 +58,14 @@ export interface GrowthItem {
   day: string;
   first: Try;
   last?: Try;
+  /** Put right at some time. A later slip does not undo it. */
   corrected: boolean;
+  /** Day on which it was put right first. */
+  correctedDay?: string;
+  /** Put right within the days of the report. */
+  correctedIn?: boolean;
+  /** The first try that showed it was remembered. */
+  kept?: Try;
   /** Where the question can be practised again. */
   review?: ListenReview;
   passage?: string;
@@ -78,7 +85,7 @@ const helped = ({ aids = [] }: Try) =>
             : "";
 
 /** One try in a few words. */
-const outcome = ({ ok, self, aids }: Try) =>
+const outcome = ({ ok, self, aids, soon }: Try) =>
   aids?.includes("answer")
     ? "看了参考"
     : ok === null
@@ -90,41 +97,61 @@ const outcome = ({ ok, self, aids }: Try) =>
           ? "按提示改对"
           : aids?.includes("early")
             ? "没听到就选对"
-            : "答对"
+            : soon
+              ? "看过答案后答对"
+              : "答对"
         : "没答对";
 const monthDay = (at: string) => {
   const day = localDate(new Date(at));
   return `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
 };
-function progressOf(first: Try, last: Try): { trail: string; state: string } {
-  const sameDay =
-    localDate(new Date(first.at)) === localDate(new Date(last.at));
+const dayOf = ({ at }: Try) => localDate(new Date(at));
+/** Up to three real tries: the first, the one that proved it, and the latest. */
+function progressOf(entry: Evidence & { first: Try; last: Try }): {
+  trail: string;
+  state: string;
+} {
+  const { first, last } = entry;
+  const kept = remembered(entry);
+  const sameDay = dayOf(first) === dayOf(last);
+  const between =
+    kept && dayOf(kept) !== dayOf(last)
+      ? `独立答对（${monthDay(kept.at)}）→ `
+      : "";
+  const slipped = last.ok !== true && !(last.ok === null && last.self);
   return {
     trail:
-      `${first.again ? "先前" : "第一次"}${outcome(first)}（${monthDay(first.at)}）→ ` +
+      `${first.again ? "先前" : "第一次"}${outcome(first)}（${monthDay(first.at)}）→ ${between}` +
       `最近${outcome(last)}（${sameDay ? "同一天" : monthDay(last.at)}）`,
-    state: last.aids?.includes("answer")
-      ? "看过参考，等你不看参考再做一次"
-      : last.ok && last.aids?.includes("hint")
-        ? "是看着提示改对的，等你不看提示再做一次"
-        : last.ok && last.aids?.includes("early")
-          ? "还没听到答案就先选了，等你听完再选一次"
-          : last.ok
-            ? sameDay
-              ? "当天做对了，隔天再独立做对一次就更稳"
-              : "隔了几天也能独立做对"
-            : last.ok === null && last.self
-              ? "自己判断会了，还没有核对过"
-              : "还没稳，再练一次",
+    state:
+      slipped && isCorrected(entry)
+        ? "以前订正过，这次又没答对，需要巩固"
+        : last.aids?.includes("answer")
+          ? "看过参考，等你不看参考再做一次"
+          : last.ok && last.aids?.includes("hint")
+            ? "是看着提示改对的，等你不看提示再做一次"
+            : last.ok && last.aids?.includes("early")
+              ? "还没听到答案就先选了，等你听完再选一次"
+              : last.ok
+                ? between && !last.soon
+                  ? "隔了几天，依然能独立做对"
+                  : last.soon && !sameDay
+                    ? "刚看过答案，隔天再独立做对一次才算记住"
+                    : sameDay
+                      ? "当天做对了，隔天再独立做对一次就更稳"
+                      : "隔了几天也能独立做对"
+                : last.ok === null && last.self
+                  ? "自己判断会了，还没有核对过"
+                  : "还没稳，再练一次",
   };
 }
 
-function describe({ first, last }: Evidence & { first: Try }): string {
+function describe(entry: Evidence & { first: Try }): string {
+  const { first, last } = entry;
+  const right = correction(entry);
   if (first.ok === null) {
-    if (last?.ok)
-      return first.self
-        ? "自己判断会了，核对也答对"
-        : "自己判断还要练，后来核对答对";
+    if (right) return "自己判断还要练，后来核对答对";
+    if (last?.ok) return "自己判断会了，核对也答对";
     if (last?.ok === false && !last.aids?.includes("answer"))
       return "后来核对没答对，还要练";
     return (last ?? first).self ? "自己判断会了" : "自己判断还要练";
@@ -134,13 +161,23 @@ function describe({ first, last }: Evidence & { first: Try }): string {
     return last?.ok ? "先看了参考，后来答对" : "先看了参考";
   const start = first.again ? "再练时" : "第一次";
   if (first.ok) return help ? `${help}，答对` : `${start}答对`;
-  if (isCorrected({ first, last }))
-    return `${start}没答对，已订正（${isRemembered({ first, last }) ? "隔天自己答对" : last!.aids?.includes("hint") ? "按提示改对" : "当天重做答对"}）`;
+  if (right)
+    return `${start}没答对，已订正（${
+      remembered(entry)
+        ? "隔天自己答对"
+        : right.aids?.includes("hint")
+          ? "按提示改对"
+          : dayOf(right) === dayOf(first)
+            ? "当天重做答对"
+            : "看过答案后重做答对"
+    }）`;
   return `${start}没答对，还没订正`;
 }
 
 function itemOf(id: string, slot: string, entry: Evidence): GrowthItem | null {
   const { first, last } = entry;
+  const right = correction(entry);
+  const kept = remembered(entry);
   const match = /^([bdpsq])(\d+)(?:\.(\d))?$/.exec(slot);
   if (!first || !match) return null;
   const letter = match[1] as keyof typeof GROUPS;
@@ -151,8 +188,10 @@ function itemOf(id: string, slot: string, entry: Evidence): GrowthItem | null {
     result: describe({ ...entry, first }),
     day: localDate(new Date((last ?? first).at)),
     first,
-    ...(last ? { last, ...progressOf(first, last) } : {}),
-    corrected: isCorrected(entry),
+    ...(last ? { last, ...progressOf({ ...entry, first, last }) } : {}),
+    corrected: Boolean(right),
+    ...(right ? { correctedDay: dayOf(right) } : {}),
+    ...(kept ? { kept } : {}),
   };
   if (letter === "q") {
     const passage = findPassage(id);
@@ -251,13 +290,22 @@ export function growthReport(
   const all = growthItems(progress);
   const items = all
     .filter((item) => within(item.day))
+    .map((item) => ({
+      ...item,
+      correctedIn: Boolean(item.correctedDay && within(item.correctedDay)),
+    }))
     .sort(
       (a, b) =>
         (b.last ?? b.first).at.localeCompare((a.last ?? a.first).at) ||
         a.key.localeCompare(b.key),
     );
-  const corrected = items.filter((item) => item.corrected).length;
+  const corrected = items.filter((item) => item.correctedIn).length;
 
+  const helpedBy = {
+    listen: "提前选或先看了原文",
+    read: "先看了那句的翻译",
+    write: "看着提示写的",
+  };
   const group = (name: GrowthGroup) => {
     const firsts = firstTries(items, name, within);
     const own = items.filter(
@@ -266,7 +314,7 @@ export function growthReport(
     const parts = [
       firsts.total && `第一次独立答对 ${firsts.right}/${firsts.total} 题`,
       firsts.aided &&
-        `${firsts.total ? "另有 " : "暂无独立作答，"}${firsts.aided} 题提前选或先看了原文，答对 ${firsts.aidedRight} 题`,
+        `${firsts.total ? "另有 " : "暂无独立作答，"}${firsts.aided} 题${helpedBy[name]}，答对 ${firsts.aidedRight} 题`,
       own && `自己判断 ${own} 题`,
     ].filter(Boolean);
     const total = items.filter((item) => item.group === name).length;

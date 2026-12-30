@@ -107,7 +107,7 @@ Page({
     const { current } = this;
     wx.showModal({
       title: `删除「${current.title.slice(0, 20)}」？`,
-      content: this.token ? "网页版里也会一起删除，删除后不能恢复。" : "讲稿只在这台手机上，删除后不能恢复。",
+      content: this.token ? "网页版里也会一起删除，删除后不能恢复。" : "讲稿只在这台设备上，删除后不能恢复。",
       confirmText: "删除",
       confirmColor: "#a3281a",
       success: async ({ confirm }) => {
@@ -227,8 +227,36 @@ Page({
   pick(e) {
     this.practice(this.items[e.currentTarget.dataset.index]);
   },
+  /** Sentences the learner put together, by the text before the wrong break. On this phone only. */
+  joins() {
+    const saved = wx.getStorageSync("lq.scriptJoins." + (this.owner || "guest"));
+    return saved && typeof saved === "object" ? saved : {};
+  },
+  sentences(item) {
+    return core.scriptSentences(item.text, this.joins()[item.id]);
+  },
+  saveJoins(list) {
+    const { [this.current.id]: _old, ...rest } = this.joins();
+    try {
+      wx.setStorageSync("lq.scriptJoins." + (this.owner || "guest"), list.length ? { ...rest, [this.current.id]: list } : rest);
+    } catch (error) {
+      return this.fail(error);
+    }
+    haptic.tap();
+    const { index } = this.data;
+    this.setData({ ...this.marks(this.current), lines: this.sentences(this.current).map((sentence) => sentence.text) });
+    this.show(Math.min(index, this.data.lines.length - 1));
+  },
+  join() {
+    const parts = this.sentences(this.current)[this.data.index].parts;
+    this.saveJoins([...new Set([...(this.joins()[this.current.id] || []), parts[parts.length - 1]])].slice(-50));
+  },
+  split() {
+    const parts = this.sentences(this.current)[this.data.index].parts;
+    this.saveJoins((this.joins()[this.current.id] || []).filter((part) => !parts.includes(part)));
+  },
   flags(item) {
-    return core.scriptSentences(item.text).map((sentence) => ({
+    return this.sentences(item).map((sentence) => ({
       checked: core.hasPiece(item.study.sentenceChecks, sentence),
       focus: core.hasPiece(item.study.focusSentences, sentence),
     }));
@@ -248,7 +276,7 @@ Page({
     try {
       this.guard();
       const item = this.current;
-      const sentence = core.scriptSentences(item.text)[this.data.index];
+      const sentence = this.sentences(item)[this.data.index];
       const study = { ...item.study, [field]: core.togglePieces(item.study[field], sentence) };
       const clean = core.normalizeScriptInput({ ...item, study });
       let next;
@@ -288,7 +316,7 @@ Page({
       mode: "show",
       onlyFocus: false,
       title: item.title,
-      lines: core.scriptSentences(item.text).map((sentence) => sentence.text),
+      lines: this.sentences(item).map((sentence) => sentence.text),
       error: "",
     });
     const at = this.places()[item.id] || 0;
@@ -325,8 +353,10 @@ Page({
   place() {
     const { mode, lines, index, flags, onlyFocus } = this.data;
     const next = lines.findIndex((_, i) => i > index && (!onlyFocus || flags[i].focus));
+    const joined = this.joins()[this.current.id] || [];
     this.setData({
       next,
+      joinedHere: this.sentences(this.current)[index].parts.slice(0, -1).some((part) => joined.includes(part)),
       checkedCount: flags.filter(({ checked }) => checked).length,
       focusCount: flags.filter(({ focus }) => focus).length,
       seen: lines.map((text, i) => ({ text: mode === "show" ? text : mode === "hint" ? initials(text) : i === index ? "凭记忆写出这一句" : "已遮住", hidden: onlyFocus && !flags[i].focus })),
@@ -345,11 +375,14 @@ Page({
   check() {
     const { lines, index, answer } = this.data;
     try {
-      const feedback = core
+      // A figure written differently is said once, as a figure, not piece by piece.
+      const notes = core.scriptNotes(lines[index], answer);
+      const digits = (t) => /^\d*$/.test(t.expected || "") && /^\d*$/.test(t.actual || "");
+      const feedback = [...notes, ...core
         .compareScript(lines[index], answer)
-        .tokens.filter((t) => t.kind !== "match")
+        .tokens.filter((t) => t.kind !== "match" && !(notes.length && digits(t)))
         .map((t) =>
-          t.kind === "extra" ? "多了 " + t.actual : t.kind === "missing" ? "漏了 " + t.expected : t.actual + " → " + t.expected)
+          t.kind === "extra" ? "多了 " + t.actual : t.kind === "missing" ? "漏了 " + t.expected : t.actual + " → " + t.expected)]
         .join(" · ");
       this.setData({ feedback: feedback || "文字一致。再试一次不看原文说出来。" });
     } catch (error) {

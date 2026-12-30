@@ -43,6 +43,7 @@
       <view class="note">自己对照表达，不录音。输入只在当前页显示，除非你选择保留。</view>
       <button class="btn {{answer ? '' : 'secondary'}}" wx:if="{{!reveal}}" bindtap="reveal">看看一种说法</button>
       <block wx:else>
+        <button wx:if="{{recheck}}" class="btn secondary" bindtap="reveal">重新核对</button>
         <view wx:if="{{check}}" class="notice">{{check}}<button class="btn secondary" bindtap="retryAnswer">改一改再核对</button></view>
         <view class="card said appear">
           <view class="eyebrow">一种说法</view>

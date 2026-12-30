@@ -77,3 +77,41 @@ export function compareScript(
     changedWords: tokens.filter((t) => t.kind === "changed").length,
   };
 }
+
+/** "$4.50", "1,200", "9:30" and "20%", each as one figure. */
+const FIGURE = /[$£€¥]?\s?\d[\d,]*(?:[.:]\d+)*\s?%?/g;
+const NAMED: [RegExp, string][] = [
+  [/dollars?/i, "$"],
+  [/pounds?/i, "£"],
+  [/euros?/i, "€"],
+  [/yuan/i, "¥"],
+];
+const figuresIn = (text: string) =>
+  (text.normalize("NFKC").match(FIGURE) ?? []).map((item) =>
+    item.trim().replace(/,$/, ""),
+  );
+const bare = (figure: string) => figure.replace(/[$£€¥,\s]/g, "");
+
+/**
+ * What the comparison by words cannot show: figures that were written differently. "$4.50" and
+ * "$4 50" have the same word pieces.
+ */
+export function scriptNotes(expected: string, actual: string): string[] {
+  const wanted = figuresIn(expected);
+  if (!wanted.length) return [];
+  const written = figuresIn(actual);
+  if (!written.length) return [`数字还没写：${wanted.join("、")}`];
+  if (wanted.map(bare).join(" ") !== written.map(bare).join(" ")) {
+    const off = wanted.filter(
+      (item, i) => bare(item) !== bare(written[i] ?? ""),
+    );
+    return [
+      `金额或数字不同：原文是 ${(off.length ? off : wanted).join("、")}，你写的是 ${written.join(" ")}`,
+    ];
+  }
+  const lost = NAMED.filter(
+    ([word, sign]) =>
+      expected.includes(sign) && !actual.includes(sign) && !word.test(actual),
+  ).map(([, sign]) => sign);
+  return lost.length ? [`少了货币符号 ${lost.join("、")}`] : [];
+}
