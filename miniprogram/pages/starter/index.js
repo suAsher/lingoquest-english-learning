@@ -97,6 +97,8 @@ Page({
       answer: restore ? draft.answer : "",
       reveal: restore ? draft.reveal : false,
       visible: false,
+      read: Boolean(this.tried(item.id).seen),
+      nudge: false,
       saved: Boolean(
         core.isSavedAs(this.record.vocab, item.rank),
       ),
@@ -118,17 +120,17 @@ Page({
     const tried = this.tried();
     const before = tried.heard;
     tried.heard = true;
-    this.setData({ playing: true, heard: true, error: "" });
+    this.setData({ playing: true, heard: true, nudge: false, error: "" });
     audio.play(item.audio, (ok) => {
       if (ok) return this.setData({ playing: false });
       tried.heard = before;
       tried.seen = true;
-      this.setData({ playing: false, heard: Boolean(before), visible: true, error: "暂时无法播放，可以先读原句。" });
+      this.setData({ playing: false, heard: Boolean(before), visible: true, read: true, error: "暂时无法播放，可以先读原句。" });
     });
   },
   toggle() {
     this.tried().seen = true;
-    this.setData({ visible: !this.data.visible });
+    this.setData({ visible: !this.data.visible, read: true, nudge: false });
   },
   submit(event) {
     this.record.starter = core.applyStarterEvent(this.record.starter, event);
@@ -140,6 +142,8 @@ Page({
     const item = this.data.item;
     if (item.phase !== "listen") return;
     const choice = Number(e.currentTarget.dataset.index);
+    // The meaning alone gives the answer away. Heard, or read where it cannot be played.
+    if (!this.data.heard && !this.data.read) return this.setData({ nudge: true });
     const right = choice === item.answer;
     if (this.data.again)
       // `item.choice` is still the first answer here.
@@ -147,7 +151,7 @@ Page({
     haptic[right ? "done" : "tap"]();
     const tried = this.tried();
     // Only a line that was heard, and not read, counts as understood alone.
-    tried.first = right ? (tried.seen ? "help" : tried.heard ? "own" : "") : tried.heard && !tried.seen ? "missed" : "wrong";
+    tried.first = right ? (tried.seen ? "help" : "own") : tried.seen ? "wrong" : "missed";
     this.submit({
       id: item.id,
       type: "choose",
@@ -204,7 +208,7 @@ Page({
       // Without the kept answers there is only nothing to compare with.
     }
     this.before = before;
-    this.setData({ again: true, compare: null, item: { ...item, phase: item.due ? "listen" : "recall" }, answer: "", reveal: false, check: "", visible: false, keep: "", heard: false, mark: null });
+    this.setData({ again: true, compare: null, item: { ...item, phase: item.due ? "listen" : "recall" }, answer: "", reveal: false, check: "", visible: false, read: false, keep: "", heard: false, mark: null });
     toTop();
   },
   finish() {

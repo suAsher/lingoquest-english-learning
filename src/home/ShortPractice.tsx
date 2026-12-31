@@ -5,6 +5,7 @@ import {
   comesBack,
   evidenceSlot,
   type Aid,
+  type Changed,
 } from "../learning/evidence";
 import { getProfileStorageKey } from "../learning/storage";
 import type { Progress } from "../learning/types";
@@ -185,7 +186,15 @@ export default function ShortPractice({
   /** The same question as in the pattern drills, so it is recorded in the same place. */
   const record = (
     ok: boolean | null,
-    { cause, ...more }: { self?: boolean; aids?: Aid[]; cause?: Cause } = {},
+    {
+      cause,
+      ...more
+    }: {
+      self?: boolean;
+      aids?: Aid[];
+      cause?: Cause;
+      changed?: Changed;
+    } = {},
   ) => {
     const now = new Date().toISOString();
     const { id, pattern } = material!.set;
@@ -298,7 +307,10 @@ export default function ShortPractice({
   };
   /** Back to the same sentence, with the learner's words still in the box. */
   const revise = async () => {
-    if (result?.outcome === "self" && !(await record(null, { self: false })))
+    if (
+      result?.outcome === "self" &&
+      !(await record(null, { self: false, changed: "told" }))
+    )
       return;
     // Changed after reading the reference is not the same as changed after a hint.
     if (open) seen.current = ["answer"];

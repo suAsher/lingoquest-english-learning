@@ -114,7 +114,7 @@ Page({
   revise() {
     const { result, fix } = this.data;
     if (!result || !fix) return;
-    if (result.self && !this.answered(null, { self: false })) return;
+    if (result.self && !this.answered(null, { self: false, changed: "told" })) return;
     // Changed after reading the reference is not the same as changed after a hint.
     if (this.data.shown) this.seen = ["answer"];
     this.hinted = true;

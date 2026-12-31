@@ -2,13 +2,14 @@
 const core = require("./core");
 const { practiceUrl } = require("./listen-action");
 
-function openItem(item, record) {
+/** `seen`: the English of the question stood on the page it is opened from. */
+function openItem(item, record, seen) {
   if (!item) return;
   if (item.passage) {
     const wrong = core.wrongQuestions(item.passage, record.reader && record.reader.passages[item.passage]).length;
     wx.navigateTo({ url: "/pages/reader/index?id=" + item.passage + (wrong ? "&retry=1" : "") });
   } else if (item.review) {
-    wx.navigateTo({ url: practiceUrl(item.review, record.listen) });
+    wx.navigateTo({ url: practiceUrl(item.review, record.listen) + (seen ? "&seen=1" : "") });
   }
 }
 

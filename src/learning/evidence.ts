@@ -26,7 +26,13 @@ export interface Try {
   soon?: true;
   /** The gaps were right, but the rest of the sentence written around them was not. */
   loose?: true;
+  /**
+   * Changed instead of judged. "told": the app had named something that was off. "edit": the
+   * learner went back to it. Neither is a verdict of the learner's own.
+   */
+  changed?: Changed;
 }
+export type Changed = "told" | "edit";
 
 export interface Evidence {
   /** Never replaced by practice, only by a try that was in fact earlier. */
@@ -55,6 +61,7 @@ export type EvidenceEvent = { id: string; slot: string } & (
       aids?: Aid[];
       again?: boolean;
       loose?: boolean;
+      changed?: Changed;
       /** Help noted earlier was for the page that is being left, not for this answer. */
       own?: boolean;
     }
@@ -108,6 +115,9 @@ function parseTry(value: unknown): Try {
     ...(raw.again === true ? { again: true as const } : {}),
     ...(raw.soon === true ? { soon: true as const } : {}),
     ...(raw.loose === true ? { loose: true as const } : {}),
+    ...(raw.changed === "told" || raw.changed === "edit"
+      ? { changed: raw.changed }
+      : {}),
   };
 }
 function parseEvidence(value: unknown): Evidence {
@@ -212,6 +222,7 @@ function answered(
       ? { soon: true as const }
       : {}),
     ...(event.loose ? { loose: true as const } : {}),
+    ...(event.changed ? { changed: event.changed } : {}),
   };
   const count = { tries: Math.min(tries + 1, MAX_TRIES) };
   if (!first)
@@ -324,6 +335,15 @@ export function standingOf(entry: Evidence): Standing {
         : "redone";
   return last?.ok === null && last.self ? "judged" : "open";
 }
+/** What an answer without a checked result says about itself. */
+export const undecided = ({ self, changed }: Try): string =>
+  self
+    ? "自己判断会了"
+    : changed === "told"
+      ? "系统提示要改"
+      : changed === "edit"
+        ? "写完又回去改"
+        : "自己判断还要练";
 const passes = ({ ok, self }: Try) =>
   ok === true || (ok === null && Boolean(self));
 /**
@@ -340,7 +360,10 @@ export const comesBack = (entry: Evidence | undefined): boolean => {
     standing === "copied" ||
     standing === "hinted" ||
     // Told on an earlier visit what was off, the very first answer on record can be right.
-    (standing === "aided" && Boolean(latest.aids?.includes("hint")))
+    (standing === "aided" && Boolean(latest.aids?.includes("hint"))) ||
+    // The gaps were right, the sentence around them was not, and has not been managed alone.
+    Boolean(latest.loose) ||
+    Boolean(entry.first?.loose && latest.aids?.length)
   );
 };
 /** Managed before, missed at the latest try. */

@@ -9,7 +9,9 @@ import {
   getConversationTurn,
 } from "../conversation/content";
 import type { ScenarioId, Slots } from "../conversation/content-types";
-import { claimOf, stanceOf } from "./stance";
+import { sentencesIn } from "./answer-key";
+import { clocksIn, faceText, plainTimes, type Clock } from "./clock";
+import { claimOf, stanceOf, unclear } from "./stance";
 import { plainWords } from "./talk-order";
 
 export interface TalkContext {
@@ -105,37 +107,42 @@ const inFigures = (text: string) =>
       ? `room ${digits.join("")}`
       : whole;
   });
-/** Which half of the day is meant, where that is said at all. */
-const halfOf = (text: string) =>
-  /^ ?(?:a ?m\b|in the morning)/.test(text)
-    ? "上午"
-    : /^ ?(?:p ?m\b|in the (?:afternoon|evening)|at night|tonight)/.test(text)
-      ? "晚上"
-      : null;
-/** "Breakfast starts at eight a.m." and "check-out is at eleven" */
-function hour(text: string, what: string) {
-  const found = new RegExp(
-    `\\b${what}\\b(?: \\w+){0,3}? (?:at|from|before|by) (\\d+|[a-z]+?)(?=\\b| ?[ap] ?m\\b)`,
-  ).exec(text);
-  if (!found) return null;
-  const said = figure(found[1]);
-  return /^\d+$/.test(said)
-    ? { said, half: halfOf(text.slice(found.index + found[0].length)) }
-    : null;
+const PARTS = { am: "上午", pm: "晚上" } as const;
+/** "上午 6:30". Without a half the time alone. */
+const timeText = (time: Clock, half: Clock["half"] = time.half) =>
+  `${half ? `${PARTS[half]} ` : ""}${faceText(time)}`;
+const NAMED: [string, string][] = [
+  ["breakfast", "早餐时间"],
+  ["check ?out", "退房时间"],
+];
+/** The times of a text, each with what it is the time of, where that is said. */
+function namedTimes(text: string): { what: string | null; time: Clock }[] {
+  return sentencesIn(text).flatMap((sentence) => {
+    const plain = plainTimes(sentence);
+    const names = NAMED.flatMap(([source, label]) =>
+      [...plain.matchAll(new RegExp(`\\b${source}\\b`, "g"))].map(
+        ({ index }) => ({ index, label }),
+      ),
+    ).sort((a, b) => a.index - b.index);
+    const times = clocksIn(plain);
+    return times.map((time, i) => {
+      const before = names.filter(({ index }) => index < time.from).pop();
+      const next = names.find(({ index }) => index > time.from);
+      // "Six thirty for breakfast": named right after it, before any other time.
+      const after =
+        next && !(times[i + 1] && times[i + 1].from < next.index) ? next : null;
+      return { what: (before ?? after)?.label ?? null, time };
+    });
+  });
 }
 /** The time that was offered, said back with the other half of the day. */
 function otherHalf(slot: string, text: string): string | null {
-  const wanted = /^(\w+)(?: \w+)?(?= [ap] ?m\b)/.exec(plainWords(slot));
-  if (!wanted) return null;
-  const half = halfOf(plainWords(slot).slice(wanted[0].length));
-  for (const at of text.matchAll(
-    /\b([a-z]+|\d{1,2})(?= ?[ap] ?m\b| in the | at night| tonight)/g,
-  )) {
-    if (figure(at[1]) !== figure(wanted[1])) continue;
-    const said = halfOf(text.slice(at.index + at[0].length));
-    if (said && half && said !== half) return said;
-  }
-  return null;
+  const [wanted] = clocksIn(plainTimes(slot));
+  if (!wanted?.half) return null;
+  const said = clocksIn(plainTimes(text)).find(
+    ({ face, half }) => face === wanted.face && half && half !== wanted.half,
+  );
+  return said ? PARTS[said.half!] : null;
 }
 
 export interface Details {
@@ -143,6 +150,8 @@ export interface Details {
   off: string[];
   /** Names of the facts that were stated and are right. */
   right: string[];
+  /** What can be read two ways, with a way to make it clear. */
+  unclear: string[];
 }
 export function checkDetails(
   { scene, slots, partner }: TalkContext,
@@ -154,6 +163,7 @@ export function checkDetails(
   const text = plainWords(claimOf(answer));
   const off: string[] = [];
   const right: string[] = [];
+  const twoWays: string[] = [];
   const differs = (name: string, wanted: string, written: string) =>
     off.push(
       `${LABELS[name] ?? name}不对：是 ${wanted}，你写的是 ${written}。`,
@@ -189,6 +199,12 @@ export function checkDetails(
       right.push(LABELS[name]);
       continue;
     }
+    if (stance === "no" && unclear(answer, wanted)) {
+      twoWays.push(
+        `前面的否定会连着管到 and 后面的 ${wanted}，对方可能以为你不要 ${wanted}。想要的话，在 and 前面加逗号，或者分成两句说。`,
+      );
+      continue;
+    }
     if (stance === "no") {
       off.push(`${LABELS[name]}说反了：要的是 ${wanted}，你说的是不要。`);
       continue;
@@ -207,11 +223,15 @@ export function checkDetails(
   if (without) {
     const stance = stanceOf(
       answer.replace(/[^.!?]*\?/g, (question) =>
-        /\bwith\b/i.test(question) ? question : "",
+        /\b(?:with|add|put)\b/i.test(question) ? question : "",
       ),
       without,
     );
-    if (stance === "no") right.push("忌口");
+    if (stance === "both")
+      off.push(
+        `前后说的不一样：一处说不要 ${without}，一处又说要。只留下不含 ${without}（no ${without}）的说法。`,
+      );
+    else if (stance === "no") right.push("忌口");
     else if (stance === "yes")
       off.push(
         `忌口说反了：要的是不含 ${without}（no ${without}），你写的是要有。`,
@@ -230,29 +250,35 @@ export function checkDetails(
       );
     else if (written.length) right.push("数字");
   }
-  const heard = plainWords(partner);
-  for (const [what, label] of [
-    ["breakfast", "早餐时间"],
-    ["check ?out", "退房时间"],
-  ]) {
-    const wanted = hour(heard, what);
-    const written = hour(text, what);
-    if (!wanted || !written) continue;
-    // Breakfast and leaving the room are in the morning, also where nobody says so.
-    const half = wanted.half ?? "上午";
-    const show = (time: { said: string }, part: string | null) =>
-      `${part ?? ""} ${time.said} 点`.trim();
-    if (wanted.said !== written.said)
-      differs(label, show(wanted, half), show(written, written.half));
-    else if (written.half && written.half !== half)
+  const said = claimOf(answer);
+  const written = namedTimes(said);
+  // Breakfast and leaving the room are in the morning, also where nobody says so.
+  const told = namedTimes(partner).filter(({ what }) => what);
+  for (const { what, time: wanted } of told) {
+    const half = wanted.half ?? "am";
+    const own = written.filter((item) => item.what === what);
+    const times = own.length
+      ? own
+      : // "6:30 p.m., thanks" names nothing, but the clock is the one of the breakfast.
+        written.filter((item) => !item.what && item.time.face === wanted.face);
+    if (!times.length) continue;
+    const wrong = times.find(
+      ({ time }) =>
+        time.face !== wanted.face || (time.half && time.half !== half),
+    );
+    if (!wrong) right.push(what!);
+    else if (wrong.time.face === wanted.face)
       off.push(
-        `${label}的上午和晚上说反了：是 ${show(wanted, half)}，你写的是 ${show(written, written.half)}。`,
+        `${what}的上午和晚上说反了：是 ${timeText(wanted, half)}，你写的是 ${timeText(wrong.time)}。`,
       );
-    else right.push(label);
+    else
+      off.push(
+        `${what}不对：是 ${timeText(wanted, half)}，你写的是 ${timeText(wrong.time)}。`,
+      );
   }
   const slot = slots.time ?? slots.deadline;
-  const half = slot && otherHalf(slot, text);
+  const half = slot && otherHalf(slot, said);
   if (half)
     off.push(`时间的上午和下午说反了：约的是 ${slot}，你写的是${half}。`);
-  return { off, right };
+  return { off, right, unclear: twoWays };
 }

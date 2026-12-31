@@ -77,7 +77,9 @@ Page({
     const entry = entries[id];
     this.vocab = this.record.vocab || core.createVocabState();
     const choices = entry && entry.choices;
-    const step = (entry && entry.step) || "preview";
+    // A text that is done opens on its results, with every way back into it.
+    const over = Boolean(entry && choices && (entry.checks.length || (entry.quietDays || []).length));
+    const step = over ? "summary" : (entry && entry.step) || "preview";
     // An open or a translation also changes lastAt. Only a first visit today
     // proves that restored, uncredited answers were submitted today.
     const day = core.localDate();
@@ -89,6 +91,7 @@ Page({
       paragraphs: passage.checkSegments,
       selection: null,
       failedLine: -1,
+      back: over,
       quietDay: choices && !entry.checks.length && !entry.quietDays?.length &&
         core.localDate(new Date(entry.openedAt)) === day ? day : "",
       step,
@@ -105,6 +108,8 @@ Page({
       preview: passage.glossary.filter((g) => passage.preview.includes(g.term)),
     });
     this.dispatch({ type: "open" });
+    // The record keeps the step it was left at. Only the page starts from the results.
+    if (over) this.setData({ step });
     scrollToStart();
   },
   answers(passage, choices) {
@@ -227,6 +232,11 @@ Page({
     this.dispatch({ type: "aid", aid: "lookup" });
     return lookup.look(this, { id: passage.id, line: Number(line), en, zh, glossary: passage.glossary, text: true }, { token, at });
   },
+  /** The same help as the translation below a sentence. */
+  wordLine() {
+    lookup.sentence(this);
+    this.readZh(this.met.line);
+  },
   closeWord() {
     lookup.close(this);
   },
@@ -263,7 +273,9 @@ Page({
     const revealed = this.data.revealed.slice();
     revealed[i] = !revealed[i];
     this.setData({ revealed });
-    if (!revealed[i]) return;
+    if (revealed[i]) this.readZh(i);
+  },
+  readZh(i) {
     if (!this.data.submitted) {
       this.seen = [...new Set([...this.seen, Number(i)])];
       this.saveDraft();

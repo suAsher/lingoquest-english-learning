@@ -18,7 +18,7 @@ const toTop = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration:
 
 Page({
   data: { loading: true, error: "", card: null, done: false, review: false },
-  async onLoad({ id, kind, index, practice, variant }) {
+  async onLoad({ id, kind, index, practice, variant, seen }) {
     try {
       this.store = progress.open();
       this.id = id;
@@ -48,8 +48,13 @@ Page({
       this.setData({ loading: false, kind, title: titles[kind], total: this.deck.length, review: Boolean(review) });
       this.order = review ? [review.index] : this.deck.map((_, i) => i);
       const half = review ? null : this.halfway();
-      if (half) this.setData({ half: { at: half.pos + 1, total: this.deck.length, text: Boolean(half.text) } });
-      else this.show(0);
+      if (half) this.setData({ half: { at: half.pos + 1, total: this.deck.length, text: Boolean(half.text) && !this.stale(half) } });
+      else {
+        this.show(0);
+        // The page this was opened from had just shown the sentence.
+        if (seen === "1" && kind !== "speak") this.seen = [...new Set([...this.seen, "answer"])];
+        if (review) this.unpack(this.single());
+      }
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
@@ -57,28 +62,66 @@ Page({
   key() {
     return "lq.drill." + (this.store.id || "guest");
   },
+  /** One question on its own has a place of its own, next to that of a set. */
+  single() {
+    const saved = wx.getStorageSync(this.key() + ".one");
+    const { index, card } = this.data;
+    return saved && saved.id === this.id && saved.kind === this.data.kind && saved.index === index && saved.variant === (card.variant || 0) &&
+      core.addDays(saved.day, 14) >= progress.today() ? saved : null;
+  },
   /** Where this set was left within the last two weeks. */
   halfway() {
     const saved = wx.getStorageSync(this.key());
     return saved && saved.id === this.id && saved.kind === this.data.kind && saved.total === this.deck.length &&
       (saved.pos > 0 || saved.text) && saved.pos < saved.total && core.addDays(saved.day, 14) >= progress.today() ? saved : null;
   },
-  /** The place, the counts and the sentence being written. It stays on this phone until it is handed in. */
-  bookmark(pos, text = "") {
+  /**
+   * The sentence as it is now, after every letter and every check. `checked`: it is on record
+   * already, so going on with it is a correction and no first try.
+   */
+  draft(text, { checked = this.revising, tally = this.tally } = {}) {
+    if (this.again) return;
+    // Tiles are laid again. Only what was written can be left half done.
+    if (this.data.board) text = "";
+    const more = { checked: Boolean(checked), peeked: Boolean(this.peeked || (checked && this.data.result && this.data.shown)), whole: this.whole };
+    if (!this.data.review) return this.bookmark(this.data.pos, text, { ...more, tally });
+    const { index, card, kind } = this.data;
     try {
-      if (pos || text) wx.setStorageSync(this.key(), { id: this.id, kind: this.data.kind, total: this.deck.length, pos, text, day: progress.today(), tally: this.tally, log: this.log });
+      if (text) wx.setStorageSync(this.key() + ".one", { id: this.id, kind, index, variant: card.variant || 0, text, day: progress.today(), ...more });
+      else wx.removeStorageSync(this.key() + ".one");
+    } catch (error) {
+      // Only leaving now would lose the sentence.
+    }
+  },
+  /** Checked on another day: the question is asked afresh. */
+  stale: ({ checked, day }) => Boolean(checked) && day !== progress.today(),
+  /** The sentence that was left, with what had been said about it. */
+  unpack(saved) {
+    if (!saved || !saved.text || this.data.board) return;
+    const { text, checked, peeked, whole } = saved;
+    if (this.stale(saved)) return;
+    this.revising = Boolean(checked);
+    this.peeked = Boolean(peeked);
+    this.whole = Boolean(whole);
+    this.setData({ text, ready: /[A-Za-z]/.test(text), whole: this.whole, said: this.data.card.retell ? this.sentences(text) : 0 });
+  },
+  /** The place, the counts and the sentence being written. It stays on this phone until it is handed in. */
+  bookmark(pos, text = "", more = {}) {
+    try {
+      if (pos || text) wx.setStorageSync(this.key(), { id: this.id, kind: this.data.kind, total: this.deck.length, pos, text, day: progress.today(), tally: this.tally, log: this.log, ...more });
       else wx.removeStorageSync(this.key());
     } catch (error) {
       // The set can still be finished in one go.
     }
   },
   resume() {
-    const { pos, tally, log, text } = this.halfway() || { pos: 0, tally: this.tally, log: [] };
+    const saved = this.halfway() || { pos: 0, tally: this.tally, log: [] };
+    const { pos, tally, log } = saved;
     this.tally = tally;
     this.log = log;
     this.setData({ half: null });
     this.show(pos);
-    if (text && !this.data.board) this.setData({ text, ready: /[A-Za-z]/.test(text), said: this.sentences(text) });
+    this.unpack(saved);
   },
   restart() {
     this.bookmark(0);
@@ -123,7 +166,8 @@ Page({
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
     this.revising = false;
-    this.setData({ card, index, pos, total: this.order.length, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "", said: 0, back: false });
+    this.whole = false;
+    this.setData({ whole: false, card, index, pos, total: this.order.length, board, text: "", ready: false, result: null, mark: null, judge: kind === "speak", fix: false, unfinished: "", error: "", keep: "", said: 0, back: false });
     toTop();
     if (card.clip) this.play(card.clip);
   },
@@ -149,7 +193,7 @@ Page({
   input(event) {
     const text = event.detail.value;
     this.setData({ text, ready: /[A-Za-z]/.test(text), unfinished: "", said: this.data.card.retell ? this.sentences(text) : 0 });
-    if (!this.data.review && !this.again && !this.revising) this.bookmark(this.data.pos, text);
+    this.draft(text);
   },
   sentences(text) {
     return core.sentencesIn(text).filter((part) => /\s/.test(part)).length;
@@ -183,7 +227,20 @@ Page({
     haptic.done();
     if (result.self || kind === "speak") return;
     const entry = this.evidence?.items[this.id]?.[this.slot()];
-    this.setData({ mark: !text ? { text: "先看了参考" } : result.ok && result.off ? { text: "空格答对，整句有差异" } : verdict(entry, result.ok, "看过参考后答对") });
+    this.settle({ mark: !text ? { text: "先看了参考" } : result.ok && result.off ? { text: "空格答对，整句有差异" } : verdict(entry, result.ok, "看过参考后答对") });
+  },
+  /** Right and on record: leaving now goes on with the next question. */
+  settle(patch) {
+    this.setData(patch);
+    const { pos, total, result, review } = this.data;
+    if (!review && !this.again && result.ok && !result.off && pos + 1 < total)
+      this.bookmark(pos + 1, "", { log: [...this.log, this.row(true)] });
+  },
+  /** What the summary says about the question on the screen. */
+  row(ok) {
+    const { index, card, mark, kind, back } = this.data;
+    const text = !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : this.revising ? "改过后，自己判断会了" : "自己判断会了";
+    return { index, ok, label: card.label, ...(mark || { text }), ...(ok && back ? { text: (mark ? mark.text : "改过后答对") + "，明天再独立写一次" } : {}) };
   },
   slot() {
     const { kind, index, card } = this.data;
@@ -191,7 +248,8 @@ Page({
   },
   check(text) {
     const { card, kind } = this.data;
-    const result = feedback(card, text);
+    const before = { ...this.tally };
+    const result = feedback(card, text, this.whole);
     if (result.incomplete) return this.setData({ unfinished: result.message });
     this.hush();
     this.entry = kind === "pattern" && !card.arrange && text
@@ -199,6 +257,13 @@ Page({
     this.setData({ result, text, keep: kept.offer(this.entry), unfinished: "", judge: kind === "speak" || Boolean(result.self), fix: Boolean(result.fix), shown: !result.fix });
     // Compared but not judged yet: leaving now must not hide what was on the screen.
     if (text && result.self) this.peek(result.fix ? "hint" : "answer");
+    this.compare(text, result);
+    // Judged by the app it is on record. Otherwise the same sentence is still to be handed in.
+    if (text) this.draft(text, result.self || kind === "speak" ? { tally: this.revising ? this.tally : before } : { checked: true });
+  },
+  /** What the comparison means for the record. */
+  compare(text, result) {
+    const { card, kind } = this.data;
     // The first try is on record already. A corrected sentence is noted next to it.
     if (this.revising) {
       if (result.self || kind === "speak") return;
@@ -236,15 +301,20 @@ Page({
     // Changed after reading the reference is not the same as changed after a hint.
     if (this.data.shown) this.peeked = true;
     if (!this.revising && (result.self || this.data.kind === "speak")) {
-      this.answered(null, { self: false });
+      // Going back to a sentence is no verdict on it. The app had named something, or it had not.
+      this.answered(null, { self: false, changed: this.data.fix ? "told" : "edit" });
       this.recordResult(false);
     }
     this.revising = true;
-    this.setData({ result: null, mark: null, fix: false, judge: false, keep: "" });
+    // The gaps are right already. What is left to do is the sentence.
+    if (this.data.kind === "dictation" && result.off) this.whole = true;
+    this.setData({ result: null, mark: null, fix: false, judge: false, keep: "", whole: this.whole });
+    this.draft(this.data.text);
   },
   showReference() {
     this.setData({ shown: true });
     if (this.data.result.self) this.peek("answer");
+    this.draft(this.data.text, this.data.result.self ? {} : { checked: true });
   },
   async keepAnswer() {
     const { entry } = this;
@@ -280,7 +350,7 @@ Page({
     return this.retry();
   },
   next(event) {
-    const { kind, index, pos, result, total, text, review, card, mark } = this.data;
+    const { kind, index, pos, result, total, text, review } = this.data;
     if (!result || this.data.done) return;
     this.hush();
     let ok = result.ok;
@@ -299,7 +369,8 @@ Page({
         this.recordResult(ok);
       }
     }
-    this.log.push({ index, ok: Boolean(ok), label: card.label, ...(mark || { text: !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : this.revising ? "改过后，自己判断会了" : "自己判断会了" }), ...(ok && this.data.back ? { text: (mark ? mark.text : "改过后答对") + "，明天再独立写一次" } : {}) });
+    this.log.push(this.row(Boolean(ok)));
+    if (review) this.draft("");
     if (!review && pos + 1 < total) {
       if (!this.again) this.bookmark(pos + 1);
       return this.show(pos + 1);
@@ -317,7 +388,7 @@ Page({
       });
     }
     const right = this.log.filter((item) => item.ok).length;
-    const summary = review ? (ok ? (this.revising || this.data.back ? "写对了，明天再独立写一次。" : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
+    const summary = review ? (ok ? (this.data.back ? "写对了，明天再独立写一次。" : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
       : later ? `这次做完 ${total} 题，${right} 题通过` : `第一次答对 ${overall ? overall.first : tally.firstTry} / ${total}`;
     // One account of every question, in the same words as in the growth list.

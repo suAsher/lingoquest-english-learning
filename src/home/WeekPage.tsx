@@ -26,7 +26,7 @@ export default function WeekPage({
 }: {
   progress: Progress;
   back: () => void;
-  openItem: (item: GrowthItem) => void;
+  openItem: (item: GrowthItem, seen?: boolean) => void;
   onChallenge: () => void;
   /** The results of each try, without opening another task. */
   onResults: () => void;

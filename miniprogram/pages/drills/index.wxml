@@ -12,7 +12,7 @@
     <view class="row top"><view class="eyebrow">{{review ? '复习' : '第 ' + (pos + 1) + ' 题，共 ' + total + ' 题'}}</view><view wx:if="{{!review}}" class="pins" aria-hidden="true"><view wx:for="{{total}}" wx:for-index="i" wx:key="*this" class="pin {{i < pos ? 'on' : i === pos ? 'cur' : ''}}"></view></view></view>
     <view class="card">
       <block wx:if="{{kind === 'dictation'}}">
-        <view class="muted">{{card.title}}</view>
+        <view class="muted">{{whole ? '写出整句，不只是空格' : card.title}}</view>
         <view class="en gap">{{card.prompt}}</view>
       </block>
       <block wx:else>
@@ -26,7 +26,7 @@
       <template wx:if="{{board}}" is="board" data="{{board: board}}" />
       <block wx:else>
         <view wx:if="{{kind === 'speak'}}" class="label">先开口说一遍，再写下来</view>
-        <textarea class="input" maxlength="1000" cursor-spacing="90" value="{{text}}" bindinput="input" placeholder="{{kind === 'dictation' ? '按顺序写出缺少的词' : kind === 'speak' ? '输入英文，或用键盘语音输入' : '先开口说，再输入英文或用键盘语音输入'}}" />
+        <textarea class="input" maxlength="1000" cursor-spacing="90" value="{{text}}" bindinput="input" placeholder="{{whole ? '写出整句' : kind === 'dictation' ? '按顺序写出缺少的词' : kind === 'speak' ? '输入英文，或用键盘语音输入' : '先开口说，再输入英文或用键盘语音输入'}}" />
       </block>
       <view wx:if="{{card.retell}}" class="note">已写 {{said}} 句，建议 3 到 5 句。</view>
       <view wx:if="{{unfinished}}" class="notice">{{unfinished}}</view>
@@ -38,7 +38,7 @@
         <view wx:if="{{mark}}" class="verdict"><image wx:if="{{mark.seal}}" class="seal {{mark.seal === 'own' ? 'punch' : ''}}" src="/assets/mark-{{mark.seal}}.svg" aria-hidden="true"/><text>{{mark.text}}</text></view>
         <block wx:if="{{text}}"><view class="muted">你写的</view><view class="en own">{{text}}</view></block>
         <view class="muted {{text ? 'gap' : ''}}">{{result.message}}</view>
-        <view wx:if="{{back && result.ok}}" class="note">刚看过参考或提示，所以明天再独立写一次。</view>
+        <view wx:if="{{back && result.ok}}" class="note">{{result.off ? '整句还有差异' : '刚看过参考或提示'}}，所以明天再独立写一次。</view>
         <view wx:if="{{shown}}" class="reference">
           <view class="muted">参考说法</view>
           <view class="en">{{card.reference}}</view>

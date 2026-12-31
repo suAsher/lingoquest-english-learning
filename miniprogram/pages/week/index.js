@@ -2,6 +2,7 @@ const core = require("../../lib/core");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
 const lines = require("../../lib/growth-lines");
+const situations = require("./situations");
 const haptic = require("../../lib/haptic");
 const { nextStep, openItem, dailyWords } = require("../../lib/growth-links");
 
@@ -17,7 +18,7 @@ Page({
   onLoad({ choice } = {}) {
     if (core.WEEK_CHOICES.some(({ id }) => id === choice)) this.setData({ choice });
   },
-  data: { loading: true, error: "", choice: "", choices: core.WEEK_CHOICES, report: null },
+  data: { loading: true, error: "", covered: false, open: {}, choice: "", choices: core.WEEK_CHOICES, report: null },
   onShow() {
     return this.refresh();
   },
@@ -42,9 +43,10 @@ Page({
     const report = core.weekReport(this.record, progress.today(), choice, dailyWords());
     const words = report.solid.length ? await content.loadWords() : [];
     const shown = report.learned.rows.flatMap(({ item }) => item || []);
-    const found = await lines([...shown, ...report.corrected]);
+    const found = await lines([...shown, ...report.corrected], situations("all"));
     if (this.request !== request) return;
     this.report = report;
+    this.found = found;
     this.setData({
       loading: false, error: "", choice,
       report: {
@@ -76,14 +78,27 @@ Page({
     this.setData({ allWords: true });
   },
   item(event) {
-    openItem(this.report.corrected[event.currentTarget.dataset.index], this.record);
+    const item = this.report.corrected[event.currentTarget.dataset.index];
+    openItem(item, this.record, this.shows(item.key));
+  },
+  /** Covers every English sentence at once. A tap uncovers one of them. */
+  cover() {
+    haptic.tap();
+    this.setData({ covered: !this.data.covered, open: {} });
+  },
+  uncover(event) {
+    this.setData({ open: { ...this.data.open, [event.currentTarget.dataset.key]: true } });
+  },
+  /** Whether the English of a row can be read right now. */
+  shows(key) {
+    return Boolean(this.found[key] && this.found[key].en) && (!this.data.covered || Boolean(this.data.open[key]));
   },
   /** One thing learned, and how it went. */
   gained(event) {
     const { key } = event.currentTarget.dataset;
     const row = this.report.learned.rows.find((item) => item.key === key);
     if (row.kind === "scene") return this.results({ currentTarget: { dataset: { id: key } } });
-    if (row.item) return openItem(row.item, this.record);
+    if (row.item) return openItem(row.item, this.record, this.shows(key));
     wx.navigateTo({ url: "/pages/reader/index?id=" + key });
   },
   /** The results themselves, not another new task. */

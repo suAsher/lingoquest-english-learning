@@ -12,16 +12,22 @@ import { listenReviews } from "../listen/state";
 import { addDays, savedReviews } from "../vocab/engine";
 import type { GrowthItem } from "./growth";
 
-/** The English of one question and what it means. Null where only the course extras have it. */
+type Situations = { zh: string; sample: string }[];
+/**
+ * The English of one question and what it means, exactly as it was asked. The situations of the
+ * patterns are kept apart from the episode; without them there is no line rather than a wrong one.
+ */
 export function itemLine(
   item: Pick<GrowthItem, "review">,
   episode: Pick<
     ListenEpisode,
     "lines" | "questions" | "dictation" | "patterns"
   >,
+  /** The two situations of each pattern, in the order of the patterns. */
+  situations?: Situations[],
 ): { zh: string; en: string } | null {
   if (!item.review) return null;
-  const { kind, index } = item.review;
+  const { kind, index, variant = 0 } = item.review;
   if (kind === "blind") {
     const question = episode.questions[index];
     const line = question && episode.lines[questionLine(episode, question)];
@@ -32,12 +38,14 @@ export function itemLine(
     return line ? { zh: line.zh, en: line.en } : null;
   }
   if (kind !== "pattern") return null;
-  const pattern = episode.patterns[Math.floor(index / 3)];
-  // The third question is a situation with an open answer. Its pattern says what it was about.
-  return (
-    pattern?.examples[index % 3] ??
-    (pattern ? { zh: pattern.zh, en: pattern.en } : null)
-  );
+  const at = Math.floor(index / 3);
+  // The third question is a situation, not the third example. Which of the two is on record.
+  if (index % 3 === 2) {
+    const asked = situations?.[at]?.[variant];
+    return asked ? { zh: asked.zh, en: asked.sample } : null;
+  }
+  const example = episode.patterns[at]?.examples[index % 3];
+  return example ? { zh: example.zh, en: example.en } : null;
 }
 
 export interface LearnedRow {

@@ -311,7 +311,7 @@ Page({
   practice(item) {
     this.current = item;
     // As it was left: what was covered stays covered.
-    const { index: at, mode, onlyFocus, text } = this.placeOf(item.id);
+    const { index: at, mode, onlyFocus, texts, text } = this.placeOf(item.id);
     this.setData({
       view: "practice",
       ...this.marks(item),
@@ -321,11 +321,9 @@ Page({
       lines: this.sentences(item).map((sentence) => sentence.text),
       error: "",
     });
-    this.show(at < this.data.lines.length ? at : 0);
-    if (text && at < this.data.lines.length) {
-      this.setData({ answer: text });
-      this.keepPlace();
-    }
+    const { lines } = this.data;
+    this.texts = { ...texts, ...(text && lines[at] ? { [lines[at]]: text } : {}) };
+    this.show(at < lines.length ? at : 0);
   },
   /** The sentence each script was left at, on this phone. */
   places() {
@@ -339,13 +337,16 @@ Page({
     return {
       index: Number.isInteger(place.index) ? place.index : 0,
       mode: ["hint", "hide"].includes(place.mode) ? place.mode : "show",
-      onlyFocus: place.onlyFocus === true, text: typeof place.text === "string" ? place.text : "",
+      onlyFocus: place.onlyFocus === true,
+      // By its sentence, so that joining two others moves nothing. Up to 0.53 there was one for the script.
+      texts: place.texts && typeof place.texts === "object" ? place.texts : {}, text: typeof place.text === "string" ? place.text : "",
     };
   },
   keepPlace() {
-    const { index, mode, onlyFocus, answer } = this.data;
+    const { index, mode, onlyFocus } = this.data;
+    const texts = Object.fromEntries(Object.entries(this.texts || {}).slice(-40));
     try {
-      wx.setStorageSync("lq.scriptPlace." + (this.owner || "guest"), { ...this.places(), [this.current.id]: { index, mode, onlyFocus, ...(answer ? { text: answer.slice(0, 2000) } : {}) } });
+      wx.setStorageSync("lq.scriptPlace." + (this.owner || "guest"), { ...this.places(), [this.current.id]: { index, mode, onlyFocus, ...(Object.keys(texts).length ? { texts } : {}) } });
     } catch (error) {
       // It starts from the first sentence next time.
     }
@@ -364,7 +365,7 @@ Page({
   },
   /** The sentence being practised is at the top, above the list it was picked from. */
   show(index) {
-    this.setData({ index, answer: "", feedback: "" });
+    this.setData({ index, answer: (this.texts || {})[this.data.lines[index]] || "", feedback: "" });
     this.place();
     this.keepPlace();
     this.top();
@@ -392,12 +393,20 @@ Page({
   },
   answer(e) {
     this.setData({ answer: e.detail.value, feedback: "" });
+    this.hold(e.detail.value);
+  },
+  /** What is written for this sentence stays with it until it is right. */
+  hold(text) {
+    const line = this.data.lines[this.data.index];
+    const { [line]: _old, ...rest } = this.texts || {};
+    this.texts = text.trim() ? { ...rest, [line]: text.slice(0, 2000) } : rest;
     this.keepPlace();
   },
   check() {
     const { lines, index, answer } = this.data;
     try {
       const { same, lines: off, notes } = core.scriptReport(lines[index], answer);
+      if (same) this.hold("");
       this.setData({ feedback: same ? [notes.length ? "和原句一致。" + notes.join("；") + "。" : "文字一致。", "再试一次不看原文说出来。"].join("") : [...off, ...notes].join(" · ") });
     } catch (error) {
       this.fail(error);

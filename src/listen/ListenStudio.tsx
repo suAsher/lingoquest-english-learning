@@ -811,6 +811,10 @@ function EpisodeView({
         // Read and judged on one visit. What was read on an earlier one still counts as help.
         ...(read.current.delete(slot) ? { own: true } : {}),
         ...more,
+        // Its English had just been read on the page it was opened from.
+        ...(review?.seen && kind !== "speak"
+          ? { aids: [...new Set<Aid>([...(more.aids ?? []), "answer"])] }
+          : {}),
       };
       note([event]);
       // What was not managed alone comes back tomorrow, whichever way the answer was reached.
@@ -974,6 +978,7 @@ function EpisodeView({
                         slot: evidenceSlot("blind", i),
                         ok: !wrong.includes(i),
                         again: Boolean(entry?.blind),
+                        ...(review?.seen ? { aids: ["text"] } : {}),
                       },
                     ],
               ),

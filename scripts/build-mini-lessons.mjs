@@ -68,6 +68,24 @@ await writeBook(
   "../pages/drills/lesson-extras.js",
   Object.fromEntries(entries.filter(([key]) => key.startsWith("extras/"))),
 );
+// The growth and the weekly page name each situation as it was asked. They are packages of their
+// own and cannot read the exercises, so each has the sentences: story → episode → pattern.
+const situations = {};
+for (const { id } of core.listenCatalog)
+  situations[id] = Object.fromEntries(
+    JSON.parse(lz.decompressFromBase64(data["extras/" + id])).episodes.map(
+      ({ n, patterns }) => [
+        n,
+        patterns.map((pattern) =>
+          pattern.situations.map(({ zh, sample }) => ({ zh, sample })),
+        ),
+      ],
+    ),
+  );
+for (const page of ["growth", "week"])
+  await writeBook(`../pages/${page}/situations.js`, {
+    all: lz.compressToBase64(JSON.stringify(situations)),
+  });
 
 // Keep first-run listening available even before a network connection is ready.
 const clips = {};

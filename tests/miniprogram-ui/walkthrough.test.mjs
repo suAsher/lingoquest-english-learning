@@ -384,6 +384,7 @@ test("保留回答：先说明再保存，在成长页能看到并删除", async
   await session.mini.reLaunch("/pages/starter/index?id=trip");
   await onPage("starter");
   const { item } = await data();
+  await tap("button", "看原句");
   await tap(".option", item.options[item.answer]);
   await until(
     async () => (await data()).item.phase === "answer",
@@ -859,8 +860,10 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   // so its answer is supplied here; the last test opens a real dialog.
   await session.mini.navigateTo(`/pages/reader/index?id=${session.reader}`);
   await onPage("reader");
-  if ((await data()).step !== "questions") await tap(".line", "再读原文");
-  if ((await data()).step !== "questions") await tap("button", "查看理解题");
+  // A text that is done opens on its results, with the questions one tap away.
+  await has("step", "summary");
+  await find("button", "重读原文");
+  await tap(".line", "查看理解题");
   await has("submitted", true);
   await session.mini.mockWxMethod("showModal", {
     confirm: true,

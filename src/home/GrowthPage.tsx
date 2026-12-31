@@ -146,7 +146,7 @@ export default function GrowthPage({
     setPlace({ range, list, shown: PAGE, row: undefined });
   const label = GROWTH_RANGES.find((item) => item.id === range)!.label;
 
-  const targetOf = (item: GrowthItem): ContinueTo =>
+  const targetOf = (item: GrowthItem, seen = false): ContinueTo =>
     item.passage
       ? {
           passage: item.passage,
@@ -157,7 +157,12 @@ export default function GrowthPage({
             ? { retry: true }
             : {}),
         }
-      : { review: item.review };
+      : {
+          review: item.review && {
+            ...item.review,
+            ...(seen ? { seen: true as const } : {}),
+          },
+        };
   const start = ({ target }: NextStep) => {
     if (target.type === "reader") open({ passage: target.id, retry: true });
     else if (target.type === "review") open({ review: target.review });
@@ -217,7 +222,7 @@ export default function GrowthPage({
       <WeekPage
         progress={progress}
         back={() => go(null)}
-        openItem={(item) => open(targetOf(item))}
+        openItem={(item, seen) => open(targetOf(item, seen))}
         onChallenge={() => go("challenge")}
         onResults={() => go("results")}
         onRoute={() => go("route")}

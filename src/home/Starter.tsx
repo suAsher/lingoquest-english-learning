@@ -59,6 +59,8 @@ export default function Starter({
   close: () => void;
 }) {
   const [visible, setVisible] = useState(false);
+  /** Played or read. The meaning alone would give the answer away. */
+  const [met, setMet] = useState("");
   const [reveal, setReveal] = useState(false);
   const [answer, setAnswer] = useState("");
   const [check, setCheck] = useState<string | null>(null);
@@ -160,18 +162,26 @@ export default function Starter({
               src={item.audio}
               preload="none"
               aria-label="播放情景原句"
+              onPlay={() => setMet(item.id)}
+              onError={() => setVisible(true)}
             />
             <button
               className="text-button"
-              onClick={() => setVisible(!visible)}
+              onClick={() => {
+                setVisible(!visible);
+                setMet(item.id);
+              }}
             >
               {visible ? "收起原句" : "不方便听？看原句"}
             </button>
             {visible && <strong lang="en">{item.phrase}</strong>}
+            {met !== item.id && !visible && (
+              <small>先听一句，再选。不方便听，可以看原句。</small>
+            )}
             {item.options.map((opt, choice) => (
               <button
                 key={opt}
-                disabled={busy}
+                disabled={busy || (met !== item.id && !visible)}
                 onClick={() =>
                   again
                     ? setAgain({ phase: "answer", choice })

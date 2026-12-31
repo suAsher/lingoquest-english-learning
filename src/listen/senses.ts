@@ -292,9 +292,42 @@ export function lineMeanings(
     if (result.has(at)) continue;
     const short = shortForm(word, low.slice(at + 1, at + 4));
     if (short) result.set(at, { base: null, ...short });
+    const name = word.replace(/['’]s$/, "");
+    const zh = CALENDAR.get(name);
+    if (zh && !(at === 0 && ALSO_VERBS.test(name)))
+      result.set(at, { base: null, term: name, zh });
   }
   return result;
 }
+
+/** Written with a capital, and no names: "Friday", "in June". The word list has none of them. */
+const CALENDAR = new Map(
+  [
+    [
+      "Monday Tuesday Wednesday Thursday Friday Saturday Sunday",
+      "星期",
+      "一二三四五六日",
+    ],
+    [
+      "January February March April May June July August September October November December",
+      "",
+      "一 二 三 四 五 六 七 八 九 十 十一 十二",
+    ],
+  ].flatMap(([names, before, numbers]) => {
+    const list = numbers.includes(" ") ? numbers.split(" ") : [...numbers];
+    return names.split(" ").flatMap((name, i): [string, string][] => {
+      const zh = before ? before + list[i] : `${list[i]}月`;
+      return before
+        ? [
+            [name, zh],
+            [`${name}s`, `每个${zh}`],
+          ]
+        : [[name, zh]];
+    });
+  }),
+);
+/** At the start of a sentence "May" asks and "March" walks. */
+const ALSO_VERBS = /^(?:May|March)$/;
 
 export interface SavedWord {
   rank: number;

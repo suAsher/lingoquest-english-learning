@@ -16,10 +16,14 @@ export default function LearnedCard({
 }: {
   learned: Learned;
   when: string;
-  openItem: (item: GrowthItem) => void;
+  /** `seen`: its English could be read here. */
+  openItem: (item: GrowthItem, seen: boolean) => void;
   openText: (id: string) => void;
 }) {
   const [lines, setLines] = useState<Record<string, Line>>({});
+  /** Covered to try to remember it first. One of them can be uncovered alone. */
+  const [covered, setCovered] = useState(false);
+  const [shown, setShown] = useState<string[]>([]);
   const keys = learned.rows.map(({ key }) => key).join();
   useEffect(() => {
     let active = true;
@@ -30,7 +34,13 @@ export default function LearnedCard({
         const story = await loadStory(storyId);
         return [
           key,
-          itemLine(item, story.episodes.find((episode) => episode.n === n)!),
+          itemLine(
+            item,
+            story.episodes.find((episode) => episode.n === n)!,
+            story.extras?.episodes
+              .find((episode) => episode.n === n)
+              ?.patterns.map(({ situations }) => situations),
+          ),
         ];
       }),
     )
@@ -65,25 +75,50 @@ export default function LearnedCard({
                 : kind === "scene"
                   ? `自己说清楚：${text}`
                   : text;
+          const readable = !covered || shown.includes(key);
           return (
             <li key={key}>
               <button
                 type="button"
                 disabled={kind === "scene"}
-                onClick={() => (item ? openItem(item) : openText(key))}
+                onClick={() =>
+                  item
+                    ? openItem(item, Boolean(line?.en) && readable)
+                    : openText(key)
+                }
               >
                 <span>
                   <strong>✓ {name}</strong>
-                  {line?.en && <span lang="en">{line.en}</span>}
+                  {line?.en && readable && <span lang="en">{line.en}</span>}
                 </span>
                 {kind !== "scene" && (
                   <ArrowRight size={18} aria-hidden="true" />
                 )}
               </button>
+              {line?.en && !readable && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setShown([...shown, key])}
+                >
+                  想好了，看英文
+                </button>
+              )}
             </li>
           );
         })}
       </ul>
+      <button
+        type="button"
+        className="lq-secondary"
+        aria-pressed={covered}
+        onClick={() => {
+          setCovered(!covered);
+          setShown([]);
+        }}
+      >
+        {covered ? "显示英文" : "遮住英文，试着回忆"}
+      </button>
       <p className="lq-note">
         {learned.more > 0 && `还有 ${learned.more} 项也做到了。`}
         都是不看提示、自己做到的。{learned.ahead}

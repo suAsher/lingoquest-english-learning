@@ -181,6 +181,8 @@ export function talkTyped(
     };
   if (details?.off.length)
     return { outcome: "fix", message: details.off.join("") };
+  if (details?.unclear.length)
+    return { outcome: "self", message: details.unclear.join("") };
   if (typo.length)
     return { outcome: "fix", message: `检查一下拼写：${typo.join("，")}。` };
   // Room 206 is not Room 205, whichever wording was meant.

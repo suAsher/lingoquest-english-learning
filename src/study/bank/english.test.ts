@@ -37,8 +37,10 @@ describe("a script written from memory", () => {
 
 describe("a sentence on a pattern", () => {
   it.each(bank.pattern)("$say → $expect", ({ frame, ref, say, ...item }) => {
-    const check = checkPattern("translate", frame, ref, say);
+    const kind = "kind" in item ? "situation" : "translate";
+    const check = checkPattern(kind, frame, ref, say);
     expect(check.outcome).toBe(item.expect);
+    if ("doubt" in item) expect(Boolean(check.doubt)).toBe(item.doubt);
     if ("says" in item) expect(check.message).toContain(item.says);
   });
 });

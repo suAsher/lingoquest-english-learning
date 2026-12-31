@@ -110,11 +110,13 @@
       </view>
       </view>
       <button wx:if="{{mistakes}}" class="btn" bindtap="redoWrong">只练错题 · {{mistakes}} 题</button>
-      <button class="btn {{mistakes ? 'secondary' : ''}}" bindtap="today">返回今日三项</button>
+      <button wx:if="{{back}}" class="btn {{mistakes ? 'secondary' : ''}}" bindtap="go" data-step="read">重读原文</button>
+      <button wx:else class="btn {{mistakes ? 'secondary' : ''}}" bindtap="today">返回今日三项</button>
       <view class="card rows words">
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="questions"><view class="info">查看理解题</view><text class="go">›</text></view>
         <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="nextPassage"><view class="info">{{next ? '接着读《' + next.titleZh + '》' : '选其他文章'}}</view><text class="go">›</text></view>
         <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="check"><view class="info">{{pendingAloud?'朗读练习，可选':'再朗读一遍'}}</view><text class="go">›</text></view>
-        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="read"><view class="info">再读原文</view><text class="go">›</text></view>
+        <view wx:if="{{!back}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="read"><view class="info">重读原文</view><text class="go">›</text></view>
       </view>
     </block>
   </block>

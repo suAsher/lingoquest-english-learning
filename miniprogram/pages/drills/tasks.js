@@ -50,7 +50,8 @@ function cards(kind, episode, extra, entry, review) {
   return questions;
 }
 
-function feedback(card, text) {
+/** `whole`: the gaps were right before, now the sentence around them is being put right. */
+function feedback(card, text, whole = false) {
   if (!text) return { ok: false, message: "先跟读例句，明天再练一次。" };
   if (card.keywords) {
     if (card.personal) return { message: "这是开放题。说说自己的感受，可以和例句完全不同。" };
@@ -78,9 +79,10 @@ function feedback(card, text) {
   if (card.answer) {
     // Writing the whole sentence shows at least as much as filling the gaps.
     if (card.reference && core.compareToReference(card.reference, text).verdict === "match") return { ok: true, message: "整句都写对了。" };
-    const whole = card.reference && core.checkWhole(card.reference, card.answer, text);
-    if (whole) return { ok: whole.ok, off: whole.off, message: whole.message, cause: core.dictationCause(card.answer, whole.gaps) };
+    const line = card.reference && core.checkWhole(card.reference, card.answer, text);
+    if (line) return { ok: line.ok, off: line.off, message: line.message, cause: core.dictationCause(card.answer, line.gaps) };
     const count = (value) => (value.match(/[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g) || []).length;
+    if (whole) return { incomplete: true, message: `空格已经填对了，这次把整句写完整，一共 ${count(card.reference)} 个词，你写了 ${count(text)} 个。` };
     if (card.reference && count(text) > count(card.answer))
       return { incomplete: true, message: `只写空着的 ${count(card.answer)} 个词就行。想写整句也可以，要和听到的一样完整。这次不算错，改一下再核对。` };
   }

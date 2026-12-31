@@ -80,7 +80,7 @@ test("numbers open their records, and a record opens its question", async (t) =>
   growth.open(event({ view: "listen" }));
   const listen = await visit(urls.at(-1));
   listen.item(event({ index: 0 }));
-  assert.equal(urls.at(-1), "/pages/episode/index?id=career-2&review=blind&index=1&practice=1");
+  assert.equal(urls.at(-1), "/pages/episode/index?id=career-2&review=blind&index=1&practice=1&seen=1");
   const episode = page("episode");
   await episode.onLoad(Object.fromEntries(new URLSearchParams(urls.at(-1).split("?")[1])));
   assert.equal(episode.data.error, "");
@@ -150,6 +150,7 @@ const typed = (value) => ({ detail: { value } });
 async function finishScene(page, own) {
   const starter = page("starter");
   await starter.onLoad({ id: "trip" });
+  starter.play();
   starter.choose(event({ index: starter.data.item.answer }));
   starter.input(typed(own));
   starter.reveal();

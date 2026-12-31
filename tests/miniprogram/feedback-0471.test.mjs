@@ -179,6 +179,7 @@ test("every step of the warm-up starts at its heading, and the chosen level is e
   const starter = state.page("starter/index");
   await starter.onLoad({ id: "trip", level: "b" });
   assert.match(starter.data.level.text, /第 301 个.*一个人的旅行/);
+  starter.play();
   for (const act of [() => starter.choose(event({ index: 0 })), () => (starter.reveal(), starter.finish())]) {
     const before = state.tops;
     act();

@@ -32,6 +32,54 @@ const REGULAR = new Set(
   ),
 );
 const pastOf = (verb: string) => verb + (verb.endsWith("e") ? "d" : "ed");
+/** Verbs left out above because one of their forms is a word of its own. After "should have" it is not. */
+const MORE_DONE = new Map(
+  Object.entries({
+    leave: "left",
+    get: "got",
+    find: "found",
+    feel: "felt",
+    hear: "heard",
+    understand: "understood",
+    spend: "spent",
+    build: "built",
+    win: "won",
+    stand: "stood",
+    hold: "held",
+    study: "studied",
+    try: "tried",
+    stay: "stayed",
+    start: "started",
+    stop: "stopped",
+    move: "moved",
+    save: "saved",
+    use: "used",
+  }),
+);
+/** "taking" → "taken", "leaving" → "left". */
+const DONE_OF_ING = new Map(
+  [
+    ...VERBS.map(([base, , done]) => [base, done]),
+    ...MORE_DONE,
+    ...[...REGULAR].map((base) => [
+      base,
+      base === "bring" ? "brought" : pastOf(base),
+    ]),
+  ].flatMap(([base, done]) =>
+    [
+      `${base}ing`,
+      `${base.replace(/e$/, "")}ing`,
+      `${base}${base.slice(-1)}ing`,
+    ].map((form) => [form, done] as [string, string]),
+  ),
+);
+/** What follows a verb and not a noun: "taking the bus", "leaving home". */
+const ACTS_ON =
+  /^(?:the|a|an|my|your|his|her|its|our|their|it|them|him|me|us|home|earlier|early|sooner)$/;
+const HAVE_DOING = new RegExp(
+  `\\b(?:have|has|had) ${BETWEEN}(\\w+ing) (\\w+)`,
+  "g",
+);
 const WHO_SHE = "(?:he|she|it)";
 /** Only at the start of what is said: "Did he go" and "I suggest he go" are right. */
 const START = "(?:^|\\b(?:because|but|if) )";
@@ -93,12 +141,25 @@ function plainSlip(text: string): Slip | null {
         right: verb[2],
         why: "情态动词加 have 后面用过去分词",
       };
+    const more = MORE_DONE.get(word);
+    if (more && !["and", "or", "of"].includes(next))
+      return {
+        wrong: word,
+        right: more,
+        why: "情态动词加 have 后面用过去分词",
+      };
     if (REGULAR.has(word) && word !== "help")
       return {
         wrong: word,
         right: word === "bring" ? "brought" : pastOf(word),
         why: "情态动词加 have 后面用过去分词",
       };
+  }
+  // "I should have taking the bus" and "I have finishing it".
+  for (const [, word, next] of text.matchAll(HAVE_DOING)) {
+    const done = DONE_OF_ING.get(word);
+    if (done && ACTS_ON.test(next))
+      return { wrong: word, right: done, why: "have 后面用过去分词" };
   }
   const pick = (pattern: string) => new RegExp(pattern).exec(text);
   const dont = pick(`${START}(?:${WHO_SHE}) do not\\b`);

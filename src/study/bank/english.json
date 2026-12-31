@@ -19,7 +19,11 @@
       ["I am agree with you.", "agree"],
       ["She is go home now.", "going"],
       ["This one is more better.", "better"],
-      ["It is more cheaper than that.", "cheaper"]
+      ["It is more cheaper than that.", "cheaper"],
+      ["I should have taking the bus.", "taken"],
+      ["I should have leave home earlier.", "left"],
+      ["I should have get up earlier.", "got"],
+      ["We could have start earlier.", "started"]
     ],
     "right": [
       "I should have taken the bus.",
@@ -36,7 +40,13 @@
       "She's never seen it.",
       "Two more bigger boxes, please.",
       "I have read it.",
-      "It's been a long day."
+      "It's been a long day.",
+      "You should have leave and benefits.",
+      "I have cooking classes today.",
+      "I have been taking the bus.",
+      "I might have work tomorrow.",
+      "I had swimming that day.",
+      "I should have left earlier."
     ]
   },
   "script": {
@@ -50,7 +60,14 @@
       ["It costs $4.50.", "It costs $4.5."],
       ["At 4 p.m. today.", "At 4 pm today."],
       ["I have 3 cats.", "I have three cats."],
-      ["The U.S. Army.", "The US Army."]
+      ["The U.S. Army.", "The US Army."],
+      ["She's finished her report.", "She has finished her report."],
+      ["He'd left before noon.", "He had left before noon."],
+      ["He'd come if he could.", "He would come if he could."],
+      ["I'd listen to it.", "I would listen to it."],
+      ["She's asked a question.", "She is asked a question."],
+      ["Meet at 4:30 p.m.", "Meet at 16:30."],
+      ["Meet at 16:30.", "Meet at 4:30 pm."]
     ],
     "differs": [
       ["It's okay.", "It has okay.", "has"],
@@ -60,7 +77,10 @@
       ["My sister's phone rang.", "My sister is phone rang.", "is"],
       ["It is -12 degrees.", "It is 12 degrees.", "负号"],
       ["See you at 7 a.m.", "See you at 7 p.m.", "上午"],
-      ["It costs $4.50.", "It costs 4.50.", "货币"]
+      ["It costs $4.50.", "It costs 4.50.", "货币"],
+      ["She's finished her report.", "She is finished her report.", "has"],
+      ["He'd left before noon.", "He would left before noon.", "had"],
+      ["Meet at 4:30 a.m.", "Meet at 16:30.", "时间不同"]
     ]
   },
   "pattern": [
@@ -116,6 +136,66 @@
       "say": "The meeting is on Tuesday.",
       "expect": "wrong",
       "says": "Monday"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Is anything"],
+      "ref": "Is anything wrong? You look sad.",
+      "say": "Is anything bothering you today?",
+      "expect": "self",
+      "doubt": false
+    },
+    {
+      "kind": "situation",
+      "frame": ["Is anything"],
+      "ref": "Is anything wrong? You look sad.",
+      "say": "Is anything wrong with your computer?",
+      "expect": "self",
+      "doubt": false,
+      "says": "computer"
+    },
+    {
+      "kind": "situation",
+      "frame": ["I learned a lot from"],
+      "ref": "I learned a lot from my old boss.",
+      "say": "Thank you. I learned a lot from you.",
+      "expect": "self",
+      "doubt": false
+    },
+    {
+      "kind": "situation",
+      "frame": ["I learned a lot from"],
+      "ref": "I learned a lot from my old boss.",
+      "say": "I learned a lot from this book.",
+      "expect": "self",
+      "doubt": true,
+      "says": "book"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Next time, I'll"],
+      "ref": "Next time, I'll bring a smaller bag.",
+      "say": "Next time, I'll pack lighter.",
+      "expect": "self",
+      "doubt": false
+    },
+    {
+      "kind": "situation",
+      "frame": ["Next time, I'll"],
+      "ref": "Next time, I'll bring a smaller bag.",
+      "say": "Next time, I'll bring a heavier bag.",
+      "expect": "self",
+      "doubt": true,
+      "says": "反了"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Next time, I'll"],
+      "ref": "Next time, I'll bring a smaller bag.",
+      "say": "Next time, I'll buy the phone.",
+      "expect": "self",
+      "doubt": true,
+      "says": "另一件事"
     }
   ],
   "talk": [
@@ -149,7 +229,10 @@
     },
     {
       "at": ["hotel", "practice", "booking", "correct"],
-      "slots": { "nights": "two nights", "booking": "reserved" },
+      "slots": {
+        "nights": "two nights",
+        "booking": "reserved"
+      },
       "say": [
         ["I booked two nights, not one.", "self", "晚数说对"],
         ["I booked four nights.", "fix", "晚"]
@@ -157,7 +240,10 @@
     },
     {
       "at": ["shopping", "practice", "fit", "fits"],
-      "slots": { "color": "green", "size": "medium" },
+      "slots": {
+        "color": "green",
+        "size": "medium"
+      },
       "say": [
         ["It fits well. I'll keep this size.", "right"],
         ["It fits well. I'll take it.", "self"]
@@ -165,12 +251,19 @@
     },
     {
       "at": ["shopping", "practice", "policy", "exchange"],
-      "slots": { "color": "green", "size": "medium", "fitted": "yes" },
+      "slots": {
+        "color": "green",
+        "size": "medium",
+        "fitted": "yes"
+      },
       "say": [["Can I return it if it doesn't fit?", "self"]]
     },
     {
       "at": ["shopping", "followup", "stock", "different-color"],
-      "slots": { "color": "red", "size": "medium" },
+      "slots": {
+        "color": "red",
+        "size": "medium"
+      },
       "say": [
         ["I'll take the gray one in medium.", "self"],
         ["I'll take the red one in medium.", "fix"]
@@ -178,7 +271,9 @@
     },
     {
       "at": ["directions", "practice", "repeat", "confirm-turn"],
-      "slots": { "destination": "library" },
+      "slots": {
+        "destination": "library"
+      },
       "say": [
         ["Left at the lights.", "self"],
         ["Right at the traffic lights.", "fix", "left"],
@@ -187,7 +282,9 @@
     },
     {
       "at": ["appointment", "practice", "time", "time-1"],
-      "slots": { "day": "Tuesday" },
+      "slots": {
+        "day": "Tuesday"
+      },
       "say": [
         ["Let's meet at 3 pm.", "right"],
         ["Three works for me.", "self"],
@@ -222,6 +319,59 @@
         ["That's correct. No nuts, please.", "self", "忌口"],
         ["That's correct. With nuts, please.", "fix", "忌口"],
         ["Yes, a table for five outside.", "fix", "人数"]
+      ]
+    },
+    {
+      "at": ["hotel", "followup", "confirm", "confirm"],
+      "slots": {
+        "nights": "four nights",
+        "booking": "reserved",
+        "checked": "yes",
+        "room": "402",
+        "direction": "left",
+        "question": "breakfast"
+      },
+      "say": [
+        [
+          "Room 402 for four nights, breakfast at 6:30 p.m., and check-out at eleven.",
+          "fix",
+          "早餐时间"
+        ],
+        ["Breakfast is at six thirty p.m.", "fix", "说反"],
+        ["Breakfast is at 6:45 a.m.", "fix", "6:45"],
+        ["Breakfast is at six a.m.", "fix", "6:00"],
+        [
+          "Breakfast is at 6:30 a.m. and check-out is at eleven.",
+          "self",
+          "都说对"
+        ],
+        ["Breakfast starts at half past six.", "self", "说对"]
+      ]
+    },
+    {
+      "at": ["restaurant", "practice", "confirm", "confirm"],
+      "slots": {
+        "people": "two",
+        "seating": "outside",
+        "waited": "yes",
+        "meal": "vegetable soup",
+        "diet": "no meat",
+        "drink": "water"
+      },
+      "say": [
+        [
+          "Yes, vegetable soup with no meat and water to drink.",
+          "self",
+          "饮料、忌口都说对"
+        ],
+        [
+          "Yes, vegetable soup with no meat, and water to drink.",
+          "self",
+          "饮料、忌口都说对"
+        ],
+        ["Yes, vegetable soup with no meat and water.", "self", "逗号"],
+        ["I don't eat meat. Vegetable soup with meat, please.", "fix", "前后"],
+        ["Vegetable soup with no meat. Please add meat.", "fix", "前后"]
       ]
     }
   ]

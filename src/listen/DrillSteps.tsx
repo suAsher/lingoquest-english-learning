@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Volume2 } from "lucide-react";
 import { ReportLink } from "../account/report-problem";
-import type { Aid } from "../learning/evidence";
+import type { Aid, Changed } from "../learning/evidence";
 import SpeechDraft from "../conversation/SpeechDraft";
 import KeepAnswer from "../study/KeepAnswer";
 import type { Cause } from "../study/causes";
@@ -153,7 +153,13 @@ function AnswerBox({
 export type OnTry = (
   index: number,
   ok: boolean | null,
-  more?: { self?: boolean; aids?: Aid[]; variant?: number; cause?: Cause },
+  more?: {
+    self?: boolean;
+    aids?: Aid[];
+    variant?: number;
+    cause?: Cause;
+    changed?: Changed;
+  },
 ) => void;
 
 interface ReviewProps {
@@ -274,10 +280,11 @@ export function PatternStep({
     onResult(index, label, ok);
   };
   /** The learner compared it. That is worth keeping, but it is not a checked answer. */
-  const judged = (ok: boolean, label: string) => {
+  const judged = (ok: boolean, label: string, changed?: Changed) => {
     onTry(index, null, {
       ...slot,
       self: ok,
+      ...(changed ? { changed } : {}),
       ...(revising.current
         ? { aids: [peeked.current ? "answer" : "hint"] }
         : {}),
@@ -289,7 +296,8 @@ export function PatternStep({
   };
   /** Back to the same sentence, with the learner's words still in the box. */
   const revise = () => {
-    if (judge !== null) judged(false, judge);
+    // Going back to a sentence is no verdict on it.
+    if (judge !== null) judged(false, judge, fix ? "told" : "edit");
     if (open) peeked.current = true;
     revising.current = true;
     setResult(null);
@@ -730,7 +738,7 @@ export function SpeakStep({
     tally.current.answers -= 1;
     tally.current.keywordHits -= answer!.hit.length;
     tally.current.keywordTotal -= keywords.length;
-    onTry(index, null, { self: false });
+    onTry(index, null, { self: false, changed: "told" });
     setAnswer(null);
   };
   const sampleAudio = retelling ? `r${episode.n}` : `a${episode.n}-${index}`;

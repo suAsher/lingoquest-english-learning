@@ -513,6 +513,7 @@ test("airport directions are corrected and the learner's own sentence becomes th
   const at = (dataset) => ({ currentTarget: { dataset } });
   const page = loadPage("starter");
   await page.onLoad({ id: "trip" });
+  page.toggle();
   page.choose(at({ index: page.data.item.answer }));
   page.input({ detail: { value: "Turn left, then go straight." } });
   page.reveal();
@@ -552,6 +553,7 @@ test("a scene resumes, schedules its original line and carries quiet reading int
   const p = loadPage("starter");
   await p.onLoad();
   assert.equal(p.data.item.id, "work");
+  p.toggle();
   p.choose(at({ index: 0 }));
   p.onUnload();
   const resume = loadPage("starter");
@@ -577,6 +579,7 @@ test("a scene resumes, schedules its original line and carries quiet reading int
   const before = storage.get("lq.guest");
   resume.again();
   assert.deepEqual([resume.data.item.phase, resume.data.visible, resume.data.answer], ["listen", false, ""]);
+  resume.toggle();
   resume.choose(at({ index: 1 }));
   resume.input({ detail: { value: "Another private text." } });
   resume.reveal();

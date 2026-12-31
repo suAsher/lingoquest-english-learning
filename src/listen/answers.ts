@@ -253,6 +253,13 @@ const OPPOSITES = [
   "easy|hard difficult",
   "good great nice|bad terrible awful",
   "better|worse",
+  "bigger larger heavier|smaller lighter",
+  "longer|shorter",
+  "higher|lower",
+  "faster quicker sooner|slower",
+  "easier|harder",
+  "warmer hotter|colder cooler",
+  "stronger|weaker",
   "best|worst",
   "right correct|wrong",
   "left|right",
@@ -563,6 +570,24 @@ function overlap(a: string[], b: string[]): number {
 }
 const NEGATIVE = /^(?:no|not|never|none|nothing|nobody|cannot)$|n't$/;
 
+/** After "the" or "a" these name no thing that could be another one. */
+const NO_THING = list(
+  "matter way same most kind lot help hand idea reason time day week month year morning afternoon evening night moment while favour favor chance rest",
+);
+/** Things that are named without "the" or "a": "watch TV", "buy milk". */
+const BARE_THINGS = list(
+  "tv television dinner lunch breakfast music football basketball money coffee tea milk homework shopping",
+);
+/** The things an answer names that the reference does not. */
+const newThings = (reference: string, answer: string) => {
+  const said = answerTokens(expandedSentence(reference));
+  const bare = answerTokens(expandedSentence(answer)).filter((word) =>
+    BARE_THINGS.has(word),
+  );
+  return [...new Set([...things(answer), ...bare])].filter(
+    (word) => !NO_THING.has(word) && !said.some((item) => oneThing(item, word)),
+  );
+};
 /** "the phone" became "the printer". */
 function otherThing(
   reference: string,
@@ -834,13 +859,29 @@ export function checkPattern(
     const named = about.filter((word) =>
       given.some((item) => oneThing(usual(item), usual(word))),
     );
-    if (about.length >= 2 && !named.length)
+    unsaid = about.filter((word) => !named.includes(word));
+    const other = newThings(reference, answer);
+    // Another thing in place of all the example names is another matter. Without one it can just
+    // as well be the same in other words: "I'll pack lighter" for "a smaller bag".
+    if (about.length >= 2 && !named.length && other.length)
       return {
         outcome: "self",
-        message: `句型用上了，但没提到 ${about.slice(0, 3).join("、")}，像是在说另一件事。再看看题目要你说什么。`,
+        message: `句型用上了，但你说的是 ${other.slice(0, 2).join("、")}，例句说的是 ${about.slice(0, 3).join("、")}，像是在说另一件事。再看看题目要你说什么。`,
         doubt: true,
       };
-    unsaid = about.filter((word) => !named.includes(word));
+    if (other.length)
+      return {
+        outcome: "self",
+        message: named.length
+          ? `句型用上了。你还说到 ${other.slice(0, 2).join("、")}，例句里没有。这是题目里的那件事吗？`
+          : `句型用上了。你说的是 ${other.slice(0, 2).join("、")}${about.length ? `，例句说的是 ${about[0]}` : ""}。这是题目里的那件事吗？`,
+      };
+    if (!named.length && about.length)
+      return {
+        outcome: "self",
+        message:
+          "句型用上了，说法和例句不同。对照题目看看：对谁说、说什么事，都对得上吗？",
+      };
   }
   if (kind === "situation")
     return {

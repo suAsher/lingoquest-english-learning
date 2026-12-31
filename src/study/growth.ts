@@ -11,6 +11,7 @@ import {
   remembered,
   STANDINGS,
   standingOf,
+  undecided,
   type Standing,
 } from "../learning/evidence";
 import { getLearningDays } from "../learning/learning-days";
@@ -95,13 +96,16 @@ const helped = ({ aids = [] }: Try) =>
             : "";
 
 /** One try in a few words. */
-const outcome = ({ ok, self, aids, soon, loose }: Try) =>
-  aids?.includes("answer")
+const outcome = (attempt: Try) => {
+  const { ok, self, aids, soon, loose, changed } = attempt;
+  return aids?.includes("answer")
     ? "看了参考"
     : ok === null
       ? self
         ? "自己判断会了"
-        : "还要练"
+        : changed
+          ? undecided(attempt)
+          : "还要练"
       : ok
         ? aids?.includes("hint")
           ? "按提示改对"
@@ -113,6 +117,7 @@ const outcome = ({ ok, self, aids, soon, loose }: Try) =>
                 ? "空格答对，整句有差异"
                 : "答对"
         : "没答对";
+};
 const monthDay = (at: string) => {
   const day = localDate(new Date(at));
   return `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
@@ -181,7 +186,7 @@ function describe(entry: Evidence & { first: Try }): string {
     helped(first) === "先看了参考"
       ? "先看了参考"
       : first.ok === null
-        ? `${start}自己判断${first.self ? "会了" : "还要练"}`
+        ? `${start}${undecided(first)}`
         : `${start}没答对`;
   switch (standing) {
     case "own":
@@ -347,13 +352,18 @@ export function growthReport(
   const group = (name: GrowthGroup) => {
     const firsts = firstTries(items, name, within);
     const own = items.filter(
-      ({ group, first }) => group === name && first.ok === null,
+      ({ group, first }) =>
+        group === name && first.ok === null && !first.changed,
+    ).length;
+    const changed = items.filter(
+      ({ group, first }) => group === name && first.changed,
     ).length;
     const parts = [
       firsts.total && `第一次独立答对 ${firsts.right}/${firsts.total} 题`,
       firsts.aided &&
         `${firsts.total ? "另有 " : "暂无独立作答，"}${firsts.aided} 题${helpedBy[name]}，答对 ${firsts.aidedRight} 题`,
       own && `自己判断 ${own} 题`,
+      changed && `写完又改过 ${changed} 题`,
     ].filter(Boolean);
     const total = items.filter((item) => item.group === name).length;
     return {

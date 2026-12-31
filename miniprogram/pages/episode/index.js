@@ -58,8 +58,10 @@ Page({
       if (query.review && !review) throw new Error("这道题已从复习清单移除。");
       if (review && ["dictation", "pattern", "speak"].includes(review.kind)) {
         return wx.redirectTo({ url: `/pages/drills/index?id=${this.id}&kind=${review.kind}&index=${review.index}` +
-          (practice ? `&practice=1&variant=${query.variant || 0}` : "") });
+          (practice ? `&practice=1&variant=${query.variant || 0}` : "") + (query.seen === "1" ? "&seen=1" : "") });
       }
+      // The answer had just been read on the page before.
+      this.seen = query.seen === "1";
       this.course = core.courseOf(saved.listen);
       this.evidence = saved.evidence;
       this.heardBefore = Boolean(entry && entry.blind);
@@ -455,7 +457,7 @@ Page({
     const slotOf = (i) => core.evidenceSlot("blind", review ? review.index : i);
     this.note(questions.map((question, i) => ({
       type: "answer", id: this.id, slot: slotOf(i),
-      ok: question.picked === question.answer, again: this.heardBefore, ...(this.early.has(i) ? { aids: ["early"] } : {}),
+      ok: question.picked === question.answer, again: this.heardBefore, ...(this.early.has(i) || this.seen ? { aids: [...(this.early.has(i) ? ["early"] : []), ...(this.seen ? ["text"] : [])] } : {}),
     })));
     questions.forEach((question, i) => {
       const ok = question.picked === question.answer;
@@ -529,6 +531,10 @@ Page({
     const { en, zh } = this.data.lines[line];
     this.save({ type: "aid", aid: "lookup" });
     return lookup.look(this, { id: this.id, line: Number(line), en, zh, glossary: this.glossary }, { token, at });
+  },
+  wordLine() {
+    lookup.sentence(this);
+    this.save({ type: "aid", aid: "reveal" });
   },
   closeWord() {
     lookup.close(this);

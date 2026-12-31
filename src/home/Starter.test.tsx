@@ -32,10 +32,27 @@ function Harness({ open }: { open: (target: ContinueTo) => void }) {
   );
 }
 
+/** The meanings can only be chosen once the line was played or read. */
+const hear = () => fireEvent.play(screen.getByLabelText("播放情景原句"));
+
+it("asks for the line to be heard or read before a meaning is chosen", () => {
+  render(<Harness open={vi.fn()} />);
+  const trip = scenes.find((scene) => scene.id === "trip")!;
+  const option = () =>
+    screen.getByRole<HTMLButtonElement>("button", {
+      name: trip.options[trip.answer],
+    });
+  expect(option().disabled).toBe(true);
+  expect(screen.getByText(/先听一句，再选/)).toBeTruthy();
+  hear();
+  expect(option().disabled).toBe(false);
+});
+
 it("corrects reversed directions and takes the learner's own words to the script", async () => {
   const open = vi.fn();
   render(<Harness open={open} />);
   const trip = scenes.find((scene) => scene.id === "trip")!;
+  hear();
   fireEvent.click(
     screen.getByRole("button", { name: trip.options[trip.answer] }),
   );
@@ -64,6 +81,7 @@ it("corrects reversed directions and takes the learner's own words to the script
 async function finishTrip(own: string) {
   render(<Harness open={vi.fn()} />);
   const trip = scenes.find((scene) => scene.id === "trip")!;
+  hear();
   fireEvent.click(
     screen.getByRole("button", { name: trip.options[trip.answer] }),
   );
@@ -101,10 +119,12 @@ it("does not offer to keep anything once that is switched off", async () => {
 it("can be done again with nothing shown, next to the last answer and without a new record", async () => {
   render(<Harness open={vi.fn()} />);
   const trip = scenes.find((scene) => scene.id === "trip")!;
-  const choose = () =>
+  const choose = () => {
+    hear();
     fireEvent.click(
       screen.getByRole("button", { name: trip.options[trip.answer] }),
     );
+  };
   const say = async (text: string) => {
     fireEvent.change(await screen.findByLabelText("我的回答"), {
       target: { value: text },

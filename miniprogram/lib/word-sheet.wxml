@@ -11,13 +11,14 @@
     <button wx:if="{{selection.word && !selection.loose}}" class="link word-sound" bindtap="playWord"><image src="/assets/sound.svg" aria-label="听发音"/>{{selection.wordZh ? '单词 ' : ''}}{{selection.spoken.word}} {{selection.spoken.ipa}}{{selection.wordZh ? ' · ' + selection.wordZh : ''}}</button>
     <view wx:if="{{!selection.wordZh}}"><text wx:if="{{selection.usual}}" class="muted">这句里：</text>{{selection.definition}}</view>
     <view wx:if="{{selection.usual}}" class="muted">常见意思：{{selection.usual}}</view>
-    <view wx:if="{{selection.common}}" class="note">{{selection.word && !selection.loose ? '这是常见义，请结合本句：' : '本句：'}}{{selection.zh}}</view>
+    <view wx:if="{{selection.common && selection.word && !selection.loose}}" class="note">这是常见义，要结合这句话看。</view>
     <view wx:if="{{selection.name}}" class="note">这是名字，不用收藏。</view>
     <button wx:if="{{selection.word}}" class="btn" bindtap="starWord">{{selection.inPhrase ? (selection.starred ? '取消收藏短语' : '收藏短语 ' + selection.token) : selection.starred ? '取消收藏' : '收藏，明天重听原句'}}</button>
     <view class="word-acts">
       <button class="link" data-index="{{selection.line}}" bindtap="{{play}}">重听原句</button>
       <button wx:if="{{selection.inPhrase && selection.single}}" class="link" data-plain="1" bindtap="starWord">{{selection.wordStarred ? '取消收藏单词 ' : '只收藏单词 '}}{{selection.singleText}}</button>
     </view>
+    <view wx:if="{{selection.zh}}" class="word-line"><text wx:if="{{selection.open}}" class="appear">{{selection.zh}}</text><button wx:else class="link" bindtap="wordLine">看整句翻译</button></view>
     <view class="note" wx:if="{{saveError}}">{{saveError}}</view>
   </view>
 </template>

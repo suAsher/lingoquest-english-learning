@@ -87,6 +87,7 @@ test("finishing a warm-up clears its highlight until the next day's role swap an
   const scene = page("starter");
   await scene.onLoad();
   const id = scene.data.item.id;
+  scene.toggle();
   scene.choose(event({ index: 0 }));
   scene.bookmark();
   await today.refresh();

@@ -248,6 +248,7 @@ test("19: feedback on a sentence goes when the sentence changes", async (t) => {
   const state = setup(t);
   const page = state.page("starter/index");
   await page.onLoad({ id: "trip" });
+  page.toggle();
   page.choose(event({ index: page.data.item.answer }));
   page.input(typed("Turn left, then left."));
   page.input(typed("Straight, then right."));

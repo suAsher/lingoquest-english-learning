@@ -49,12 +49,17 @@ async function look(page, { id, line, en, zh, glossary, text }, { token, at }) {
       wordZh: phrase && spoken && !loose && phrase.term.toLowerCase() !== spoken.word.toLowerCase() ? spoken.zh : "",
       // The sense of this line first, the usual one after it.
       usual: phrase && word && !loose && phrase.term.toLowerCase() === word.word.toLowerCase() && phrase.zh !== word.zh ? word.zh : "",
-      // Without a note for this line the card shows the usual meaning, so the sentence goes with it.
-      common: !phrase, zh, ...stars(page.vocab, word, target && target.as, loose, single) } });
+      // The sentence in Chinese can hold the answer to a question, so it waits for a tap.
+      common: !phrase, zh, open: false, ...stars(page.vocab, word, target && target.as, loose, single) } });
   } catch (error) {
     if (page.selection === selection && !page.unloaded)
       page.setData({ selection: { ...selection, definition: phrase ? phrase.zh : "词表加载失败，请联网后重试。" } });
   }
+}
+
+/** The whole sentence in Chinese, once it is asked for. */
+function sentence(page) {
+  if (page.data.selection) page.setData({ "selection.open": true });
 }
 
 function close(page) {
@@ -89,4 +94,4 @@ function star(page, event) {
   return progress.retry(page.store);
 }
 
-module.exports = { wordsIn, look, close, say, star };
+module.exports = { wordsIn, look, sentence, close, say, star };

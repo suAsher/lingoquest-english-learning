@@ -140,11 +140,12 @@ const LAUNCH =
   "(?:launch(?: (?:it|the (?:app|product|website|site)))?|go live|release (?:it|the (?:app|product))|deliver(?: it)?|finish(?: it)?|do(?: it)?|make(?: it)?|have it ready|get it ready|be ready|start|manage)";
 const LAUNCHING =
   "(?:launching(?: it)?|going live|releasing it|delivering it|moving it to|a launch)";
-const AT = "(?:on |by |for |to )?";
+const AT =
+  "(?:on |by |for |to |as (?:early|soon) as |from |starting (?:on |from )?|no (?:earlier|sooner) than )?";
 const INSTEAD =
-  "(?:instead(?: of (?:d13|d20))?|rather than (?:d13|d20)|at the earliest|if (?:that|it) (?:works|is (?:ok|okay|all right))(?: (?:for|with) you)?)";
+  "(?:instead(?: of (?:d13|d20))?|rather than (?:d13|d20)|(?:but )?not (?:on |by )?(?:d13|d20)|at the earliest|if (?:that|it) (?:works|is (?:ok|okay|all right))(?: (?:for|with) you)?)";
 const OFFER = whole(
-  `(?:(?:${SORRY}|so|but|however) )?(?:${[
+  `(?:(?:${SORRY}|so|but|however) )?(?:${REFUSE} (?:but|so|however) )?(?:${[
     `(?:we|i) (?:can|could|would be able to|are able to|am able to|will be able to) ${LAUNCH} ${AT}d17`,
     `(?:how|what) about (?:${LAUNCHING} )?${AT}d17`,
     `(?:could|can|shall|may) we ${LAUNCH} ${AT}d17`,
@@ -227,11 +228,16 @@ function checkDate(
       `${other.day === NEGOTIATION.offer ? "月份不对" : "日期不对"}。你能做到的是 6 月 17 日，你写的是 ${other.month} 月 ${other.day} 日。`,
     );
   const dates = [...new Set(text.match(/\bd\d{1,2}\b/g) ?? [])];
-  const fill = whole(HELLO);
+  // The refusal and its reason may stand beside the offer.
+  const fill = whole(`${HELLO}|${SORRY}|(?:(?:${SORRY}) )?${REFUSE}`);
   const not17 =
     /\b(?:can not|could not|will not|not able to|are not going to|do not want to)\b(?:(?!\b(?:but|so|we could|we can)\b)[^.])*\bd17\b/.exec(
       text,
     )?.[0];
+  if (/\b(?:not|than|of) (?:on |by )?d17\b/.test(text) && dates.includes("d13"))
+    return conflict(
+      "日期说反了：这句选的是 6 月 13 日，排除了 6 月 17 日。你能做到的是 6 月 17 日。",
+    );
   if (not17 && !/\b(?:until|till|before|earlier than)\b/.test(not17))
     return conflict(
       "意思反了：这句说的是 6 月 17 日不能上线。你要提议的是 6 月 17 日上线。",
@@ -246,7 +252,9 @@ function checkDate(
     );
   if (
     lines.some((line) => OFFER.test(line)) &&
-    lines.every((line) => OFFER.test(line) || fill.test(line))
+    lines.every(
+      (line) => OFFER.test(line) || fill.test(line) || REASON_LINE.test(line),
+    )
   )
     return { verdict: "pass", message: "日期和做法都说清楚了。" };
   if (!dates.length && /\b17\b/.test(text))

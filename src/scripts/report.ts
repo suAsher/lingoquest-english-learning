@@ -60,6 +60,12 @@ const HAD_ONLY = new RegExp(`^${HAD}`);
 /** A finished action after "'s" and "'d", where both readings can stand: "it's finished". */
 const FINISHED =
   /^(?:(?:not|never|already|just|always|only|really|also) )*(?:gone|done|become|come|run|left|lost|made|taken|given|found|broken|stopped|changed|put|cut|set|hit|let|\w{3,}ed|\w{2,}en)\b/;
+/** The same as a plain verb, so "he'd come" and "he'd let" can be "would" too. */
+const BASE_TOO =
+  /^(?:(?:not|never|already|just|always|only|really|also) )*(?:become|come|run|put|cut|set|hit|let|need|\w*eed|happen|open|listen|\w+(?:pp|t|rd|st|ght|th|sh)en)\b/;
+/** "She's finished her report": with a thing after it, it was done and "is" makes no sense. */
+const WITH_THING =
+  /^(?:(?:not|never|already|just|always|only|really|also) )*(?!(?:interested|used|married|engaged|supposed|allowed|asked|told|given|called|named|paid|offered|taught|shown|sent)\b)\w+ (?:my|your|his|her|its|our|their|the|a|an|this|that|these|those|all|both|every|it|them|me|him|us)\b/;
 const PRONOUN = /^(?:it|that|there|this|what|where|who|when|how|here|he|she)$/;
 function readings(who: string, end: string, after: string): string[] {
   // "Lin's desk" is neither. "Everyone's here" and "the team's arrived" are.
@@ -70,11 +76,11 @@ function readings(who: string, end: string, after: string): string[] {
   }
   const [first, second, only] =
     end === "'s" ? ["is", "has", HAS_ONLY] : ["would", "had", HAD_ONLY];
-  return only.test(after)
-    ? [second]
-    : FINISHED.test(after)
-      ? [first, second]
-      : [first];
+  if (only.test(after)) return [second];
+  if (!FINISHED.test(after)) return [first];
+  // "He'd left" is never "he would left".
+  const sure = end === "'d" ? !BASE_TOO.test(after) : WITH_THING.test(after);
+  return sure ? [second] : [first, second];
 }
 function tokensOf(text: string): Token[] {
   const source = text
@@ -150,8 +156,23 @@ const spelled = (figure: Token, other: Token) =>
   other.kind === "word" &&
   figure.key === String(figure.value) &&
   COUNTS[figure.value ?? -1] === other.key;
+/** "16:30" is "4:30 p.m.". Below thirteen a time without a half can be either. */
+const minutesOf = ({ kind, key }: Token) => {
+  const [, hour, minute, half] =
+    (kind === "time" && /^(\d+):(\d+)(am|pm)?$/.exec(key)) || [];
+  if (!hour) return null;
+  const h = Number(hour);
+  return half
+    ? ((h % 12) + (half === "pm" ? 12 : 0)) * 60 + Number(minute)
+    : h > 12 || h === 0
+      ? h * 60 + Number(minute)
+      : null;
+};
+const sameTime = (a: Token, b: Token) =>
+  minutesOf(a) !== null && minutesOf(a) === minutesOf(b);
 const same = (a: Token, b: Token) =>
   spelled(a, b) ||
+  sameTime(a, b) ||
   spelled(b, a) ||
   (a.kind === b.kind &&
     (a.key === b.key ||
@@ -276,11 +297,14 @@ export function scriptReport(expected: string, actual: string): ScriptReport {
       figures.push(figureLine(wanted, written));
       lines.push(figures[figures.length - 1]);
     }
+    /** What a short form stands for, where only one reading is possible. */
+    const meant = ({ show, also }: Token) =>
+      also?.length === 1 ? `${also[0]}（写作 ${show}）` : show;
     for (const [left, right] of part) {
       const from = left && !isFigure(left) ? left : null;
       const to = right && !isFigure(right) ? right : null;
-      if (from && to) lines.push(`${to.show} → ${from.show}`);
-      else if (from) lines.push(`漏了 ${from.show}`);
+      if (from && to) lines.push(`${to.show} → ${meant(from)}`);
+      else if (from) lines.push(`漏了 ${meant(from)}`);
       else if (to) lines.push(`多了 ${to.show}`);
     }
     i = end;

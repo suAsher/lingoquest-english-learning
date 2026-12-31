@@ -128,6 +128,8 @@ export interface ListenReview {
   plain?: true;
   /** Which situation of a pattern to practise. Set when opened from the growth page, never saved. */
   variant?: number;
+  /** Its English stood on the page it was opened from. Never saved. */
+  seen?: true;
 }
 
 /** A second meaning of the same word waiting in the same episode. */

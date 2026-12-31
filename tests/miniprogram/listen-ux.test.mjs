@@ -290,6 +290,7 @@ test("a vocabulary bookmark cannot replace a real blind-listening draft in the l
   wx.setStorageSync(draftKey("", "trip-1"), [-1, 0]);
   const scene = page("starter");
   await scene.onLoad({ id: "work" });
+  scene.toggle();
   scene.choose(event({ index: 0 }));
   scene.bookmark();
   scene.onUnload();
@@ -358,6 +359,7 @@ test("an old role-swap summary does not claim today's check-in, even after anoth
   assert.ok(scene.data.summaryNote.includes(previous));
   assert.doesNotMatch(scene.data.summaryNote, /今天已打卡/);
   scene.change(event({ id: "trip" }));
+  scene.play();
   scene.choose(event({ index: 1 }));
   scene.reveal();
   scene.finish();

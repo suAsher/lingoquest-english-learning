@@ -27,6 +27,12 @@ function plainly(text: string): string {
       .replace(/\bfree (?:of|from)\b/gi, "without")
       .replace(/\b(?:i'm |i am )?allergic to\b/gi, "i can not eat")
       .replace(/\b(?:instead of|rather than)\b/gi, ", otherthan")
+      // "with no meat and water to drink", "no nuts and a coffee": what follows "and" is a thing
+      // of its own, so the "no" ends before it.
+      .replace(
+        /\b(no|without) ([a-z]+(?: [a-z]+)?) and (?=(?:[a-z]+ ){1,3}(?:to drink|to go|as (?:a|my) (?:drink|main|side))\b|(?:a|an|some|one|two|my|the|plenty|lots)\b)/gi,
+        "$1 $2, ",
+      )
       // "not after lunch but before lunch": the first is ruled out, the second is meant.
       .replace(
         new RegExp(
@@ -39,7 +45,7 @@ function plainly(text: string): string {
 }
 
 const BREAK = new RegExp(
-  `[,;:!?—–]|\\.(?!\\d)| - |\\bbut\\b|\\b(?:because|if|whether|when|though|although|which|who)\\b|\\b(?:and|so)\\b(?= ${SUBJECT}\\b)`,
+  `[,;!?—–]|[.:](?!\\d)| - |\\bbut\\b|\\b(?:because|if|whether|when|though|although|which|who)\\b|\\b(?:and|so)\\b(?= ${SUBJECT}\\b)`,
   "i",
 );
 /** The parts of a sentence in which one "not" can reach. */
@@ -64,6 +70,8 @@ interface Word {
   yes: boolean;
   /** Ruled out by a part that only says what it is not. */
   sure?: true;
+  /** After "no meat and": it can also be meant as wanted. */
+  maybe?: true;
 }
 function read(text: string): Word[] {
   const found: Word[] = [];
@@ -80,6 +88,11 @@ function read(text: string): Word[] {
         found.push(
           ...found.slice(from).map(({ word }) => ({ word, yes: false })),
         );
+      // "no nuts and dairy" rules out both, "no meat and water" probably does not. Nobody can tell.
+      const and =
+        words[at] === "no" || words[at] === "without"
+          ? words.indexOf("and", Math.max(at, 0))
+          : -1;
       const sure =
         RATHER.test(joined) || (RULED_OUT.test(joined) && from < found.length);
       words.forEach((word, i) => {
@@ -88,6 +101,7 @@ function read(text: string): Word[] {
             word,
             yes: at < 0 || i < at,
             ...(sure ? { sure: true as const } : {}),
+            ...(and > at && i > and ? { maybe: true as const } : {}),
           });
       });
     }
@@ -129,6 +143,14 @@ export function stanceOf(text: string, phrase: string): Stance {
       else no = true;
     }
   return yes && no ? "both" : yes ? "yes" : no ? "no" : null;
+}
+/** Ruled out only by a "no" in front of something else: "no meat and water". */
+export function unclear(text: string, phrase: string): boolean {
+  const wanted = wordsOf(phrase).filter((word) => !NOT.test(word));
+  const said = read(text).filter(({ word }) =>
+    wanted.some((item) => alike(word, item)),
+  );
+  return said.length > 0 && said.every(({ maybe }) => maybe);
 }
 const alike = (a: string, b: string) =>
   a === b || a === `${b}s` || b === `${a}s`;

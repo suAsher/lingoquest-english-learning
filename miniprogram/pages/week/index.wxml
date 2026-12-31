@@ -10,8 +10,9 @@
       <view class="h2">{{report.learned.title}}</view>
       <view wx:for="{{report.learned.rows}}" wx:key="key" class="gained" hover-class="down" hover-start-time="20" hover-stay-time="70" data-key="{{item.key}}" bindtap="gained" aria-role="button">
         <image class="seal small" src="/assets/mark-{{item.seal}}.svg" aria-hidden="true"/>
-        <view class="info"><view>{{item.head ? item.head + '：' : ''}}{{item.text}}</view><view wx:if="{{item.en}}" class="line-en">{{item.en}}</view></view>
+        <view class="info"><view>{{item.head ? item.head + '：' : ''}}{{item.text}}</view><view wx:if="{{item.en && (!covered || open[item.key])}}" class="line-en">{{item.en}}</view><view wx:elif="{{item.en}}" class="link hidden-en" data-key="{{item.key}}" catchtap="uncover" aria-role="button">想好了，看英文</view></view>
       </view>
+      <button class="small-btn" bindtap="cover" aria-pressed="{{covered}}">{{covered ? '显示英文' : '遮住英文，试着回忆'}}</button>
       <view class="note">{{report.learned.more ? '还有 ' + report.learned.more + ' 项也做到了。' : ''}}都是不看提示、自己做到的。</view>
       <view wx:if="{{report.learned.ahead}}">{{report.learned.ahead}}</view>
     </view>
@@ -31,9 +32,10 @@
         </view>
         <view wx:if="{{report.corrected.length}}" class="para">
           <view class="h2">重练后答对了 {{report.corrected.length}} 题</view>
+          <button wx:if="{{!report.learned.rows.length}}" class="small-btn" bindtap="cover" aria-pressed="{{covered}}">{{covered ? '显示英文' : '遮住英文，试着回忆'}}</button>
           <view wx:for="{{report.corrected}}" wx:key="key" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="item" aria-role="button">
             <image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>
-            <view class="info"><view>{{item.line ? item.line.zh : item.label}}</view><view wx:if="{{item.line && item.line.en}}" class="line-en">{{item.line.en}}</view><view class="muted">{{item.title}}{{item.line ? ' ' + item.label : ''}}</view></view><text class="go">›</text>
+            <view class="info"><view>{{item.line ? item.line.zh : item.label}}</view><view wx:if="{{item.line && item.line.en && (!covered || open[item.key])}}" class="line-en">{{item.line.en}}</view><view wx:elif="{{item.line && item.line.en}}" class="link hidden-en" data-key="{{item.key}}" catchtap="uncover" aria-role="button">想好了，看英文</view><view class="muted">{{item.title}}{{item.line ? ' ' + item.label : ''}}</view></view><text class="go">›</text>
           </view>
         </view>
         <view wx:if="{{report.words.length}}" class="para">

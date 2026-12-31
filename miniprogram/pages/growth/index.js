@@ -3,12 +3,15 @@ const content = require("../../lib/content");
 const core = require("../../lib/core");
 const { openItem, nextStep, dailyWords } = require("../../lib/growth-links");
 const lines = require("../../lib/growth-lines");
+const situations = require("./situations");
 const kept = require("../../lib/kept");
 const fox = require("../../lib/fox");
 const haptic = require("../../lib/haptic");
 
 /** The mark for where a question stands. What only the learner judged has none. */
-const SEAL = { own: "own", aided: "help", kept: "redo", redone: "redo", hinted: "redo", copied: "redo", open: "miss" };
+const SEAL = { own: "own", aided: "help", kept: "redo", redone: "redo", hinted: "redo", copied: "help", open: "miss" };
+/** Put right is what counts as put right in the headline and in its list, and nothing else. */
+const sealOf = ({ standing, corrected, first }) => (corrected || (first.again && first.ok) ? "redo" : SEAL[standing] || "");
 const TITLES = { listen: "听力", read: "阅读", write: "听写、句型和开口", corrected: "已订正的题", kept: "我保留的回答" };
 const PAGE = 30;
 const dayOf = ({ at }) => core.localDate(new Date(at));
@@ -18,22 +21,29 @@ const dayOf = ({ at }) => core.localDate(new Date(at));
  * later, still open. One scale for all three. An answer that was never tried alone is waiting
  * to be tried, not a zero.
  */
-function tickets({ items, from }) {
+function tickets({ items, from, groups }) {
   const list = [["listen", "听力"], ["read", "阅读"], ["write", "句型和听写"]].map(([id, name]) => {
     // Corrected questions are the very ones counted under "已订正的题", whoever judged the first try.
     const tries = items.filter(({ group, correctedIn, first: { at, ok, again, aids = [] } }) =>
       group === id && (correctedIn || (at && ok !== null && !again && !aids.includes("answer") && (!from || dayOf({ at }) >= from))));
     const count = { own: 0, help: 0, redo: 0, miss: 0 };
     let judged = 0;
-    for (const { standing } of tries) {
-      if (standing === "judged" || standing === "self") judged += 1;
-      else count[SEAL[standing] || "miss"] += 1;
+    let copied = 0;
+    for (const item of tries) {
+      const { standing, correctedIn } = item;
+      if (correctedIn) count.redo += 1;
+      else if (standing === "judged" || standing === "self") judged += 1;
+      else {
+        // Written with the answer in sight: neither put right nor still open.
+        if (standing === "copied") copied += 1;
+        count[sealOf(item) || "miss"] += 1;
+      }
     }
     const { own, help, redo, miss } = count;
     return {
       id, name, count, total: tries.length,
-      result: !tries.length ? "还没有练" : own ? `${own} 题自己答对` : tries.some(({ first }) => !(first.aids || []).length) ? "还没有自己答对的" : "待独立验证",
-      detail: [help && `借助提示答对 ${help} 题`, redo && `订正 ${redo} 题`, judged && `自己判断会了 ${judged} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
+      result: !tries.length ? (groups[id].total ? `再练了 ${groups[id].total} 题` : "还没有练") : own ? `${own} 题自己答对` : tries.some(({ first }) => !(first.aids || []).length) ? "还没有自己答对的" : "待独立验证",
+      detail: [help > copied && `借助提示答对 ${help - copied} 题`, copied && `看过答案后写对 ${copied} 题`, redo && `订正 ${redo} 题`, judged && `自己判断会了 ${judged} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
       tip: tries.length && tries.every(({ first }) => (first.aids || []).length) ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
     };
   });
@@ -50,7 +60,7 @@ const short = (day) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} �
 const turns = (items) => items.flatMap(({ key, title, label, review, first, last, kept, standing, correctedIn }) => {
   const looked = (first.aids || []).includes("answer");
   if (!last || first.again || !(correctedIn || (looked && kept))) return [];
-  const then = `${short(dayOf(first))}，${looked ? "要看参考" : first.ok === null ? "自己判断还要练" : "第一次没答对"}`;
+  const then = `${short(dayOf(first))}，${looked ? "要看参考" : first.ok === null ? core.undecided(first) : "第一次没答对"}`;
   const right = kept || (last.ok ? last : null);
   if (!right) return [];
   const still = kept && last.ok && !last.soon && !last.aids && dayOf(last) > dayOf(kept);
@@ -141,7 +151,7 @@ Page({
   async name() {
     const items = this.data.view ? this.rows.slice(0, this.data.shown) : this.data.turns.map(({ key, review }) => ({ key, review }));
     const { request } = this;
-    const found = await lines(items.filter(({ key }) => !this.lines[key]));
+    const found = await lines(items.filter(({ key }) => !this.lines[key]), situations("all"));
     if (this.request !== request) return;
     this.lines = { ...this.lines, ...found };
     this.setData(this.data.view ? { items: this.page() } : { turns: this.data.turns.map((item) => ({ ...item, line: this.lines[item.key] || null })) });
@@ -166,7 +176,7 @@ Page({
   },
   page() {
     const today = progress.today();
-    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, line: this.lines[item.key] || null, when: item.day === today ? "今天" : short(item.day), seal: item.first.again && item.first.ok ? "redo" : SEAL[item.standing] || "" } : item));
+    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, line: this.lines[item.key] || null, when: item.day === today ? "今天" : short(item.day), seal: sealOf(item) } : item));
   },
   keptNote() {
     try {
@@ -232,7 +242,8 @@ Page({
     wx.navigateTo({ url: `/pages/growth/index?range=${this.data.range}` + (stage ? `&stage=${stage}` : `&view=${view}`) });
   },
   item(event) {
-    openItem(this.rows[event.currentTarget.dataset.index], this.record);
+    const item = this.rows[event.currentTarget.dataset.index];
+    openItem(item, this.record, Boolean(this.lines[item.key] && this.lines[item.key].en));
   },
   nextStep() {
     nextStep(this.data.next, this.record);
