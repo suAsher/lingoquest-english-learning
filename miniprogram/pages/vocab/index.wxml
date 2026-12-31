@@ -91,14 +91,15 @@
       <button class="link pause" bindtap="closeBook">‹ {{fromMe ? '返回我的' : '返回词汇'}}</button>
       <view class="large">生词本</view>
       <view wx:if="{{!bookCount}}">还没有收藏的词。在单词卡上点星星，就会收在这里，第二天复习。</view>
-      <view wx:else class="muted">{{bookCount}} 个词，收藏后次日复习。情景和听力里收藏的词可在“我的待练”中重听原句。</view>
-      <view wx:if="{{bookCount}}" class="card rows top"><view class="line" wx:for="{{bookRows}}" wx:key="key">
-        <view class="info saved" hover-class="{{item.loose ? '' : 'down'}}" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="{{item.loose ? '' : 'playMiss'}}" aria-role="{{item.loose ? 'text' : 'button'}}">
-          <view class="en name">{{item.word}}<image wx:if="{{!item.loose && !item.base}}" class="ear" src="/assets/sound.svg" aria-label="听发音"/></view>
+      <view wx:else class="muted">{{bookCount}} 个词。点一个词，可以听原句、马上复习、用它造句。</view>
+      <view wx:if="{{bookCount}}" class="card rows top"><view class="line" id="b{{index}}" wx:for="{{bookRows}}" wx:key="key">
+        <view class="info saved" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" data-key="{{item.key}}" bindtap="openSaved" aria-role="button">
+          <view class="en name">{{item.word}}</view>
           <view>{{item.zh}}{{item.common ? '（常见义，请对照原句）' : ''}}</view>
-          <view wx:if="{{item.base}}" class="muted">单词 {{item.base}}<image class="ear" src="/assets/sound.svg" aria-label="听发音"/></view>
+          <view wx:if="{{item.base}}" class="muted">单词 {{item.base}}</view>
           <view wx:if="{{item.reminder}}" class="muted">{{item.reminder}}</view>
         </view>
+        <button wx:if="{{!item.loose}}" class="round" data-rank="{{item.rank}}" bindtap="playMiss" aria-label="听 {{item.base || item.word}} 的发音"><image src="/assets/sound.svg" aria-hidden="true"/></button>
         <button class="link pause" data-rank="{{item.rank}}" data-key="{{item.key}}" bindtap="toggleBook" aria-label="从生词本移除 {{item.word}}">移除</button>
       </view></view>
     </block>
@@ -200,7 +201,7 @@
           <view class="section">今天的每一组</view>
           <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view></view><text class="count">{{item.correct}}/{{item.answered}}</text></view></view>
         </block>
-        <view wx:if="{{summary.elsewhere}}" class="footer">今天还在单词快闯或 3 分钟练习里答了 {{summary.elsewhere}} 次，也算在今日累计里。</view>
+        <view wx:if="{{summary.sources}}" class="footer">今日累计的来源：{{summary.sources}}。{{summary.unknown ? '没有记下来源的，可能来自网页、另一台设备或更新前的作答。' : ''}}</view>
         <block wx:if="{{summary.dayMissed.length}}">
           <view class="section">今天答错过的词，{{summary.dayMissed.length}} 个</view>
           <view class="card rows"><view wx:for="{{summary.dayMissed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.state}}</view></view></view>

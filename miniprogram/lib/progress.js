@@ -95,10 +95,11 @@ function apply(progress, ops) {
       if (op.t === "intro") next.vocab = core.introduce(state, op.rank, op.day);
       else if (op.t === "known") next.vocab = core.markKnown(state, op.rank, op.day);
       else if (op.t === "answer") next.vocab = core.answer(state, op.rank, op.correct, op.day);
+      else if (op.t === "saved") next.vocab = core.reviewSaved(state, op.key, op.ok, op.day);
       else if (op.t === "start") next.vocab = core.startFrom(state, op.rank);
       else if (op.t === "placement") next.vocab = core.recordPlacement(state, op.result);
       else if (op.t === "book") {
-        if (op.value) next.vocab = core.saveToBook(state, op.rank, op.as, op.day);
+        if (op.value) next.vocab = core.saveToBook(state, op.rank, op.as, op.day, op.at);
         // Removals queued by an earlier version name no meaning and clear the whole word.
         else if ("as" in op) Object.assign(next, core.removeSaved({ vocab: state, listen: next.listen }, op.rank, op.as));
         else {
@@ -227,6 +228,7 @@ function fingerprint(progress, ops) {
     else if (op.t === "book") changed["book." + op.rank] = "as" in op && progress.vocab
       ? core.savedMeanings(progress.vocab, op.rank)
       : progress.vocab && progress.vocab.book.includes(op.rank);
+    else if (op.t === "saved") changed["saved." + op.key] = progress.vocab && progress.vocab.bookFrom && progress.vocab.bookFrom[op.key];
     else if (op.t === "evidence") changed["evidence." + op.event.id] = progress.evidence && progress.evidence.items[op.event.id];
     else if (op.t === "challenge") changed.challenge = progress.challenge;
     else if (op.t === "route") changed.route = progress.route;

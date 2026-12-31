@@ -45,8 +45,9 @@ const PARTICIPLE =
 const BETWEEN = /^(?:not|never|already|just|always|only|really|also)$/;
 
 /** After a noun and "'s": what shows "has", and what shows "is" rather than "of". */
-const HAS = /^(?:been|got|gone|had|left|started|finished|arrived|become)$/;
-const IS =
+export const NOUN_HAS =
+  /^(?:been|got|gone|had|left|started|finished|arrived|become)$/;
+export const NOUN_IS =
   /^(?:a|an|not|so|too|very|ready|fine|good|great|ok|okay|happy|sad|kind|busy|late|early|full|free|open|closed|here|there|in|on|at|for|from|inside|outside|(?!(?:meet|morn|even|build|wedd|paint|noth|someth|anyth|everyth)ing$)\w{3,}ing)$/;
 
 export interface ShortForm {
@@ -70,13 +71,13 @@ export function shortForm(word: string, rest: string[]): ShortForm | null {
     // "Everyone's been" and "the team's happy", but never "Lin's desk".
     const [first = ""] = rest;
     if (end !== "s") return null;
-    if (HAS.test(first))
+    if (NOUN_HAS.test(first))
       return {
         term,
         zh: `= ${who} has，这里的 's 是 has，和 ${first} 一起表示“到现在已经……”`,
         base: who,
       };
-    return IS.test(first)
+    return NOUN_IS.test(first)
       ? {
           term,
           zh: `= ${who} is，这里的 's 是 is，表示“${/ing$/.test(first) ? "正在……" : "是；处于……"}”`,

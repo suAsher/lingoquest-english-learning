@@ -6,6 +6,16 @@
       <view wx:for="{{choices}}" wx:key="id" class="range {{item.id === choice ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-choice="{{item.id}}" bindtap="choose" aria-role="tab" aria-selected="{{item.id === choice}}">{{item.label}}</view>
     </view>
     <!-- 一封短信：先说这一周，再说做到了什么，最后说接下来 -->
+    <view wx:if="{{report.days && report.learned.rows.length}}" class="ticket gains">
+      <view class="h2">{{report.learned.title}}</view>
+      <view wx:for="{{report.learned.rows}}" wx:key="key" class="gained" hover-class="down" hover-start-time="20" hover-stay-time="70" data-key="{{item.key}}" bindtap="gained" aria-role="button">
+        <image class="seal small" src="/assets/mark-{{item.seal}}.svg" aria-hidden="true"/>
+        <view class="info"><view>{{item.head ? item.head + '：' : ''}}{{item.text}}</view><view wx:if="{{item.en}}" class="line-en">{{item.en}}</view></view>
+      </view>
+      <view class="note">{{report.learned.more ? '还有 ' + report.learned.more + ' 项也做到了。' : ''}}都是不看提示、自己做到的。</view>
+      <view wx:if="{{report.learned.ahead}}">{{report.learned.ahead}}</view>
+    </view>
+    <view wx:elif="{{report.days && choice === 'this'}}" class="notice">这周还没有不看提示就做到的题。自己答对一题，就会写在这里。</view>
     <view class="card letter">
       <view class="muted">{{report.dates}}{{choice === 'this' ? ' · 截至今天' : ''}}</view>
       <view class="h1">{{report.headline}}</view>
@@ -23,7 +33,7 @@
           <view class="h2">重练后答对了 {{report.corrected.length}} 题</view>
           <view wx:for="{{report.corrected}}" wx:key="key" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="item" aria-role="button">
             <image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>
-            <view class="info"><view>{{item.label}}</view><view class="muted">{{item.title}}</view></view><text class="go">›</text>
+            <view class="info"><view>{{item.line ? item.line.zh : item.label}}</view><view wx:if="{{item.line && item.line.en}}" class="line-en">{{item.line.en}}</view><view class="muted">{{item.title}}{{item.line ? ' ' + item.label : ''}}</view></view><text class="go">›</text>
           </view>
         </view>
         <view wx:if="{{report.words.length}}" class="para">

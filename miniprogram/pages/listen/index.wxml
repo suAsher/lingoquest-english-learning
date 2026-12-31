@@ -45,8 +45,8 @@
     <view class="section">{{item.title}}</view>
     <view class="card rows">
       <view wx:for="{{item.list}}" wx:for-item="text" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{text.id}}" bindtap="read" aria-role="button">
-        <view class="info"><view class="name">{{text.title}}</view><view class="muted">{{text.en}} · {{text.words}} 词</view></view>
-        <text class="{{text.status && text.status !== '已读' ? 'tag' : 'go'}}">{{text.status || '›'}}</text>
+        <view class="info"><view class="name">{{text.title}}</view><view class="muted">{{text.en}} · {{text.words}} 词</view><view wx:if="{{text.done}}">{{text.done}}</view><view wx:if="{{text.aloud}}" class="note">{{text.aloud}}</view></view>
+        <text class="{{text.todo ? 'tag' : 'go'}}">{{text.todo || '›'}}</text>
       </view>
     </view>
   </block>

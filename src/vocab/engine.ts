@@ -483,8 +483,16 @@ function withMeanings(
   rank: number,
   meanings: (SavedAs | null)[],
 ): VocabState {
-  const { bookAs, bookMore, ...rest } = state;
+  const { bookAs, bookMore, bookFrom, ...rest } = state;
   const [first, ...more] = meanings;
+  // Where it was met goes with the entry.
+  const from = Object.fromEntries(
+    Object.entries(bookFrom ?? {}).filter(
+      ([key]) =>
+        Number(key.split("|")[0]) !== rank ||
+        meanings.some((item) => savedKey(rank, item) === key),
+    ),
+  );
   const as = {
     ...without(bookAs, rank),
     ...(first ? { [rank]: { term: first.term, zh: first.zh } } : {}),
@@ -503,6 +511,7 @@ function withMeanings(
         : [...state.book, rank],
     ...(Object.keys(as).length ? { bookAs: as } : {}),
     ...(Object.keys(others).length ? { bookMore: others } : {}),
+    ...(Object.keys(from).length ? { bookFrom: from } : {}),
   };
 }
 
@@ -512,6 +521,8 @@ export function saveToBook(
   rank: number,
   as?: SavedAs | null,
   today?: string,
+  /** The sentence it was met in. */
+  at?: string,
 ): VocabState {
   const meanings = savedMeanings(state, rank);
   if (
@@ -521,10 +532,69 @@ export function saveToBook(
     (!meanings.length && state.book.length >= MAX_BOOK)
   )
     return state;
-  const next = withMeanings(state, rank, [...meanings, as ?? null]);
+  const saved = withMeanings(state, rank, [...meanings, as ?? null]);
+  const next = at
+    ? {
+        ...saved,
+        bookFrom: {
+          ...saved.bookFrom,
+          // The plain word is asked with the other words. A phrase waits with its sentence.
+          [savedKey(rank, as)]: {
+            at,
+            ...(today && as ? { due: addDays(today, 1) } : {}),
+          },
+        },
+      }
+    : saved;
   return today && !as
     ? { ...next, bookDue: { ...next.bookDue, [rank]: addDays(today, 1) } }
     : next;
+}
+
+/** One saved entry: the word, or the word with the phrase it was saved for. */
+export const savedKey = (rank: number, as?: { term: string } | null) =>
+  as ? `${rank}|${as.term}` : String(rank);
+
+export interface SavedReview {
+  key: string;
+  rank: number;
+  term: string;
+  zh: string;
+  at: string;
+  due: string;
+}
+/** Phrases from texts that come back with their sentence, the earliest first. */
+export function savedReviews(state: VocabState | undefined): SavedReview[] {
+  return Object.entries(state?.bookFrom ?? {})
+    .flatMap(([key, { at, due }]) => {
+      const rank = Number(key.split("|")[0]);
+      const as = savedMeanings(state, rank).find(
+        (item) => item && savedKey(rank, item) === key,
+      );
+      return due && as
+        ? [{ key, rank, term: as.term, zh: as.zh, at, due }]
+        : [];
+    })
+    .sort((a, b) => a.due.localeCompare(b.due));
+}
+
+/** Known again on or after its day, a phrase is done. Before that, or when missed, it stays. */
+export function reviewSaved(
+  state: VocabState,
+  key: string,
+  ok: boolean,
+  today: string,
+): VocabState {
+  const from = state.bookFrom?.[key];
+  if (!from || (ok && (!from.due || from.due > today))) return state;
+  const { due: _due, ...rest } = from;
+  return {
+    ...state,
+    bookFrom: {
+      ...state.bookFrom,
+      [key]: ok ? rest : { ...rest, due: addDays(today, 1) },
+    },
+  };
 }
 
 /** Removes one meaning and leaves the others. */

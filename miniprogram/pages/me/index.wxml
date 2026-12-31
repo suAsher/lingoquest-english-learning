@@ -1,3 +1,6 @@
+<template name="waits"><view class="option line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-group="{{group}}" data-index="{{index}}" bindtap="openDue" aria-role="button">
+  <view class="info"><view>{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text>
+</view></template>
 <view class="page tabbed">
   <view class="large">我的</view>
   <view class="error" wx:if="{{error && !webForm}}">{{error}}</view>
@@ -24,14 +27,21 @@
 
   <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button">你的反馈有新回复，点这里看 →</view>
 
-  <block wx:if="{{due.length}}">
+  <!-- 今天要做的在前面；明天的、收藏的和可选的各归各，不加在一起 -->
+  <block wx:if="{{today && (today.items.length || groups.length)}}">
     <view class="section">我的待练</view>
     <view class="card rows">
-      <view wx:for="{{due}}" wx:key="key" wx:if="{{allDue || index < 2}}" class="option line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-kind="{{item.kind}}" data-id="{{item.id}}" data-index="{{item.index}}" bindtap="openDue" aria-role="button">
-        <view class="info"><view>{{item.name}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text>
-      </view>
-      <button wx:if="{{due.length > 2}}" class="link" bindtap="toggleDue">{{allDue ? '收起' : '查看全部 ' + due.length + ' 条'}}</button>
+      <view class="line"><view class="info name">{{today.name}}</view><text class="go">{{today.items.length ? today.items.length + ' 条' : '没有'}}</text></view>
+      <block wx:for="{{today.items}}" wx:key="key" wx:if="{{allDue || index < 2}}"><template is="waits" data="{{item, index, group: 'today'}}"/></block>
+      <button wx:if="{{today.items.length > 2}}" class="link" bindtap="toggleDue">{{allDue ? '收起' : '查看今天全部 ' + today.items.length + ' 条'}}</button>
     </view>
+    <view wx:if="{{groups.length}}" class="card rows">
+      <block wx:for="{{groups}}" wx:for-item="part" wx:key="id">
+        <button class="line" data-id="{{part.id}}" bindtap="toggleGroup" aria-expanded="{{openGroup === part.id}}"><view class="info">{{part.name}}</view><text class="go">{{part.items.length}} {{part.id === 'optional' ? '篇' : '条'}} · {{openGroup === part.id ? '收起' : '展开'}}</text></button>
+        <block wx:if="{{openGroup === part.id}}"><block wx:for="{{part.items}}" wx:key="key"><template is="waits" data="{{item, index, group: part.id}}"/></block></block>
+      </block>
+    </view>
+    <view class="footer">安排到以后的会自己出现，今天不用管。朗读可选，不做也算读完。</view>
   </block>
 
   <view class="card rows">

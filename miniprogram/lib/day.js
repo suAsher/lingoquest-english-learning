@@ -9,6 +9,18 @@ function markDone(owner, day) {
   }
 }
 
+/** "Enough for today", wherever it was said. The day then ends the same way. */
+const RESTED = "lq.rested";
+const isRested = (day) => wx.getStorageSync(RESTED) === day;
+function rest(day) {
+  try {
+    if (day) wx.setStorageSync(RESTED, day);
+    else wx.removeStorageSync(RESTED);
+  } catch (error) {
+    // The page says goodnight all the same.
+  }
+}
+
 /** Words answered wrong at their first try today, and whether they were put right since. */
 const missKey = (owner) => "lq.vocab.missed." + (owner || "guest");
 function missedToday(owner, day) {
@@ -24,6 +36,22 @@ function noteMiss(owner, day, rank, ok) {
     wx.setStorageSync(missKey(owner), { day, list: known ? list.map((item) => (item === known ? { rank, ok, ...(known.was || known.ok || ok ? { was: true } : {}) } : item)) : [...list, { rank, ok: false }].slice(-300) });
   } catch (error) {
     // The review plan already knows the word. Only this list is shorter.
+  }
+}
+
+/** How many words were asked where today. The record itself only knows how many in all. */
+const sourceKey = (owner) => "lq.vocab.sources." + (owner || "guest");
+function wordSources(owner, day) {
+  const saved = wx.getStorageSync(sourceKey(owner));
+  const count = (value) => (Number.isInteger(value) && value > 0 ? value : 0);
+  return saved && saved.day === day ? { cards: count(saved.cards), rush: count(saved.rush), short: count(saved.short) } : { cards: 0, rush: 0, short: 0 };
+}
+function noteSource(owner, day, source) {
+  const counts = wordSources(owner, day);
+  try {
+    wx.setStorageSync(sourceKey(owner), { day, ...counts, [source]: counts[source] + 1 });
+  } catch (error) {
+    // Only the line that says where they came from would be short.
   }
 }
 
@@ -46,4 +74,4 @@ const isCorrecting = (owner, day) => {
   const group = readGroup(owner, day);
   return Boolean(group && group.queue.slice(group.index).some(({ retry }) => retry));
 };
-module.exports = { isDone, markDone, missedToday, noteMiss, readGroup, keepGroup, isCorrecting };
+module.exports = { isRested, rest, isDone, markDone, missedToday, noteMiss, noteSource, wordSources, readGroup, keepGroup, isCorrecting };

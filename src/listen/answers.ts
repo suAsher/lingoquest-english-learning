@@ -460,6 +460,7 @@ const SYNONYMS = [
   "luggage baggage",
   "holiday vacation",
   "autumn fall",
+  "grey gray",
   "rubbish trash garbage",
   "sofa couch",
   "colour color",
@@ -516,6 +517,7 @@ const oneThing = (a: string, b: string) => {
   const base = (word: string) => plain(word).replace(/(?:ings?|ed|es|s)$/, "");
   return (
     base(a) === base(b) ||
+    usual(base(a)) === usual(base(b)) ||
     SAME_THING.some((set) =>
       [a, b].every((word) =>
         [...set].some((item) => base(item) === base(word)),
@@ -726,15 +728,35 @@ export function checkPattern(
 
   const used = checkFrame(frame, reference, answer);
   // Every published reference uses its frame; skip the hint if one ever does not.
+  const frameWords = answerTokens(expandedSentence(frame.join(" ")));
   if (
     used.missed.length &&
     !checkFrame(frame, reference, reference).missed.length
-  )
-    return {
-      outcome: "wrong",
-      message: `还没用上句型，按顺序用上这些词：${used.missed.join("、")}。`,
-    };
-  const frameWords = answerTokens(expandedSentence(frame.join(" ")));
+  ) {
+    // The same thing said another way is no mistake. Only the pattern is still to be practised.
+    const about = contentOf(expected).filter(
+      (word) => !frameWords.includes(word) && !MILD.has(word),
+    );
+    const covered =
+      about.length > 0 &&
+      about.every((word) =>
+        given.some((item) => oneThing(usual(item), usual(word))),
+      ) &&
+      given.length > about.length + 1 &&
+      !changedNegation(reference, answer) &&
+      !contradiction(reference, answer) &&
+      !grammarSlip(answer);
+    return covered
+      ? {
+          outcome: "self",
+          message: `内容说到了，只是没用上要练的句型：${frame.join(" … ")}。可以用它再说一次，也可以自己判断意思对不对。`,
+          doubt: true,
+        }
+      : {
+          outcome: "wrong",
+          message: `还没用上句型，按顺序用上这些词：${used.missed.join("、")}。`,
+        };
+  }
   const last = given[given.length - 1];
   const added = given.length - frameWords.length;
   if (

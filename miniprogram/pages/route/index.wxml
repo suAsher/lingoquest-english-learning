@@ -96,6 +96,7 @@
       <block wx:else>
         <view class="h1">你是这样说的</view>
         <view class="card en own mine">{{result.answer}}</view>
+        <view wx:if="{{result.slip}}" class="notice">{{result.slip}}</view>
         <view class="section">一种说法</view>
         <view class="card en">{{step.sample}}</view>
         <view class="section">自己对照一下</view>

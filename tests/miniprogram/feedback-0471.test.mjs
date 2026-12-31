@@ -152,7 +152,8 @@ test("still to practise: once more at once, or tomorrow where it says", async (t
   short.input(typed("I'm a little cold."));
   short.submit();
   short.finish(event());
-  assert.deepEqual([short.data.step, short.data.later], [3, ""]);
+  // Written with the reference just seen: right, and still to be shown tomorrow.
+  assert.deepEqual([short.data.step, short.data.wrote, short.data.later], [3, true, "明天"]);
 });
 
 test("a natural order of one's own is kept, next to the recorded one", (t) => {

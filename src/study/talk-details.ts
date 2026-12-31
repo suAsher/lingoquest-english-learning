@@ -105,9 +105,38 @@ const inFigures = (text: string) =>
       ? `room ${digits.join("")}`
       : whole;
   });
+/** Which half of the day is meant, where that is said at all. */
+const halfOf = (text: string) =>
+  /^ ?(?:a ?m\b|in the morning)/.test(text)
+    ? "上午"
+    : /^ ?(?:p ?m\b|in the (?:afternoon|evening)|at night|tonight)/.test(text)
+      ? "晚上"
+      : null;
 /** "Breakfast starts at eight a.m." and "check-out is at eleven" */
-const hour = (text: string, what: string) =>
-  new RegExp(`\\b${what}\\b(?: \\w+){0,3}? at (\\w+)`).exec(text)?.[1];
+function hour(text: string, what: string) {
+  const found = new RegExp(
+    `\\b${what}\\b(?: \\w+){0,3}? (?:at|from|before|by) (\\d+|[a-z]+?)(?=\\b| ?[ap] ?m\\b)`,
+  ).exec(text);
+  if (!found) return null;
+  const said = figure(found[1]);
+  return /^\d+$/.test(said)
+    ? { said, half: halfOf(text.slice(found.index + found[0].length)) }
+    : null;
+}
+/** The time that was offered, said back with the other half of the day. */
+function otherHalf(slot: string, text: string): string | null {
+  const wanted = /^(\w+)(?: \w+)?(?= [ap] ?m\b)/.exec(plainWords(slot));
+  if (!wanted) return null;
+  const half = halfOf(plainWords(slot).slice(wanted[0].length));
+  for (const at of text.matchAll(
+    /\b([a-z]+|\d{1,2})(?= ?[ap] ?m\b| in the | at night| tonight)/g,
+  )) {
+    if (figure(at[1]) !== figure(wanted[1])) continue;
+    const said = halfOf(text.slice(at.index + at[0].length));
+    if (said && half && said !== half) return said;
+  }
+  return null;
+}
 
 export interface Details {
   /** What is stated differently, ready to show. */
@@ -209,8 +238,21 @@ export function checkDetails(
     const wanted = hour(heard, what);
     const written = hour(text, what);
     if (!wanted || !written) continue;
-    if (figure(wanted) === figure(written)) right.push(label);
-    else differs(label, wanted, written);
+    // Breakfast and leaving the room are in the morning, also where nobody says so.
+    const half = wanted.half ?? "上午";
+    const show = (time: { said: string }, part: string | null) =>
+      `${part ?? ""} ${time.said} 点`.trim();
+    if (wanted.said !== written.said)
+      differs(label, show(wanted, half), show(written, written.half));
+    else if (written.half && written.half !== half)
+      off.push(
+        `${label}的上午和晚上说反了：是 ${show(wanted, half)}，你写的是 ${show(written, written.half)}。`,
+      );
+    else right.push(label);
   }
+  const slot = slots.time ?? slots.deadline;
+  const half = slot && otherHalf(slot, text);
+  if (half)
+    off.push(`时间的上午和下午说反了：约的是 ${slot}，你写的是${half}。`);
   return { off, right };
 }

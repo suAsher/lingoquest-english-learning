@@ -14,6 +14,7 @@ import {
   savedWord,
   unusedSenses,
 } from "./senses";
+import { readerPassages } from "../reader/content";
 import { loadStory } from "./stories";
 
 const stories = await Promise.all(
@@ -178,7 +179,10 @@ describe("meanings in a dialogue line", () => {
     expect(tap("Right, who's taking", "Right").meaning?.zh).not.toContain("右");
   });
   it("has no use that the published dialogues never say", () => {
-    expect(unusedSenses(lines)).toEqual([]);
+    const texts = readerPassages.flatMap(({ id, sentences }) =>
+      sentences.map(({ en }) => ({ id, en })),
+    );
+    expect(unusedSenses([...lines, ...texts])).toEqual([]);
   });
 });
 

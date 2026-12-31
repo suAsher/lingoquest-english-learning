@@ -40,7 +40,7 @@ test("a first visit, a reload, a script and tomorrow's role reversal", async ({
   await page.goto("/");
   await page.reload();
   await expect(
-    page.getByRole("button", { name: /nervous.*现在练/ }),
+    page.getByRole("button", { name: /现在练.*nervous/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: /换个角色再说一次/ }).click();
   await expect(page.getByText(/今天你是老同事/)).toBeVisible();
@@ -61,7 +61,7 @@ test("quiet reading completes comprehension without a microphone", async ({
   await page.getByLabel("七点四十五分").check();
   await page.getByLabel("带一把伞").check();
   await page.getByRole("button", { name: "核对答案" }).click();
-  await page.getByRole("button", { name: "安静精读，稍后补朗读" }).click();
+  await page.getByRole("button", { name: "完成精读，不朗读" }).click();
   await expect(page.getByLabel("精读小结")).toContainText("答对 2/2");
   await page.screenshot({
     path: info.outputPath("quiet.png"),
@@ -71,7 +71,7 @@ test("quiet reading completes comprehension without a microphone", async ({
     .getByRole("navigation", { name: "主导航" })
     .getByRole("button", { name: /^今天/ })
     .click();
-  await expect(page.getByText("精读已完成 · 待补朗读")).toBeVisible();
+  await expect(page.getByText("精读已完成 · 朗读可选")).toBeVisible();
   await expect(page.getByText(/今天 1\/3/)).toBeVisible();
 });
 

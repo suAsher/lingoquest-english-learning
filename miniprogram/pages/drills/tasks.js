@@ -63,6 +63,8 @@ function feedback(card, text) {
     // The sample is one possible answer. Only the same sentence turned round is pointed out.
     const against = !retelling && core.contradiction(card.reference, text);
     if (against) return { hit, message: against.message, fix: true };
+    const slip = core.grammarSlip(text);
+    if (slip) return { hit, message: core.slipText(slip), fix: true };
     return { hit, message: used + (retelling ? retelling.message : "对照参考，看看是否答到了重点。也可以用近义词。") };
   }
   if (card.check) {

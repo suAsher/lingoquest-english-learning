@@ -50,6 +50,8 @@ page {
 .note { font-size: 13px; line-height: 19px; color: var(--muted); margin-top: 8px; }
 .print { font-family: -apple-system, "SF Pro Display", "PingFang SC", "Roboto", sans-serif; font-weight: 800; letter-spacing: -.02em; }
 .en { font-size: 19px; line-height: 30px; overflow-wrap: anywhere; }
+/* 列表里的英文句子，跟在中文下面 */
+.line-en { font-size: 17px; line-height: 25px; overflow-wrap: anywhere; }
 .zh { font-size: 15px; line-height: 22px; color: var(--muted); }
 .center { text-align: center; }
 .under { margin-bottom: 14px; }
@@ -169,6 +171,11 @@ textarea.input { width: 100%; box-sizing: border-box; height: 124px; }
 .shade { position: fixed; z-index: 1001; left: 0; right: 0; top: 0; bottom: 0; background: rgba(46, 15, 36, .32); animation: fade .3s ease-out; }
 .sheet { position: fixed; z-index: 1002; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom) / 3); max-height: 84vh; overflow-y: auto; box-sizing: border-box; background: var(--paper); border-radius: var(--r-sheet); padding: 24px 18px 20px; animation: rise .4s var(--spring); }
 .sheet::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--fill-down); }
+/* 点单词后的卡片（lib/word-sheet.wxml） */
+.word-sound { display: flex; align-items: center; gap: 8px; }
+.word-sound image { flex: none; width: 24px; height: 24px; }
+.word-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 10px 0 4px; }
+.word-acts .link { margin: 0; }
 
 @keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes drop { from { transform: translate(-50%, -48px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }

@@ -1,0 +1,5 @@
+.ticket { margin-bottom: 16px; }
+.ticket + .notice { margin-top: 0; }
+.word { font-size: 34px; line-height: 42px; overflow-wrap: anywhere; margin: 6px 0; }
+.met { margin: 8px 0 6px; }
+.hit { color: var(--table); font-weight: 700; }

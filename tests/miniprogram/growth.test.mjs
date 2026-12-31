@@ -311,7 +311,7 @@ test("two situations are compared, and the week lists what it counts", async (t)
   const growth = await visit();
   assert.match(growth.data.challengeNote, /独立做到 1 个新情境/);
   growth.week();
-  assert.equal(urls.at(-1), "/pages/week/index");
+  assert.equal(urls.at(-1), "/pages/week/index?choice=this");
   const week = page("week");
   await week.onShow();
   await week.choose(event({ choice: "this" }));

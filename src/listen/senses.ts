@@ -190,8 +190,31 @@ const special: Use[] = [
   { say: "work for me", on: "work", zh: "合适；方便" },
 ];
 
+/** In the texts the words above are found too. These are the lines where they mean something else. */
+const inTexts: Use[] = [
+  {
+    say: "new part",
+    on: "part",
+    zh: "（城市的）一片地方；部分",
+    in: "asking-the-way",
+  },
+  {
+    say: "going to sleep",
+    zh: "去睡觉；入睡",
+    term: "go to sleep",
+    in: "school-five-more-minutes",
+  },
+  {
+    say: "got it late",
+    on: "got",
+    zh: "拿到；收到",
+    base: "get",
+    in: "school-saying-no",
+  },
+];
+
 /** The rest was collected by reading every line of all series against the word list. */
-const uses: Use[] = [...special, ...(lineUses as Use[])];
+const uses: Use[] = [...special, ...inTexts, ...(lineUses as Use[])];
 
 const wordsOf = (text: string) =>
   tokenize(text).map((token) => normalizeWord(token.text));
@@ -499,6 +522,8 @@ export function applyPhraseMerges<
       needed ? latest.vocab : removeFromBook(latest.vocab, merge.from),
       merge.to,
       { term: merge.term, zh: merge.zh },
+      undefined,
+      `${id}:${merge.line}`,
     );
     return { ...latest, vocab, listen };
   }, record);

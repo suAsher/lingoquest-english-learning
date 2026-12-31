@@ -26,6 +26,16 @@ const ASKING = new Set(
     " ",
   ),
 );
+/**
+ * What the dialogue goes on with: these have to be said. The other words a reference shares are
+ * only its way of putting it, so "It fits well, I'll take it" need not say "size".
+ */
+const FACTS = new Set(
+  "drink size service day time place color nights people seating meal destination mode method item deadline channel".split(
+    " ",
+  ),
+);
+const TURNS = new Set(["left", "right", "straight"]);
 /** On the day itself "tonight" is "today". */
 const usual = (word: string) => (word === "tonight" ? "today" : synonym(word));
 /** Said to be polite. Adding or leaving them out changes nothing. */
@@ -108,6 +118,14 @@ export function talkTyped(
   // The facts of this answer are the words every wording of it shares.
   const [first, ...rest] = accepted.map(facts);
   const other = new Set(others.flatMap(facts));
+  const facing = context?.updates ?? context?.slots ?? {};
+  const must = new Set(
+    Object.entries(facing)
+      .filter(([name]) => FACTS.has(name))
+      .flatMap(([, value]) => facts(value))
+      // Two times were offered: "at three" is clear. The wrong half is noticed elsewhere.
+      .filter((word) => word !== "am" && word !== "pm"),
+  );
   const settled = new Set(
     Object.values(context?.updates ?? context?.slots ?? {}).flatMap(facts),
   );
@@ -141,13 +159,26 @@ export function talkTyped(
     const near = given.find((other) => almost(other, word));
     return near ? [`${near} → ${written(word)}`] : [];
   });
-  if (missing.length && instead.length)
+  const unsaid = context
+    ? missing.filter((word) => must.has(word) || TURNS.has(word))
+    : missing;
+  // What was settled earlier: the room, the nights, the day.
+  const details = context && checkDetails(context, accepted, text);
+  // A word another answer happens to use says little. The whole of that answer does.
+  const chosen =
+    unsaid.length > 0 ||
+    others.some((line) => {
+      const said = facts(line);
+      return (
+        said.length > 0 &&
+        said.every((word) => given.some((item) => same(word, item)))
+      );
+    });
+  if (missing.length && instead.length && chosen)
     return {
       outcome: "fix",
       message: `你说的是 ${instead.join("、")}，想说的应该是 ${missing.map(written).join("、")}。`,
     };
-  // What was settled earlier: the room, the nights, the day.
-  const details = context && checkDetails(context, accepted, text);
   if (details?.off.length)
     return { outcome: "fix", message: details.off.join("") };
   if (typo.length)
@@ -164,10 +195,10 @@ export function talkTyped(
       outcome: "fix",
       message: `数字不对。想说的是 ${right.join("、")}，你写的是 ${off.join("、")}。`,
     };
-  if (missing.length)
+  if (unsaid.length)
     return {
       outcome: "fix",
-      message: `还没说到 ${missing.map(written).join("、")}，对方可能不明白。`,
+      message: `还没说到 ${unsaid.map(written).join("、")}，对方可能不明白。`,
     };
   // Something is turned round against every known wording: that is changed first.
   const against = accepted.map((line) => contradiction(line, text));
@@ -190,6 +221,7 @@ export function talkTyped(
   const bare = given.filter((word) => !COURTESY.has(word));
   if (
     bare.length &&
+    !missing.length &&
     !instead.length &&
     accepted.some((line) => {
       let from = 0;
@@ -209,6 +241,8 @@ export function talkTyped(
     outcome: "self",
     message: details?.right.length
       ? `${details.right.join("、")}${details.right.length > 1 ? "都" : ""}说对了，说法和参考不同。对照一下，对方能听懂吗？`
-      : "和参考说法不同。对照一下，对方能听懂你的意思吗？",
+      : missing.length
+        ? `和参考说法不同，参考还说到 ${missing.map(written).slice(0, 3).join("、")}。对照一下，你的意思也到了吗？`
+        : "和参考说法不同。对照一下，对方能听懂你的意思吗？",
   };
 }

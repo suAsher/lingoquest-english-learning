@@ -1,4 +1,4 @@
-const { listenCard, pinsOf, readGoal, goalKey, reviewUrl } = require("../../lib/listen-action");
+const { listenCard, pinsOf, readGoal, goalKey, reviewUrl, savedUrl } = require("../../lib/listen-action");
 const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
@@ -11,7 +11,7 @@ const { practiceUrl } = require("../../lib/listen-action");
 const { speakers } = require("../../lib/cast");
 const { stand } = require("../../lib/bar");
 const haptic = require("../../lib/haptic");
-const { isDone, markDone, isCorrecting } = require("../../lib/day");
+const { isDone, markDone, isCorrecting, isRested, rest } = require("../../lib/day");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
 function talkPairs(owner) {
@@ -115,9 +115,10 @@ function underTickets(data, focus, did, over) {
       action: !reading.id ? "选文章" : reading.started ? "继续读" : reading.done ? "再读一篇" : "开始读", done: reading.done && (reading.aloud ? "今天已朗读" : "今天已精读") },
   ].filter(({ id, done }) => done || !focus || id !== focus.target);
   const due = data.reviews.slice(0, data.dueCount);
-  const total = due.length + data.mistakes.length;
+  const total = due.length + data.phrases.length + data.mistakes.length;
   if (total) {
-    const { source, label } = due[0] || { source: "阅读错题", label: `《${data.mistakes[0].title}》` };
+    const [phrase] = data.phrases;
+    const { source, label } = due[0] || (phrase && { source: "收藏词", label: phrase.term }) || { source: "阅读错题", label: `《${data.mistakes[0].title}》` };
     tasks.push({ id: "due", name: `今天到期 ${total} 条`, detail: `${source.split(" · ")[0]} · ${label}`, action: "复习" });
   }
   return [...tasks.filter(({ done }) => !done), ...tasks.filter(({ done }) => done)];
@@ -133,7 +134,6 @@ function dayResult({ words, episodes, texts, corrected }) {
     corrected && { text: `订正 ${corrected} 道题`, open: true },
   ].filter(Boolean).map((item) => (item.text ? item : { text: item }));
 }
-const RESTED = "lq.rested";
 
 const untouched = (record) => !Object.keys(record.vocab?.cards || {}).length &&
   !record.vocab?.placements?.length && !record.listen && !record.starter && !record.reader;
@@ -237,6 +237,7 @@ Page({
         ...dashboard,
         focus,
         mistakes: dashboard.readingTasks.mistakes,
+        phrases: dashboard.phrases.filter(({ due }) => due <= day),
         highlight: !focus && starter.phase !== "summary" && (starter.phase !== "listen" || !dashboard.finished && !dashboard.warmup),
         dueCount: reviews.filter((r) => r.due <= day).length,
         vocabAction: correcting ? "继续重练" : !count ? "看小结" : studying ? "继续背词" : "开始背词",
@@ -262,7 +263,7 @@ Page({
       };
       const did = core.doneToday(record, day);
       // All three done: the day is complete, and nothing is pushed until more is asked for.
-      const rested = wx.getStorageSync(RESTED) === day;
+      const rested = isRested(day);
       if (this.moreDay !== day || rested) this.moreDay = "";
       if (dashboard.finished === 3) markDone(store.id, day);
       const over = isDone(store.id, day);
@@ -270,10 +271,12 @@ Page({
       this.setData({
         ...view,
         loading: false,
-        over, complete, rested: complete && rested, result: complete ? dayResult(did) : [],
+        // Said with something still open, "enough" counts all the same.
+        over, complete, rested, result: complete || rested ? dayResult(did) : [],
+        tomorrow: rested ? core.tomorrowNote(record, day) : "",
         date: `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日 ${WEEKDAYS[(new Date(day + "T12:00:00").getDay() + 6) % 7]}`,
-        front: !complete && (focus || view.highlight) ? frontTicket(focus, starter, listen, dashboard.warmup, over) : null,
-        cast: !complete && focus && focus.target === "listen" && !this.photosFailed ? speakers(listen.storyId, listen.n).slice(0, 3) : [],
+        front: !complete && !rested && (focus || view.highlight) ? frontTicket(focus, starter, listen, dashboard.warmup, over) : null,
+        cast: !complete && !rested && focus && focus.target === "listen" && !this.photosFailed ? speakers(listen.storyId, listen.n).slice(0, 3) : [],
         under: underTickets(view, complete ? null : focus, did, over),
         passes: weekPasses(view.week),
       });
@@ -286,13 +289,10 @@ Page({
   },
   /** Enough for today. Everything stays reachable, only the pushing stops. */
   enough() {
-    try {
-      wx.setStorageSync(RESTED, progress.today());
-    } catch (error) {
-      // The page says goodnight all the same.
-    }
+    const day = progress.today();
+    rest(day);
     haptic.done();
-    this.setData({ rested: true });
+    this.setData({ rested: true, tomorrow: core.tomorrowNote(this.record, day) });
     wx.pageScrollTo({ scrollTop: 0, duration: 200 });
   },
   corrected() {
@@ -305,8 +305,8 @@ Page({
     return this.refresh();
   },
   goOn() {
-    wx.removeStorageSync(RESTED);
-    this.moreDay = progress.today();
+    rest();
+    if (this.data.over) this.moreDay = progress.today();
     return this.refresh();
   },
   async oneTap() {
@@ -356,8 +356,9 @@ Page({
   openTask(event) {
     const { id } = event.currentTarget.dataset;
     if (id !== "due") return this[id]();
-    const { reviews, dueCount, mistakes } = this.data;
+    const { reviews, dueCount, mistakes, phrases } = this.data;
     if (dueCount) return wx.navigateTo({ url: reviewUrl(reviews[0]) });
+    if (phrases.length) return wx.navigateTo({ url: savedUrl(phrases[0]) });
     wx.navigateTo({ url: "/pages/reader/index?id=" + mistakes[0].id + "&retry=1" });
   },
   placement() {

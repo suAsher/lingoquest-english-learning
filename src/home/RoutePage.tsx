@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { ReportLink } from "../account/report-problem";
 import type { Progress } from "../learning/types";
 import { CHALLENGE_HINT_NOTICE } from "../study/challenge";
+import { grammarSlip, slipText } from "../study/grammar";
 import KeepAnswer from "../study/KeepAnswer";
 import type { PartCheck } from "../study/negotiate-check";
 import {
@@ -255,6 +256,7 @@ function StepPage({
       ? Boolean(progress.listen?.episodes[id]?.done)
       : progress.reader?.passages[id]?.step === "summary";
   const answer = result?.texts.join(" ") ?? "";
+  const slip = answer ? grammarSlip(answer) : null;
   const passed =
     result?.checks?.filter(({ verdict }) => verdict === "pass").length ?? 0;
   const latest = progress.route?.items[step.id]?.self;
@@ -424,6 +426,7 @@ function StepPage({
               <strong lang="en" className="challenge-own">
                 {answer}
               </strong>
+              {slip && <p role="status">{slipText(slip)}</p>}
               <small>自己对照一下</small>
               <ul className="route-points">
                 {step.points.map((point) => (

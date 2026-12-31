@@ -28,10 +28,12 @@ import {
 } from "./senses";
 import {
   applyEvidence,
+  comesBack,
   drillResult,
   drillText,
   evidenceSlot,
   newAids,
+  type Aid,
   type EvidenceEvent,
 } from "../learning/evidence";
 import { dictationCause, spellingHint } from "./spelling";
@@ -787,29 +789,34 @@ function EpisodeView({
       ),
     }));
   };
+  /** Whether the answer just given still has to be managed alone. */
+  const again = useRef(false);
   /** References read on this visit, before their sentence was judged. */
   const read = useRef(new Set<string>());
-  const peek = (index: number, variant?: number) => {
+  const peek = (index: number, aid: Aid, variant?: number) => {
     const slot = evidenceSlot("pattern", index, variant);
     read.current.add(slot);
-    note([{ type: "aid", id, slot, aid: "answer" }]);
+    note([{ type: "aid", id, slot, aid }]);
   };
   const tried =
     (kind: "dictation" | "pattern" | "speak"): OnTry =>
     (index, ok, { variant, cause, ...more } = {}) => {
       const slot = evidenceSlot(kind, index, variant);
-      note([
-        {
-          type: "answer",
-          id,
-          slot,
-          ok,
-          again: Boolean(review || entry?.[kind]),
-          // Read and judged on one visit. What was read on an earlier one still counts as help.
-          ...(read.current.delete(slot) ? { own: true } : {}),
-          ...more,
-        },
-      ]);
+      const event: EvidenceEvent = {
+        type: "answer",
+        id,
+        slot,
+        ok,
+        again: Boolean(review || entry?.[kind]),
+        // Read and judged on one visit. What was read on an earlier one still counts as help.
+        ...(read.current.delete(slot) ? { own: true } : {}),
+        ...more,
+      };
+      note([event]);
+      // What was not managed alone comes back tomorrow, whichever way the answer was reached.
+      again.current = comesBack(
+        applyEvidence(progress.evidence, event).items[id]?.[slot],
+      );
       if (!cause) return;
       const now = new Date().toISOString();
       const key = `${id}:${evidenceSlot(kind, index, variant)}`;
@@ -820,7 +827,8 @@ function EpisodeView({
     };
   const result =
     (kind: ListenReview["kind"]) =>
-    (index: number, label: string, ok: boolean) => {
+    (index: number, label: string, right: boolean) => {
+      const ok = right && !(kind !== "blind" && again.current);
       if (
         !ok ||
         entry?.reviews?.some(
@@ -1060,7 +1068,13 @@ function EpisodeView({
                 return removeSaved(latest, index, meaning);
               return {
                 ...latest,
-                vocab: saveToBook(before, index, meaning),
+                vocab: saveToBook(
+                  before,
+                  index,
+                  meaning,
+                  undefined,
+                  `${id}:${line}`,
+                ),
                 listen: applyListenEvent(latest.listen, {
                   type: "review",
                   kind: "word",

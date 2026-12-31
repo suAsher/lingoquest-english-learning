@@ -318,14 +318,14 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
     );
   await tap("button", "核对答案");
   await has("submitted", true);
-  await tap("button", "安静精读，稍后补朗读");
+  await tap("button", "完成精读，不朗读");
   await has("step", "summary");
   await noError();
   await tap("button", "返回今日三项");
   await onPage("today");
   await openTab("me");
   await shot("me-mistakes");
-  await tap(".option", "1 题待练");
+  await tap(".option", "1 题再练一次");
   await onPage("reader");
   await until(async () => (await data()).retry, "没有进入错题重做");
   const visible = [];
@@ -446,7 +446,7 @@ test("新情境：写错星期再订正，第一次的结果不变，每周小�
   await shot("challenge-done");
   await session.mini.navigateBack();
   await onPage("growth");
-  await tap(".line", "每周小结");
+  await tap(".line", "这周学会了什么");
   await onPage("week");
   await until(async () => (await data()).report, "没有打开周报");
   assert.equal((await data()).report.days, 1);

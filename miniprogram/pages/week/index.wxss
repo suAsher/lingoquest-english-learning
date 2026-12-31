@@ -5,3 +5,8 @@
 .words { display: flex; flex-wrap: wrap; margin-top: 4px; }
 .word { width: 50%; box-sizing: border-box; padding: 5px 10px 5px 0; }
 .word .muted { display: block; }
+/* 这周学会了什么：一件一行，前面是自己做到的记号 */
+.gains { margin-bottom: 16px; }
+.gained { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; }
+.gained .seal { margin-top: 2px; }
+.gains .note { margin: 6px 0 4px; }

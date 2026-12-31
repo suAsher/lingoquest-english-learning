@@ -3,12 +3,15 @@ import {
   MAX_MEANINGS,
   MAX_LOG_DAYS,
   MAX_PLACEMENTS,
+  savedKey,
+  savedMeanings,
   STABLE_STAGE,
   VOCAB_SIZE,
 } from "./engine";
 import type {
   PlacementResult,
   SavedAs,
+  SavedFrom,
   VocabCard,
   VocabDayLog,
   VocabState,
@@ -141,6 +144,31 @@ function parseSavedAs(value: unknown): SavedAs {
   return { term: text(raw.term), zh: text(raw.zh) };
 }
 
+/** Where entries were met. Anything unreadable is left out: the entries themselves stand. */
+function parseFrom(
+  value: unknown,
+  state: Pick<VocabState, "book" | "bookAs" | "bookMore">,
+): Record<string, SavedFrom> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, item]) => {
+      const { at, due } = (item ?? {}) as Partial<SavedFrom>;
+      const id = Number(key.split("|")[0]);
+      if (
+        typeof at !== "string" ||
+        !/^[a-z0-9-]{1,60}:\d{1,3}$/.test(at) ||
+        !savedMeanings(state, id).some((as) => savedKey(id, as) === key)
+      )
+        return [];
+      const waits =
+        typeof due === "string" &&
+        DAY.test(due) &&
+        !Number.isNaN(Date.parse(due));
+      return [[key, { at, ...(waits ? { due } : {}) }]];
+    }),
+  );
+}
+
 export function parseVocabState(value: unknown): VocabState {
   const raw = object(value);
   if (raw.list !== "ngsl-1.2") fail();
@@ -172,6 +200,7 @@ export function parseVocabState(value: unknown): VocabState {
   );
   const bookMore =
     raw.bookMore === undefined ? {} : parseMore(raw.bookMore, book, bookAs);
+  const bookFrom = parseFrom(raw.bookFrom, { book, bookAs, bookMore });
   return {
     list: "ngsl-1.2",
     startRank: rank(raw.startRank),
@@ -195,6 +224,7 @@ export function parseVocabState(value: unknown): VocabState {
       : {}),
     ...(Object.keys(bookAs).length ? { bookAs } : {}),
     ...(Object.keys(bookMore).length ? { bookMore } : {}),
+    ...(Object.keys(bookFrom).length ? { bookFrom } : {}),
     placements: raw.placements.map(parsePlacement),
   };
 }

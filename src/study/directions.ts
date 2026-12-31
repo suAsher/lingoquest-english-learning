@@ -2,6 +2,7 @@
  * Checks the few warm-up answers that have one right order, such as directions to a gate.
  * Anything it cannot be sure about is left to the learner, so it never praises or scores.
  */
+import { grammarSlip, slipText } from "./grammar";
 import { claimOf } from "./stance";
 
 const TURN = /^(left|right)$/;
@@ -152,8 +153,11 @@ export function checkScene(
   answer: string,
 ): string | null {
   const route = recall ? scene.swapRoute : scene.route;
-  if (route) return checkRoute(route, answer);
-  return recall && scene.swapPromise
-    ? checkPromise(scene.swapPromise, answer)
-    : null;
+  const wrong = route
+    ? checkRoute(route, answer)
+    : recall && scene.swapPromise
+      ? checkPromise(scene.swapPromise, answer)
+      : null;
+  const slip = wrong ? null : grammarSlip(answer);
+  return slip ? slipText(slip) : wrong;
 }

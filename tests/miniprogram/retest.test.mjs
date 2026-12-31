@@ -292,11 +292,11 @@ test("the single word can be saved next to its phrase and is reviewed with its o
 
   const me = page("me");
   await me.onShow();
-  const waiting = me.data.reviews.filter((item) => item.kind === "word");
-  assert.deepEqual(waiting.map((item) => item.label), ["hold up", "hold"]);
+  const waiting = me.data.groups.find(({ id }) => id === "saved").items;
+  assert.deepEqual(waiting.map((item) => item.name), ["hold up", "hold"]);
   const urls = [];
   wx.navigateTo = ({ url }) => urls.push(url);
-  for (const item of waiting) me.review(event({ index: me.data.reviews.indexOf(item) }));
+  waiting.forEach((_, index) => me.openDue(event({ group: "saved", index })));
   const meanings = [];
   for (const url of urls) {
     const review = page("episode");

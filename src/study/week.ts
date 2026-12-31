@@ -8,7 +8,7 @@ import type { Progress } from "../learning/types";
 import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
 import { listenReviews } from "../listen/state";
 import { findPassage } from "../reader/content";
-import { addDays, STAGE_INTERVALS } from "../vocab/engine";
+import { addDays, savedReviews, STAGE_INTERVALS } from "../vocab/engine";
 import type { DailyWords } from "../vocab/types";
 import {
   alone,
@@ -27,6 +27,7 @@ import {
   type GrowthItem,
   type NextStep,
 } from "./growth";
+import { learned, type Learned } from "./learned";
 import { finalAlone, routeSteps } from "./route";
 
 export type WeekChoice = "this" | "last";
@@ -45,6 +46,8 @@ export interface WeekReport {
   dates: string;
   days: number;
   headline: string;
+  /** What can now be said, understood or read. */
+  learned: Learned;
   /** What was done, whether or not it already counts as mastered. */
   effort: { label: string; text: string }[];
   /** What the coming days bring back. */
@@ -136,11 +139,13 @@ function aheadOf(progress: Progress, today: string): string[] {
     (card) => card.d <= until,
   ).length;
   const questions = listenReviews(progress.listen, until);
-  const saved = questions.filter(({ kind }) => kind === "word").length;
-  const again = questions.length - saved;
+  const met = questions.filter(({ kind }) => kind === "word").length;
+  const again = questions.length - met;
+  const saved =
+    met + savedReviews(progress.vocab).filter(({ due }) => due <= until).length;
   return [
     words && `${words} 个词到了复习时间`,
-    again && `${again} 道没一次做对的题，再做一次`,
+    again && `${again} 道题值得再巩固一下，已经排好复习`,
     saved && `${saved} 个收藏的词，回到原句再听`,
   ].filter((text): text is string => Boolean(text));
 }
@@ -206,6 +211,7 @@ export function weekReport(
     headline: days
       ? `${name}练了 ${days} 天。`
       : `${name}没有学习记录。从一道题重新开始就好。`,
+    learned: learned(progress, items, scenes, within, today),
     effort: effortOf(progress, items, within),
     ahead: aheadOf(progress, today),
     later: listed(

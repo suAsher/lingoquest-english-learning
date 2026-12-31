@@ -1,0 +1,41 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">正在找它的原句…</view>
+  <include src="../../lib/pending.wxml"/>
+  <button wx:if="{{error && !term}}" class="btn secondary" bindtap="back">返回</button>
+  <block wx:if="{{term}}">
+    <view class="ticket">
+      <view class="eyebrow">{{mode === 'view' ? (due || '收藏的词句') : '它在这句里是什么意思？'}}</view>
+      <view class="word print">{{term}}</view>
+      <block wx:if="{{mode !== 'recall'}}">
+        <view>{{zh}}</view>
+        <button wx:if="{{!loose}}" class="link word-sound" bindtap="say"><image src="/assets/sound.svg" aria-label="听发音"/>{{base ? '单词 ' + base : ipa || '听发音'}}</button>
+      </block>
+      <view wx:else class="muted">先想一想，再对照。</view>
+    </view>
+    <view wx:if="{{done}}" class="notice" aria-role="status">{{done}}</view>
+
+    <view wx:if="{{sentence}}" class="card">
+      <view class="muted">{{sentence.place}}</view>
+      <view class="en met"><text wx:for="{{sentence.parts}}" wx:key="i" class="{{item.hit ? 'hit' : ''}}">{{item.text}}</text></view>
+      <view wx:if="{{mode !== 'recall'}}" class="muted">{{sentence.zh}}</view>
+      <view class="word-acts">
+        <button wx:if="{{sentence.audio}}" class="small-btn" bindtap="hear"><image src="/assets/{{playing ? 'pause' : 'sound'}}.svg" aria-hidden="true"/>{{playing ? '停止' : '播放原句'}}</button>
+        <button wx:if="{{sentence.url && mode === 'view'}}" class="link" bindtap="place">回到出处</button>
+      </view>
+    </view>
+    <view wx:else class="footer">这条是以前收藏的，没有记下原句。以后收藏的都会带上出处。</view>
+
+    <button wx:if="{{mode === 'recall'}}" class="btn" bindtap="reveal">对照释义</button>
+    <view wx:elif="{{mode === 'shown'}}" class="pair"><button class="btn secondary" data-ok="0" bindtap="judge">没想起来</button><button class="btn" data-ok="1" bindtap="judge">想起来了</button></view>
+    <block wx:else>
+      <button wx:if="{{sentence}}" class="btn {{text ? 'secondary' : ''}}" bindtap="recall">{{done ? '再复习一次' : '马上复习'}}</button>
+      <view class="section">用它造一句</view>
+      <textarea class="input" maxlength="300" cursor-spacing="90" value="{{text}}" bindinput="input" placeholder="写一句和自己有关的话" />
+      <view wx:if="{{result}}" class="notice" aria-role="status">{{result.message}}</view>
+      <button wx:if="{{text}}" class="btn {{result.ok ? 'secondary' : ''}}" bindtap="check">核对</button>
+      <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
+      <button wx:elif="{{keep}}" class="btn ghost" bindtap="keepAnswer">保留这句话</button>
+      <view class="footer">写的内容默认不保存，也不上传。</view>
+    </block>
+  </block>
+</view>

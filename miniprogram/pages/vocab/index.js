@@ -15,7 +15,7 @@ const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
-const { markDone, missedToday, noteMiss, readGroup, keepGroup } = require("../../lib/day");
+const { markDone, missedToday, noteMiss, noteSource, wordSources, readGroup, keepGroup } = require("../../lib/day");
 const DOUBLE_TAP = 280;
 
 function needsAudio(item) {
@@ -163,7 +163,9 @@ Page({
       const placement = wx.getStorageSync("lq.startPlacement");
       const book = wx.getStorageSync("lq.openBook");
       // The test opens from 今天 and the word book from 我的, and closing them leads back there.
-      this.from = placement ? "today" : book ? "me" : "";
+      const { returning } = this;
+      this.returning = null;
+      this.from = placement ? "today" : book ? (returning ? returning.from : "me") : "";
       // Keep the current card or final recap when switching tabs. Rebuild
       // for a new owner, day, plan, remote edit or another batch of reviews.
       if (keep && (this.data.current || (this.data.done && !this.data.remainingDue)) &&
@@ -195,7 +197,11 @@ Page({
       if (book) wx.removeStorageSync("lq.openBook");
       this.show(at, Boolean(placement || book));
       if (placement) this.openPlacement();
-      else if (book) this.openBook();
+      else if (book) {
+        this.openBook();
+        const row = returning ? this.data.bookRows.findIndex((item) => item.key === returning.key) : -1;
+        if (row > 3 && wx.pageScrollTo) wx.pageScrollTo({ selector: "#b" + row, offsetTop: -220, duration: 0 });
+      }
     } catch (error) {
       this.setData({ loading: false, error: error.message });
       this.bar();
@@ -322,12 +328,25 @@ Page({
       // Saved by its sentence: the word it is filed under is not worth showing or playing.
       const loose = Boolean(as) && !as.term.split(/\s+/).some((part) => (this.find(part) || {}).rank === rank);
       const common = !as && Boolean(episode) && !episode.plain;
-      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder };
+      const met = core.savedKey(rank, as);
+      const from = (this.vocab.bookFrom || {})[met];
+      const waits = !reminder && from && from.due ? dayText(from.due, progress.today()) + "原句复习" : reminder;
+      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder: waits };
     }));
     this.setData({ bookRows, fromMe: this.from === "me" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     this.bar();
     this.settle();
+  },
+  /** One saved word or phrase: its sentence, where it was met, a review and a sentence with it. */
+  openSaved(event) {
+    const { rank, key } = event.currentTarget.dataset;
+    const row = this.data.bookRows.find((item) => item.key === key);
+    this.stopClip();
+    // Coming back finds the word book again, at this word.
+    wx.setStorageSync("lq.openBook", true);
+    this.returning = { from: this.from, key };
+    wx.navigateTo({ url: `/pages/saved/index?rank=${rank}` + (row && row.as ? "&term=" + encodeURIComponent(row.as.term) : "") });
   },
   /** Entries saved before their meaning in the episode was known get it, once per visit. */
   async settle() {
@@ -368,7 +387,8 @@ Page({
     // The row below moves up under the finger. A second tap right after the first is not meant for it.
     if (!value && row && this.early(event)) return;
     const mine = (item) => item.index === rank && (as ? item.label === as.term && !item.plain : item.plain || item.label === (this.words[rank - 1] || {}).word);
-    const before = value ? null : { due: !as && this.vocab.bookDue && this.vocab.bookDue[rank], reviews: this.wordReviews.filter(mine) };
+    const from = value ? null : (this.vocab.bookFrom || {})[core.savedKey(rank, as)];
+    const before = value ? null : { from, due: !as && this.vocab.bookDue && this.vocab.bookDue[rank], reviews: this.wordReviews.filter(mine) };
     const day = progress.today();
     const vocab = value ? core.saveToBook(this.vocab, rank, as, day) : core.removeFromBook(this.vocab, rank, as);
     if (vocab === this.vocab) return wx.showToast({ title: "生词本已满，请先整理收藏", icon: "none" });
@@ -401,9 +421,11 @@ Page({
     clearTimeout(this.undoTimer);
     const { rank, as, before } = removed;
     // The check comes the day after the day it was saved on.
-    const day = before.due ? core.addDays(before.due, -1) : progress.today();
-    const vocab = core.saveToBook(this.vocab, rank, as, before.due ? day : undefined);
-    this.record({ t: "book", rank, value: true, as, ...(before.due ? { day } : {}) });
+    const due = before.due || (before.from && before.from.due);
+    const day = due ? core.addDays(due, -1) : undefined;
+    const at = before.from && before.from.at;
+    const vocab = core.saveToBook(this.vocab, rank, as, day, at);
+    this.record({ t: "book", rank, value: true, as, ...(day ? { day } : {}), ...(at ? { at } : {}) });
     for (const { id, ...review } of before.reviews)
       progress.record(this.store, [{ t: "listen", event: { type: "review", id, ...review } }]);
     this.vocab = vocab;
@@ -454,7 +476,9 @@ Page({
     if (!current.retry) {
       const day = progress.today();
       this.record({ t: "answer", rank: current.rank, correct: right, day });
-      this.vocab = core.answer(this.vocab, current.rank, right, day);
+      const before = this.vocab;
+      this.vocab = core.answer(before, current.rank, right, day);
+      if (this.vocab !== before) noteSource(this.store.id, day, "cards");
     }
     // Left now, the next visit goes on after this answer.
     this.saveGroup(this.data.index + 1, current.retry && !right ? core.requeueMiss(queue, this.data.index) : queue);
@@ -529,8 +553,9 @@ Page({
     const day = this.vocab.log[this.day];
     const log = !this.data.queue.length && day;
     const dayMissed = missedToday(this.store.id, this.day).flatMap(({ rank, ok, was }) => (this.words[rank - 1] ? [{ ...this.words[rank - 1], rank, ok, state: ok ? "已订正" : was ? "订正过，这次又错了" : "还没答对" }] : []));
-    // Answers given elsewhere count for the day as well: the quick round and the three minutes.
-    const grouped = this.groups().reduce((sum, item) => sum + item.answered, 0);
+    // Answers given elsewhere count for the day as well. Each is named by where it was given.
+    const { cards, rush, short } = wordSources(this.store.id, this.day);
+    const unknown = day ? Math.max(0, day.r - cards - rush - short) : 0;
     const more = Boolean(day && !log && (day.r > this.tally.answered || day.n > this.tally.fresh));
     return {
       ...this.tally,
@@ -538,7 +563,12 @@ Page({
       // Another group was done today as well, so the day and this group are told apart.
       today: more ? { fresh: day.n, answered: day.r, correct: day.c } : null,
       groups: this.groups(),
-      elsewhere: day ? Math.max(0, day.r - Math.max(grouped, this.tally.answered)) : 0,
+      unknown,
+      sources: day && (rush || short || unknown) ? [
+        cards && `词汇页 ${cards} 次`, rush && `单词快闯 ${rush} 次`, short && `3 分钟练习 ${short} 次`,
+        // Another device, the website, or an answer from before the place was noted.
+        unknown && `没有记下来源 ${unknown} 次`,
+      ].filter(Boolean).join("，") : "",
       dayMissed,
       stillOpen: dayMissed.filter(({ ok }) => !ok).length,
       missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),

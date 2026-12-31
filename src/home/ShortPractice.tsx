@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { localDate } from "../learning/activity-dates";
-import { applyEvidence, evidenceSlot, type Aid } from "../learning/evidence";
+import {
+  applyEvidence,
+  comesBack,
+  evidenceSlot,
+  type Aid,
+} from "../learning/evidence";
 import { getProfileStorageKey } from "../learning/storage";
 import type { Progress } from "../learning/types";
 import { checkPattern, needsFix, type PatternCheck } from "../listen/answers";
 import { parseEpisodeId } from "../listen/catalog";
-import { nextEpisodeId } from "../listen/state";
+import { applyListenEvent, nextEpisodeId } from "../listen/state";
 import { loadStory } from "../listen/stories";
 import type { ListenPattern } from "../listen/types";
 import { applyFocus, type Cause } from "../study/causes";
@@ -21,7 +26,11 @@ import {
   type ShortSet,
 } from "../study/short";
 import { studyToday } from "../study/today";
-import { answer as answerWord, createVocabState } from "../vocab/engine";
+import {
+  addDays,
+  answer as answerWord,
+  createVocabState,
+} from "../vocab/engine";
 import { loadWords } from "../vocab/words";
 import type { SaveStudy } from "./Starter";
 
@@ -100,6 +109,8 @@ export default function ShortPractice({
   const [result, setResult] = useState<PatternCheck | null>(null);
   // What the app can name as off is changed first. The reference waits for a tap.
   const [open, setOpen] = useState(false);
+  /** The sentence waits with everything else that is due tomorrow. */
+  const [later, setLater] = useState(false);
   const [unfinished, setUnfinished] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -179,13 +190,39 @@ export default function ShortPractice({
     const now = new Date().toISOString();
     const { id, pattern } = material!.set;
     const slot = evidenceSlot("pattern", patternIndex(pattern));
+    const aids: Aid[] = [...new Set([...seen.current, ...(more.aids ?? [])])];
+    const event = {
+      type: "answer" as const,
+      id,
+      slot,
+      ok,
+      own: true,
+      ...more,
+      aids,
+    };
+    // The same rule as in the pattern drills, however the sentence was reached.
+    const back = comesBack(
+      applyEvidence(progress.evidence, event, now).items[id]?.[slot],
+    );
+    if (back) setLater(true);
+    seen.current = [];
+    const label = material!.pattern.examples[1].zh.slice(0, 180);
     return save((latest) => ({
       ...latest,
-      evidence: applyEvidence(
-        latest.evidence,
-        { type: "answer", id, slot, ok, ...more },
-        now,
-      ),
+      evidence: applyEvidence(latest.evidence, event, now),
+      ...(back
+        ? {
+            listen: applyListenEvent(latest.listen, {
+              type: "review",
+              id,
+              kind: "pattern",
+              index: patternIndex(pattern),
+              label,
+              day: today,
+              due: addDays(today, 1),
+            }),
+          }
+        : {}),
       ...(cause
         ? {
             focus: applyFocus(
@@ -199,9 +236,35 @@ export default function ShortPractice({
   };
   /** Told what was wrong with this sentence, so getting it right is no proof yet. */
   const hinted = useRef(false);
+  /** The reference, or what was off, was on the screen before the sentence was written. */
+  const seen = useRef<Aid[]>([]);
+  const opened = material && `${material.set.id}:${material.set.pattern}`;
   useEffect(() => {
     hinted.current = false;
-  }, [material]);
+    setLater(false);
+    if (!material) return;
+    const { id, pattern } = material.set;
+    const slot = evidenceSlot("pattern", patternIndex(pattern));
+    seen.current = (progress.evidence?.items[id]?.[slot]?.aids ?? []).filter(
+      (aid) => aid === "answer" || aid === "hint",
+    );
+    // Only when another sentence opens. Moving on a step must not forget the hint.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened]);
+  /** Read before it was judged: leaving now must not hide that. */
+  const peek = (aid: Aid) => {
+    const { id, pattern } = material!.set;
+    const slot = evidenceSlot("pattern", patternIndex(pattern));
+    void save((latest) => ({
+      ...latest,
+      evidence: applyEvidence(latest.evidence, {
+        type: "aid",
+        id,
+        slot,
+        aid,
+      }),
+    }));
+  };
   const check = async (answer: string) => {
     if (!material || result) return;
     const outcome: PatternCheck = answer
@@ -231,11 +294,14 @@ export default function ShortPractice({
     setGiven(answer);
     setOpen(!answer || !needsFix(outcome));
     setResult(outcome);
+    if (outcome.outcome === "self") peek(needsFix(outcome) ? "hint" : "answer");
   };
   /** Back to the same sentence, with the learner's words still in the box. */
   const revise = async () => {
     if (result?.outcome === "self" && !(await record(null, { self: false })))
       return;
+    // Changed after reading the reference is not the same as changed after a hint.
+    if (open) seen.current = ["answer"];
     hinted.current = true;
     setResult(null);
   };
@@ -421,7 +487,10 @@ export default function ShortPractice({
                       <button
                         type="button"
                         className="lq-secondary"
-                        onClick={() => setOpen(true)}
+                        onClick={() => {
+                          setOpen(true);
+                          if (result.outcome === "self") peek("answer");
+                        }}
                       >
                         看参考说法
                       </button>
@@ -482,8 +551,12 @@ export default function ShortPractice({
 
       {step === 3 && (
         <section className="lq-card short-step" aria-label="完成">
-          <h2>短练已完成</h2>
-          <p>{first}，又写了一句话。</p>
+          <h2>{later ? "这句明天再独立写一次" : "短练已完成"}</h2>
+          <p>
+            {later
+              ? `「${pattern?.examples[1].zh}」已放进待练，明天会出现在「今天」。`
+              : `${first}，又写了一句话。`}
+          </p>
           <p className="lq-note">
             今天的三步仍按实际完成算，现在是{" "}
             {studyToday(progress, today, 10).finished} / 3。

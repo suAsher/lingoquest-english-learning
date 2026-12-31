@@ -145,7 +145,8 @@ test("the last available passage leads to the list and keeps pending narration v
   assert.equal(reader.data.next, null);
   reader.nextPassage();
   assert.equal(reader.data.passage, null);
-  assert.equal(reader.data.list[0].status, "待补朗读");
+  assert.deepEqual([reader.data.list[0].todo, reader.data.list[0].aloud], ["", "可选 · 朗读练习"]);
+  assert.match(reader.data.list[0].done, /^✓ 精读完成，答对 \d\/\d$/);
   assert.equal(entry().pendingAloud, true);
 });
 
@@ -156,7 +157,7 @@ test("full-text reading preserves every sentence, translation and question witho
     reader.open(passage.id);
     reader.go(event({ step: "read" }));
     assert.equal(reader.data.mode, "full");
-    assert.equal(reader.data.paragraphs.join(" "), passage.sentences.map((s) => s.en).join(" "));
+    assert.equal(reader.data.paragraphs.map((group) => group.map((i) => reader.data.sentences[i].words.map(({ text }) => text).join("")).join("")).join("").trim(), passage.sentences.map((s) => s.en).join(" "));
     assert.equal(reader.data.words, core.passageWords(passage));
     reader.readMode(event({ mode: "line" }));
     reader.translate(event({ index: 1 }));
@@ -195,7 +196,7 @@ test("wrong answers stay in the review list after another text, and are correcte
   page.quiet();
   assert.equal(page.data.step, "summary");
   page.back();
-  assert.equal(page.data.list.find((p) => p.id === id).status, total + " 题待练");
+  assert.equal(page.data.list.find((p) => p.id === id).todo, total + " 题再练");
   page = await open({ id: second.id });
   answer(page);
   page.quiet();
@@ -249,6 +250,6 @@ test("reading aloud offers the translation, and a finished text stays finished w
   reader.go(event({ step: "read" }));
   assert.equal(entry().step, "read");
   reader.back();
-  assert.equal(reader.data.list.find((item) => item.id === id).status, "已读");
+  assert.match(reader.data.list.find((item) => item.id === id).done, /^✓ 精读完成/);
   assert.equal(today().finished, 1);
 });

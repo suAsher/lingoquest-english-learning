@@ -168,7 +168,7 @@ Page({
     this.setData({
       keep: kept.offer(this.entry), error: "", short: 0, keyboard: 0,
       result: {
-        answer, passed, all: Boolean(parts) && passed === parts.checks.length,
+        answer, passed, slip: parts ? "" : ((slip) => (slip ? core.slipText(slip) : ""))(core.grammarSlip(answer)), all: Boolean(parts) && passed === parts.checks.length,
         parts: parts && parts.checks.map((check, i) => ({ ...check, ...signOf(check.verdict), label: core.routeParts[i].label, text: written[i], sample: core.routeParts[i].sample })),
       },
     });

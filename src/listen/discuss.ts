@@ -2,6 +2,8 @@
  * Follow-up questions for the discussion course, written in advance. Nothing here is graded or
  * stored: a phrase check can find "because" or "for example", not judge an argument.
  */
+import { grammarSlip, slipText } from "../study/grammar";
+
 export interface Prompt {
   en: string;
   zh: string;
@@ -231,12 +233,15 @@ export function checkArgument(answer: string): ArgumentCheck {
   const parts = PARTS.map(({ zh, find }) => ({ zh, found: find.test(text) }));
   const next = PARTS.find((_, index) => !parts[index].found);
   const short = (text.match(/[a-z]+/g) ?? []).length < 12;
+  const slip = grammarSlip(answer);
   return {
     parts,
-    message: next
-      ? `${next.ask}。这里只找提示词，换了说法也可能已经说到。`
-      : short
-        ? "观点、理由和例子都提到了，再展开一两句会更充分。"
-        : "观点、理由和例子都有了。读一遍，看看例子是不是真的支持你的理由。",
+    message: slip
+      ? slipText(slip)
+      : next
+        ? `${next.ask}。这里只找提示词，换了说法也可能已经说到。`
+        : short
+          ? "观点、理由和例子都提到了，再展开一两句会更充分。"
+          : "观点、理由和例子都有了。读一遍，看看例子是不是真的支持你的理由。",
   };
 }

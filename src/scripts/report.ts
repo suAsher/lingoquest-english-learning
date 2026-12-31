@@ -3,6 +3,9 @@
  * records are counted by and cannot change; this one reads figures, times, abbreviations and
  * short forms as people do, so "$4.5" is "$4.50" and "-12" is not "12".
  */
+import { NOUN_HAS, NOUN_IS } from "../listen/contractions";
+import { HAD, HAS } from "../study/answer-key";
+
 interface Token {
   kind: "word" | "number" | "time";
   /** As it was written. */
@@ -37,7 +40,8 @@ const word = (show: string, key = show.toLowerCase()): Token => ({
   show,
   key,
 });
-function split(show: string): Token[] {
+/** `after` are the words that follow, in lower case. */
+function split(show: string, after: string): Token[] {
   const low = show.toLowerCase();
   if (low === "can't" || low === "cannot") return [word("can"), word("not")];
   if (low === "won't") return [word("will"), word("not")];
@@ -48,14 +52,29 @@ function split(show: string): Token[] {
   if (!end) return [word(show)];
   const base = word(show.slice(0, -end.length));
   if (SHORT[end]) return [base, word(SHORT[end])];
-  // "It's" is "it is" or "it has", and after a name it is "of".
-  return [
-    base,
-    {
-      ...word(end),
-      also: end === "'s" ? ["is", "has"] : ["would", "had"],
-    },
-  ];
+  // "It's" is "it is" or "it has", and after a name it is "of". What follows tells.
+  return [base, { ...word(end), also: readings(base.key, end, after) }];
+}
+const HAS_ONLY = new RegExp(`^${HAS}`);
+const HAD_ONLY = new RegExp(`^${HAD}`);
+/** A finished action after "'s" and "'d", where both readings can stand: "it's finished". */
+const FINISHED =
+  /^(?:(?:not|never|already|just|always|only|really|also) )*(?:gone|done|become|come|run|left|lost|made|taken|given|found|broken|stopped|changed|put|cut|set|hit|let|\w{3,}ed|\w{2,}en)\b/;
+const PRONOUN = /^(?:it|that|there|this|what|where|who|when|how|here|he|she)$/;
+function readings(who: string, end: string, after: string): string[] {
+  // "Lin's desk" is neither. "Everyone's here" and "the team's arrived" are.
+  if (end === "'s" && !PRONOUN.test(who)) {
+    const [first = ""] = after.split(" ");
+    if (NOUN_HAS.test(first)) return ["has", "is"];
+    return NOUN_IS.test(first) ? ["is"] : [];
+  }
+  const [first, second, only] =
+    end === "'s" ? ["is", "has", HAS_ONLY] : ["would", "had", HAD_ONLY];
+  return only.test(after)
+    ? [second]
+    : FINISHED.test(after)
+      ? [first, second]
+      : [first];
 }
 function tokensOf(text: string): Token[] {
   const source = text
@@ -110,7 +129,14 @@ function tokensOf(text: string): Token[] {
     }
     return /^[A-Z]{2,}$/.test(plain)
       ? [{ ...word(plain), short: true }]
-      : split(plain);
+      : split(
+          plain,
+          source
+            .slice(match.index + whole.length)
+            .replace(/^[^A-Za-z.!?;]+/, "")
+            .split(/[.!?;]/)[0]
+            .toLowerCase(),
+        );
   });
 }
 const COUNTS =

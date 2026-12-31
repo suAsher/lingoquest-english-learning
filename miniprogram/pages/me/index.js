@@ -4,7 +4,7 @@ const api = require("../../lib/api");
 const auth = require("../../lib/auth");
 const progress = require("../../lib/progress");
 const config = require("../../config");
-const { reviewUrl } = require("../../lib/listen-action");
+const { reviewUrl, savedUrl } = require("../../lib/listen-action");
 const checkConnection = require("../../lib/connection-check");
 const recovery = require("../../lib/recovery-code");
 const { stand } = require("../../lib/bar");
@@ -23,12 +23,11 @@ Page({
     username: "",
     password: "",
     busy: false,
-    reviews: [],
-    mistakes: [],
-    aloudList: [],
     bookCount: 0,
     replies: 0,
-    due: [],
+    today: null,
+    groups: [],
+    openGroup: "",
     allDue: false,
     webForm: false,
   },
@@ -36,8 +35,15 @@ Page({
   toggleDue() {
     this.setData({ allDue: !this.data.allDue });
   },
+  /** One group at a time, so that the list stays short. */
+  toggleGroup(event) {
+    const { id } = event.currentTarget.dataset;
+    this.setData({ openGroup: this.data.openGroup === id ? "" : id });
+  },
   openDue(event) {
-    this[event.currentTarget.dataset.kind](event);
+    const { group, index } = event.currentTarget.dataset;
+    const { kind, id, review, phrase } = [this.data.today, ...this.data.groups].find((item) => item.id === group).items[index];
+    wx.navigateTo({ url: phrase ? savedUrl(phrase) : review ? reviewUrl(review) : `/pages/reader/index?id=${id}&${kind === "aloud" ? "aloud" : "retry"}=1` });
   },
   toggleWebForm() {
     this.setData({ webForm: !this.data.webForm, error: "" });
@@ -59,17 +65,6 @@ Page({
   onUnload() {
     this.unloaded = true;
     this.request = null;
-  },
-  review(event) {
-    const r = this.data.reviews[event.currentTarget.dataset.index];
-    if (!r) return;
-    wx.navigateTo({ url: reviewUrl(r) });
-  },
-  aloud(event) {
-    wx.navigateTo({ url: "/pages/reader/index?id=" + event.currentTarget.dataset.id + "&aloud=1" });
-  },
-  mistake(event) {
-    wx.navigateTo({ url: "/pages/reader/index?id=" + event.currentTarget.dataset.id + "&retry=1" });
   },
   growth() {
     wx.navigateTo({ url: "/pages/growth/index" });
@@ -97,10 +92,8 @@ Page({
       user,
       wechat: null,
       error: "",
-      reviews: [],
-      mistakes: [],
-      aloudList: [],
-      due: [],
+      today: null,
+      groups: [],
       bookCount: 0,
       replies: 0,
       username: user && user.passwordSet === false ? user.username : "",
@@ -110,23 +103,10 @@ Page({
       const store = progress.open();
       const { progress: record } = await progress.load(false, store);
       if (this.request !== request) return;
-      const { reviews, readingTasks } = core.studyToday(
-        record,
-        progress.today(),
-        10,
-      );
+      const day = progress.today();
+      const [today, ...groups] = core.dueGroups(core.studyToday(record, day, 10), day);
       this.setData({
-        reviews: reviews.map((r) => ({
-          ...r,
-          key: [r.id, r.kind, r.index, r.label].join("-"),
-        })),
-        mistakes: readingTasks.mistakes,
-        aloudList: readingTasks.aloud,
-        due: [
-          ...readingTasks.mistakes.map(({ id, title, wrong }) => ({ kind: "mistake", id, name: `《${title}》${wrong} 题待练`, note: "阅读错题，现在练" })),
-          ...reviews.map((r, index) => ({ kind: "review", index, name: r.label, note: `${r.source} · ${r.when}` })),
-          ...readingTasks.aloud.map(({ id, title }) => ({ kind: "aloud", id, name: `补朗读《${title}》`, note: "可选" })),
-        ].map((item, key) => ({ ...item, key })),
+        today, groups,
         bookCount: core.savedCount(record.vocab),
       });
     } catch (error) {
@@ -289,9 +269,8 @@ Page({
           password: "",
           username: "",
           avatarSrc: "",
-          reviews: [],
-          mistakes: [],
-          aloudList: [],
+          today: null,
+          groups: [],
           pendingId: null,
           bookCount: 0,
         });

@@ -7,13 +7,11 @@ const core = require("../../lib/core");
 const { report } = require("../../lib/report");
 const { speakers } = require("../../lib/cast");
 const haptic = require("../../lib/haptic");
+const { rest } = require("../../lib/day");
+const lookup = require("../../lib/lookup");
 const room = require("../../lib/room");
 
 const confirmation = { skip: "已跳过本集", reviewed: "复习完成", review: "明天再练" };
-const wordsIn = (line) => line.split(/([A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z0-9\u00C0-\u024F]+)*)/).map((text, i) => ({
-  text, i, word: i % 2 === 1, at: (i - 1) / 2,
-}));
-
 /** Which mark one answer earns. The words say the same without the picture. */
 function markOf({ ok, again, aids = [] }) {
   const early = aids.includes("early");
@@ -107,7 +105,7 @@ Page({
       this.setData({
         loading: false, cast: speakers(storyId, n), storyTitle: story.titleZh, bundled: this.id === "work-1", completed, favorite: Boolean(entry && entry.favorite),
         episode: { titleZh: episode.titleZh, titleEn: episode.titleEn, scene: episode.sceneZh, level: episode.level },
-        lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh, parts: wordsIn(line.en) })),
+        lines: episode.lines.map((line, index) => ({ index, who: names[line.who] || line.who, en: line.en, zh: line.zh, parts: lookup.wordsIn(line.en) })),
         discuss: !review && Boolean(core.discussionFor(this.id)),
         scene, wordLine,
         // Everything after the transcript is optional: name, what it is, handler, kind of drill.
@@ -162,8 +160,9 @@ Page({
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index?scene=" + this.storyId });
   },
-  /** Enough for today: back to the first page, without another suggestion. */
+  /** Enough for today: the first page says what the day brought and suggests nothing more. */
   rest() {
+    rest(progress.today());
     wx.switchTab({ url: "/pages/today/index" });
   },
   noPhotos() {
@@ -525,76 +524,21 @@ Page({
     this.setData({ showZh: !this.data.showZh });
     if (this.data.showZh && this.data.step !== "text") return this.save({ type: "aid", aid: "reveal" });
   },
-  async lookup(event) {
+  lookup(event) {
     const { token, line, at } = event.currentTarget.dataset;
-    // The meaning used in this line comes first, "look into" before "look".
-    const { en } = this.data.lines[line];
-    const meanings = core.lineMeanings(this.id, en, this.glossary);
-    const phrase = meanings.get(Number(at)) || null;
-    const selection = { token: phrase ? phrase.term : token, line: Number(line) };
-    this.selection = selection;
-    this.setData({ selection: { ...selection, definition: "正在查词…" } });
+    const { en, zh } = this.data.lines[line];
     this.save({ type: "aid", aid: "lookup" });
-    try {
-      const find = await content.wordFinder();
-      const target = core.savable(en, meanings, Number(at), find);
-      // Next to the phrase, the very word that was tapped can be kept.
-      const word = target && target.word;
-      // "Don't" is explained as a whole. The entry of "do" would only be another word.
-      const short = Boolean(phrase && !phrase.base && /^\S*['’]\S*$/.test(phrase.term));
-      const loose = Boolean(target && target.loose) || short;
-      // Inside a phrase one word is heard, explained and kept: the one tapped, or for "I'd" the main one.
-      const tapped = phrase && !/['’]/.test(token) ? core.savable(en, new Map(), Number(at), find) : null;
-      const single = !phrase || loose ? null : tapped && !tapped.loose ? tapped : word ? { word, as: null, loose: false } : null;
-      const spoken = single ? single.word : word;
-      if (this.selection !== selection || this.unloaded) return;
-      const definition = phrase ? phrase.zh : word && !loose ? word.zh : "词表未收录，可以对照整句中文理解。";
-      this.setData({ selection: { ...selection, definition, word, spoken, loose, single, singleText: single ? (single.as ? single.as.term : single.word.word) : "", as: target && target.as, name: !target,
-        wordZh: phrase && spoken && !loose && phrase.term.toLowerCase() !== spoken.word.toLowerCase() ? spoken.zh : "",
-        // The sense of this line first, the usual one after it.
-        usual: phrase && word && !loose && phrase.term.toLowerCase() === word.word.toLowerCase() && phrase.zh !== word.zh ? word.zh : "",
-        // Without a note for this line the card shows the usual meaning, so the sentence goes with it.
-        common: !phrase, zh: this.data.lines[line].zh, ...this.stars(word, target && target.as, loose, single) } });
-    } catch (error) {
-      if (this.selection === selection && !this.unloaded)
-        this.setData({ selection: { ...selection, definition: phrase ? phrase.zh : "词表加载失败，请联网后重试。" } });
-    }
-  },
-  /** What is saved: the phrase of this line, and separately the single word inside it. */
-  stars(word, phrase, loose, single) {
-    const inPhrase = Boolean(word && phrase && !loose && /\s/.test(phrase.term));
-    return {
-      inPhrase,
-      starred: Boolean(word && core.isSavedAs(this.vocab, word.rank, phrase)),
-      wordStarred: inPhrase && Boolean(single) && core.isSavedAs(this.vocab, single.word.rank, single.as),
-    };
+    return lookup.look(this, { id: this.id, line: Number(line), en, zh, glossary: this.glossary }, { token, at });
   },
   closeWord() {
-    this.selection = null;
-    this.setData({ selection: null });
+    lookup.close(this);
   },
   playWord() {
     this.stop();
-    audio.play(core.wordAudioUrl((this.data.selection.spoken || this.data.selection.word).rank));
+    lookup.say(this.data.selection);
   },
   starWord(event) {
-    const { line, as, loose, single } = this.data.selection;
-    const plain = Boolean(event && event.currentTarget.dataset.plain);
-    const word = plain ? single && single.word : this.data.selection.word;
-    if (!word) return;
-    const meaning = (plain ? single.as : as) || null;
-    const before = this.vocab;
-    const saved = core.isSavedAs(before, word.rank, meaning);
-    this.vocab = saved ? core.removeFromBook(before, word.rank, meaning) : core.saveToBook(before, word.rank, meaning);
-    if (this.vocab === before) return wx.showToast({ title: "生词本已满，请先整理", icon: "none" });
-    const ops = [{ t: "book", rank: word.rank, value: !saved, as: meaning }];
-    if (!saved) ops.push({ t: "listen", event: {
-      type: "review", kind: "word", id: this.id, index: word.rank, line, due: core.addDays(progress.today(), 1),
-      label: meaning ? meaning.term : word.word, ...(plain && !meaning ? { plain: true } : {}),
-    } });
-    progress.record(this.store, ops);
-    this.setData({ selection: { ...this.data.selection, ...this.stars(this.data.selection.word, as, loose, single) } });
-    return this.retry();
+    return lookup.star(this, event);
   },
   favorite() {
     if (this.data.action) return;

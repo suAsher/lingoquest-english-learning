@@ -7,7 +7,7 @@ import { DEFAULT_PROFILE_ID } from "../learning/storage";
 import type { Progress } from "../learning/types";
 import { loadStory } from "../listen/stories";
 import { studyToday } from "../study/today";
-import { createVocabState, introduce } from "../vocab/engine";
+import { addDays, createVocabState, introduce } from "../vocab/engine";
 import { loadWords } from "../vocab/words";
 import HomeToday from "./HomeToday";
 
@@ -106,7 +106,10 @@ it("stays on the question when saving fails, and lets the learner judge other wo
   });
   fireEvent.click(await button("核对"));
   fireEvent.click(await button("还要再练"));
-  await screen.findByText("短练已完成");
+  await screen.findByText("这句明天再独立写一次");
+  expect(saved().listen?.episodes["work-1"].reviews).toMatchObject([
+    { kind: "pattern", index: 1, due: addDays(localDate(), 1) },
+  ]);
   expect(saved().evidence?.items["work-1"].p1.first).toMatchObject({
     ok: null,
     self: false,

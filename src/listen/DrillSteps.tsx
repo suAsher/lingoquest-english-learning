@@ -19,6 +19,7 @@ import {
   needsFix,
   type PatternCheck,
 } from "./answers";
+import { grammarSlip, slipText } from "../study/grammar";
 import { stanceOf } from "../study/stance";
 import { orderFeedback } from "./spelling";
 import type { ListenEpisode, ListenEpisodeExtra, ListenReview } from "./types";
@@ -184,7 +185,7 @@ export function PatternStep({
   /** Whose kept answers these join. */
   profileId?: string;
   /** The reference is on the screen before the learner has judged their sentence. */
-  onPeek?: (index: number, variant?: number) => void;
+  onPeek?: (index: number, aid: Aid, variant?: number) => void;
   episode: ListenEpisode;
   extra: ListenEpisodeExtra;
   /** A later visit gets the second situation for each pattern. */
@@ -313,9 +314,13 @@ export function PatternStep({
     setFix(off);
     setOpen(!off);
     setSampleShown(shown);
-    // Compared but not judged yet: leaving now must not hide that the reference was read.
-    if (check.outcome === "self" && !off)
-      onPeek?.(index, item.kind === "situation" ? variant : undefined);
+    // Compared but not judged yet: leaving now must not hide what was on the screen.
+    if (check.outcome === "self")
+      onPeek?.(
+        index,
+        off ? "hint" : "answer",
+        item.kind === "situation" ? variant : undefined,
+      );
     if (check.outcome === "self") setJudge(zh);
     else if (revising.current)
       onTry(index, check.outcome === "match", {
@@ -714,10 +719,12 @@ export function SpeakStep({
       : question.keywords;
   const sample = retelling ? extra.retell.sample : question.sample;
   // The sample is one possible answer. Only the same sentence turned round is pointed out.
-  const against =
+  const turned =
     answer?.text && !retelling && !personal
       ? contradiction(sample, answer.text)
       : null;
+  const slip = answer?.text && !turned ? grammarSlip(answer.text) : null;
+  const against = turned ?? (slip ? { message: slipText(slip) } : null);
   /** Back to the sentence. It was one answer, so it is not counted twice. */
   const revise = () => {
     tally.current.answers -= 1;

@@ -235,7 +235,7 @@ it("can finish comprehension in quiet mode and come back for a real reading chec
     "答对 1/2",
   );
   expect(latest.reader?.passages["my-morning"].checks).toEqual([]);
-  fireEvent.click(screen.getByRole("button", { name: "补朗读" }));
+  fireEvent.click(screen.getByRole("button", { name: "朗读练习，可选" }));
   fireEvent.click(screen.getByRole("button", { name: "测试转写" }));
   fireEvent.click(screen.getByRole("button", { name: /完成，看小结/ }));
   expect(await screen.findByText(/识别文字对照（不判断读音）/)).toBeTruthy();

@@ -2,6 +2,7 @@ const progress = require("../../lib/progress");
 const content = require("../../lib/content");
 const core = require("../../lib/core");
 const { openItem, nextStep, dailyWords } = require("../../lib/growth-links");
+const lines = require("../../lib/growth-lines");
 const kept = require("../../lib/kept");
 const fox = require("../../lib/fox");
 const haptic = require("../../lib/haptic");
@@ -46,7 +47,7 @@ const short = (day) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} �
  * Questions put right lately, each with how it was done. What was only copied or judged by the
  * learner says so; what was managed alone, and is still, comes first.
  */
-const turns = (items) => items.flatMap(({ key, title, label, first, last, kept, standing, correctedIn }) => {
+const turns = (items) => items.flatMap(({ key, title, label, review, first, last, kept, standing, correctedIn }) => {
   const looked = (first.aids || []).includes("answer");
   if (!last || first.again || !(correctedIn || (looked && kept))) return [];
   const then = `${short(dayOf(first))}，${looked ? "要看参考" : first.ok === null ? "自己判断还要练" : "第一次没答对"}`;
@@ -54,7 +55,7 @@ const turns = (items) => items.flatMap(({ key, title, label, first, last, kept, 
   if (!right) return [];
   const still = kept && last.ok && !last.soon && !last.aids && dayOf(last) > dayOf(kept);
   return [{
-    key, title, label, from: looked ? "help" : "miss", then, alone: Boolean(kept),
+    key, title, label, review, from: looked ? "help" : "miss", then, alone: Boolean(kept),
     now: `${short(dayOf(right))}，${core.STANDINGS[standing]}`,
     still: still ? `${short(dayOf(last))}，依然能独立答对` : "",
   }];
@@ -73,6 +74,7 @@ function calendar(record, today, range) {
 Page({
   data: { loading: true, error: "", range: "week", ranges: core.GROWTH_RANGES, view: "", stage: "", items: [], shown: PAGE },
   onLoad({ range, view, stage, day } = {}) {
+    this.lines = {};
     this.day = /^\d{4}-\d\d-\d\d$/.test(day || "") ? day : "";
     const title = TITLES[view];
     const word = core.WORD_STAGES.find((item) => item.id === stage);
@@ -133,13 +135,23 @@ Page({
       foxOff: fox.off(),
       items: this.page(),
     });
+    this.name();
+  },
+  /** The sentences come from the course files, right after the list itself. */
+  async name() {
+    const items = this.data.view ? this.rows.slice(0, this.data.shown) : this.data.turns.map(({ key, review }) => ({ key, review }));
+    const { request } = this;
+    const found = await lines(items.filter(({ key }) => !this.lines[key]));
+    if (this.request !== request) return;
+    this.lines = { ...this.lines, ...found };
+    this.setData(this.data.view ? { items: this.page() } : { turns: this.data.turns.map((item) => ({ ...item, line: this.lines[item.key] || null })) });
   },
   doors(today) {
     const keptNote = this.keptNote();
     const monthNote = core.monthNote(this.record, today);
     const challengeNote = core.challengeNote(this.record.challenge, today);
     return { keptNote, monthNote, challengeNote, doors: [
-      { id: "week", name: "每周小结", note: "上周和本周练了什么" },
+      { id: "week", name: "这周学会了什么", note: "会说的、听懂的、读懂的，和每周小结" },
       { id: "month", name: "月度挑战", note: monthNote },
       { id: "challenge", name: "换个情境试试", note: challengeNote },
       { id: "openRoute", name: "职场路线", note: core.routeNote(this.record) },
@@ -153,7 +165,8 @@ Page({
     else this[id]();
   },
   page() {
-    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, seal: item.first.again && item.first.ok ? "redo" : SEAL[item.standing] || "" } : item));
+    const today = progress.today();
+    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, line: this.lines[item.key] || null, when: item.day === today ? "今天" : short(item.day), seal: item.first.again && item.first.ok ? "redo" : SEAL[item.standing] || "" } : item));
   },
   keptNote() {
     try {
@@ -207,6 +220,7 @@ Page({
   more() {
     this.setData({ shown: this.data.shown + PAGE });
     this.setData({ items: this.page() });
+    return this.name();
   },
   choose(event) {
     haptic.tap();
@@ -246,7 +260,7 @@ Page({
     wx.navigateTo({ url: "/pages/challenge/index" });
   },
   week() {
-    wx.navigateTo({ url: "/pages/week/index" });
+    wx.navigateTo({ url: "/pages/week/index?choice=this" });
   },
   today() {
     wx.switchTab({ url: "/pages/today/index" });

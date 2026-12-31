@@ -38,7 +38,8 @@
           <view class="info">已订正的题</view><text class="count">{{report.corrected}}</text><text class="go">›</text>
         </view>
         <view wx:for="{{turns}}" wx:key="key" class="turn">
-          <view class="muted">{{item.title}} {{item.label}}</view>
+          <block wx:if="{{item.line}}"><view class="name">{{item.line.zh}}</view><view wx:if="{{item.line.en}}" class="line-en">{{item.line.en}}</view></block>
+          <view class="{{item.line ? 'note' : 'muted'}}">{{item.title}} {{item.label}}</view>
           <view class="side"><image class="seal small" src="/assets/mark-{{item.from}}.svg" aria-hidden="true"/>{{item.then}}</view>
           <view class="side"><image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>{{item.now}}</view>
           <view wx:if="{{item.still}}" class="side"><image class="seal small" src="/assets/mark-own.svg" aria-hidden="true"/>{{item.still}}</view>
@@ -122,8 +123,10 @@
         <block wx:else>
           <view class="seal small"><image wx:if="{{item.seal}}" class="seal small" src="/assets/mark-{{item.seal}}.svg" aria-hidden="true"/></view>
           <view class="info">
-            <view>{{item.title}} {{item.label}}</view>
-            <view class="muted">{{item.trail ? '' : item.day + ' · '}}{{item.result}}</view>
+            <block wx:if="{{item.line}}"><view class="name">{{item.line.zh}}</view><view wx:if="{{item.line.en}}" class="line-en">{{item.line.en}}</view></block>
+            <view wx:else>{{item.title}} {{item.label}}</view>
+            <view class="muted">{{item.when}} · {{item.result}}</view>
+            <view wx:if="{{item.line}}" class="note">{{item.title}} {{item.label}}</view>
             <view wx:if="{{item.trail}}" class="note">{{item.trail}}。{{item.state}}。</view>
           </view>
           <text class="go">›</text>

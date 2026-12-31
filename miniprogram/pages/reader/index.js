@@ -2,7 +2,8 @@ const core = require("../../lib/core");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
 const note = require("../../lib/evidence");
-const verdict = require("./verdict");
+const lookup = require("../../lib/lookup");
+const verdict = require("../../lib/verdict");
 const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
 const narration = new Map(core.readerAudio.entries.map((r) => [r.text, r.url]));
@@ -11,6 +12,15 @@ const titles = core.readerPassages.map((p) => ({
   id: p.id, titleZh: p.titleZh, titleEn: p.titleEn,
   level: levels[core.isSchoolText(p.id) ? "school" : p.stage], words: core.passageWords(p),
 }));
+/** Every sentence in its sense groups, each word with its place in the sentence. */
+const wordsOf = (sentence) => {
+  let from = 0;
+  return sentence.chunks.map((chunk) => {
+    const parts = lookup.wordsIn(chunk, from);
+    from += parts.filter(({ word }) => word).length;
+    return parts;
+  });
+};
 const scrollToStart = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 
 /** Answers chosen but not yet checked, kept on this phone until they are. */
@@ -25,7 +35,7 @@ function readDraft(key, passage) {
 Page({
   ...study,
   data: { list: [], passage: null, levels: Object.values(levels) },
-  async onLoad({ id, aloud, retry } = {}) {
+  async onLoad({ id, aloud, retry, line } = {}) {
     try {
       await this.initStudy();
       if (id && core.findPassage(id)) this.open(id);
@@ -35,6 +45,11 @@ Page({
         this.dispatch({ type: "step", step: "check" });
       }
       if (retry === "1" && this.data.mistakes) this.redoWrong();
+      // From the word book: the sentence a word was met in.
+      if (line && this.data.passage && this.data.passage.sentences[line]) {
+        this.setData({ step: "read", mode: "line", current: Number(line), retry: null });
+        setTimeout(() => wx.pageScrollTo && wx.pageScrollTo({ selector: "#s" + line, offsetTop: -120, duration: 250 }), 300);
+      }
     } catch (error) {
       this.setData({ error: error.message });
     }
@@ -60,6 +75,7 @@ Page({
     this.hush();
     const entries = this.record.reader?.passages || {};
     const entry = entries[id];
+    this.vocab = this.record.vocab || core.createVocabState();
     const choices = entry && entry.choices;
     const step = (entry && entry.step) || "preview";
     // An open or a translation also changes lastAt. Only a first visit today
@@ -69,8 +85,9 @@ Page({
       passage,
       words: core.passageWords(passage),
       mode: "full",
-      paragraphs: passage.checkSegments.map((group) =>
-        group.map((i) => passage.sentences[i].en).join(" ")),
+      sentences: passage.sentences.map((sentence) => ({ en: sentence.en, zh: sentence.zh, chunks: wordsOf(sentence), words: [...lookup.wordsIn(sentence.en), { i: -1, text: " " }] })),
+      paragraphs: passage.checkSegments,
+      selection: null,
       failedLine: -1,
       quietDay: choices && !entry.checks.length && !entry.quietDays?.length &&
         core.localDate(new Date(entry.openedAt)) === day ? day : "",
@@ -148,15 +165,13 @@ Page({
   },
   back() {
     this.hush();
+    lookup.close(this);
     const { reader } = this.record;
     const read = Object.entries(reader?.passages || {}).sort((a, b) => (a[1].lastAt < b[1].lastAt ? 1 : -1));
     const list = titles.map((p) => {
-      const e = reader?.passages[p.id];
-      const wrong = core.wrongQuestions(p.id, e).length;
-      const status = !core.begun(e) ? "" : wrong ? wrong + " 题待练" : e.pendingAloud ? "待补朗读" : e.step === "summary" || this.results(e, p.id).finished ? "已读" : "继续读";
-      return { ...p, status, todo: Boolean(status) && status !== "已读" };
+      return { ...p, ...core.readingMark(p.id, reader?.passages[p.id]) };
     });
-    const half = read.map(([id]) => list.find((p) => p.id === id)).find((p) => p && p.status === "继续读");
+    const half = read.map(([id]) => list.find((p) => p.id === id)).find((p) => p && p.todo === "继续读");
     const next = half || this.suggested();
     this.setData({ passage: null, list, lead: next && list.find((p) => p.id === next.id) });
     scrollToStart();
@@ -203,6 +218,26 @@ Page({
     this.setData({ failedLine: -1, ...(correcting ? {} : { retry: null }), ...(step === "check" ? { revealed: [], current: -1 } : {}) });
     this.dispatch({ type: "step", step });
     scrollToStart();
+  },
+  /** The meaning used in this text, its sound, and keeping it with this sentence. */
+  lookup(event) {
+    const { token, line, at } = event.currentTarget.dataset;
+    const { passage } = this.data;
+    const { en, zh } = passage.sentences[line];
+    this.dispatch({ type: "aid", aid: "lookup" });
+    return lookup.look(this, { id: passage.id, line: Number(line), en, zh, glossary: passage.glossary, text: true }, { token, at });
+  },
+  closeWord() {
+    lookup.close(this);
+  },
+  playWord() {
+    this.hush();
+    lookup.say(this.data.selection);
+  },
+  starWord(event) {
+    const saving = lookup.star(this, event);
+    this.record.vocab = this.vocab;
+    return saving;
   },
   /** One sentence at a time shows its buttons, so the rest stays a page to read. */
   select(e) {

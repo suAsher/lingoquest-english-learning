@@ -1,0 +1,228 @@
+{
+  "说明": "固定的英语判题题库。每次反馈里判错的原句都加进来，npm test 会逐条核对。expect 里 right/match 是算对，fix/wrong 是指出错误，self 是没有把握、交给用户自己判断。says 是提示里必须出现的字。",
+  "grammar": {
+    "wrong": [
+      ["I've never drove a car.", "driven"],
+      ["I should have took the bus.", "taken"],
+      ["I should have take the bus.", "taken"],
+      ["You should have listen to me.", "listened"],
+      ["She could have write it down.", "written"],
+      ["Did you went there?", "go"],
+      ["Does he goes there?", "go"],
+      ["What does he has?", "have"],
+      ["He don't like coffee.", "doesn't"],
+      ["They doesn't know.", "don't"],
+      ["He have a meeting today.", "has"],
+      ["I has two questions.", "have"],
+      ["He go to work by bus.", "goes"],
+      ["I want to bought a ticket.", "buy"],
+      ["I am agree with you.", "agree"],
+      ["She is go home now.", "going"],
+      ["This one is more better.", "better"],
+      ["It is more cheaper than that.", "cheaper"]
+    ],
+    "right": [
+      "I should have taken the bus.",
+      "You should have come earlier.",
+      "Did he go home?",
+      "Should he have it?",
+      "I suggest he go now.",
+      "We could have drinks later.",
+      "I must have work to do.",
+      "If you'd told me, I would have come.",
+      "We'd better take a taxi.",
+      "Turn to left at the bridge.",
+      "He has gone home.",
+      "She's never seen it.",
+      "Two more bigger boxes, please.",
+      "I have read it.",
+      "It's been a long day."
+    ]
+  },
+  "script": {
+    "same": [
+      ["It's okay.", "It is okay."],
+      ["It's been long.", "It has been long."],
+      ["She's finished.", "She has finished."],
+      ["You'd better go.", "You had better go."],
+      ["I'd like tea.", "I would like tea."],
+      ["Everyone's here.", "Everyone is here."],
+      ["It costs $4.50.", "It costs $4.5."],
+      ["At 4 p.m. today.", "At 4 pm today."],
+      ["I have 3 cats.", "I have three cats."],
+      ["The U.S. Army.", "The US Army."]
+    ],
+    "differs": [
+      ["It's okay.", "It has okay.", "has"],
+      ["It's been long.", "It is been long.", "is"],
+      ["You'd better go.", "You would better go.", "would"],
+      ["I'd like tea.", "I had like tea.", "had"],
+      ["My sister's phone rang.", "My sister is phone rang.", "is"],
+      ["It is -12 degrees.", "It is 12 degrees.", "负号"],
+      ["See you at 7 a.m.", "See you at 7 p.m.", "上午"],
+      ["It costs $4.50.", "It costs 4.50.", "货币"]
+    ]
+  },
+  "pattern": [
+    {
+      "frame": ["Can you help with"],
+      "ref": "Can you help with the dishes?",
+      "say": "Can you help with the dishes?",
+      "expect": "match"
+    },
+    {
+      "frame": ["Can you help with"],
+      "ref": "Can you help with the dishes?",
+      "say": "Can you help with the dishes, please?",
+      "expect": "self"
+    },
+    {
+      "frame": ["Can you help with"],
+      "ref": "Can you help with the dishes?",
+      "say": "Would you mind helping me with the dishes?",
+      "expect": "self",
+      "says": "内容说到了"
+    },
+    {
+      "frame": ["Can you help with"],
+      "ref": "Can you help with the dishes?",
+      "say": "Can you help with the laundry?",
+      "expect": "self",
+      "says": "不是同一样东西"
+    },
+    {
+      "frame": ["Can you help with"],
+      "ref": "Can you help with the dishes?",
+      "say": "I like dogs very much.",
+      "expect": "wrong"
+    },
+    {
+      "frame": ["I should have"],
+      "ref": "I should have taken the bus.",
+      "say": "I should have take the bus.",
+      "expect": "wrong",
+      "says": "taken"
+    },
+    {
+      "frame": ["I should have"],
+      "ref": "I should have taken the bus.",
+      "say": "I should not have taken the bus.",
+      "expect": "wrong",
+      "says": "否定"
+    },
+    {
+      "frame": ["The meeting is on"],
+      "ref": "The meeting is on Monday.",
+      "say": "The meeting is on Tuesday.",
+      "expect": "wrong",
+      "says": "Monday"
+    }
+  ],
+  "talk": [
+    {
+      "at": ["hotel", "practice", "confirm", "confirm"],
+      "slots": {
+        "nights": "two nights",
+        "room": "203",
+        "direction": "left",
+        "booking": "reserved",
+        "checked": "yes",
+        "question": "breakfast"
+      },
+      "say": [
+        [
+          "So breakfast is at seven p.m., and check-out is at eleven a.m.",
+          "fix",
+          "说反"
+        ],
+        ["Breakfast is at seven in the evening, right?", "fix", "说反"],
+        [
+          "Breakfast starts at 7 a.m. and check-out is at 11. Thanks.",
+          "self",
+          "说对"
+        ],
+        ["Breakfast is at eight.", "fix", "早餐时间"],
+        ["Check-out is at 11 p.m., right?", "fix", "退房时间"],
+        ["Everything is clear, thank you.", "self"],
+        ["I'm in room 205, right?", "fix", "205"]
+      ]
+    },
+    {
+      "at": ["hotel", "practice", "booking", "correct"],
+      "slots": { "nights": "two nights", "booking": "reserved" },
+      "say": [
+        ["I booked two nights, not one.", "self", "晚数说对"],
+        ["I booked four nights.", "fix", "晚"]
+      ]
+    },
+    {
+      "at": ["shopping", "practice", "fit", "fits"],
+      "slots": { "color": "green", "size": "medium" },
+      "say": [
+        ["It fits well. I'll keep this size.", "right"],
+        ["It fits well. I'll take it.", "self"]
+      ]
+    },
+    {
+      "at": ["shopping", "practice", "policy", "exchange"],
+      "slots": { "color": "green", "size": "medium", "fitted": "yes" },
+      "say": [["Can I return it if it doesn't fit?", "self"]]
+    },
+    {
+      "at": ["shopping", "followup", "stock", "different-color"],
+      "slots": { "color": "red", "size": "medium" },
+      "say": [
+        ["I'll take the gray one in medium.", "self"],
+        ["I'll take the red one in medium.", "fix"]
+      ]
+    },
+    {
+      "at": ["directions", "practice", "repeat", "confirm-turn"],
+      "slots": { "destination": "library" },
+      "say": [
+        ["Left at the lights.", "self"],
+        ["Right at the traffic lights.", "fix", "left"],
+        ["Go straight.", "fix", "left"]
+      ]
+    },
+    {
+      "at": ["appointment", "practice", "time", "time-1"],
+      "slots": { "day": "Tuesday" },
+      "say": [
+        ["Let's meet at 3 pm.", "right"],
+        ["Three works for me.", "self"],
+        ["Let's meet at three a.m.", "fix", "上午"],
+        ["At four.", "fix"]
+      ]
+    },
+    {
+      "at": ["restaurant", "baseline", "adjust", "water"],
+      "slots": {
+        "people": "three",
+        "seating": "inside",
+        "meal": "vegetable rice",
+        "diet": "no nuts"
+      },
+      "say": [
+        ["Water, not orange juice, please.", "right"],
+        ["Orange juice, not water, please.", "fix"],
+        ["I don't want water.", "fix"]
+      ]
+    },
+    {
+      "at": ["restaurant", "baseline", "confirm", "confirm"],
+      "slots": {
+        "people": "three",
+        "seating": "inside",
+        "meal": "vegetable rice",
+        "diet": "no nuts",
+        "drink": "water"
+      },
+      "say": [
+        ["That's correct. No nuts, please.", "self", "忌口"],
+        ["That's correct. With nuts, please.", "fix", "忌口"],
+        ["Yes, a table for five outside.", "fix", "人数"]
+      ]
+    }
+  ]
+}

@@ -30,6 +30,7 @@ import ReaderText, { markKey, markLabel, type WordPick } from "./ReaderText";
 import {
   applyReaderEvent,
   currentPassageId,
+  readingMark,
   wrongQuestions,
   type ReaderEvent,
 } from "./state";
@@ -157,7 +158,7 @@ export default function ReaderStudio({
           </span>
           <h1>分级朗读</h1>
           <p>
-            先看意群和释义，再做理解题。安静精读不用开麦，朗读校验可以稍后补。
+            先看意群和释义，再做理解题。安静精读不用开麦，朗读校验可选。
           </p>
         </div>
       </div>
@@ -187,8 +188,7 @@ export default function ReaderStudio({
               .filter((item) => shelfOf(item) === stage.id)
               .map((item) => {
                 const entry = state?.passages[item.id];
-                const checks = entry?.checks.length ?? 0;
-                const wrong = wrongQuestions(item.id, entry).length;
+                const { todo, done, aloud } = readingMark(item.id, entry);
                 return (
                   <li key={item.id}>
                     <button
@@ -206,13 +206,8 @@ export default function ReaderStudio({
                         段朗读 ·{" "}
                         {!entry
                           ? "未开始"
-                          : wrong
-                            ? `${wrong} 题待巩固`
-                            : entry.pendingAloud
-                              ? "已精读 · 待补朗读"
-                              : checks
-                                ? `朗读过 ${checks} 次`
-                                : `读到「${stepLabel[entry.step]}」`}
+                          : [done, todo, aloud].filter(Boolean).join(" · ") ||
+                            `读到「${stepLabel[entry.step]}」`}
                       </small>
                     </button>
                   </li>
@@ -484,7 +479,7 @@ function PassageView({
       {step === "preview" && (
         <section aria-label="预读">
           <p className="script-note">
-            点喇叭听关键词。做完理解题可以安静结束，朗读校验需要麦克风，也可以稍后补。
+            点喇叭听关键词。做完理解题可以安静结束，朗读校验需要麦克风，可以不做。
           </p>
           <ul className="reader-glossary">
             {passage.preview.map((term) => {
@@ -764,7 +759,7 @@ function PassageView({
                       disabled={!entry?.questions}
                       onClick={() => void quiet()}
                     >
-                      安静精读，稍后补朗读
+                      完成精读，不朗读
                     </button>
                   </>
                 )}
@@ -823,12 +818,12 @@ function PassageView({
         )}
       {step === "summary" && entry?.pendingAloud && (
         <section className="lq-card" aria-label="精读小结">
-          <h2>精读完成 · 待补朗读</h2>
+          <h2>精读完成</h2>
           <p>
             理解题答对 {entry.questions?.correct}/{entry.questions?.answered}
             {entry.firstQuestions &&
               `，首次 ${entry.firstQuestions.correct}/${entry.firstQuestions.answered}`}
-            。已计入学习日，未增加朗读次数。
+            。已计入学习日。朗读可选，随时可以回来练。
           </p>
           {passage.questions.map((q, i) => (
             <p key={i}>
@@ -852,7 +847,7 @@ function PassageView({
               className={wrong.length ? undefined : "primary-button"}
               onClick={() => setStep("check")}
             >
-              补朗读
+              朗读练习，可选
             </button>
             <button type="button" onClick={onBack}>
               选下一篇

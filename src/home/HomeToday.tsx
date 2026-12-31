@@ -196,9 +196,9 @@ export default function HomeToday({
       detail: reading.aloud
         ? "今天已练习朗读"
         : reading.quiet
-          ? "精读已完成 · 待补朗读"
+          ? "精读已完成 · 朗读可选"
           : reading.pending
-            ? "继续补朗读"
+            ? "朗读练习，可选"
             : `${reading.started ? "继续读" : "读"}《${text.title}》 · 可安静精读`,
     },
   ];

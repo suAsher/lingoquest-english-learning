@@ -3,7 +3,7 @@ const audio = require("../../lib/audio");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
 const haptic = require("../../lib/haptic");
-const { noteMiss } = require("../../lib/day");
+const { noteMiss, noteSource } = require("../../lib/day");
 const { fit, dayText } = require("../vocab/board");
 
 const QUIET = "lq.rush.quiet";
@@ -125,8 +125,10 @@ Page({
       // The first answer of the day counts, exactly as in the vocabulary page.
       const day = progress.today();
       progress.record(this.store, [{ t: "answer", rank: task.rank, correct: ok, day }]);
-      this.vocab = core.answer(this.vocab, task.rank, ok, day);
+      const before = this.vocab;
+      this.vocab = core.answer(before, task.rank, ok, day);
       this.reviewed += 1;
+      if (this.vocab !== before) noteSource(this.store.id, day, "rush");
       if (!ok) noteMiss(this.store.id, day, task.rank, false);
     }
     this.setData({

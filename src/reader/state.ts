@@ -291,6 +291,41 @@ export function wrongQuestions(
   );
 }
 
+/**
+ * How a text stands in a list, the same on every page: what was achieved comes first, and
+ * reading aloud is a choice rather than something left undone.
+ */
+export function readingMark(
+  id: string,
+  entry: ReaderPassageProgress | undefined,
+): {
+  /** Something to go on with, or "" */
+  todo: string;
+  done: string;
+  aloud: string;
+} {
+  if (!entry || !begun(entry)) return { todo: "", done: "", aloud: "" };
+  const wrong = wrongQuestions(id, entry).length;
+  const read =
+    entry.step === "summary" ||
+    entry.checks.length > 0 ||
+    Boolean(entry.quietDays?.length);
+  const { questions } = entry;
+  return {
+    todo: !read ? "继续读" : wrong ? `${wrong} 题再练` : "",
+    done: read
+      ? `✓ 精读完成${questions ? `，答对 ${questions.correct}/${questions.answered}` : ""}`
+      : "",
+    aloud: !read
+      ? ""
+      : entry.pendingAloud
+        ? "可选 · 朗读练习"
+        : entry.checks.length
+          ? "朗读过了"
+          : "",
+  };
+}
+
 /** Everything left to do in passages already read, most recent first. */
 export function readerTasks(state: ReaderState | undefined) {
   const entries = Object.entries(state?.passages ?? {}).sort((a, b) =>

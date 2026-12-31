@@ -190,9 +190,11 @@ test("Today keeps an unfinished passage separate from narration due on Today and
   assert.equal(resumed.data.step, "read");
   const me = page("me");
   await me.onShow();
-  assert.deepEqual(me.data.aloudList, [{ id: quietId, title: today.data.pendingTitle }]);
-  for (const source of [today, me]) {
-    source.aloud(event({ id: quietId }));
+  // Reading aloud is a choice, and is not counted with what is due.
+  assert.deepEqual(me.data.today.items, []);
+  assert.deepEqual(me.data.groups.map(({ id, items }) => [id, items.map((item) => item.id)]), [["optional", [quietId]]]);
+  for (const open of [() => today.aloud(), () => me.openDue(event({ group: "optional", index: 0 }))]) {
+    open();
     const pending = await followReaderLink(`id=${quietId}&aloud=1`);
     assert.equal(pending.data.step, "check");
     assert.equal(pending.data.pendingAloud, true);

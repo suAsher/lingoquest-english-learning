@@ -5,15 +5,16 @@
     "pages/listen/index",
     "pages/me/index",
     "pages/login/index",
-    "pages/episode/index",
-    "pages/reader/index",
-    "pages/starter/index"
+    "pages/episode/index"
   ],
   "subPackages": [
     {
       "root": "pages/drills",
       "pages": ["index", "discuss", "short", "check", "talk", "rush"]
     },
+    { "root": "pages/reader", "pages": ["index"] },
+    { "root": "pages/starter", "pages": ["index"] },
+    { "root": "pages/saved", "pages": ["index"] },
     { "root": "pages/growth", "pages": ["index"] },
     { "root": "pages/week", "pages": ["index"] },
     { "root": "pages/month", "pages": ["index"] },
@@ -29,6 +30,9 @@
     "pages/today/index": {
       "network": "all",
       "packages": [
+        "pages/reader",
+        "pages/starter",
+        "pages/saved",
         "pages/growth",
         "pages/week",
         "pages/month",

@@ -12,6 +12,7 @@ import {
 import { readDaily } from "../vocab/minutes";
 import type { VocabWord } from "../vocab/types";
 import { loadWords } from "../vocab/words";
+import LearnedCard from "./LearnedCard";
 
 /** Monday to Sunday: what was practised, what changed, and one step to go on with. */
 export default function WeekPage({
@@ -91,6 +92,14 @@ export default function WeekPage({
         <h2>{report.headline}</h2>
         {report.pair && <p>{report.pair.headline}</p>}
       </section>
+      <LearnedCard
+        learned={report.learned}
+        when={choice === "this" ? "这周" : "上周"}
+        openItem={openItem}
+        openText={(id) =>
+          onNext({ text: "", action: "", target: { type: "reader", id } })
+        }
+      />
       <section className="lq-card" aria-label="下一步">
         <small>下一步</small>
         <h2>{next.text}</h2>

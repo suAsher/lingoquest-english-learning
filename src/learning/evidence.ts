@@ -326,6 +326,23 @@ export function standingOf(entry: Evidence): Standing {
 }
 const passes = ({ ok, self }: Try) =>
   ok === true || (ok === null && Boolean(self));
+/**
+ * Whether a question has to be asked again tomorrow: missed at the latest try, or so far only
+ * right with the answer or a hint just seen. The one rule for every exercise and for every way
+ * through it, so that leaving and coming back plans the same as changing the sentence in place.
+ */
+export const comesBack = (entry: Evidence | undefined): boolean => {
+  const latest = entry?.last ?? entry?.first;
+  if (!entry || !latest) return false;
+  const standing = standingOf(entry);
+  return (
+    !passes(latest) ||
+    standing === "copied" ||
+    standing === "hinted" ||
+    // Told on an earlier visit what was off, the very first answer on record can be right.
+    (standing === "aided" && Boolean(latest.aids?.includes("hint")))
+  );
+};
 /** Managed before, missed at the latest try. */
 export const hasSlipped = (entry: Evidence) =>
   Boolean(entry.last && !passes(entry.last)) && standingOf(entry) !== "open";

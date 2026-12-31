@@ -8,20 +8,12 @@ const { stand } = require("../../lib/bar");
 
 const LEVELS = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读", school: "校园中长文" };
 
-/** The same words as in the list of the reading page. */
-function readingStatus(id, entry) {
-  if (!core.begun(entry)) return ""; // its word list alone is not reading
-  const wrong = core.wrongQuestions(id, entry).length;
-  if (wrong) return wrong + " 题待练";
-  if (entry.pendingAloud) return "待补朗读";
-  return entry.step === "summary" || entry.checks.length || (entry.quietDays || []).length ? "已读" : "继续读";
-}
 /** Texts under the level they belong to, in reading order. */
 function textGroups(entries = {}) {
   const groups = Object.entries(LEVELS).map(([key, title]) => ({ key, title, list: [] }));
   for (const p of core.readerPassages)
     groups.find((g) => g.key === (core.isSchoolText(p.id) ? "school" : p.stage)).list.push({
-      id: p.id, title: p.titleZh, en: p.titleEn, words: core.passageWords(p), status: readingStatus(p.id, entries[p.id]),
+      id: p.id, title: p.titleZh, en: p.titleEn, words: core.passageWords(p), ...core.readingMark(p.id, entries[p.id]),
     });
   return groups;
 }

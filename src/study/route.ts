@@ -285,15 +285,27 @@ export function applyRoute(
           : { first: { ...entry.first, self: event.ok } }),
       });
     case "answer": {
-      const next = addAttempt<RouteTry, RouteEntry>(entry, {
+      // Up to 0.51 the comparison was kept beside the task only. It belongs to the answer it was
+      // made about, and stays with it when another one follows.
+      const { first, self } = entry;
+      const held: RouteEntry =
+        self !== undefined && first && !entry.last && first.self === undefined
+          ? { ...entry, first: { ...first, self } }
+          : entry;
+      const next = addAttempt<RouteTry, RouteEntry>(held, {
         at: now,
         ...(entry.hint ? { hint: true as const } : {}),
         ...(event.parts ? { parts: event.parts } : {}),
         rules: ROUTE_RULES,
       });
-      if (next === entry) return base;
-      const { skipped: _skipped, ...rest } = next;
-      return save(rest);
+      if (next === held) return base;
+      const { skipped: _skipped, self: before, ...rest } = next;
+      // With two answers and one comparison from then, nobody can tell which it was about.
+      return save(
+        before === undefined || rest.first?.self !== undefined
+          ? rest
+          : { ...rest, self: before },
+      );
     }
   }
 }
@@ -332,6 +344,13 @@ export interface RouteView {
   noHint: boolean;
   text: string;
 }
+/** The learner's own comparison of one answer. */
+const ownText = (self: boolean | undefined) =>
+  self === undefined
+    ? "已提交"
+    : self
+      ? "自己对照：说到了"
+      : "自己对照：还要改";
 const passedParts = (attempt: RouteTry) =>
   (attempt.parts ?? []).filter((part) => part === "pass").length;
 /** Every part right on the first try and without the hint. */
@@ -381,11 +400,9 @@ function view(step: RouteStep, progress: Progress): RouteView {
     );
   } else
     parts.push(
-      entry.self === undefined
-        ? "已提交"
-        : entry.self
-          ? "自己对照：说到了"
-          : "自己对照：还要改",
+      entry.last
+        ? `第一次${ownText(first.self)}，最近一次${ownText(entry.last.self)}`
+        : ownText(first.self ?? entry.self),
     );
   return { step, status: "done", noHint: !first.hint, text: parts.join("，") };
 }

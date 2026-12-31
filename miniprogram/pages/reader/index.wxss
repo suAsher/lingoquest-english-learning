@@ -3,6 +3,7 @@
 /* 正文：长时间读，行距比练习里的例句再松一档 */
 .paragraph, .sentence .en { line-height: 33px; overflow-wrap: break-word; }
 .paragraph { margin: 0 4px 18px; }
+.hint { margin: 0 4px 12px; }
 /* 选中的一句托起来，两侧的留白不变，文字不会跳 */
 .lines { margin: 0 -4px; }
 .sentence { display: flex; gap: 12px; padding: 8px 12px 8px 8px; border-radius: var(--r-inner); transition: background-color .25s; }

@@ -3,17 +3,33 @@
  * accept as "the same sentence": contractions or not, "please" or not, and "a glass of" /
  * "some" before a noun. It does not judge grammar; anything else falls back to self-check.
  */
+const ADVERB = "(?:(?:not|never|already|just|always|only|really|also) )*";
+/** After these "'s" can only be "has": "it's been", "she's got a cold". */
+export const HAS = `${ADVERB}(?:been|got|had)\\b`;
+/** After these "'d" can only be "had": "you'd better go", "I'd never seen it". */
+export const HAD = `${ADVERB}(?:been|better|seen|done|gone|taken|given|known|written|eaten|forgotten|begun|chosen|driven|spoken|broken|had)\\b`;
 const CONTRACTIONS: [RegExp, string][] = [
   [/\bwon't\b/g, "will not"],
   [/\bcan't\b/g, "can not"],
   [/\bcannot\b/g, "can not"],
   [/\bshan't\b/g, "shall not"],
   [/\b(\w+)n't\b/g, "$1 not"],
+  [
+    new RegExp(`\\b(i|you|we|they|he|she|it|that|there|who)'d(?= ${HAD})`, "g"),
+    "$1 had",
+  ],
   [/\b(i|you|we|they|he|she|it|that|there|who)'d\b/g, "$1 would"],
   [/\b(\w+)'ll\b/g, "$1 will"],
   [/\b(\w+)'ve\b/g, "$1 have"],
   [/\b(\w+)'re\b/g, "$1 are"],
   [/\bi'm\b/g, "i am"],
+  [
+    new RegExp(
+      `\\b(it|that|there|what|where|who|how|here|he|she)'s(?= ${HAS})`,
+      "g",
+    ),
+    "$1 has",
+  ],
   [/\b(it|that|there|what|where|who|how|here|he|she)'s\b/g, "$1 is"],
   [/\blet's\b/g, "let us"],
 ];

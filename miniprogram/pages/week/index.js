@@ -1,6 +1,7 @@
 const core = require("../../lib/core");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
+const lines = require("../../lib/growth-lines");
 const haptic = require("../../lib/haptic");
 const { nextStep, openItem, dailyWords } = require("../../lib/growth-links");
 
@@ -9,7 +10,13 @@ const VERBS = { 听过的场景: "听过", 读过的短文: "读过" };
 /** What was done, as the first paragraph of a letter. */
 const letter = (effort) => effort.map(({ label, text }) => (VERBS[label] || label) + text + "。").join("");
 
+/** Alone at the first try has a mark of its own. Alone on a later day has another. */
+const sealOf = ({ standing }) => (standing === "own" ? "own" : "redo");
+
 Page({
+  onLoad({ choice } = {}) {
+    if (core.WEEK_CHOICES.some(({ id }) => id === choice)) this.setData({ choice });
+  },
   data: { loading: true, error: "", choice: "", choices: core.WEEK_CHOICES, report: null },
   onShow() {
     return this.refresh();
@@ -34,6 +41,8 @@ Page({
   async show(choice, request = (this.request = {})) {
     const report = core.weekReport(this.record, progress.today(), choice, dailyWords());
     const words = report.solid.length ? await content.loadWords() : [];
+    const shown = report.learned.rows.flatMap(({ item }) => item || []);
+    const found = await lines([...shown, ...report.corrected]);
     if (this.request !== request) return;
     this.report = report;
     this.setData({
@@ -41,9 +50,19 @@ Page({
       report: {
         ...report,
         letter: letter(report.effort),
+        learned: {
+          ...report.learned,
+          title: `${choice === "this" ? "这周" : "上周"}，你又${report.learned.rows.some(({ kind }) => kind === "say" || kind === "scene") ? "多会了几句英语" : "多懂了一点英语"}`,
+          rows: report.learned.rows.flatMap(({ kind, key, text, item }) => {
+            const line = found[key];
+            if (kind === "say") return line ? [{ key, seal: sealOf(item), head: "会说", text: line.zh, en: line.en }] : [];
+            if (kind === "hear") return [{ key, seal: sealOf(item), head: "听懂了", text: line ? `${item.title}${line.zh}` : item.title, en: line ? line.en : "" }];
+            return [{ key, seal: "own", head: kind === "scene" ? "自己说清楚" : "", text, en: "" }];
+          }),
+        },
         weekdays: core.weekGoal(this.record, report.to).dots.flatMap(({ done }, i) => (done ? [WEEKDAYS[i]] : [])).join("、"),
         words: report.solid.map((rank) => words[rank - 1]).filter(Boolean).map(({ word, zh }) => ({ word, zh })),
-        corrected: report.corrected.map(({ key, title, label, day }) => ({ key, title, label, day })),
+        corrected: report.corrected.map(({ key, title, label, day }) => ({ key, title, label, day, line: found[key] || null })),
         pair: report.pair && report.pair.headline,
         next: { text: report.next.text, action: report.next.action },
       },
@@ -58,6 +77,14 @@ Page({
   },
   item(event) {
     openItem(this.report.corrected[event.currentTarget.dataset.index], this.record);
+  },
+  /** One thing learned, and how it went. */
+  gained(event) {
+    const { key } = event.currentTarget.dataset;
+    const row = this.report.learned.rows.find((item) => item.key === key);
+    if (row.kind === "scene") return this.results({ currentTarget: { dataset: { id: key } } });
+    if (row.item) return openItem(row.item, this.record);
+    wx.navigateTo({ url: "/pages/reader/index?id=" + key });
   },
   /** The results themselves, not another new task. */
   results(event) {

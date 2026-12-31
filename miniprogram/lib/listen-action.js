@@ -124,6 +124,9 @@ const reviewUrl = ({ id, kind, index, label, plain }) =>
   `/pages/episode/index?id=${id}&review=${kind}&index=${index}` +
   (kind === "word" ? `&label=${encodeURIComponent(label)}${plain ? "&plain=1" : ""}` : "");
 
+/** A phrase saved in a text comes back on its own page. */
+const savedUrl = ({ rank, term }) => `/pages/saved/index?rank=${rank}&term=${encodeURIComponent(term)}&review=1`;
+
 /** What else is due today after this one, so that a round of reviews needs one way in. */
 function nextReview(listen, today, done) {
   const rest = core.listenReviews(listen, today).filter((item) => !(item.id === done.id && item.kind === done.kind && item.index === done.index && (item.kind !== "word" || item.label === done.label)));
@@ -139,4 +142,4 @@ function practiceUrl(review, listen) {
     : `/pages/episode/index?id=${id}&review=${kind}&index=${index}&practice=1${variant ? "&variant=" + variant : ""}`;
 }
 
-module.exports = { draftText, nextReview, reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard, pausedCard, pinsOf };
+module.exports = { draftText, nextReview, reviewUrl, savedUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard, pausedCard, pinsOf };

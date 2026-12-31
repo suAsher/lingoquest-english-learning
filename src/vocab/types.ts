@@ -84,6 +84,11 @@ export interface SavedAs {
   zh: string;
 }
 
+export interface SavedFrom {
+  at: string;
+  due?: string;
+}
+
 export interface VocabState {
   /** Word-list revision the ranks refer to. */
   list: "ngsl-1.2";
@@ -97,6 +102,11 @@ export interface VocabState {
   bookDue?: Record<string, string>;
   /** The phrase or meaning a word was saved for in an episode: "hold up", not "hold". */
   bookAs?: Record<string, SavedAs>;
+  /**
+   * Where a saved entry was met, by `savedKey`: "work-5:3" is a line of an episode, "asking-way:2"
+   * a sentence of a text. `due` is the day a phrase from a text comes back.
+   */
+  bookFrom?: Record<string, SavedFrom>;
   /** Further meanings saved for the same word. `null` is the plain word. */
   bookMore?: Record<string, (SavedAs | null)[]>;
   placements: PlacementResult[];
