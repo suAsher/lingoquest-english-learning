@@ -9,12 +9,15 @@ import {
   getConversationTurn,
 } from "../conversation/content";
 import type { ScenarioId, Slots } from "../conversation/content-types";
+import { claimOf, stanceOf } from "./stance";
 import { plainWords } from "./talk-order";
 
 export interface TalkContext {
   scene: ScenarioId;
   /** What is settled, with the answer being given now already in it. */
   slots: Slots;
+  /** What this very answer settles. The rest was agreed before and need not be said again. */
+  updates?: Slots;
   /** What the other person has just said. */
   partner: string;
 }
@@ -33,7 +36,16 @@ const LABELS: Record<string, string> = {
   meal: "菜",
   destination: "目的地",
   mode: "交通方式",
+  item: "物品",
 };
+/** What the other person may name as a number, and the learner say back. */
+const UNITS: [string, string][] = [
+  ["minutes?", "分钟"],
+  ["hours?", "小时"],
+  ["dollars?", "美元"],
+  ["days?", "天"],
+  ["people", "人"],
+];
 
 const known = new Map<ScenarioId, Map<string, Set<string>>>();
 /** Every value each fact can have in a scene, from walking through all its dialogues. */
@@ -66,15 +78,18 @@ function valuesOf(scene: ScenarioId) {
 }
 
 const NUMBERS =
-  "zero one two three four five six seven eight nine ten eleven twelve".split(
+  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
     " ",
   );
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 const figure = (word: string) =>
   word === "a" || word === "an"
     ? "1"
     : NUMBERS.includes(word)
       ? String(NUMBERS.indexOf(word))
-      : word;
+      : TENS.includes(word)
+        ? String(TENS.indexOf(word) * 10 + 20)
+        : word;
 const count = (text: string, unit: string) =>
   [...text.matchAll(new RegExp(`\\b(\\w+) (?:more )?${unit}\\b`, "g"))]
     .map(([, word]) => figure(word))
@@ -106,47 +121,85 @@ export function checkDetails(
   accepted: readonly string[],
   answer: string,
 ): Details {
-  const text = plainWords(answer);
+  // "Water, not orange juice" names one drink. What is ruled out is no statement of its own.
+  const text = plainWords(claimOf(answer));
   const off: string[] = [];
   const right: string[] = [];
-  const says = (value: string, where = text) =>
-    ` ${where} `.includes(` ${plainWords(value)} `);
   const differs = (name: string, wanted: string, written: string) =>
     off.push(
       `${LABELS[name] ?? name}不对：是 ${wanted}，你写的是 ${written}。`,
     );
+  const named = (value: string) =>
+    accepted.some((line) => stanceOf(line, value));
   for (const [name, values] of valuesOf(scene)) {
     const wanted = slots[name];
     if (!wanted) continue;
-    if (name === "room" || name === "nights") {
+    if (name === "room" || name === "nights" || name === "people") {
       const written =
         name === "room"
           ? [...inFigures(text).matchAll(/\b\d{3,4}\b/g)].map(([room]) => room)
-          : count(text, "nights?");
+          : name === "nights"
+            ? count(text, "nights?")
+            : [
+                ...count(text, "of us"),
+                ...count(text, "people"),
+                ...[...text.matchAll(/\btable for (\w+)/g)].map(([, word]) =>
+                  figure(word),
+                ),
+              ].filter((word) => /^\d+$/.test(word));
       const real =
         name === "room" ? wanted : figure(plainWords(wanted).split(" ")[0]);
+      const unit = { room: "", nights: " 晚", people: " 人" }[name];
       const other = written.find((value) => value !== real);
       if (written.includes(real)) right.push(LABELS[name]);
-      else if (other)
-        differs(
-          name,
-          name === "room" ? real : `${real} 晚`,
-          name === "room" ? other : `${other} 晚`,
-        );
+      else if (other) differs(name, real + unit, other + unit);
       continue;
     }
-    if (says(wanted)) {
+    const stance = stanceOf(answer, wanted);
+    if (stance === "yes" || stance === "both") {
       right.push(LABELS[name]);
+      continue;
+    }
+    if (stance === "no") {
+      off.push(`${LABELS[name]}说反了：要的是 ${wanted}，你说的是不要。`);
       continue;
     }
     const other = [...values].find(
       (value) =>
         value !== wanted &&
         !plainWords(wanted).includes(plainWords(value)) &&
-        says(value) &&
-        !accepted.some((line) => says(value, plainWords(line))),
+        stanceOf(answer, value) === "yes" &&
+        !named(value),
     );
     if (other) differs(name, wanted, other);
+  }
+  // "No nuts" is what the kitchen has to know. Asking whether there are any is fine.
+  const without = /^no (.+)$/.exec(slots.diet ?? "")?.[1];
+  if (without) {
+    const stance = stanceOf(
+      answer.replace(/[^.!?]*\?/g, (question) =>
+        /\bwith\b/i.test(question) ? question : "",
+      ),
+      without,
+    );
+    if (stance === "no") right.push("忌口");
+    else if (stance === "yes")
+      off.push(
+        `忌口说反了：要的是不含 ${without}（no ${without}），你写的是要有。`,
+      );
+  }
+  for (const [unit, label] of UNITS) {
+    const told = [partner, ...accepted, ...Object.values(slots)].flatMap(
+      (line) => count(plainWords(line), unit),
+    );
+    if (!told.length || (unit === "people" && slots.people)) continue;
+    const written = count(text, unit);
+    const other = written.find((value) => !told.includes(value));
+    if (other)
+      off.push(
+        `数字不对：说好的是 ${[...new Set(told)].join("、")} ${label}，你写的是 ${other} ${label}。`,
+      );
+    else if (written.length) right.push("数字");
   }
   const heard = plainWords(partner);
   for (const [what, label] of [

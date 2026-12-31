@@ -117,6 +117,9 @@ Page({
     // Met before, in a round that was left or on its own: this round is not the first try of all.
     const met = this.evidence?.items[this.id]?.[core.evidenceSlot(kind, index, card.variant)];
     if (met && met.first) this.retried = true;
+    // The reference was on the screen on an earlier visit that ended without an answer.
+    this.seen = Boolean(met && met.aids && met.aids.includes("answer"));
+    this.peeked = false;
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
     this.revising = false;
@@ -180,9 +183,7 @@ Page({
     haptic.done();
     if (result.self || kind === "speak") return;
     const entry = this.evidence?.items[this.id]?.[this.slot()];
-    // Right just after the answer was on the screen: that is said, and not taken for knowing it.
-    const seen = result.ok && entry && entry.last && entry.last.soon && !(entry.first && entry.first.ok === false && core.localDate(new Date(entry.first.at)) === progress.today());
-    this.setData({ mark: !text ? { text: "先看了参考" } : result.ok && result.off ? { text: "空格答对，整句有差异" } : seen && !this.revising ? { seal: "redo", text: "看过答案后答对" } : verdict(entry, result.ok, "看过参考后答对", this.revising) });
+    this.setData({ mark: !text ? { text: "先看了参考" } : result.ok && result.off ? { text: "空格答对，整句有差异" } : verdict(entry, result.ok, "看过参考后答对") });
   },
   slot() {
     const { kind, index, card } = this.data;
@@ -196,11 +197,13 @@ Page({
     this.entry = kind === "pattern" && !card.arrange && text
       ? { title: "句型 · " + card.title, prompt: card.prompt, answer: text, sample: card.reference } : null;
     this.setData({ result, text, keep: kept.offer(this.entry), unfinished: "", judge: kind === "speak" || Boolean(result.self), fix: Boolean(result.fix), shown: !result.fix });
+    // Compared but not judged yet: leaving now must not hide that the reference was read.
+    if (text && result.self && !result.fix) this.peek();
     // The first try is on record already. A corrected sentence is noted next to it.
     if (this.revising) {
       if (result.self || kind === "speak") return;
       this.tally.fixed += Number(result.ok);
-      return this.answered(result.ok, { aids: [text ? "hint" : "answer"] });
+      return this.answered(result.ok, { aids: [text && !this.peeked ? "hint" : "answer"], loose: result.off });
     }
     if (!text) this.answered(false, { aids: ["answer"] });
     if (result.self) return;
@@ -211,15 +214,20 @@ Page({
     } else {
       this.tally.firstTry += Number(result.ok);
       if (!text) this.tally.shown += 1;
-      if (text) this.answered(result.ok);
+      if (text) this.answered(result.ok, { loose: result.off });
       if (text && result.cause) this.mistake(result.cause);
       this.recordResult(result.ok);
     }
   },
+  peek() {
+    this.evidence = note(this.store, this.evidence, [{ type: "aid", id: this.id, slot: this.slot(), aid: "answer" }]);
+  },
   /** Back to the same sentence, with the learner's words still in the box. */
   revise() {
     const { result } = this.data;
-    if (!result || !this.data.fix) return;
+    if (!result || !(this.data.fix || result.self || result.off)) return;
+    // Changed after reading the reference is not the same as changed after a hint.
+    if (this.data.shown) this.peeked = true;
     if (!this.revising && (result.self || this.data.kind === "speak")) {
       this.answered(null, { self: false });
       this.recordResult(false);
@@ -229,6 +237,7 @@ Page({
   },
   showReference() {
     this.setData({ shown: true });
+    if (this.data.result.self) this.peek();
   },
   async keepAnswer() {
     const { entry } = this;
@@ -241,7 +250,9 @@ Page({
   },
   /** `ok` is null where only the learner can judge. Their verdict is kept as such. */
   answered(ok, more = {}) {
-    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot: this.slot(), ok, again: this.doneBefore, ...more }]);
+    const aids = [...new Set([...(this.seen ? ["answer"] : []), ...(more.aids || [])])];
+    this.seen = false;
+    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot: this.slot(), ok, again: this.doneBefore, own: true, ...more, aids }]);
   },
   /** Two different questions with the same clear mistake lead to a suggestion on Today. */
   mistake(cause) {
@@ -274,14 +285,14 @@ Page({
       this.recordResult(ok);
     } else if (result.self) {
       ok = event.currentTarget.dataset.ok === "1";
-      this.answered(null, { self: ok });
+      this.answered(null, { self: ok, ...(this.revising ? { aids: [this.peeked ? "answer" : "hint"] } : {}) });
       if (this.revising) tally.fixed += Number(ok);
       else {
         tally.self += Number(ok);
         this.recordResult(ok);
       }
     }
-    this.log.push({ index, ok: Boolean(ok), label: card.label, ...(mark || { text: !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : "你判断意思对" }) });
+    this.log.push({ index, ok: Boolean(ok), label: card.label, ...(mark || { text: !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : this.revising ? "改过后，自己判断会了" : "自己判断会了" }) });
     if (!review && pos + 1 < total) {
       if (!this.again) this.bookmark(pos + 1);
       return this.show(pos + 1);
@@ -301,14 +312,12 @@ Page({
     const right = this.log.filter((item) => item.ok).length;
     const summary = review ? (ok ? (this.revising ? "改对了，明天再独立写一次。" : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
-      : later ? `这次答对 ${right} / ${total}` : `第一次答对 ${tally.firstTry} / ${total}` +
-        (tally.self ? `，另有 ${tally.self} 题你判断意思对` : "") +
-        (tally.fixed ? `，修改后做对 ${tally.fixed} 题` : "");
-    const ever = later ? overall : null;
+      : later ? `这次做完 ${total} 题，${right} 题通过` : `第一次答对 ${overall ? overall.first : tally.firstTry} / ${total}`;
+    // One account of every question, in the same words as in the growth list.
     const missed = this.log.length - right;
     this.setData({
       done: true, card: null, summary, log: this.log, missed: review ? 0 : missed,
-      history: ever ? `一共 ${ever.total} 题：${core.drillText(ever)}。` : "",
+      history: overall ? `一共 ${overall.total} 题：${core.drillText(overall)}。` : "",
     });
     if (review) this.offerNext({ id: this.id, kind, index, label: "" });
     toTop();

@@ -378,9 +378,20 @@ export function challengeNote(
 }
 
 /** What a kept answer to a task is filed under. */
-export const challengeKept = (item: ChallengeTask, answer: string) => ({
-  title: `新情境 · ${CHALLENGE_GOAL}`,
-  prompt: item.prompt,
-  answer,
-  sample: item.sample,
-});
+export const challengeKept = (
+  item: ChallengeTask,
+  answer: string,
+  /** The record with this answer in it, to say which attempt it was. */
+  entry?: ChallengeEntry,
+) => {
+  const attempt = entry?.last ?? entry?.first;
+  return {
+    title: `新情境 · ${CHALLENGE_GOAL}`,
+    prompt: item.prompt,
+    answer,
+    sample: item.sample,
+    ...(attempt
+      ? { mark: `第 ${entry!.tries ?? 1} 次提交，${tryText(attempt)}` }
+      : {}),
+  };
+};

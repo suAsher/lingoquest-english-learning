@@ -6,7 +6,7 @@
     <view class="h1">每次的结果</view>
     <view class="muted under">职场路线里交过的任务，最近的在前面。</view>
     <view wx:if="{{!history.length}}" class="notice">还没有交过任务。</view>
-    <view wx:for="{{history}}" wx:key="id" class="card">
+    <view wx:for="{{history}}" wx:key="id" id="r-{{item.id}}" class="card">
       <view class="h2">{{item.title}}</view>
       <view class="muted">{{item.prompt}}</view>
       <view class="gap"><text class="headline">第一次</text><text class="muted"> · {{item.first.day}}</text></view>
@@ -15,9 +15,9 @@
         <view class="gap"><text class="headline">最近一次</text><text class="muted"> · {{item.last.day}}，一共交过 {{item.tries}} 次</text></view>
         <view>{{item.last.text}}</view>
       </block>
-      <block wx:if="{{item.own}}"><view class="gap headline">你保留的回答</view><view class="en own">{{item.own}}</view></block>
+      <block wx:if="{{item.own}}"><view class="gap headline">你保留的回答</view><view class="muted">{{item.own.about}}</view><view class="en own">{{item.own.text}}</view></block>
       <view wx:else class="note">没有保留原文。提交后点「保留这次回答」，下次就能在这里对照。</view>
-      <button class="link" data-id="{{item.id}}" bindtap="go">再做一次</button>
+      <button class="link" data-id="{{item.id}}" data-invite="{{item.invite}}" bindtap="redo">再做一次</button>
     </view>
     <button class="btn secondary" bindtap="seeRoute">打开职场路线</button>
   </block>
@@ -108,7 +108,7 @@
       </block>
       <view class="dock glass pair">
         <button wx:if="{{!result.all}}" class="btn secondary" bindtap="change">改一改再提交</button>
-        <button class="btn" bindtap="nextStep">{{next ? '下一次：' + next : '回到路线'}}</button>
+        <button class="btn" bindtap="nextStep">{{fromResults ? '回到每次的结果' : next ? '下一次：' + next : '回到路线'}}</button>
       </view>
       <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
       <button wx:elif="{{keep}}" class="btn secondary" bindtap="keepAnswer">保留这次回答</button>

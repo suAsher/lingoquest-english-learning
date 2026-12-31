@@ -156,6 +156,8 @@ export interface RouteTry {
   hint?: true;
   /** One result for each part of the last task. */
   parts?: InviteVerdict[];
+  /** The learner's own comparison of this very answer. */
+  self?: boolean;
   rules: number;
 }
 export interface RouteEntry extends Attempts<RouteTry> {
@@ -193,6 +195,7 @@ function parseTry(value: unknown): RouteTry {
   if (
     !validTime(raw.at) ||
     !Number.isSafeInteger(raw.rules) ||
+    (raw.self !== undefined && typeof raw.self !== "boolean") ||
     (parts !== undefined &&
       (!Array.isArray(parts) ||
         parts.length > 10 ||
@@ -203,6 +206,7 @@ function parseTry(value: unknown): RouteTry {
     at: raw.at as string,
     ...(raw.hint === true ? { hint: true as const } : {}),
     ...(parts ? { parts: [...parts] } : {}),
+    ...(raw.self === undefined ? {} : { self: raw.self as boolean }),
     rules: raw.rules as number,
   };
 }
@@ -271,9 +275,15 @@ export function applyRoute(
         ? base
         : save({ ...entry, skipped: true });
     case "self":
-      return entry.first && entry.self !== event.ok
-        ? save({ ...entry, self: event.ok })
-        : base;
+      if (!entry.first || (entry.last ?? entry.first).self === event.ok)
+        return base;
+      return save({
+        ...entry,
+        self: event.ok,
+        ...(entry.last
+          ? { last: { ...entry.last, self: event.ok } }
+          : { first: { ...entry.first, self: event.ok } }),
+      });
     case "answer": {
       const next = addAttempt<RouteTry, RouteEntry>(entry, {
         at: now,
@@ -415,6 +425,8 @@ export interface RouteResult {
   id: string;
   title: string;
   prompt: string;
+  /** An invitation of the weekly task, which has a page of its own. */
+  invite?: true;
   /** The first result and, once there is one, the latest. */
   first: { day: string; text: string };
   last: { day: string; text: string } | null;
@@ -424,61 +436,57 @@ const monthDay = (at: string) => {
   const day = localDate(new Date(at));
   return `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
 };
-/** Every task handed in so far with its results, the latest on top. */
+/** One answer in words. `own` is a comparison from before it was kept with its answer. */
+export function routeTryText(attempt: RouteTry, own?: boolean): string {
+  const self = attempt.self ?? own;
+  const open = routeParts.filter((_, i) => attempt.parts?.[i] !== "pass");
+  const text = !attempt.parts
+    ? self === undefined
+      ? "已提交，没有自己对照"
+      : self
+        ? "自己对照：说到了"
+        : "自己对照：还要改"
+    : open.length
+      ? `说清 ${passedParts(attempt)}/${routeParts.length} 项，没说清：${open.map(({ label }) => label).join("、")}`
+      : `${routeParts.length} 项都说清了`;
+  return (attempt.hint ? "看了提示，" : "") + text;
+}
+/** Every task and invitation handed in so far with its results, the latest on top. */
 export function routeResults(progress: Progress): RouteResult[] {
-  const [invited] = challengeRecords(progress.challenge);
-  const rows = routeSteps.flatMap((step) => {
-    const { id, title, prompt } = step;
-    if (step.kind === "invite") {
-      if (!invited) return [];
-      const { first, last, tries } = invited.entry;
-      return [
-        {
-          at: (last ?? first).at,
-          id,
-          title,
-          prompt: invited.task.prompt,
-          first: { day: monthDay(first.at), text: tryText(first) },
-          last: last ? { day: monthDay(last.at), text: tryText(last) } : null,
-          tries: tries ?? 1,
-        },
-      ];
-    }
+  const invitations = challengeRecords(progress.challenge).map(
+    ({ task, entry: { first, last, tries } }) => ({
+      at: (last ?? first).at,
+      id: task.id,
+      title: `团队会议 · 邀请 ${task.to}`,
+      prompt: task.prompt,
+      invite: true as const,
+      first: { day: monthDay(first.at), text: tryText(first) },
+      last: last ? { day: monthDay(last.at), text: tryText(last) } : null,
+      tries: tries ?? 1,
+    }),
+  );
+  const tasks = routeSteps.flatMap(({ id, title, prompt, kind }) => {
     const entry = progress.route?.items[id];
-    if (!entry?.first) return [];
+    if (kind === "invite" || !entry?.first) return [];
     const { first, last, tries, self } = entry;
-    const own =
-      self === undefined
-        ? "已提交，还没有自己对照"
-        : self
-          ? "自己对照：说到了"
-          : "自己对照：还要改";
-    const said = (attempt: RouteTry, latest: boolean) => {
-      const open = routeParts.filter((_, i) => attempt.parts?.[i] !== "pass");
-      return (
-        (attempt.hint ? "看了提示，" : "") +
-        (!attempt.parts
-          ? latest
-            ? own
-            : "已提交"
-          : open.length
-            ? `说清 ${passedParts(attempt)}/${routeParts.length} 项，没说清：${open.map(({ label }) => label).join("、")}`
-            : `${routeParts.length} 项都说清了`)
-      );
-    };
     return [
       {
         at: (last ?? first).at,
         id,
         title,
         prompt,
-        first: { day: monthDay(first.at), text: said(first, !last) },
-        last: last ? { day: monthDay(last.at), text: said(last, true) } : null,
+        first: {
+          day: monthDay(first.at),
+          text: routeTryText(first, last ? undefined : self),
+        },
+        last: last
+          ? { day: monthDay(last.at), text: routeTryText(last) }
+          : null,
         tries: tries ?? 1,
       },
     ];
   });
-  return rows
+  return [...invitations, ...tasks]
     .sort((a, b) => b.at.localeCompare(a.at))
     .map(({ at: _at, ...row }) => row);
 }
@@ -505,9 +513,22 @@ export function routeNote(progress: Progress): string {
 }
 
 /** What a kept answer is filed under. */
-export const routeKept = (step: RouteStep, answer: string) => ({
-  title: `${ROUTE_TITLE} · ${step.title}`,
-  prompt: step.prompt,
-  answer,
-  sample: step.sample,
-});
+export function routeKept(
+  step: RouteStep,
+  answer: string,
+  /** The record with this answer in it, to say which attempt it was. */
+  entry?: RouteEntry,
+) {
+  const attempt = entry?.last ?? entry?.first;
+  return {
+    title: `${ROUTE_TITLE} · ${step.title}`,
+    prompt: step.prompt,
+    answer,
+    sample: step.sample,
+    ...(attempt
+      ? {
+          mark: `第 ${entry!.tries ?? 1} 次提交${attempt.parts ? `，${routeTryText(attempt)}` : attempt.hint ? "，看了提示" : ""}`,
+        }
+      : {}),
+  };
+}

@@ -22,8 +22,10 @@ export interface Try {
   aids?: Aid[];
   /** Answered before single questions were recorded, so the real first try is not known. */
   again?: true;
-  /** On the same day as an earlier try that had shown the answer: seen again, not remembered. */
+  /** So soon after a try that had shown the answer that it was seen again, not remembered. */
   soon?: true;
+  /** The gaps were right, but the rest of the sentence written around them was not. */
+  loose?: true;
 }
 
 export interface Evidence {
@@ -52,6 +54,9 @@ export type EvidenceEvent = { id: string; slot: string } & (
       self?: boolean;
       aids?: Aid[];
       again?: boolean;
+      loose?: boolean;
+      /** Help noted earlier was for the page that is being left, not for this answer. */
+      own?: boolean;
     }
 );
 
@@ -102,6 +107,7 @@ function parseTry(value: unknown): Try {
     ...(aids.length ? { aids } : {}),
     ...(raw.again === true ? { again: true as const } : {}),
     ...(raw.soon === true ? { soon: true as const } : {}),
+    ...(raw.loose === true ? { loose: true as const } : {}),
   };
 }
 function parseEvidence(value: unknown): Evidence {
@@ -156,6 +162,11 @@ const union = (a: readonly Aid[] = [], b: readonly Aid[] = []) =>
   AIDS.filter((aid) => a.includes(aid) || b.includes(aid));
 
 const dayOf = ({ at }: Try) => localDate(new Date(at));
+/** A quarter of an hour over midnight is another date, not another day. */
+const REST = 6 * 3_600_000;
+const rested = (before: Try, after: Try) =>
+  dayOf(after) > dayOf(before) &&
+  Date.parse(after.at) - Date.parse(before.at) >= REST;
 /** Judged right after the answer had been missed: neither guessed early nor looked up. */
 const putRight = (attempt: Try | undefined) =>
   attempt?.ok === true &&
@@ -171,8 +182,7 @@ const missed = (first: Try | undefined) =>
 function reached({ first, last, fixed, kept }: Evidence) {
   const right = fixed ?? (missed(first) && putRight(last) ? last : undefined);
   const later =
-    kept ??
-    (first && unaided(last) && dayOf(last!) > dayOf(first) ? last : undefined);
+    kept ?? (first && unaided(last) && rested(first, last!) ? last : undefined);
   return {
     ...(right ? { fixed: right } : {}),
     ...(later ? { kept: later } : {}),
@@ -187,7 +197,7 @@ function answered(
   const { first, last, tries = 0 } = entry;
   // A resent or doubly tapped submission carries the same time.
   if (at === first?.at || at === last?.at) return entry;
-  const aids = union(entry.aids, event.aids);
+  const aids = event.own ? (event.aids ?? []) : union(entry.aids, event.aids);
   const before = last ?? first;
   const attempt: Try = {
     at,
@@ -198,9 +208,10 @@ function answered(
     ...(before &&
     at > before.at &&
     !unaided(before) &&
-    localDate(new Date(at)) === dayOf(before)
+    !rested(before, { at, ok: null })
       ? { soon: true as const }
       : {}),
+    ...(event.loose ? { loose: true as const } : {}),
   };
   const count = { tries: Math.min(tries + 1, MAX_TRIES) };
   if (!first)
@@ -278,20 +289,61 @@ export const remembered = (entry: Evidence): Try | undefined =>
   reached(entry).kept;
 export const isRemembered = (entry: Evidence) => Boolean(remembered(entry));
 
+/**
+ * Where a question stands, best result first. Every page takes its words from here, so that the
+ * same answer is never called two things.
+ */
+export const STANDINGS = {
+  own: "第一次独立答对",
+  aided: "第一次借助提示答对",
+  self: "第一次自己判断会了",
+  kept: "隔天独立答对",
+  redone: "重做答对",
+  hinted: "按提示改对",
+  copied: "看过答案后答对",
+  judged: "后来自己判断会了",
+  open: "还要练",
+} as const;
+export type Standing = keyof typeof STANDINGS;
+export function standingOf(entry: Evidence): Standing {
+  const { first, last } = entry;
+  const looked = first?.aids?.includes("answer");
+  if (first?.ok && !looked) return first.aids?.length ? "aided" : "own";
+  if (first?.ok === null && first.self && !looked)
+    return isRemembered(entry) ? "kept" : "self";
+  if (isRemembered(entry)) return "kept";
+  // Looked up on an earlier visit, the very first answer can already be right.
+  const right =
+    correction(entry) ??
+    (last?.ok ? last : !last && first?.ok ? first : undefined);
+  if (right)
+    return right.aids?.includes("hint")
+      ? "hinted"
+      : right.soon || right.aids?.includes("answer") || looked
+        ? "copied"
+        : "redone";
+  return last?.ok === null && last.self ? "judged" : "open";
+}
+const passes = ({ ok, self }: Try) =>
+  ok === true || (ok === null && Boolean(self));
+/** Managed before, missed at the latest try. */
+export const hasSlipped = (entry: Evidence) =>
+  Boolean(entry.last && !passes(entry.last)) && standingOf(entry) !== "open";
+
 export interface DrillResult {
   total: number;
   /** Right at the very first try, whatever was practised since. */
   first: number;
-  /** First missed, right by now. */
-  corrected: number;
   /** Judged right by the learner alone at the first try. */
   self: number;
-  /** Looked up first, right by now. */
-  looked: number;
   /** Right at the latest try. */
   now: number;
   /** Right before, missed at the latest try. */
   slipped: number;
+  /** Gaps right, the sentence around them not. */
+  loose: number;
+  /** How many questions stand where. Together they are all of them. */
+  counts: Record<Standing, number>;
 }
 /** What the single questions of a drill say. Null while some of them have no first try on record. */
 export function drillResult(
@@ -316,48 +368,44 @@ export function drillResult(
   );
   if (!total || entries.length < total || entries.some((e) => e.first!.again))
     return null;
-  const right = ({ ok, self }: Try) => ok === true || (ok === null && self);
-  const reachedOnce = (entry: Evidence) =>
-    right(entry.first!) ||
-    isCorrected(entry) ||
-    (entry.first!.aids?.includes("answer") && isRemembered(entry));
+  const counts = Object.fromEntries(
+    Object.keys(STANDINGS).map((name) => [name, 0]),
+  ) as Record<Standing, number>;
+  for (const entry of entries) counts[standingOf(entry)] += 1;
   return {
     total,
-    first: entries.filter(({ first }) => first!.ok).length,
-    corrected: entries.filter(isCorrected).length,
+    first: counts.own + counts.aided,
     self: entries.filter(({ first }) => first!.ok === null && first!.self)
       .length,
-    looked: entries.filter(
-      (entry) =>
-        entry.first!.aids?.includes("answer") &&
-        (entry.last?.ok || isRemembered(entry)),
-    ).length,
-    now: latest.filter(([most]) => right(most)).length,
+    now: latest.filter(([most]) => passes(most)).length,
     slipped: latest.filter(
-      ([most], i) => !right(most) && reachedOnce(entries[i]),
+      ([most], i) => !passes(most) && standingOf(entries[i]) !== "open",
     ).length,
+    loose: latest.filter(([most]) => most.loose).length,
+    counts,
   };
 }
 /** The result in words whose numbers add up to all the questions. */
 export function drillText({
   total,
   first,
-  corrected,
-  self,
-  looked,
-  now,
   slipped,
+  loose,
+  counts,
 }: DrillResult): string {
-  const open = total - now - slipped;
+  const later = (Object.keys(STANDINGS) as Standing[]).filter(
+    (name) => !["own", "aided"].includes(name) && counts[name],
+  );
+  const own = `第一次答对 ${first}/${total}`;
   const parts = [
-    `第一次答对 ${first}/${total}`,
-    self && `自己判断会了 ${self} 题`,
-    corrected && `后来订正 ${corrected} 题`,
-    looked && `看参考后再做对 ${looked} 题`,
-    open > 0 && `还要练 ${open} 题`,
+    own,
+    ...later.map((name) => `${STANDINGS[name]} ${counts[name]} 题`),
+  ].join("，");
+  const notes = [
     slipped && `其中 ${slipped} 题最近又没答对，要巩固`,
-  ];
-  return parts.filter(Boolean).join("，");
+    loose && `有 ${loose} 句空格填对了，整句和原文有差异`,
+  ].filter(Boolean);
+  return [parts, ...notes].join("。");
 }
 
 /** Right on the first try, judged by the app, without any help. */

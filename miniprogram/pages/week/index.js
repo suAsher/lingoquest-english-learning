@@ -62,8 +62,8 @@ Page({
   /** The results themselves, not another new task. */
   results(event) {
     const id = event.currentTarget.dataset.id;
-    const route = id ? core.routeSteps.some((step) => step.id === id) : this.report.sceneFrom === "route";
-    wx.navigateTo({ url: route ? "/pages/route/index?view=results" : "/pages/challenge/index?view=results" });
+    // One page has them all: the workplace tasks and every invitation.
+    wx.navigateTo({ url: "/pages/route/index?view=results" + (id ? "&focus=" + id : "") });
   },
   nextStep() {
     nextStep(this.report.next, this.record);

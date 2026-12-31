@@ -1,7 +1,14 @@
 const core = require("../../lib/core");
 const progress = require("../../lib/progress");
 const { leadPhoto } = require("../../lib/cast");
-const { nextListenId } = require("../../lib/listen-action");
+const { nextListenId, draftText } = require("../../lib/listen-action");
+
+/** Where an unfinished challenge stands, as its page left it on this phone. */
+function checkText(owner, id) {
+  const saved = wx.getStorageSync("lq.check." + (owner || "guest") + "." + id);
+  if (!saved || !Array.isArray(saved.picks)) return "";
+  return `${saved.plays ? `听过 ${saved.plays} 遍` : `听到第 ${saved.line + 1} 句`}，做到第 ${saved.at + 1} 题，还没提交`;
+}
 
 // The map and one place are separate visits, so going back returns to the map.
 Page({
@@ -19,8 +26,8 @@ Page({
       if (place) wx.setNavigationBarTitle({ title: place.title });
       // A challenge stands on the trail right after the episode it follows.
       const levels = place && place.episodes.flatMap((item) => [
-        { ...item, marks: [item.stars.heard && "听懂", item.stars.used && "会用", item.stars.said && "会说"].filter(Boolean).join(" · ") },
-        ...place.checks.filter((check) => check.after === item.n).map((check) => ({ ...check, check: true })),
+        { ...item, text: (!item.heard && draftText(store.id, item.id)) || item.text, marks: [item.stars.heard && "听懂", item.stars.used && "会用", item.stars.said && "会说"].filter(Boolean).join(" · ") },
+        ...place.checks.filter((check) => check.after === item.n).map((check) => ({ ...check, check: true, open: checkText(store.id, check.id) })),
       ]);
       this.setData({
         loading: false, error: "", place, levels, note: core.STAR_NOTE, most: place ? place.total * 3 : 0,

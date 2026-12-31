@@ -238,7 +238,7 @@ test("10: the counted results add up to all the questions", async (t) => {
   const note = (slot, minute, ok, more = {}) => ({ t: "evidence", now: at(minute), event: { type: "answer", id: "work-1", slot, ok, ...more } });
   state.record(note("p0", 1, true), note("p1", 2, false), note("p1", 3, true), note("p2", 4, null, { self: true }), note("p3", 5, false, { aids: ["answer"] }), note("p3", 6, true), note("p4", 7, false), note("p5", 8, null, { self: false }), note("p5", 9, true));
   const record = await state.saved();
-  assert.equal(core.drillText(core.drillResult(record.evidence, "work-1", "pattern", 6)), "第一次答对 1/6，自己判断会了 1 题，后来订正 2 题，看参考后再做对 1 题，还要练 1 题");
+  assert.equal(core.drillText(core.drillResult(record.evidence, "work-1", "pattern", 6)), "第一次答对 1/6，第一次自己判断会了 1 题，看过答案后答对 3 题，还要练 1 题");
   const growth = state.page("growth/index");
   growth.onLoad({});
   await growth.refresh();

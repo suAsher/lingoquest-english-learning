@@ -68,7 +68,7 @@ describe("the growth report", () => {
     expect(report.headline).toBe("这 7 天学了 2 天，订正了 2 道题。");
     expect(report.items[0]).toMatchObject({
       title: "《我的早晨》",
-      result: "第一次没答对，已订正（隔天自己答对）",
+      result: "第一次没答对，已订正（隔天独立答对）",
       passage: "my-morning",
     });
   });
@@ -101,8 +101,8 @@ describe("the growth report", () => {
     expect(results).toEqual({
       "career-2:b0": "没听到就先选了，答对",
       "career-2:b1": "第一次答对",
-      "career-2:p0": "先看了参考，后来答对",
-      "career-2:p1": "自己判断会了",
+      "career-2:p0": "先看了参考，重做时答对",
+      "career-2:p1": "第一次自己判断会了",
       "career-2:p2": "第一次答对",
       "career-1:b0": "再练时答对",
     });
@@ -117,13 +117,13 @@ describe("the growth report", () => {
     const item = (slot: string) =>
       report.items.find(({ key }) => key === `career-1:${slot}`)!;
     expect(item("p1")).toMatchObject({
-      result: "自己判断还要练，后来核对答对",
-      state: "隔了几天也能独立做对",
+      result: "第一次自己判断还要练，已订正（隔天独立答对）",
+      state: "隔了 6 天也能独立做对",
       corrected: true,
     });
     expect(item("p1").trail).toMatch(/^第一次还要练（12 月 20 日）→ 最近答对/);
     // A single try has nothing to compare with.
-    expect(item("p2")).toMatchObject({ result: "自己判断还要练" });
+    expect(item("p2")).toMatchObject({ result: "第一次自己判断还要练" });
     expect(item("p2").trail).toBeUndefined();
     expect(report.corrected).toBe(1);
   });

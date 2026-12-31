@@ -5,12 +5,14 @@ const { report } = require("../../lib/report");
 const haptic = require("../../lib/haptic");
 const { sentenceBoard } = require("../vocab/board");
 const room = require("../../lib/room");
-const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio, wordingsOf } = require("./talk-content");
+const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio, wordingsOf, ruleOf } = require("./talk-content");
 
 const KEY = "lq.talk.";
 const TYPE = "lq.talk.type";
 const MISHEARD = "对方没听清";
 const HOW = { alone: "独立拼对", typed: "自己写对", judged: "自己判断说清楚了", fixed: "修改后说对", shown: "看了示范" };
+/** Said alone or judged fine by the learner: done. Changed or shown first: once more another day. */
+const AGAIN = ["fixed", "shown"];
 const ICON = { alone: "own", typed: "own", fixed: "redo", shown: "help" };
 
 /**
@@ -115,7 +117,7 @@ Page({
       scene: null, over: false, drill: null, turn: null, board: null, results: null, waiting: this.again().length,
       scenes: talkScenes.map(({ id, title, goal }) => ({
         id, title, goal,
-        note: done[id] ? `上次 ${done[id].alone}/${done[id].rounds} 句自己拼对` : "",
+        note: done[id] ? `上次独立完成 ${done[id].alone}/${done[id].rounds} 句` : "",
       })),
     });
   },
@@ -206,11 +208,11 @@ Page({
     const last = this.said[this.said.length - 1];
     if (this.data.twist === MISHEARD && last && core.answerKey(text) === core.answerKey(last.mine || last.line))
       return this.setData({ wrong: true, doubt: false, message: "对方没听清，刚才就是这样说的。换个说法，再说一遍。" });
-    const others = this.data.drill || !this.source ? [] : this.source.choices.filter((item) => item !== this.picked).flatMap((item) => item.accepted);
+    // Practised again, a sentence is judged by the very rule it had in its dialogue.
+    const rule = this.rule();
     // Said once more, any wording of this reply will do, the one shown a moment ago included.
     const accepted = this.data.twist === MISHEARD ? [...new Set([...this.picked.accepted, ...wordingsOf(this.line)])] : this.picked.accepted;
-    const context = this.data.drill || !this.source ? undefined : { scene: this.data.scene.id, slots: { ...this.slots, ...this.picked.updates }, partner: this.source.partner };
-    const { outcome, message } = talkTyped(accepted, others, text, context);
+    const { outcome, message } = talkTyped(accepted, rule ? rule.others : [], text, rule ? rule.context : undefined);
     if (outcome === "right") {
       if (this.compared) this.missed = true;
       this.typed = "typed";
@@ -222,6 +224,15 @@ Page({
     if (outcome === "self") this.compared = true;
     this.setData({ wrong: outcome === "fix", doubt: outcome === "self", message });
     this.follow();
+  },
+  rule() {
+    if (this.data.drill) return this.kept;
+    if (!this.source || !this.picked) return null;
+    return {
+      accepted: this.picked.accepted,
+      others: this.source.choices.filter((item) => item !== this.picked).flatMap((item) => item.accepted),
+      context: { scene: this.data.scene.id, slots: { ...this.slots, ...this.picked.updates }, updates: this.picked.updates || {}, partner: this.source.partner },
+    };
   },
   understood() {
     this.typed = "judged";
@@ -265,7 +276,7 @@ Page({
     const tag = later ? "这次" + HOW[how] : HOW[how];
     const own = this.typed ? this.data.text.trim() : this.own || this.line;
     this.own = "";
-    this.said.push({ line: this.line, mine: own === this.line ? "" : own, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", how, icon, tag });
+    this.said.push({ line: this.line, mine: own === this.line ? "" : own, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", rule: this.rule(), how, icon, tag });
     this.setData({
       right: true, wrong: false, keys: 0, rounds: rounds + 1, doubt: false, alone: alone + Number(!this.missed && this.typed !== "judged"),
       log: [...log, { id: log.length, me: true, text: own, icon, tag }],
@@ -307,12 +318,12 @@ Page({
   /** What was said and how, and which sentences come back. */
   settle(change) {
     const count = (how) => this.said.filter((item) => item.how === how).length;
-    const open = this.said.filter((item) => item.how === "fixed" || item.how === "shown");
+    const open = this.said.filter((item) => AGAIN.includes(item.how));
     const lines = new Set(this.said.map((item) => item.line));
     const { drill, scene } = this.data;
     const before = this.again();
     const from = (line) => (drill ? (before.find((item) => item.line === line) || {}).scene : scene.title);
-    const again = [...open.map(({ line, label, partner }) => ({ line, label, partner, scene: from(line) })), ...before.filter((item) => !lines.has(item.line))];
+    const again = [...open.map(({ line, label, partner, rule }) => ({ line, label, partner, rule, scene: from(line) })), ...before.filter((item) => !lines.has(item.line))];
     // Only these come back when the learner goes on from here.
     this.round = again.filter(({ line }) => open.some((item) => item.line === line));
     this.save({ ...change, again: again.slice(0, 30) });
@@ -320,7 +331,7 @@ Page({
       waiting: Math.min(again.length, 30),
       results: {
         alone: count("alone") + count("typed"), judged: count("judged"), fixed: count("fixed"), shown: count("shown"), open: open.length,
-        lines: this.said.map((item, id) => ({ id, ...item })),
+        lines: this.said.map(({ rule, ...item }, id) => ({ id, ...item })),
         ready: !this.data.typing && !open.length && !this.data.drill,
       },
     });
@@ -341,7 +352,8 @@ Page({
       return this.setData({ over: true, turn: null, choice: null, board: null });
     }
     // Judged as in the dialogue, with every wording that passes there.
-    this.picked = { accepted: wordingsOf(item.line) };
+    this.kept = item.rule || ruleOf(item.partner, item.line);
+    this.picked = { accepted: [...new Set([...(this.kept ? this.kept.accepted : []), ...wordingsOf(item.line)])] };
     this.line = item.line;
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;

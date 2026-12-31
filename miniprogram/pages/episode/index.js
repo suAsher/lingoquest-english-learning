@@ -90,6 +90,7 @@ Page({
       this.seed = seed;
       // Questions answered before any sound played. A lucky guess is not listening.
       this.early = new Set(draft ? draft.early : []);
+      this.read = Boolean(draft && draft.read);
       const questions = episode.questions.map((question, qi) => ({
         prompt: question.promptZh,
         why: question.whyZh,
@@ -146,8 +147,8 @@ Page({
   note(events) {
     this.evidence = note(this.store, this.evidence, events);
   },
-  noteAid(aid) {
-    this.note(core.newAids(this.evidence, this.id, ["b0", "b1"], aid));
+  noteAid(aid, questions = [0, 1]) {
+    this.note(core.newAids(this.evidence, this.id, questions.map((i) => core.evidenceSlot("blind", i)), aid));
   },
   retry() {
     return progress.retry(this.store);
@@ -326,7 +327,10 @@ Page({
   readInstead() {
     if (this.data.step !== "blind" || this.data.review || this.data.submitted) return;
     this.stop();
-    this.noteAid("text");
+    // An answer already chosen stays the learner's own, as long as it is not changed afterwards.
+    this.read = true;
+    this.noteAid("text", this.data.questions.flatMap((question, i) => (question.picked < 0 ? [i] : [])));
+    this.saveDraft();
     this.setData({ step: "text", ask: false, showZh: false, error: "" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
@@ -401,6 +405,7 @@ Page({
     const { q, o } = event.currentTarget.dataset;
     const questions = this.data.questions;
     if (!questions[q] || !questions[q].options.some((option) => option.index === Number(o))) return;
+    if (this.read && questions[q].picked !== Number(o)) this.noteAid("text", [Number(q)]);
     questions[q].picked = Number(o);
     haptic.tap();
     const { plays, playing, resumeFrom } = this.data;
@@ -419,7 +424,7 @@ Page({
     if (review || submitted || !["blind", "text"].includes(step)) return;
     try {
       wx.setStorageSync(this.draftKey, {
-        picks: questions.map((question) => question.picked), line: resumeFrom, plays, seed: this.seed, early: [...this.early],
+        picks: questions.map((question) => question.picked), line: resumeFrom, plays, seed: this.seed, early: [...this.early], read: Boolean(this.read),
       });
       if (this.data.draftError) this.setData({ draftError: false });
     } catch (error) {
@@ -534,13 +539,18 @@ Page({
       const find = await content.wordFinder();
       const target = core.savable(en, meanings, Number(at), find);
       // Next to the phrase, the very word that was tapped can be kept.
-      const single = phrase ? core.savable(en, new Map(), Number(at), find) : null;
       const word = target && target.word;
-      const loose = Boolean(target && target.loose);
+      // "Don't" is explained as a whole. The entry of "do" would only be another word.
+      const short = Boolean(phrase && !phrase.base && /^\S*['’]\S*$/.test(phrase.term));
+      const loose = Boolean(target && target.loose) || short;
+      // Inside a phrase one word is heard, explained and kept: the one tapped, or for "I'd" the main one.
+      const tapped = phrase && !/['’]/.test(token) ? core.savable(en, new Map(), Number(at), find) : null;
+      const single = !phrase || loose ? null : tapped && !tapped.loose ? tapped : word ? { word, as: null, loose: false } : null;
+      const spoken = single ? single.word : word;
       if (this.selection !== selection || this.unloaded) return;
       const definition = phrase ? phrase.zh : word && !loose ? word.zh : "词表未收录，可以对照整句中文理解。";
-      this.setData({ selection: { ...selection, definition, word, loose, single, singleText: single ? (single.as ? single.as.term : single.word.word) : "", as: target && target.as, name: !target,
-        wordZh: phrase && word && !loose && phrase.term.toLowerCase() !== word.word.toLowerCase() ? word.zh : "",
+      this.setData({ selection: { ...selection, definition, word, spoken, loose, single, singleText: single ? (single.as ? single.as.term : single.word.word) : "", as: target && target.as, name: !target,
+        wordZh: phrase && spoken && !loose && phrase.term.toLowerCase() !== spoken.word.toLowerCase() ? spoken.zh : "",
         // The sense of this line first, the usual one after it.
         usual: phrase && word && !loose && phrase.term.toLowerCase() === word.word.toLowerCase() && phrase.zh !== word.zh ? word.zh : "",
         // Without a note for this line the card shows the usual meaning, so the sentence goes with it.
@@ -565,7 +575,7 @@ Page({
   },
   playWord() {
     this.stop();
-    audio.play(core.wordAudioUrl(this.data.selection.word.rank));
+    audio.play(core.wordAudioUrl((this.data.selection.spoken || this.data.selection.word).rank));
   },
   starWord(event) {
     const { line, as, loose, single } = this.data.selection;

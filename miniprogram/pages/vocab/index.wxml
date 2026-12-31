@@ -165,9 +165,8 @@
           </view>
         </block>
         <block wx:if="{{answered}}">
-          <button wx:if="{{current.retry && !current.right}}" class="btn secondary" data-defer="1" bindtap="next">明天再练这个词</button>
           <text class="report" bindtap="report" aria-role="button">这题有问题</text>
-          <view class="dock glass {{aside ? '' : 'above'}}"><button class="btn" bindtap="next">{{current.retry && !current.right ? '本组再练一次' : '下一个'}}</button></view>
+          <view class="dock glass {{aside ? '' : 'above'}} {{current.retry && !current.right ? 'pair' : ''}}"><button wx:if="{{current.retry && !current.right}}" class="btn secondary" data-defer="1" bindtap="next">明天再练</button><button class="btn" bindtap="next">{{current.retry && !current.right ? '本组再练' : '下一个'}}</button></view>
         </block>
         <block wx:if="{{!current.prompt}}">
           <view wx:if="{{index === 0}}" class="note">点「我已经会了」会换成下一个生词，不占今天的份量，两周后抽查一次。</view>
@@ -201,6 +200,7 @@
           <view class="section">今天的每一组</view>
           <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view></view><text class="count">{{item.correct}}/{{item.answered}}</text></view></view>
         </block>
+        <view wx:if="{{summary.elsewhere}}" class="footer">今天还在单词快闯或 3 分钟练习里答了 {{summary.elsewhere}} 次，也算在今日累计里。</view>
         <block wx:if="{{summary.dayMissed.length}}">
           <view class="section">今天答错过的词，{{summary.dayMissed.length}} 个</view>
           <view class="card rows"><view wx:for="{{summary.dayMissed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.state}}</view></view></view>
@@ -217,6 +217,8 @@
     </block>
   </block>
 </view>
+
+<view wx:if="{{undo}}" class="undo glass appear"><view class="info">已移除 {{undo}}</view><button class="link" bindtap="undoRemove">撤销</button></view>
 
 <block wx:if="{{settings}}">
   <view class="shade" data-close="toggleSettings" bindtap="{{sheet.leave}}" catchtouchmove="{{sheet.none}}" aria-hidden="true"></view>

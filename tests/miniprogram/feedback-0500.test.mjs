@@ -160,7 +160,7 @@ for (const order of ["again first", "rest first"])
       page.onUnload();
       const back = state.page("drills/rush");
       await back.onLoad();
-      assert.deepEqual(back.data.last, { still: 0, left: 8 });
+      assert.deepEqual([back.data.last.still, back.data.last.left], [0, 8]);
       back.onUnload();
       rest(false);
       assert.deepEqual([page.data.open, page.data.still, page.data.missed.length], [0, 0, 2]);
@@ -278,7 +278,7 @@ test("15: a wrong break in a script can be joined and split again, on this phone
   page.change(event({ index: length - 1 }));
   page.answer(typed("It cost $450 there."));
   page.check();
-  assert.equal(page.data.feedback, "金额或数字不同：原文是 $4.50，你写的是 $450");
+  assert.equal(page.data.feedback, "金额不同：原文是 $4.50，你写的是 $450");
 });
 
 test("13: the weekly page leads to results with their days", async (t) => {

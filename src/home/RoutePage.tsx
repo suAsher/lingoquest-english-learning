@@ -454,7 +454,7 @@ function StepPage({
           <KeepAnswer
             key={answer}
             profile={profileId}
-            entry={routeKept(step, answer)}
+            entry={routeKept(step, answer, progress.route?.items[step.id])}
           />
           {error && <p role="alert">{error}</p>}
           <div className="lq-actions">

@@ -19,6 +19,7 @@ import {
   needsFix,
   type PatternCheck,
 } from "./answers";
+import { stanceOf } from "../study/stance";
 import { orderFeedback } from "./spelling";
 import type { ListenEpisode, ListenEpisodeExtra, ListenReview } from "./types";
 
@@ -172,6 +173,7 @@ export function PatternStep({
   review,
   onResult,
   onTry,
+  onPeek,
   repeat,
   sessionKey,
   notify,
@@ -181,6 +183,8 @@ export function PatternStep({
 }: ReviewProps & {
   /** Whose kept answers these join. */
   profileId?: string;
+  /** The reference is on the screen before the learner has judged their sentence. */
+  onPeek?: (index: number, variant?: number) => void;
   episode: ListenEpisode;
   extra: ListenEpisodeExtra;
   /** A later visit gets the second situation for each pattern. */
@@ -210,6 +214,8 @@ export function PatternStep({
   const [sampleShown, setSampleShown] = useState<ReactNode | null>(null);
   const [open, setOpen] = useState(false);
   const revising = useRef(false);
+  /** The reference had been on the screen before the sentence was changed. */
+  const peeked = useRef(false);
   const [unfinished, setUnfinished] = useState("");
   const [written, setWritten] = useState<KeptEntry | null>(null);
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));
@@ -245,6 +251,7 @@ export function PatternStep({
     setJudge(null);
     setFix(false);
     revising.current = false;
+    peeked.current = false;
     setWritten(null);
     if (!review && index + 1 < items.length) setIndex(index + 1);
     else onFinish(items.length, firstTry.current, selfJudged.current);
@@ -267,7 +274,13 @@ export function PatternStep({
   };
   /** The learner compared it. That is worth keeping, but it is not a checked answer. */
   const judged = (ok: boolean, label: string) => {
-    onTry(index, null, { ...slot, self: ok });
+    onTry(index, null, {
+      ...slot,
+      self: ok,
+      ...(revising.current
+        ? { aids: [peeked.current ? "answer" : "hint"] }
+        : {}),
+    });
     // After a correction the first try stays what it was, and the question comes back tomorrow.
     if (revising.current) return;
     if (ok) selfJudged.current += 1;
@@ -276,6 +289,7 @@ export function PatternStep({
   /** Back to the same sentence, with the learner's words still in the box. */
   const revise = () => {
     if (judge !== null) judged(false, judge);
+    if (open) peeked.current = true;
     revising.current = true;
     setResult(null);
     setJudge(null);
@@ -299,11 +313,14 @@ export function PatternStep({
     setFix(off);
     setOpen(!off);
     setSampleShown(shown);
+    // Compared but not judged yet: leaving now must not hide that the reference was read.
+    if (check.outcome === "self" && !off)
+      onPeek?.(index, item.kind === "situation" ? variant : undefined);
     if (check.outcome === "self") setJudge(zh);
     else if (revising.current)
       onTry(index, check.outcome === "match", {
         ...slot,
-        aids: [text ? "hint" : "answer"],
+        aids: [text && !peeked.current ? "hint" : "answer"],
       });
     else record(check.outcome === "match", zh, Boolean(text), check.cause);
     if (text)
@@ -547,6 +564,9 @@ export function PatternStep({
                 >
                   意思对，算会了
                 </button>
+                <button type="button" className="lq-secondary" onClick={revise}>
+                  再改一改
+                </button>
                 <button
                   type="button"
                   className="lq-secondary"
@@ -644,7 +664,13 @@ export function SpeakStep({
     const retold = retelling && text ? checkRetelling(keywords, text) : null;
     if (retold?.incomplete) return setUnfinished(retold.message);
     setUnfinished("");
-    const check = keywordCoverage(keywords, text, same);
+    const named = keywordCoverage(keywords, text, same);
+    // "not by the window" does not use the window as the answer does.
+    const ruledOut = named.hit.filter((word) => stanceOf(text, word) === "no");
+    const check = {
+      hit: named.hit.filter((word) => !ruledOut.includes(word)),
+      missed: [...named.missed, ...ruledOut],
+    };
     if (text) tally.current.answers += 1;
     tally.current.keywordHits += check.hit.length;
     tally.current.keywordTotal += keywords.length;

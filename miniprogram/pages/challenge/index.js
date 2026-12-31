@@ -15,10 +15,12 @@ const STATES = { ok: ["✓", "说到了"], miss: ["✕", "要改"], "": ["?", "�
 Page({
   ...study,
   data: { loading: true, error: "", goal: core.CHALLENGE_GOAL, hintText: core.CHALLENGE_HINT, task: null, answer: "", result: null, keep: "" },
-  async onLoad({ view } = {}) {
+  async onLoad({ view, retry } = {}) {
     try {
       await this.initStudy();
+      const again = core.challengeTasks.find(({ id }) => id === retry);
       this.show(view === "results");
+      if (again) this.open(again);
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }
@@ -112,9 +114,9 @@ Page({
     if (!this.save(event)) return;
     haptic.done();
     drafts.delete(this.key(task));
-    this.entry = core.challengeKept(task, text);
+    this.entry = core.challengeKept(task, text, this.record.challenge.items[task.id]);
     const checks = core.INVITE_CONDITIONS.map(({ id, label }) => {
-      const state = check.verdict === "pass" ? "ok" : check.miss.includes(id) ? "miss" : "";
+      const state = check.verdict === "pass" || (check.right || []).includes(id) ? "ok" : check.miss.includes(id) ? "miss" : "";
       return { id, label, state, sign: STATES[state][0], say: STATES[state][1] };
     });
     const seal = check.verdict === "unsure" ? "" : check.verdict !== "pass" ? "miss" : again ? "redo" : hint ? "help" : "own";

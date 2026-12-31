@@ -292,6 +292,19 @@ export const twistNarration = (): string[] => [
   ]),
 ];
 
+/** What a reply is judged by: its wordings, the other answers and what is settled by then. */
+export interface TalkRule {
+  accepted: string[];
+  others: string[];
+  context: { scene: ScenarioId; slots: Slots; updates: Slots; partner: string };
+}
+let rules: Map<string, TalkRule> | undefined;
+/** The rule of a sentence kept for practice before rules were kept with it. */
+export function ruleOf(partner: string, line: string): TalkRule | null {
+  wordingsOf(line);
+  return rules!.get(`${partner}|${line}`) ?? null;
+}
+
 let known: Map<string, Set<string>> | undefined;
 /**
  * Every published wording of the reply this line belongs to. A sentence practised again on its
@@ -300,6 +313,7 @@ let known: Map<string, Set<string>> | undefined;
 export function wordingsOf(line: string): string[] {
   if (!known) {
     known = new Map();
+    rules = new Map();
     const groups = allTwists().flatMap(({ choices, moment }) => [
       ...choices.map(({ accepted }) => accepted),
       moment.chosen.accepted,
@@ -314,9 +328,25 @@ export function wordingsOf(line: string): string[] {
           const key = node + JSON.stringify(slots);
           if (seen.has(key)) continue;
           seen.add(key);
-          for (const choice of getConversationTurn(scene, variant, node, slots)
-            ?.choices ?? []) {
+          const turn = getConversationTurn(scene, variant, node, slots);
+          for (const choice of turn?.choices ?? []) {
             groups.push(choice.accepted);
+            for (const line of choice.accepted) {
+              const name = `${turn!.partner}|${line}`;
+              if (!rules.has(name))
+                rules.set(name, {
+                  accepted: choice.accepted,
+                  others: turn!.choices
+                    .filter((item) => item !== choice)
+                    .flatMap(({ accepted }) => accepted),
+                  context: {
+                    scene,
+                    slots: { ...slots, ...choice.updates },
+                    updates: choice.updates,
+                    partner: turn!.partner,
+                  },
+                });
+            }
             if (choice.next)
               open.push([choice.next, { ...slots, ...choice.updates }]);
           }

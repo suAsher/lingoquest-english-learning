@@ -6,6 +6,8 @@ const kept = require("../../lib/kept");
 const fox = require("../../lib/fox");
 const haptic = require("../../lib/haptic");
 
+/** The mark for where a question stands. What only the learner judged has none. */
+const SEAL = { own: "own", aided: "help", kept: "redo", redone: "redo", hinted: "redo", copied: "redo", open: "miss" };
 const TITLES = { listen: "听力", read: "阅读", write: "听写、句型和开口", corrected: "已订正的题", kept: "我保留的回答" };
 const PAGE = 30;
 const dayOf = ({ at }) => core.localDate(new Date(at));
@@ -21,17 +23,17 @@ function tickets({ items, from }) {
     const tries = items.filter(({ group, correctedIn, first: { at, ok, again, aids = [] } }) =>
       group === id && (correctedIn || (at && ok !== null && !again && !aids.includes("answer") && (!from || dayOf({ at }) >= from))));
     const count = { own: 0, help: 0, redo: 0, miss: 0 };
-    let alone = 0;
-    for (const { first, correctedIn: corrected } of tries) {
-      alone += Number(!(first.aids || []).length);
-      count[corrected ? "redo" : first.ok ? ((first.aids || []).length ? "help" : "own") : "miss"] += 1;
+    let judged = 0;
+    for (const { standing } of tries) {
+      if (standing === "judged" || standing === "self") judged += 1;
+      else count[SEAL[standing] || "miss"] += 1;
     }
     const { own, help, redo, miss } = count;
     return {
       id, name, count, total: tries.length,
-      result: !tries.length ? "还没有练" : own ? `${own} 题自己答对` : alone ? "还没有自己答对的" : "待独立验证",
-      detail: [help && `借助提示答对 ${help} 题`, redo && `订正 ${redo} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
-      tip: tries.length && !alone ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
+      result: !tries.length ? "还没有练" : own ? `${own} 题自己答对` : tries.some(({ first }) => !(first.aids || []).length) ? "还没有自己答对的" : "待独立验证",
+      detail: [help && `借助提示答对 ${help} 题`, redo && `订正 ${redo} 题`, judged && `自己判断会了 ${judged} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
+      tip: tries.length && tries.every(({ first }) => (first.aids || []).length) ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
     };
   });
   const per = Math.max(1, Math.ceil(Math.max(...list.map(({ total }) => total)) / 24));
@@ -39,28 +41,24 @@ function tickets({ items, from }) {
   return { per, any: list.some(({ total }) => total), list: list.map((item) => ({ ...item, holes: ["own", "help", "redo", "miss"].flatMap((kind) => drawn(kind, item)) })) };
 }
 
-/** The mark a record has earned. What only the learner judged has none. */
-function seal({ first, corrected }) {
-  const { ok, aids = [], again } = first;
-  if (corrected || (again && ok)) return "redo";
-  if (ok === false) return "miss";
-  return !ok || aids.includes("answer") || aids.includes("early") ? "" : aids.length ? "help" : "own";
-}
-
-/** Not right alone at first, right alone later. */
 const short = (day) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
-const turns = (items) => items.flatMap(({ key, title, label, first, last, kept }) => {
-  const from = seal({ first });
+/**
+ * Questions put right lately, each with how it was done. What was only copied or judged by the
+ * learner says so; what was managed alone, and is still, comes first.
+ */
+const turns = (items) => items.flatMap(({ key, title, label, first, last, kept, standing, correctedIn }) => {
   const looked = (first.aids || []).includes("answer");
-  if (!last || !last.ok || last.aids || first.again || (!looked && from !== "miss" && from !== "help")) return [];
-  // Three real days, where there are three: missed, alone, and still alone later.
-  if (kept) {
-    const still = !last.soon && dayOf(last) > dayOf(kept);
-    return [{ key, title, label, from: looked ? "help" : from, then: `${short(dayOf(first))}，${looked ? "要看参考才写得出" : from === "miss" ? "第一次没答对" : "看着提示答对"}`, now: `${short(dayOf(kept))}，已经能独立答对`, still: still ? `${short(dayOf(last))}，隔了 ${Math.round((Date.parse(dayOf(last)) - Date.parse(dayOf(kept))) / 86400000)} 天依然答对` : "" }];
-  }
-  if (looked || dayOf(last) !== dayOf(first)) return [];
-  return [{ key, title, label, from, then: from === "miss" ? "第一次没答对" : first.aids.includes("text") ? "看过原文后答对" : "看过翻译后答对", now: "当天重做答对" }];
-});
+  if (!last || first.again || !(correctedIn || (looked && kept))) return [];
+  const then = `${short(dayOf(first))}，${looked ? "要看参考" : first.ok === null ? "自己判断还要练" : "第一次没答对"}`;
+  const right = kept || (last.ok ? last : null);
+  if (!right) return [];
+  const still = kept && last.ok && !last.soon && !last.aids && dayOf(last) > dayOf(kept);
+  return [{
+    key, title, label, from: looked ? "help" : "miss", then, alone: Boolean(kept),
+    now: `${short(dayOf(right))}，${core.STANDINGS[standing]}`,
+    still: still ? `${short(dayOf(last))}，依然能独立答对` : "",
+  }];
+}).sort((a, b) => Number(Boolean(b.still)) - Number(Boolean(a.still)) || Number(b.alone) - Number(a.alone));
 
 /** The last 7 or 30 days, oldest first. */
 function calendar(record, today, range) {
@@ -124,7 +122,7 @@ Page({
       },
       groupText: TITLES[view] && view !== "corrected" ? report.groups[view].text : "",
       tickets: view ? null : tickets(report),
-      turns: view ? [] : turns(report.items).sort((a, b) => Number(Boolean(b.still)) - Number(Boolean(a.still))).slice(0, 2),
+      turns: view ? [] : turns(report.items).slice(0, 3),
       days: view ? [] : calendar(this.record, today, range),
       judged: view === "corrected" ? rows.filter(({ first }) => first.ok === null).length : 0,
       rangeLabel: this.day ? (this.day === today ? "今天" : this.day) : core.GROWTH_RANGES.find((item) => item.id === range).label,
@@ -155,7 +153,7 @@ Page({
     else this[id]();
   },
   page() {
-    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, seal: seal(item) } : item));
+    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, seal: item.first.again && item.first.ok ? "redo" : SEAL[item.standing] || "" } : item));
   },
   keptNote() {
     try {

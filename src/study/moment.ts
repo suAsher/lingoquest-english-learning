@@ -42,36 +42,31 @@ const when = (day: string, today: string) => {
         : `${gap} 天前`;
 };
 
+/** What was done, as it was done: putting heard words in order is not writing a sentence. */
+function managed({ group, review }: GrowthItem): [string, string] {
+  if (group === "listen") return ["没听懂", "听懂了"];
+  if (group === "read") return ["没做对", "答对了"];
+  if (review?.kind === "dictation") return ["没写对", "听写对了"];
+  if (review?.kind === "pattern" && review.index % 3 === 0)
+    return ["没排对", "听完自己排对了"];
+  return ["没做对", "自己写对了"];
+}
 function question(item: GrowthItem, today: string): Moment[] {
   const { first, last, kept, corrected, group, title, label } = item;
   const looked = first.aids?.includes("answer");
-  if (!looked && !corrected) return [];
+  // Only what was managed alone on a later day is a change worth telling.
+  if (!kept || !last?.ok || last.aids?.length || !(looked || corrected))
+    return [];
+  const better = last.soon ? kept : last;
   const start = localDate(new Date(first.at));
-  if (!last?.ok || last.aids?.length) return [];
-  // Right after seeing the answer proves nothing, except that a miss was put right that day.
-  const fresh = localDate(new Date(last.at)) === start && !looked;
-  const better = !last.soon || fresh ? last : kept;
-  if (!better) return [];
   const day = localDate(new Date(better.at));
-  const before = looked
-    ? "要看参考"
-    : first.ok === null
-      ? "还没把握"
-      : group === "listen"
-        ? "没听懂"
-        : "没做对";
-  const now =
-    group === "listen" ? "听懂了" : group === "read" ? "答对了" : "自己写对了";
-  // Practised again on the same day, the change is still real, only shorter.
-  const [then, later] =
-    start === day
-      ? [`${when(day, today)}第一次`, "再做时"]
-      : [when(start, today), when(day, today)];
+  const [failed, now] = managed(item);
+  const before = looked ? "要看参考" : first.ok === null ? "还没把握" : failed;
   return [
     {
       day,
       gap: between(start, day),
-      text: `${title}${group === "read" ? `“${label}”这题` : label}，${then}${before}，${later}${now}。`,
+      text: `${title}${group === "read" ? `“${label}”这题` : label}，${when(start, today)}${before}，${when(day, today)}${now}。`,
     },
   ];
 }
@@ -120,7 +115,7 @@ const talks = (pairs: readonly TalkPair[], today: string): Moment[] =>
           {
             day: last.day,
             gap: between(first.day, last.day),
-            text: `“${title}”这段对话，${when(first.day, today)}自己拼对 ${first.alone}/${first.rounds} 句，${when(last.day, today)}拼对 ${last.alone}/${last.rounds} 句。`,
+            text: `“${title}”这段对话，${when(first.day, today)}独立完成 ${first.alone}/${first.rounds} 句，${when(last.day, today)}独立完成 ${last.alone}/${last.rounds} 句。`,
           },
         ]
       : [],

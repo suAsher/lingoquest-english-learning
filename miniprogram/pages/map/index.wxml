@@ -37,7 +37,7 @@
     <view class="card rows levels">
       <block wx:for="{{levels}}" wx:key="id">
         <view wx:if="{{item.check}}" class="line boss" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="check" aria-role="button">
-          <image class="ico" src="/assets/sound.svg" aria-hidden="true"/><view class="info"><view class="name">挑战关 · {{item.title}}</view><view class="muted">{{item.first ? '第一次答对 ' + item.first.correct + '/' + item.first.total : '一段没听过的新对话'}}</view></view><text class="go">›</text>
+          <image class="ico" src="/assets/sound.svg" aria-hidden="true"/><view class="info"><view class="name">挑战关 · {{item.title}}</view><view class="muted">{{item.open ? item.open : item.first ? '第一次答对 ' + item.first.correct + '/' + item.first.total : '一段没听过的新对话'}}</view></view><text class="go">›</text>
         </view>
         <view wx:else class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="episode" aria-role="button">
           <text class="count">{{item.n}}</text>

@@ -13,7 +13,8 @@ import SpeakingRecorder from "../components/SpeakingRecorder";
 import PronunciationPractice from "../pronunciation/PronunciationPractice";
 import type { ApiCall } from "../account/api";
 import { saveRecording } from "../recordings/storage";
-import { compareScript, scriptNotes } from "./compare";
+import { compareScript } from "./compare";
+import { scriptReport } from "./report";
 import { countWords, hasPiece, scriptSentences, togglePieces } from "./model";
 import { attemptHistory, sentenceAttempts } from "./practice";
 import useScriptPlayback from "./useScriptPlayback";
@@ -219,7 +220,13 @@ export default function ScriptTraining({
   ) => {
     try {
       const result = compareScript(target, text);
-      const notes = source === "recognition" ? [] : scriptNotes(target, text);
+      const report =
+        source === "recognition" ? null : scriptReport(target, text);
+      const notes = !report
+        ? []
+        : report.same && result.matchedWords !== result.expectedWords
+          ? ["意思和数字都一致，只是写法不同", ...report.notes]
+          : [...report.figures, ...report.notes];
       setChecked({ result, source, notes });
       if (selectedWord) return true;
       return await saveAttempt(source, result);

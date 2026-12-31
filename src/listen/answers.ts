@@ -3,6 +3,8 @@
  * judge grammar, meaning or pronunciation, and the screens say so.
  */
 import { expandedSentence, sentencesIn } from "../study/answer-key";
+import { grammarSlip, slipText } from "../study/grammar";
+import { affirmed, claimOf, stanceOf, turnedWord } from "../study/stance";
 import type { ListenEpisode, ListenQuestion } from "./types";
 
 const WORD = /[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g;
@@ -14,26 +16,6 @@ export type Verdict = "match" | "close" | "differs";
 
 const NEGATION =
   /\b(?:not|never|no|nobody|nothing|neither|nor|without|nowhere|none)\b/g;
-/**
- * "by the window, not by the door" says where, and then only what it is not. The part that is
- * ruled out is left aside, so that its "not" and its words are not taken for the claim.
- */
-export const claimOf = (text: string) =>
-  text
-    .replace(/[’‘]/g, "'")
-    .replace(/\bnot (?:very |too |that )?far(?: away)? from\b/gi, "near")
-    .replace(
-      /\b(?:not|isn't|aren't|wasn't|don't|doesn't)((?: [a-z']+){1,7}?),? but (?=(?:by|at|in|on|near|next|the|a|an|to|for|with|from)\b)/gi,
-      (whole, between: string) =>
-        /^ (?:by|at|in|on|near|next|the|a|an|to|for|with|from)\b/i.test(between)
-          ? ""
-          : whole,
-    )
-    .replace(
-      /(\w+ [\w' ]+?)(?:,| -| –| —) (?:and |but )?not (?:(?:by|at|in|on|near|next to|the|a|an|to|for|with|from|my|your|his|her) )?(?!only\b|really\b|yet\b|too\b|very\b)[^.,!?;]+/gi,
-      "$1",
-    )
-    .replace(/ (?:instead of|rather than) (?!that\b)[^.,!?;]+/gi, "");
 export const changedNegation = (a: string, b: string) => {
   const words = (text: string) =>
     (expandedSentence(claimOf(text)).match(NEGATION) ?? []).join(" ");
@@ -174,6 +156,10 @@ const NEVER_LAST = list(
 );
 const RARELY_LAST = list("could would should will must might may shall can to");
 const SHORT = 3;
+/** Said in passing: leaving them out does not change what a sentence is about. */
+const MILD = list(
+  "please thank thanks sorry really maybe today now again also more some time minute moment bit little good nice great sure want need like get got let make know think going before after during until while when where what how look see take put",
+);
 const FUNCTION_WORDS = list(
   "a an the this that these those i you he she it we they me him her us them my your our their its to of in on at for with from by and or but if so is am are was were be been do does did have has had will would can could should just really very there here some any not",
 );
@@ -428,8 +414,18 @@ function turnedRound(
   const found =
     switched(reference, answer) ??
     distance(reference, answer) ??
-    opposite(words(reference), words(answer));
+    opposite(affirmed(reference), affirmed(answer));
   if (!found) return null;
+  // "my new phone" and "my old phone": the same thing with the opposite said of it.
+  const beside = (text: string, word: string) =>
+    words(text)[words(text).indexOf(word) + 1];
+  const thing = beside(reference, found[0]);
+  if (
+    thing &&
+    !FUNCTION_WORDS.has(thing) &&
+    oneThing(thing, beside(answer, found[1]) ?? "")
+  )
+    return found;
   const about = found.flatMap((text) => text.split(" ")).concat("away", "next");
   const rest = (text: string) =>
     words(text).filter((word) => !about.includes(word));
@@ -588,6 +584,18 @@ export function contradiction(
   whole: string,
   written: string,
 ): { message: string; cause?: PatternCheck["cause"] } | null {
+  const reversed = {
+    message: "肯定和否定与参考相反，检查一下有没有说反。",
+    cause: "negation" as const,
+  };
+  const turnedOver = turnedWord(
+    whole,
+    written,
+    (word) => !FUNCTION_WORDS.has(word) && word.length > 2,
+    oneThing,
+  );
+  // "by the door, not by the window" where the window was meant.
+  if (turnedOver?.sure) return reversed;
   const reference = claimOf(whole);
   const answer = claimOf(written);
   const courteous = /\b(?:thank you|thanks|please)\b[^.!?]*[.!?]?/gi;
@@ -612,27 +620,39 @@ export function contradiction(
         ),
       );
     // One of the sentences says the opposite of one that was meant.
+    // "A big dog gets two. A small dog gets one": each is held against the sentence it repeats.
+    const near = (part: string, said: string) =>
+      overlap(
+        answerTokens(expandedSentence(part)),
+        answerTokens(expandedSentence(said)),
+      );
     const other = own
-      .flatMap((said) => parts.map((part) => turnedRound(part, said)))
+      .flatMap((said) =>
+        parts.map((part) => {
+          const turned = turnedRound(part, said);
+          return turned &&
+            !parts.some(
+              (one) =>
+                near(one, said) > near(part, said) && !turnedRound(one, said),
+            )
+            ? turned
+            : null;
+        }),
+      )
       .find(Boolean);
     if (other) return { message: opposed(other) };
-    return denies && own.length === 1
-      ? {
-          message: "肯定和否定与参考相反，检查一下有没有说反。",
-          cause: "negation",
-        }
-      : null;
+    return denies && own.length === 1 ? reversed : null;
   }
   const expected = answerTokens(expandedSentence(reference));
   const given = answerTokens(expandedSentence(answer));
   // "I've lost it" and "I can't find it" agree. Only the same words with a "not" turn round.
-  if (changedNegation(reference, answer) && overlap(expected, given) >= 0.6)
-    return {
-      message: "肯定和否定与参考相反，检查一下有没有说反。",
-      cause: "negation",
-    };
+  if (
+    (turnedOver || changedNegation(reference, answer)) &&
+    overlap(expected, given) >= 0.6
+  )
+    return reversed;
   const turned =
-    opposite(expected, given) ??
+    opposite(affirmed(reference), affirmed(answer)) ??
     switched(reference, answer) ??
     (turnedRound(reference, answer) as [string, string] | null);
   if (turned)
@@ -772,13 +792,42 @@ export function checkPattern(
   const against = kind === "translate" && contradiction(reference, answer);
   if (against)
     return { outcome: "self", message: against.message, doubt: true };
+  const slip = grammarSlip(answer);
+  if (slip)
+    return kind === "translate"
+      ? { outcome: "wrong", message: slipText(slip) }
+      : {
+          outcome: "self",
+          message: `句型用上了。${slipText(slip)}`,
+          doubt: true,
+        };
   const who = whoActs(reference, answer);
+  let unsaid: string[] = [];
+  if (kind === "situation" && !who) {
+    // The wording is open, what it is about is not: "a minute to look at the report".
+    const about = contentOf(expected).filter(
+      (word) =>
+        !frameWords.includes(word) && word.length > 2 && !MILD.has(word),
+    );
+    const named = about.filter((word) =>
+      given.some((item) => oneThing(usual(item), usual(word))),
+    );
+    if (about.length >= 2 && !named.length)
+      return {
+        outcome: "self",
+        message: `句型用上了，但没提到 ${about.slice(0, 3).join("、")}，像是在说另一件事。再看看题目要你说什么。`,
+        doubt: true,
+      };
+    unsaid = about.filter((word) => !named.includes(word));
+  }
   if (kind === "situation")
     return {
       outcome: "self",
       message: who
         ? `句型用上了。${who}`
-        : "句型用上了。意思说完整了吗，符合这个情境吗？",
+        : unsaid.length
+          ? `句型用上了。例句还说到 ${unsaid.slice(0, 3).join("、")}，你也说清了吗？`
+          : "句型用上了。意思说完整了吗，符合这个情境吗？",
       ...(who ? { doubt: true as const } : {}),
     };
   if (who)

@@ -1,0 +1,163 @@
+/**
+ * What a sentence affirms and what it rules out. "Orange juice, not water" asks for juice,
+ * although it names both. Every check that compares meanings reads it here, so that a word is
+ * never taken for the opposite of how it was used.
+ */
+import { expandedSentence } from "./answer-key";
+
+const NOT =
+  /^(?:not|never|no|nobody|nothing|neither|nor|without|nowhere|none|hardly|otherthan)$/;
+const DIETS = "nut|dairy|meat|sugar|gluten|milk|egg|fish|peanut|salt|alcohol";
+
+/** A new clause begins with one of these. */
+const SUBJECT = "(?:i|we|you|he|she|it|they|can|could|please|then|let)";
+
+/** Fixed ways of saying it, in plain terms. The first group only looks like a "not". */
+function plainly(text: string): string {
+  return (
+    text
+      .replace(/[’‘`]/g, "'")
+      .replace(/\b([ap])\.\s?m\.?/gi, "$1m")
+      .replace(/\bnot (?:very |too |that )?far(?: away)? from\b/gi, "near")
+      .replace(
+        /\b(?:no (?:thanks|thank you|problem|worries|need)|not only|can(?:'t|not) wait|(?:i'm |i am )?not sure|(?:i )?(?:don't|do not) (?:know|mind|worry)|never mind|why (?:don't|not)|no doubt|(?:don't|do not) forget)\b/gi,
+        " ",
+      )
+      .replace(new RegExp(`\\b(${DIETS})s?[- ]free\\b`, "gi"), "without $1")
+      .replace(/\bfree (?:of|from)\b/gi, "without")
+      .replace(/\b(?:i'm |i am )?allergic to\b/gi, "i can not eat")
+      .replace(/\b(?:instead of|rather than)\b/gi, ", otherthan")
+      // "not after lunch but before lunch": the first is ruled out, the second is meant.
+      .replace(
+        new RegExp(
+          `\\bnot\\b((?:(?!\\b(?:not|but)\\b)[^,.;!?])+)\\bbut\\b(?! ${SUBJECT}\\b)`,
+          "gi",
+        ),
+        ", otherthan$1,",
+      )
+  );
+}
+
+const BREAK = new RegExp(
+  `[,;:!?—–]|\\.(?!\\d)| - |\\bbut\\b|\\b(?:because|if|whether|when|though|although|which|who)\\b|\\b(?:and|so)\\b(?= ${SUBJECT}\\b)`,
+  "i",
+);
+/** The parts of a sentence in which one "not" can reach. */
+const clausesOf = (text: string): string[] =>
+  plainly(text)
+    .split(BREAK)
+    .map((part) => part.trim())
+    .filter((part) => /[a-z0-9]/i.test(part));
+const wordsOf = (clause: string) =>
+  expandedSentence(clause).split(" ").filter(Boolean);
+/** "isn't it?" asks for a nod, it denies nothing. */
+const TAG =
+  /^(?:is|are|was|were|do|does|did|can|could|will|would|have|has|should) not (?:it|you|he|she|they|we|that|i)$/;
+/** ", not by the door": only what it is not. "Not until Friday" is a time of its own. */
+const RULED_OUT =
+  /^(?:and |or )?(?:not|no|without)\b(?! (?:until|later|yet|really|too|very|i|we|you|he|she|it|they)\b)/;
+/** Said as "instead of", "rather than" or "not … but …", wherever it stands. */
+const RATHER = /^otherthan\b/;
+
+interface Word {
+  word: string;
+  yes: boolean;
+  /** Ruled out by a part that only says what it is not. */
+  sure?: true;
+}
+function read(text: string): Word[] {
+  const found: Word[] = [];
+  for (const sentence of plainly(text).split(/[.!?](?!\d)/)) {
+    const from = found.length;
+    for (const clause of clausesOf(sentence)) {
+      const words = wordsOf(clause);
+      const joined = words.join(" ");
+      if (TAG.test(joined)) continue;
+      const at = words.findIndex((word) => NOT.test(word));
+      const after = at < 0 ? [] : words.slice(at + 1);
+      // "I'd love to come, but I can't": the "not" reaches back.
+      if (at > 0 && !after.some((word) => word.length > 2))
+        found.push(
+          ...found.slice(from).map(({ word }) => ({ word, yes: false })),
+        );
+      const sure =
+        RATHER.test(joined) || (RULED_OUT.test(joined) && from < found.length);
+      words.forEach((word, i) => {
+        if (!NOT.test(word))
+          found.push({
+            word,
+            yes: at < 0 || i < at,
+            ...(sure ? { sure: true as const } : {}),
+          });
+      });
+    }
+  }
+  return found;
+}
+
+/**
+ * The text without the parts that only say what it is not. What is left is the claim itself, and
+ * a claim made with "not" stays as it is.
+ */
+export function claimOf(text: string): string {
+  const said = plainly(text)
+    .split(/(?<=[.!?])(?!\d)/)
+    .map((sentence) => {
+      const end = /[.!?]\s*$/.exec(sentence)?.[0].trim() ?? "";
+      const clauses = clausesOf(sentence);
+      // "No nuts, please." comes first and is the claim itself.
+      const kept = clauses.filter((clause, i) => {
+        const said = expandedSentence(clause);
+        return !RATHER.test(said) && !(i > 0 && RULED_OUT.test(said));
+      });
+      return (kept.length ? kept : clauses).join(", ") + end;
+    })
+    .filter((sentence) => /[a-z0-9]/i.test(sentence));
+  return said.join(" ");
+}
+
+export type Stance = "yes" | "no" | "both" | null;
+/** How a sentence stands to a word or a phrase: affirmed, ruled out, or not mentioned. */
+export function stanceOf(text: string, phrase: string): Stance {
+  const wanted = wordsOf(phrase).filter((word) => !NOT.test(word));
+  const words = read(text);
+  let yes = false;
+  let no = false;
+  for (let i = 0; i + wanted.length <= words.length; i += 1)
+    if (wanted.every((word, k) => alike(words[i + k].word, word))) {
+      if (words[i].yes) yes = true;
+      else no = true;
+    }
+  return yes && no ? "both" : yes ? "yes" : no ? "no" : null;
+}
+const alike = (a: string, b: string) =>
+  a === b || a === `${b}s` || b === `${a}s`;
+
+/**
+ * A word both sentences use, affirmed in one and ruled out in the other. `sure` when the answer
+ * rules it out in so many words: "not by the window".
+ */
+export function turnedWord(
+  reference: string,
+  answer: string,
+  counts: (word: string) => boolean,
+  same: (a: string, b: string) => boolean = alike,
+): { word: string; sure: boolean } | null {
+  const wanted = read(reference);
+  const given = read(answer);
+  for (const word of new Set(wanted.map((item) => item.word))) {
+    if (!counts(word)) continue;
+    const here = wanted.filter((item) => same(item.word, word));
+    const there = given.filter((item) => same(item.word, word));
+    if (!there.length) continue;
+    const all = (list: Word[], yes: boolean) =>
+      list.every((item) => item.yes === yes);
+    if (all(here, true) && all(there, false))
+      return { word, sure: there.some((item) => item.sure) };
+    if (all(here, false) && all(there, true)) return { word, sure: false };
+  }
+  return null;
+}
+/** The words that are affirmed. */
+export const affirmed = (text: string): string[] =>
+  read(text).flatMap(({ word, yes }) => (yes ? [word] : []));

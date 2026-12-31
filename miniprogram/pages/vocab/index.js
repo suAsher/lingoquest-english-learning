@@ -80,6 +80,14 @@ Page({
   toggleSettings() {
     const { settings, current, index, answered } = this.data;
     // Decided once: a row that comes or goes while it is open would move every button.
+    if (settings && this.replan) {
+      this.replan = false;
+      if (this.data.done || (index === 0 && !answered)) {
+        this.setData({ settings: false });
+        keepGroup(this.store.id, null);
+        return this.flush().then(() => this.start());
+      }
+    }
     this.setData({ settings: !settings, sheetPlaces: Boolean(current && index === 0 && !answered) });
     this.bar();
   },
@@ -160,15 +168,19 @@ Page({
       // for a new owner, day, plan, remote edit or another batch of reviews.
       if (keep && (this.data.current || (this.data.done && !this.data.remainingDue)) &&
         !placement && !book && this.day === today &&
-        this.planDaily === this.data.daily && stamp(this.vocab) === stamp(vocab)) {
+        ((this.data.current && this.data.index > 0) || this.planDaily === this.data.daily) && stamp(this.vocab) === stamp(vocab)) {
         this.setData({ loading: false });
         return;
       }
+      const sameDay = this.day === today;
       this.day = today;
-      this.planDaily = this.data.daily;
       this.quiet = false;
       this.vocab = vocab;
       const group = resume === true && !more ? this.leftGroup() : null;
+      // A group goes on as it was planned. Another number of words a day begins with the next one.
+      this.planDaily = group ? group.daily : this.data.daily;
+      // One that cannot go on still counts among the groups of the day.
+      if (!group && sameDay && this.tally && this.data.index > 0 && this.data.current) this.addGroup();
       this.tally = group ? group.tally : core.sessionTally();
       this.knownRun = group ? group.knownRun : 0;
       this.deferred = group ? group.deferred : [];
@@ -195,7 +207,7 @@ Page({
    */
   leftGroup() {
     const saved = readGroup(this.store.id, this.day);
-    if (!saved || saved.daily !== this.planDaily) return null;
+    if (!saved) return null;
     const { cards } = this.vocab;
     const due = new Set(core.dueRanks(this.vocab, this.day));
     const left = saved.queue.slice(saved.index);
@@ -353,6 +365,10 @@ Page({
     const row = this.data.bookRows && this.data.bookRows.find((item) => item.key === event.currentTarget.dataset.key);
     const as = (row && row.as) || null;
     const value = !core.isSavedAs(this.vocab, rank, as);
+    // The row below moves up under the finger. A second tap right after the first is not meant for it.
+    if (!value && row && this.early(event)) return;
+    const mine = (item) => item.index === rank && (as ? item.label === as.term && !item.plain : item.plain || item.label === (this.words[rank - 1] || {}).word);
+    const before = value ? null : { due: !as && this.vocab.bookDue && this.vocab.bookDue[rank], reviews: this.wordReviews.filter(mine) };
     const day = progress.today();
     const vocab = value ? core.saveToBook(this.vocab, rank, as, day) : core.removeFromBook(this.vocab, rank, as);
     if (vocab === this.vocab) return wx.showToast({ title: "生词本已满，请先整理收藏", icon: "none" });
@@ -363,10 +379,37 @@ Page({
     const starred = Boolean(this.data.current && core.isSavedAs(vocab, this.data.current.rank));
     this.setData({ starred, bookCount: core.savedCount(vocab), summary: this.data.done ? this.summary() : null });
     if (this.data.bookRows) {
+      this.changed();
       this.bookChanged = true;
       this.openBook();
     }
     if (value && saved) wx.showToast({ title: "已收藏，明天复习", icon: "none" });
+    if (!value && row) this.offerUndo({ rank, as, word: row ? row.word : (this.words[rank - 1] || {}).word, before });
+    this.flush();
+  },
+  /** For a few seconds a removed word can come back with the very days it had. */
+  offerUndo(removed) {
+    clearTimeout(this.undoTimer);
+    this.removed = removed;
+    this.setData({ undo: removed.word });
+    this.undoTimer = setTimeout(() => this.setData({ undo: "" }), 6000);
+    if (this.undoTimer.unref) this.undoTimer.unref();
+  },
+  undoRemove() {
+    const { removed } = this;
+    if (!this.data.undo || !removed) return;
+    clearTimeout(this.undoTimer);
+    const { rank, as, before } = removed;
+    // The check comes the day after the day it was saved on.
+    const day = before.due ? core.addDays(before.due, -1) : progress.today();
+    const vocab = core.saveToBook(this.vocab, rank, as, before.due ? day : undefined);
+    this.record({ t: "book", rank, value: true, as, ...(before.due ? { day } : {}) });
+    for (const { id, ...review } of before.reviews)
+      progress.record(this.store, [{ t: "listen", event: { type: "review", id, ...review } }]);
+    this.vocab = vocab;
+    this.wordReviews = [...this.wordReviews, ...before.reviews];
+    this.setData({ undo: "", starred: Boolean(this.data.current && core.isSavedAs(vocab, this.data.current.rank)), bookCount: core.savedCount(vocab) });
+    if (this.data.bookRows) this.openBook();
     this.flush();
   },
   learn(event) {
@@ -486,6 +529,8 @@ Page({
     const day = this.vocab.log[this.day];
     const log = !this.data.queue.length && day;
     const dayMissed = missedToday(this.store.id, this.day).flatMap(({ rank, ok, was }) => (this.words[rank - 1] ? [{ ...this.words[rank - 1], rank, ok, state: ok ? "已订正" : was ? "订正过，这次又错了" : "还没答对" }] : []));
+    // Answers given elsewhere count for the day as well: the quick round and the three minutes.
+    const grouped = this.groups().reduce((sum, item) => sum + item.answered, 0);
     const more = Boolean(day && !log && (day.r > this.tally.answered || day.n > this.tally.fresh));
     return {
       ...this.tally,
@@ -493,6 +538,7 @@ Page({
       // Another group was done today as well, so the day and this group are told apart.
       today: more ? { fresh: day.n, answered: day.r, correct: day.c } : null,
       groups: this.groups(),
+      elsewhere: day ? Math.max(0, day.r - Math.max(grouped, this.tally.answered)) : 0,
       dayMissed,
       stillOpen: dayMissed.filter(({ ok }) => !ok).length,
       missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),
@@ -549,7 +595,9 @@ Page({
     if (!DAILY_WORDS.includes(value) || value === this.data.daily) return;
     wx.setStorageSync("lq.minutes", value);
     this.setData({ daily: value });
-    this.flush().then(() => this.start());
+    // Nothing on the page behind may change while the sheet is open, least of all the question.
+    if (this.data.current && this.data.index > 0) return wx.showToast({ title: "从下一组开始", icon: "none" });
+    this.replan = true;
   },
   login() {
     wx.navigateTo({ url: "/pages/login/index" });

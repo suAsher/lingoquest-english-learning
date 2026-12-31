@@ -195,7 +195,7 @@
         <text class="toggle link" hover-class="down" hover-start-time="20" hover-stay-time="70" data-close="closeWord" bindtap="{{sheet.leave}}" aria-role="button">关闭</text>
       </view>
       <view wx:if="{{selection.wordZh}}">{{selection.definition}}</view>
-      <button wx:if="{{selection.word && !selection.loose}}" class="link sound" bindtap="playWord"><image class="ico" src="/assets/sound.svg" aria-label="听发音"/>{{selection.word.word}} {{selection.word.ipa}}{{selection.wordZh ? ' · ' + selection.wordZh : ''}}</button>
+      <button wx:if="{{selection.word && !selection.loose}}" class="link sound" bindtap="playWord"><image class="ico" src="/assets/sound.svg" aria-label="听发音"/>{{selection.wordZh ? '单词 ' : ''}}{{selection.spoken.word}} {{selection.spoken.ipa}}{{selection.wordZh ? ' · ' + selection.wordZh : ''}}</button>
       <view wx:if="{{!selection.wordZh}}"><text wx:if="{{selection.usual}}" class="muted">这句里：</text>{{selection.definition}}</view>
       <view wx:if="{{selection.usual}}" class="muted">常见意思：{{selection.usual}}</view>
       <view wx:if="{{selection.common}}" class="note">{{selection.word && !selection.loose ? '这是常见义，请结合本句：' : '本句：'}}{{selection.zh}}</view>

@@ -24,7 +24,7 @@ import { checkWhole } from "../listen/spelling";
 import { applyListenEvent, listenReviews } from "../listen/state";
 import { findPassage } from "../reader/content";
 import { applyReaderEvent, currentPassageId } from "../reader/state";
-import { scriptNotes } from "../scripts/compare";
+import { scriptReport } from "../scripts/report";
 import { scriptSentences, splitScript } from "../scripts/model";
 import { checkRoute } from "./directions";
 import { growthReport } from "./growth";
@@ -86,7 +86,7 @@ describe("what counts as known", () => {
     expect(item.trail).toBe(
       "第一次看了参考（12 月 23 日）→ 独立答对（12 月 26 日）→ 最近答对（12 月 30 日）",
     );
-    expect(item.state).toBe("隔了几天，依然能独立做对");
+    expect(item.state).toBe("隔了 4 天再做，依然能独立做对");
   });
   it("03: put right once stays put right", () => {
     const steps: Step[] = [
@@ -131,7 +131,7 @@ describe("what counts as known", () => {
         at(30),
       );
     expect(drillText(drillResult(state, ID, "dictation", 3)!)).toBe(
-      "第一次答对 1/3，后来订正 1 题，还要练 1 题，其中 1 题最近又没答对，要巩固",
+      "第一次答对 1/3，看过答案后答对 1 题，还要练 1 题。其中 1 题最近又没答对，要巩固",
     );
   });
   it("02: a saved word practised early still comes back on its day", () => {
@@ -426,11 +426,14 @@ describe("scripts", () => {
     const line = "The coffee is $4.50 today.";
     for (const wrong of ["$4 50", "$450", "$4.05"])
       expect(
-        scriptNotes(line, `The coffee is ${wrong} today.`)[0],
+        scriptReport(line, `The coffee is ${wrong} today.`).figures[0],
         wrong,
       ).toContain("原文是 $4.50");
-    for (const right of ["$4.50", "4.50 dollars"])
-      expect(scriptNotes(line, `The coffee is ${right} today.`)).toEqual([]);
+    for (const right of ["$4.50", "4.50 dollars", "$4.5"])
+      expect(
+        scriptReport(line, `The coffee is ${right} today.`).same,
+        right,
+      ).toBe(true);
   });
   it("15: keeps U.S. Army together, and lets the learner join the rest", () => {
     const texts = (text: string, joined?: string[]) =>

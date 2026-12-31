@@ -15,7 +15,8 @@
       </view>
       <view wx:if="{{last}}" class="ticket">
         <view class="eyebrow">今天的上一局</view>
-        <view>{{last.left ? '还有 ' + last.left + ' 题没做到' : ''}}{{last.left && last.still ? '，' : ''}}{{last.still ? last.still + ' 个词还没订正' : ''}}。</view>
+        <view>首次答对 {{last.whole.right}} / {{last.whole.answered}}{{last.whole.rest ? '，其中限时 ' + last.timed.right + ' / ' + last.timed.answered : ''}}。</view>
+        <view wx:if="{{last.left || last.still}}">{{last.left ? '还有 ' + last.left + ' 题没做到' : ''}}{{last.left && last.still ? '，' : ''}}{{last.still ? last.still + ' 个词还没订正' : ''}}。</view>
         <button wx:if="{{last.left}}" class="btn secondary" bindtap="rest">不计时，做完剩下 {{last.left}} 题</button>
         <button wx:if="{{last.still}}" class="btn secondary" bindtap="again">重练这 {{last.still}} 个词</button>
       </view>
@@ -42,8 +43,14 @@
   <block wx:if="{{state === 'over'}}">
     <view class="h1">{{cut ? (left || calm ? '先练到这里' : '时间到') : open || still ? '这一部分做完了' : '这一局做完了'}}</view>
     <view class="ticket">
-      <view class="figures"><view><view class="figure print">{{score.right}}</view><view class="muted">答对</view></view><view><view class="figure print">{{wrong}}</view><view class="muted">答错</view></view><view wx:if="{{cut}}"><view class="figure print">{{cut}}</view><view class="muted">没做到</view></view><view wx:if="{{answered}}"><view class="figure print">{{rate}}%</view><view class="muted">正确率</view></view></view>
-      <view wx:if="{{timed}}">上面是{{extra ? '重练' : '补做'}}的成绩。限时那一局答对 {{timed.right}} / {{timed.answered}} 个，最长连对 {{timed.run}} 个。</view>
+      <block wx:if="{{whole}}">
+        <view class="eyebrow">整局</view>
+        <view class="figures"><view><view class="figure print">{{whole.right}}/{{whole.answered}}</view><view class="muted">首次答对</view></view><view wx:if="{{whole.missed}}"><view class="figure print">{{whole.fixed}}/{{whole.missed}}</view><view class="muted">错词已订正</view></view></view>
+        <view>限时 {{timed.right}} / {{timed.answered}}{{whole.rest ? '，补做 ' + whole.rest.right + ' / ' + whole.rest.answered : ''}}{{open ? '，还有 ' + open + ' 题没做到' : ''}}。</view>
+        <view class="eyebrow">{{extra ? '这次重练' : '这次补做'}}</view>
+      </block>
+      <view class="figures {{whole ? 'less' : ''}}"><view><view class="figure print">{{score.right}}</view><view class="muted">答对</view></view><view><view class="figure print">{{wrong}}</view><view class="muted">答错</view></view><view wx:if="{{cut}}"><view class="figure print">{{cut}}</view><view class="muted">没做到</view></view><view wx:if="{{answered}}"><view class="figure print">{{rate}}%</view><view class="muted">正确率</view></view></view>
+      <view wx:if="{{timed && !whole}}">上面是{{extra ? '重练' : '补做'}}的成绩。限时那一局答对 {{timed.right}} / {{timed.answered}} 个，最长连对 {{timed.run}} 个。</view>
       <view>{{extra ? '重练' : calm ? '补做' : '这一局'}}最长连对 {{score.best}} 个。{{result.record ? '刷新了自己的最好成绩。' : extra ? '重练不改变复习安排。' : ''}}</view>
       <view wx:if="{{result.best && !extra && !result.record}}">90 秒最好成绩：答对 {{result.best.right}} 个，连对 {{result.best.run}} 个。{{calm ? '补做不计入。' : ''}}</view>
       <view wx:if="{{result.reviewed}}">顺便完成了 {{result.reviewed}} 个到期词的复习{{due ? '，还有 ' + due + ' 个待复习' : '，今天的都复习完了'}}。</view>

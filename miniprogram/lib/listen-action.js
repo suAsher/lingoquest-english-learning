@@ -32,6 +32,7 @@ function readDraft(key) {
     plays: count(saved.plays, 0),
     seed: count(saved.seed, 0),
     early: Array.isArray(saved.early) ? saved.early : [],
+    read: saved.read === true,
   };
 }
 
@@ -47,6 +48,18 @@ function listenAction(owner, id, entry) {
   if (!hasDraft(key)) return "开始听";
   const { line, plays } = readDraft(key);
   return plays && line < 0 ? "继续答题" : line < 0 ? "先听一遍" : "继续听";
+}
+
+/** How far an episode is that was begun and not handed in, or "" when there is nothing yet. */
+function draftText(owner, id) {
+  const { storyId, n } = core.parseEpisodeId(id);
+  const story = core.listenCatalog.find((item) => item.id === storyId);
+  const episode = story && story.episodes.find((item) => item.n === n);
+  const { line, plays, picks } = readDraft(draftKey(owner, id));
+  const chosen = picks.filter((x, i) => i < 2 && [0, 1, 2].includes(x)).length;
+  if (plays > 0) return chosen === 2 ? "听完了，答案选好了，还没提交" : chosen ? `听完了，还有 ${2 - chosen} 题没答` : "听完了，还没答题";
+  if (line > 0) return `听到第 ${line + 1} 句，共 ${episode ? episode.lines : 0} 句`;
+  return chosen ? "选了答案，还没开始听" : "";
 }
 
 /** Where the followed series goes on. What was opened on the way elsewhere does not lead away from it. */
@@ -126,4 +139,4 @@ function practiceUrl(review, listen) {
     : `/pages/episode/index?id=${id}&review=${kind}&index=${index}&practice=1${variant ? "&variant=" + variant : ""}`;
 }
 
-module.exports = { nextReview, reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard, pausedCard, pinsOf };
+module.exports = { draftText, nextReview, reviewUrl, practiceUrl, goalKey, readGoal, draftKey, readDraft, listenAction, nextListenId, listenCard, pausedCard, pinsOf };

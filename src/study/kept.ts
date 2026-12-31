@@ -8,6 +8,8 @@ export interface KeptEntry {
   prompt: string;
   answer: string;
   sample: string;
+  /** Which attempt it was and how it went, where attempts are counted. */
+  mark?: string;
 }
 export interface KeptAnswer extends KeptEntry {
   /** When it was kept. Also identifies it. */
@@ -35,8 +37,10 @@ export function parseKept(raw: string | null | undefined): KeptAnswers {
     if (
       ["ask", "on", "off"].includes(value.mode) &&
       Array.isArray(value.items) &&
-      value.items.every((item) =>
-        FIELDS.every((field) => typeof item[field] === "string"),
+      value.items.every(
+        (item) =>
+          FIELDS.every((field) => typeof item[field] === "string") &&
+          ["undefined", "string"].includes(typeof item.mark),
       )
     )
       return { mode: value.mode, items: value.items };
@@ -54,6 +58,7 @@ const clean = (entry: KeptEntry): KeptEntry => ({
   prompt: entry.prompt,
   answer: entry.answer.trim(),
   sample: entry.sample,
+  ...(entry.mark ? { mark: entry.mark } : {}),
 });
 
 export const isKept = (state: KeptAnswers, entry: KeptEntry) =>

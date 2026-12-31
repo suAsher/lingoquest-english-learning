@@ -43,7 +43,8 @@ Page({
   },
   prepare() {
     const still = this.game.missed.filter(({ ok }) => !ok).length;
-    this.setData({ last: still || this.game.left.length ? { still, left: this.game.left.length } : null });
+    const { whole, timed } = this.game;
+    this.setData({ last: timed ? { still, left: this.game.left.length, whole, timed } : null });
     const { due, more } = core.rushWords(this.vocab, progress.today());
     this.setData({ state: "ready", total: Math.min(core.RUSH_ROUND, due.length + more.length), best: this.best(), due: due.length, need: Math.max(0, core.RUSH_MIN - due.length - more.length) });
   },
@@ -61,7 +62,7 @@ Page({
   },
   start() {
     this.seed = 1 + (Date.now() % 99991);
-    this.game = { missed: [], left: [], timed: null };
+    this.game = { missed: [], left: [], timed: null, whole: { right: 0, answered: 0, rest: null } };
     this.play(core.rushRound(this.vocab, progress.today(), this.seed, this.data.quiet), false);
   },
   /** The words just missed, once more. Practice only: the plan was set by the first answer. */
@@ -156,13 +157,19 @@ Page({
     if (!extra) {
       this.game.left = left;
       if (!calm) this.game.timed = { right: score.right, answered, run: score.best };
+      // Every word is asked once, by the clock or after it. Together that is the round.
+      const { right, answered: before, rest } = this.game.whole || { right: 0, answered: 0, rest: null };
+      this.game.whole = {
+        right: right + score.right, answered: before + answered,
+        rest: calm ? { right: (rest ? rest.right : 0) + score.right, answered: (rest ? rest.answered : 0) + answered } : rest,
+      };
     }
     this.game.missed = [
       ...this.game.missed.map((item) => (asked.includes(item.rank) ? { rank: item.rank, ok: !wrong.has(item.rank) } : item)),
       ...score.wrong.filter((rank) => !this.game.missed.some((item) => item.rank === rank)).map((rank) => ({ rank, ok: false })),
     ];
     this.saveGame();
-    const { missed } = this.game;
+    const { missed, whole } = this.game;
     const best = !extra && !this.data.calm && score.right > 0 && (!before || score.right > before.right || score.best > before.run);
     if (best)
       try {
@@ -174,6 +181,7 @@ Page({
       state: "over", task: null, answered, wrong: score.wrong.length, open: this.game.left.length, still: missed.filter(({ ok }) => !ok).length, cut: left.length, rate: answered ? Math.round((100 * score.right) / answered) : 0,
       missed: missed.map(({ rank, ok }) => ({ rank, word: this.words[rank - 1].word, zh: this.words[rank - 1].zh, next: (ok ? "已订正，" : "") + this.nextDay(rank, today) })),
       timed: calm ? this.game.timed : null,
+      whole: calm && whole && this.game.timed ? { ...whole, fixed: missed.filter(({ ok }) => ok).length, missed: missed.length } : null,
       result: { reviewed: this.reviewed, record: Boolean(best && before), best: this.best(), done: answered >= this.round.length },
       due: core.rushWords(this.vocab, today).due.length,
     });

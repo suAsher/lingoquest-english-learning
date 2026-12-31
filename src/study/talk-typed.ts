@@ -3,8 +3,10 @@
  * which day. A known wording is right, a missing or different fact is named, and any other
  * wording is left to the learner. It does not judge grammar.
  */
-import { changedNegation, contradiction, usual } from "../listen/answers";
+import { contradiction, usual as synonym } from "../listen/answers";
 import { answerKey, expandedSentence } from "./answer-key";
+import { grammarSlip, slipText } from "./grammar";
+import { claimOf, stanceOf } from "./stance";
 import { checkDetails, type TalkContext } from "./talk-details";
 import { naturalOrders, plainWords } from "./talk-order";
 
@@ -18,6 +20,14 @@ const COMMON = new Set(
     " ",
   ),
 );
+/** Asking for something can be put in many words: "check", "confirm", "does it contain". */
+const ASKING = new Set(
+  "check confirm sure know tell see find ask contain contains contained include includes help possible".split(
+    " ",
+  ),
+);
+/** On the day itself "tonight" is "today". */
+const usual = (word: string) => (word === "tonight" ? "today" : synonym(word));
 /** Said to be polite. Adding or leaving them out changes nothing. */
 const COURTESY = new Set(
   "please thank thanks you yes yeah yep sure ok okay great good perfect lovely nice fine wonderful cool would be will be do just oh well hi hello so much very that'd it'd".split(
@@ -66,7 +76,9 @@ export function talkTyped(
   /** What the dialogue has settled so far. Left out for a sentence on its own. */
   context?: TalkContext,
 ): TypedCheck {
-  const given = tokens(text).map(usual);
+  // "Orange juice, not water" asks for juice.
+  const claim = claimOf(text);
+  const given = tokens(claim).map(usual);
   if (given.length < 1 || !/[a-z]/i.test(text))
     return { outcome: "fix", message: "用英文写下你会怎么说。" };
   const key = plainWords(expandedSentence(text));
@@ -95,8 +107,24 @@ export function talkTyped(
     return { outcome: "right", message: "说清楚了，换的词也对。" };
   // The facts of this answer are the words every wording of it shares.
   const [first, ...rest] = accepted.map(facts);
-  const needed = [...new Set(first)].filter((word) =>
-    rest.every((list) => list.some((other) => same(word, other))),
+  const other = new Set(others.flatMap(facts));
+  const settled = new Set(
+    Object.values(context?.updates ?? context?.slots ?? {}).flatMap(facts),
+  );
+  const agreed = new Set(
+    context?.updates
+      ? Object.values(context.slots)
+          .flatMap(facts)
+          .filter((word) => !settled.has(word))
+      : [],
+  );
+  const needed = [...new Set(first)].filter(
+    (word) =>
+      !ASKING.has(word) &&
+      !agreed.has(word) &&
+      // What the other answers of this turn share is only the way of putting it.
+      (!context || settled.has(word) || !other.has(word)) &&
+      rest.every((list) => list.some((other) => same(word, other))),
   );
   const missing = needed.filter(
     (word) => !given.some((other) => same(word, other)),
@@ -130,7 +158,7 @@ export function talkTyped(
       (word) => /^\d+$/.test(word) || DIGITS.indexOf(word) > 1,
     );
   const right = [...new Set(accepted.flatMap(numbers))];
-  const off = numbers(text).filter((number) => !right.includes(number));
+  const off = numbers(claim).filter((number) => !right.includes(number));
   if (right.length && off.length)
     return {
       outcome: "fix",
@@ -141,15 +169,22 @@ export function talkTyped(
       outcome: "fix",
       message: `还没说到 ${missing.map(written).join("、")}，对方可能不明白。`,
     };
-  if (accepted.every((line) => changedNegation(line, text)))
-    return {
-      outcome: "fix",
-      message: "肯定和否定跟你想说的不同，检查一下有没有说反。",
-    };
   // Something is turned round against every known wording: that is changed first.
   const against = accepted.map((line) => contradiction(line, text));
   if (against.every(Boolean))
     return { outcome: "fix", message: against[0]!.message };
+  const denied = needed.find(
+    (word) =>
+      stanceOf(text, word) === "no" &&
+      accepted.every((line) => stanceOf(line, word) === "yes"),
+  );
+  if (denied)
+    return {
+      outcome: "fix",
+      message: `肯定和否定说反了：你说的是不要 ${written(denied)}。`,
+    };
+  const slip = grammarSlip(text);
+  if (slip) return { outcome: "fix", message: slipText(slip) };
   // "Large, please." and "Water would be great, thanks!" say all of it. What is left without the
   // courtesies has to stand in this order in a known wording, so that a jumble does not pass.
   const bare = given.filter((word) => !COURTESY.has(word));
@@ -173,7 +208,7 @@ export function talkTyped(
   return {
     outcome: "self",
     message: details?.right.length
-      ? `${details.right.join("、")}都说对了，说法和参考不同。对照一下，对方能听懂吗？`
+      ? `${details.right.join("、")}${details.right.length > 1 ? "都" : ""}说对了，说法和参考不同。对照一下，对方能听懂吗？`
       : "和参考说法不同。对照一下，对方能听懂你的意思吗？",
   };
 }

@@ -766,8 +766,10 @@ test("只练 3 分钟：两步都能做，中途离开能接着做，今日三�
   );
   await shot("growth-trail");
   await openTab("today");
-  await until(async () => (await data()).moment, "首页没有显示进步对比");
-  await shot("today-moment");
+  await until(async () => !(await data()).loading, "首页没有加载完");
+  // Put right with the answer just read. That is progress only once it is done alone on a later day.
+  assert.ok(!(await data()).moment, "刚看过答案的订正不应算作进步");
+  await shot("today-after-short");
 });
 test("账号：注册后带入游客进度，退出后回到游客", async () => {
   await openTab("today");

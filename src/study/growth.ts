@@ -4,7 +4,15 @@
  */
 import { localDate } from "../learning/activity-dates";
 import type { Evidence, Try } from "../learning/evidence";
-import { correction, isCorrected, remembered } from "../learning/evidence";
+import {
+  correction,
+  hasSlipped,
+  isCorrected,
+  remembered,
+  STANDINGS,
+  standingOf,
+  type Standing,
+} from "../learning/evidence";
 import { getLearningDays } from "../learning/learning-days";
 import type { Progress } from "../learning/types";
 import { isEpisodeId, listenCatalog, parseEpisodeId } from "../listen/catalog";
@@ -62,6 +70,8 @@ export interface GrowthItem {
   corrected: boolean;
   /** Day on which it was put right first. */
   correctedDay?: string;
+  /** Where the question stands, the same on every page. */
+  standing: Standing;
   /** Put right within the days of the report. */
   correctedIn?: boolean;
   /** The first try that showed it was remembered. */
@@ -77,7 +87,7 @@ const helped = ({ aids = [] }: Try) =>
     : aids.includes("early")
       ? "没听到就先选了"
       : aids.includes("text")
-        ? "先看了原文"
+        ? "提交前看过原文"
         : aids.includes("translation")
           ? "先看了翻译"
           : aids.includes("hint")
@@ -85,7 +95,7 @@ const helped = ({ aids = [] }: Try) =>
             : "";
 
 /** One try in a few words. */
-const outcome = ({ ok, self, aids, soon }: Try) =>
+const outcome = ({ ok, self, aids, soon, loose }: Try) =>
   aids?.includes("answer")
     ? "看了参考"
     : ok === null
@@ -99,13 +109,51 @@ const outcome = ({ ok, self, aids, soon }: Try) =>
             ? "没听到就选对"
             : soon
               ? "看过答案后答对"
-              : "答对"
+              : loose
+                ? "空格答对，整句有差异"
+                : "答对"
         : "没答对";
 const monthDay = (at: string) => {
   const day = localDate(new Date(at));
   return `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
 };
 const dayOf = ({ at }: Try) => localDate(new Date(at));
+/** "第二天" and "隔了 4 天" are what the calendar says, never more. */
+export const gapText = (from: Try, to: Try) => {
+  const days = Math.round(
+    (Date.parse(`${dayOf(to)}T12:00:00Z`) -
+      Date.parse(`${dayOf(from)}T12:00:00Z`)) /
+      86_400_000,
+  );
+  return days <= 0 ? "当天" : days === 1 ? "第二天" : `隔了 ${days} 天`;
+};
+/** Where a later try leaves the question. */
+function stateOf(entry: Evidence & { first: Try; last: Try }): string {
+  const { first, last } = entry;
+  const kept = remembered(entry);
+  const has = (aid: "answer" | "hint" | "early") => last.aids?.includes(aid);
+  if (hasSlipped(entry))
+    return isCorrected(entry)
+      ? "以前订正过，这次又没答对，需要巩固"
+      : "以前答对过，这次没答对，需要巩固";
+  if (last.ok === null)
+    return !last.self
+      ? "还没稳，再练一次"
+      : isCorrected(entry) || first.ok
+        ? "以前核对答对过，这次是你自己判断，没有再核对"
+        : "自己判断会了，还没有核对过";
+  if (has("answer")) return "看过参考，等你不看参考再做一次";
+  if (!last.ok) return "还没稳，再练一次";
+  if (has("hint")) return "是看着提示改对的，等你不看提示再做一次";
+  if (has("early")) return "还没听到答案就先选了，等你听完再选一次";
+  if (kept && last.at > kept.at && !last.soon)
+    return `${gapText(kept, last)}再做，依然能独立做对`;
+  if (last.soon) return "刚看过答案，隔天再独立做对一次才算记住";
+  if (kept) return `${gapText(first, last)}也能独立做对`;
+  return dayOf(first) === dayOf(last)
+    ? "当天做对了，隔天再独立做对一次就更稳"
+    : "刚做过没多久，过几天再独立做对一次才算记住";
+}
 /** Up to three real tries: the first, the one that proved it, and the latest. */
 function progressOf(entry: Evidence & { first: Try; last: Try }): {
   trail: string;
@@ -113,65 +161,54 @@ function progressOf(entry: Evidence & { first: Try; last: Try }): {
 } {
   const { first, last } = entry;
   const kept = remembered(entry);
-  const sameDay = dayOf(first) === dayOf(last);
   const between =
     kept && dayOf(kept) !== dayOf(last)
       ? `独立答对（${monthDay(kept.at)}）→ `
       : "";
-  const slipped = last.ok !== true && !(last.ok === null && last.self);
   return {
     trail:
       `${first.again ? "先前" : "第一次"}${outcome(first)}（${monthDay(first.at)}）→ ${between}` +
-      `最近${outcome(last)}（${sameDay ? "同一天" : monthDay(last.at)}）`,
-    state:
-      slipped && isCorrected(entry)
-        ? "以前订正过，这次又没答对，需要巩固"
-        : last.aids?.includes("answer")
-          ? "看过参考，等你不看参考再做一次"
-          : last.ok && last.aids?.includes("hint")
-            ? "是看着提示改对的，等你不看提示再做一次"
-            : last.ok && last.aids?.includes("early")
-              ? "还没听到答案就先选了，等你听完再选一次"
-              : last.ok
-                ? between && !last.soon
-                  ? "隔了几天，依然能独立做对"
-                  : last.soon && !sameDay
-                    ? "刚看过答案，隔天再独立做对一次才算记住"
-                    : sameDay
-                      ? "当天做对了，隔天再独立做对一次就更稳"
-                      : "隔了几天也能独立做对"
-                : last.ok === null && last.self
-                  ? "自己判断会了，还没有核对过"
-                  : "还没稳，再练一次",
+      `最近${outcome(last)}（${dayOf(first) === dayOf(last) ? "同一天" : monthDay(last.at)}）`,
+    state: stateOf(entry),
   };
 }
 
 function describe(entry: Evidence & { first: Try }): string {
   const { first, last } = entry;
-  const right = correction(entry);
-  if (first.ok === null) {
-    if (right) return "自己判断还要练，后来核对答对";
-    if (last?.ok) return "自己判断会了，核对也答对";
-    if (last?.ok === false && !last.aids?.includes("answer"))
-      return "后来核对没答对，还要练";
-    return (last ?? first).self ? "自己判断会了" : "自己判断还要练";
-  }
-  const help = helped(first);
-  if (help === "先看了参考")
-    return last?.ok ? "先看了参考，后来答对" : "先看了参考";
+  const standing = standingOf(entry);
   const start = first.again ? "再练时" : "第一次";
-  if (first.ok) return help ? `${help}，答对` : `${start}答对`;
-  if (right)
-    return `${start}没答对，已订正（${
-      remembered(entry)
-        ? "隔天自己答对"
-        : right.aids?.includes("hint")
-          ? "按提示改对"
-          : dayOf(right) === dayOf(first)
-            ? "当天重做答对"
-            : "看过答案后重做答对"
-    }）`;
-  return `${start}没答对，还没订正`;
+  const began =
+    helped(first) === "先看了参考"
+      ? "先看了参考"
+      : first.ok === null
+        ? `${start}自己判断${first.self ? "会了" : "还要练"}`
+        : `${start}没答对`;
+  switch (standing) {
+    case "own":
+      return `${start}答对${first.loose ? "空格，整句有差异" : ""}`;
+    case "aided":
+      return `${helped(first)}，答对`;
+    case "self":
+      return last?.ok
+        ? "自己判断会了，核对也答对"
+        : last?.ok === false && !last.aids?.includes("answer")
+          ? "后来核对没答对，还要练"
+          : began;
+    case "open":
+      return began === "先看了参考"
+        ? began
+        : first.ok === null
+          ? last?.ok === false && !last.aids?.includes("answer")
+            ? "后来核对没答对，还要练"
+            : began
+          : `${began}，还没订正`;
+    case "judged":
+      return `${began}，后来自己判断会了，没有核对`;
+    default:
+      return correction(entry)
+        ? `${began}，已订正（${STANDINGS[standing]}）`
+        : `${began}，${standing === "copied" ? "重做时答对" : STANDINGS[standing]}`;
+  }
 }
 
 function itemOf(id: string, slot: string, entry: Evidence): GrowthItem | null {
@@ -190,6 +227,7 @@ function itemOf(id: string, slot: string, entry: Evidence): GrowthItem | null {
     first,
     ...(last ? { last, ...progressOf({ ...entry, first, last }) } : {}),
     corrected: Boolean(right),
+    standing: standingOf(entry),
     ...(right ? { correctedDay: dayOf(right) } : {}),
     ...(kept ? { kept } : {}),
   };

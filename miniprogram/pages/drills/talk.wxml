@@ -61,14 +61,14 @@
   </view>
   <block wx:else>
     <view class="h1">{{drill ? '这几句练完了' : '这段对话聊完了'}}</view>
-    <view class="under">独立说对 {{results.alone}} 句{{results.judged ? '，自己判断说清楚 ' + results.judged + ' 句' : ''}}{{results.fixed ? '，修改后说对 ' + results.fixed + ' 句' : ''}}{{results.shown ? '，看了示范 ' + results.shown + ' 句' : ''}}。</view>
+    <view class="under">独立完成 {{results.alone}} 句{{results.judged ? '，自己判断说清楚 ' + results.judged + ' 句' : ''}}{{results.fixed ? '，修改后说对 ' + results.fixed + ' 句' : ''}}{{results.shown ? '，看了示范 ' + results.shown + ' 句' : ''}}。</view>
     <view class="card rows">
     <view wx:for="{{results.lines}}" wx:key="id" class="line said" hover-class="down" hover-start-time="20" hover-stay-time="70" data-line="{{item.line}}" bindtap="hearLine" aria-role="button" aria-label="听这句：{{item.line}}">
       <view class="info"><view wx:if="{{item.partner}}" class="muted">{{item.partner}}</view><view class="en">{{item.mine || item.line}}</view><view wx:if="{{item.mine}}" class="muted">录音里的说法：{{item.line}}</view><view class="how"><image wx:if="{{item.icon}}" class="chop" src="/assets/mark-{{item.icon}}.svg" aria-hidden="true"/>{{item.tag}}</view></view>
       <image class="ear" src="/assets/sound.svg" aria-hidden="true"/>
     </view>
     </view>
-    <view wx:if="{{results.open}}" class="note">{{drill ? '还有' : '这一局有'}} {{results.open}} 句没独立完成，会留在「接话闯关」首页。</view>
+    <view wx:if="{{results.open}}" class="note">改过才对的和看过示范的，{{drill ? '还有' : '这一局有'}} {{results.open}} 句，留在「接话闯关」首页再练。独立完成和你自己判断说清楚的，不用再练。</view>
     <button wx:if="{{results.open}}" class="btn" data-round="1" bindtap="practise">只重练这 {{results.open}} 句</button>
     <button wx:if="{{waiting > results.open}}" class="btn secondary" bindtap="practise">重练全部没独立完成的 {{waiting}} 句</button>
     <view wx:if="{{results.ready}}" class="note">每一句都能独立拼对了，下次可以试试自己打字。</view>

@@ -26,6 +26,8 @@ export interface InviteCheck {
   verdict: InviteVerdict;
   /** Conditions that are wrong or missing. */
   miss: InviteCondition[];
+  /** Conditions that are right although the whole does not pass. */
+  right?: InviteCondition[];
   message: string;
 }
 
@@ -265,7 +267,42 @@ const labels = (miss: InviteCondition[]) =>
     .map((id) => INVITE_CONDITIONS.find((item) => item.id === id)!.issue)
     .join("、");
 
+/** Each condition on its own, so that a wrong day does not hide what was said well. */
+function rightParts(
+  task: InviteTask,
+  answer: string,
+  miss: readonly InviteCondition[],
+): InviteCondition[] {
+  const sentences = sentencesIn(answer).map(normalize).filter(Boolean);
+  const text = sentences.join(" ");
+  const { whole } = readInvite(sentences, task.to);
+  const days = text.match(new RegExp(`\\b${DAY}`, "g")) ?? [];
+  const alone = !otherName(answer, task.to);
+  const found: Record<InviteCondition, boolean> = {
+    who:
+      alone &&
+      (whole ||
+        GREETED.exec(answer)?.[1] === task.to ||
+        answer.trim().startsWith(task.to)) &&
+      !HAND_OVER.test(text),
+    action:
+      !NOT.test(text) && (whole || new RegExp(`\\b(?:${JOIN})\\b`).test(text)),
+    event: has(text, CALL),
+    day: days.length > 0 && days.every((day) => day === task.day),
+    polite: whole || new RegExp(`(?:^|\\b)(?:${ASK}|${ASK_ING})`).test(text),
+  };
+  return INVITE_CONDITIONS.flatMap(({ id }) =>
+    found[id] && !miss.includes(id) ? [id] : [],
+  );
+}
+
 export function checkInvite(task: InviteTask, answer: string): InviteCheck {
+  const check = judgeInvite(task, answer);
+  return check.verdict === "pass"
+    ? check
+    : { ...check, right: rightParts(task, answer, check.miss) };
+}
+function judgeInvite(task: InviteTask, answer: string): InviteCheck {
   const sentences = sentencesIn(answer).map(normalize).filter(Boolean);
   const text = sentences.join(" ");
   const wanted = dayZh(task.day);

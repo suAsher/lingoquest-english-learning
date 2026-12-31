@@ -228,6 +228,18 @@ function checkDate(
     );
   const dates = [...new Set(text.match(/\bd\d{1,2}\b/g) ?? [])];
   const fill = whole(HELLO);
+  const not17 =
+    /\b(?:can not|could not|will not|not able to|are not going to|do not want to)\b(?:(?!\b(?:but|so|we could|we can)\b)[^.])*\bd17\b/.exec(
+      text,
+    )?.[0];
+  if (not17 && !/\b(?:until|till|before|earlier than)\b/.test(not17))
+    return conflict(
+      "意思反了：这句说的是 6 月 17 日不能上线。你要提议的是 6 月 17 日上线。",
+    );
+  if (not17)
+    return incomplete(
+      "听得出最早要到 6 月 17 日，但还不是提议。直接说你能做到什么，比如 We could launch on June 17.",
+    );
   if (dates.length && !dates.includes("d17"))
     return conflict(
       `你能做到的是 6 月 17 日，你写的是 6 月 ${dates.map((day) => day.slice(1)).join("、")} 日。`,

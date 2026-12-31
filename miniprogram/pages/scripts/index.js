@@ -63,7 +63,7 @@ Page({
           const flags = this.flags(item);
           const checked = flags.filter((f) => f.checked).length;
           const focus = flags.filter((f) => f.focus).length;
-          const at = this.places()[item.id] || 0;
+          const at = this.placeOf(item.id).index;
           return { id: item.id, title: item.title, note: `已自查 ${checked}/${flags.length} 句${focus ? `，重点 ${focus} 句` : ""}${at && at < flags.length ? `，上次练到第 ${at + 1} 句` : ""}` };
         }),
       });
@@ -310,26 +310,50 @@ Page({
   },
   practice(item) {
     this.current = item;
+    // As it was left: what was covered stays covered.
+    const { index: at, mode, onlyFocus, text } = this.placeOf(item.id);
     this.setData({
       view: "practice",
       ...this.marks(item),
-      mode: "show",
-      onlyFocus: false,
+      mode,
+      onlyFocus,
       title: item.title,
       lines: this.sentences(item).map((sentence) => sentence.text),
       error: "",
     });
-    const at = this.places()[item.id] || 0;
     this.show(at < this.data.lines.length ? at : 0);
+    if (text && at < this.data.lines.length) {
+      this.setData({ answer: text });
+      this.keepPlace();
+    }
   },
   /** The sentence each script was left at, on this phone. */
   places() {
     const saved = wx.getStorageSync("lq.scriptPlace." + (this.owner || "guest"));
     return saved && typeof saved === "object" ? saved : {};
   },
+  /** Up to 0.51 only the number of the sentence was kept. */
+  placeOf(id) {
+    const saved = this.places()[id];
+    const place = saved && typeof saved === "object" ? saved : { index: saved };
+    return {
+      index: Number.isInteger(place.index) ? place.index : 0,
+      mode: ["hint", "hide"].includes(place.mode) ? place.mode : "show",
+      onlyFocus: place.onlyFocus === true, text: typeof place.text === "string" ? place.text : "",
+    };
+  },
+  keepPlace() {
+    const { index, mode, onlyFocus, answer } = this.data;
+    try {
+      wx.setStorageSync("lq.scriptPlace." + (this.owner || "guest"), { ...this.places(), [this.current.id]: { index, mode, onlyFocus, ...(answer ? { text: answer.slice(0, 2000) } : {}) } });
+    } catch (error) {
+      // It starts from the first sentence next time.
+    }
+  },
   toggleFocus() {
     const onlyFocus = !this.data.onlyFocus;
     this.setData({ onlyFocus });
+    this.keepPlace();
     const { flags, index } = this.data;
     const first = flags.findIndex(({ focus }) => focus);
     if (onlyFocus && !flags[index].focus && first >= 0) this.show(first);
@@ -342,11 +366,7 @@ Page({
   show(index) {
     this.setData({ index, answer: "", feedback: "" });
     this.place();
-    try {
-      wx.setStorageSync("lq.scriptPlace." + (this.owner || "guest"), { ...this.places(), [this.current.id]: index });
-    } catch (error) {
-      // It starts from the first sentence next time.
-    }
+    this.keepPlace();
     this.top();
   },
   /** What of each sentence may be seen, in the ticket and in the list below it alike. */
@@ -364,6 +384,7 @@ Page({
   },
   setMode(e) {
     this.setData({ mode: e.currentTarget.dataset.mode });
+    this.keepPlace();
     this.place();
   },
   top() {
@@ -371,20 +392,13 @@ Page({
   },
   answer(e) {
     this.setData({ answer: e.detail.value, feedback: "" });
+    this.keepPlace();
   },
   check() {
     const { lines, index, answer } = this.data;
     try {
-      // A figure written differently is said once, as a figure, not piece by piece.
-      const notes = core.scriptNotes(lines[index], answer);
-      const digits = (t) => /^\d*$/.test(t.expected || "") && /^\d*$/.test(t.actual || "");
-      const feedback = [...notes, ...core
-        .compareScript(lines[index], answer)
-        .tokens.filter((t) => t.kind !== "match" && !(notes.length && digits(t)))
-        .map((t) =>
-          t.kind === "extra" ? "多了 " + t.actual : t.kind === "missing" ? "漏了 " + t.expected : t.actual + " → " + t.expected)]
-        .join(" · ");
-      this.setData({ feedback: feedback || "文字一致。再试一次不看原文说出来。" });
+      const { same, lines: off, notes } = core.scriptReport(lines[index], answer);
+      this.setData({ feedback: same ? [notes.length ? "和原句一致。" + notes.join("；") + "。" : "文字一致。", "再试一次不看原文说出来。"].join("") : [...off, ...notes].join(" · ") });
     } catch (error) {
       this.fail(error);
     }

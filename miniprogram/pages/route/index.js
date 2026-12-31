@@ -8,6 +8,7 @@ const { report } = require("../../lib/report");
 // Unsent text stays in memory for this run of the app. It is never written to storage.
 const drafts = new Map();
 const LAST = core.routeSteps.length;
+const monthDay = (day) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
 
 /** Shape and words for one part of the last task. */
 const signOf = (verdict) => (verdict === "pass" ? { sign: "✓", say: "说清了" } : verdict === "unsure" ? { sign: "?", say: "待确认" } : { sign: "✕", say: "要改" });
@@ -16,8 +17,10 @@ const signOf = (verdict) => (verdict === "pass" ? { sign: "✓", say: "说清了
 Page({
   ...study,
   data: { loading: true, error: "", total: LAST, report: null, step: null, texts: [""], result: null, keep: "" },
-  async onLoad({ id, view } = {}) {
+  async onLoad({ id, view, from, focus } = {}) {
     this.id = id;
+    this.focus = focus;
+    this.setData({ fromResults: from === "results" });
     this.view = view;
     try {
       await this.initStudy();
@@ -45,11 +48,21 @@ Page({
   results() {
     let own = {};
     try {
-      own = Object.fromEntries(kept.read().items.map(({ prompt, answer }) => [prompt, answer]).reverse());
+      own = Object.fromEntries(kept.read().items.map((item) => [item.prompt, item]).reverse());
     } catch (error) {
       // The results stand without the texts.
     }
-    this.setData({ history: core.routeResults(this.record).map((row) => ({ ...row, own: own[row.prompt] || "" })) });
+    // A kept answer says which attempt it was, so that it is not taken for the latest one.
+    const about = ({ mark, at }) => mark || `${monthDay(core.localDate(new Date(at)))}保留，没有记下是第几次提交`;
+    this.setData({ history: core.routeResults(this.record).map((row) => ({ ...row, own: own[row.prompt] ? { text: own[row.prompt].answer, about: about(own[row.prompt]) } : null })) });
+    const { focus } = this;
+    this.focus = "";
+    if (focus) setTimeout(() => wx.pageScrollTo && wx.pageScrollTo({ selector: "#r-" + focus, offsetTop: -12, duration: 250 }), 300);
+  },
+  /** Straight to the box to write in, whichever page has it. */
+  redo(event) {
+    const { id, invite } = event.currentTarget.dataset;
+    wx.navigateTo({ url: invite ? "/pages/challenge/index?retry=" + id : `/pages/route/index?id=${id}&from=results` });
   },
   seeResults() {
     wx.navigateTo({ url: "/pages/route/index?view=results" });
@@ -150,7 +163,7 @@ Page({
     haptic.done();
     drafts.delete(this.key());
     const answer = written.join(" ");
-    this.entry = core.routeKept(step, answer);
+    this.entry = core.routeKept(step, answer, this.record.route.items[step.id]);
     const passed = parts ? parts.checks.filter((check) => check.verdict === "pass").length : 0;
     this.setData({
       keep: kept.offer(this.entry), error: "", short: 0, keyboard: 0,
@@ -185,6 +198,7 @@ Page({
     if (this.save({ type: "skip", id: this.data.step.id })) this.nextStep();
   },
   nextStep() {
+    if (this.data.fromResults) return wx.navigateBack();
     this.nextTitle();
     if (this.next) wx.redirectTo({ url: "/pages/route/index?id=" + this.next });
     else wx.navigateBack();

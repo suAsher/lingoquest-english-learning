@@ -39,6 +39,8 @@ Page({
         } : { title: `第 ${this.after} 集之后的新对话`, scene: "一段没听过的对话。听听他们遇到了什么事、后来怎么办。" }),
       });
       this.source = check.questions;
+      // The question it stopped at comes into sight, not the first one again.
+      if (draft && draft.at > 0) setTimeout(() => !this.unloaded && wx.pageScrollTo && wx.pageScrollTo({ selector: "#q" + draft.at, offsetTop: -12, duration: 250 }), 300);
     } catch (error) {
       this.setData({ loading: false, error: error.message });
     }

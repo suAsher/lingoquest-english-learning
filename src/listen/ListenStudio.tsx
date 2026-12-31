@@ -29,6 +29,7 @@ import {
 import {
   applyEvidence,
   drillResult,
+  drillText,
   evidenceSlot,
   newAids,
   type EvidenceEvent,
@@ -771,10 +772,7 @@ function EpisodeView({
     total: number,
   ) => {
     const result = drillResult(progress.evidence, id, kind, total);
-    return (
-      `${name}第一次答对` +
-      (result?.corrected ? `，后来订正 ${result.corrected} 题` : "")
-    );
+    return result ? `${name}：${drillText(result)}` : `${name}第一次答对`;
   };
 
   /** Keeps the first try at each question, with the help seen before it. */
@@ -789,16 +787,26 @@ function EpisodeView({
       ),
     }));
   };
+  /** References read on this visit, before their sentence was judged. */
+  const read = useRef(new Set<string>());
+  const peek = (index: number, variant?: number) => {
+    const slot = evidenceSlot("pattern", index, variant);
+    read.current.add(slot);
+    note([{ type: "aid", id, slot, aid: "answer" }]);
+  };
   const tried =
     (kind: "dictation" | "pattern" | "speak"): OnTry =>
     (index, ok, { variant, cause, ...more } = {}) => {
+      const slot = evidenceSlot(kind, index, variant);
       note([
         {
           type: "answer",
           id,
-          slot: evidenceSlot(kind, index, variant),
+          slot,
           ok,
           again: Boolean(review || entry?.[kind]),
+          // Read and judged on one visit. What was read on an earlier one still counts as help.
+          ...(read.current.delete(slot) ? { own: true } : {}),
           ...more,
         },
       ]);
@@ -1100,6 +1108,7 @@ function EpisodeView({
             review={review}
             onResult={result("pattern")}
             onTry={tried("pattern")}
+            onPeek={peek}
             episode={episode}
             extra={extra}
             repeat={Boolean(entry?.pattern)}

@@ -2,6 +2,8 @@
  * Checks the few warm-up answers that have one right order, such as directions to a gate.
  * Anything it cannot be sure about is left to the learner, so it never praises or scores.
  */
+import { claimOf } from "./stance";
+
 const TURN = /^(left|right)$/;
 const NUMBERS = [
   "zero",
@@ -114,7 +116,8 @@ export interface Deadline {
 
 /** Whether a promise keeps its deadline: the day, and "by" rather than "after" or "not until". */
 export function checkPromise(task: Deadline, answer: string): string | null {
-  const text = answer.toLowerCase().replace(/[’‘]/g, "'");
+  // "by Saturday, not Friday" promises Saturday.
+  const text = claimOf(answer).toLowerCase().replace(/[’‘]/g, "'");
   const words = text.match(/[a-z]+(?:'[a-z]+)*/g) ?? [];
   if (!words.length) return null;
   const due = DAYS[task.by];

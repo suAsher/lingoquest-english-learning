@@ -32,7 +32,7 @@
       <view wx:else class="footer">这段时间没有逐题记录。做过的题会在这里打孔。</view>
       <view wx:for="{{report.older}}" wx:key="*this" class="footer">更早的成绩，没有逐题记录：{{item}}</view>
 
-      <view class="section">后来自己答对的</view>
+      <view class="section">最近订正的题</view>
       <view class="card rows">
         <view class="line number" hover-class="down" hover-start-time="20" hover-stay-time="70" data-view="corrected" bindtap="open" aria-role="button">
           <view class="info">已订正的题</view><text class="count">{{report.corrected}}</text><text class="go">›</text>
@@ -44,7 +44,7 @@
           <view wx:if="{{item.still}}" class="side"><image class="seal small" src="/assets/mark-own.svg" aria-hidden="true"/>{{item.still}}</view>
         </view>
       </view>
-      <view wx:if="{{!turns.length}}" class="footer">没答对的题，以后重练答对就会列在这里。</view>
+      <view wx:if="{{!turns.length}}" class="footer">没答对的题，订正以后会列在这里，写明是独立答对、按提示改对，还是看过答案后答对。</view>
 
       <view class="section">学过的词走到哪一步</view>
       <view class="card rows">
@@ -93,7 +93,7 @@
     <block wx:else>
       <view wx:if="{{!kept.length}}" class="notice">还没有保留过。做完情景练习或句型练习后，点「保留这次回答」就会出现在这里。</view>
       <view wx:for="{{kept}}" wx:key="at" class="card">
-        <view class="muted">{{item.day}} · {{item.title}}</view>
+        <view class="muted">{{item.day}} · {{item.title}}{{item.mark ? ' · ' + item.mark : ''}}</view>
         <view class="muted">{{item.prompt}}</view>
         <view class="en own gap">{{item.answer}}</view>
         <view class="muted gap">参考说法</view>

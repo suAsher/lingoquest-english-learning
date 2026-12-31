@@ -221,29 +221,32 @@ export default function ChallengePage({
           </strong>
           <p role="status">{result.message}</p>
           <ul className="challenge-checks" aria-label="这条消息要说清的事">
-            {INVITE_CONDITIONS.map(({ id, label }) => (
-              <li
-                key={id}
-                className={
-                  result.verdict === "pass"
-                    ? "is-ok"
-                    : result.miss.includes(id)
-                      ? "is-miss"
-                      : undefined
-                }
-              >
-                {result.verdict === "pass" && "✓ "}
-                {result.miss.includes(id) && "要改："}
-                {label}
-              </li>
-            ))}
+            {INVITE_CONDITIONS.map(({ id, label }) => {
+              const ok =
+                result.verdict === "pass" || result.right?.includes(id);
+              const miss = result.miss.includes(id);
+              return (
+                <li
+                  key={id}
+                  className={ok ? "is-ok" : miss ? "is-miss" : undefined}
+                >
+                  {ok && "✓ "}
+                  {miss && "要改："}
+                  {label}
+                </li>
+              );
+            })}
           </ul>
           <small>一种说法</small>
           <p lang="en">{task.sample}</p>
           <KeepAnswer
             key={result.text}
             profile={profileId}
-            entry={challengeKept(task, result.text)}
+            entry={challengeKept(
+              task,
+              result.text,
+              progress.challenge?.items[task.id],
+            )}
           />
           <div className="lq-actions">
             {result.verdict !== "pass" && (

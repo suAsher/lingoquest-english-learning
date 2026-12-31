@@ -92,7 +92,7 @@ describe("the change shown on Today", () => {
       last: { day, alone, rounds: 5 },
     });
     expect(progressMoment(learner({}), today, [pair(4)])).toBe(
-      "“把一杯饮料点清楚”这段对话，前天自己拼对 2/5 句，今天拼对 4/5 句。",
+      "“把一杯饮料点清楚”这段对话，前天独立完成 2/5 句，今天独立完成 4/5 句。",
     );
     expect(progressMoment(learner({}), today, [pair(2)])).toBe("");
   });

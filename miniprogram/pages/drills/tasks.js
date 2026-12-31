@@ -56,7 +56,9 @@ function feedback(card, text) {
     if (card.personal) return { message: "这是开放题。说说自己的感受，可以和例句完全不同。" };
     const retelling = card.retell && core.checkRetelling(card.keywords, text);
     if (retelling && retelling.incomplete) return { incomplete: true, message: retelling.message };
-    const { hit } = core.keywordCoverage(card.keywords, text);
+    // "not by the window" does not use the window as the answer does.
+    const { hit: named } = core.keywordCoverage(card.keywords, text);
+    const hit = named.filter((word) => core.stanceOf(text, word) !== "no" || core.stanceOf(card.reference, word) === "no");
     const used = hit.length ? "你用到了 " + hit.join("、") + "。" : "";
     // The sample is one possible answer. Only the same sentence turned round is pointed out.
     const against = !retelling && core.contradiction(card.reference, text);
