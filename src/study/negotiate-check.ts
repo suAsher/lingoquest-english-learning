@@ -298,7 +298,16 @@ function checkDate(
   return unsure("看得出这是你提议的上线日期吗？");
 }
 
-function checkAccept(lines: string[], text: string, asked: string): PartCheck {
+function checkAccept(
+  lines: string[],
+  text: string,
+  asked: string,
+  other: ReturnType<typeof otherMonth>,
+): PartCheck {
+  if (other)
+    return conflict(
+      `${other.day === NEGOTIATION.offer ? "月份不对" : "日期不对"}。你在问 ${other.month} 月 ${other.day} 日行不行，你能做到的是 ${zhDay(NEGOTIATION.offer)}。`,
+    );
   if (ORDER.test(text)) return incomplete("像是要求对方接受。换成询问的说法。");
   // Asking whether the day works that cannot be done asks for the wrong thing.
   const days = [
@@ -344,7 +353,7 @@ export function checkNegotiation(
       ? checkReason(lines, text, other)
       : part === "date"
         ? checkDate(lines, text, other)
-        : checkAccept(lines, text, answer);
+        : checkAccept(lines, text, answer, other);
   // A clear mistake says more than "unfinished", and a match is never unfinished.
   return check.verdict !== "pass" &&
     check.verdict !== "conflict" &&

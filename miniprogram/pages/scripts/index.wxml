@@ -42,8 +42,9 @@
     </view>
     <view class="ticket"><view class="en {{mode === 'hide' ? 'covered' : ''}}">{{seen[index].text}}</view></view>
     <textarea class="input" maxlength="10000" cursor-spacing="80" value="{{answer}}" placeholder="输入你记住的句子" bindinput="answer"/>
-    <view class="notice appear" wx:if="{{feedback}}">{{feedback}}</view>
+    <view class="notice appear {{more ? 'quiet' : ''}}" wx:if="{{feedback}}"><text>{{feedback}}</text><button wx:if="{{more}}" class="link" bindtap="showDiff">看哪里不同</button></view>
     <button class="btn" disabled="{{!answer}}" bindtap="check">核对文字</button>
+    <button wx:if="{{feedback}}" class="btn ghost" bindtap="rewrite">清空，重新默写</button>
     <view class="marks">
       <button class="chip {{flags[index].checked?'on':''}}" aria-pressed="{{flags[index].checked}}" disabled="{{busy}}" data-field="sentenceChecks" bindtap="mark">已自查</button>
       <button class="chip {{flags[index].focus?'on':''}}" aria-pressed="{{flags[index].focus}}" disabled="{{busy}}" data-field="focusSentences" bindtap="mark">重点重练</button>

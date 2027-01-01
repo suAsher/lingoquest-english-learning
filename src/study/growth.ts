@@ -384,7 +384,17 @@ export function tallyOf(
     rows,
   };
 }
-export const tallyText = (rows: Tally["rows"]) =>
+/** With what each first answer was given. Together with those given alone they are all of them. */
+const FIRST_WITH: [(first: Try) => boolean, string][] = [
+  [({ aids }) => Boolean(aids?.includes("answer")), "先看参考"],
+  [({ aids }) => Boolean(aids?.includes("early")), "提前选择"],
+  [({ aids }) => Boolean(aids?.includes("text")), "借助原文"],
+  [({ aids }) => Boolean(aids?.includes("translation")), "借助翻译"],
+  [({ aids }) => Boolean(aids?.includes("hint")), "看着提示"],
+  [({ changed }) => Boolean(changed), "写完又改过"],
+  [({ ok }) => ok === null, "自己判断"],
+];
+const tallyText = (rows: Tally["rows"]) =>
   rows.map(({ name, count }) => `${name} ${count} 题`).join("，");
 
 export interface GrowthReport {
@@ -395,7 +405,16 @@ export interface GrowthReport {
   headline: string;
   items: GrowthItem[];
   corrected: number;
-  groups: Record<GrowthGroup, Tally & { total: number; text: string }>;
+  groups: Record<
+    GrowthGroup,
+    Tally & {
+      total: number;
+      /** How many, how many alone, with what help, and what came of the rest. */
+      lines: string[];
+      /** The same in one line. */
+      text: string;
+    }
+  >;
   words: { answered: number; correct: number; fresh: number };
   stages: { id: WordStage; label: string; hint: string; count: number }[];
   /** Results from before single questions were recorded. Shown only with everything. */
@@ -428,21 +447,50 @@ export function growthReport(
   const group = (name: GrowthGroup) => {
     const tally = tallyOf(items, name, within);
     const firsts = firstTries(items, name, within);
-    const total = items.filter((item) => item.group === name).length;
+    const all = items.filter((item) => item.group === name);
+    const begun = all.filter(
+      ({ first }) => !first.again && within(dayOf(first)),
+    );
+    const helped = FIRST_WITH.map(([, label]) => ({ label, count: 0 }));
+    for (const { first } of begun) {
+      const at = FIRST_WITH.findIndex(([fits]) => fits(first));
+      if (at >= 0) helped[at].count += 1;
+    }
+    const before = all.length - begun.length;
+    const told = new Set([
+      ORDER[0][1],
+      STANDINGS.self,
+      "自己判断会了",
+      ...Object.values(AIDED),
+    ]);
+    const lines = all.length
+      ? [
+          `共练习 ${all.length} 题`,
+          firsts.total
+            ? `独立作答 ${firsts.total} 题，第一次答对 ${firsts.right} 题`
+            : begun.length
+              ? "还没有独立作答的"
+              : "",
+          [
+            ...helped
+              .filter(({ count }) => count)
+              .map(({ label, count }) => `${label} ${count} 题`),
+            before && `再练以前的 ${before} 题`,
+          ]
+            .filter(Boolean)
+            .join("，"),
+          // What became of those that were not right alone at once.
+          tallyText(tally.rows.filter((row) => !told.has(row.name))).replace(
+            /^(?=.)/,
+            "其余现在：",
+          ),
+        ].filter(Boolean)
+      : [];
     return {
       ...tally,
-      total,
-      text:
-        [
-          firsts.total
-            ? `第一次独立答对 ${firsts.right}/${firsts.total} 题`
-            : tally.items.length > 0 &&
-              tally.items.every(({ first }) => first.aids?.length) &&
-              "暂无独立作答",
-          tallyText(tally.rows.filter((row) => row.name !== ORDER[0][1])),
-        ]
-          .filter(Boolean)
-          .join("，") || (total ? `再练了 ${total} 题` : "还没有逐题记录"),
+      total: all.length,
+      lines,
+      text: lines.join("。") || "还没有逐题记录",
     };
   };
 

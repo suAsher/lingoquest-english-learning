@@ -70,7 +70,7 @@ test("numbers open their records, and a record opens its question", async (t) =>
   }));
   const growth = await visit();
   assert.equal(growth.data.report.corrected, 1);
-  assert.equal(growth.data.report.groups.write.text, "第一次独立答对 1/2 题，还要练 1 题");
+  assert.equal(growth.data.report.groups.write.text, "共练习 2 题。独立作答 2 题，第一次答对 1 题。其余现在：还要练 1 题");
   growth.open(event({ view: "corrected" }));
   const corrected = await visit(urls.at(-1));
   assert.equal(corrected.data.range, "week");

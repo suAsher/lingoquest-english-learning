@@ -84,7 +84,7 @@ describe("growth and the summaries of the exercises", () => {
       );
     const { listen } = growthReport(learner({ evidence }), DAY, "week").groups;
     expect(listen.text).toBe(
-      "暂无独立作答，没听到就选对 1 题，看过原文后答对 1 题",
+      "共练习 2 题。还没有独立作答的。提前选择 1 题，借助原文 1 题",
     );
   });
   it("the week names up to three things to firm up", () => {

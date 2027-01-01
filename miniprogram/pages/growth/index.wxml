@@ -112,7 +112,8 @@
 
   <block wx:elif="{{!loading && view}}">
     <view class="h1">{{title}}</view>
-    <view class="muted under">{{view === 'words' ? hint : rangeLabel}} · 共 {{count}} {{view === 'words' ? '个' : '题'}}{{groupText && count ? '。' + groupText : ''}}{{view === 'corrected' && count ? '。听力、阅读、听写和句型题里，第一次没答对' + (judged ? '或自己判断还要练、写完又改过' : '') + '、后来核对答对的都算。开口题和单词不在内。' : ''}}</view>
+    <view class="muted under">{{view === 'words' ? hint : rangeLabel}}{{groupLines.length ? '' : ' · 共 ' + count + (view === 'words' ? ' 个' : ' 题')}}{{view === 'corrected' && count ? '。听力、阅读、听写和句型题里，第一次没答对' + (judged ? '或自己判断还要练、写完又改过' : '') + '、后来核对答对的都算。开口题和单词不在内。' : ''}}</view>
+    <view wx:if="{{groupLines.length}}" class="card counts"><view wx:for="{{groupLines}}" wx:key="*this" class="{{index ? '' : 'name'}}">{{item}}</view></view>
     <view wx:if="{{!count}}" class="notice">{{view === 'words' ? '现在没有处在这一步的词。' : view === 'corrected' ? '这段时间没有订正过的题。' : '这段时间没有逐题记录。'}}</view>
     <view wx:else class="card rows">
       <view wx:for="{{items}}" wx:key="key" class="line" hover-class="{{view === 'words' ? 'none' : 'down'}}" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">

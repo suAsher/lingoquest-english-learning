@@ -21,8 +21,8 @@ const dayOf = ({ at }) => core.localDate(new Date(at));
  * summary. An answer that was never tried alone is waiting to be tried, not a zero.
  */
 function tickets({ groups }) {
-  const list = [["listen", "听力"], ["read", "阅读"], ["write", "句型和听写"]].map(([id, name]) => {
-    const { items, own, rows, total: all } = groups[id];
+  const list = [["listen", "听力"], ["read", "阅读"], ["write", TITLES.write]].map(([id, name]) => {
+    const { items, own, lines, total: all } = groups[id];
     const count = { own: 0, help: 0, redo: 0, miss: 0 };
     for (const item of items) {
       const seal = item.standing === "self" || item.standing === "judged" ? "" : sealOf(item);
@@ -32,9 +32,9 @@ function tickets({ groups }) {
     const helped = items.length > 0 && items.every(({ first }) => (first.aids || []).length);
     return {
       id, name, count, total: items.length,
-      result: !items.length ? (all ? `再练了 ${all} 题` : "还没有练") : own ? `${own} 题自己答对` : helped ? "待独立验证" : "还没有自己答对的",
+      result: !items.length ? (all ? `再练了 ${all} 题` : "还没有练") : own ? `独立答对 ${own} 题` : helped ? "待独立验证" : "还没有独立答对的",
       // Put right is a count of its own: the same questions as in the headline.
-      detail: [core.tallyText(rows.filter((row, i) => i || !own)), corrected && `其中订正 ${corrected} 题`].filter(Boolean).join("。"),
+      detail: [...lines.filter((line) => !/^独立作答|^还没有独立/.test(line)), corrected && `其中订正 ${corrected} 题`].filter(Boolean).join("。"),
       tip: helped ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
     };
   });
@@ -123,7 +123,7 @@ Page({
         ...report, items: [], headline: report.headline.replace("，订正", "，\n订正"),
         stages: report.stages.map((stage) => ({ ...stage, wide: Math.max(3, Math.round((stage.count / most) * 100)) })),
       },
-      groupText: TITLES[view] && view !== "corrected" ? report.groups[view].text : "",
+      groupLines: TITLES[view] && report.groups[view] ? report.groups[view].lines : [],
       tickets: view ? null : tickets(report),
       turns: view ? [] : turns(report.items).slice(0, 3),
       days: view ? [] : calendar(this.record, today, range),

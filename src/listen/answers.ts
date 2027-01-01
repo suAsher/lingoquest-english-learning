@@ -856,9 +856,14 @@ const unitOf = (word: string) => {
   const base = plain(word).replace(/s$/, "");
   return UNIT_MINUTES[base] ? base : null;
 };
-function durations(
-  text: string,
-): { said: string; unit: string; size: number }[] {
+interface Duration {
+  said: string;
+  unit: string;
+  size: number;
+  /** The words around it: what takes or lasts that long. */
+  near: string[];
+}
+function durations(text: string): Duration[] {
   const words = answerTokens(expandedSentence(text));
   return words.flatMap((word, i) => {
     const unit = unitOf(word);
@@ -872,12 +877,18 @@ function durations(
           ? DIGITS.indexOf(before)
           : (TENS[before] ?? 0);
     if (!unit || !count) return [];
+    // "twenty five minutes"
+    const tens = count < 10 ? (TENS[plain(words[i - 2] ?? "")] ?? 0) : 0;
     const half = /^half$/.test(words[i - 2] ?? "");
     return [
       {
-        said: `${words[i - 1]} ${word}`,
+        said: `${tens ? `${words[i - 2]} ` : ""}${words[i - 1]} ${word}`,
         unit,
-        size: count * UNIT_MINUTES[unit] * (half ? 0.5 : 1),
+        size: (tens + count) * UNIT_MINUTES[unit] * (half ? 0.5 : 1),
+        near: [
+          ...words.slice(Math.max(0, i - 5), i - 1),
+          ...words.slice(i + 1, i + 3),
+        ].filter((item) => !FUNCTION_WORDS.has(item) && !unitOf(item)),
       },
     ];
   });
@@ -901,6 +912,69 @@ function otherUnit(reference: string, answer: string): [string, string] | null {
     wanted.size !== written.size
     ? [wanted.said, written.said]
     : null;
+}
+/**
+ * A length of time said otherwise than in the situation: "waiting two minutes" after twenty. It
+ * is surely the same wait when the same word stands beside both.
+ */
+function otherLength(
+  setting: string,
+  reference: string,
+  answer: string,
+): { told: string; said: string; sure: boolean } | null {
+  // Sentence by sentence: in "Thanks for waiting. It takes two minutes." nobody waited two.
+  const each = (text: string) => sentencesIn(text).flatMap(durations);
+  const told = each(setting);
+  const known = [...told, ...each(reference)];
+  if (!told.length) return null;
+  for (const { said, size, near, unit } of each(answer)) {
+    if (known.some((item) => item.size === size)) continue;
+    const beside = told.find((item) =>
+      item.near.some((word) =>
+        near.some((own) => oneThing(own, word) && !MILD.has(word)),
+      ),
+    );
+    if (beside) return { told: beside.said, said, sure: true };
+    const alike = told.find((item) => item.unit === unit);
+    // "Give me a minute" is only a way of speaking.
+    if (alike && !/^an? /.test(said))
+      return { told: alike.said, said, sure: false };
+  }
+  return null;
+}
+/** "Two tickets" where the situation has three: the thing and both numbers. */
+function otherCount(
+  setting: string,
+  reference: string,
+  answer: string,
+): { told: string; said: string } | null {
+  const counted = (text: string) =>
+    sentencesIn(text).flatMap((part) => {
+      const words = answerTokens(expandedSentence(part));
+      return words.flatMap((word, i) => {
+        const size = Number(digit(plain(word)));
+        const thing = words[i + 1];
+        return size > 1 &&
+          thing &&
+          thing.length > 3 &&
+          !FUNCTION_WORDS.has(thing) &&
+          !unitOf(thing) &&
+          !NUMBERS.has(plain(thing))
+          ? [{ size, thing, said: `${word} ${thing}` }]
+          : [];
+      });
+    });
+  const told = counted(setting);
+  const known = [...told, ...counted(reference)];
+  for (const item of counted(answer)) {
+    const same = (other: { thing: string }) =>
+      oneThing(other.thing, item.thing);
+    if (known.some((other) => same(other) && other.size === item.size))
+      continue;
+    const other = told.find(same);
+    if (other) return { told: other.said, said: item.said };
+  }
+  return null;
 }
 /** Too much of it before, so more of it is the opposite of doing better. */
 const LESS = /\b(?:smaller|lighter|less|fewer|lower|quieter|shorter)\b/;
@@ -1089,6 +1163,22 @@ export function checkPattern(
       `时间单位不对：应该是 ${unit[0]}，你写的是 ${unit[1]}。`,
       "time",
     );
+  const length =
+    kind === "situation" ? otherLength(setting, reference, answer) : null;
+  if (length?.sure)
+    return {
+      outcome: "wrong",
+      message: `时间和题目对不上：题目说的是 ${length.told}，你写的是 ${length.said}。不说多久也可以，说了就要一致。`,
+      cause: "time",
+    };
+  const number =
+    kind === "situation" ? otherCount(setting, reference, answer) : null;
+  if (number)
+    return {
+      outcome: "self",
+      message: `数量和题目对不上：题目说的是 ${number.told}，你写的是 ${number.said}。`,
+      doubt: true,
+    };
   const wantedMore = amountMore(expected);
   const writtenMore = amountMore(given);
   if (wantedMore && writtenMore && wantedMore !== writtenMore)
@@ -1114,6 +1204,11 @@ export function checkPattern(
           message: `句型用上了。${slipText(slip)}`,
           doubt: true,
         };
+  if (length)
+    return {
+      outcome: "self",
+      message: `句型用上了。题目说的是 ${length.told}，你写的是 ${length.said}，说的是同一件事吗？`,
+    };
   const who = whoActs(reference, answer);
   if (against && !who) return { outcome: "self", message: against.message };
   let unsaid: string[] = [];

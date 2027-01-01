@@ -366,7 +366,7 @@ Page({
   },
   /** The sentence being practised is at the top, above the list it was picked from. */
   show(index) {
-    this.setData({ index, answer: (this.texts || {})[this.data.lines[index]] || "", feedback: "" });
+    this.setData({ index, answer: (this.texts || {})[this.data.lines[index]] || "", feedback: "", more: false });
     this.place();
     this.keepPlace();
     this.top();
@@ -386,9 +386,8 @@ Page({
   },
   setMode(e) {
     const { mode } = e.currentTarget.dataset;
-    // What was said about the sentence quotes it. Covered, it is covered there as well.
-    const { checked } = this;
-    this.setData({ mode, ...(this.data.feedback && checked ? { feedback: mode === "show" || mode === checked.mode || !checked.off ? checked.text : `还有 ${checked.off} 处和原文不同。切回“显示原句”可以看是哪里。` } : {}) });
+    // What was said about the sentence quotes it. Covered, it is covered there as well, every time.
+    this.setData({ mode, ...(this.data.feedback ? this.told(mode === "show") : {}) });
     this.keepPlace();
     this.place();
   },
@@ -396,7 +395,7 @@ Page({
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   answer(e) {
-    this.setData({ answer: e.detail.value, feedback: "" });
+    this.setData({ answer: e.detail.value, feedback: "", more: false });
     this.hold(e.detail.value);
   },
   /** What is written for this sentence stays with it until it is right. */
@@ -406,14 +405,30 @@ Page({
     this.texts = text.trim() ? { ...rest, [line]: text.slice(0, 2000) } : rest;
     this.keepPlace();
   },
+  /** What the check said. While the sentence is covered nothing of it is quoted until it is asked for. */
+  told(open) {
+    const { text, quiet } = this.checked || { text: "", quiet: "" };
+    return { feedback: open || !quiet ? text : quiet, more: !open && Boolean(quiet) };
+  },
+  showDiff() {
+    this.setData(this.told(true));
+  },
+  /** An empty box and a covered sentence. What is marked and how far it got stays. */
+  rewrite() {
+    haptic.tap();
+    this.setData({ answer: "", feedback: "", more: false, ...(this.data.mode === "show" ? { mode: "hide" } : {}) });
+    this.hold("");
+    this.place();
+  },
   check() {
     const { lines, index, answer } = this.data;
     try {
       const { same, lines: off, notes, unsure } = judge.scriptReport(lines[index], answer);
       if (same) this.hold("");
       const text = same && unsure.length ? "其他都对上了。" + [...unsure, ...notes].join("；") + "。" : same ? [notes.length ? "和原句一致。" + notes.join("；") + "。" : "文字一致。", "再试一次不看原文说出来。"].join("") : [...off, ...unsure, ...notes].join(" · ");
-      this.checked = { mode: this.data.mode, off: off.length, text };
-      this.setData({ feedback: text });
+      const quiet = off.length ? `还有 ${off.length} 处和原文不同。` : unsure.length ? "其他都对上了，有一处写法请对照意思核对。" : notes.length ? "和原文意思一致，只有写法不同。" : "";
+      this.checked = { text, quiet };
+      this.setData(this.told(this.data.mode === "show"));
     } catch (error) {
       this.fail(error);
     }

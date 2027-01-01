@@ -38,7 +38,15 @@
       ["I will showed her around on Monday.", "show"],
       ["I'll showing her around tomorrow.", "show"],
       ["I can shows her around.", "show"],
-      ["I want to showing her around.", "show"]
+      ["I want to showing her around.", "show"],
+      ["I have show her around.", "shown"],
+      ["Have you show her around?", "shown"],
+      ["Did he showed her around?", "show"],
+      ["He show her around.", "shows"],
+      ["When does breakfast starts?", "start"],
+      ["Could you tell me when breakfast start?", "starts"],
+      ["Do you know when does breakfast start?", "when breakfast starts"],
+      ["Does the shop closes at nine?", "close"]
     ],
     "right": [
       "I should have taken the bus.",
@@ -83,7 +91,21 @@
       "Thanks for your help.",
       "She told me to cut it.",
       "You must see it.",
-      "Room two is open."
+      "Room two is open.",
+      "I have shown her around.",
+      "I've let him in.",
+      "He let her in.",
+      "She read it twice.",
+      "I had help you know.",
+      "When does breakfast start?",
+      "Could you tell me when breakfast starts?",
+      "Do business plans change?",
+      "Do some plans change?",
+      "Did the meeting rooms change today?",
+      "What must Lin do before leaving early on Thursday?",
+      "What does he need it for?",
+      "Does anyone need a ticket?",
+      "Do your parents visit you?"
     ]
   },
   "script": {
@@ -123,7 +145,12 @@
       ["We meet on May 5 at 3 p.m.", "we meet on 5 may at 15:00"],
       ["He's just arrived.", "He has just arrived."],
       ["You may first go.", "you may first go"],
-      ["Room 12 may be free.", "Room 12 may be free."]
+      ["Room 12 may be free.", "Room 12 may be free."],
+      ["Our trip starts on July 4, 2027.", "Our trip starts on 2027-07-04."],
+      ["Our trip starts on July 4, 2027.", "Our trip starts on 2027/7/4."],
+      ["Our trip starts on July 4, 2027.", "Our trip starts on 7/4/2027."],
+      ["Due 2027-07-04.", "Due 4 July 2027."],
+      ["Every July, one student speaks.", "every july one student speaks"]
     ],
     "differs": [
       ["It's okay.", "It has okay.", "has"],
@@ -172,7 +199,23 @@
         "The deadline is June 17, 2028.",
         "年份不同"
       ],
-      ["He's just arrived.", "He is just arrived.", "has"]
+      ["He's just arrived.", "He is just arrived.", "has"],
+      [
+        "Our trip starts on July 4, 2027.",
+        "Our trip starts on 2027-07-05.",
+        "日期不同"
+      ],
+      [
+        "Our trip starts on July 4, 2027.",
+        "Our trip starts on 2026-07-04.",
+        "年份不同"
+      ],
+      [
+        "Our trip starts on July 4, 2027.",
+        "Our trip starts on 7/5/2027.",
+        "日期不同"
+      ],
+      ["Due 7/4/2027.", "Due 4/7/2027.", "日期不同"]
     ]
   },
   "pattern": [
@@ -507,6 +550,65 @@
       "expect": "self",
       "doubt": false,
       "says": "同一个意思吗"
+    },
+    {
+      "kind": "situation",
+      "frame": ["thank", "you", "for"],
+      "ref": "Thank you for waiting. Your table is ready.",
+      "about": {
+        "en": "You work in a restaurant. A guest waited twenty minutes for a table, and now it is ready. Speak to the guest.",
+        "zh": "你是餐厅服务员，客人等了二十分钟，你想感谢他并告诉他桌子好了。"
+      },
+      "say": "Thank you for waiting two minutes. Your table is ready.",
+      "expect": "wrong",
+      "says": "twenty minutes"
+    },
+    {
+      "kind": "situation",
+      "frame": ["thank", "you", "for"],
+      "ref": "Thank you for waiting. Your table is ready.",
+      "about": {
+        "en": "You work in a restaurant. A guest waited twenty minutes for a table, and now it is ready. Speak to the guest.",
+        "zh": "你是餐厅服务员，客人等了二十分钟，你想感谢他并告诉他桌子好了。"
+      },
+      "say": "Thank you for waiting 2 minutes. Your table is ready.",
+      "expect": "wrong",
+      "says": "2 minutes"
+    },
+    {
+      "kind": "situation",
+      "frame": ["thank", "you", "for"],
+      "ref": "Thank you for waiting. Your table is ready.",
+      "about": {
+        "en": "You work in a restaurant. A guest waited twenty minutes for a table, and now it is ready. Speak to the guest.",
+        "zh": "你是餐厅服务员，客人等了二十分钟，你想感谢他并告诉他桌子好了。"
+      },
+      "say": "Thank you for waiting 20 minutes. Your table is ready.",
+      "expect": "self",
+      "doubt": false
+    },
+    {
+      "kind": "situation",
+      "frame": ["thank", "you", "for"],
+      "ref": "Thank you for waiting. Your table is ready.",
+      "about": {
+        "en": "You work in a restaurant. A guest waited twenty minutes for a table, and now it is ready. Speak to the guest.",
+        "zh": "你是餐厅服务员，客人等了二十分钟，你想感谢他并告诉他桌子好了。"
+      },
+      "say": "Thank you for waiting. Your table is ready.",
+      "expect": "match"
+    },
+    {
+      "kind": "situation",
+      "frame": ["thank", "you", "for"],
+      "ref": "Thank you for waiting. Your table is ready.",
+      "about": {
+        "en": "You work in a restaurant. A guest waited twenty minutes for a table, and now it is ready. Speak to the guest.",
+        "zh": "你是餐厅服务员，客人等了二十分钟，你想感谢他并告诉他桌子好了。"
+      },
+      "say": "Thank you for waiting. It will take two minutes.",
+      "expect": "self",
+      "doubt": false
     }
   ],
   "talk": [
@@ -812,6 +914,101 @@
         ["Check-out is at midnight.", "fix", "午夜 0:00"],
         ["Check-out is at 12 a.m.", "fix", "午夜 0:00"],
         ["Check-out is at 7 p.m.", "fix", "晚上 7:00"]
+      ]
+    },
+    {
+      "at": ["restaurant", "practice", "menu", "first-meal"],
+      "slots": {
+        "people": "two",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I can't eat meat. Please don't add chicken to the vegetable soup.",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        [
+          "I can't eat meat. Please do not add any chicken to the vegetable soup.",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        ["Please add chicken to the vegetable soup.", "fix", "就是"],
+        ["I don't want the vegetable soup.", "fix", "菜说反了"]
+      ]
+    },
+    {
+      "at": ["restaurant", "baseline", "menu", "first-meal"],
+      "slots": {
+        "people": "three",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I can't eat nuts. Please don't add peanuts to the vegetable rice.",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        [
+          "I can't eat nuts. Please do not add any peanuts to the vegetable rice.",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        ["Please add peanuts to the vegetable rice.", "fix", "就是"],
+        ["I don't want the vegetable rice.", "fix", "菜说反了"]
+      ]
+    },
+    {
+      "at": ["restaurant", "followup", "menu", "second-meal"],
+      "slots": {
+        "people": "four",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I can't eat dairy. Please don't add milk to the tomato soup.",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        [
+          "I can't eat dairy. Please do not add any milk to the tomato soup.",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        ["Please add milk to the tomato soup.", "fix", "就是"],
+        ["I don't want the tomato soup.", "fix", "菜说反了"]
+      ]
+    },
+    {
+      "at": ["restaurant", "practice", "menu", "first-meal"],
+      "slots": {
+        "people": "two",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I don't eat meat. Please don't add chicken, beef, or pork to the vegetable soup.",
+          "self",
+          "菜、忌口都说对了"
+        ]
+      ]
+    },
+    {
+      "at": ["hotel", "practice", "location", "breakfast"],
+      "slots": {
+        "nights": "two nights",
+        "room": "203",
+        "booking": "reserved",
+        "direction": "left",
+        "checked": "yes"
+      },
+      "say": [
+        ["When does breakfast start?", "right"],
+        ["Do you know when breakfast starts?", "right"],
+        ["When does breakfast starts?", "fix", "start"],
+        ["Could you tell me when breakfast start?", "fix", "starts"],
+        ["What time does breakfast end?", "self"],
+        ["When does lunch start?", "self"]
       ]
     }
   ]

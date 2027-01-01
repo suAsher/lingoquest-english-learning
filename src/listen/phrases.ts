@@ -20,35 +20,13 @@ const DETERMINERS = new Set(
   "a an the this that my your our his her their".split(" "),
 );
 
-const IRREGULAR: Record<string, string[]> = {
-  be: ["am", "is", "are", "was", "were", "been", "being"],
-  break: ["broke", "broken"],
-  bring: ["brought"],
-  come: ["came"],
-  cut: ["cutting"],
-  do: ["does", "did", "done"],
-  fall: ["fell", "fallen"],
-  find: ["found"],
-  get: ["got", "gotten"],
-  give: ["gave", "given"],
-  go: ["went", "gone", "goes"],
-  have: ["has", "had"],
-  hold: ["held"],
-  keep: ["kept"],
-  leave: ["left"],
-  make: ["made"],
-  pay: ["paid"],
-  put: ["putting"],
-  run: ["ran"],
-  see: ["saw", "seen"],
-  send: ["sent"],
-  set: ["setting"],
-  speak: ["spoke", "spoken"],
-  take: ["took", "taken"],
-  tell: ["told"],
-  think: ["thought"],
-  write: ["wrote", "written"],
-};
+/** Base, then every form that is not regular. */
+const IRREGULAR: Record<string, string[]> = Object.fromEntries(
+  "be am is are was were been being,beat beaten,become became,begin began begun,bite bit bitten,blow blew blown,break broke broken,bring brought,build built,buy bought,catch caught,choose chose chosen,come came,cut cutting,deal dealt,do does did done,draw drew drawn,drink drank drunk,drive drove driven,eat ate eaten,fall fell fallen,feed fed,feel felt,fight fought,find found,fly flew flown flies,forget forgot forgotten,freeze froze frozen,get got gotten,give gave given,go went gone goes,grow grew grown,hang hung,have has had,hear heard,hide hid hidden,hold held,keep kept,know knew known,lay laid,lead led,leave left,lend lent,lie lay lain lying,lose lost,make made,mean meant,meet met,pay paid,put putting,ride rode ridden,ring rang rung,rise rose risen,run ran,say said,see saw seen,sell sold,send sent,set setting,shake shook shaken,show shown,sing sang sung,sit sat,sleep slept,speak spoke spoken,spend spent,stand stood,steal stole stolen,stick stuck,swim swam swum,take took taken,teach taught,tear tore torn,tell told,think thought,throw threw thrown,understand understood,wake woke woken,wear wore worn,win won,write wrote written"
+    .split(",")
+    .map((verb) => verb.split(" "))
+    .map(([base, ...forms]) => [base, forms]),
+);
 
 /** True when `word` is `base` or one of its regular or listed forms. */
 export function isFormOf(word: string, base: string): boolean {

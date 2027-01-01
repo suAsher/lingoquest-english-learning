@@ -39,6 +39,44 @@ const FACTS = new Set(
 const TURNS = new Set(["left", "right", "straight"]);
 /** On the day itself "tonight" is "today". */
 const usual = (word: string) => (word === "tonight" ? "today" : synonym(word));
+/** "starts" is "start" by the same name. Whether the "s" belongs there is for the grammar. */
+const factName = (word: string) => {
+  const name = usual(word);
+  const base = word.replace(/s$/, "");
+  return name === word && base !== word && usual(base) !== base
+    ? usual(base)
+    : name;
+};
+/**
+ * "Could you tell me when breakfast starts?" and "When does breakfast start?" ask for the same.
+ * Both are put as "when breakfast starts".
+ */
+const INDIRECT =
+  /^(?:(?:excuse me|sorry|hi|hello) )?(?:(?:could|can|would|will) you (?:please )?(?:tell me|let me know)|do you know|please tell me|i (?:would|will) like to know|i want to know|may i ask|can i ask|could i ask) (?=(?:when|what time|where|how|why)\b)/;
+const DIRECT =
+  /^(when|what time|where|how|why) (do|does) ((?:(?:the|my|your|our|this) )?\w+) (\w+)\b/;
+function asked(text: string): string | null {
+  const said = plainWords(expandedSentence(text)).replace(/ please$/, "");
+  const inside = said.replace(INDIRECT, "");
+  const plain = inside.replace(
+    DIRECT,
+    (_, wh: string, does: string, who: string, verb: string) =>
+      `${wh} ${who} ${does === "does" ? `${verb}s` : verb}`,
+  );
+  return plain === said
+    ? null
+    : plain
+        .replace(/^what time\b/, "when")
+        .split(" ")
+        // "begins" and "starts" are one word here, "start" is another: the "s" has to be right.
+        .map((word) => {
+          const name = factName(word);
+          return name !== word && word.endsWith("s") && !name.endsWith("s")
+            ? `${name}s`
+            : name;
+        })
+        .join(" ");
+}
 /** Said to be polite. Adding or leaving them out changes nothing. */
 const COURTESY = new Set(
   "please thank thanks you yes yeah yep sure ok okay great good perfect lovely nice fine wonderful cool would be will be do just oh well hi hello so much very that'd it'd".split(
@@ -75,7 +113,7 @@ function almost(a: string, b: string): boolean {
 const facts = (text: string) =>
   tokens(text)
     .filter((word) => !COMMON.has(word))
-    .map(usual);
+    .map(factName);
 const ordered = (text: string) =>
   plainWords(text).split(" ").map(usual).join(" ");
 
@@ -90,7 +128,7 @@ export function talkTyped(
   const denying = context?.scene === "restaurant" ? foodInPlace(text) : text;
   // "Orange juice, not water" asks for juice.
   const claim = claimOf(denying);
-  const given = tokens(claim).map(usual);
+  const given = tokens(claim).map(factName);
   if (given.length < 1 || !/[a-z]/i.test(text))
     return { outcome: "fix", message: "用英文写下你会怎么说。" };
   const key = plainWords(expandedSentence(text));
@@ -117,6 +155,17 @@ export function talkTyped(
     )
   )
     return { outcome: "right", message: "说清楚了，换的词也对。" };
+  // One question, asked straight or politely inside another one.
+  const question = asked(text);
+  if (
+    question &&
+    !grammarSlip(text) &&
+    accepted.some((line) => asked(line) === question)
+  )
+    return {
+      outcome: "right",
+      message: `问得清楚，说法也对。录音里说的是：${accepted[0]}`,
+    };
   // The facts of this answer are the words every wording of it shares.
   const [first, ...rest] = accepted.map(facts);
   const other = new Set(others.flatMap(facts));
@@ -156,7 +205,7 @@ export function talkTyped(
   );
   /** As the reference writes it: "lift", not the name of its group. */
   const written = (word: string) =>
-    accepted.flatMap(tokens).find((item) => usual(item) === word) ?? word;
+    accepted.flatMap(tokens).find((item) => factName(item) === word) ?? word;
   const typo = missing.flatMap((word) => {
     const near = given.find((other) => almost(other, word));
     return near ? [`${near} → ${written(word)}`] : [];
@@ -229,7 +278,7 @@ export function talkTyped(
     !instead.length &&
     accepted.some((line) => {
       let from = 0;
-      const whole = tokens(line).map(usual);
+      const whole = tokens(line).map(factName);
       return bare.every((word) => {
         const at = whole.findIndex((item, i) => i >= from && same(item, word));
         from = at + 1;

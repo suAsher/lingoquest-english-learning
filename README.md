@@ -4,6 +4,16 @@
 
 **接手项目**　先看[版本与待办](docs/maintenance.md#交接快照)、[四个项目技能](docs/maintenance.md#项目技能)和[本地运行与发布](#本地运行与发布)。用 `npm run check:project` 核对本机。确认 origin 指向 `suAsher/lingoquest-english-learning` 后，用 `npm run check:project -- --remote` 只读比对 Git 远端。提交、部署、微信开发版与正式版分别记录。
 
+## v0.57.0 · 0.56.0 体验版反馈
+
+- 点餐时“不要往汤里加鸡肉”不再当成“不要汤”。
+- 生词造句认得 shown 这类过去分词，`I showed her around.` 这样的短句算完整；have show、did he showed 会指出错在哪。
+- 委婉问和直接问算同一个问题；`does breakfast starts` 会讲清原因。
+- 情景里写明等了 20 分钟，写成 2 分钟会直接指出。
+- 讲稿遮住时，提示里也不出现原文，点开才看；可以清空重新默写；认得 2027-07-04。
+- 词汇每一组写明在哪里作答了几个；成长页先写共练习几题，再分开写怎么做的。
+- 逐条处理结果见 [`design-lab/phase2/feedback-0.56.0.md`](design-lab/phase2/feedback-0.56.0.md)。
+
 ## v0.56.0 · 0.55.0 体验版反馈
 
 - 判题更宽也更准：mom、favour、thanks 这类换词算对；没收录的词交给用户判断，不硬拦。复数、介词后的动词、it 的位置等明确错误直接讲原因。

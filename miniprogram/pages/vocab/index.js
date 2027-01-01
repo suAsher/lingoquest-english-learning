@@ -60,6 +60,13 @@ function task(item, words, seed) {
   return { ...card, prompt, sentence, english, context: grammar && !cloze ? parts : null, showWord: item.kind === "sight" && !cloze, options, grid: twoByTwo(options) };
 }
 
+/** A group of words in numbers: all its answers, and where each part of them was given. */
+function groupText(item) {
+  const { answered = 0, correct = 0, rush = 0, short = 0, right = 0 } = item;
+  const places = [answered && `词汇页自测 ${answered} 个`, rush && `单词快闯 ${rush} 个`, short && `3 分钟练习 ${short} 个`].filter(Boolean);
+  return { ...item, all: answered + rush + short, allRight: correct + right, places: rush || short ? places.join("，") : "" };
+}
+
 Page({
   ...methods,
   // Placement calls this without a tap as it advances. Only a completed
@@ -184,6 +191,7 @@ Page({
       this.planDaily = group ? group.daily : this.data.daily;
       // One that cannot go on still counts among the groups of the day.
       if (!group && sameDay && this.tally && this.data.index > 0 && this.data.current) this.addGroup();
+      this.elsewhere = null;
       this.tally = group ? group.tally : core.sessionTally();
       this.knownRun = group ? group.knownRun : 0;
       this.deferred = group ? group.deferred : [];
@@ -531,6 +539,7 @@ Page({
     const open = event && event.currentTarget.dataset.open;
     const ranks = this.data.summary.dayMissed.filter(({ ok }) => !open || !ok).map(({ rank }) => rank);
     if (!ranks.length) return;
+    this.elsewhere = null;
     this.tally = { ...core.sessionTally(), missed: ranks };
     this.deferred = [];
     this.seed = Date.now() % 100000;
@@ -542,11 +551,27 @@ Page({
     const saved = wx.getStorageSync("lq.vocab.groups." + (this.store.id || "guest"));
     return saved && saved.day === this.day && Array.isArray(saved.list) ? saved.list : [];
   },
+  /**
+   * Words of today answered in the rush or the three minutes since the group before: they belong
+   * to this one. How many were right is only said where the numbers of the day add up.
+   */
+  answeredElsewhere() {
+    const day = this.vocab.log[this.day];
+    const before = this.groups();
+    const sum = (name) => before.reduce((total, item) => total + (item[name] || 0), 0);
+    const { cards, rush, short } = wordSources(this.store.id, this.day);
+    const more = { rush: Math.max(0, rush - sum("rush")), short: Math.max(0, short - sum("short")) };
+    const count = more.rush + more.short;
+    if (!count || !day || day.r !== cards + rush + short) return {};
+    const right = day.c - sum("correct") - sum("right") - this.tally.correct;
+    return right >= 0 && right <= count ? { ...more, right } : {};
+  },
   addGroup() {
     const { fresh, known, answered, correct, missed, recovered } = this.tally;
     if (!answered && !fresh && !known) return;
+    this.elsewhere = this.answeredElsewhere();
     try {
-      wx.setStorageSync("lq.vocab.groups." + (this.store.id || "guest"), { day: this.day, list: [...this.groups(), { fresh, answered, correct, missed: missed.length, recovered }].slice(-20) });
+      wx.setStorageSync("lq.vocab.groups." + (this.store.id || "guest"), { day: this.day, list: [...this.groups(), { fresh, answered, correct, missed: missed.length, recovered, ...this.elsewhere }].slice(-20) });
     } catch (error) {
       // Today's totals come from the study record.
     }
@@ -565,7 +590,9 @@ Page({
       ...(log ? { daily: true, fresh: log.n, known: log.k || 0, answered: log.r, correct: log.c } : {}),
       // Another group was done today as well, so the day and this group are told apart.
       today: more ? { fresh: day.n, answered: day.r, correct: day.c } : null,
-      groups: this.groups(),
+      groups: this.groups().map(groupText),
+      // The group just finished with what was answered elsewhere for it.
+      whole: !log && this.elsewhere && this.elsewhere.right !== undefined ? groupText({ ...this.tally, missed: 0, ...this.elsewhere }) : null,
       unknown,
       sources: day && (rush || short || unknown) ? [
         cards && `词汇页 ${cards} 次`, rush && `单词快闯 ${rush} 次`, short && `3 分钟练习 ${short} 次`,

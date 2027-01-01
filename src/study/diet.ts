@@ -57,14 +57,23 @@ const FOOD_WORDS = [
   ]),
 ].join("|");
 /**
- * "No meat in the vegetable soup" rules out the meat and orders the soup: what stands after "in
- * the" is only where it should not be. A comma ends what the "no" reaches.
+ * "No meat in the vegetable soup" and "don't add chicken to the soup" rule out the food and order
+ * the soup: what stands after "in the" and "to the" is only where it should not be. A comma ends
+ * what the "no" reaches.
  */
 const NOT_IN = new RegExp(
-  `\\b((?:no|not|never|without|[a-z]+n['’]t)\\b(?: (?!in\\b|on\\b|with\\b|inside\\b)[a-z'’-]+){0,6}? (?:${FOOD_WORDS})s?(?: (?:or|and) (?:any )?[a-z]+| at all| products?| inside)?) (?=(?:in|on|inside|into|with) (?:the|my|our|your|this|that|a)\\b)`,
+  `\\b((?:no|not|never|nobody|nothing|without|[a-z]+n['’]t)\\b(?: (?!in\\b|on\\b|with\\b|inside\\b|into\\b|to (?:the|my|our|your|this|that|a)\\b)[a-z'’-]+){0,6}? (?:${FOOD_WORDS})s?(?:(?: (?:or|and) (?:any )?[a-z]+){1,3}| at all| products?| inside)?) (?=(?:in|on|onto|inside|into|with|to|over|for|from) (?:the|my|our|your|this|that|a)\\b)`,
   "gi",
 );
-export const foodInPlace = (text: string) => text.replace(NOT_IN, "$1, ");
+/** "Chicken, beef or pork" is one list, and a "not" before it reaches all of it. */
+const LISTED = new RegExp(
+  `\\b((?:${FOOD_WORDS})s?), (?:(or|and) )?(?=(?:${FOOD_WORDS})s?\\b)`,
+  "gi",
+);
+const joined = (text: string) =>
+  text.replace(LISTED, (_, food: string, word = "or") => `${food} ${word} `);
+export const foodInPlace = (text: string) =>
+  joined(text).replace(NOT_IN, "$1, ");
 
 export interface DietCheck {
   /** What was asked for although the diet rules it out. */
@@ -77,7 +86,9 @@ export function checkDiet(diet: string, answer: string): DietCheck {
   const { zh, foods } = FOODS[diet] ?? { zh: diet, foods: [] };
   const against = new Set<string>();
   const open = new Set<string>();
-  const parts = sentencesIn(answer.replace(/\?/g, "? ").replace(/\?/g, "¿."));
+  const parts = sentencesIn(
+    joined(answer).replace(/\?/g, "? ").replace(/\?/g, "¿."),
+  );
   for (const part of parts) {
     const question = part.includes("¿");
     const plain = part

@@ -91,7 +91,7 @@ const result = await build({
       'export { mapReport, mapNote } from "./src/study/map.ts";',
       'export { foxLine } from "./src/study/fox.ts";',
       'export { weekReport, WEEK_CHOICES } from "./src/study/week.ts";',
-      'export { growthReport, growthNext, GROWTH_RANGES, tallyText } from "./src/study/growth.ts";',
+      'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
       'export { itemLine } from "./src/study/learned.ts";',
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
       'export { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_NOTICE, FEEDBACK_NO_WORDS, feedbackKind, feedbackStatus } from "./src/study/feedback.ts";',

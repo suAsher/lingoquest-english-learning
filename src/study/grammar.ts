@@ -84,6 +84,8 @@ const BASES = new Set([
   ...MORE_DONE.keys(),
   ...EVERYDAY,
 ]);
+/** A verb in its plain form, as far as this list goes. */
+export const isPlainVerb = (word: string) => BASES.has(word);
 /** The verb a form comes from: "showed" and "showing" are "show", "tries" is "try". */
 function baseOf(form: string): string | null {
   if (BASES.has(form)) return null;
@@ -103,6 +105,41 @@ function baseOf(form: string): string | null {
     /(.)\1$/.test(stem) ? stem.slice(0, -1) : stem,
   );
 }
+/** Verbs of one syllable that double their last letter: "planned". */
+const DOUBLED = new Set(["plan", "shop", "stop", "drop", "rob", "chat"]);
+/** Participles that differ from "-ed" and stand in none of the lists above. */
+const DONE_ONLY = new Map(
+  Object.entries({
+    show: "shown",
+    sit: "sat",
+    lend: "lent",
+    mean: "meant",
+    send: "sent",
+    cost: "cost",
+    cut: "cut",
+    put: "put",
+    let: "let",
+    set: "set",
+    hit: "hit",
+    read: "read",
+    thank: "thanked",
+  }),
+);
+function doneOf(base: string): string {
+  const listed =
+    VERBS.find(([verb]) => verb === base)?.[2] ??
+    DONE_ONLY.get(base) ??
+    MORE_DONE.get(base);
+  if (listed) return listed;
+  if (/[^aeiou]y$/.test(base)) return `${base.slice(0, -1)}ied`;
+  return DOUBLED.has(base) ? `${base}${base.slice(-1)}ed` : pastOf(base);
+}
+const thirdOf = (base: string) =>
+  /[^aeiou]y$/.test(base)
+    ? `${base.slice(0, -1)}ies`
+    : /(?:s|sh|ch|x|o)$/.test(base)
+      ? `${base}es`
+      : `${base}s`;
 /** What follows a verb and not a noun: "taking the bus", "leaving home". */
 const ACTS_ON =
   /^(?:the|a|an|my|your|his|her|its|our|their|it|them|him|me|us|home|earlier|early|sooner)$/;
@@ -162,10 +199,38 @@ const APART = new RegExp(
 /** These go with the word without standing round it: "turn in it", "take in it". */
 const NOT_APART =
   /^(?:(?:turn\w*|switch\w*|try|tried|trying) on|(?!turn|switch|put|try|tried|trying|take|took|taking)\w+ (?:out|up|off|away|back|down)|(?:turn|switch|put|tak|took|take)\w* (?:off|up|out|down|away|back))$/;
+const PRONOUNS = new Set("i you we they he she it".split(" "));
 /** Somebody "will show" and "wants to show": what stands there is the plain verb. */
 const WHO = "(?:i|you|we|they|he|she|it)";
+/** "I have show her around": with a person or thing after it, it can only be the verb. */
+const HAVE_BASE = new RegExp(
+  `\\b(?:have|has|had) (?:${WHO} )?${BETWEEN}(\\w+) (?:it|them|him|her|me|us|you)\\b`,
+  "g",
+);
+/** "He show her around". */
+const SHE_BASE = new RegExp(
+  `(?:^|\\b(?:because|but|if) )(he|she|it) (?:(?:always|often|also|never|usually|sometimes) )?(\\w+) (?:it|them|him|her|me|us|you|my|your|his|our|their|the)\\b`,
+  "g",
+);
+/** "Does breakfast starts": "does" has the "s" already, and after "did" nothing is past any more. */
+const ASKED =
+  "at|in|on|for|from|to|by|about|with|here|there|today|tomorrow|tonight|now|every|it|them|him|her|me|us|you|the|a|an|my|your|his|our|their|early|late|earlier|later|soon|again";
+const DOES_NOUN = new RegExp(
+  `\\b(does|did|do) (?:(?:the|my|your|his|her|our|their) )?(?!(?:some|any|many|all|most|no|more|these|those|other|which|two|three|the|my|your|his|our|their|a|an|not|like|need|want|have|before|after|without|by|when|while|if|and|or|so)\\b)(\\w+) (\\w+)(?= (?:${ASKED})\\b|$)`,
+  "g",
+);
+/** "Do you know when does it start": a question inside another one keeps the order of a statement. */
+const INSIDE = new RegExp(
+  `\\b(?:tell me|do you know|let me know|i do not know|i would like to know|i want to know|can i ask|could i ask|may i ask) (when|where|what time|how|why|how much) (do|does|did) ((?:(?:the|my|your|his|her|our|their) )?\\w+) (\\w+)`,
+  "g",
+);
+/** "Tell me when breakfast start": one thing starts. */
+const INSIDE_BASE = new RegExp(
+  `\\b(?:tell me|do you know|let me know|know) (?:when|where|what time|how|why) (breakfast|lunch|dinner|it|he|she|this|that|(?:the|my|your|his|her|our|their) (?!people|children|team|staff|police|family|group|crew|men|women|band|government|company|audience|crowd)\\w*[a-rt-z]) (\\w+)(?= (?:${ASKED})\\b|$)`,
+  "g",
+);
 const PLAIN_VERB = new RegExp(
-  `\\b(?:${WHO} (can|could|will|would|should|may|might|must|do|does|did)|${WHO} ${BETWEEN}(?:(?:am|is|are|was|were) )?(?:(?:would|will) )?(?:want|wants|wanted|need|needs|needed|plan|plans|hope|hopes|have|has|had|going|like|decided|told|asked)(?: me| him| her| them| us| you)? (to)) (?:(?:not|never|always|also|just|really) )*(\\w+)\\b`,
+  `\\b(?:${WHO} (can|could|will|would|should|may|might|must|do|does|did)|(can|could|will|would|should|must|does|did|do) ${WHO}|${WHO} ${BETWEEN}(?:(?:am|is|are|was|were) )?(?:(?:would|will) )?(?:want|wants|wanted|need|needs|needed|plan|plans|hope|hopes|have|has|had|going|like|decided|told|asked)(?: me| him| her| them| us| you)? (to)) (?:(?:not|never|always|also|just|really) )*(\\w+)\\b`,
   "g",
 );
 const WHO_SHE = "(?:he|she|it)";
@@ -331,7 +396,44 @@ function plainSlip(text: string, hadShort: boolean): Slip | null {
       right: THIRD[third[1]],
       why: `${third[0].split(" ")[0]} 后面用动词原形`,
     };
-  for (const [, modal, to, word] of text.matchAll(PLAIN_VERB)) {
+  for (const [, wh, , who, verb] of text.matchAll(INSIDE)) {
+    const does = /\bdoes\b/.test(text);
+    const form = does && BASES.has(verb) ? thirdOf(verb) : verb;
+    return {
+      wrong: `${wh} ${does ? "does" : /\bdid\b/.test(text) ? "did" : "do"} ${who} ${verb}`,
+      right: `${wh} ${who} ${form}`,
+      why: "放在另一句话里的问句，用陈述句的语序，不加 do、does、did",
+    };
+  }
+  for (const [, who, word] of text.matchAll(INSIDE_BASE))
+    if (BASES.has(word) && doneOf(word) !== word && word !== "be")
+      return {
+        wrong: word,
+        right: thirdOf(word),
+        why: `${who} 是单数，动词要变形`,
+      };
+  for (const [, word] of text.matchAll(HAVE_BASE)) {
+    // "I had help" names a thing.
+    const done = BASES.has(word) && !THINGS_TOO.has(word) ? doneOf(word) : word;
+    if (done !== word)
+      return { wrong: word, right: done, why: "have 后面用过去分词" };
+  }
+  for (const [, who, word] of text.matchAll(SHE_BASE))
+    if (BASES.has(word) && doneOf(word) !== word && word !== "be")
+      return {
+        wrong: word,
+        right: thirdOf(word),
+        why: `主语是 ${who}，动词要变形，说过去的事用过去式`,
+      };
+  for (const [, asks, who, word] of text.matchAll(DOES_NOUN)) {
+    // "What to do before leaving" is no question with "do".
+    const base =
+      PRONOUNS.has(who) || word.endsWith("ing") ? null : baseOf(word);
+    if (base)
+      return { wrong: word, right: base, why: `${asks} 后面用动词原形` };
+  }
+  for (const [, stated, asks, to, word] of text.matchAll(PLAIN_VERB)) {
+    const modal = stated ?? asks;
     // "I'd asked her" is "I had asked her".
     if (modal === "would" && hadShort) continue;
     const base = baseOf(word);

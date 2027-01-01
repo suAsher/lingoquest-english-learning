@@ -18,6 +18,8 @@ interface Token {
   half?: "am" | "pm";
   /** Of a date. */
   year?: string;
+  /** The other way to read a date in figures. */
+  other?: string;
   /** Written as an abbreviation. */
   short?: true;
 }
@@ -129,6 +131,7 @@ function tokensOf(text: string): Token[] {
         ),
         key: date.day,
         year: date.year,
+        ...(date.other ? { other: date.other } : {}),
       } satisfies Token,
     ];
   });
@@ -226,7 +229,15 @@ const sameTime = (a: Token, b: Token) =>
   (a.kind === "time" || b.kind === "time") &&
   minutesOf(a) !== null &&
   minutesOf(a) === minutesOf(b);
+/** "7/4/2027" for July 4 or for April 7: right if one of the two is meant. */
+const perhapsDate = (a: Token, b: Token) =>
+  a.kind === "date" &&
+  b.kind === "date" &&
+  a.year === b.year &&
+  Boolean(a.other) !== Boolean(b.other) &&
+  (a.key === b.other || a.other === b.key || a.key === b.key);
 const same = (a: Token, b: Token) =>
+  perhapsDate(a, b) ||
   spelled(a, b) ||
   sameTime(a, b) ||
   spelled(b, a) ||
@@ -317,6 +328,15 @@ export function scriptReport(expected: string, actual: string): ScriptReport {
   for (let i = 0; i < pairs.length; i += 1) {
     const [a, b] = pairs[i];
     if (a && b && same(a, b)) {
+      if (b.other && !a.other) {
+        const [first, second] = [b.key, b.other].map((day) =>
+          day.replace("-", " 月 "),
+        );
+        unsure.push(
+          `${b.show} 可以读成 ${first} 日，也可以读成 ${second} 日。写成 ${a.show} 就不会弄错`,
+        );
+        continue;
+      }
       if ((a.also?.length ?? 0) > 1 && !b.also)
         unsure.push(
           `你把 ${a.show} 写成了 ${b.show}。只看这句，它是 ${a.also!.join(" 或 ")} 都通，对照意思核对一下`,

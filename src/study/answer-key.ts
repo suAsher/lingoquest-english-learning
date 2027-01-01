@@ -123,42 +123,78 @@ const DATE = new RegExp(
   `\\b(${MONTHS})\\.? (?:the )?(${DATE_DAY})\\b${DATE_YEAR}|\\b(?:the )?(${DATE_DAY})(?: of)? (${MONTHS})\\b\\.?${DATE_YEAR}`,
   "gi",
 );
+/** The same places in every match as in DATE, and after them those of a date in figures. */
+const FIGURES =
+  /(?<![\d/.-])(?:()()()()()()((?:19|20)\d{2})[-/.](\d{1,2})[-/.](\d{1,2})|(\d{1,2})[-/.](\d{1,2})[-/.]((?:19|20)\d{2}))(?![\d/-]|\.\d)/g;
 export interface WrittenDate {
   /** "6-17" */
   day: string;
+  /** The other way to read "7/4/2027": nobody can tell which comes first. */
+  other?: string;
   year: string;
   from: number;
   show: string;
 }
 /** Dates as they are written: "June 17, 2027", "17 June 2027" and "the 17th of June" name one day. */
 export const datesIn = (text: string): WrittenDate[] =>
-  [...text.matchAll(DATE)].flatMap((found) => {
-    const [show, m1, d1, y1, d2, m2, y2] = found;
-    const word = d1 ?? d2;
-    const day = /^\d/.test(word) ? parseInt(word, 10) : dayNumber(word);
-    const month =
-      MONTH_STARTS.indexOf((m1 ?? m2).toLowerCase().slice(0, 3)) + 1;
-    // "You may first go" and "they march one by one" are no dates.
-    if (
-      !day ||
-      day > 31 ||
-      (/^(?:may|march)$/i.test(m1 ?? m2) && !/^\d/.test(word)) ||
-      // "Room 12 may be free."
-      (/^may$/i.test(m2 ?? "") &&
-        /^ (?:be|not|have|need|also|still|go|come|take|want)\b/i.test(
-          text.slice(found.index + show.length),
-        ))
-    )
-      return [];
-    return [
-      {
-        day: `${month}-${day}`,
-        year: y1 ?? y2 ?? "",
-        from: found.index,
-        show: show.trim(),
-      },
-    ];
-  });
+  [...text.matchAll(DATE), ...text.matchAll(FIGURES)]
+    .sort((a, b) => a.index - b.index)
+    .flatMap((found) =>
+      (found[7] || found[10] ? inFigures : inWords)(found, text),
+    );
+/** "2027-07-04" and "7/4/2027". */
+function inFigures(found: RegExpExecArray | RegExpMatchArray): WrittenDate[] {
+  const [show, , , , , , , y1, m1, d1, a, b, y2] = found;
+  const make = (month: number, day: number) =>
+    month >= 1 && month <= 12 && day >= 1 && day <= 31
+      ? `${month}-${day}`
+      : null;
+  const at = { from: found.index!, show };
+  if (y1) {
+    const day = make(Number(m1), Number(d1));
+    return day ? [{ day, year: y1, ...at }] : [];
+  }
+  const american = make(Number(a), Number(b));
+  const british = make(Number(b), Number(a));
+  const day = american ?? british;
+  if (!day) return [];
+  const two = american && british && american !== british;
+  return [{ day, year: y2, ...at, ...(two ? { other: british } : {}) }];
+}
+function inWords(
+  found: RegExpExecArray | RegExpMatchArray,
+  text: string,
+): WrittenDate[] {
+  const [show, m1, d1, y1, d2, m2, y2] = found;
+  const word = d1 ?? d2;
+  const day = /^\d/.test(word) ? parseInt(word, 10) : dayNumber(word);
+  const month = MONTH_STARTS.indexOf((m1 ?? m2).toLowerCase().slice(0, 3)) + 1;
+  // "You may first go" and "they march one by one" are no dates.
+  if (
+    !day ||
+    day > 31 ||
+    (/^(?:may|march)$/i.test(m1 ?? m2) && !/^\d/.test(word)) ||
+    // "Room 12 may be free."
+    (/^may$/i.test(m2 ?? "") &&
+      /^ (?:be|not|have|need|also|still|go|come|take|want)\b/i.test(
+        text.slice(found.index! + show.length),
+      )) ||
+    // "Every July one student speaks."
+    (d1 !== undefined &&
+      !y1 &&
+      CARDINALS.includes(d1.toLowerCase()) &&
+      /^ [a-z]/i.test(text.slice(found.index! + show.length)))
+  )
+    return [];
+  return [
+    {
+      day: `${month}-${day}`,
+      year: y1 ?? y2 ?? "",
+      from: found.index!,
+      show: show.trim(),
+    },
+  ];
+}
 /** "June sixteenth", "the sixteenth of June" and "June 16" are written alike. */
 export const datesInDigits = (text: string): string =>
   text

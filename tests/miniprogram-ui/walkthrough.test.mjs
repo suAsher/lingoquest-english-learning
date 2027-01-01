@@ -361,8 +361,8 @@ test("成长：数字对得上刚才的练习，点进去能回到原题", async
   const { report } = await data();
   assert.equal(report.corrected, 1, "刚才订正了一道阅读题");
   // The one sentence read in translation holds neither answer.
-  assert.equal(report.groups.read.text, "第一次独立答对 1/2 题，看过答案后答对 1 题");
-  assert.equal(report.groups.listen.text, "第一次独立答对 2/2 题");
+  assert.equal(report.groups.read.text, "共练习 2 题。独立作答 2 题，第一次答对 1 题。其余现在：看过答案后答对 1 题");
+  assert.equal(report.groups.listen.text, "共练习 2 题。独立作答 2 题，第一次答对 2 题");
   await noError();
   await shot("growth");
   await tap(".number", "已订正的题");

@@ -189,17 +189,18 @@
             <view class="eyebrow">这一组</view>
           </block>
           <view wx:if="{{summary.answered || summary.fresh}}" class="figures {{summary.today ? 'less' : ''}}">
-            <view wx:if="{{summary.answered}}"><view class="figure print">{{summary.correct}}/{{summary.answered}}</view><view class="muted">首轮答对</view></view>
+            <view wx:if="{{summary.whole || summary.answered}}"><view class="figure print">{{summary.whole ? summary.whole.allRight + '/' + summary.whole.all : summary.correct + '/' + summary.answered}}</view><view class="muted">首轮答对</view></view>
             <view wx:if="{{summary.fresh}}"><view class="figure print">{{summary.fresh}}</view><view class="muted">个新学的词</view></view>
             <view wx:if="{{summary.missed.length && !summary.daily}}"><view class="figure print">{{summary.recovered}}/{{summary.missed.length}}</view><view class="muted">错词已订正</view></view>
           </view>
+          <view wx:if="{{summary.whole}}">这一组的词：{{summary.whole.places}}。</view>
           <view wx:if="{{summary.missed.length && !summary.daily}}">{{summary.recovered === summary.missed.length ? '答错的词都重练到答对了' : '还有 ' + (summary.missed.length - summary.recovered) + ' 个错词没答对'}}，一共重练 {{summary.retries}} 次。</view>
           <view wx:if="{{summary.known}}">自评已会 {{summary.known}} 个，待验证。</view>
           <view>{{summary.preview}}</view>
         </view>
         <block wx:if="{{summary.groups.length > 1}}">
-          <view class="section">今天的每一组</view>
-          <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view></view><text class="count">{{item.correct}}/{{item.answered}}</text></view></view>
+          <view class="section">今天的每一组，首轮答对</view>
+          <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view><view wx:if="{{item.places}}" class="muted">{{item.places}}</view></view><text class="count">{{item.allRight}}/{{item.all}}</text></view></view>
         </block>
         <view wx:if="{{summary.sources}}" class="footer">今日累计的来源：{{summary.sources}}。{{summary.unknown ? '没有记下来源的，可能来自网页、另一台设备或更新前的作答。' : ''}}</view>
         <block wx:if="{{summary.dayMissed.length}}">
