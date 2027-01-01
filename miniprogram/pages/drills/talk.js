@@ -39,6 +39,13 @@ function written(built, line) {
  * The learner's turn in a written dialogue: choose what to say, build the sentence, and hear the
  * answer to exactly that. Results stay on this phone; only the practice day joins the record.
  */
+/** Kept before the words were kept with it: the one wording that the reply was not to repeat. */
+function unheardOf({ line, label }, rule) {
+  if (!rule || !/换个说法）$/.test(label || "")) return null;
+  const [left, ...more] = wordingsOf(line).filter((text) => !rule.accepted.includes(text));
+  return left && !more.length ? { text: left, line: left } : null;
+}
+
 Page({
   data: { scenes: [], scene: null, turn: null, choice: null, board: null, right: false, wrong: false, shown: false, rounds: 0, alone: 0, log: [], over: false, results: null, waiting: 0, drill: null, typing: false, twist: "", text: "", doubt: false, keys: 0 },
   onLoad({ id } = {}) {
@@ -63,6 +70,7 @@ Page({
   keep() {
     const { scene, over, drill } = this.data;
     const key = KEY + "open." + (this.store.id || "guest");
+    if (drill && !over) return this.keepDrill();
     if (!scene || !scene.id || drill || !this.point) return;
     try {
       if (!over) return this.point.rounds ? wx.setStorageSync(key, { ...this.point, id: scene.id, day: progress.today() }) : undefined;
@@ -71,6 +79,18 @@ Page({
     } catch (error) {
       // The dialogue starts again next time.
     }
+  },
+  /** Sentences done so far in this round count, and the one being written stays. */
+  keepDrill() {
+    const done = this.said.filter((item) => !AGAIN.includes(item.how)).map((item) => item.line);
+    const { text, right, typing } = this.data;
+    const again = this.again().filter((item) => !done.includes(item.line));
+    this.save({ again, draft: typing && !right && text.trim() ? { line: this.line, text: text.slice(0, 200), missed: this.missed, compared: this.compared } : null });
+  },
+  /** What was being written for this sentence when the round was left. */
+  draft(line) {
+    const { draft } = this.done();
+    return this.data.typing && draft && draft.line === line ? draft : null;
   },
   /** Called at each new turn, before anything is chosen. */
   mark() {
@@ -194,13 +214,21 @@ Page({
   },
   /** Asked to say it another way: what was just said is no suggestion. */
   another(accepted) {
-    const last = this.said[this.said.length - 1];
-    if (!last) return accepted;
-    const own = core.answerKey(last.mine || last.line);
+    const before = this.lastSaid();
+    if (!before) return accepted;
+    const own = core.answerKey(before.text);
     const rest = accepted.filter((text) => core.answerKey(text) !== own);
     if (rest.length) return rest;
     // The learner already said the other wording, so the one of the recording is the new one.
-    return core.answerKey(last.line) !== own ? [last.line] : accepted;
+    return core.answerKey(before.line) !== own ? [before.line] : accepted;
+  },
+  /** What the other person did not hear: the words, and the sentence of the recording they were. */
+  before() {
+    return this.data.twist === MISHEARD ? this.lastSaid() : (this.data.drill && this.unheard) || null;
+  },
+  lastSaid() {
+    const last = this.said[this.said.length - 1];
+    return last ? { text: last.mine || last.line, line: last.line } : null;
   },
   other() {
     this.setData({ choice: null, board: null, wrong: false, shown: false, text: "", doubt: false });
@@ -219,8 +247,8 @@ Page({
     const { text, right } = this.data;
     if (right || !text.trim()) return;
     // Asked to say it another way: the very same words are not another way.
-    const last = this.said[this.said.length - 1];
-    if (this.data.twist === MISHEARD && last && core.answerKey(text) === core.answerKey(last.mine || last.line))
+    const before = this.before();
+    if (before && core.answerKey(text) === core.answerKey(before.text))
       return this.setData({ wrong: true, doubt: false, message: "对方没听清，刚才就是这样说的。换个说法，再说一遍。" });
     // Practised again, a sentence is judged by the very rule it had in its dialogue.
     const rule = this.rule();
@@ -289,8 +317,9 @@ Page({
     const icon = later ? "redo" : ICON[how] || "";
     const tag = later ? "这次" + HOW[how] : HOW[how];
     const own = this.typed ? this.data.text.trim() : this.own || this.line;
+    const before = this.before();
     this.own = "";
-    this.said.push({ line: this.line, mine: own === this.line ? "" : own, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", about: this.about, rule: this.rule(), how, icon, tag });
+    this.said.push({ line: this.line, mine: own === this.line ? "" : own, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", about: this.about, rule: this.rule(), ...(before ? { before } : {}), how, icon, tag });
     this.setData({
       right: true, wrong: false, keys: 0, rounds: rounds + 1, doubt: false, alone: alone + Number(!this.missed && this.typed !== "judged"),
       log: [...log, { id: log.length, me: true, text: own, icon, tag }],
@@ -337,15 +366,15 @@ Page({
     const { drill, scene } = this.data;
     const before = this.again();
     const from = (line) => (drill ? (before.find((item) => item.line === line) || {}).scene : scene.title);
-    const again = [...open.map(({ line, label, partner, about, rule }) => ({ line, label, partner, about, rule, scene: from(line) })), ...before.filter((item) => !lines.has(item.line))];
+    const again = [...open.map(({ line, label, partner, about, rule, before }) => ({ line, label, partner, about, rule, ...(before ? { before } : {}), scene: from(line) })), ...before.filter((item) => !lines.has(item.line))];
     // Only these come back when the learner goes on from here.
     this.round = again.filter(({ line }) => open.some((item) => item.line === line));
-    this.save({ ...change, again: again.slice(0, 30) });
+    this.save({ ...change, again: again.slice(0, 30), draft: null });
     this.setData({
       waiting: Math.min(again.length, 30),
       results: {
         alone: count("alone") + count("typed"), judged: count("judged"), fixed: count("fixed"), shown: count("shown"), open: open.length,
-        lines: this.said.map(({ rule, ...item }, id) => ({ id, ...item })),
+        lines: this.said.map(({ rule, before, ...item }, id) => ({ id, ...item })),
         ready: !this.data.typing && !open.length && !this.data.drill,
       },
     });
@@ -367,18 +396,24 @@ Page({
     }
     // Judged as in the dialogue, with every wording that passes there.
     this.kept = item.rule || ruleOf(item.partner, item.line);
-    this.picked = { accepted: [...new Set([...(this.kept ? this.kept.accepted : []), ...wordingsOf(item.line)])] };
+    this.unheard = item.before || unheardOf(item, this.kept);
+    const all = [...new Set([...(this.kept ? this.kept.accepted : []), ...wordingsOf(item.line)])];
+    const same = this.unheard && core.answerKey(this.unheard.text);
+    // Asked to say it another way, the words that were not heard are still no other way.
+    this.picked = { accepted: same ? all.filter((text) => core.answerKey(text) !== same) : all };
     this.line = item.line;
     // Kept before the situation was kept with it, the rule still knows what it was about.
     this.about = item.about || (ruleOf(item.partner, item.line) || {}).about || "";
     this.seed = 1 + (Date.now() % 9973);
-    this.missed = false;
-    this.compared = false;
+    // Changed after a hint it stays changed after a hint, also when the page was left in between.
+    const draft = this.draft(item.line);
+    this.missed = Boolean(draft && draft.missed);
+    this.compared = Boolean(draft && draft.compared);
     this.typed = "";
     this.setData({
-      drill: { left: this.queue.length + 1, from: item.scene || "", about: this.about }, turn: item.partner ? { partner: item.partner } : null,
+      drill: { left: this.queue.length + 1, from: item.scene || "", about: this.about, unheard: this.unheard ? this.unheard.text : "" }, turn: item.partner ? { partner: item.partner } : null,
       log: item.partner ? [{ id: 0, me: false, text: item.partner }] : [],
-      sample: this.line, choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: "", doubt: false, twist: "",
+      sample: this.line, choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: draft ? draft.text : "", doubt: false, twist: "",
     });
     if (item.partner) this.hear();
   },

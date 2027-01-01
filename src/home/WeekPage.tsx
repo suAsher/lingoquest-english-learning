@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { localDate } from "../learning/activity-dates";
+import { STANDINGS } from "../learning/evidence";
 import type { Progress } from "../learning/types";
 import type { GrowthItem, NextStep } from "../study/growth";
 import {
@@ -127,6 +128,16 @@ export default function WeekPage({
               </p>
             ))}
           </section>
+          {report.firm.length > 0 && (
+            <section className="lq-card week-part" aria-label="最值得巩固的">
+              <h2>接下来最值得巩固的</h2>
+              {report.firm.map((item) => (
+                <p key={item.key}>
+                  {item.title} {item.label}，{STANDINGS[item.standing]}
+                </p>
+              ))}
+            </section>
+          )}
           {report.ahead.length > 0 && (
             <section className="lq-card week-part" aria-label="要巩固的">
               <h2>接下来 7 天要巩固的</h2>

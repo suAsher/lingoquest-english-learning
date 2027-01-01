@@ -17,34 +17,25 @@ const PAGE = 30;
 const dayOf = ({ at }) => core.localDate(new Date(at));
 
 /**
- * Questions the app could judge, sorted by how they stand now: alone, with help, put right
- * later, still open. One scale for all three. An answer that was never tried alone is waiting
- * to be tried, not a zero.
+ * Each group as a row of marks, and in words: the names and numbers of every exercise's own
+ * summary. An answer that was never tried alone is waiting to be tried, not a zero.
  */
-function tickets({ items, from, groups }) {
+function tickets({ groups }) {
   const list = [["listen", "听力"], ["read", "阅读"], ["write", "句型和听写"]].map(([id, name]) => {
-    // Corrected questions are the very ones counted under "已订正的题", whoever judged the first try.
-    const tries = items.filter(({ group, correctedIn, first: { at, ok, again, aids = [] } }) =>
-      group === id && (correctedIn || (at && ok !== null && !again && !aids.includes("answer") && (!from || dayOf({ at }) >= from))));
+    const { items, own, rows, total: all } = groups[id];
     const count = { own: 0, help: 0, redo: 0, miss: 0 };
-    let judged = 0;
-    let copied = 0;
-    for (const item of tries) {
-      const { standing, correctedIn } = item;
-      if (correctedIn) count.redo += 1;
-      else if (standing === "judged" || standing === "self") judged += 1;
-      else {
-        // Written with the answer in sight: neither put right nor still open.
-        if (standing === "copied") copied += 1;
-        count[sealOf(item) || "miss"] += 1;
-      }
+    for (const item of items) {
+      const seal = item.standing === "self" || item.standing === "judged" ? "" : sealOf(item);
+      if (seal) count[seal] += 1;
     }
-    const { own, help, redo, miss } = count;
+    const corrected = items.filter(({ correctedIn }) => correctedIn).length;
+    const helped = items.length > 0 && items.every(({ first }) => (first.aids || []).length);
     return {
-      id, name, count, total: tries.length,
-      result: !tries.length ? (groups[id].total ? `再练了 ${groups[id].total} 题` : "还没有练") : own ? `${own} 题自己答对` : tries.some(({ first }) => !(first.aids || []).length) ? "还没有自己答对的" : "待独立验证",
-      detail: [help > copied && `借助提示答对 ${help - copied} 题`, copied && `看过答案后写对 ${copied} 题`, redo && `订正 ${redo} 题`, judged && `自己判断会了 ${judged} 题`, miss && `还要练 ${miss} 题`].filter(Boolean).join("，"),
-      tip: tries.length && tries.every(({ first }) => (first.aids || []).length) ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
+      id, name, count, total: items.length,
+      result: !items.length ? (all ? `再练了 ${all} 题` : "还没有练") : own ? `${own} 题自己答对` : helped ? "待独立验证" : "还没有自己答对的",
+      // Put right is a count of its own: the same questions as in the headline.
+      detail: [core.tallyText(rows.filter((row, i) => i || !own)), corrected && `其中订正 ${corrected} 题`].filter(Boolean).join("。"),
+      tip: helped ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
     };
   });
   const per = Math.max(1, Math.ceil(Math.max(...list.map(({ total }) => total)) / 24));

@@ -43,6 +43,29 @@ const EXAMPLES =
   /\b(dairy|meat|nuts?)( products?| food)?,? (?:like|such as|including|especially|for example|for instance),? /gi;
 const ASKS = /\b(?:can|could|would|will|may) (?:you|i|we)\b/i;
 
+const FOOD_WORDS = [
+  ...new Set([
+    ...Object.keys(FOODS).map((name) => name.replace(/s$/, "")),
+    ...Object.values(FOODS).flatMap(({ foods }) => foods),
+    ...SEAFOOD,
+    "egg",
+    "onion",
+    "sugar",
+    "salt",
+    "ingredient",
+    "product",
+  ]),
+].join("|");
+/**
+ * "No meat in the vegetable soup" rules out the meat and orders the soup: what stands after "in
+ * the" is only where it should not be. A comma ends what the "no" reaches.
+ */
+const NOT_IN = new RegExp(
+  `\\b((?:no|not|never|without|[a-z]+n['’]t)\\b(?: (?!in\\b|on\\b|with\\b|inside\\b)[a-z'’-]+){0,6}? (?:${FOOD_WORDS})s?(?: (?:or|and) (?:any )?[a-z]+| at all| products?| inside)?) (?=(?:in|on|inside|into|with) (?:the|my|our|your|this|that|a)\\b)`,
+  "gi",
+);
+export const foodInPlace = (text: string) => text.replace(NOT_IN, "$1, ");
+
 export interface DietCheck {
   /** What was asked for although the diet rules it out. */
   against: string[];

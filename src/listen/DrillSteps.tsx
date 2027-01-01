@@ -15,6 +15,7 @@ import {
   settingText,
   checkRetelling,
   isPersonalQuestion,
+  certain,
   contradiction,
   keywordCoverage,
   needsFix,
@@ -738,7 +739,7 @@ export function SpeakStep({
   // The sample is one possible answer. Only the same sentence turned round is pointed out.
   const turned =
     answer?.text && !retelling && !personal
-      ? contradiction(sample, answer.text)
+      ? certain(contradiction(sample, answer.text))
       : null;
   const slip = answer?.text && !turned ? grammarSlip(answer.text) : null;
   const against = turned ?? (slip ? { message: slipText(slip) } : null);

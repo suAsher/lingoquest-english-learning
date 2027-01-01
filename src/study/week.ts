@@ -52,6 +52,8 @@ export interface WeekReport {
   effort: { label: string; text: string }[];
   /** What the coming days bring back. */
   ahead: string[];
+  /** Up to three questions that are not yet managed alone, the latest first. */
+  firm: GrowthItem[];
   /** Results that need more days, named once instead of three zeros. */
   later: string;
   /** Word ranks that reached "solid" through due reviews in this week. */
@@ -214,6 +216,19 @@ export function weekReport(
     learned: learned(progress, items, scenes, within, today),
     effort: effortOf(progress, items, within),
     ahead: aheadOf(progress, today),
+    firm: items
+      .filter(({ standing }) =>
+        ["open", "copied", "hinted", "near"].includes(standing),
+      )
+      .sort((a, b) =>
+        (b.last ?? b.first).at.localeCompare((a.last ?? a.first).at),
+      )
+      // One of each text or episode pattern, so that they are three different things.
+      .filter(
+        (item, i, all) =>
+          all.findIndex(({ title }) => title === item.title) === i,
+      )
+      .slice(0, 3),
     later: listed(
       [
         !scenes.length && "独立做到的新情境",

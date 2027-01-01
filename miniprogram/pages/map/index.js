@@ -20,9 +20,14 @@ Page({
     try {
       const store = progress.open();
       const { progress: record } = await progress.load(false, store);
-      const here = (nextListenId(store.id, record.listen) || "").split("-")[0];
+      const next = nextListenId(store.id, record.listen) || "";
+      const here = next.split("-")[0];
       const report = core.mapReport(record);
-      const place = report.places.find(({ id }) => id === this.place) || null;
+      const found = report.places.find(({ id }) => id === this.place) || null;
+      const number = (id) => core.parseEpisodeId(id).n;
+      // One begun on this phone comes first, as on Today.
+      const go = found && found.next && found.id === here ? next : found && found.next;
+      const place = found && { ...found, next: go, nextN: go ? number(go) : 0, gap: found.gap && found.gap !== go ? found.gap : "", gapN: found.gap ? number(found.gap) : 0 };
       if (place) wx.setNavigationBarTitle({ title: place.title });
       // A challenge stands on the trail right after the episode it follows.
       const levels = place && place.episodes.flatMap((item) => [

@@ -1,5 +1,6 @@
 import { ArrowRight, BriefcaseBusiness, Check } from "lucide-react";
 import type { Progress } from "../learning/types";
+import { parseEpisodeId } from "../listen/catalog";
 import { KEEPSAKE_AT, STAR_NOTE } from "../study/levels";
 import { mapReport } from "../study/map";
 import type { ContinueTo } from "./Starter";
@@ -49,8 +50,18 @@ export default function MapPage({
               className="lq-primary"
               onClick={() => open({ episode: place.next! })}
             >
-              {place.heard ? "接着往下走" : "从第一关开始"}
+              {place.heard
+                ? `接着听第 ${parseEpisodeId(place.next).n} 集`
+                : "从第一关开始"}
             </button>
+            {place.gap && (
+              <button
+                type="button"
+                onClick={() => open({ episode: place.gap! })}
+              >
+                从头补齐，先听第 {parseEpisodeId(place.gap).n} 集
+              </button>
+            )}
           </div>
         )}
         <ul className="lq-card growth-rows map-episodes">

@@ -26,7 +26,19 @@
       ["We could have start earlier.", "started"],
       ["I keep lose my keys.", "losing"],
       ["He keeps forget it.", "forgetting"],
-      ["Would you mind tell me again?", "telling"]
+      ["Would you mind tell me again?", "telling"],
+      ["Give me five minute, please.", "five minutes"],
+      ["I keep to lose my keys.", "losing"],
+      ["I keep loosing my keys.", "losing"],
+      ["I always loose my keys.", "lose"],
+      ["Thank you for come so early.", "coming"],
+      ["Call me before go home.", "going"],
+      ["We'll sort out it tomorrow.", "sort it out"],
+      ["Please wake up me.", "wake me up"],
+      ["I will showed her around on Monday.", "show"],
+      ["I'll showing her around tomorrow.", "show"],
+      ["I can shows her around.", "show"],
+      ["I want to showing her around.", "show"]
     ],
     "right": [
       "I should have taken the bus.",
@@ -53,7 +65,25 @@
       "I keep milk in the fridge.",
       "We keep it simple.",
       "I keep losing my keys.",
-      "I enjoy music."
+      "I enjoy music.",
+      "I showed her around the office yesterday.",
+      "It's a five minute walk.",
+      "I look forward to showing her around.",
+      "I'd asked her to come.",
+      "If you'd told me, I'd have come.",
+      "We keep to the left.",
+      "The screw is loose.",
+      "Call on him.",
+      "I could find out it was him.",
+      "Put it on the table.",
+      "Can meeting rooms be booked?",
+      "Will training start at nine?",
+      "On the twenty second, we leave.",
+      "I changed the plan to cooking at home.",
+      "Thanks for your help.",
+      "She told me to cut it.",
+      "You must see it.",
+      "Room two is open."
     ]
   },
   "script": {
@@ -84,7 +114,16 @@
       ["At 12 p.m.", "At 12:00"],
       ["At 12 a.m.", "At 00:00"],
       ["At noon.", "At 12 p.m."],
-      ["At midnight.", "At 12 a.m."]
+      ["At midnight.", "At 12 a.m."],
+      ["The deadline is June 17, 2027.", "The deadline is 17 June 2027."],
+      [
+        "The deadline is June 17, 2027.",
+        "The deadline is the 17th of June, 2027."
+      ],
+      ["We meet on May 5 at 3 p.m.", "we meet on 5 may at 15:00"],
+      ["He's just arrived.", "He has just arrived."],
+      ["You may first go.", "you may first go"],
+      ["Room 12 may be free.", "Room 12 may be free."]
     ],
     "differs": [
       ["It's okay.", "It has okay.", "has"],
@@ -112,7 +151,28 @@
       ["She's told me.", "She is told me.", "is → has"],
       ["At 12 a.m.", "At 12:00", "时间不同"],
       ["At 8 p.m.", "At 08:00", "时间不同"],
-      ["8 a.m. to 5 p.m.", "8:00 to 5:00", "5 p.m."]
+      ["8 a.m. to 5 p.m.", "8:00 to 5:00", "5 p.m."],
+      [
+        "The deadline is June 17, 2027.",
+        "The deadline is 18 June 2027.",
+        "日期不同"
+      ],
+      [
+        "The deadline is June 17, 2027.",
+        "The deadline is 17 July 2027.",
+        "日期不同"
+      ],
+      [
+        "The deadline is June 17, 2027.",
+        "The deadline is June 17.",
+        "漏了年份"
+      ],
+      [
+        "The deadline is June 17, 2027.",
+        "The deadline is June 17, 2028.",
+        "年份不同"
+      ],
+      ["He's just arrived.", "He is just arrived.", "has"]
     ]
   },
   "pattern": [
@@ -346,6 +406,107 @@
       "say": "If something goes wrong, tell the teacher.",
       "expect": "match",
       "says": "两种说法都对"
+    },
+    {
+      "frame": ["remind", "to"],
+      "ref": "Please remind me to call my mother.",
+      "say": "Please remind me to call my mom.",
+      "expect": "match"
+    },
+    {
+      "frame": ["remind", "to"],
+      "ref": "Please remind me to call my mother.",
+      "say": "Please remind me to call my mum.",
+      "expect": "match"
+    },
+    {
+      "frame": ["remind", "to"],
+      "ref": "Please remind me to call my mother.",
+      "say": "Please remind me to call my father.",
+      "expect": "self",
+      "doubt": true,
+      "says": "不是同一样东西"
+    },
+    {
+      "frame": ["remind", "to"],
+      "ref": "Please remind me to call my mother.",
+      "say": "Please remind her to call my mother.",
+      "expect": "self",
+      "doubt": true
+    },
+    {
+      "frame": ["remind", "to"],
+      "ref": "Please remind me to call my mother.",
+      "say": "Please don't remind me to call my mother.",
+      "expect": "wrong",
+      "says": "肯定和否定"
+    },
+    {
+      "frame": ["ask", "for"],
+      "ref": "I'd like to ask for some help.",
+      "say": "I'd like to ask for a favor.",
+      "expect": "match"
+    },
+    {
+      "frame": ["ask", "for"],
+      "ref": "I'd like to ask for some help.",
+      "say": "I'd like to ask for a favour.",
+      "expect": "match"
+    },
+    {
+      "frame": ["ask", "for"],
+      "ref": "I'd like to ask for some help.",
+      "say": "I'd like to ask for money.",
+      "expect": "self"
+    },
+    {
+      "frame": ["give", "me"],
+      "ref": "Give me five minutes, please.",
+      "say": "Give me five minute, please.",
+      "expect": "wrong",
+      "says": "复数"
+    },
+    {
+      "frame": ["i", "keep"],
+      "ref": "I keep losing my keys.",
+      "say": "I keep to lose my keys.",
+      "expect": "wrong",
+      "says": "-ing"
+    },
+    {
+      "frame": ["i", "keep"],
+      "ref": "I keep losing my keys.",
+      "say": "I keep loosing my keys.",
+      "expect": "wrong",
+      "says": "松的"
+    },
+    {
+      "frame": ["thank", "you", "for"],
+      "ref": "Thank you for coming so early.",
+      "say": "Thank you for come so early.",
+      "expect": "wrong",
+      "says": "介词"
+    },
+    {
+      "frame": ["thank", "you", "for"],
+      "ref": "Thank you for coming so early.",
+      "say": "Thanks for coming so early.",
+      "expect": "match"
+    },
+    {
+      "frame": ["sort", "out"],
+      "ref": "We'll sort it out tomorrow.",
+      "say": "We'll sort out it tomorrow.",
+      "expect": "wrong",
+      "says": "中间"
+    },
+    {
+      "frame": ["the"],
+      "ref": "The gadget is on the table.",
+      "say": "The gizmo is on the table.",
+      "expect": "self",
+      "doubt": false,
+      "says": "同一个意思吗"
     }
   ],
   "talk": [
@@ -595,6 +756,62 @@
         ["Yes. Three inside. Water to drink.", "fix", "人数"],
         ["A table for three inside.", "fix", "人数"],
         ["Yes, four inside, with water.", "self", "人数"]
+      ]
+    },
+    {
+      "at": ["restaurant", "practice", "menu", "first-meal"],
+      "slots": {
+        "people": "two",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I don't eat meat. Could you check that there's no meat in the vegetable soup?",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        ["I don't want any meat in the vegetable soup.", "self", "菜"],
+        ["I don't want the vegetable soup.", "fix", "菜说反了"],
+        ["Could you put chicken in the vegetable soup?", "fix", "chicken"]
+      ]
+    },
+    {
+      "at": ["restaurant", "followup", "menu", "second-meal"],
+      "slots": {
+        "people": "four",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I can't eat dairy. Could you check that there's no milk in the tomato soup?",
+          "self",
+          "菜、忌口都说对了"
+        ],
+        ["No cheese on the tomato soup, please.", "self", "菜"],
+        [
+          "I can't eat dairy. I'd like cheese on the tomato soup.",
+          "fix",
+          "cheese"
+        ]
+      ]
+    },
+    {
+      "at": ["hotel", "practice", "confirm", "confirm"],
+      "slots": {
+        "nights": "two nights",
+        "room": "203",
+        "direction": "left",
+        "booking": "reserved",
+        "checked": "yes",
+        "question": "breakfast"
+      },
+      "say": [
+        ["Check-out is at noon, right?", "fix", "中午 12:00"],
+        ["Check-out is at 12 p.m.", "fix", "中午 12:00"],
+        ["Check-out is at 1 p.m.", "fix", "下午 1:00"],
+        ["Check-out is at midnight.", "fix", "午夜 0:00"],
+        ["Check-out is at 12 a.m.", "fix", "午夜 0:00"],
+        ["Check-out is at 7 p.m.", "fix", "晚上 7:00"]
       ]
     }
   ]

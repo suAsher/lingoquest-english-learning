@@ -73,6 +73,36 @@ const DONE_OF_ING = new Map(
     ].map((form) => [form, done] as [string, string]),
   ),
 );
+/** Everyday regular verbs. A form is only called wrong when the verb it comes from is known. */
+const EVERYDAY =
+  "show play work talk walk look start stop want need like love live move open close cook clean wash watch visit travel study try carry worry hurry stay enjoy join turn pick fill check fix change use save order book borrow return answer explain follow invite introduce laugh smile cry jump climb dance paint plan shop pack post print push pull reach rest share sign sort spend stand sit cost cut put let set hit read hear feel find get leave hold win build understand mean lend cancel cover deliver describe design discuss end fail guess improve include lift link list miss offer pass point practise practice promise protect provide raise reduce relax repair repeat replace reply report reserve review search serve solve suggest support test touch train wait wonder worry add allow apologise apologize attend avoid celebrate charge collect complain compare complete confirm connect consider contact continue copy count create deal park pay remind request rent rush schedule send taste thank translate treat trust update upload wish".split(
+    " ",
+  );
+const BASES = new Set([
+  ...VERBS.map(([base]) => base),
+  ...REGULAR,
+  ...MORE_DONE.keys(),
+  ...EVERYDAY,
+]);
+/** The verb a form comes from: "showed" and "showing" are "show", "tries" is "try". */
+function baseOf(form: string): string | null {
+  if (BASES.has(form)) return null;
+  const found = (...stems: string[]) =>
+    stems.find((stem) => BASES.has(stem)) ?? null;
+  const irregular = VERBS.find(([, past, done]) =>
+    [past, done].includes(form),
+  )?.[0];
+  if (irregular) return irregular;
+  const [, stem, end] = /^(\w{2,}?)(ied|ies|ed|ing|es|s)$/.exec(form) ?? [];
+  if (!stem) return null;
+  if (end === "ied" || end === "ies") return found(`${stem}y`);
+  if (end === "s") return found(stem);
+  return found(
+    stem,
+    `${stem}e`,
+    /(.)\1$/.test(stem) ? stem.slice(0, -1) : stem,
+  );
+}
 /** What follows a verb and not a noun: "taking the bus", "leaving home". */
 const ACTS_ON =
   /^(?:the|a|an|my|your|his|her|its|our|their|it|them|him|me|us|home|earlier|early|sooner)$/;
@@ -103,7 +133,39 @@ const AFTER_KEEP = new Set(
   ),
 );
 const KEEP = new RegExp(
-  `\\b(?:i|you|we|they|he|she|it|to) ${BETWEEN}(keeps?|kept|enjoy|enjoys|enjoyed|mind|avoid) (?:on )?(\\w+)\\b`,
+  `\\b(?:i|you|we|they|he|she|it|to) ${BETWEEN}(keeps?|kept|enjoy|enjoys|enjoyed|mind|avoid) (?:on )?(to )?(\\w+)\\b`,
+  "g",
+);
+/** Verbs that are no thing either, so that "for come" and "without see" can only be wrong. */
+const ONLY_VERBS =
+  "come|go|take|give|bring|see|forget|eat|write|tell|make|lose|send|find|get|speak|choose|teach|know|become|begin|arrive|ask|decide|listen|learn|explain|happen|remember|believe|enjoy|agree|prepare|receive|invite|introduce|join|wait";
+const AFTER_FOR = new RegExp(
+  `\\b(?:(thank you|thanks|sorry) (for|about)|(without|before|after|instead of)) (${ONLY_VERBS})\\b(?! (?:and|or)\\b)`,
+  "g",
+);
+/** One of them has no "s", more than one has. */
+const COUNTED =
+  "minute|hour|day|week|month|year|dollar|ticket|friend|book|bag|key|question|sister|brother|apple|egg|student|teacher|sentence|word|page|car|room|chair|table|cup|mistake|photo|email|message";
+const SEVERAL =
+  "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|several|many|[2-9]|[1-9]\\d+";
+/** "A five minute walk" and "two book shops" are right, so nothing but the end may follow. */
+const NO_PLURAL = new RegExp(
+  `\\b(${SEVERAL}) (?:more )?(${COUNTED})(?= (?:please|and|to|for|later|ago|before|after|more|in|at|on|from|with|because|so|but|if|is|are|earlier|late|early|today|tomorrow|yesterday|now)\\b|$)`,
+  "g",
+);
+/** "Sort out it": a pronoun stands between the two words. */
+const APART = new RegExp(
+  "\\b(sort|sorts|sorted|sorting|pick|picked|picking|throw|threw|throwing|wake|woke|waking|write|wrote|writing|fill|filled|filling|figure|figured|figuring|turn|turned|turning|switch|switched|switching|put|putting|take|took|taking|give|gave|giving|bring|brought|bringing|clean|cleaned|cleaning|hand|handed|try|tried|trying|find) " +
+    "(out|up|off|away|back|down|in|on) (it|them|him|me|us)(?= (?:please|now|today|tomorrow|tonight|later|soon|again|for|before|after|and|when|as|right|together|first|myself|by)\\b|$)",
+  "g",
+);
+/** These go with the word without standing round it: "turn in it", "take in it". */
+const NOT_APART =
+  /^(?:(?:turn\w*|switch\w*|try|tried|trying) on|(?!turn|switch|put|try|tried|trying|take|took|taking)\w+ (?:out|up|off|away|back|down)|(?:turn|switch|put|tak|took|take)\w* (?:off|up|out|down|away|back))$/;
+/** Somebody "will show" and "wants to show": what stands there is the plain verb. */
+const WHO = "(?:i|you|we|they|he|she|it)";
+const PLAIN_VERB = new RegExp(
+  `\\b(?:${WHO} (can|could|will|would|should|may|might|must|do|does|did)|${WHO} ${BETWEEN}(?:(?:am|is|are|was|were) )?(?:(?:would|will) )?(?:want|wants|wanted|need|needs|needed|plan|plans|hope|hopes|have|has|had|going|like|decided|told|asked)(?: me| him| her| them| us| you)? (to)) (?:(?:not|never|always|also|just|really) )*(\\w+)\\b`,
   "g",
 );
 const WHO_SHE = "(?:he|she|it)";
@@ -154,7 +216,7 @@ const DOING: Record<string, string> = {
 };
 
 /** Mistakes with one right answer that do not need the list of irregular verbs. */
-function plainSlip(text: string): Slip | null {
+function plainSlip(text: string, hadShort: boolean): Slip | null {
   for (const [, word, next] of text.matchAll(MODAL_PERFECT)) {
     const verb = VERBS.find(
       ([base, past, done]) =>
@@ -187,12 +249,53 @@ function plainSlip(text: string): Slip | null {
     if (done && ACTS_ON.test(next))
       return { wrong: word, right: done, why: "have 后面用过去分词" };
   }
-  for (const [, verb, word] of text.matchAll(KEEP))
-    if (AFTER_KEEP.has(word))
+  for (const [, verb, to, word] of text.matchAll(KEEP))
+    if (to ? BASES.has(word) : AFTER_KEEP.has(word))
       return {
-        wrong: word,
+        wrong: `${to ?? ""}${word}`,
         right: ingOf(word),
         why: `${verb} 后面的动词用 -ing 形式`,
+      };
+  // "Loose" is not tight. Nobody is "loosing" keys.
+  const loose =
+    /\b(?:loosing|(?:to|will|not|always|often|i|you|we|they) loose(?= (?:my|your|his|her|our|their|the|it|weight|money)\b))/.exec(
+      text,
+    );
+  if (loose) {
+    const wrong = loose[0].split(" ").pop()!;
+    return {
+      wrong,
+      right: wrong === "loosing" ? "losing" : "lose",
+      why: "loose 是“松的”，“丢失”是 lose，只有一个 o",
+    };
+  }
+  for (const [, polite, small, other, word] of text.matchAll(AFTER_FOR))
+    return {
+      wrong: word,
+      right: ingOf(word),
+      why: `${polite ? small : other} 是介词，后面的动词用 -ing 形式`,
+    };
+  for (const found of text.matchAll(NO_PLURAL)) {
+    const [whole, many, one] = found;
+    // "The twenty minute" counts nothing, and "room two" is a name.
+    if (
+      /\b(?:at|the|room|number|gate|floor|part|unit|page|day)$/.test(
+        text.slice(0, found.index).trim(),
+      )
+    )
+      continue;
+    return {
+      wrong: whole,
+      right: `${whole}s`,
+      why: `${many} 表示不止一个，${one} 要用复数`,
+    };
+  }
+  for (const [whole, verb, small, thing] of text.matchAll(APART))
+    if (NOT_APART.test(`${verb} ${small}`))
+      return {
+        wrong: whole,
+        right: `${verb} ${thing} ${small}`,
+        why: `${thing} 这样的代词要放在 ${verb} 和 ${small} 中间`,
       };
   const pick = (pattern: string) => new RegExp(pattern).exec(text);
   const dont = pick(`${START}(?:${WHO_SHE}) do not\\b`);
@@ -228,6 +331,17 @@ function plainSlip(text: string): Slip | null {
       right: THIRD[third[1]],
       why: `${third[0].split(" ")[0]} 后面用动词原形`,
     };
+  for (const [, modal, to, word] of text.matchAll(PLAIN_VERB)) {
+    // "I'd asked her" is "I had asked her".
+    if (modal === "would" && hadShort) continue;
+    const base = baseOf(word);
+    if (base && !(to && THINGS_TOO.has(word)))
+      return {
+        wrong: word,
+        right: base,
+        why: `${modal ?? to} 后面用动词原形`,
+      };
+  }
   for (const [, word] of text.matchAll(/\bto (\w+)\b/g)) {
     const verb = VERBS.find(
       ([base, past]) =>
@@ -301,7 +415,7 @@ function slipIn(answer: string): Slip | null {
         why: `${whole.split(" ")[0]} 后面用动词原形`,
       };
   }
-  return plainSlip(text);
+  return plainSlip(text, /['’]d\b/.test(answer));
 }
 export const slipText = ({ wrong, right, why }: Slip) =>
   `语法要改一处：${wrong} 应该是 ${right}，${why}。`;

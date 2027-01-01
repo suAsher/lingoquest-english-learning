@@ -1,4 +1,5 @@
 const core = require("../../lib/core");
+const judge = require("./judge");
 const study = require("../../lib/study-page");
 const progress = require("../../lib/progress");
 const kept = require("../../lib/kept");
@@ -110,12 +111,12 @@ Page({
     const { task, answer, result, again, hint } = this.data;
     const text = answer.trim();
     if (!task || result || !/[A-Za-z]/.test(text)) return;
-    const { check, event } = core.answerChallenge(task, text);
+    const { check, event } = judge.answerChallenge(task, text);
     if (!this.save(event)) return;
     haptic.done();
     drafts.delete(this.key(task));
     this.entry = core.challengeKept(task, text, this.record.challenge.items[task.id]);
-    const checks = core.INVITE_CONDITIONS.map(({ id, label }) => {
+    const checks = judge.INVITE_CONDITIONS.map(({ id, label }) => {
       const state = check.verdict === "pass" || (check.right || []).includes(id) ? "ok" : check.miss.includes(id) ? "miss" : "";
       return { id, label, state, sign: STATES[state][0], say: STATES[state][1] };
     });

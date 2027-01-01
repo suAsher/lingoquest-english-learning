@@ -73,7 +73,8 @@
     <block wx:if="{{step==='questions'}}">
       <view class="h1">{{submitted ? (retry && round ? round : headline) : retry ? '只练错题 · ' + retryCount + ' 题' : '读懂了吗？'}}</view>
       <view wx:if="{{retry && submitted && round}}" class="muted under">{{whole}}</view>
-      <view wx:if="{{retry && !submitted}}" class="muted under">只列出上次答错的题。拿不准时可以先回到原文。</view>
+      <view wx:if="{{retry && !submitted}}" class="muted under">{{resumed ? '上次没做完，选过的还在。' : ''}}只列出上次答错的题。拿不准时可以先回到原文。</view>
+      <view wx:elif="{{resumed && !submitted}}" class="muted under">上次重做到一半，选过的还在。</view>
       <view class="card" wx:for="{{passage.questions}}" wx:key="promptZh" wx:for-item="q" wx:for-index="qi" hidden="{{retry && !retry[qi]}}">
         <view class="h2">{{q.promptZh}}</view>
         <view wx:if="{{submitted}}" class="verdict"><image wx:if="{{marks[qi].seal}}" class="seal small {{marks[qi].seal==='own' ? 'punch' : ''}}" src="/assets/mark-{{marks[qi].seal}}.svg" aria-hidden="true"/><text>{{marks[qi].text}}</text></view>
@@ -93,7 +94,7 @@
           <button wx:if="{{quietDay || finished || mistakes}}" class="btn secondary" bindtap="go" data-step="check">自行朗读</button>
         </view>
       </block>
-      <view class="pair"><button class="btn ghost" bindtap="go" data-step="read">回到原文</button><button wx:if="{{submitted}}" class="btn ghost" bindtap="again">重做全部理解题</button></view>
+      <view class="pair"><button class="btn ghost" bindtap="go" data-step="read">回到原文</button><button wx:if="{{submitted}}" class="btn ghost" bindtap="again">重做全部理解题</button><button wx:elif="{{resumed}}" class="btn ghost" bindtap="dropRedo">看上次的结果</button></view>
     </block>
 
     <block wx:if="{{step==='summary'}}">

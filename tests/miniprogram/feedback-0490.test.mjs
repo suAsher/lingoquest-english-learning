@@ -196,7 +196,7 @@ test("06: the week counts what was heard, and leads to results instead of a new 
   const { core } = state;
   state.record(
     { t: "evidence", event: { type: "answer", id: "city-9", slot: "p1", ok: true } },
-    { t: "route", event: core.answerFinal(["Testing ends on June sixteenth.", "We can launch on June seventeenth.", "Is that okay with you?"]).event },
+    { t: "route", event: require("../../miniprogram/pages/route/judge").answerFinal(["Testing ends on June sixteenth.", "We can launch on June seventeenth.", "Is that okay with you?"]).event },
   );
   const report = core.weekReport(await state.saved(), DAY, "this");
   assert.equal(report.effort.find(({ label }) => label === "听过的场景"), undefined);

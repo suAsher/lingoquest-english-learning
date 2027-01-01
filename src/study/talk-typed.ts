@@ -3,8 +3,9 @@
  * which day. A known wording is right, a missing or different fact is named, and any other
  * wording is left to the learner. It does not judge grammar.
  */
-import { contradiction, usual as synonym } from "../listen/answers";
+import { certain, contradiction, usual as synonym } from "../listen/answers";
 import { answerKey, expandedSentence } from "./answer-key";
+import { foodInPlace } from "./diet";
 import { grammarSlip, slipText } from "./grammar";
 import { claimOf, stanceOf } from "./stance";
 import { checkDetails, type TalkContext } from "./talk-details";
@@ -86,8 +87,9 @@ export function talkTyped(
   /** What the dialogue has settled so far. Left out for a sentence on its own. */
   context?: TalkContext,
 ): TypedCheck {
+  const denying = context?.scene === "restaurant" ? foodInPlace(text) : text;
   // "Orange juice, not water" asks for juice.
-  const claim = claimOf(text);
+  const claim = claimOf(denying);
   const given = tokens(claim).map(usual);
   if (given.length < 1 || !/[a-z]/i.test(text))
     return { outcome: "fix", message: "用英文写下你会怎么说。" };
@@ -203,12 +205,12 @@ export function talkTyped(
       message: `还没说到 ${unsaid.map(written).join("、")}，对方可能不明白。`,
     };
   // Something is turned round against every known wording: that is changed first.
-  const against = accepted.map((line) => contradiction(line, text));
+  const against = accepted.map((line) => certain(contradiction(line, denying)));
   if (against.every(Boolean))
     return { outcome: "fix", message: against[0]!.message };
   const denied = needed.find(
     (word) =>
-      stanceOf(text, word) === "no" &&
+      stanceOf(denying, word) === "no" &&
       accepted.every((line) => stanceOf(line, word) === "yes"),
   );
   if (denied)

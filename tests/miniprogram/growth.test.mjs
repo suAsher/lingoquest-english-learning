@@ -70,7 +70,7 @@ test("numbers open their records, and a record opens its question", async (t) =>
   }));
   const growth = await visit();
   assert.equal(growth.data.report.corrected, 1);
-  assert.equal(growth.data.report.groups.write.text, "第一次独立答对 1/2 题");
+  assert.equal(growth.data.report.groups.write.text, "第一次独立答对 1/2 题，还要练 1 题");
   growth.open(event({ view: "corrected" }));
   const corrected = await visit(urls.at(-1));
   assert.equal(corrected.data.range, "week");
@@ -302,8 +302,8 @@ test("two situations are compared, and the week lists what it counts", async (t)
   const day = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
   const { core, page, visit, urls } = await setup(t, (core) => {
     const [a, b] = core.challengeTasks;
-    let challenge = core.applyChallenge(undefined, core.answerChallenge(a, "Could you join the call on Monday?").event, day(8));
-    challenge = core.applyChallenge(challenge, core.answerChallenge(b, b.sample).event, day(0));
+    let challenge = core.applyChallenge(undefined, require("../../miniprogram/pages/challenge/judge").answerChallenge(a, "Could you join the call on Monday?").event, day(8));
+    challenge = core.applyChallenge(challenge, require("../../miniprogram/pages/challenge/judge").answerChallenge(b, b.sample).event, day(0));
     return { challenge };
   });
   const challenge = page("challenge");
@@ -557,7 +557,7 @@ test("the same clear mistake in two pattern questions becomes one suggestion on 
 
 test("the monthly set is chosen once, each part leads to its page, and it can wait", async (t) => {
   const { core, page, saved, urls } = await setup(t, (core) => ({
-    challenge: core.applyChallenge(undefined, core.answerChallenge(core.challengeTasks[0], core.challengeTasks[0].sample).event, daysAgo(31)),
+    challenge: core.applyChallenge(undefined, require("../../miniprogram/pages/challenge/judge").answerChallenge(core.challengeTasks[0], core.challengeTasks[0].sample).event, daysAgo(31)),
   }));
   const today = await openToday(page);
   assert.equal(today.data.suggestion.kind, "month");

@@ -27,10 +27,11 @@ function missedToday(owner, day) {
   const saved = wx.getStorageSync(missKey(owner));
   return saved && saved.day === day && Array.isArray(saved.list) ? saved.list.filter((item) => item && Number.isInteger(item.rank)) : [];
 }
-function noteMiss(owner, day, rank, ok) {
+function noteMiss(owner, day, rank, ok, practice = false) {
   const list = missedToday(owner, day);
   const known = list.find((item) => item.rank === rank);
-  if (ok && !known) return;
+  // Extra practice only changes how a word of the list stands. It adds none.
+  if (!known && (ok || practice)) return;
   try {
     // How it stands now, and whether it was right in between.
     wx.setStorageSync(missKey(owner), { day, list: known ? list.map((item) => (item === known ? { rank, ok, ...(known.was || known.ok || ok ? { was: true } : {}) } : item)) : [...list, { rank, ok: false }].slice(-300) });

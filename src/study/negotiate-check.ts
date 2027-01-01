@@ -187,6 +187,25 @@ const conflict = (message: string): PartCheck => ({
   message,
 });
 
+const zhDay = (day: string | number) => `6 月 ${day} 日`;
+/** The day a test is said to end on, where it is another one than the sixteenth. */
+function otherTestDay(text: string): number | null {
+  for (const [, before, way, day] of text.matchAll(
+    new RegExp(
+      `\\b${TEST}\\b((?:(?!\\bd\\d|\\bso\\b|\\bbut\\b) ?[a-z']+)*?) (until|till|on|by|before) d(\\d{1,2})\\b`,
+      "g",
+    ),
+  )) {
+    const on = Number(day);
+    if (on === NEGOTIATION.tested) continue;
+    if (way === "until" || way === "till" || way === "on") return on;
+    // "Not done by June 13" is true, "not done by June 18" is not what was said.
+    const not = /\b(?:not|never)\b/.test(before);
+    if (not ? on > NEGOTIATION.tested : on < NEGOTIATION.tested) return on;
+  }
+  return null;
+}
+
 function checkReason(
   lines: string[],
   text: string,
@@ -208,6 +227,11 @@ function checkReason(
     )
   )
     return conflict("测试还没有做完，这句说成已经做完了。");
+  const day = otherTestDay(text);
+  if (day !== null)
+    return conflict(
+      `日期对不上。题目说测试到 ${zhDay(NEGOTIATION.tested)}才做完，你写的是 ${zhDay(day)}。把 ${day} 改成 ${NEGOTIATION.tested}。`,
+    );
   if (
     lines.some((line) => REASON_LINE.test(line)) &&
     lines.every((line) => REASON_LINE.test(line) || REASON_FILL.test(line))
@@ -215,7 +239,11 @@ function checkReason(
     return { verdict: "pass", message: "原因说清楚了。" };
   if (lines.every((line) => REASON_FILL.test(line)))
     return incomplete("拒绝了，但还没说原因。测试什么时候能做完？");
-  return unsure("说清是测试还没做完了吗？");
+  return unsure(
+    /\btest/.test(text)
+      ? "提到了测试，但这种写法系统认不准。自己看看：说清测试要到 6 月 16 日才做完了吗？"
+      : "没看到测试（testing）。原因是测试要到 6 月 16 日才做完，你说的是这件事吗？",
+  );
 }
 
 function checkDate(
@@ -270,15 +298,37 @@ function checkDate(
   return unsure("看得出这是你提议的上线日期吗？");
 }
 
-function checkAccept(lines: string[], text: string): PartCheck {
+function checkAccept(lines: string[], text: string, asked: string): PartCheck {
   if (ORDER.test(text)) return incomplete("像是要求对方接受。换成询问的说法。");
+  // Asking whether the day works that cannot be done asks for the wrong thing.
+  const days = [
+    ...text.matchAll(
+      /(instead of |rather than |not |than )?(?:on |by )?\bd(\d{1,2})\b/g,
+    ),
+  ];
+  const meant = days.filter(([, not]) => !not).map(([, , day]) => Number(day));
+  const wrong = meant.find((day) => day !== NEGOTIATION.offer);
+  if (wrong !== undefined && !meant.includes(NEGOTIATION.offer))
+    return conflict(
+      `日期对不上。你在问 ${zhDay(wrong)}行不行${
+        wrong === NEGOTIATION.asked
+          ? "，那是对方想要、你做不到的日子"
+          : wrong === NEGOTIATION.planned
+            ? "，那是原定的日子"
+            : ""
+      }。你能做到的是 ${zhDay(NEGOTIATION.offer)}，问这一天行不行。`,
+    );
   const fill = whole(HELLO);
   if (
     lines.some((line) => ACCEPT.test(line)) &&
     lines.every((line) => ACCEPT.test(line) || fill.test(line))
   )
     return { verdict: "pass", message: "问得清楚，也有礼貌。" };
-  return unsure("对方读了，知道你在问行不行吗？");
+  return unsure(
+    /\?/.test(asked)
+      ? "是个问句，但这种问法系统认不准。自己看看：对方读了，知道你在问 6 月 17 日行不行吗？"
+      : "看不出是在问。问对方 6 月 17 日行不行，比如 Would that work for you?",
+  );
 }
 
 export function checkNegotiation(
@@ -294,7 +344,7 @@ export function checkNegotiation(
       ? checkReason(lines, text, other)
       : part === "date"
         ? checkDate(lines, text, other)
-        : checkAccept(lines, text);
+        : checkAccept(lines, text, answer);
   // A clear mistake says more than "unfinished", and a match is never unfinished.
   return check.verdict !== "pass" &&
     check.verdict !== "conflict" &&

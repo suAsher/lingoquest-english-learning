@@ -26,7 +26,7 @@
             </view>
           </view>
         </view>
-        <view class="legend"><view><image src="/assets/mark-own.svg" aria-hidden="true"/>自己答对</view><view><image src="/assets/mark-help.svg" aria-hidden="true"/>借助提示答对</view><view><image src="/assets/mark-redo.svg" aria-hidden="true"/>订正后答对</view><view><image src="/assets/mark-miss.svg" aria-hidden="true"/>还要练</view></view>
+        <view class="legend"><view><image src="/assets/mark-own.svg" aria-hidden="true"/>自己答对</view><view><image src="/assets/mark-help.svg" aria-hidden="true"/>提前选或看过帮助</view><view><image src="/assets/mark-redo.svg" aria-hidden="true"/>订正后答对</view><view><image src="/assets/mark-miss.svg" aria-hidden="true"/>还要练</view></view>
         <view class="footer">{{tickets.per > 1 ? '每个记号代表约 ' + tickets.per + ' 道题。' : '一个记号是一道题。'}}“自己答对”只算第一次、没看提示的。</view>
       </block>
       <view wx:else class="footer">这段时间没有逐题记录。做过的题会在这里打孔。</view>

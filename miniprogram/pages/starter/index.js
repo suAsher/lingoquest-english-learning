@@ -1,4 +1,5 @@
 const core = require("../../lib/core");
+const judge = require("./judge");
 const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
 const kept = require("../../lib/kept");
@@ -192,7 +193,7 @@ Page({
   },
   reveal() {
     const { item, answer } = this.data;
-    this.setData({ reveal: true, recheck: false, check: core.checkScene(item, item.phase === "recall", answer) || "" });
+    this.setData({ reveal: true, recheck: false, check: judge.checkScene(item, item.phase === "recall", answer) || "" });
   },
   retryAnswer() {
     this.setData({ reveal: false, check: "", recheck: false });

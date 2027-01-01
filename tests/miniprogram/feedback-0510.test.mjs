@@ -285,7 +285,7 @@ test("33: a script opens as it was left, with the sentence still covered", async
   const state = setup(t);
   const { core } = state;
   const now = new Date().toISOString();
-  const script = core.parseScriptDocument({ id: "00000000-0000-4000-8000-000000000001", revision: 1, createdAt: now, updatedAt: now, title: "T", text: "One is here. Two is here. Three is here.", study: { ...core.emptyStudy(), focusSentences: [1] } });
+  const script = require("../../miniprogram/pages/scripts/judge").parseScriptDocument({ id: "00000000-0000-4000-8000-000000000001", revision: 1, createdAt: now, updatedAt: now, title: "T", text: "One is here. Two is here. Three is here.", study: { ...require("../../miniprogram/pages/scripts/judge").emptyStudy(), focusSentences: [1] } });
   state.storage.set("lq.guestScripts.v1", [script]);
   // The place as 0.51 kept it.
   state.storage.set("lq.scriptPlace.guest", { [script.id]: 2 });

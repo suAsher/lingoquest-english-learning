@@ -49,6 +49,25 @@ const unseenTexts = {
     );
   },
 };
+/** No module here does anything by being loaded, so one that nothing is used from stays out. */
+const pure = {
+  name: "pure",
+  setup(plugin) {
+    plugin.onResolve({ filter: /^\.{1,2}\// }, async ({ path, ...rest }) =>
+      rest.pluginData === "resolved"
+        ? undefined
+        : {
+            ...(await plugin.resolve(path, {
+              importer: rest.importer,
+              resolveDir: rest.resolveDir,
+              kind: rest.kind,
+              pluginData: "resolved",
+            })),
+            sideEffects: false,
+          },
+    );
+  },
+};
 mkdirSync(resolve(root, "miniprogram/lib"), { recursive: true });
 const result = await build({
   stdin: {
@@ -59,9 +78,8 @@ const result = await build({
       'export { samplePlacement,scorePlacement,placementListening,placementSentences,sentenceTokens,loadDraftAnswers,draftAnswered,placementTotal,placementTextTotal,placementTextAnswered,placementLabel,readingOnly,switchToText,placementDraftKey } from "./src/vocab/placement-model.ts";',
       'export { recordPlacement } from "./src/vocab/state.ts";',
       'export { studyToday, doneToday, dueGroups, tomorrowNote } from "./src/study/today.ts";',
-      'export { challengeTasks, CHALLENGE_GOAL, CHALLENGE_HINT, CHALLENGE_HINT_NOTICE, applyChallenge, answerChallenge, nextChallenge, offerChallenge, challengeRecords, challengePair, tryText, alone, weekStart, challengeNote, challengeKept } from "./src/study/challenge.ts";',
-      'export { INVITE_CONDITIONS, checkInvite, dayZh } from "./src/study/invite-check.ts";',
-      'export { ROUTE_TITLE, routeSteps, routeParts, applyRoute, answerFinal, sentencesShort, routeReport, nextRouteStep, routeNote, routeKept, routeResults } from "./src/study/route.ts";',
+      'export { challengeTasks, CHALLENGE_GOAL, CHALLENGE_HINT, CHALLENGE_HINT_NOTICE, applyChallenge, nextChallenge, offerChallenge, challengeRecords, challengePair, tryText, alone, weekStart, challengeNote, challengeKept } from "./src/study/challenge.ts";',
+      'export { ROUTE_TITLE, routeSteps, routeParts, applyRoute, sentencesShort, routeReport, nextRouteStep, routeNote, routeKept, routeResults } from "./src/study/route.ts";',
       'export { SHORT_TITLE, patternIndex, savedShort, openShort, shortNote, wordChoice, sentenceChoice } from "./src/study/short.ts";',
       'export { startLevels, findLevel, startEpisode, nextText } from "./src/study/start.ts";',
       'export { weekGoal, STAR_NOTE, KEEPSAKE_AT } from "./src/study/levels.ts";',
@@ -73,15 +91,12 @@ const result = await build({
       'export { mapReport, mapNote } from "./src/study/map.ts";',
       'export { foxLine } from "./src/study/fox.ts";',
       'export { weekReport, WEEK_CHOICES } from "./src/study/week.ts";',
-      'export { growthReport, growthNext, GROWTH_RANGES } from "./src/study/growth.ts";',
+      'export { growthReport, growthNext, GROWTH_RANGES, tallyText } from "./src/study/growth.ts";',
       'export { itemLine } from "./src/study/learned.ts";',
-      'export { checkUse } from "./src/study/use.ts";',
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
       'export { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_NOTICE, FEEDBACK_NO_WORDS, feedbackKind, feedbackStatus } from "./src/study/feedback.ts";',
       'export { applyEvidence, evidenceSlot, newAids, freshAids, answersShown, justShown, firstTryAlone, firstTryText, isCorrected, isRemembered, comesBack, drillResult, drillText, standingOf, undecided, STANDINGS } from "./src/learning/evidence.ts";',
       'export { addPracticeDay, applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
-      'export { scriptReport } from "./src/scripts/report.ts";',
-      'export { parseScriptDocument, splitScript, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, carryStudy, emptyStudy } from "./src/scripts/model.ts";',
       'export { applyReaderEvent, readerToday, wrongQuestions, begun, readingMark } from "./src/reader/state.ts";',
       'export { helpedQuestions } from "./src/reader/help.ts";',
       'export { optionOrder } from "./src/reader/order.ts";',
@@ -92,14 +107,10 @@ const result = await build({
        const lines = new Set(passages.flatMap((p) => [...p.sentences.map((s) => s.en), ...p.glossary.map((g) => g.term)]).map((t) => t.normalize("NFKC").replace(/\\s+/g, " ").trim()));
        const ids = "${narration.map(([, id]) => id).join("")}";
        export const readerAudio = { entries: [...lines].map((text, i) => ({ text, url: "/media/reader/" + ids.slice(i * 24, i * 24 + 24) + ".m4a" })) };`,
-      'export { keywordCoverage,compareToReference,checkFrame,checkPattern,settingText,needsFix,contradiction,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
+      'export { questionLine } from "./src/listen/lines.ts";',
       'export { lineMeanings, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
-      'export { stanceOf } from "./src/study/stance.ts";',
-      'export { grammarSlip, slipText } from "./src/study/grammar.ts";',
       'export { answerKey, sentencesIn } from "./src/study/answer-key.ts";',
-      'export { checkDictation, dictationCause, checkWhole, orderFeedback } from "./src/listen/spelling.ts";',
-      'export { discussionFor, checkArgument } from "./src/listen/discuss.ts";',
-      'export { checkScene } from "./src/study/directions.ts";',
+      'export { discussionFor } from "./src/listen/discuss.ts";',
       'export { applyListenEvent, removeWordReviews, listenReviews, episodeReviews, canFinishEpisode, courseOf, nextEpisodeId, nextInStory, doneCount, recordCheck, checkSpoils } from "./src/listen/state.ts";',
       'export { listenCatalog, episodeId, lineAudioUrl, audioUrl, checkId, parseEpisodeId } from "./src/listen/catalog.ts";',
       'export { legalDocuments, LEGAL_VERSION, PUBLIC_FEEDBACK_URL } from "./src/legal/content.ts";',
@@ -118,7 +129,7 @@ const result = await build({
   minify: true,
   legalComments: "none",
   alias: { react: stub, "react/jsx-runtime": stub },
-  plugins: [unseenTexts],
+  plugins: [pure, unseenTexts],
   define: { "process.env.NODE_ENV": '"production"' },
   banner: {
     js: "/* Generated by scripts/build-miniprogram.mjs — do not edit. */",
@@ -136,29 +147,67 @@ process.stdout.write(
 const spoken = JSON.parse(
   readFileSync(resolve(root, "src/conversation/audio-manifest.json"), "utf8"),
 ).entries;
-await build({
-  stdin: {
-    contents: `export { talkScenes, talkVariants, talkStart, talkTurn, talkCheck } from "./src/study/talk.ts";
+const own = (file, contents) =>
+  build({
+    stdin: {
+      contents,
+      resolveDir: root,
+      loader: "ts",
+      sourcefile: `miniprogram-${file.replace(/\W+/g, "-")}.ts`,
+    },
+    outfile: resolve(root, "miniprogram/pages", file),
+    bundle: true,
+    format: "cjs",
+    platform: "neutral",
+    target: "es2018",
+    charset: "utf8",
+    minify: true,
+    legalComments: "none",
+    alias: { react: stub, "react/jsx-runtime": stub },
+    plugins: [pure, unseenTexts],
+    define: { "process.env.NODE_ENV": '"production"' },
+    banner: {
+      js: "/* Generated by scripts/build-miniprogram.mjs — do not edit. */",
+    },
+  });
+await own(
+  "drills/talk-content.js",
+  `export { talkScenes, talkVariants, talkStart, talkTurn, talkCheck } from "./src/study/talk.ts";
       export { talkTwist, twistOf, wordingsOf, ruleOf } from "./src/study/talk-twist.ts";
       export { talkTyped } from "./src/study/talk-typed.ts";
       const files = ${JSON.stringify(Object.fromEntries(spoken.map(({ text, id }) => [text, id])))};
       export const talkAudio = (text) => files[text] ? "/media/conversation/" + files[text] + ".m4a" : "";`,
-    resolveDir: root,
-    loader: "ts",
-    sourcefile: "miniprogram-talk.ts",
-  },
-  outfile: resolve(root, "miniprogram/pages/drills/talk-content.js"),
-  bundle: true,
-  format: "cjs",
-  platform: "neutral",
-  target: "es2018",
-  charset: "utf8",
-  minify: true,
-  legalComments: "none",
-  banner: {
-    js: "/* Generated by scripts/build-miniprogram.mjs — do not edit. */",
-  },
-});
+);
+// What judges an answer is only needed where one is given. Each of these pages has its own, so
+// that the rules can grow without filling the main package.
+await own(
+  "drills/judge.js",
+  `export { keywordCoverage, compareToReference, checkPattern, settingText, needsFix, certain, contradiction, checkRetelling, isPersonalQuestion } from "./src/listen/answers.ts";
+      export { stanceOf } from "./src/study/stance.ts";
+      export { grammarSlip, slipText } from "./src/study/grammar.ts";
+      export { checkDictation, dictationCause, checkWhole, orderFeedback } from "./src/listen/spelling.ts";
+      export { checkArgument } from "./src/listen/discuss.ts";`,
+);
+await own(
+  "scripts/judge.js",
+  `export { scriptReport } from "./src/scripts/report.ts";
+      export { parseScriptDocument, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, carryStudy, emptyStudy } from "./src/scripts/model.ts";`,
+);
+await own(
+  "route/judge.js",
+  `export { answerFinal } from "./src/study/route.ts";
+      export { grammarSlip, slipText } from "./src/study/grammar.ts";`,
+);
+await own(
+  "challenge/judge.js",
+  `export { answerChallenge } from "./src/study/challenge.ts";
+      export { INVITE_CONDITIONS } from "./src/study/invite-check.ts";`,
+);
+await own("saved/judge.js", `export { checkUse } from "./src/study/use.ts";`);
+await own(
+  "starter/judge.js",
+  `export { checkScene } from "./src/study/directions.ts";`,
+);
 
 await import("./build-mini-lessons.mjs");
 

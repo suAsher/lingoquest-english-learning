@@ -4,10 +4,10 @@
  * short forms as people do, so "$4.5" is "$4.50" and "-12" is not "12".
  */
 import { NOUN_HAS, NOUN_IS } from "../listen/contractions";
-import { HAD, HAS } from "../study/answer-key";
+import { datesIn, HAD, HAS } from "../study/answer-key";
 
 interface Token {
-  kind: "word" | "number" | "time";
+  kind: "word" | "number" | "time" | "date";
   /** As it was written. */
   show: string;
   key: string;
@@ -16,6 +16,8 @@ interface Token {
   value?: number;
   currency?: string;
   half?: "am" | "pm";
+  /** Of a date. */
+  year?: string;
   /** Written as an abbreviation. */
   short?: true;
 }
@@ -33,7 +35,7 @@ const SHORT: Record<string, string> = {
   "'ll": "will",
 };
 const PART =
-  /(\d{1,2})(?::(\d{2}))?\s?([ap])\.?\s?m\b\.?|(\d{1,2}):(\d{2})(?!\d)|((?:\b(?:minus|negative)\s+)|(?<![\w.,])-(?=\s?[$£€¥]?\d))?(?:([$£€¥])\s?)?(\d[\d,]*(?:\.\d+)?|\.\d+)(?![a-z\d])(?:\s?(%|percent\b))?(?:\s(dollar|pound|euro|yuan)s?\b)?|((?:[A-Za-z]\.){2,})|([A-Za-z0-9]+(?:'[A-Za-z]+)*)/gi;
+  /(\d{1,2})(?::(\d{2}))?\s?([ap])\.?\s?m\b\.?|(\d{1,2}):(\d{2})(?!\d)|((?:\b(?:minus|negative)\s+)|(?<![\w.,])-(?=\s?[$£€¥]?\d))?(?:([$£€¥])\s?)?(\d(?:[\d,]*\d)?(?:\.\d+)?|\.\d+)(?![a-z\d])(?:\s?(%|percent\b))?(?:\s(dollar|pound|euro|yuan)s?\b)?|((?:[A-Za-z]\.){2,})|([A-Za-z0-9]+(?:'[A-Za-z]+)*)/gi;
 
 const word = (show: string, key = show.toLowerCase()): Token => ({
   kind: "word",
@@ -103,12 +105,35 @@ function readings(who: string, end: string, after: string): string[] {
         ((who === "he" || who === "she") && WITH_BARE_THING.test(after));
   return sure ? [second] : [first, second];
 }
+/** A date is one thing, whichever way round it is written. */
 function tokensOf(text: string): Token[] {
   const source = text
     .normalize("NFKC")
     .replace(/[’‘]/g, "'")
     .replace(/\b12(?::00)?\s+(noon|midday|midnight)\b/gi, "$1")
     .replace(/[−–—](?=\s?[$£€¥]?\d)/g, "-");
+  const dates = datesIn(source);
+  let from = 0;
+  return [...dates, null].flatMap((date) => {
+    const before = plainTokens(source.slice(from, date?.from));
+    if (!date) return before;
+    from = date.from + date.show.length;
+    return [
+      ...before,
+      {
+        kind: "date",
+        // The full stop is the sentence's own, except after "Jan.".
+        show: date.show.replace(
+          /(?<=ary|ber|march|april|may|june|july|august)\.$/i,
+          "",
+        ),
+        key: date.day,
+        year: date.year,
+      } satisfies Token,
+    ];
+  });
+}
+function plainTokens(source: string): Token[] {
   return [...source.matchAll(PART)].flatMap((match): Token[] => {
     const [
       whole,
@@ -206,7 +231,7 @@ const same = (a: Token, b: Token) =>
   sameTime(a, b) ||
   spelled(b, a) ||
   (a.kind === b.kind &&
-    (a.key === b.key ||
+    (a.key + (a.year ?? "") === b.key + (b.year ?? "") ||
       Boolean(a.also?.includes(b.key)) ||
       Boolean(b.also?.includes(a.key))));
 
@@ -276,7 +301,11 @@ function figureLine(wanted: Token[], written: Token[]): string {
     if (a.value !== undefined && b.value !== undefined && a.value === -b.value)
       return `${a.value < 0 ? "少了负号" : "多了负号"}：${both}`;
   }
-  return `${a.kind === "time" ? "时间" : a.currency ? "金额" : "数字"}不同：${both}`;
+  if (a.kind === "date" && b.kind === "date" && a.key === b.key)
+    return b.year && a.year
+      ? `年份不同：${both}`
+      : `${b.year ? "多写了年份" : "漏了年份"}：${both}`;
+  return `${a.kind === "date" || b.kind === "date" ? "日期" : a.kind === "time" ? "时间" : a.currency ? "金额" : "数字"}不同：${both}`;
 }
 
 export function scriptReport(expected: string, actual: string): ScriptReport {

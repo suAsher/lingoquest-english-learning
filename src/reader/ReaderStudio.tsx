@@ -247,7 +247,25 @@ function PassageView({
   onBack: () => void;
 }) {
   const entry = progress.reader?.passages[passage.id];
-  const [step, setStepState] = useState<ReaderStep>(entry?.step ?? "preview");
+  /** Questions being done again when this text was left: they go on, before any old answer shows. */
+  const [left] = useState(() => {
+    const draft = entry?.choices ? loadReaderDraft(accountId, passage) : null;
+    if (!draft || !entry?.choices) return null;
+    const open = draft.retry
+      ? wrongQuestions(passage.id, entry)
+      : passage.questions.map((_, i) => i);
+    return open.some((i) => draft.choices[i] !== null)
+      ? {
+          retry: draft.retry ? open : null,
+          choices: entry.choices.map((choice, i) =>
+            open.includes(i) ? draft.choices[i] : choice,
+          ),
+        }
+      : null;
+  });
+  const [step, setStepState] = useState<ReaderStep>(
+    left ? "questions" : (entry?.step ?? "preview"),
+  );
   const [showChunks, setShowChunks] = useState(true);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const [pick, setPick] = useState<WordPick | null>(null);
@@ -256,15 +274,16 @@ function PassageView({
   const [segment, setSegment] = useState(0);
   const [results, setResults] = useState<Record<number, SegmentResult>>({});
   const [answers, setAnswers] = useState<(number | null)[]>(() => {
+    if (left) return left.choices;
     if (entry?.choices) return entry.choices;
     const draft = loadReaderDraft(accountId, passage);
     return draft && !draft.retry
       ? draft.choices
       : passage.questions.map(() => null);
   });
-  const [submitted, setSubmitted] = useState(Boolean(entry?.choices));
+  const [submitted, setSubmitted] = useState(Boolean(entry?.choices) && !left);
   /** Question numbers shown while correcting earlier mistakes. */
-  const [retry, setRetry] = useState<number[] | null>(null);
+  const [retry, setRetry] = useState<number[] | null>(left?.retry ?? null);
   const wrong = wrongQuestions(passage.id, entry);
   const finished = Boolean(entry?.checks.length || entry?.quietDays?.length);
   const redoWrong = () => {
@@ -283,7 +302,7 @@ function PassageView({
     window.scrollTo?.({ top: 0, behavior: "instant" });
   };
   useEffect(() => {
-    if (startWrong && wrong.length) redoWrong();
+    if (startWrong && wrong.length && !left?.retry) redoWrong();
     // Only when the passage is opened this way.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -311,7 +330,9 @@ function PassageView({
           ?.tries ?? 0) - Number(checked),
       ),
     );
-  const [orders, setOrders] = useState(() => orderNow(Boolean(entry?.choices)));
+  const [orders, setOrders] = useState(() =>
+    orderNow(Boolean(entry?.choices) && !left),
+  );
   // Opened again, the results say how it went. The answers wait until they are asked for.
   const [explained, setExplained] = useState(entry?.step !== "summary");
   // The right answers are on the screen. Doing the questions again now proves nothing.
@@ -682,8 +703,12 @@ function PassageView({
         <section aria-label="理解题" className="reader-questions">
           {retry && !submitted && (
             <p className="script-note">
+              {left ? "上次没做完，选过的还在。" : ""}
               只列出上次答错的题。拿不准时可以先回到“精读”。
             </p>
+          )}
+          {left && !retry && !submitted && (
+            <p className="script-note">上次重做到一半，选过的还在。</p>
           )}
           {passage.questions.map((question, qi) => (
             <fieldset key={qi} hidden={retry !== null && !retry.includes(qi)}>
@@ -740,43 +765,61 @@ function PassageView({
           ))}
           <div className="lq-actions">
             {!submitted ? (
-              <button
-                type="button"
-                className="primary-button"
-                disabled={answers.some((a) => a === null)}
-                onClick={() => {
-                  setSubmitted(true);
-                  seen.current = [];
-                  saveReaderDraft(accountId, passage.id, null);
-                  // Right answers left alone during a correction are not another try.
-                  note(
-                    passage.questions.flatMap((question, i): EvidenceEvent[] =>
-                      retry && !retry.includes(i)
-                        ? []
-                        : [
-                            {
-                              type: "answer",
-                              id: passage.id,
-                              slot: evidenceSlot("reader", i),
-                              ok: answers[i] === question.answer,
-                              again: Boolean(entry?.questions),
-                            },
-                          ],
-                    ),
-                  );
-                  void dispatch({
-                    type: "questions",
-                    id: passage.id,
-                    answered: passage.questions.length,
-                    choices: answers as number[],
-                    correct: passage.questions.filter(
-                      (question, index) => answers[index] === question.answer,
-                    ).length,
-                  });
-                }}
-              >
-                核对答案
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="primary-button"
+                  disabled={answers.some((a) => a === null)}
+                  onClick={() => {
+                    setSubmitted(true);
+                    seen.current = [];
+                    saveReaderDraft(accountId, passage.id, null);
+                    // Right answers left alone during a correction are not another try.
+                    note(
+                      passage.questions.flatMap(
+                        (question, i): EvidenceEvent[] =>
+                          retry && !retry.includes(i)
+                            ? []
+                            : [
+                                {
+                                  type: "answer",
+                                  id: passage.id,
+                                  slot: evidenceSlot("reader", i),
+                                  ok: answers[i] === question.answer,
+                                  again: Boolean(entry?.questions),
+                                },
+                              ],
+                      ),
+                    );
+                    void dispatch({
+                      type: "questions",
+                      id: passage.id,
+                      answered: passage.questions.length,
+                      choices: answers as number[],
+                      correct: passage.questions.filter(
+                        (question, index) => answers[index] === question.answer,
+                      ).length,
+                    });
+                  }}
+                >
+                  核对答案
+                </button>
+                {left && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveReaderDraft(accountId, passage.id, null);
+                      setOrders(orderNow(true));
+                      setAnswers(entry?.choices ?? []);
+                      setSubmitted(true);
+                      setRetry(null);
+                      setStep("summary");
+                    }}
+                  >
+                    看上次的结果
+                  </button>
+                )}
+              </>
             ) : (
               <>
                 {retry && finished ? (

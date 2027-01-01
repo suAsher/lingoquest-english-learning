@@ -1,5 +1,6 @@
 // One saved word or phrase: the sentence it was met in, a review at once, and a sentence with it.
 const core = require("../../lib/core");
+const judge = require("./judge");
 const audio = require("../../lib/audio");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
@@ -171,7 +172,7 @@ Page({
   check() {
     const text = this.data.text.trim();
     if (!/[A-Za-z]/.test(text)) return;
-    const result = core.checkUse(this.term, text, this.where ? this.where.en : "");
+    const result = judge.checkUse(this.term, text, this.where ? this.where.en : "");
     haptic.tap();
     this.entry = result.ok ? { title: `用 ${this.term} 造句`, prompt: `用 ${this.term}（${this.data.zh}）写一句自己的话`, answer: text, sample: this.where ? this.where.en : this.term } : null;
     this.setData({ result, keep: result.ok ? kept.offer(this.entry) : "" });

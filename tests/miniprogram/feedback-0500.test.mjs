@@ -264,7 +264,7 @@ test("15: a wrong break in a script can be joined and split again, on this phone
   const state = setup(t);
   const { core } = state;
   const now = new Date().toISOString();
-  const script = core.parseScriptDocument({ id: "00000000-0000-4000-8000-000000000001", revision: 1, createdAt: now, updatedAt: now, title: "T", text: "I met J. Lee at N.A.S.A. Lin came too. It cost $4.50 there.", study: core.emptyStudy() });
+  const script = require("../../miniprogram/pages/scripts/judge").parseScriptDocument({ id: "00000000-0000-4000-8000-000000000001", revision: 1, createdAt: now, updatedAt: now, title: "T", text: "I met J. Lee at N.A.S.A. Lin came too. It cost $4.50 there.", study: require("../../miniprogram/pages/scripts/judge").emptyStudy() });
   state.storage.set("lq.guestScripts.v1", [script]);
   const page = state.page("scripts/index");
   await page.onLoad();

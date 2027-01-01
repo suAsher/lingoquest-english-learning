@@ -62,7 +62,9 @@ describe("the growth report", () => {
       today,
       "week",
     );
-    expect(report.groups.read.text).toBe("第一次独立答对 0/2 题");
+    expect(report.groups.read.text).toBe(
+      "第一次独立答对 0/2 题，隔天独立答对 2 题",
+    );
     expect(report.corrected).toBe(2);
     expect(report.days).toBe(2);
     expect(report.headline).toBe("这 7 天学了 2 天，订正了 2 道题。");
@@ -89,10 +91,10 @@ describe("the growth report", () => {
       "week",
     );
     expect(report.groups.listen.text).toBe(
-      "第一次独立答对 1/1 题，另有 1 题提前选或先看了原文，答对 1 题",
+      "第一次独立答对 1/1 题，没听到就选对 1 题",
     );
     expect(report.groups.write.text).toBe(
-      "第一次独立答对 1/1 题，自己判断 1 题",
+      "第一次独立答对 1/1 题，看过答案后答对 1 题，自己判断会了 1 题",
     );
     expect(report.corrected).toBe(0);
     const results = Object.fromEntries(
@@ -138,11 +140,13 @@ describe("the growth report", () => {
     const week = growthReport(progress, today, "week");
     expect([week.days, week.corrected, week.items.length]).toEqual([1, 1, 1]);
     // The first try was long ago, so it is not a first result of this week.
-    expect(week.groups.listen.text).toBe("再练了 1 题");
+    expect(week.groups.listen.text).toBe("隔天独立答对 1 题");
     const month = growthReport(progress, today, "month");
-    expect(month.groups.listen.text).toBe("第一次独立答对 1/1 题");
+    expect(month.groups.listen.text).toBe(
+      "第一次独立答对 1/1 题，隔天独立答对 1 题",
+    );
     expect(growthReport(progress, today, "all").groups.listen.text).toBe(
-      "第一次独立答对 1/2 题",
+      "第一次独立答对 1/2 题，隔天独立答对 1 题",
     );
     const quiet = growthReport(progress, "2027-02-20", "week");
     expect(quiet.empty).toBe(false);

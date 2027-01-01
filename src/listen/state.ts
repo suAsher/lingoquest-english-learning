@@ -526,12 +526,15 @@ export function applyListenEvent(
     const reviewDays = addActivityDay(previous.reviewDays, reviewDay);
     next = { ...next, reviewDays };
   }
+  const episodes = { ...base.episodes };
+  // The order tells which one was finished last, where the day alone cannot.
+  if (next.done && !previous.done) delete episodes[event.id];
   return {
     ...base,
     ...(event.type === "open" && event.course
       ? { course: storyOf(event.id) }
       : {}),
-    episodes: { ...base.episodes, [event.id]: { ...next, lastAt: now } },
+    episodes: { ...episodes, [event.id]: { ...next, lastAt: now } },
   };
 }
 
@@ -590,6 +593,34 @@ export function courseOf(state: ListenState | undefined): string | null {
   return first?.[0] ?? null;
 }
 
+/** The episode finished last. Of one day, the one recorded last. */
+function latestDone(
+  state: ListenState | undefined,
+  story: string,
+): string | null {
+  let latest: [string, string] | null = null;
+  for (const [id, { done }] of Object.entries(state?.episodes ?? {}))
+    if (done && storyOf(id) === story && (!latest || done >= latest[1]))
+      latest = [id, done];
+  return latest?.[0] ?? null;
+}
+/**
+ * Where a series goes on: the episode after the one finished last, wherever that was, then any
+ * left out before. Every page that says "go on" takes it from here.
+ */
+export function followingIn(
+  state: ListenState | undefined,
+  story: string,
+): string | null {
+  const ids =
+    listenCatalog
+      .find(({ id }) => id === story)
+      ?.episodes.map(({ n }) => episodeId(story, n)) ?? [];
+  const open = ids.filter((id) => isOpen(state?.episodes[id]));
+  const last = ids.indexOf(latestDone(state, story) ?? "");
+  return open.find((id) => ids.indexOf(id) > last) ?? open[0] ?? null;
+}
+
 /**
  * Where the followed series goes on: an episode begun in it, the one after the last finished,
  * then any left out before. After its end the series next in the list follows.
@@ -624,8 +655,7 @@ export function nextEpisodeId(
         (episodes[b]?.lastAt ?? "").localeCompare(episodes[a]?.lastAt ?? ""),
       );
     if (half) return half;
-    const last = ids.reduce((at, id, i) => (episodes[id]?.done ? i : at), -1);
-    const next = open.find((id) => ids.indexOf(id) > last) ?? open[0];
+    const next = followingIn(state, story.id);
     if (next) return next;
   }
   return Object.entries(episodes).find(([, entry]) => !entry.done)?.[0] ?? null;

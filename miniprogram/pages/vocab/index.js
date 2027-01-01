@@ -171,7 +171,8 @@ Page({
       if (keep && (this.data.current || (this.data.done && !this.data.remainingDue)) &&
         !placement && !book && this.day === today &&
         ((this.data.current && this.data.index > 0) || this.planDaily === this.data.daily) && stamp(this.vocab) === stamp(vocab)) {
-        this.setData({ loading: false });
+        // Words may have been put right elsewhere in the meantime.
+        this.setData({ loading: false, ...(this.data.done && this.data.summary ? { summary: this.summary() } : {}) });
         return;
       }
       const sameDay = this.day === today;
@@ -217,8 +218,10 @@ Page({
     const { cards } = this.vocab;
     const due = new Set(core.dueRanks(this.vocab, this.day));
     const left = saved.queue.slice(saved.index);
+    // Put right in the word rush since: there is nothing left to try again.
+    const fixed = new Set(missedToday(this.store.id, this.day).filter(({ ok }) => ok).map(({ rank }) => rank));
     const coming = new Set(left.filter(({ kind, rank }) => kind === "intro" && !cards[rank]).map(({ rank }) => rank));
-    const rest = left.filter((item) => item.kind === "intro" ? coming.has(item.rank) : item.retry ? cards[item.rank] : due.has(item.rank) || coming.has(item.rank));
+    const rest = left.filter((item) => item.kind === "intro" ? coming.has(item.rank) : item.retry ? cards[item.rank] && !fixed.has(item.rank) : due.has(item.rank) || coming.has(item.rank));
     const waiting = new Set(rest.map(({ rank }) => rank));
     return { ...saved, queue: [...saved.queue.slice(0, saved.index), ...rest], remainingDue: [...due].filter((rank) => !waiting.has(rank)).length };
   },

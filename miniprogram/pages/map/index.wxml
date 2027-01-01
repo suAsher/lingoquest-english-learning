@@ -31,7 +31,8 @@
       <view>{{place.heard ? '听过 ' + place.heard + ' 集' + (place.alone ? '，第一次就独立听懂 ' + place.alone + ' 集' : '') : '一共 ' + place.total + ' 集，从哪一集开始都行'}}</view>
       <view class="muted">{{place.stars ? '★ ' + place.stars + '/' + most + (place.keepsake ? '，' : '') : ''}}{{!place.keepsake ? '' : place.keepsake.earned ? '狐狸从这里带回了' + place.keepsake.name : '听满 3 集，狐狸会带回一件纪念品'}}</view>
       <view class="rip" aria-hidden="true"><view wx:for="{{place.total}}" wx:key="*this" class="pin {{index < place.heard ? 'on' : ''}}"></view></view>
-      <button wx:if="{{place.next}}" class="btn" data-id="{{place.next}}" bindtap="episode">{{place.heard ? '接着往下走' : '从第一关开始'}}</button>
+      <button wx:if="{{place.next}}" class="btn" data-id="{{place.next}}" bindtap="episode">{{place.heard ? '接着听第 ' + place.nextN + ' 集' : '从第一关开始'}}</button>
+      <button wx:if="{{place.gap}}" class="btn ghost" data-id="{{place.gap}}" bindtap="episode">从头补齐，先听第 {{place.gapN}} 集</button>
     </view>
     <view class="footer">{{note}}</view>
     <view class="card rows levels">

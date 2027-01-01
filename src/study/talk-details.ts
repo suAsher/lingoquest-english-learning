@@ -10,8 +10,8 @@ import {
 } from "../conversation/content";
 import type { ScenarioId, Slots } from "../conversation/content-types";
 import { sentencesIn } from "./answer-key";
-import { clocksIn, faceText, plainTimes, type Clock } from "./clock";
-import { checkDiet } from "./diet";
+import { clocksIn, clockZh, plainTimes, type Clock } from "./clock";
+import { checkDiet, foodInPlace } from "./diet";
 import { claimOf, stanceOf, unclear } from "./stance";
 import { plainWords } from "./talk-order";
 
@@ -135,10 +135,6 @@ const inFigures = (text: string) =>
       ? `room ${digits.join("")}`
       : whole;
   });
-const PARTS = { am: "上午", pm: "晚上" } as const;
-/** "上午 6:30". Without a half the time alone. */
-const timeText = (time: Clock, half: Clock["half"] = time.half) =>
-  `${half ? `${PARTS[half]} ` : ""}${faceText(time)}`;
 const NAMED: [string, string][] = [
   ["breakfast", "早餐时间"],
   ["check ?out", "退房时间"],
@@ -170,7 +166,7 @@ function otherHalf(slot: string, text: string): string | null {
   const said = clocksIn(plainTimes(text)).find(
     ({ face, half }) => face === wanted.face && half && half !== wanted.half,
   );
-  return said ? PARTS[said.half!] : null;
+  return said ? clockZh(said) : null;
 }
 
 export interface Details {
@@ -219,7 +215,7 @@ export function checkDetails(
     // "No cheese on the tomato soup" is no word against the soup.
     const stance = stanceOf(
       name === "meal"
-        ? answer.replace(
+        ? foodInPlace(answer).replace(
             /\b((?:no|without) \w+|(?:don['’]t|do not) (?:add|put)(?: any)? \w+) (?=(?:on|in|to|with) (?:the|my)\b)/gi,
             "$1, ",
           )
@@ -309,11 +305,11 @@ export function checkDetails(
     if (!wrong) right.push(what!);
     else if (wrong.time.face === wanted.face)
       off.push(
-        `${what}的上午和晚上说反了：是 ${timeText(wanted, half)}，你写的是 ${timeText(wrong.time)}。`,
+        `${what}的上午和下午说反了：是${clockZh(wanted, half)}，你写的是${clockZh(wrong.time)}。`,
       );
     else
       off.push(
-        `${what}不对：是 ${timeText(wanted, half)}，你写的是 ${timeText(wrong.time)}。`,
+        `${what}不对：是${clockZh(wanted, half)}，你写的是${clockZh(wrong.time)}。`,
       );
   }
   const slot = slots.time ?? slots.deadline;

@@ -315,6 +315,78 @@ export function firstTries(
   };
 }
 
+/** How an answer with help came about, one name each. Choosing before listening is no hint. */
+const AIDED: Record<string, string> = {
+  early: "没听到就选对",
+  text: "看过原文后答对",
+  translation: "看过翻译后答对",
+  hint: "看着提示答对",
+};
+const ORDER: [Standing, string][] = [
+  ["own", "第一次独立答对"],
+  ["aided", ""],
+  ["kept", STANDINGS.kept],
+  ["redone", STANDINGS.redone],
+  ["near", STANDINGS.near],
+  ["hinted", STANDINGS.hinted],
+  ["copied", STANDINGS.copied],
+  ["self", "自己判断会了"],
+  ["judged", "自己判断会了"],
+  ["open", STANDINGS.open],
+];
+export interface Tally {
+  /** The questions counted. The rows add up to them. */
+  items: GrowthItem[];
+  own: number;
+  rows: { name: string; count: number }[];
+}
+/**
+ * Where the questions of a group stand, in the very words and numbers of each exercise's own
+ * summary. What was managed at the first try belongs to the days it was managed in.
+ */
+export function tallyOf(
+  items: GrowthItem[],
+  name: GrowthGroup,
+  within: (day: string) => boolean,
+): Tally {
+  const counted = items.filter(
+    ({ group, first, standing, correctedIn }) =>
+      group === name &&
+      (correctedIn ||
+        (!first.again &&
+          (!["own", "aided", "self"].includes(standing) ||
+            within(dayOf(first))))),
+  );
+  const rows: Tally["rows"] = [];
+  const add = (label: string, count: number) => {
+    const row = rows.find((item) => item.name === label);
+    if (row) row.count += count;
+    else if (count) rows.push({ name: label, count });
+  };
+  for (const [standing, label] of ORDER) {
+    const here = counted.filter((item) => item.standing === standing);
+    if (standing !== "aided") add(label, here.length);
+    else
+      for (const [aid, text] of Object.entries(AIDED))
+        add(
+          text,
+          here.filter(
+            ({ first }) =>
+              Object.keys(AIDED).find((one) =>
+                first.aids?.includes(one as Aid),
+              ) === aid,
+          ).length,
+        );
+  }
+  return {
+    items: counted,
+    own: counted.filter(({ standing }) => standing === "own").length,
+    rows,
+  };
+}
+export const tallyText = (rows: Tally["rows"]) =>
+  rows.map(({ name, count }) => `${name} ${count} 题`).join("，");
+
 export interface GrowthReport {
   range: GrowthRange;
   /** First day counted, or null for everything. */
@@ -323,7 +395,7 @@ export interface GrowthReport {
   headline: string;
   items: GrowthItem[];
   corrected: number;
-  groups: Record<GrowthGroup, { total: number; right: number; text: string }>;
+  groups: Record<GrowthGroup, Tally & { total: number; text: string }>;
   words: { answered: number; correct: number; fresh: number };
   stages: { id: WordStage; label: string; hint: string; count: number }[];
   /** Results from before single questions were recorded. Shown only with everything. */
@@ -353,33 +425,24 @@ export function growthReport(
     );
   const corrected = items.filter((item) => item.correctedIn).length;
 
-  const helpedBy = {
-    listen: "提前选或先看了原文",
-    read: "先看了那句的翻译",
-    write: "看着提示写的",
-  };
   const group = (name: GrowthGroup) => {
+    const tally = tallyOf(items, name, within);
     const firsts = firstTries(items, name, within);
-    const own = items.filter(
-      ({ group, first }) =>
-        group === name && first.ok === null && !first.changed,
-    ).length;
-    const changed = items.filter(
-      ({ group, first }) => group === name && first.changed,
-    ).length;
-    const parts = [
-      firsts.total && `第一次独立答对 ${firsts.right}/${firsts.total} 题`,
-      firsts.aided &&
-        `${firsts.total ? "另有 " : "暂无独立作答，"}${firsts.aided} 题${helpedBy[name]}，答对 ${firsts.aidedRight} 题`,
-      own && `自己判断 ${own} 题`,
-      changed && `写完又改过 ${changed} 题`,
-    ].filter(Boolean);
     const total = items.filter((item) => item.group === name).length;
     return {
+      ...tally,
       total,
-      right: firsts.right,
       text:
-        parts.join("，") || (total ? `再练了 ${total} 题` : "还没有逐题记录"),
+        [
+          firsts.total
+            ? `第一次独立答对 ${firsts.right}/${firsts.total} 题`
+            : tally.items.length > 0 &&
+              tally.items.every(({ first }) => first.aids?.length) &&
+              "暂无独立作答",
+          tallyText(tally.rows.filter((row) => row.name !== ORDER[0][1])),
+        ]
+          .filter(Boolean)
+          .join("，") || (total ? `再练了 ${total} 题` : "还没有逐题记录"),
     };
   };
 

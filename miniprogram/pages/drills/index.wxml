@@ -4,9 +4,9 @@
   <include src="../../lib/pending.wxml"/>
   <button wx:if="{{error && !card && !done}}" class="btn secondary" bindtap="back">返回</button>
   <block wx:if="{{half}}">
-    <view class="ticket"><view class="eyebrow">{{title}}</view><view class="h1">上次做到第 {{half.at}} 题</view><view>一共 {{half.total}} 题，前面做过的都记着。{{half.text ? '写了一半的句子也还在。' : ''}}</view></view>
-    <button class="btn" bindtap="resume">接着做第 {{half.at}} 题</button>
-    <button class="btn secondary" bindtap="restart">从头开始</button>
+    <view class="ticket"><view class="eyebrow">{{title}}</view><view class="h1">{{half.again ? '上次重练到第 ' + half.at + ' 题' : '上次做到第 ' + half.at + ' 题'}}</view><view>{{half.again ? '要重练的' : ''}}一共 {{half.total}} 题，前面做过的都记着。{{half.text ? '写了一半的句子也还在。' : ''}}</view></view>
+    <button class="btn" bindtap="resume">{{half.again ? '接着重练' : '接着做'}}第 {{half.at}} 题</button>
+    <button class="btn secondary" bindtap="restart">{{half.again ? '从头做完整一组' : '从头开始'}}</button>
   </block>
   <block wx:if="{{card}}">
     <view class="row top"><view class="eyebrow">{{review ? '复习' : '第 ' + (pos + 1) + ' 题，共 ' + total + ' 题'}}</view><view wx:if="{{!review}}" class="pins" aria-hidden="true"><view wx:for="{{total}}" wx:for-index="i" wx:key="*this" class="pin {{i < pos ? 'on' : i === pos ? 'cur' : ''}}"></view></view></view>

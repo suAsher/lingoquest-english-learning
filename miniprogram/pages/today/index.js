@@ -98,11 +98,14 @@ function weekPasses({ dots, goal }) {
   return [...days, ...Array(Math.max(0, goal - days.length)).fill("")];
 }
 
+/** After a long day the page names the latest two. The rest opens on the page of results. */
+const brief = (names, unit) => (names.length > 2 ? `${names.length} ${unit}，最近是${names.slice(-2).join("、")}` : names.join("、"));
+
 /** What is left today, the finished ones last. The task on the top ticket is not repeated. */
 function underTickets(data, focus, did, over) {
   const { listen, reading, vocab } = data;
-  const heard = did.episodes.map(({ story, n, title }) => `${story} · 第 ${n} 集 · ${title}`).join("、");
-  const read = did.texts.map(({ title }) => `《${title}》`).join("、");
+  const heard = did.episodes.length > 2 ? brief(did.episodes.map(({ title }) => `《${title}》`), "集") : did.episodes.map(({ story, n, title }) => `${story} · 第 ${n} 集 · ${title}`).join("、");
+  const read = brief(did.texts.map(({ title }) => `《${title}》`), "篇");
   const upNext = listen ? `${listen.story} · ${listen.title}` : "所有剧集都听完了";
   const text = reading.id ? `《${reading.title}》` : "全部已读，可选篇重读";
   // A finished task says what was done. What comes next is a line of its own.
@@ -126,11 +129,14 @@ function underTickets(data, focus, did, over) {
 
 /** The three parts are done: what the day brought, in the learner's own numbers. */
 function dayResult({ words, episodes, texts, corrected }) {
+  const list = (names, verb, unit) => names.length && {
+    text: `${verb} ${names.length} ${unit}${names.length > 2 ? "，最近是" : "："}${names.slice(-2).join("、")}`,
+    all: names.length > 2 ? names.join("、") : "",
+  };
   return [
-    words.fresh && `新学 ${words.fresh} 个单词`,
-    words.answered && `单词作答 ${words.answered} 次，答对 ${words.correct} 次`,
-    episodes.length && `听完 ${episodes.length} 集：${episodes.map(({ title }) => title).join("、")}`,
-    texts.length && `读完 ${texts.length} 篇：${texts.map(({ title }) => `《${title}》`).join("、")}`,
+    (words.fresh || words.answered) && [words.fresh && `新学 ${words.fresh} 个单词`, words.answered && `${words.fresh ? "" : "单词"}作答 ${words.answered} 次，答对 ${words.correct} 次`].filter(Boolean).join("，"),
+    list(episodes.map(({ title }) => `《${title}》`), "听完", "集"),
+    list(texts.map(({ title }) => `《${title}》`), "读完", "篇"),
     corrected && { text: `订正 ${corrected} 道题`, open: true },
   ].filter(Boolean).map((item) => (item.text ? item : { text: item }));
 }
@@ -273,7 +279,7 @@ Page({
         loading: false,
         // Said with something still open, "enough" counts all the same.
         over, complete, rested, result: complete || rested ? dayResult(did) : [],
-        tomorrow: rested ? core.tomorrowNote(record, day) : "",
+        tomorrow: complete || rested ? core.tomorrowNote(record, day) : "",
         date: `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日 ${WEEKDAYS[(new Date(day + "T12:00:00").getDay() + 6) % 7]}`,
         front: !complete && !rested && (focus || view.highlight) ? frontTicket(focus, starter, listen, dashboard.warmup, over) : null,
         cast: !complete && !rested && focus && focus.target === "listen" && !this.photosFailed ? speakers(listen.storyId, listen.n).slice(0, 3) : [],
@@ -294,6 +300,12 @@ Page({
     haptic.done();
     this.setData({ rested: true, tomorrow: core.tomorrowNote(this.record, day) });
     wx.pageScrollTo({ scrollTop: 0, duration: 200 });
+  },
+  /** All the titles behind "最近是". */
+  showGain(event) {
+    const { text } = event.currentTarget.dataset;
+    haptic.tap();
+    this.setData({ gainOpen: this.data.gainOpen === text ? "" : text });
   },
   corrected() {
     wx.navigateTo({ url: "/pages/growth/index?view=corrected&day=" + progress.today() });

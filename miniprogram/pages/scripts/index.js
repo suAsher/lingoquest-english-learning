@@ -1,11 +1,12 @@
 const core = require("../../lib/core");
+const judge = require("./judge");
 const api = require("../../lib/api");
 const haptic = require("../../lib/haptic");
 const guestKey = "lq.guestScripts.v1";
 const readGuest = () => {
   const rows = wx.getStorageSync(guestKey) || [];
   if (!Array.isArray(rows)) throw new Error("本机讲稿无法读取，原稿已保留。");
-  return rows.map(core.parseScriptDocument);
+  return rows.map(judge.parseScriptDocument);
 };
 const decode = (value) => {
   try {
@@ -30,7 +31,7 @@ Page({
     if (lesson && !this.data.draft) {
       // Nothing is stored until the learner edits or saves.
       const own = decode(mine);
-      this.edit({ title: lesson.title, text: own || lesson.text, study: core.emptyStudy() });
+      this.edit({ title: lesson.title, text: own || lesson.text, study: judge.emptyStudy() });
       this.setData({ sample: !own });
     }
     if (lesson && this.data.draft) this.setData({ error: "本机有未保存的讲稿，请先恢复或丢弃草稿。" });
@@ -53,7 +54,7 @@ Page({
     try {
       this.guard();
       const items = this.token
-        ? (await api.request("/api/me/scripts")).items.map(core.parseScriptDocument)
+        ? (await api.request("/api/me/scripts")).items.map(judge.parseScriptDocument)
         : readGuest();
       this.guard();
       this.items = items;
@@ -86,7 +87,7 @@ Page({
   },
   create() {
     this.target = null;
-    this.edit({ title: "", text: "", study: core.emptyStudy() });
+    this.edit({ title: "", text: "", study: judge.emptyStudy() });
   },
   edit(item, requestId) {
     if (this.data.draft && !requestId) return this.setData({ error: "请先恢复并保存当前草稿，以免覆盖。" });
@@ -166,7 +167,7 @@ Page({
     try {
       this.guard();
       const { title, text } = this.data;
-      const item = { title, text, study: core.carryStudy(this.base, text) };
+      const item = { title, text, study: judge.carryStudy(this.base, text) };
       wx.setStorageSync(this.key, { item, requestId: this.requestId, ...(this.target ? { target: this.target } : {}) });
       if (!this.data.draft) this.setData({ draft: true });
       return item;
@@ -181,12 +182,12 @@ Page({
     if (!item) return;
     this.setData({ busy: true, error: "" });
     try {
-      const clean = core.normalizeScriptInput(item);
+      const clean = judge.normalizeScriptInput(item);
       const requestId = this.requestId;
       let created;
       const { target } = this;
       if (target && this.token) {
-        created = core.parseScriptDocument(
+        created = judge.parseScriptDocument(
           await api.request("/api/me/scripts/" + target.id, { method: "PUT", data: { ...clean, expectedRevision: target.revision } }),
         );
         this.guard();
@@ -194,11 +195,11 @@ Page({
         const rows = readGuest();
         const at = rows.findIndex(({ id }) => id === target.id);
         if (at < 0 || rows[at].revision !== target.revision) throw new Error("本机讲稿已变化，请返回列表重新打开。");
-        created = core.parseScriptDocument({ ...rows[at], ...clean, updatedAt: new Date().toISOString(), revision: target.revision + 1 });
+        created = judge.parseScriptDocument({ ...rows[at], ...clean, updatedAt: new Date().toISOString(), revision: target.revision + 1 });
         rows[at] = created;
         wx.setStorageSync(guestKey, rows);
       } else if (this.token) {
-        created = core.parseScriptDocument(
+        created = judge.parseScriptDocument(
           await api.request("/api/me/scripts", { method: "POST", data: { ...clean, requestId } }),
         );
         this.guard();
@@ -208,7 +209,7 @@ Page({
         if (!created) {
           if (rows.length >= 20) throw new Error("本机已存 20 篇，请先复制到账号中练习。");
           const now = new Date().toISOString();
-          created = core.parseScriptDocument({ ...clean, id: requestId, revision: 1, createdAt: now, updatedAt: now });
+          created = judge.parseScriptDocument({ ...clean, id: requestId, revision: 1, createdAt: now, updatedAt: now });
           wx.setStorageSync(guestKey, [created, ...rows]);
         }
       }
@@ -233,7 +234,7 @@ Page({
     return saved && typeof saved === "object" ? saved : {};
   },
   sentences(item) {
-    return core.scriptSentences(item.text, this.joins()[item.id]);
+    return judge.scriptSentences(item.text, this.joins()[item.id]);
   },
   saveJoins(list) {
     const { [this.current.id]: _old, ...rest } = this.joins();
@@ -257,8 +258,8 @@ Page({
   },
   flags(item) {
     return this.sentences(item).map((sentence) => ({
-      checked: core.hasPiece(item.study.sentenceChecks, sentence),
-      focus: core.hasPiece(item.study.focusSentences, sentence),
+      checked: judge.hasPiece(item.study.sentenceChecks, sentence),
+      focus: judge.hasPiece(item.study.focusSentences, sentence),
     }));
   },
   marks(item) {
@@ -277,11 +278,11 @@ Page({
       this.guard();
       const item = this.current;
       const sentence = this.sentences(item)[this.data.index];
-      const study = { ...item.study, [field]: core.togglePieces(item.study[field], sentence) };
-      const clean = core.normalizeScriptInput({ ...item, study });
+      const study = { ...item.study, [field]: judge.togglePieces(item.study[field], sentence) };
+      const clean = judge.normalizeScriptInput({ ...item, study });
       let next;
       if (this.token) {
-        next = core.parseScriptDocument(
+        next = judge.parseScriptDocument(
           await api.request("/api/me/scripts/" + item.id, {
             method: "PUT",
             data: { ...clean, expectedRevision: item.revision },
@@ -293,7 +294,7 @@ Page({
         const rows = readGuest(),
           i = rows.findIndex((r) => r.id === item.id);
         if (i < 0 || rows[i].revision !== item.revision) throw new Error("本机讲稿已变化，请返回列表重新打开。");
-        next = core.parseScriptDocument({ ...item, study, updatedAt: new Date().toISOString(), revision: item.revision + 1 });
+        next = judge.parseScriptDocument({ ...item, study, updatedAt: new Date().toISOString(), revision: item.revision + 1 });
         rows[i] = next;
         wx.setStorageSync(guestKey, rows);
       }
@@ -384,7 +385,10 @@ Page({
     });
   },
   setMode(e) {
-    this.setData({ mode: e.currentTarget.dataset.mode });
+    const { mode } = e.currentTarget.dataset;
+    // What was said about the sentence quotes it. Covered, it is covered there as well.
+    const { checked } = this;
+    this.setData({ mode, ...(this.data.feedback && checked ? { feedback: mode === "show" || mode === checked.mode || !checked.off ? checked.text : `还有 ${checked.off} 处和原文不同。切回“显示原句”可以看是哪里。` } : {}) });
     this.keepPlace();
     this.place();
   },
@@ -405,9 +409,11 @@ Page({
   check() {
     const { lines, index, answer } = this.data;
     try {
-      const { same, lines: off, notes, unsure } = core.scriptReport(lines[index], answer);
+      const { same, lines: off, notes, unsure } = judge.scriptReport(lines[index], answer);
       if (same) this.hold("");
-      this.setData({ feedback: same && unsure.length ? "其他都对上了。" + [...unsure, ...notes].join("；") + "。" : same ? [notes.length ? "和原句一致。" + notes.join("；") + "。" : "文字一致。", "再试一次不看原文说出来。"].join("") : [...off, ...unsure, ...notes].join(" · ") });
+      const text = same && unsure.length ? "其他都对上了。" + [...unsure, ...notes].join("；") + "。" : same ? [notes.length ? "和原句一致。" + notes.join("；") + "。" : "文字一致。", "再试一次不看原文说出来。"].join("") : [...off, ...unsure, ...notes].join(" · ");
+      this.checked = { mode: this.data.mode, off: off.length, text };
+      this.setData({ feedback: text });
     } catch (error) {
       this.fail(error);
     }

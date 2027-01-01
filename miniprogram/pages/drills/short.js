@@ -8,7 +8,7 @@ const note = require("../../lib/evidence");
 const haptic = require("../../lib/haptic");
 const { nextListenId } = require("../../lib/listen-action");
 const { feedback } = require("./tasks");
-const { noteSource } = require("../../lib/day");
+const { noteMiss, noteSource } = require("../../lib/day");
 const extraFor = require("./lesson-extras");
 
 Page({
@@ -72,6 +72,7 @@ Page({
       const before = this.record.vocab;
       this.record.vocab = core.answer(before, op.rank, right, op.day);
       if (this.record.vocab !== before) noteSource(this.store.id, op.day, "short");
+      noteMiss(this.store.id, op.day, op.rank, right);
       progress.retry(this.store);
     }
     this.move(2);

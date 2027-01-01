@@ -1,4 +1,5 @@
 const core = require("../../lib/core");
+const judge = require("./judge");
 const content = require("../../lib/content");
 const audio = require("../../lib/audio");
 
@@ -52,7 +53,7 @@ Page({
   },
   submit() {
     if (!/[A-Za-z]/.test(this.data.text)) return;
-    this.setData({ check: core.checkArgument(this.data.text) });
+    this.setData({ check: judge.checkArgument(this.data.text) });
   },
   next() {
     if (this.data.step + 1 < this.data.total) return this.show(this.data.step + 1);

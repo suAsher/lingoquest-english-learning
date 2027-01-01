@@ -38,13 +38,14 @@ Page({
   async onLoad({ id, aloud, retry, line } = {}) {
     try {
       await this.initStudy();
-      if (id && core.findPassage(id)) this.open(id);
+      // Opened for one sentence or to read aloud, a correction left half done waits.
+      if (id && core.findPassage(id)) this.open(id, line === undefined && aloud !== "1");
       else this.back();
       if (aloud === "1" && this.data.pendingAloud) {
         this.setData({ current: -1 });
         this.dispatch({ type: "step", step: "check" });
       }
-      if (retry === "1" && this.data.mistakes) this.redoWrong();
+      if (retry === "1" && this.data.mistakes && !this.data.retry) this.redoWrong();
       // From the word book: the sentence a word was met in.
       if (line && this.data.passage && this.data.passage.sentences[line]) {
         this.setData({ step: "read", mode: "line", current: Number(line), retry: null });
@@ -69,7 +70,8 @@ Page({
   pick(e) {
     this.open(e.currentTarget.dataset.id);
   },
-  open(id) {
+  /** `goOn`: questions being done again when this text was left come first, not their old answers. */
+  open(id, goOn = true) {
     const passage = core.findPassage(id);
     if (!passage || !this.record) return;
     this.hush();
@@ -113,8 +115,31 @@ Page({
     this.dispatch({ type: "open" });
     // The record keeps the step it was left at. Only the page starts from the results.
     if (over) this.setData({ step });
+    this.setData({ resumed: false });
+    if (goOn && choices && this.resume(entry)) return;
     if (step === "questions") this.noteAnswers();
     scrollToStart();
+  },
+  /** Back to where the questions were being done again: the same set, with what was chosen. */
+  resume({ choices }) {
+    const { passage } = this.data;
+    const draft = readDraft(this.draftKey, passage);
+    if (!draft) return false;
+    const open = passage.questions.map((q, i) => !draft.retry || choices[i] !== q.answer);
+    if (!draft.choices.some((choice, i) => open[i] && choice >= 0)) return false;
+    this.seen = Array.isArray(draft.seen) ? draft.seen : [];
+    if (draft.retry) this.redoWrong();
+    else {
+      this.again();
+      this.setData({ choices: draft.choices, canSubmit: !draft.choices.includes(-1) });
+    }
+    this.setData({ resumed: true });
+    return true;
+  },
+  /** The results of the last time after all. */
+  dropRedo() {
+    wx.removeStorageSync(this.draftKey);
+    this.open(this.data.passage.id);
   },
   /** How often a question has been answered decides the order of its options. */
   order(passage, submitted = false) {
@@ -344,7 +369,8 @@ Page({
   },
   /** Shows the wrong questions alone. Right answers stay as they are. */
   redoWrong() {
-    const { passage, choices } = this.data;
+    const { passage } = this.data;
+    const { choices } = this.record.reader.passages[passage.id];
     const wrong = passage.questions.map((q, i) => choices[i] !== q.answer);
     if (!this.data.mistakes) return;
     this.hush();
@@ -358,6 +384,7 @@ Page({
       choices: next,
       orders: this.order(passage),
       submitted: false,
+      resumed: false,
       canSubmit: !next.includes(-1),
       quietDay: "",
     });
@@ -371,6 +398,7 @@ Page({
       retry: null,
       choices: this.data.passage.questions.map(() => -1),
       submitted: false,
+      resumed: false,
       quietDay: "",
       canSubmit: false,
     });

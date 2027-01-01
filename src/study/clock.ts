@@ -100,6 +100,32 @@ export function clocksIn(text: string): Clock[] {
       : [];
   });
 }
+/**
+ * "上午 6:30", "下午 1:00", "中午 12:00", as people say it. "12 p.m." is noon and "12 a.m." is
+ * midnight. Without a half the time alone.
+ */
+export function clockZh(
+  time: Pick<Clock, "face" | "half">,
+  half: Clock["half"] = time.half,
+): string {
+  const { face } = time;
+  if (!half) return ` ${faceText(time)}`;
+  const part =
+    half === "am"
+      ? face < 60
+        ? face
+          ? "凌晨"
+          : "午夜"
+        : face < 300
+          ? "凌晨"
+          : "上午"
+      : face < 60
+        ? "中午"
+        : face < 360
+          ? "下午"
+          : "晚上";
+  return `${part} ${half === "am" && face < 60 ? faceText(time).replace("12", "0") : faceText(time)}`;
+}
 /** "6:30" */
 export const faceText = ({ face }: Pick<Clock, "face">) =>
   `${Math.floor(face / 60) || 12}:${String(face % 60).padStart(2, "0")}`;

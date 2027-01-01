@@ -5,6 +5,7 @@
 import { firstTryAlone, firstTryText } from "../learning/evidence";
 import type { Progress } from "../learning/types";
 import { checkId, episodeId, listenCatalog } from "../listen/catalog";
+import { followingIn } from "../listen/state";
 import { alone, CHALLENGE_GOAL } from "./challenge";
 import { episodeStars, keepsake, type Stars } from "./levels";
 import { routeReport, routeSteps } from "./route";
@@ -35,8 +36,10 @@ export interface Place {
   /** Both questions right on the first listen without help. */
   alone: number;
   left: number;
-  /** The next episode not heard yet. */
+  /** Where the series goes on, the same as on every other page. */
   next: string | null;
+  /** The first episode left out before that one. */
+  gap: string | null;
   episodes: PlaceEpisode[];
   checks: PlaceCheck[];
   stars: number;
@@ -79,6 +82,9 @@ export const places = (progress: Progress): Place[] =>
       episodeView(progress, story.id, item.n, item.titleZh),
     );
     const heard = episodes.filter((item) => item.heard).length;
+    const open = episodes.filter((item) => !item.heard).map(({ id }) => id);
+    const following = followingIn(progress.listen, story.id);
+    const next = following && open.includes(following) ? following : open[0];
     return {
       id: story.id,
       title: story.titleZh,
@@ -86,7 +92,8 @@ export const places = (progress: Progress): Place[] =>
       heard,
       alone: episodes.filter((item) => item.alone).length,
       left: episodes.length - heard,
-      next: episodes.find((item) => !item.heard)?.id ?? null,
+      next: next ?? null,
+      gap: next && next !== open[0] ? open[0] : null,
       episodes,
       checks: (story.checks ?? []).map((check) => {
         const id = checkId(story.id, check.after);

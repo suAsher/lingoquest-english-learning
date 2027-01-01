@@ -43,12 +43,17 @@ Page({
     const report = core.weekReport(this.record, progress.today(), choice, dailyWords());
     const words = report.solid.length ? await content.loadWords() : [];
     const shown = report.learned.rows.flatMap(({ item }) => item || []);
-    const found = await lines([...shown, ...report.corrected], situations("all"));
+    const found = await lines([...shown, ...report.corrected, ...report.firm], situations("all"));
     if (this.request !== request) return;
     this.report = report;
     this.found = found;
+    const named = (items) => items.map(({ key, title, label, standing, day }) => ({ key, title, label, day, state: core.STANDINGS[standing], line: found[key] || null }));
+    const english = (items) => items.some(({ key }) => found[key] && found[key].en);
     this.setData({
       loading: false, error: "", choice,
+      // Nothing to cover where there is no English on the page.
+      coverTop: report.learned.rows.some(({ kind, item }) => (kind === "say" || kind === "hear") && item && english([item])),
+      coverLow: english(report.corrected),
       report: {
         ...report,
         letter: letter(report.effort),
@@ -64,7 +69,8 @@ Page({
         },
         weekdays: core.weekGoal(this.record, report.to).dots.flatMap(({ done }, i) => (done ? [WEEKDAYS[i]] : [])).join("、"),
         words: report.solid.map((rank) => words[rank - 1]).filter(Boolean).map(({ word, zh }) => ({ word, zh })),
-        corrected: report.corrected.map(({ key, title, label, day }) => ({ key, title, label, day, line: found[key] || null })),
+        corrected: named(report.corrected),
+        firm: named(report.firm),
         pair: report.pair && report.pair.headline,
         next: { text: report.next.text, action: report.next.action },
       },
@@ -78,7 +84,8 @@ Page({
     this.setData({ allWords: true });
   },
   item(event) {
-    const item = this.report.corrected[event.currentTarget.dataset.index];
+    const { list, index } = event.currentTarget.dataset;
+    const item = this.report[list || "corrected"][index];
     openItem(item, this.record, this.shows(item.key));
   },
   /** Covers every English sentence at once. A tap uncovers one of them. */

@@ -1,5 +1,5 @@
 /** Feedback for dictation: tells a slip of spelling from a word that was not heard. */
-import { answerTokens } from "./answers";
+import { answerTokens } from "./lines";
 
 /** Where two spellings first and last differ, once equal ends are set aside. */
 function difference(target: string, written: string) {

@@ -5,7 +5,7 @@
 import { localDate } from "../learning/activity-dates";
 import { firstTryAlone, remembered } from "../learning/evidence";
 import type { Progress } from "../learning/types";
-import { questionLine } from "../listen/answers";
+import { questionLine } from "../listen/lines";
 import type { ListenEpisode } from "../listen/types";
 import { findPassage, passageWords } from "../reader/content";
 import { listenReviews } from "../listen/state";

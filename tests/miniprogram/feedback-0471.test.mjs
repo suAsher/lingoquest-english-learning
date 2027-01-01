@@ -203,8 +203,8 @@ test("growth: helped answers wait to be tried alone, they are not a zero", async
   growth.onLoad({});
   await growth.refresh();
   const of = (id) => growth.data.tickets.list.find((item) => item.id === id);
-  assert.deepEqual([of("read").result, of("read").detail], ["待独立验证", "借助提示答对 2 题"]);
-  assert.deepEqual([of("listen").result, of("listen").detail], ["1 题自己答对", "订正 1 题"]);
+  assert.deepEqual([of("read").result, of("read").detail], ["待独立验证", "看过翻译后答对 2 题"]);
+  assert.deepEqual([of("listen").result, of("listen").detail], ["1 题自己答对", "看过答案后答对 1 题。其中订正 1 题"]);
   assert.equal(of("write").result, "还没有练");
 });
 

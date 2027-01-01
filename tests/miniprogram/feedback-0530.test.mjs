@@ -106,7 +106,7 @@ test("2: the parts of the corrected questions add up to the headline", async (t)
   assert.equal(growth.data.report.corrected, 5);
   assert.deepEqual(parts, [1, 1, 3]);
   const write = growth.data.tickets.list[2];
-  assert.equal(write.detail, "看过答案后写对 1 题，订正 3 题，还要练 1 题");
+  assert.equal(write.detail, "按提示改对 2 题，看过答案后答对 2 题，还要练 1 题。其中订正 3 题");
   assert.equal(Object.values(write.count).reduce((sum, n) => sum + n, 0), write.total);
   const list = state.page("growth/index");
   list.onLoad({ view: "corrected" });
@@ -197,7 +197,7 @@ test("4: every sentence of a script keeps what was written for it", async (t) =>
   const state = setup(t);
   const { core } = state;
   const at = new Date(2026, 11, 31).toISOString();
-  const script = { id: "11111111-1111-4111-8111-111111111111", title: "One", text: "Good morning, everyone. Today I will show the plan. Thank you.", study: core.emptyStudy(), revision: 1, createdAt: at, updatedAt: at };
+  const script = { id: "11111111-1111-4111-8111-111111111111", title: "One", text: "Good morning, everyone. Today I will show the plan. Thank you.", study: require("../../miniprogram/pages/scripts/judge").emptyStudy(), revision: 1, createdAt: at, updatedAt: at };
   state.storage.set("lq.guestScripts.v1", [script]);
   const start = async () => { const page = state.page("scripts/index"); await page.onLoad(); page.pick(event({ index: 0 })); return page; };
   let page = await start();

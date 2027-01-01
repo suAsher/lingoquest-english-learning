@@ -34,7 +34,8 @@
 .told { display: flex; align-items: center; gap: 14px; }
 .told .seal { width: 60px; height: 60px; }
 .gain { padding: 5px 0; font-weight: 600; }
-.have { justify-content: center; gap: 6px; }
+.gain .more { margin-left: 8px; color: var(--table); font-weight: 400; }
+.have { justify-content: space-between; gap: 6px; padding: 0 4px; }
 .loose .task { margin-top: 0; padding-top: 12px; min-height: 66px; margin-bottom: 8px; border-radius: 22px; }
 .title { font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .task .go { font-size: 15px; color: var(--table); }

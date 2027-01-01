@@ -244,6 +244,7 @@ export function doneToday(record: Progress, today: string): DoneToday {
       ([, entry]) =>
         entry.quietDays?.includes(today) || aloudDays(entry).includes(today),
     )
+    .sort((a, b) => a[1].lastAt.localeCompare(b[1].lastAt))
     .map(([id]) => ({ id, title: findPassage(id)?.titleZh ?? "" }));
   const corrected = Object.values(record.evidence?.items ?? {})
     .flatMap((slots) => Object.values(slots))

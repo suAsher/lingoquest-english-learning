@@ -3,7 +3,7 @@ const audio = require("../../lib/audio");
 const content = require("../../lib/content");
 const progress = require("../../lib/progress");
 const haptic = require("../../lib/haptic");
-const { noteMiss, noteSource } = require("../../lib/day");
+const { missedToday, noteMiss, noteSource } = require("../../lib/day");
 const { fit, dayText } = require("../vocab/board");
 
 const QUIET = "lq.rush.quiet";
@@ -42,6 +42,9 @@ Page({
     }
   },
   prepare() {
+    // And what was put right there need not be tried again here.
+    const today = new Map(missedToday(this.store.id, progress.today()).map(({ rank, ok }) => [rank, ok]));
+    this.game.missed = this.game.missed.map((item) => (today.has(item.rank) ? { rank: item.rank, ok: today.get(item.rank) } : item));
     const still = this.game.missed.filter(({ ok }) => !ok).length;
     const { whole, timed } = this.game;
     this.setData({ last: timed ? { still, left: this.game.left.length, whole, timed } : null });
@@ -131,6 +134,8 @@ Page({
       if (this.vocab !== before) noteSource(this.store.id, day, "rush");
       if (!ok) noteMiss(this.store.id, day, task.rank, false);
     }
+    // Put right here is put right on the vocabulary page too, and missed again is open again.
+    if (!item.due) noteMiss(this.store.id, progress.today(), task.rank, ok, true);
     this.setData({
       picked: rank, score: core.rushAnswer(score, task.rank, ok),
       task: {

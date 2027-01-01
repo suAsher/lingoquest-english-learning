@@ -5,7 +5,7 @@
  */
 const ADVERB = "(?:(?:not|never|already|just|always|only|really|also) )*";
 /** After these "'s" can only be "has": "it's been", "she's got a cold". */
-export const HAS = `${ADVERB}(?:been|got|had)\\b`;
+export const HAS = `${ADVERB}(?:been|got|had|arrived|landed|happened|returned|(?:just|already) (?:left|gone|come|started|finished|begun|called|moved|eaten|woken|got|done|made|taken|sent|seen))\\b`;
 /** After these "'d" can only be "had": "you'd better go", "I'd never seen it". */
 export const HAD = `${ADVERB}(?:been|better|seen|done|gone|taken|given|known|written|eaten|forgotten|begun|chosen|driven|spoken|broken|had)\\b`;
 const CONTRACTIONS: [RegExp, string][] = [
@@ -114,6 +114,51 @@ function dayNumber(word: string): number | null {
   const day = unit ? one(tens) + one(unit) : one(tens);
   return day >= 1 && day <= 31 ? day : null;
 }
+const MONTH_STARTS = "jan feb mar apr may jun jul aug sep oct nov dec".split(
+  " ",
+);
+const DATE_DAY = `(?:\\d{1,2}(?:st|nd|rd|th)?|${DAY_WORD})`;
+const DATE_YEAR = "(?:,? ((?:19|20)\\d{2}))?(?![\\d:])";
+const DATE = new RegExp(
+  `\\b(${MONTHS})\\.? (?:the )?(${DATE_DAY})\\b${DATE_YEAR}|\\b(?:the )?(${DATE_DAY})(?: of)? (${MONTHS})\\b\\.?${DATE_YEAR}`,
+  "gi",
+);
+export interface WrittenDate {
+  /** "6-17" */
+  day: string;
+  year: string;
+  from: number;
+  show: string;
+}
+/** Dates as they are written: "June 17, 2027", "17 June 2027" and "the 17th of June" name one day. */
+export const datesIn = (text: string): WrittenDate[] =>
+  [...text.matchAll(DATE)].flatMap((found) => {
+    const [show, m1, d1, y1, d2, m2, y2] = found;
+    const word = d1 ?? d2;
+    const day = /^\d/.test(word) ? parseInt(word, 10) : dayNumber(word);
+    const month =
+      MONTH_STARTS.indexOf((m1 ?? m2).toLowerCase().slice(0, 3)) + 1;
+    // "You may first go" and "they march one by one" are no dates.
+    if (
+      !day ||
+      day > 31 ||
+      (/^(?:may|march)$/i.test(m1 ?? m2) && !/^\d/.test(word)) ||
+      // "Room 12 may be free."
+      (/^may$/i.test(m2 ?? "") &&
+        /^ (?:be|not|have|need|also|still|go|come|take|want)\b/i.test(
+          text.slice(found.index + show.length),
+        ))
+    )
+      return [];
+    return [
+      {
+        day: `${month}-${day}`,
+        year: y1 ?? y2 ?? "",
+        from: found.index,
+        show: show.trim(),
+      },
+    ];
+  });
 /** "June sixteenth", "the sixteenth of June" and "June 16" are written alike. */
 export const datesInDigits = (text: string): string =>
   text

@@ -1,4 +1,5 @@
 const core = require("../../lib/core");
+const judge = require("./judge");
 const study = require("../../lib/study-page");
 const progress = require("../../lib/progress");
 const kept = require("../../lib/kept");
@@ -153,7 +154,7 @@ Page({
     const { step, texts, filled, result, short } = this.data;
     if (!filled || result) return;
     const written = texts.map((text) => text.trim());
-    const parts = step.kind === "parts" ? core.answerFinal(written) : null;
+    const parts = step.kind === "parts" ? judge.answerFinal(written) : null;
     if (!parts && !short) {
       // Said once. A shorter answer can still be handed in.
       const missing = core.sentencesShort(step, written[0]);
@@ -168,7 +169,7 @@ Page({
     this.setData({
       keep: kept.offer(this.entry), error: "", short: 0, keyboard: 0,
       result: {
-        answer, passed, slip: parts ? "" : ((slip) => (slip ? core.slipText(slip) : ""))(core.grammarSlip(answer)), all: Boolean(parts) && passed === parts.checks.length,
+        answer, passed, slip: parts ? "" : ((slip) => (slip ? judge.slipText(slip) : ""))(judge.grammarSlip(answer)), all: Boolean(parts) && passed === parts.checks.length,
         parts: parts && parts.checks.map((check, i) => ({ ...check, ...signOf(check.verdict), label: core.routeParts[i].label, text: written[i], sample: core.routeParts[i].sample })),
       },
     });

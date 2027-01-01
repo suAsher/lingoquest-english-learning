@@ -29,6 +29,7 @@
     </block>
     <block wx:elif="{{turn || drill}}">
       <view wx:if="{{drill && drill.about}}" class="muted ask">情景：{{drill.about}}</view>
+      <view wx:if="{{drill && drill.unheard}}" class="muted">对方没听清你说的“{{drill.unheard}}”，换一种说法。</view>
       <view wx:if="{{!choice || !typing}}" class="headline ask">{{choice ? '你想说：' + choice.label : turn.intent}}</view>
       <view wx:if="{{twist && choice}}" class="muted">{{turn.intent}}</view>
       <block wx:if="{{!choice}}">

@@ -1,4 +1,4 @@
-import { quotedLines } from "../listen/answers";
+import { quotedLines } from "../listen/lines";
 import type { ReaderPassage } from "./types";
 
 /**

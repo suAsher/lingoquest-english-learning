@@ -175,8 +175,11 @@ export function applyStarterEvent(
       return base;
     entry = { ...prev, recalled: event.day };
   }
+  const entries = { ...base.entries };
+  // The order tells which scene was practised last, where the day alone cannot.
+  if (event.type !== "choose") delete entries[event.id];
   return {
-    entries: { ...base.entries, [event.id]: entry },
+    entries: { ...entries, [event.id]: entry },
     days:
       event.type === "choose"
         ? base.days
@@ -199,9 +202,12 @@ export function starterLesson(
   const doneOn = (key: string) =>
     entries[key]?.recalled ?? entries[key]?.finished ?? "";
   // With nothing left to do, looking back begins with the latest one.
-  const latest = scenes.reduce((best, scene) =>
-    doneOn(scene.id) >= doneOn(best.id) ? scene : best,
-  );
+  const latest = Object.keys(entries)
+    .flatMap((key) => scenes.find((scene) => scene.id === key) ?? [])
+    .reduce(
+      (best, scene) => (doneOn(scene.id) >= doneOn(best.id) ? scene : best),
+      scenes[0],
+    );
   const scene =
     scenes.find((s) => s.id === id) ??
     scenes.find((s) => ready(s.id)) ??

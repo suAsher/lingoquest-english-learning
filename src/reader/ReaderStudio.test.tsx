@@ -121,6 +121,28 @@ async function openMorningAndReachCheck() {
 }
 
 describe("ReaderStudio", () => {
+  it("goes on with questions being done again, before any old answer shows", async () => {
+    localStorage.clear();
+    const { unmount } = render(<Harness />);
+    await openMorningAndReachCheck();
+    fireEvent.click(screen.getByRole("button", { name: /理解/ }));
+    fireEvent.click(screen.getByRole("button", { name: "重做理解题" }));
+    fireEvent.click(screen.getByLabelText("七点四十五分"));
+    const from = latest;
+    unmount();
+    const again = render(<Harness from={from} />);
+    fireEvent.click(screen.getByRole("button", { name: /^我的早晨/ }));
+    expect(screen.getByText(/上次重做到一半/)).toBeTruthy();
+    expect(
+      (screen.getByLabelText("七点四十五分") as HTMLInputElement).checked,
+    ).toBe(true);
+    expect(screen.queryByText(/选对了/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "看上次的结果" }));
+    again.unmount();
+    render(<Harness from={latest} />);
+    fireEvent.click(screen.getByRole("button", { name: /^我的早晨/ }));
+    expect(screen.queryByText(/上次重做到一半/)).toBeNull();
+  });
   it("lets a guest read with aids and self-check by transcript", async () => {
     render(<Harness />);
     await openMorningAndReachCheck();

@@ -5,12 +5,9 @@
 import { expandedSentence, sentencesIn } from "../study/answer-key";
 import { grammarSlip, slipText } from "../study/grammar";
 import { affirmed, claimOf, stanceOf, turnedWord } from "../study/stance";
-import type { ListenEpisode, ListenQuestion } from "./types";
+import { answerTokens } from "./lines";
 
-const WORD = /[A-Za-z\d]+(?:['’][A-Za-z\d]+)*/g;
-
-export const answerTokens = (text: string) =>
-  (text.match(WORD) ?? []).map((word) => word.toLowerCase().replace(/’/g, "'"));
+export { answerTokens, questionLine, quotedLines } from "./lines";
 
 export type Verdict = "match" | "close" | "differs";
 
@@ -49,26 +46,6 @@ export function compareToReference(
         : "differs";
   return { verdict, missing, extra: pool };
 }
-
-/** The sentences an authored explanation quotes, longest quote first, whatever the punctuation. */
-export function quotedLines(
-  lines: readonly { en: string }[],
-  why: string,
-): number[] {
-  const phrase = (text: string) => " " + answerTokens(text).join(" ") + " ";
-  const quotes = (why.match(/[A-Za-z][ A-Za-z0-9’'.,?!$-]+/g) ?? [])
-    .filter((part) => answerTokens(part).length >= 2)
-    .sort((a, b) => b.length - a.length);
-  const found = quotes.map((quote) =>
-    lines.findIndex((item) => phrase(item.en).includes(phrase(quote))),
-  );
-  return [...new Set(found.filter((line) => line >= 0))];
-}
-/** Where the answer is heard. If the content ever changes, replay the whole dialogue instead. */
-export const questionLine = (
-  episode: Pick<ListenEpisode, "lines">,
-  question: ListenQuestion,
-): number => quotedLines(episode.lines, question.whyZh)[0] ?? -1;
 
 /** Fixed words must occur in order, with an actual completion and no reversed polarity. */
 export function checkFrame(frame: string[], sample: string, answer: string) {
@@ -459,7 +436,10 @@ const SYNONYMS = [
   "tv television",
   "bike bicycle",
   "fridge refrigerator",
-  "mum mom",
+  "mother mum mom mummy mommy",
+  "father dad daddy",
+  "grandmother grandma granny",
+  "grandfather grandpa",
   "maybe perhaps",
   "booking reservation",
   "book reserve",
@@ -474,14 +454,53 @@ const SYNONYMS = [
   "favourite favorite",
   "centre center",
   "email mail",
+  "favour favor",
+  "neighbour neighbor",
+  "flavour flavor",
+  "theatre theater",
+  "metre meter",
+  "programme program",
+  "organise organize",
+  "organised organized",
+  "realise realize",
+  "realised realized",
+  "apologise apologize",
+  "travelling traveling",
+  "travelled traveled",
+  "cancelled canceled",
+  "practise practice",
+  "plane airplane aeroplane",
+  "football soccer",
+  "trousers pants",
+  "goodbye bye",
+  "children kids",
+  "yes yeah yep",
 ].map((group) => group.split(" "));
 export const usual = (word: string) => {
   const set = SYNONYMS.find((group) => group.includes(word));
   return set ? set[0] : word;
 };
+/** Whole expressions that say the same, and the short forms of speech. */
+const SAID_SHORT: [RegExp, string][] = [
+  [/\bnext to\b/g, "near"],
+  [/\bthanks\b(?! to\b)/g, "thank you"],
+  [/\bwanna\b/g, "want to"],
+  [/\bgonna\b/g, "going to"],
+  [/\b(?:(?:have|has) got to|(?:have |has )?gotta)\b/g, "have to"],
+  // Only after "ask for": nobody "does some help".
+  [
+    /\bask(s|ed|ing)? for (?:(?:a|some|any|your|a little|a bit of) )?(?:favou?r|help|hand)\b/g,
+    "ask$1 for help",
+  ],
+];
 /** The sentence with every such word replaced by one of them, and "next to" as "near". */
 const canonical = (text: string) =>
-  answerTokens(expandedSentence(text).replace(/\bnext to\b/g, "near"))
+  answerTokens(
+    SAID_SHORT.reduce(
+      (said, [from, to]) => said.replace(from, to),
+      expandedSentence(text),
+    ),
+  )
     .map(usual)
     .join(" ");
 
@@ -519,6 +538,24 @@ const SAME_THING = [
   "booking reservation",
   "money cash",
   "shop store market",
+  "help favour hand",
+  "partner spouse",
+  "assistant clerk",
+  "street road avenue",
+  "garden yard",
+  "gift present",
+  "error mistake",
+  "answer reply response",
+  "goal aim target",
+  "chance opportunity",
+  "city town",
+  "client customer",
+  "cafe coffee shop",
+  "drink beverage",
+  "light lamp",
+  "ship boat",
+  "cinema theatre theater",
+  "coat jacket",
 ].map(list);
 const oneThing = (a: string, b: string) => {
   const base = (word: string) => plain(word).replace(/(?:ings?|ed|es|s)$/, "");
@@ -531,6 +568,42 @@ const oneThing = (a: string, b: string) => {
       ),
     )
   );
+};
+/**
+ * Everyday things of one kind. Two of a line cannot stand for each other, so a phone that became
+ * a printer is pointed out. Two words that are in no line together may mean the same: nobody can
+ * list every synonym, so there the learner compares.
+ */
+const ONE_KIND = [
+  "mother father brother sister son daughter wife husband uncle aunt cousin grandmother grandfather parent baby",
+  "friend boss manager doctor teacher student client guest neighbour nurse driver waiter colleague",
+  "phone printer computer tablet camera tv fridge lift radio lamp light heater oven fan",
+  "car bus train taxi bike plane ship boat subway ferry tram",
+  "station airport library hospital school office hotel restaurant bank museum park market shop cafe cinema theatre gym church bakery pharmacy",
+  "kitchen bathroom bedroom garden balcony garage hall",
+  "door window wall floor roof table chair bed sofa desk shelf",
+  "key wallet passport ticket phone umbrella bag coat hat shoe shirt jacket dress scarf glove watch ring",
+  "coffee tea milk water juice beer wine soup salad bread rice pizza cake egg cheese meat fish chicken apple banana orange",
+  "breakfast lunch dinner",
+  "music football basketball tennis homework shopping",
+  "report email letter contract invoice budget design slide schedule form book newspaper magazine",
+  "dog cat bird horse fish rabbit",
+  "head hand arm leg foot back tooth ear eye stomach throat knee",
+  "room flat house",
+  "dish laundry homework housework cooking shopping",
+  "money time",
+].map(list);
+const otherKind = (a: string, b: string) => {
+  const names = (word: string) => {
+    const base = plain(word);
+    return [base, base.replace(/s$/, ""), base.replace(/es$/, "")].map(usual);
+  };
+  return ONE_KIND.some((kind) => {
+    const members = [...kind].map(usual);
+    return [a, b].every((word) =>
+      names(word).some((name) => members.includes(name)),
+    );
+  });
 };
 /** The things a sentence names after "the", "my", "a" …: the last word of each short group. */
 function things(text: string): string[] {
@@ -610,7 +683,12 @@ const opposed = ([wanted, written]: [string, string]) =>
 export function contradiction(
   whole: string,
   written: string,
-): { message: string; cause?: PatternCheck["cause"] } | null {
+): {
+  message: string;
+  cause?: PatternCheck["cause"];
+  /** It may be the same thing by another name. Only the learner can tell. */
+  perhaps?: true;
+} | null {
   const reversed = {
     message: "肯定和否定与参考相反，检查一下有没有说反。",
     cause: "negation" as const,
@@ -714,9 +792,14 @@ export function contradiction(
   const rest = (words: string[]) =>
     words.filter((word) => word !== thing?.[0] && word !== thing?.[1]);
   if (thing && overlap(rest(expected), rest(given)) >= 0.5)
-    return {
-      message: `参考里说的是 ${thing[0]}，你写的是 ${thing[1]}，说的不是同一样东西。`,
-    };
+    return otherKind(...thing)
+      ? {
+          message: `参考里说的是 ${thing[0]}，你写的是 ${thing[1]}，说的不是同一样东西。`,
+        }
+      : {
+          message: `参考里用的是 ${thing[0]}，你写的是 ${thing[1]}。对照中文看看，说的是同一个意思吗？`,
+          perhaps: true,
+        };
   return null;
 }
 
@@ -847,6 +930,11 @@ const eitherWay = (text: string) =>
     ? text.replace(SOME_ANY, (_, end: string) => `any${end}`)
     : text;
 
+/** What is surely turned round, and not only perhaps another thing. */
+export const certain = (
+  against: ReturnType<typeof contradiction>,
+): ReturnType<typeof contradiction> => (against?.perhaps ? null : against);
+
 export interface PatternCheck {
   /** `self` asks the learner, `incomplete` lets them finish the same sentence. */
   outcome: "match" | "wrong" | "self" | "incomplete";
@@ -924,7 +1012,7 @@ export function checkPattern(
       ) &&
       given.length > about.length + 1 &&
       !changedNegation(reference, answer) &&
-      !contradiction(reference, answer) &&
+      !certain(contradiction(reference, answer)) &&
       !grammarSlip(answer);
     return covered
       ? {
@@ -1015,7 +1103,7 @@ export function checkPattern(
       evenMore(reference, answer, setting));
   if (turned) return { outcome: "self", message: opposed(turned), doubt: true };
   const against = kind === "translate" && contradiction(reference, answer);
-  if (against)
+  if (against && !against.perhaps)
     return { outcome: "self", message: against.message, doubt: true };
   const slip = grammarSlip(answer);
   if (slip)
@@ -1027,6 +1115,7 @@ export function checkPattern(
           doubt: true,
         };
   const who = whoActs(reference, answer);
+  if (against && !who) return { outcome: "self", message: against.message };
   let unsaid: string[] = [];
   if (kind === "situation" && !who) {
     // The wording is open, what it is about is not: "a minute to look at the report".

@@ -50,7 +50,7 @@ Page({
       this.setData({ loading: false, kind, title: titles[kind], total: this.deck.length, review: Boolean(review) });
       this.order = review ? [review.index] : this.deck.map((_, i) => i);
       const half = review ? null : this.halfway();
-      if (half) this.setData({ half: { at: half.pos + 1, total: this.deck.length, text: Boolean(half.text) && !this.stale(half) } });
+      if (half) this.setData({ half: { at: half.pos + 1, total: half.order ? half.order.length : this.deck.length, ...(half.order ? { again: true } : {}), text: Boolean(half.text) && !this.stale(half) } });
       else {
         this.show(0);
         // The page this was opened from had just shown the sentence.
@@ -64,6 +64,15 @@ Page({
   key() {
     return "lq.drill." + (this.store.id || "guest");
   },
+  /**
+   * Every set has a place of its own, so that beginning another one loses nothing. Up to 0.55
+   * there was one place for all of them.
+   */
+  places() {
+    const saved = wx.getStorageSync(this.key());
+    if (!saved || typeof saved !== "object") return {};
+    return saved.id ? { [saved.id + "." + saved.kind]: saved } : saved;
+  },
   /** One question on its own has a place of its own, next to that of a set. */
   single() {
     const saved = wx.getStorageSync(this.key() + ".one");
@@ -73,16 +82,16 @@ Page({
   },
   /** Where this set was left within the last two weeks. */
   halfway() {
-    const saved = wx.getStorageSync(this.key());
+    const saved = this.places()[this.id + "." + this.data.kind];
+    const total = saved && Array.isArray(saved.order) ? saved.order.length : saved && saved.total;
     return saved && saved.id === this.id && saved.kind === this.data.kind && saved.total === this.deck.length &&
-      (saved.pos > 0 || saved.text) && saved.pos < saved.total && core.addDays(saved.day, 14) >= progress.today() ? saved : null;
+      (saved.pos > 0 || saved.text) && saved.pos < total && core.addDays(saved.day, 14) >= progress.today() ? saved : null;
   },
   /**
    * The sentence as it is now, after every letter and every check. `checked`: it is on record
    * already, so going on with it is a correction and no first try.
    */
   draft(text, { checked = this.revising, tally = this.tally } = {}) {
-    if (this.again) return;
     // Tiles are laid again. Only what was written can be left half done.
     if (this.data.board) text = "";
     const more = { checked: Boolean(checked), peeked: Boolean(this.peeked || (checked && this.data.result && this.data.shown)), whole: this.whole };
@@ -110,15 +119,22 @@ Page({
   /** The place, the counts and the sentence being written. It stays on this phone until it is handed in. */
   bookmark(pos, text = "", more = {}) {
     try {
-      if (pos || text) wx.setStorageSync(this.key(), { id: this.id, kind: this.data.kind, total: this.deck.length, pos, text, day: progress.today(), tally: this.tally, log: this.log, ...more });
-      else wx.removeStorageSync(this.key());
+      const { [this.id + "." + this.data.kind]: _old, ...rest } = this.places();
+      // Done again, only some of the questions are left to go through.
+      const own = pos || text ? { [this.id + "." + this.data.kind]: { id: this.id, kind: this.data.kind, total: this.deck.length, pos, text, day: progress.today(), tally: this.tally, log: this.log, ...(this.again ? { order: this.order } : {}), ...more } } : {};
+      const kept = Object.entries(rest).filter(([, item]) => core.addDays(item.day, 14) >= progress.today()).slice(-11);
+      wx.setStorageSync(this.key(), { ...Object.fromEntries(kept), ...own });
     } catch (error) {
       // The set can still be finished in one go.
     }
   },
   resume() {
     const saved = this.halfway() || { pos: 0, tally: this.tally, log: [] };
-    const { pos, tally, log } = saved;
+    const { pos, tally, log, order } = saved;
+    if (order) {
+      this.again = true;
+      this.order = order;
+    }
     this.tally = tally;
     this.log = log;
     this.setData({ half: null });
@@ -235,7 +251,7 @@ Page({
   settle(patch) {
     this.setData(patch);
     const { pos, total, result, review } = this.data;
-    if (!review && !this.again && result.ok && !result.off && pos + 1 < total)
+    if (!review && result.ok && !result.off && pos + 1 < total)
       this.bookmark(pos + 1, "", { log: [...this.log, this.row(true)] });
   },
   /** What the summary says about the question on the screen. */
@@ -381,14 +397,14 @@ Page({
     this.log.push(this.row(Boolean(ok)));
     if (review) this.draft("");
     if (!review && pos + 1 < total) {
-      if (!this.again) this.bookmark(pos + 1);
+      this.bookmark(pos + 1);
       return this.show(pos + 1);
     }
     // The first result never changes. It is said next to this round, with the same count as everywhere.
     const overall = !review && kind !== "speak" ? core.drillResult(this.evidence, this.id, kind, this.deck.length) : null;
     const later = this.again || this.doneBefore || this.retried;
+    if (!review) this.bookmark(0);
     if (!review && !this.again) {
-      this.bookmark(0);
       const { firstTry, self } = overall ? { firstTry: overall.first, self: overall.self } : tally;
       if (kind === "dictation") this.save({ type: kind, total, firstTry, shown: tally.shown });
       if (kind === "pattern") this.save({ type: kind, items: total, firstTry, self });
