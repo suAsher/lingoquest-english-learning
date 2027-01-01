@@ -162,7 +162,7 @@ export default function Starter({
               src={item.audio}
               preload="none"
               aria-label="播放情景原句"
-              onPlay={() => setMet(item.id)}
+              onEnded={() => setMet(item.id)}
               onError={() => setVisible(true)}
             />
             <button
@@ -176,7 +176,7 @@ export default function Starter({
             </button>
             {visible && <strong lang="en">{item.phrase}</strong>}
             {met !== item.id && !visible && (
-              <small>先听一句，再选。不方便听，可以看原句。</small>
+              <small>先听完一句，再选。不方便听，可以看原句。</small>
             )}
             {item.options.map((opt, choice) => (
               <button

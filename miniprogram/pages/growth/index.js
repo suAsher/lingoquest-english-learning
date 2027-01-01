@@ -9,7 +9,7 @@ const fox = require("../../lib/fox");
 const haptic = require("../../lib/haptic");
 
 /** The mark for where a question stands. What only the learner judged has none. */
-const SEAL = { own: "own", aided: "help", kept: "redo", redone: "redo", hinted: "redo", copied: "help", open: "miss" };
+const SEAL = { own: "own", aided: "help", kept: "redo", redone: "redo", near: "redo", hinted: "redo", copied: "help", open: "miss" };
 /** Put right is what counts as put right in the headline and in its list, and nothing else. */
 const sealOf = ({ standing, corrected, first }) => (corrected || (first.again && first.ok) ? "redo" : SEAL[standing] || "");
 const TITLES = { listen: "听力", read: "阅读", write: "听写、句型和开口", corrected: "已订正的题", kept: "我保留的回答" };

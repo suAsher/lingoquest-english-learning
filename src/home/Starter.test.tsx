@@ -33,7 +33,7 @@ function Harness({ open }: { open: (target: ContinueTo) => void }) {
 }
 
 /** The meanings can only be chosen once the line was played or read. */
-const hear = () => fireEvent.play(screen.getByLabelText("播放情景原句"));
+const hear = () => fireEvent.ended(screen.getByLabelText("播放情景原句"));
 
 it("asks for the line to be heard or read before a meaning is chosen", () => {
   render(<Harness open={vi.fn()} />);
@@ -43,7 +43,10 @@ it("asks for the line to be heard or read before a meaning is chosen", () => {
       name: trip.options[trip.answer],
     });
   expect(option().disabled).toBe(true);
-  expect(screen.getByText(/先听一句，再选/)).toBeTruthy();
+  expect(screen.getByText(/先听完一句，再选/)).toBeTruthy();
+  // A second in, it has not been heard yet.
+  fireEvent.play(screen.getByLabelText("播放情景原句"));
+  expect(option().disabled).toBe(true);
   hear();
   expect(option().disabled).toBe(false);
 });

@@ -342,7 +342,7 @@ test("the followed series goes on, whatever was opened elsewhere, and drafts of 
 });
 
 test("an old role-swap summary does not claim today's check-in, even after another warm-up", async (t) => {
-  setup(t, { apis: ["Date"], now: new Date(2026, 11, 15, 23, 59).getTime() });
+  const { player } = setup(t, { apis: ["Date"], now: new Date(2026, 11, 15, 23, 59).getTime() });
   const core = require("../../miniprogram/lib/core");
   const day = core.localDate();
   const previous = core.addDays(day, -1);
@@ -360,6 +360,7 @@ test("an old role-swap summary does not claim today's check-in, even after anoth
   assert.doesNotMatch(scene.data.summaryNote, /今天已打卡/);
   scene.change(event({ id: "trip" }));
   scene.play();
+  player.end();
   scene.choose(event({ index: 1 }));
   scene.reveal();
   scene.finish();

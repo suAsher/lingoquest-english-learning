@@ -23,7 +23,10 @@
       ["I should have taking the bus.", "taken"],
       ["I should have leave home earlier.", "left"],
       ["I should have get up earlier.", "got"],
-      ["We could have start earlier.", "started"]
+      ["We could have start earlier.", "started"],
+      ["I keep lose my keys.", "losing"],
+      ["He keeps forget it.", "forgetting"],
+      ["Would you mind tell me again?", "telling"]
     ],
     "right": [
       "I should have taken the bus.",
@@ -46,7 +49,11 @@
       "I have been taking the bus.",
       "I might have work tomorrow.",
       "I had swimming that day.",
-      "I should have left earlier."
+      "I should have left earlier.",
+      "I keep milk in the fridge.",
+      "We keep it simple.",
+      "I keep losing my keys.",
+      "I enjoy music."
     ]
   },
   "script": {
@@ -67,7 +74,17 @@
       ["I'd listen to it.", "I would listen to it."],
       ["She's asked a question.", "She is asked a question."],
       ["Meet at 4:30 p.m.", "Meet at 16:30."],
-      ["Meet at 16:30.", "Meet at 4:30 pm."]
+      ["Meet at 16:30.", "Meet at 4:30 pm."],
+      ["She's invited three friends.", "She has invited three friends."],
+      ["She's invited to the party.", "She is invited to the party."],
+      ["He's already eaten lunch.", "He has already eaten lunch."],
+      ["She's bought a car.", "She has bought a car."],
+      ["8 a.m. to 5 p.m.", "08:00 to 17:00"],
+      ["8 a.m. to 5 p.m.", "8:00 to 17:00"],
+      ["At 12 p.m.", "At 12:00"],
+      ["At 12 a.m.", "At 00:00"],
+      ["At noon.", "At 12 p.m."],
+      ["At midnight.", "At 12 a.m."]
     ],
     "differs": [
       ["It's okay.", "It has okay.", "has"],
@@ -80,7 +97,22 @@
       ["It costs $4.50.", "It costs 4.50.", "货币"],
       ["She's finished her report.", "She is finished her report.", "has"],
       ["He'd left before noon.", "He would left before noon.", "had"],
-      ["Meet at 4:30 a.m.", "Meet at 16:30.", "时间不同"]
+      ["Meet at 4:30 a.m.", "Meet at 16:30.", "时间不同"],
+      [
+        "She's invited three friends.",
+        "She is invited three friends.",
+        "is → has"
+      ],
+      [
+        "She's invited to the party.",
+        "She has invited to the party.",
+        "has → is"
+      ],
+      ["He's already eaten lunch.", "He is already eaten lunch.", "is → has"],
+      ["She's told me.", "She is told me.", "is → has"],
+      ["At 12 a.m.", "At 12:00", "时间不同"],
+      ["At 8 p.m.", "At 08:00", "时间不同"],
+      ["8 a.m. to 5 p.m.", "8:00 to 5:00", "5 p.m."]
     ]
   },
   "pattern": [
@@ -94,7 +126,7 @@
       "frame": ["Can you help with"],
       "ref": "Can you help with the dishes?",
       "say": "Can you help with the dishes, please?",
-      "expect": "self"
+      "expect": "match"
     },
     {
       "frame": ["Can you help with"],
@@ -196,6 +228,124 @@
       "expect": "self",
       "doubt": true,
       "says": "另一件事"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Give me"],
+      "ref": "Give me two minutes to get ready.",
+      "say": "Give me a minute to put my shoes on.",
+      "about": {
+        "en": "Your friend is waiting at the door, but you still need to put on your shoes. Ask him to wait.",
+        "zh": "朋友在门口等你出门，你还要穿鞋，请他稍等。"
+      },
+      "expect": "self",
+      "doubt": false,
+      "says": "句型用上了"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Give me"],
+      "ref": "Give me two minutes to get ready.",
+      "say": "Give me two minutes to put on my shoes.",
+      "about": {
+        "en": "Your friend is waiting at the door, but you still need to put on your shoes. Ask him to wait.",
+        "zh": "朋友在门口等你出门，你还要穿鞋，请他稍等。"
+      },
+      "expect": "self",
+      "doubt": false,
+      "says": "句型用上了"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Give me"],
+      "ref": "Give me two minutes to get ready.",
+      "say": "Give me your phone number.",
+      "about": {
+        "en": "Your friend is waiting at the door, but you still need to put on your shoes. Ask him to wait.",
+        "zh": "朋友在门口等你出门，你还要穿鞋，请他稍等。"
+      },
+      "expect": "self",
+      "doubt": false,
+      "says": "另一件事"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Give me"],
+      "ref": "Give me an hour, and I'll send it.",
+      "say": "Give me one second.",
+      "about": {
+        "en": "A colleague asks when your report will be ready. You need about an hour.",
+        "zh": "同事问你报告什么时候好，你需要一个小时。"
+      },
+      "expect": "self",
+      "doubt": true,
+      "says": "单位"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Next time, I'll"],
+      "ref": "Next time, I'll bring a smaller bag.",
+      "say": "Next time, I'll pack more.",
+      "about": {
+        "en": "Your bag was too heavy on the trip. You want to say you will do better next time.",
+        "zh": "旅行时你带的行李太重，想说下次改进。"
+      },
+      "expect": "self",
+      "doubt": true,
+      "says": "反了"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Next time, I'll"],
+      "ref": "Next time, I'll bring a smaller bag.",
+      "say": "Next time, I'll pack lighter.",
+      "about": {
+        "en": "Your bag was too heavy on the trip. You want to say you will do better next time.",
+        "zh": "旅行时你带的行李太重，想说下次改进。"
+      },
+      "expect": "self",
+      "doubt": false,
+      "says": "句型用上了"
+    },
+    {
+      "kind": "situation",
+      "frame": ["Next time, I'll"],
+      "ref": "Next time, I'll bring a smaller bag.",
+      "say": "Next time, I'll pack more carefully.",
+      "about": {
+        "en": "Your bag was too heavy on the trip. You want to say you will do better next time.",
+        "zh": "旅行时你带的行李太重，想说下次改进。"
+      },
+      "expect": "self",
+      "doubt": false,
+      "says": "句型用上了"
+    },
+    {
+      "frame": ["Give me"],
+      "ref": "Give me five minutes, please.",
+      "say": "Give me five seconds, please.",
+      "expect": "wrong",
+      "says": "单位"
+    },
+    {
+      "frame": ["Give me"],
+      "ref": "Give me five minutes, please.",
+      "say": "Give me 5 minutes.",
+      "expect": "match"
+    },
+    {
+      "frame": ["I keep"],
+      "ref": "I keep losing my keys.",
+      "say": "I keep lose my keys.",
+      "expect": "wrong",
+      "says": "losing"
+    },
+    {
+      "frame": ["If", "goes wrong"],
+      "ref": "If anything goes wrong, tell the teacher.",
+      "say": "If something goes wrong, tell the teacher.",
+      "expect": "match",
+      "says": "两种说法都对"
     }
   ],
   "talk": [
@@ -372,6 +522,79 @@
         ["Yes, vegetable soup with no meat and water.", "self", "逗号"],
         ["I don't eat meat. Vegetable soup with meat, please.", "fix", "前后"],
         ["Vegetable soup with no meat. Please add meat.", "fix", "前后"]
+      ]
+    },
+    {
+      "at": ["restaurant", "followup", "menu", "second-meal"],
+      "slots": {
+        "people": "four",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I can't eat dairy. Please put cheese in the tomato soup.",
+          "fix",
+          "cheese"
+        ],
+        [
+          "I can't eat dairy. Please add milk to the tomato soup.",
+          "fix",
+          "milk"
+        ],
+        [
+          "I can't eat dairy. Is there any milk in the tomato soup?",
+          "self",
+          "忌口"
+        ],
+        [
+          "I can't eat dairy, like milk or cheese. Is the tomato soup okay?",
+          "self",
+          "忌口"
+        ],
+        [
+          "I can't eat dairy. Can you use oat milk in the tomato soup?",
+          "self",
+          "忌口"
+        ],
+        [
+          "Milk makes me sick. Is there dairy in the tomato soup?",
+          "self",
+          "milk"
+        ]
+      ]
+    },
+    {
+      "at": ["restaurant", "practice", "menu", "first-meal"],
+      "slots": {
+        "people": "two",
+        "seating": "inside"
+      },
+      "say": [
+        [
+          "I don't eat meat. Please add chicken to the vegetable soup.",
+          "fix",
+          "chicken"
+        ],
+        [
+          "I don't eat meat, so no chicken or beef. Is the vegetable soup okay?",
+          "self",
+          "忌口"
+        ]
+      ]
+    },
+    {
+      "at": ["restaurant", "followup", "confirm", "confirm"],
+      "slots": {
+        "people": "four",
+        "seating": "inside",
+        "meal": "tomato soup",
+        "diet": "no dairy",
+        "drink": "water"
+      },
+      "say": [
+        ["Yes. Three inside. Water to drink.", "fix", "人数"],
+        ["A table for three inside.", "fix", "人数"],
+        ["Yes, four inside, with water.", "self", "人数"]
       ]
     }
   ]

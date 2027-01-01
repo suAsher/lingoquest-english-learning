@@ -3,6 +3,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApiCall } from "../account/api";
 import { createInitialProgress } from "../learning/engine";
+import { isRemembered, standingOf } from "../learning/evidence";
 import type { Progress } from "../learning/types";
 import type { PronunciationResult } from "../pronunciation/types";
 import { findPassage } from "./content";
@@ -67,8 +68,10 @@ vi.mock("../pronunciation/PronunciationPractice", () => ({
 }));
 
 let latest: Progress;
-function Harness({ api }: { api?: ApiCall }) {
-  const [progress, setProgress] = useState(createInitialProgress);
+function Harness({ api, from }: { api?: ApiCall; from?: Progress }) {
+  const [progress, setProgress] = useState(
+    () => from ?? createInitialProgress(),
+  );
   latest = progress;
   return (
     <ReaderStudio
@@ -240,4 +243,72 @@ it("can finish comprehension in quiet mode and come back for a real reading chec
   fireEvent.click(screen.getByRole("button", { name: /完成，看小结/ }));
   expect(await screen.findByText(/识别文字对照（不判断读音）/)).toBeTruthy();
   expect(latest.reader?.passages["my-morning"].pendingAloud).toBeFalsy();
+});
+
+describe("a text opened again two days later", () => {
+  const ID = "my-morning";
+  const { questions } = findPassage(ID)!;
+  const at = (day: number, hour: number) =>
+    new Date(2026, 11, day, hour).toISOString();
+  const done = (): Progress => ({
+    ...createInitialProgress(),
+    reader: {
+      passages: {
+        [ID]: {
+          openedAt: at(29, 9),
+          lastAt: at(29, 9),
+          step: "summary",
+          translations: 0,
+          lookups: 0,
+          questions: { answered: 2, correct: 0 },
+          choices: questions.map(({ answer }) => (answer + 1) % 3),
+          checks: [],
+          quietDays: ["2026-12-29"],
+          pendingAloud: true,
+          selfSmooth: null,
+        },
+      },
+    },
+    evidence: {
+      items: {
+        [ID]: {
+          q0: { first: { at: at(29, 9), ok: false }, tries: 1 },
+          q1: { first: { at: at(29, 9), ok: false }, tries: 1 },
+        },
+      },
+    },
+  });
+  const answerAll = () => {
+    for (const { options, answer } of questions)
+      fireEvent.click(screen.getByLabelText(options[answer]));
+    fireEvent.click(screen.getByRole("button", { name: "核对答案" }));
+  };
+  const openIt = async () => {
+    render(<Harness from={done()} />);
+    fireEvent.click(screen.getByRole("button", { name: /我的早晨/ }));
+    return screen.findByLabelText("精读小结");
+  };
+
+  it("keeps the answers covered, and doing it without them is remembering", async () => {
+    const summary = await openIt();
+    expect(summary.textContent).not.toContain(questions[0].whyZh);
+    fireEvent.click(
+      screen.getByRole("button", { name: "不看答案，重做理解题" }),
+    );
+    answerAll();
+    expect(isRemembered(latest.evidence!.items[ID].q0)).toBe(true);
+  });
+
+  it("does not take copying for remembering", async () => {
+    const summary = await openIt();
+    fireEvent.click(screen.getByRole("button", { name: "看答案和解析" }));
+    expect(summary.textContent).toContain(questions[0].whyZh);
+    fireEvent.click(screen.getByRole("button", { name: "2 精读" }));
+    fireEvent.click(screen.getByRole("button", { name: /读懂了，做/ }));
+    fireEvent.click(screen.getByRole("button", { name: "重做理解题" }));
+    answerAll();
+    const { q0 } = latest.evidence!.items[ID];
+    expect(isRemembered(q0)).toBe(false);
+    expect(standingOf(q0)).toBe("copied");
+  });
 });

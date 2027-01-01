@@ -196,12 +196,18 @@ export function starterLesson(
       entries[key].finished! < day &&
       !entries[key].recalled,
     );
+  const doneOn = (key: string) =>
+    entries[key]?.recalled ?? entries[key]?.finished ?? "";
+  // With nothing left to do, looking back begins with the latest one.
+  const latest = scenes.reduce((best, scene) =>
+    doneOn(scene.id) >= doneOn(best.id) ? scene : best,
+  );
   const scene =
     scenes.find((s) => s.id === id) ??
     scenes.find((s) => ready(s.id)) ??
     scenes.find((s) => entries[s.id] && !entries[s.id].finished) ??
     scenes.find((s) => !entries[s.id]) ??
-    scenes[0];
+    latest;
   const entry = entries[scene.id];
   const phase = !entry
     ? "listen"

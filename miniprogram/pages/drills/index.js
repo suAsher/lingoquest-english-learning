@@ -18,7 +18,7 @@ const toTop = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration:
 
 Page({
   data: { loading: true, error: "", card: null, done: false, review: false },
-  async onLoad({ id, kind, index, practice, variant, seen }) {
+  async onLoad({ id, kind, index, practice, variant, seen, fresh }) {
     try {
       this.store = progress.open();
       this.id = id;
@@ -39,6 +39,8 @@ Page({
         (practice === "1" && (entry || kind === "pattern") ? { kind, index: Number(index), label: "", variant: Number(variant) || 0 } : undefined);
       if (index !== undefined && !review) throw new Error("这道题已从复习清单移除。");
       if (!review && !core.canFinishEpisode(entry) && !(entry && entry.done)) throw new Error("请先完成本集盲听。");
+      // Another situation for a sentence just managed: this is its own first try.
+      this.fresh = fresh === "1";
       this.doneBefore = Boolean(review || (entry && entry[kind]));
       this.deck = cards(kind, episode, extra, entry, review);
       this.log = [];
@@ -161,7 +163,7 @@ Page({
     const met = this.evidence?.items[this.id]?.[core.evidenceSlot(kind, index, card.variant)];
     if (met && met.first) this.retried = true;
     // The reference, or what was off, was on the screen on an earlier visit that ended without an answer.
-    this.seen = met && met.aids ? met.aids.filter((aid) => aid === "answer" || aid === "hint") : [];
+    this.seen = core.freshAids(met).filter((aid) => aid === "answer" || aid === "hint");
     this.peeked = false;
     this.seed = Date.now() % 100000;
     const board = card.arrange ? sentenceBoard(card.reference, this.seed) : null;
@@ -239,8 +241,14 @@ Page({
   /** What the summary says about the question on the screen. */
   row(ok) {
     const { index, card, mark, kind, back } = this.data;
+    const near = Boolean(back && this.near());
     const text = !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : this.revising ? "改过后，自己判断会了" : "自己判断会了";
-    return { index, ok, label: card.label, ...(mark || { text }), ...(ok && back ? { text: (mark ? mark.text : "改过后答对") + "，明天再独立写一次" } : {}) };
+    return { index, ok, label: card.label, ...(mark || { text }), ...(ok && back ? { text: near ? "答对了，离上次不到 6 小时，明天再写一次" : (mark ? mark.text : "改过后答对") + "，明天再独立写一次" } : {}) };
+  },
+  /** Right without any help, but the last time was only hours ago. */
+  near() {
+    const last = this.evidence?.items[this.id]?.[this.slot()]?.last;
+    return Boolean(last && last.near && last.ok && !last.aids);
   },
   slot() {
     const { kind, index, card } = this.data;
@@ -329,7 +337,7 @@ Page({
   answered(ok, more = {}) {
     const aids = [...new Set([...this.seen, ...(more.aids || [])])];
     this.seen = [];
-    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot: this.slot(), ok, again: this.doneBefore, own: true, ...more, aids }]);
+    this.evidence = note(this.store, this.evidence, [{ type: "answer", id: this.id, slot: this.slot(), ok, again: this.doneBefore && !this.fresh, own: true, ...more, aids }]);
   },
   /** Two different questions with the same clear mistake lead to a suggestion on Today. */
   mistake(cause) {
@@ -369,6 +377,7 @@ Page({
         this.recordResult(ok);
       }
     }
+    const near = this.near();
     this.log.push(this.row(Boolean(ok)));
     if (review) this.draft("");
     if (!review && pos + 1 < total) {
@@ -388,7 +397,7 @@ Page({
       });
     }
     const right = this.log.filter((item) => item.ok).length;
-    const summary = review ? (ok ? (this.data.back ? "写对了，明天再独立写一次。" : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
+    const summary = review ? (ok ? (this.data.back ? (near ? "写对了，没看答案。离上次练习不到 6 小时，间隔太短还看不出有没有记住，所以明天再写一次。" : "写对了，明天再独立写一次。") : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
       : later ? `这次做完 ${total} 题，${right} 题通过` : `第一次答对 ${overall ? overall.first : tally.firstTry} / ${total}`;
     // One account of every question, in the same words as in the growth list.
@@ -398,7 +407,23 @@ Page({
       history: overall ? `一共 ${overall.total} 题：${core.drillText(overall)}。` : "",
     });
     if (review) this.offerNext({ id: this.id, kind, index, label: "" });
+    if (review && ok && !this.data.back) this.setData({ other: this.otherScene() });
     toTop();
+  },
+  /**
+   * The same pattern for something else, while there is a situation not tried yet: knowing one
+   * sentence by heart is not yet using what it is built on.
+   */
+  otherScene() {
+    const { kind, index, card } = this.data.review ? { kind: this.data.kind, index: this.data.index, card: this.deck[this.data.index] } : {};
+    if (kind !== "pattern" || index % 3 === 0) return "";
+    const at = index - (index % 3) + 2;
+    const slots = this.evidence?.items[this.id] || {};
+    const variant = [0, 1].find((v) => !(index === at && v === (card.variant || 0)) && !slots[core.evidenceSlot("pattern", at, v)]?.first);
+    return variant === undefined ? "" : `/pages/drills/index?id=${this.id}&kind=pattern&index=${at}&practice=1&fresh=1&variant=${variant}`;
+  },
+  tryOther() {
+    wx.redirectTo({ url: this.data.other });
   },
   /** One way in for everything that is due today. */
   async offerNext(done) {

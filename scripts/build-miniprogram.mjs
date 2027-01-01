@@ -78,12 +78,13 @@ const result = await build({
       'export { checkUse } from "./src/study/use.ts";',
       'export { parseKept, isKept, keepAnswer, removeKept, allowKeeping, KEEP_NOTICE, KEPT_UNREADABLE } from "./src/study/kept.ts";',
       'export { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_NOTICE, FEEDBACK_NO_WORDS, feedbackKind, feedbackStatus } from "./src/study/feedback.ts";',
-      'export { applyEvidence, evidenceSlot, newAids, firstTryAlone, firstTryText, isCorrected, isRemembered, comesBack, drillResult, drillText, standingOf, undecided, STANDINGS } from "./src/learning/evidence.ts";',
+      'export { applyEvidence, evidenceSlot, newAids, freshAids, answersShown, justShown, firstTryAlone, firstTryText, isCorrected, isRemembered, comesBack, drillResult, drillText, standingOf, undecided, STANDINGS } from "./src/learning/evidence.ts";',
       'export { addPracticeDay, applyStarterEvent, starterLesson, scenes } from "./src/study/starter.ts";',
       'export { scriptReport } from "./src/scripts/report.ts";',
       'export { parseScriptDocument, splitScript, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, carryStudy, emptyStudy } from "./src/scripts/model.ts";',
       'export { applyReaderEvent, readerToday, wrongQuestions, begun, readingMark } from "./src/reader/state.ts";',
       'export { helpedQuestions } from "./src/reader/help.ts";',
+      'export { optionOrder } from "./src/reader/order.ts";',
       'export { findPassage, readerPassages, passageWords, isSchoolText } from "./src/reader/content.ts";',
       // The manifest lists each sentence and glossary term once, in this order. Repeating the
       // texts here would cost tens of kilobytes; a test compares the result with the manifest.
@@ -91,7 +92,7 @@ const result = await build({
        const lines = new Set(passages.flatMap((p) => [...p.sentences.map((s) => s.en), ...p.glossary.map((g) => g.term)]).map((t) => t.normalize("NFKC").replace(/\\s+/g, " ").trim()));
        const ids = "${narration.map(([, id]) => id).join("")}";
        export const readerAudio = { entries: [...lines].map((text, i) => ({ text, url: "/media/reader/" + ids.slice(i * 24, i * 24 + 24) + ".m4a" })) };`,
-      'export { keywordCoverage,compareToReference,checkFrame,checkPattern,needsFix,contradiction,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
+      'export { keywordCoverage,compareToReference,checkFrame,checkPattern,settingText,needsFix,contradiction,checkRetelling,isPersonalQuestion,changedNegation,questionLine } from "./src/listen/answers.ts";',
       'export { lineMeanings, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
       'export { stanceOf } from "./src/study/stance.ts";',
       'export { grammarSlip, slipText } from "./src/study/grammar.ts";',

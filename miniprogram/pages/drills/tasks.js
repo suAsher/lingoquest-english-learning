@@ -29,7 +29,7 @@ function cards(kind, episode, extra, entry, review) {
         { ...hint, arrange: true, prompt: "先听例句，再按顺序点词。", label: first.zh, explanation: first.zh,
           reference: first.en, clip: `p${n}-${i}-0`, sample: `p${n}-${i}-0` },
         { ...hint, prompt: second.zh, label: second.zh, reference: second.en, check: "translate", frame: drill.frame, sample: `p${n}-${i}-1${second.take ? "v" + second.take : ""}` },
-        { ...hint, prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", variant, frame: drill.frame, sample: `s${n}-${i}-${variant}` },
+        { ...hint, prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", setting: core.settingText(situation.en, situation.zh), variant, frame: drill.frame, sample: `s${n}-${i}-${variant}` },
       );
     });
     return items;
@@ -69,7 +69,7 @@ function feedback(card, text, whole = false) {
     return { hit, message: used + (retelling ? retelling.message : "对照参考，看看是否答到了重点。也可以用近义词。") };
   }
   if (card.check) {
-    const check = core.checkPattern(card.check, card.frame, card.reference, text);
+    const check = core.checkPattern(card.check, card.frame, card.reference, text, card.setting);
     const { outcome, message, cause } = check;
     const fix = core.needsFix(check);
     if (outcome === "incomplete") return { incomplete: true, message };

@@ -100,6 +100,9 @@ Page({
       ...this.answers(passage, choices),
       retry: null,
       ...this.results(entry, id),
+      // Opened again, the results say how it went. The answers wait until they are asked for.
+      explained: !over,
+      justSeen: core.justShown(this.record.evidence, id, passage.questions.map((_, i) => core.evidenceSlot("reader", i))),
       checks: entry ? entry.checks.length : 0,
       rate: audio.rate().label,
       current: step === "check" ? -1 : 0,
@@ -110,7 +113,20 @@ Page({
     this.dispatch({ type: "open" });
     // The record keeps the step it was left at. Only the page starts from the results.
     if (over) this.setData({ step });
+    if (step === "questions") this.noteAnswers();
     scrollToStart();
+  },
+  /** How often a question has been answered decides the order of its options. */
+  order(passage, submitted = false) {
+    const slots = this.record.evidence?.items[passage.id] || {};
+    return passage.questions.map((_, i) => core.optionOrder(passage, i, (slots[core.evidenceSlot("reader", i)]?.tries || 0) - Number(submitted)));
+  },
+  /** The right answers are on the screen. Doing the questions again now proves nothing. */
+  noteAnswers() {
+    if (!this.data.submitted) return;
+    const { id, questions } = this.data.passage;
+    this.setData({ explained: true });
+    this.note(core.answersShown(this.record.evidence, id, questions.map((_, i) => core.evidenceSlot("reader", i))));
   },
   answers(passage, choices) {
     this.draftKey = draftKey(this.store, passage.id);
@@ -118,7 +134,7 @@ Page({
     const list = choices || (draft && !draft.retry ? draft.choices : passage.questions.map(() => -1));
     // Sentences read in translation before the answers were handed in.
     this.seen = draft && Array.isArray(draft.seen) ? draft.seen : [];
-    return { choices: list, submitted: Boolean(choices), canSubmit: !list.includes(-1) };
+    return { choices: list, orders: this.order(passage, Boolean(choices)), submitted: Boolean(choices), canSubmit: !list.includes(-1) };
   },
   saveDraft() {
     try {
@@ -133,7 +149,7 @@ Page({
   /** A translation helps the questions answered from that sentence, not the whole text. */
   noteHelp(questions) {
     const { id } = this.data.passage;
-    this.note(core.newAids(this.record.evidence, id, questions.map((i) => core.evidenceSlot("reader", i)), "translation"));
+    this.note(core.newAids(this.record.evidence, id, questions.map((i) => core.evidenceSlot("reader", i)), "translation", true));
   },
   /** The same suggestion as on Today. */
   suggested(id) {
@@ -222,6 +238,7 @@ Page({
     const correcting = this.data.retry && !this.data.submitted && ["read", "questions"].includes(step);
     this.setData({ failedLine: -1, ...(correcting ? {} : { retry: null }), ...(step === "check" ? { revealed: [], current: -1 } : {}) });
     this.dispatch({ type: "step", step });
+    if (step === "questions") this.noteAnswers();
     scrollToStart();
   },
   /** The meaning used in this text, its sound, and keeping it with this sentence. */
@@ -276,8 +293,8 @@ Page({
     if (revealed[i]) this.readZh(i);
   },
   readZh(i) {
+    this.seen = [...new Set([...this.seen, Number(i)])];
     if (!this.data.submitted) {
-      this.seen = [...new Set([...this.seen, Number(i)])];
       this.saveDraft();
       this.noteHelp(core.helpedQuestions(this.data.passage, [Number(i)]).filter((q) => this.data.choices[q] < 0));
     }
@@ -310,6 +327,10 @@ Page({
       correct: passage.questions.filter((q, i) => q.answer === choices[i])
         .length,
     });
+    // The answers stay on the screen from here on.
+    this.setData({ submitted: true });
+    this.noteAnswers();
+    this.seen = [];
     haptic.done();
     // Correcting an answer later is not another day of reading.
     const retrying = Boolean(this.data.retry && this.data.finished);
@@ -335,6 +356,7 @@ Page({
       retry: wrong,
       retryCount: wrong.filter(Boolean).length,
       choices: next,
+      orders: this.order(passage),
       submitted: false,
       canSubmit: !next.includes(-1),
       quietDay: "",
@@ -342,7 +364,10 @@ Page({
     scrollToStart();
   },
   again() {
+    this.hush();
     this.setData({
+      step: "questions",
+      orders: this.order(this.data.passage),
       retry: null,
       choices: this.data.passage.questions.map(() => -1),
       submitted: false,

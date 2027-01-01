@@ -106,7 +106,9 @@ describe("where a question stands", () => {
       ["p0", at(30, 0, 5), true],
     );
     expect(isRemembered(quarter.items[ID].p0)).toBe(false);
-    expect(item(quarter).state).toBe("刚看过答案，隔天再独立做对一次才算记住");
+    expect(item(quarter).state).toBe(
+      "没看答案就做对了，但离上次不到 6 小时，过一晚再独立做对一次才算记住",
+    );
     const next = play(["p0", at(29, 9), false], ["p0", at(30, 9), true]);
     expect(item(next).state).toBe("第二天也能独立做对");
     expect(

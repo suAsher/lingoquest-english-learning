@@ -572,7 +572,7 @@ const NEGATIVE = /^(?:no|not|never|none|nothing|nobody|cannot)$|n't$/;
 
 /** After "the" or "a" these name no thing that could be another one. */
 const NO_THING = list(
-  "matter way same most kind lot help hand idea reason time day week month year morning afternoon evening night moment while favour favor chance rest",
+  "matter way same most kind lot help hand idea reason time day week month year morning afternoon evening night moment minute second hour while favour favor chance rest thing things stuff",
 );
 /** Things that are named without "the" or "a": "watch TV", "buy milk". */
 const BARE_THINGS = list(
@@ -720,6 +720,133 @@ export function contradiction(
   return null;
 }
 
+const ZH_FIGURES: Record<string, string> = {
+  一: "one",
+  二: "two",
+  两: "two",
+  三: "three",
+  四: "four",
+  五: "five",
+  六: "six",
+  七: "seven",
+  八: "eight",
+  九: "nine",
+  十: "ten",
+  十一: "eleven",
+  十二: "twelve",
+  十五: "fifteen",
+  二十: "twenty",
+  三十: "thirty",
+};
+/**
+ * A situation as the learner was told it. The English note can be less exact than the Chinese
+ * one, which is what is on the screen: its days, numbers and lengths of time are added.
+ */
+export function settingText(en: string, zh: string): string {
+  const days = [...zh.matchAll(/周([一二三四五六日天])/g)].map(
+    ([, day]) =>
+      [...FACTS[0]]["一二三四五六日".indexOf(day === "天" ? "日" : day)],
+  );
+  const figures = [
+    ...zh.matchAll(
+      /([一二两三四五六七八九十]{1,2})(?=个?(?:点|分钟|小时|天|周|次|人|位|块|美元))/g,
+    ),
+  ].flatMap(([, figure]) => ZH_FIGURES[figure] ?? []);
+  const units = [
+    /分钟/.test(zh) ? "minutes" : "",
+    /小时/.test(zh) ? "hours" : "",
+  ];
+  return [en, ...days, ...figures, ...units].filter(Boolean).join(" ");
+}
+
+/** "five seconds" for "five minutes": the same number, another length of time. */
+const UNIT_MINUTES: Record<string, number> = {
+  second: 1 / 60,
+  minute: 1,
+  hour: 60,
+  day: 1_440,
+  week: 10_080,
+  month: 43_200,
+  year: 525_600,
+};
+const unitOf = (word: string) => {
+  const base = plain(word).replace(/s$/, "");
+  return UNIT_MINUTES[base] ? base : null;
+};
+function durations(
+  text: string,
+): { said: string; unit: string; size: number }[] {
+  const words = answerTokens(expandedSentence(text));
+  return words.flatMap((word, i) => {
+    const unit = unitOf(word);
+    const before = plain(words[i - 1] ?? "");
+    // "this minute" and "every day" name no length.
+    const count = /^(?:a|an|one)$/.test(before)
+      ? 1
+      : /^\d+$/.test(before)
+        ? Number(before)
+        : DIGITS.includes(before)
+          ? DIGITS.indexOf(before)
+          : (TENS[before] ?? 0);
+    if (!unit || !count) return [];
+    const half = /^half$/.test(words[i - 2] ?? "");
+    return [
+      {
+        said: `${words[i - 1]} ${word}`,
+        unit,
+        size: count * UNIT_MINUTES[unit] * (half ? 0.5 : 1),
+      },
+    ];
+  });
+}
+const TENS: Record<string, number> = {
+  fifteen: 15,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+};
+function otherUnit(reference: string, answer: string): [string, string] | null {
+  const [wanted, ...more] = durations(reference);
+  const [written, ...others] = durations(answer);
+  return wanted &&
+    written &&
+    !more.length &&
+    !others.length &&
+    wanted.unit !== written.unit &&
+    wanted.size !== written.size
+    ? [wanted.said, written.said]
+    : null;
+}
+/** Too much of it before, so more of it is the opposite of doing better. */
+const LESS = /\b(?:smaller|lighter|less|fewer|lower|quieter|shorter)\b/;
+const MORE_OF_IT =
+  /\b(?:more(?! (?:\w+ly|careful|slow|quiet|time|about)\b)|bigger|larger|heavier|longer|louder)\b/;
+const TOO_MUCH =
+  /\b(?:too (?:much|many|heavy|big|long|loud|large)|very loud)\b/;
+function evenMore(
+  reference: string,
+  answer: string,
+  setting: string,
+): [string, string] | null {
+  const wanted = LESS.exec(affirmed(reference).join(" "))?.[0];
+  const said = affirmed(answer).join(" ");
+  const written = MORE_OF_IT.exec(said)?.[0];
+  return wanted && written && !LESS.test(said) && TOO_MUCH.test(setting)
+    ? [wanted, written]
+    : null;
+}
+/**
+ * In a question and after "if", "something" and "anything" can stand for each other. Elsewhere
+ * they cannot: "I don't have something" is not English.
+ */
+const SOME_ANY = /\b(?:some|any)(thing|one|body|where)\b/g;
+const eitherWay = (text: string) =>
+  /\bif\b|\?/i.test(text)
+    ? text.replace(SOME_ANY, (_, end: string) => `any${end}`)
+    : text;
+
 export interface PatternCheck {
   /** `self` asks the learner, `incomplete` lets them finish the same sentence. */
   outcome: "match" | "wrong" | "self" | "incomplete";
@@ -743,6 +870,8 @@ export function checkPattern(
   frame: string[],
   reference: string,
   answer: string,
+  /** The situation in English, as it is told to the learner. What it names is no other matter. */
+  setting = "",
 ): PatternCheck {
   const expected = answerTokens(expandedSentence(reference));
   const given = answerTokens(expandedSentence(answer));
@@ -750,6 +879,32 @@ export function checkPattern(
     return { outcome: "match", message: "和例句一致。" };
   if (kind === "translate" && canonical(reference) === canonical(answer))
     return { outcome: "match", message: "意思和例句一样，换的词也对。" };
+  /** "5" is "five", and "please" only makes it more polite. */
+  const bare = (text: string) =>
+    canonical(text)
+      .split(" ")
+      .filter((word) => word !== "please")
+      .map((word) => plain(word))
+      .join(" ");
+  if (kind === "translate" && bare(reference) === bare(answer)) {
+    const said = (text: string) => /\bplease\b/i.test(text);
+    return {
+      outcome: "match",
+      message:
+        said(reference) && !said(answer)
+          ? "意思对了。例句还加了 please，说起来更客气。"
+          : "意思和例句一样。",
+    };
+  }
+  const mine = canonical(eitherWay(answer.toLowerCase()));
+  if (
+    kind === "translate" &&
+    canonical(eitherWay(reference.toLowerCase())) === mine
+  )
+    return {
+      outcome: "match",
+      message: `两种说法都对。例句用的是 ${reference.match(SOME_ANY)?.[0]}，anything 是“不管什么事”，something 是“某件事”，这里意思差不多。`,
+    };
 
   const used = checkFrame(frame, reference, answer);
   // Every published reference uses its frame; skip the hint if one ever does not.
@@ -813,6 +968,13 @@ export function checkPattern(
     const missing = wanted.filter((fact) => !written.includes(fact));
     const other = written.filter((fact) => !wanted.includes(fact));
     if (!missing.length) continue;
+    // "Two minutes" where the situation only says "wait" is the example's own number.
+    if (
+      kind === "situation" &&
+      setting &&
+      !factsIn(answerTokens(expandedSentence(setting)), group).length
+    )
+      continue;
     if (other.length)
       return differs(
         `参考里是 ${missing.map(capital).join("、")}，你写的是 ${other.map(capital).join("、")}，请核对。`,
@@ -825,6 +987,20 @@ export function checkPattern(
         cause: GROUP_CAUSES[group],
       };
   }
+  const unit = otherUnit(reference, answer);
+  // A situation leaves the length open, unless it names one.
+  if (
+    unit &&
+    (kind === "translate" ||
+      answerTokens(setting).some(
+        (word) =>
+          unitOf(word) && unitOf(word) === unitOf(unit[0].split(" ")[1]),
+      ))
+  )
+    return differs(
+      `时间单位不对：应该是 ${unit[0]}，你写的是 ${unit[1]}。`,
+      "time",
+    );
   const wantedMore = amountMore(expected);
   const writtenMore = amountMore(given);
   if (wantedMore && writtenMore && wantedMore !== writtenMore)
@@ -834,7 +1010,9 @@ export function checkPattern(
     );
   // A situation leaves the wording open, not whether the light goes on or off.
   const turned =
-    kind === "situation" && turnedRound(claimOf(reference), claimOf(answer));
+    kind === "situation" &&
+    (turnedRound(claimOf(reference), claimOf(answer)) ??
+      evenMore(reference, answer, setting));
   if (turned) return { outcome: "self", message: opposed(turned), doubt: true };
   const against = kind === "translate" && contradiction(reference, answer);
   if (against)
@@ -859,24 +1037,42 @@ export function checkPattern(
     const named = about.filter((word) =>
       given.some((item) => oneThing(usual(item), usual(word))),
     );
-    unsaid = about.filter((word) => !named.includes(word));
-    const other = newThings(reference, answer);
+    // What the situation itself names is the matter at hand, also where the example leaves it out.
+    const told = contentOf(answerTokens(expandedSentence(setting)));
+    const inSetting = (word: string) =>
+      told.some((item) => oneThing(usual(item), usual(word)));
+    // And what only the example adds need not be said.
+    unsaid = about.filter(
+      (word) => !named.includes(word) && (!setting || inSetting(word)),
+    );
+    const other = newThings(reference, answer).filter(
+      (word) => !inSetting(word),
+    );
+    const onTopic = contentOf(given).some(
+      (word) =>
+        !frameWords.includes(word) &&
+        !MILD.has(word) &&
+        word.length > 2 &&
+        inSetting(word),
+    );
     // Another thing in place of all the example names is another matter. Without one it can just
     // as well be the same in other words: "I'll pack lighter" for "a smaller bag".
-    if (about.length >= 2 && !named.length && other.length)
+    if (about.length >= 2 && !named.length && !onTopic && other.length)
       return {
         outcome: "self",
         message: `句型用上了，但你说的是 ${other.slice(0, 2).join("、")}，例句说的是 ${about.slice(0, 3).join("、")}，像是在说另一件事。再看看题目要你说什么。`,
-        doubt: true,
+        // With the situation at hand the learner can tell better than a list of words.
+        ...(setting ? {} : { doubt: true as const }),
       };
     if (other.length)
       return {
         outcome: "self",
-        message: named.length
-          ? `句型用上了。你还说到 ${other.slice(0, 2).join("、")}，例句里没有。这是题目里的那件事吗？`
-          : `句型用上了。你说的是 ${other.slice(0, 2).join("、")}${about.length ? `，例句说的是 ${about[0]}` : ""}。这是题目里的那件事吗？`,
+        message:
+          named.length || onTopic
+            ? `句型用上了。你还说到 ${other.slice(0, 2).join("、")}，例句里没有。这是题目里的那件事吗？`
+            : `句型用上了。你说的是 ${other.slice(0, 2).join("、")}${about.length ? `，例句说的是 ${about[0]}` : ""}。这是题目里的那件事吗？`,
       };
-    if (!named.length && about.length)
+    if (!named.length && !onTopic && about.length)
       return {
         outcome: "self",
         message:
@@ -908,6 +1104,12 @@ export function checkPattern(
           !FUNCTION_WORDS.has(word) &&
           !words.has(plain(word)) &&
           !given.some((item) => oneThing(item, plain(word))) &&
+          // "something" for "anything" was no loss.
+          !(
+            /^(?:some|any)(?:thing|one|body|where)$/.test(word) &&
+            eitherWay(reference) !== reference.replace(SOME_ANY, "") &&
+            mine.split(" ").includes(eitherWay(`if ${word}`).slice(3))
+          ) &&
           !(sameAmount && MORE.has(word)),
       ),
     ),

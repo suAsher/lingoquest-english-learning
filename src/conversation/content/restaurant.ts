@@ -127,7 +127,7 @@ export const resolveRestaurant: TurnResolver = (variant, nodeId, slots) => {
       choices: [
         choice(
           "first-meal",
-          `确认${c.firstZh}符合要求`,
+          `${c.dietZh}，确认${c.firstZh}符合要求`,
           [
             `${c.restriction} Could you check if I can have ${c.first}?`,
             `Could you check that the ${c.first} has ${c.diet}?`,
@@ -137,7 +137,7 @@ export const resolveRestaurant: TurnResolver = (variant, nodeId, slots) => {
         ),
         choice(
           "second-meal",
-          `确认${c.secondZh}符合要求`,
+          `${c.dietZh}，确认${c.secondZh}符合要求`,
           [
             `${c.restriction} Could you check if I can have ${c.second}?`,
             `Could you check that the ${c.second} has ${c.diet}?`,

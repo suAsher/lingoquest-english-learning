@@ -24,6 +24,8 @@ export interface Try {
   again?: true;
   /** So soon after a try that had shown the answer that it was seen again, not remembered. */
   soon?: true;
+  /** With `soon`: it was another date, only too few hours later. Nothing was looked up. */
+  near?: true;
   /** The gaps were right, but the rest of the sentence written around them was not. */
   loose?: true;
   /**
@@ -45,6 +47,13 @@ export interface Evidence {
   tries?: number;
   /** Help seen since the last answer, so that leaving and returning does not clear it. */
   aids?: Aid[];
+  /** When that help was last on the screen. What was seen yesterday is no help today. */
+  seenAt?: string;
+  /**
+   * When the right answer was last on the screen beside an answer already checked. Done again
+   * soon after that it can be put right, but it is not remembered.
+   */
+  shownAt?: string;
 }
 
 export interface EvidenceState {
@@ -54,6 +63,8 @@ export interface EvidenceState {
 
 export type EvidenceEvent = { id: string; slot: string } & (
   | { type: "aid"; aid: Aid }
+  /** A checked question is looked at again, with its answer. */
+  | { type: "shown" }
   | {
       type: "answer";
       ok: boolean | null;
@@ -114,12 +125,17 @@ function parseTry(value: unknown): Try {
     ...(aids.length ? { aids } : {}),
     ...(raw.again === true ? { again: true as const } : {}),
     ...(raw.soon === true ? { soon: true as const } : {}),
+    ...(raw.near === true ? { near: true as const } : {}),
     ...(raw.loose === true ? { loose: true as const } : {}),
     ...(raw.changed === "told" || raw.changed === "edit"
       ? { changed: raw.changed }
       : {}),
   };
 }
+const isTime = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length <= 40 &&
+  !Number.isNaN(Date.parse(value));
 function parseEvidence(value: unknown): Evidence {
   const raw = object(value);
   const aids = raw.aids === undefined ? [] : parseAids(raw.aids);
@@ -140,6 +156,8 @@ function parseEvidence(value: unknown): Evidence {
     ...(raw.kept === undefined ? {} : { kept: parseTry(raw.kept) }),
     ...(tries ? { tries } : {}),
     ...(aids.length ? { aids } : {}),
+    ...(aids.length && isTime(raw.seenAt) ? { seenAt: raw.seenAt } : {}),
+    ...(isTime(raw.shownAt) ? { shownAt: raw.shownAt } : {}),
   };
 }
 
@@ -171,12 +189,27 @@ export function parseEvidenceState(value: unknown): EvidenceState {
 const union = (a: readonly Aid[] = [], b: readonly Aid[] = []) =>
   AIDS.filter((aid) => a.includes(aid) || b.includes(aid));
 
-const dayOf = ({ at }: Try) => localDate(new Date(at));
+const dayOf = ({ at }: Pick<Try, "at">) => localDate(new Date(at));
 /** A quarter of an hour over midnight is another date, not another day. */
 const REST = 6 * 3_600_000;
-const rested = (before: Try, after: Try) =>
+type At = Pick<Try, "at">;
+const rested = (before: At, after: At) =>
   dayOf(after) > dayOf(before) &&
   Date.parse(after.at) - Date.parse(before.at) >= REST;
+/**
+ * The help still in mind. Before a first answer it stays: that answer is not one without help.
+ * Later it wears off overnight, as an answer seen in an earlier try does. Records from before
+ * `seenAt` only tell that it was seen after the latest try.
+ */
+export function freshAids(
+  entry: Evidence | undefined,
+  now = new Date().toISOString(),
+): Aid[] {
+  const since = entry?.seenAt ?? (entry?.last ?? entry?.first)?.at;
+  return entry?.first && since && rested({ at: since }, { at: now })
+    ? []
+    : (entry?.aids ?? []);
+}
 /** Judged right after the answer had been missed: neither guessed early nor looked up. */
 const putRight = (attempt: Try | undefined) =>
   attempt?.ok === true &&
@@ -207,19 +240,26 @@ function answered(
   const { first, last, tries = 0 } = entry;
   // A resent or doubly tapped submission carries the same time.
   if (at === first?.at || at === last?.at) return entry;
-  const aids = event.own ? (event.aids ?? []) : union(entry.aids, event.aids);
+  const aids = event.own
+    ? (event.aids ?? [])
+    : union(freshAids(entry, at), event.aids);
   const before = last ?? first;
+  const shown =
+    entry.shownAt !== undefined &&
+    at >= entry.shownAt &&
+    !rested({ at: entry.shownAt }, { at });
+  const soon =
+    shown ||
+    (before && at > before.at && !unaided(before) && !rested(before, { at }));
   const attempt: Try = {
     at,
     ok: event.ok,
     ...(event.self === undefined ? {} : { self: event.self }),
     ...(aids.length ? { aids } : {}),
     // Every checked answer is followed by the right one. Knowing it already is no new help.
-    ...(before &&
-    at > before.at &&
-    !unaided(before) &&
-    !rested(before, { at, ok: null })
-      ? { soon: true as const }
+    ...(soon ? { soon: true as const } : {}),
+    ...(soon && !shown && before && dayOf(before) !== dayOf({ at })
+      ? { near: true as const }
       : {}),
     ...(event.loose ? { loose: true as const } : {}),
     ...(event.changed ? { changed: event.changed } : {}),
@@ -247,6 +287,38 @@ function answered(
   };
 }
 
+/** Seen again within the hour, nothing new has to be kept. */
+const HOUR = 3_600_000;
+const isRecent = (at: string | undefined, now: string) =>
+  at !== undefined && Math.abs(Date.parse(now) - Date.parse(at)) < HOUR;
+/** Whether the answers were seen too lately for a right one to prove anything. */
+export const justShown = (
+  state: EvidenceState | undefined,
+  id: string,
+  slots: string[],
+  now = new Date().toISOString(),
+): boolean =>
+  slots.some((slot) => {
+    const at = state?.items[id]?.[slot]?.shownAt;
+    return at !== undefined && !rested({ at }, { at: now });
+  });
+/** What to note when checked questions are on the screen with their answers. */
+export const answersShown = (
+  state: EvidenceState | undefined,
+  id: string,
+  slots: string[],
+  now = new Date().toISOString(),
+): EvidenceEvent[] =>
+  slots
+    .filter((slot) => !isRecent(state?.items[id]?.[slot]?.shownAt, now))
+    .map((slot) => ({ type: "shown", id, slot }));
+function noted(entry: Evidence, aid: Aid, now: string): Evidence {
+  const aids = freshAids(entry, now);
+  return aids.includes(aid) && (!entry.first || isRecent(entry.seenAt, now))
+    ? entry
+    : { ...entry, aids: union(aids, [aid]), seenAt: now };
+}
+
 export function applyEvidence(
   state: EvidenceState | undefined,
   event: EvidenceEvent,
@@ -259,26 +331,32 @@ export function applyEvidence(
   const next =
     event.type === "answer"
       ? answered(entry, event, now)
-      : entry.aids?.includes(event.aid)
-        ? entry
-        : { ...entry, aids: union(entry.aids, [event.aid]) };
+      : event.type === "shown"
+        ? isRecent(entry.shownAt, now)
+          ? entry
+          : { ...entry, shownAt: now }
+        : noted(entry, event.aid, now);
   if (next === entry) return base;
   return {
     items: { ...base.items, [event.id]: { ...slots, [event.slot]: next } },
   };
 }
 
-/** Help to note before the first answer. Later practice may use any help freely. */
+/**
+ * Help to note before the first answer. Later practice may use any help freely, unless the
+ * question is being answered once more right now: `again`.
+ */
 export const newAids = (
   state: EvidenceState | undefined,
   id: string,
   slots: string[],
   aid: Aid,
+  again = false,
 ): EvidenceEvent[] =>
   slots
     .filter((slot) => {
       const entry = state?.items[id]?.[slot];
-      return !entry?.first && !entry?.aids?.includes(aid);
+      return (again || !entry?.first) && !freshAids(entry).includes(aid);
     })
     .map((slot) => ({ type: "aid", id, slot, aid }));
 
@@ -312,6 +390,7 @@ export const STANDINGS = {
   redone: "重做答对",
   hinted: "按提示改对",
   copied: "看过答案后答对",
+  near: "隔了不到 6 小时答对",
   judged: "后来自己判断会了",
   open: "还要练",
 } as const;
@@ -327,12 +406,19 @@ export function standingOf(entry: Evidence): Standing {
   const right =
     correction(entry) ??
     (last?.ok ? last : !last && first?.ok ? first : undefined);
-  if (right)
+  if (right) {
+    // After midnight, but too early to prove anything. Nothing was looked up for it either.
+    const near = [right, last].some(
+      (attempt) => attempt?.ok && attempt.near && !attempt.aids?.length,
+    );
     return right.aids?.includes("hint")
       ? "hinted"
-      : right.soon || right.aids?.includes("answer") || looked
-        ? "copied"
-        : "redone";
+      : !right.soon && !right.aids?.includes("answer") && !looked
+        ? "redone"
+        : near
+          ? "near"
+          : "copied";
+  }
   return last?.ok === null && last.self ? "judged" : "open";
 }
 /** What an answer without a checked result says about itself. */
@@ -358,6 +444,7 @@ export const comesBack = (entry: Evidence | undefined): boolean => {
   return (
     !passes(latest) ||
     standing === "copied" ||
+    standing === "near" ||
     standing === "hinted" ||
     // Told on an earlier visit what was off, the very first answer on record can be right.
     (standing === "aided" && Boolean(latest.aids?.includes("hint"))) ||

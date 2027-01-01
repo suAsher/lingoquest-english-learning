@@ -118,14 +118,15 @@ Page({
   play() {
     const { item } = this.data;
     const tried = this.tried();
-    const before = tried.heard;
-    tried.heard = true;
-    this.setData({ playing: true, heard: true, nudge: false, error: "" });
+    this.setData({ playing: true, nudge: false, error: "" });
+    // A choice made halfway says nothing about having understood the sentence.
     audio.play(item.audio, (ok) => {
-      if (ok) return this.setData({ playing: false });
-      tried.heard = before;
+      if (ok) {
+        tried.heard = true;
+        return this.setData({ playing: false, heard: true, nudge: false });
+      }
       tried.seen = true;
-      this.setData({ playing: false, heard: Boolean(before), visible: true, read: true, error: "暂时无法播放，可以先读原句。" });
+      this.setData({ playing: false, visible: true, read: true, error: "暂时无法播放，可以先读原句。" });
     });
   },
   toggle() {

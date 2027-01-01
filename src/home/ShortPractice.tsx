@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { localDate } from "../learning/activity-dates";
 import {
   applyEvidence,
+  freshAids,
   comesBack,
   evidenceSlot,
   type Aid,
@@ -254,7 +255,7 @@ export default function ShortPractice({
     if (!material) return;
     const { id, pattern } = material.set;
     const slot = evidenceSlot("pattern", patternIndex(pattern));
-    seen.current = (progress.evidence?.items[id]?.[slot]?.aids ?? []).filter(
+    seen.current = freshAids(progress.evidence?.items[id]?.[slot]).filter(
       (aid) => aid === "answer" || aid === "hint",
     );
     // Only when another sentence opens. Moving on a step must not forget the hint.

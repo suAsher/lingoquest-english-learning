@@ -3,7 +3,7 @@
  * results, so that each number can be opened. Nothing is estimated and no level is claimed.
  */
 import { localDate } from "../learning/activity-dates";
-import type { Evidence, Try } from "../learning/evidence";
+import type { Aid, Evidence, Try } from "../learning/evidence";
 import {
   correction,
   hasSlipped,
@@ -97,9 +97,11 @@ const helped = ({ aids = [] }: Try) =>
 
 /** One try in a few words. */
 const outcome = (attempt: Try) => {
-  const { ok, self, aids, soon, loose, changed } = attempt;
+  const { ok, self, aids, soon, near, loose, changed } = attempt;
   return aids?.includes("answer")
-    ? "看了参考"
+    ? ok
+      ? "看过答案后答对"
+      : "看了参考"
     : ok === null
       ? self
         ? "自己判断会了"
@@ -111,11 +113,15 @@ const outcome = (attempt: Try) => {
           ? "按提示改对"
           : aids?.includes("early")
             ? "没听到就选对"
-            : soon
-              ? "看过答案后答对"
-              : loose
-                ? "空格答对，整句有差异"
-                : "答对"
+            : aids?.includes("translation")
+              ? "看过翻译后答对"
+              : soon
+                ? near
+                  ? "隔了不到 6 小时答对"
+                  : "看过答案后答对"
+                : loose
+                  ? "空格答对，整句有差异"
+                  : "答对"
         : "没答对";
 };
 const monthDay = (at: string) => {
@@ -136,7 +142,7 @@ export const gapText = (from: Try, to: Try) => {
 function stateOf(entry: Evidence & { first: Try; last: Try }): string {
   const { first, last } = entry;
   const kept = remembered(entry);
-  const has = (aid: "answer" | "hint" | "early") => last.aids?.includes(aid);
+  const has = (aid: Aid) => last.aids?.includes(aid);
   if (hasSlipped(entry))
     return isCorrected(entry)
       ? "以前订正过，这次又没答对，需要巩固"
@@ -151,8 +157,11 @@ function stateOf(entry: Evidence & { first: Try; last: Try }): string {
   if (!last.ok) return "还没稳，再练一次";
   if (has("hint")) return "是看着提示改对的，等你不看提示再做一次";
   if (has("early")) return "还没听到答案就先选了，等你听完再选一次";
+  if (has("translation")) return "先看了翻译，等你不看翻译再做一次";
   if (kept && last.at > kept.at && !last.soon)
     return `${gapText(kept, last)}再做，依然能独立做对`;
+  if (last.near)
+    return "没看答案就做对了，但离上次不到 6 小时，过一晚再独立做对一次才算记住";
   if (last.soon) return "刚看过答案，隔天再独立做对一次才算记住";
   if (kept) return `${gapText(first, last)}也能独立做对`;
   return dayOf(first) === dayOf(last)

@@ -5,6 +5,7 @@
  * be shown to the learner as progress.
  */
 import { expandedSentence, sentencesIn } from "./answer-key";
+import { claimOf, stanceOf } from "./stance";
 
 export const INVITE_CONDITIONS = [
   { id: "who", label: "请对方本人", issue: "对象" },
@@ -296,7 +297,50 @@ function rightParts(
   );
 }
 
+/** "On Tuesday, not Wednesday" names one day. Turned round, it names the other one. */
+function ruledOut(task: InviteTask, answer: string) {
+  const text = normalize(answer);
+  const named = [...new Set(text.match(new RegExp(`\\b${DAY}`, "g")) ?? [])];
+  const plain = named.reduce(
+    (line, day) =>
+      line.replace(
+        new RegExp(`\\b(?:${[day, ...shortOf(day)].join("|")})\\b\\.?`, "gi"),
+        day,
+      ),
+    answer,
+  );
+  const claim = claimOf(plain);
+  const out = named.filter((day) => stanceOf(plain, day) === "no");
+  const kept = named.filter((day) => !out.includes(day));
+  // Only days may be left out of the message. "Not the call on Tuesday" stays as it is.
+  const left = new Set(normalize(claim).split(" "));
+  const gone = normalize(plain)
+    .split(" ")
+    .filter((word) => !left.has(word));
+  const only = gone.every(
+    (word) =>
+      out.includes(word) ||
+      /^(?:not|no|on|this|instead|of|rather|than|but|and|or|the|next|for)$/.test(
+        word,
+      ),
+  );
+  return out.length && kept.length && only ? { claim, out, kept } : null;
+}
+const shortOf = (day: string) =>
+  Object.keys(SHORT_DAYS).filter((short) => SHORT_DAYS[short] === day);
+
 export function checkInvite(task: InviteTask, answer: string): InviteCheck {
+  const days = ruledOut(task, answer);
+  if (days?.out.includes(task.day))
+    return {
+      verdict: "conflict",
+      miss: ["day"],
+      right: rightParts(task, days.claim, ["day"]),
+      message: `日期说反了：这句约的是${days.kept.map(dayZh).join("、")}，排除了${dayZh(task.day)}。要约的是${dayZh(task.day)}。`,
+    };
+  return plainInvite(task, days?.claim ?? answer);
+}
+function plainInvite(task: InviteTask, answer: string): InviteCheck {
   const check = judgeInvite(task, answer);
   return check.verdict === "pass"
     ? check

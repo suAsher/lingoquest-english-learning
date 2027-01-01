@@ -4,6 +4,8 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+/** Ends the clip that is playing, as if it had been heard to the last word. */
+const player = { end() {} };
 const require = createRequire(import.meta.url);
 const event = (dataset = {}) => ({ currentTarget: { dataset } });
 const typed = (value) => ({ detail: { value } });
@@ -22,7 +24,7 @@ function setup(t) {
     redirectTo: ({ url }) => state.urls.push(url),
     navigateBack() {}, switchTab: ({ url }) => state.urls.push(url), pageScrollTo() {}, setNavigationBarTitle() {},
     showToast() {}, showModal: ({ success }) => success({ confirm: true }),
-    createInnerAudioContext: () => ({ play() {}, stop() {}, offEnded() {}, offError() {}, onEnded() {}, onError() {} }),
+    createInnerAudioContext: () => ({ play() {}, stop() {}, offEnded() {}, offError() {}, onEnded(done) { player.end = done; }, onError() {} }),
   };
   for (const file of Object.keys(require.cache)) if (file.includes("/miniprogram/")) delete require.cache[file];
   state.core = require("../../miniprogram/lib/core");
@@ -284,6 +286,10 @@ test("12: the warm-up is answered after hearing or reading the line, not before"
   assert.equal(page.data.item.phase, "listen");
   assert.equal(page.data.nudge, true);
   page.play();
+  // A second in, the sentence has not been heard yet.
+  page.choose(event({ index: right }));
+  assert.equal(page.data.item.phase, "listen");
+  player.end();
   page.choose(event({ index: right }));
   assert.equal(page.data.item.phase, "answer");
   assert.equal(page.data.mark.label, "自己听懂");

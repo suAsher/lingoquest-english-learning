@@ -11,7 +11,7 @@ import type {
   Slots,
   VariantId,
 } from "../../conversation/content-types";
-import { checkPattern } from "../../listen/answers";
+import { checkPattern, settingText } from "../../listen/answers";
 import { scriptReport } from "../../scripts/report";
 import { grammarSlip } from "../grammar";
 import { talkTyped } from "../talk-typed";
@@ -38,7 +38,11 @@ describe("a script written from memory", () => {
 describe("a sentence on a pattern", () => {
   it.each(bank.pattern)("$say → $expect", ({ frame, ref, say, ...item }) => {
     const kind = "kind" in item ? "situation" : "translate";
-    const check = checkPattern(kind, frame, ref, say);
+    const told =
+      "about" in item && item.about
+        ? settingText(item.about.en, item.about.zh)
+        : undefined;
+    const check = checkPattern(kind, frame, ref, say, told);
     expect(check.outcome).toBe(item.expect);
     if ("doubt" in item) expect(Boolean(check.doubt)).toBe(item.doubt);
     if ("says" in item) expect(check.message).toContain(item.says);

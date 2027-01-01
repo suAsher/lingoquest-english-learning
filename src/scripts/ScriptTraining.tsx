@@ -225,8 +225,13 @@ export default function ScriptTraining({
       const notes = !report
         ? []
         : report.same && result.matchedWords !== result.expectedWords
-          ? ["意思和数字都一致，只是写法不同", ...report.notes]
-          : [...report.figures, ...report.notes];
+          ? [
+              ...(report.unsure.length
+                ? report.unsure
+                : ["意思和数字都一致，只是写法不同"]),
+              ...report.notes,
+            ]
+          : [...report.figures, ...report.unsure, ...report.notes];
       setChecked({ result, source, notes });
       if (selectedWord) return true;
       return await saveAttempt(source, result);

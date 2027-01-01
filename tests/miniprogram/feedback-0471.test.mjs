@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
 
+/** Ends the clip that is playing, as if it had been heard to the last word. */
+const player = { end() {} };
 const require = createRequire(import.meta.url);
 const event = (dataset = {}) => ({ currentTarget: { dataset } });
 const typed = (value) => ({ detail: { value } });
@@ -22,7 +24,7 @@ function setup(t) {
     switchTab: ({ url }) => state.urls.push(url),
     pageScrollTo: ({ scrollTop }) => { if (scrollTop === 0) state.tops += 1; },
     setNavigationBarTitle() {},
-    createInnerAudioContext: () => ({ play() {}, stop() {}, offEnded() {}, offError() {}, onEnded() {}, onError() {} }),
+    createInnerAudioContext: () => ({ play() {}, stop() {}, offEnded() {}, offError() {}, onEnded(done) { player.end = done; }, onError() {} }),
   };
   state.core = require("../../miniprogram/lib/core");
   const progress = (state.progress = require("../../miniprogram/lib/progress"));
@@ -180,6 +182,7 @@ test("every step of the warm-up starts at its heading, and the chosen level is e
   await starter.onLoad({ id: "trip", level: "b" });
   assert.match(starter.data.level.text, /第 301 个.*一个人的旅行/);
   starter.play();
+  player.end();
   for (const act of [() => starter.choose(event({ index: 0 })), () => (starter.reveal(), starter.finish())]) {
     const before = state.tops;
     act();

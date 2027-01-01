@@ -11,6 +11,7 @@ import {
 import type { ScenarioId, Slots } from "../conversation/content-types";
 import { sentencesIn } from "./answer-key";
 import { clocksIn, faceText, plainTimes, type Clock } from "./clock";
+import { checkDiet } from "./diet";
 import { claimOf, stanceOf, unclear } from "./stance";
 import { plainWords } from "./talk-order";
 
@@ -96,6 +97,33 @@ const count = (text: string, unit: string) =>
   [...text.matchAll(new RegExp(`\\b(\\w+) (?:more )?${unit}\\b`, "g"))]
     .map(([, word]) => figure(word))
     .filter((word) => /^\d+$/.test(word));
+/**
+ * How many people, also where it is only said in passing: "Three inside.", "For three, please.".
+ * "Two waters" and "for seven o'clock" are no guests.
+ */
+const ENDS =
+  "(?=$| (?:inside|outside|indoors|outdoors|in|out|please|by|near|at|with|and|thanks|thank|we|i|water|orange)\\b)";
+const GROUPS = new RegExp(
+  [
+    `\\b(?:table|party|group|seats?|booking|reservation|room)(?: inside| outside)? (?:for|of) (\\w+)${ENDS}`,
+    "\\b(\\w+) (?:guests|persons|adults|seats)\\b",
+    `^(?:(?:yes|yeah|ok|okay|sure|right|no|sorry|actually|just|so|hi|hello|there are|there will be|we are|it is) )*(?:for )?(\\w+)${ENDS}`,
+    `\\bfor (\\w+) (?=(?:inside|outside|indoors|outdoors|please)\\b)`,
+  ].join("|"),
+  "g",
+);
+const guests = (answer: string) =>
+  sentencesIn(answer.replace(/,/g, "."))
+    .map((part) => plainWords(part))
+    .flatMap((part) => [
+      ...count(part, "of us"),
+      ...count(part, "people"),
+      ...[...part.matchAll(GROUPS)].map((found) =>
+        figure(found.slice(1).find(Boolean) ?? ""),
+      ),
+    ])
+    // "A quiet table" and "one inside" are about the table.
+    .filter((word) => /^\d+$/.test(word) && word !== "1" && word !== "0");
 /** "room three oh six" is room 306. */
 const inFigures = (text: string) =>
   text.replace(/\broom((?: (?:oh|o|[a-z]+)){3})/g, (whole, said: string) => {
@@ -179,13 +207,7 @@ export function checkDetails(
           ? [...inFigures(text).matchAll(/\b\d{3,4}\b/g)].map(([room]) => room)
           : name === "nights"
             ? count(text, "nights?")
-            : [
-                ...count(text, "of us"),
-                ...count(text, "people"),
-                ...[...text.matchAll(/\btable for (\w+)/g)].map(([, word]) =>
-                  figure(word),
-                ),
-              ].filter((word) => /^\d+$/.test(word));
+            : guests(claimOf(answer));
       const real =
         name === "room" ? wanted : figure(plainWords(wanted).split(" ")[0]);
       const unit = { room: "", nights: " 晚", people: " 人" }[name];
@@ -194,7 +216,16 @@ export function checkDetails(
       else if (other) differs(name, real + unit, other + unit);
       continue;
     }
-    const stance = stanceOf(answer, wanted);
+    // "No cheese on the tomato soup" is no word against the soup.
+    const stance = stanceOf(
+      name === "meal"
+        ? answer.replace(
+            /\b((?:no|without) \w+|(?:don['’]t|do not) (?:add|put)(?: any)? \w+) (?=(?:on|in|to|with) (?:the|my)\b)/gi,
+            "$1, ",
+          )
+        : answer,
+      wanted,
+    );
     if (stance === "yes" || stance === "both") {
       right.push(LABELS[name]);
       continue;
@@ -227,9 +258,18 @@ export function checkDetails(
       ),
       without,
     );
-    if (stance === "both")
+    const named = checkDiet(without, answer);
+    if (named.against.length)
+      off.push(
+        `前后说的不一样：不要${named.zh}，又要了 ${named.against.join("、")}，${named.against.join("、")} 就是${named.zh}。`,
+      );
+    else if (stance === "both")
       off.push(
         `前后说的不一样：一处说不要 ${without}，一处又说要。只留下不含 ${without}（no ${without}）的说法。`,
+      );
+    else if (named.open.length)
+      twoWays.push(
+        `你提到了 ${named.open.join("、")}。对方不一定知道你是要还是不要，把它和不吃${named.zh}的关系说清楚。`,
       );
     else if (stance === "no") right.push("忌口");
     else if (stance === "yes")

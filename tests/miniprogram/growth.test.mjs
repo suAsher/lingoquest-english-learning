@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
 
+/** Ends the clip that is playing, as if it had been heard to the last word. */
+const player = { end() {} };
 const require = createRequire(import.meta.url);
 const event = (dataset) => ({ currentTarget: { dataset } });
 
@@ -17,7 +19,7 @@ async function setup(t, build) {
       storage.set(key, structuredClone(value));
     },
     removeStorageSync: (key) => storage.delete(key),
-    createInnerAudioContext: () => ({ play() {}, stop() {}, offEnded() {}, offError() {}, onEnded() {}, onError() {} }),
+    createInnerAudioContext: () => ({ play() {}, stop() {}, offEnded() {}, offError() {}, onEnded(done) { player.end = done; }, onError() {} }),
     setNavigationBarTitle() {}, pageScrollTo() {}, showToast() {}, navigateBack() {},
     navigateTo: ({ url }) => urls.push(url),
     switchTab: ({ url }) => urls.push(url),
@@ -151,6 +153,7 @@ async function finishScene(page, own) {
   const starter = page("starter");
   await starter.onLoad({ id: "trip" });
   starter.play();
+  player.end();
   starter.choose(event({ index: starter.data.item.answer }));
   starter.input(typed(own));
   starter.reveal();

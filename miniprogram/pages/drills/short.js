@@ -36,7 +36,7 @@ Page({
     this.planned = false;
     const met = this.record.evidence?.items[set.id]?.[this.slot()];
     // The reference, or what was off, was on the screen on an earlier visit that ended without an answer.
-    this.seen = met && met.aids ? met.aids.filter((aid) => aid === "answer" || aid === "hint") : [];
+    this.seen = core.freshAids(met).filter((aid) => aid === "answer" || aid === "hint");
     this.card = { title: pattern.en, prompt: target.zh, reference: target.en, check: "translate", frame };
     const seed = Date.now() % 100000;
     const { cards = {} } = this.record.vocab || {};

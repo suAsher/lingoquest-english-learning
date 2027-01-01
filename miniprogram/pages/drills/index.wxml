@@ -79,7 +79,11 @@
       <button class="btn secondary" bindtap="back">明天再练，先返回</button>
       <view class="footer">没答对的题明天也会到期。马上重练不改变第一次的成绩。</view>
     </block>
-    <block wx:elif="{{more}}"><button class="btn" bindtap="nextReview">继续下一条，还剩 {{more.left}} 条</button><button class="btn secondary" bindtap="back">先到这里</button></block>
-    <button wx:else class="btn" bindtap="back">返回</button>
+    <block wx:else>
+      <view wx:if="{{other}}" class="note">这一句会了。换一件事，还能用上这个句型吗？</view>
+      <button wx:if="{{more}}" class="btn" bindtap="nextReview">继续下一条，还剩 {{more.left}} 条</button>
+      <button wx:if="{{other}}" class="btn {{more ? 'secondary' : ''}}" bindtap="tryOther">换个情景再用一次</button>
+      <button class="btn {{other ? 'ghost' : more ? 'secondary' : ''}}" bindtap="back">{{more ? '先到这里' : '返回'}}</button>
+    </block>
   </block>
 </view>

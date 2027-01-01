@@ -80,6 +80,32 @@ const HAVE_DOING = new RegExp(
   `\\b(?:have|has|had) ${BETWEEN}(\\w+ing) (\\w+)`,
   "g",
 );
+/** "keep lose" for "keep losing". Words that are also things or states are left out. */
+const DOUBLES = new Set(["forget", "begin", "swim", "get", "win"]);
+const ingOf = (base: string) =>
+  DOUBLES.has(base)
+    ? `${base}${base.slice(-1)}ing`
+    : base === "see" || base === "be"
+      ? `${base}ing`
+      : `${base.replace(/e$/, "")}ing`;
+const THINGS_TOO = new Set(
+  "run drink ring break sleep ride fall drive bite draw catch fly blow shake swim know do call help check throw wake tear be".split(
+    " ",
+  ),
+);
+const AFTER_KEEP = new Set(
+  [
+    ...VERBS.map(([base]) => base),
+    ...REGULAR,
+    ..."get find feel hear leave study try wait fall wake".split(" "),
+  ].filter(
+    (base) => !THINGS_TOO.has(base) || base === "fall" || base === "wake",
+  ),
+);
+const KEEP = new RegExp(
+  `\\b(?:i|you|we|they|he|she|it|to) ${BETWEEN}(keeps?|kept|enjoy|enjoys|enjoyed|mind|avoid) (?:on )?(\\w+)\\b`,
+  "g",
+);
 const WHO_SHE = "(?:he|she|it)";
 /** Only at the start of what is said: "Did he go" and "I suggest he go" are right. */
 const START = "(?:^|\\b(?:because|but|if) )";
@@ -161,6 +187,13 @@ function plainSlip(text: string): Slip | null {
     if (done && ACTS_ON.test(next))
       return { wrong: word, right: done, why: "have 后面用过去分词" };
   }
+  for (const [, verb, word] of text.matchAll(KEEP))
+    if (AFTER_KEEP.has(word))
+      return {
+        wrong: word,
+        right: ingOf(word),
+        why: `${verb} 后面的动词用 -ing 形式`,
+      };
   const pick = (pattern: string) => new RegExp(pattern).exec(text);
   const dont = pick(`${START}(?:${WHO_SHE}) do not\\b`);
   if (dont)

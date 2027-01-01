@@ -75,7 +75,7 @@ Page({
   /** Called at each new turn, before anything is chosen. */
   mark() {
     const { rounds, alone, log, twist } = this.data;
-    this.point = { variant: this.variant, kind: this.kind, fallback: this.fallback, after: this.after, node: this.node, slots: this.slots, said: [...this.said], source: this.source, rounds, alone, log, twist };
+    this.point = { variant: this.variant, kind: this.kind, fallback: this.fallback, after: this.after, node: this.node, slots: this.slots, said: [...this.said], about: this.about, source: this.source, rounds, alone, log, twist };
   },
   waitingDialogue() {
     const saved = wx.getStorageSync(KEY + "open." + (this.store.id || "guest"));
@@ -87,6 +87,7 @@ Page({
     if (!saved) return this.list();
     for (const name of ["variant", "kind", "fallback", "after", "node", "slots", "source"]) this[name] = saved[name];
     this.said = saved.said;
+    this.about = saved.about || saved.source.intent;
     this.setData({ open: null, scene: saved.scene, rounds: saved.rounds, alone: saved.alone, log: saved.log, twist: saved.twist, over: false, results: null, drill: null, choice: null, board: null, right: false, wrong: false, shown: false, message: "",
       turn: { partner: saved.source.partner, intent: saved.source.intent, choices: saved.source.choices.map(({ id, labelZh }) => ({ id, label: labelZh })) } });
     this.mark();
@@ -153,6 +154,8 @@ Page({
       log: [...this.data.log, { id: this.data.log.length, me: false, text: turn.partner, twist }],
     });
     this.source = turn;
+    // Not heard, it is still about the same thing.
+    if (twist !== MISHEARD) this.about = turn.intent;
     this.mark();
     this.follow();
     this.hear();
@@ -178,15 +181,26 @@ Page({
     if (this.data.choice) return;
     const choice = this.source.choices.find((item) => item.id === event.currentTarget.dataset.id);
     if (!choice) return;
-    this.picked = choice;
+    const accepted = this.data.twist === MISHEARD ? this.another(choice.accepted) : choice.accepted;
+    this.picked = accepted === choice.accepted ? choice : { ...choice, accepted };
     // Another accepted wording next time.
-    this.line = choice.accepted[Date.now() % choice.accepted.length];
+    this.line = accepted[Date.now() % accepted.length];
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;
     this.compared = false;
     this.typed = "";
     this.setData({ sample: this.line, choice: { label: choice.labelZh }, board: sentenceBoard(this.line, this.seed), text: "", doubt: false, message: "" });
     this.follow();
+  },
+  /** Asked to say it another way: what was just said is no suggestion. */
+  another(accepted) {
+    const last = this.said[this.said.length - 1];
+    if (!last) return accepted;
+    const own = core.answerKey(last.mine || last.line);
+    const rest = accepted.filter((text) => core.answerKey(text) !== own);
+    if (rest.length) return rest;
+    // The learner already said the other wording, so the one of the recording is the new one.
+    return core.answerKey(last.line) !== own ? [last.line] : accepted;
   },
   other() {
     this.setData({ choice: null, board: null, wrong: false, shown: false, text: "", doubt: false });
@@ -211,7 +225,7 @@ Page({
     // Practised again, a sentence is judged by the very rule it had in its dialogue.
     const rule = this.rule();
     // Said once more, any wording of this reply will do, the one shown a moment ago included.
-    const accepted = this.data.twist === MISHEARD ? [...new Set([...this.picked.accepted, ...wordingsOf(this.line)])] : this.picked.accepted;
+    const accepted = this.data.twist === MISHEARD ? this.another([...new Set([...this.picked.accepted, ...wordingsOf(this.line)])]) : this.picked.accepted;
     const { outcome, message } = talkTyped(accepted, rule ? rule.others : [], text, rule ? rule.context : undefined);
     if (outcome === "right") {
       if (this.compared) this.missed = true;
@@ -276,7 +290,7 @@ Page({
     const tag = later ? "这次" + HOW[how] : HOW[how];
     const own = this.typed ? this.data.text.trim() : this.own || this.line;
     this.own = "";
-    this.said.push({ line: this.line, mine: own === this.line ? "" : own, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", rule: this.rule(), how, icon, tag });
+    this.said.push({ line: this.line, mine: own === this.line ? "" : own, label: this.data.choice.label, partner: this.data.turn ? this.data.turn.partner : "", about: this.about, rule: this.rule(), how, icon, tag });
     this.setData({
       right: true, wrong: false, keys: 0, rounds: rounds + 1, doubt: false, alone: alone + Number(!this.missed && this.typed !== "judged"),
       log: [...log, { id: log.length, me: true, text: own, icon, tag }],
@@ -323,7 +337,7 @@ Page({
     const { drill, scene } = this.data;
     const before = this.again();
     const from = (line) => (drill ? (before.find((item) => item.line === line) || {}).scene : scene.title);
-    const again = [...open.map(({ line, label, partner, rule }) => ({ line, label, partner, rule, scene: from(line) })), ...before.filter((item) => !lines.has(item.line))];
+    const again = [...open.map(({ line, label, partner, about, rule }) => ({ line, label, partner, about, rule, scene: from(line) })), ...before.filter((item) => !lines.has(item.line))];
     // Only these come back when the learner goes on from here.
     this.round = again.filter(({ line }) => open.some((item) => item.line === line));
     this.save({ ...change, again: again.slice(0, 30) });
@@ -355,12 +369,14 @@ Page({
     this.kept = item.rule || ruleOf(item.partner, item.line);
     this.picked = { accepted: [...new Set([...(this.kept ? this.kept.accepted : []), ...wordingsOf(item.line)])] };
     this.line = item.line;
+    // Kept before the situation was kept with it, the rule still knows what it was about.
+    this.about = item.about || (ruleOf(item.partner, item.line) || {}).about || "";
     this.seed = 1 + (Date.now() % 9973);
     this.missed = false;
     this.compared = false;
     this.typed = "";
     this.setData({
-      drill: { left: this.queue.length + 1, from: item.scene || "" }, turn: item.partner ? { partner: item.partner } : null,
+      drill: { left: this.queue.length + 1, from: item.scene || "", about: this.about }, turn: item.partner ? { partner: item.partner } : null,
       log: item.partner ? [{ id: 0, me: false, text: item.partner }] : [],
       sample: this.line, choice: { label: item.label }, board: sentenceBoard(this.line, this.seed), right: false, wrong: false, shown: false, message: "", text: "", doubt: false, twist: "",
     });

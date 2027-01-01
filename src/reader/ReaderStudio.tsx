@@ -45,11 +45,13 @@ import {
 import {
   applyEvidence,
   evidenceSlot,
+  justShown,
   newAids,
   type EvidenceEvent,
 } from "../learning/evidence";
 import { loadReaderDraft, saveReaderDraft } from "./draft";
 import { helpedQuestions } from "./help";
+import { optionOrder } from "./order";
 import { getSupport } from "../study/support";
 import { loadLookup } from "../vocab/lookup";
 import type { VocabWord } from "../vocab/types";
@@ -157,9 +159,7 @@ export default function ReaderStudio({
             <BookOpen size={14} aria-hidden="true" /> Graded reading
           </span>
           <h1>分级朗读</h1>
-          <p>
-            先看意群和释义，再做理解题。安静精读不用开麦，朗读校验可选。
-          </p>
+          <p>先看意群和释义，再做理解题。安静精读不用开麦，朗读校验可选。</p>
         </div>
       </div>
       {current && (
@@ -270,6 +270,7 @@ function PassageView({
   const redoWrong = () => {
     stop();
     setRetry(wrong);
+    setOrders(orderNow(false));
     const draft = loadReaderDraft(accountId, passage);
     setAnswers(
       (entry?.choices ?? []).map((choice, i) =>
@@ -297,12 +298,52 @@ function PassageView({
         passage.id,
         questions.map((i) => evidenceSlot("reader", i)),
         "translation",
+        true,
       ),
     );
+  /** How often a question has been answered decides the order of its options. */
+  const orderNow = (checked: boolean) =>
+    passage.questions.map((_, i) =>
+      optionOrder(
+        passage,
+        i,
+        (progress.evidence?.items[passage.id]?.[evidenceSlot("reader", i)]
+          ?.tries ?? 0) - Number(checked),
+      ),
+    );
+  const [orders, setOrders] = useState(() => orderNow(Boolean(entry?.choices)));
+  // Opened again, the results say how it went. The answers wait until they are asked for.
+  const [explained, setExplained] = useState(entry?.step !== "summary");
+  // The right answers are on the screen. Doing the questions again now proves nothing.
+  const answersShown =
+    submitted &&
+    Boolean(entry?.choices) &&
+    (step === "questions" ||
+      (step === "summary" && Boolean(entry?.pendingAloud) && explained));
+  useEffect(() => {
+    if (!answersShown) return;
+    setExplained(true);
+    note(
+      passage.questions.map((_, i) => ({
+        type: "shown",
+        id: passage.id,
+        slot: evidenceSlot("reader", i),
+      })),
+    );
+    // Once each time they come up: saving the note must not ask for another one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answersShown]);
+  const again = () => {
+    setRetry(null);
+    setOrders(orderNow(false));
+    setSubmitted(false);
+    setAnswers(passage.questions.map(() => null));
+    setStepState("questions");
+  };
   /** A translation helps the questions answered from that sentence, not the whole text. */
   const translated = (sentence: number) => {
+    seen.current = [...new Set([...seen.current, sentence])];
     if (!submitted) {
-      seen.current = [...new Set([...seen.current, sentence])];
       saveReaderDraft(accountId, passage.id, {
         choices: answers,
         retry: retry !== null,
@@ -649,7 +690,7 @@ function PassageView({
               <legend>
                 {qi + 1}. {question.promptZh}
               </legend>
-              {question.options.map((option, oi) => (
+              {orders[qi].map((oi) => (
                 <label
                   key={oi}
                   className={
@@ -679,7 +720,7 @@ function PassageView({
                       });
                     }}
                   />
-                  {option}
+                  {question.options[oi]}
                 </label>
               ))}
               {submitted && (
@@ -705,6 +746,7 @@ function PassageView({
                 disabled={answers.some((a) => a === null)}
                 onClick={() => {
                   setSubmitted(true);
+                  seen.current = [];
                   saveReaderDraft(accountId, passage.id, null);
                   // Right answers left alone during a correction are not another try.
                   note(
@@ -768,14 +810,7 @@ function PassageView({
                     只练错题 · {wrong.length} 题
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRetry(null);
-                    setSubmitted(false);
-                    setAnswers(passage.questions.map(() => null));
-                  }}
-                >
+                <button type="button" onClick={again}>
                   重做理解题
                 </button>
               </>
@@ -829,9 +864,20 @@ function PassageView({
             <p key={i}>
               {entry.choices &&
                 (q.answer === entry.choices[i] ? "✓ " : "再看看 · ")}
-              {q.promptZh} {q.whyZh}
+              {q.promptZh} {explained && q.whyZh}
             </p>
           ))}
+          {!explained && (
+            <p className="script-note">
+              {justShown(
+                progress.evidence,
+                passage.id,
+                passage.questions.map((_, i) => evidenceSlot("reader", i)),
+              )
+                ? "答案先不显示。你刚看过答案，现在重做可以巩固；隔天不看答案再做对，才算记住。"
+                : "答案先不显示。现在重做，答对才算真的记住；看过答案再做，会记成“看过答案后答对”。"}
+            </p>
+          )}
           <div className="lq-actions">
             {wrong.length > 0 && (
               <button
@@ -849,6 +895,16 @@ function PassageView({
             >
               朗读练习，可选
             </button>
+            {!explained && (
+              <>
+                <button type="button" onClick={again}>
+                  不看答案，重做理解题
+                </button>
+                <button type="button" onClick={() => setExplained(true)}>
+                  看答案和解析
+                </button>
+              </>
+            )}
             <button type="button" onClick={onBack}>
               选下一篇
             </button>

@@ -12,6 +12,7 @@ import SentenceBuilder from "../vocab/SentenceBuilder";
 import {
   answerTokens,
   checkPattern,
+  settingText,
   checkRetelling,
   isPersonalQuestion,
   contradiction,
@@ -314,7 +315,15 @@ export function PatternStep({
     shown: ReactNode,
   ) => {
     const check: PatternCheck = text
-      ? checkPattern(kind, drill.frame, sample, text)
+      ? checkPattern(
+          kind,
+          drill.frame,
+          sample,
+          text,
+          kind === "situation"
+            ? settingText(situation.en ?? "", situation.zh)
+            : "",
+        )
       : { outcome: "wrong", message: "没关系，先看参考说法。" };
     if (check.outcome === "incomplete") return setUnfinished(check.message);
     setUnfinished("");

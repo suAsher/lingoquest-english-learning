@@ -77,7 +77,7 @@
       <view class="card" wx:for="{{passage.questions}}" wx:key="promptZh" wx:for-item="q" wx:for-index="qi" hidden="{{retry && !retry[qi]}}">
         <view class="h2">{{q.promptZh}}</view>
         <view wx:if="{{submitted}}" class="verdict"><image wx:if="{{marks[qi].seal}}" class="seal small {{marks[qi].seal==='own' ? 'punch' : ''}}" src="/assets/mark-{{marks[qi].seal}}.svg" aria-hidden="true"/><text>{{marks[qi].text}}</text></view>
-        <view wx:for="{{q.options}}" wx:key="*this" class="option {{submitted ? index === q.answer ? 'right' : choices[qi]===index ? 'wrong' : 'waiting' : choices[qi]===index ? 'chosen' : ''}}" hover-class="{{submitted ? 'none' : 'press'}}" hover-start-time="20" hover-stay-time="70" bindtap="choose" data-q="{{qi}}" data-o="{{index}}" aria-role="button" aria-pressed="{{choices[qi]===index}}"><view class="info">{{item}}</view><text class="mark" wx:if="{{submitted && index === q.answer}}">{{choices[qi]===index ? '答对了' : '正确答案'}}</text><text class="mark" wx:elif="{{choices[qi]===index}}">{{submitted ? '我的选择' : '已选'}}</text></view>
+        <view wx:for="{{orders[qi]}}" wx:key="*this" wx:for-item="o" class="option {{submitted ? o === q.answer ? 'right' : choices[qi]===o ? 'wrong' : 'waiting' : choices[qi]===o ? 'chosen' : ''}}" hover-class="{{submitted ? 'none' : 'press'}}" hover-start-time="20" hover-stay-time="70" bindtap="choose" data-q="{{qi}}" data-o="{{o}}" aria-role="button" aria-pressed="{{choices[qi]===o}}"><view class="info">{{q.options[o]}}</view><text class="mark" wx:if="{{submitted && o === q.answer}}">{{choices[qi]===o ? '答对了' : '正确答案'}}</text><text class="mark" wx:elif="{{choices[qi]===o}}">{{submitted ? '我的选择' : '已选'}}</text></view>
         <view wx:if="{{submitted}}" class="muted why">{{q.whyZh}}</view>
         <text wx:if="{{submitted}}" class="report" data-index="{{qi}}" bindtap="report" aria-role="button">这题有问题</text>
       </view>
@@ -106,14 +106,16 @@
       <view class="card rows words">
       <view wx:for="{{passage.questions}}" wx:key="promptZh" class="line top">
         <image wx:if="{{marks[index].seal}}" class="seal small" src="/assets/mark-{{marks[index].seal}}.svg" aria-hidden="true"/>
-        <view class="info"><view class="name">{{item.promptZh}}</view><view class="muted">{{marks[index].text ? marks[index].text + '。' : ''}}{{item.whyZh}}</view></view>
+        <view class="info"><view class="name">{{item.promptZh}}</view><view class="muted">{{marks[index].text ? marks[index].text + '。' : ''}}{{explained ? item.whyZh : ''}}</view></view>
       </view>
       </view>
       <button wx:if="{{mistakes}}" class="btn" bindtap="redoWrong">只练错题 · {{mistakes}} 题</button>
+      <view wx:if="{{back && !explained}}" class="note">{{justSeen ? '答案先不显示。你刚看过答案，现在重做可以巩固；隔天不看答案再做对，才算记住。' : '答案先不显示。现在重做，答对才算真的记住；看过答案再做，会记成“看过答案后答对”。'}}</view>
       <button wx:if="{{back}}" class="btn {{mistakes ? 'secondary' : ''}}" bindtap="go" data-step="read">重读原文</button>
       <button wx:else class="btn {{mistakes ? 'secondary' : ''}}" bindtap="today">返回今日三项</button>
       <view class="card rows words">
-        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="questions"><view class="info">查看理解题</view><text class="go">›</text></view>
+        <view wx:if="{{back && !explained}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="again"><view class="info">不看答案，重做理解题</view><text class="go">›</text></view>
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="questions"><view class="info">{{back && !explained ? '查看理解题和答案' : '查看理解题'}}</view><text class="go">›</text></view>
         <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="nextPassage"><view class="info">{{next ? '接着读《' + next.titleZh + '》' : '选其他文章'}}</view><text class="go">›</text></view>
         <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="check"><view class="info">{{pendingAloud?'朗读练习，可选':'再朗读一遍'}}</view><text class="go">›</text></view>
         <view wx:if="{{!back}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="read"><view class="info">重读原文</view><text class="go">›</text></view>

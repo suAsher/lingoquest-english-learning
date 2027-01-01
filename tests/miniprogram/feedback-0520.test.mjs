@@ -55,7 +55,7 @@ test("P1-01: leaving and coming back plans the same review as changing the sente
     const open = async () => { const page = state.page("drills/index"); await page.onLoad({ id: "work-1", kind: "pattern", index: "1", practice: "1" }); return page; };
     let page = await open();
     const { reference } = page.data.card;
-    page.input(typed(first ? `Well, ${reference}` : reference.replace(/\.$/, ", please.")));
+    page.input(typed(first ? `Well, ${reference}` : reference.replace(/\.$/, ", thank you.")));
     page.submit();
     assert.equal(page.data.judge, true, "another wording is for the learner to judge");
     state.later(60_000);

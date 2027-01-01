@@ -294,6 +294,8 @@ export const twistNarration = (): string[] => [
 
 /** What a reply is judged by: its wordings, the other answers and what is settled by then. */
 export interface TalkRule {
+  /** What the turn was about, for practising one sentence later on its own. */
+  about?: string;
   accepted: string[];
   others: string[];
   context: { scene: ScenarioId; slots: Slots; updates: Slots; partner: string };
@@ -335,6 +337,7 @@ export function wordingsOf(line: string): string[] {
               const name = `${turn!.partner}|${line}`;
               if (!rules.has(name))
                 rules.set(name, {
+                  about: turn!.intent,
                   accepted: choice.accepted,
                   others: turn!.choices
                     .filter((item) => item !== choice)

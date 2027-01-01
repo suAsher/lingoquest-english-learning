@@ -405,9 +405,9 @@ Page({
   check() {
     const { lines, index, answer } = this.data;
     try {
-      const { same, lines: off, notes } = core.scriptReport(lines[index], answer);
+      const { same, lines: off, notes, unsure } = core.scriptReport(lines[index], answer);
       if (same) this.hold("");
-      this.setData({ feedback: same ? [notes.length ? "和原句一致。" + notes.join("；") + "。" : "文字一致。", "再试一次不看原文说出来。"].join("") : [...off, ...notes].join(" · ") });
+      this.setData({ feedback: same && unsure.length ? "其他都对上了。" + [...unsure, ...notes].join("；") + "。" : same ? [notes.length ? "和原句一致。" + notes.join("；") + "。" : "文字一致。", "再试一次不看原文说出来。"].join("") : [...off, ...unsure, ...notes].join(" · ") });
     } catch (error) {
       this.fail(error);
     }
