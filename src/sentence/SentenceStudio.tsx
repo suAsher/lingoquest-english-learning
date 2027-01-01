@@ -311,24 +311,29 @@ export default function SentenceStudio({
           <section className="lq-card">
             <h2>准备好的句子</h2>
             <p className="lq-note">
-              {lessons.length} 句，每句都人工写过讲解，不用等，也不算次数。
+              {lessons.length} 句，讲解都事先写好并校对过，不用等，也不算次数。
             </p>
-            {lessonGroups.map((group) => (
-              <details key={group}>
-                <summary>{group}</summary>
-                <ul className="sentence-lessons">
-                  {lessons
-                    .filter((item) => item.group === group)
-                    .map((item) => (
-                      <li key={item.id}>
-                        <button type="button" onClick={() => open(item.id)}>
-                          <strong>{item.zh}</strong>
-                          <small lang="en">{item.en}</small>
-                        </button>
-                      </li>
-                    ))}
-                </ul>
-              </details>
+            {(["scene", "grammar"] as const).map((by) => (
+              <div key={by}>
+                <h3>{by === "scene" ? "按场景" : "按语法"}</h3>
+                {lessonGroups[by].map((group) => (
+                  <details key={group}>
+                    <summary>{group}</summary>
+                    <ul className="sentence-lessons">
+                      {lessons
+                        .filter((item) => item.group === group)
+                        .map((item) => (
+                          <li key={item.id}>
+                            <button type="button" onClick={() => open(item.id)}>
+                              <strong>{item.zh}</strong>
+                              <small lang="en">{item.en}</small>
+                            </button>
+                          </li>
+                        ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
             ))}
           </section>
         </>

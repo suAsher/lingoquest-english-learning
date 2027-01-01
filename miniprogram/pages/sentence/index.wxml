@@ -7,14 +7,19 @@
   <view class="card rows"><view class="line"><input class="info" value="{{query}}" bindinput="search" maxlength="60" placeholder="找一句，比如：下雨" placeholder-class="hint" confirm-type="search" aria-label="在准备好的句子里找" /><button wx:if="{{query}}" class="link" bindtap="clear">清空</button></view></view>
   <block wx:if="{{found}}">
     <view class="section">{{found.length ? '找到的句子' : '还没有这一句'}}</view>
-    <view wx:if="{{found.length}}" class="card rows"><view wx:for="{{found}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
+    <view wx:if="{{found.length}}" class="card rows"><view wx:for="{{found}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view><view wx:if="{{item.via}}" class="muted">练习里有：{{item.via}}</view></view><text class="go">›</text></view></view>
     <view class="footer">{{found.length ? '只在准备好的句子里找。' : '这里只有准备好的句子，先看看结构相近的。'}}想拆自己写的句子，可以在网页版里做，地址在「我的」最下面。</view>
   </block>
-  <block wx:if="{{!found || !found.length}}"><block wx:for="{{groups}}" wx:for-item="group" wx:key="name">
+  <block wx:if="{{!found || !found.length}}">
+  <view class="ranges switch gap">
+    <view class="range {{by === 'scene' ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-by="scene" bindtap="setBy" aria-role="tab" aria-selected="{{by === 'scene'}}">按场景</view>
+    <view class="range {{by === 'grammar' ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-by="grammar" bindtap="setBy" aria-role="tab" aria-selected="{{by === 'grammar'}}">按语法</view>
+  </view>
+  <block wx:for="{{groups}}" wx:for-item="group" wx:key="name">
     <view class="section">{{group.name}}</view>
     <view class="card rows"><view wx:for="{{group.items}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
   </block></block>
-  <view class="footer">讲解都是事先写好的。看过讲解不算学会，记录里也不会加分。</view>
+  <view class="footer">一共 {{total}} 句，讲解都是事先写好的。看过讲解不算学会，记录里也不会加分。</view>
 </view>
 
 <view wx:else class="page docked">

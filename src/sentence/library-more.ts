@@ -1026,7 +1026,7 @@ export const more: Draft[] = [
     zh: "虽然他很累，但是他仍然完成了工作。",
     en: "Although he was tired, he still finished the work.",
     c: [
-      "main|他仍然完成了工作|he still finished the work",
+      "main|但是他仍然完成了工作|he still finished the work",
       "adverbial|虽然他很累|Although he was tired|1|先承认一个事实，表示让步",
     ],
     z: [

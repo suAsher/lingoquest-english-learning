@@ -26,8 +26,11 @@ const { lessons, openLesson } = await import(
   "data:text/javascript;base64," +
     Buffer.from(outputFiles[0].text).toString("base64")
 );
-// At the usual pace the second "I" of "I wish I had" was lost to the speech checker.
-const SLOWER = /^(?:I wish I had |The door was opened by him)/;
+// At the usual pace the speech checker lost a word of these, such as the second "I" of "I wish I had".
+const SLOWER =
+  /^(?:I wish I had |The door was opened by him|Which stop should I|I haven't seen a movie for)/;
+/** Said in full only by the other voice. */
+const OTHER = "Excuse me, how do I get to the subway station?";
 const found = new Map();
 lessons.forEach((lesson, at) => {
   // Two voices take turns, a sentence and its practice in one of them.
@@ -36,7 +39,7 @@ lessons.forEach((lesson, at) => {
   for (const text of [lesson.en, ...practiceItems.map(({ en }) => en)]) {
     if (found.has(text)) continue;
     const slower = SLOWER.test(text);
-    const voice = slower ? "Daniel" : own;
+    const voice = slower ? "Daniel" : text === OTHER ? "Samantha" : own;
     const id = createHash("sha256")
       .update(`sentence|${voice}|${text}`)
       .digest("hex")

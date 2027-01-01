@@ -1,5 +1,5 @@
 {
-  "units": 30,
+  "units": 60,
   "entries": [
     {
       "id": "87f4f787ccc37c5b7d35851a",
@@ -819,6 +819,846 @@
       "voice": "Daniel",
       "rate": 150,
       "url": "/media/sentence/6d5122fb79223c94b4f0b234.m4a"
+    },
+    {
+      "id": "74ad23b10935c5d6ef6bad82",
+      "text": "I would like a coffee without sugar.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/74ad23b10935c5d6ef6bad82.m4a"
+    },
+    {
+      "id": "cde13f5660413ec8fb965a74",
+      "text": "I would like a bowl of noodles without chili.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/cde13f5660413ec8fb965a74.m4a"
+    },
+    {
+      "id": "defd86bbaaecb04b52fdd1b6",
+      "text": "I would like a glass of water with ice.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/defd86bbaaecb04b52fdd1b6.m4a"
+    },
+    {
+      "id": "3543b6dd3570ceff8d06a5f5",
+      "text": "We would like a table by the window.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/3543b6dd3570ceff8d06a5f5.m4a"
+    },
+    {
+      "id": "e33e3abf1c7159a8b1d97ace",
+      "text": "How much is this shirt?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e33e3abf1c7159a8b1d97ace.m4a"
+    },
+    {
+      "id": "24796aaab47158214c3b65a0",
+      "text": "How much is this book?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/24796aaab47158214c3b65a0.m4a"
+    },
+    {
+      "id": "4f4e8c5f4c938b7db9959733",
+      "text": "How much are these apples?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/4f4e8c5f4c938b7db9959733.m4a"
+    },
+    {
+      "id": "5be4cc4a04d4c1103b8c8dfb",
+      "text": "How much is a ticket?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/5be4cc4a04d4c1103b8c8dfb.m4a"
+    },
+    {
+      "id": "1416a1a732467edce22ce1ed",
+      "text": "Do you have a smaller one?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/1416a1a732467edce22ce1ed.m4a"
+    },
+    {
+      "id": "6c3ca7d7bec05e6d03a0c574",
+      "text": "Do you have a bigger one?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/6c3ca7d7bec05e6d03a0c574.m4a"
+    },
+    {
+      "id": "92f1a843f14d06c2a8c09e80",
+      "text": "Do you have a cheaper one?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/92f1a843f14d06c2a8c09e80.m4a"
+    },
+    {
+      "id": "c33e47fa38b76344c565a898",
+      "text": "Do you have any other colors?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/c33e47fa38b76344c565a898.m4a"
+    },
+    {
+      "id": "b51082f1795134978968095c",
+      "text": "Can we pay separately?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/b51082f1795134978968095c.m4a"
+    },
+    {
+      "id": "e2d096a1692df0e88b64c54f",
+      "text": "Can I pay by card?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e2d096a1692df0e88b64c54f.m4a"
+    },
+    {
+      "id": "18efe51049c1fb291bfd916f",
+      "text": "Can we sit outside?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/18efe51049c1fb291bfd916f.m4a"
+    },
+    {
+      "id": "0e9aedccc3df8888327eeb1a",
+      "text": "Can I try it?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/0e9aedccc3df8888327eeb1a.m4a"
+    },
+    {
+      "id": "c4bbb7fa663a306d5ae82b93",
+      "text": "These shoes are too expensive for me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/c4bbb7fa663a306d5ae82b93.m4a"
+    },
+    {
+      "id": "38bc0978b3fe4a3ecf9bb5bf",
+      "text": "These pants are too long for me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/38bc0978b3fe4a3ecf9bb5bf.m4a"
+    },
+    {
+      "id": "429b4111614f521e122163a0",
+      "text": "This bag is too heavy for her.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/429b4111614f521e122163a0.m4a"
+    },
+    {
+      "id": "b149283276adb603c6bc7159",
+      "text": "This dish is too spicy for me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b149283276adb603c6bc7159.m4a"
+    },
+    {
+      "id": "2191dc7a880034d6084aa244",
+      "text": "Excuse me, how do I get to the subway station?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/2191dc7a880034d6084aa244.m4a"
+    },
+    {
+      "id": "957e883f4c304616f5374b28",
+      "text": "Excuse me, how do I get to the hospital?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/957e883f4c304616f5374b28.m4a"
+    },
+    {
+      "id": "bfa9ea429d07d3fbb6e57bfb",
+      "text": "Excuse me, how do I get to the train station?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/bfa9ea429d07d3fbb6e57bfb.m4a"
+    },
+    {
+      "id": "6ece94a5bf22a7ad16f04e73",
+      "text": "How do I get to your house?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/6ece94a5bf22a7ad16f04e73.m4a"
+    },
+    {
+      "id": "c86b1f5fbdf62e05af09ae0b",
+      "text": "How long does it take to get to the airport from here?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/c86b1f5fbdf62e05af09ae0b.m4a"
+    },
+    {
+      "id": "ea791d9ad70e2262aa64329e",
+      "text": "How long does it take to get to the office?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/ea791d9ad70e2262aa64329e.m4a"
+    },
+    {
+      "id": "bce8a61f8a44811bc932336a",
+      "text": "How long does it take to make this dish?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/bce8a61f8a44811bc932336a.m4a"
+    },
+    {
+      "id": "27bbd1b5e7910372b90b72b2",
+      "text": "It takes ten minutes to walk there.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/27bbd1b5e7910372b90b72b2.m4a"
+    },
+    {
+      "id": "1dce218500f480e8e047a069",
+      "text": "Which bus should I take?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/1dce218500f480e8e047a069.m4a"
+    },
+    {
+      "id": "f1440d4858acfcf45f66061c",
+      "text": "Which line should I take?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/f1440d4858acfcf45f66061c.m4a"
+    },
+    {
+      "id": "c5bedb9e082b82e575067648",
+      "text": "Which stop should I get off at?",
+      "voice": "Daniel",
+      "rate": 145,
+      "url": "/media/sentence/c5bedb9e082b82e575067648.m4a"
+    },
+    {
+      "id": "05ff67ea2c96177caba12ffc",
+      "text": "Which dish should we order?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/05ff67ea2c96177caba12ffc.m4a"
+    },
+    {
+      "id": "533d4048dc2b72f29e6e12cc",
+      "text": "I almost missed the train.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/533d4048dc2b72f29e6e12cc.m4a"
+    },
+    {
+      "id": "b47ed0433248fc596ee9ae88",
+      "text": "I was almost late.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b47ed0433248fc596ee9ae88.m4a"
+    },
+    {
+      "id": "5741ea17e79cfc3796d81de9",
+      "text": "He almost forgot his passport.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/5741ea17e79cfc3796d81de9.m4a"
+    },
+    {
+      "id": "37ddc36240f3741631b0fca6",
+      "text": "I almost missed my flight.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/37ddc36240f3741631b0fca6.m4a"
+    },
+    {
+      "id": "546af8582b369e496ab99c27",
+      "text": "The flight was delayed by two hours.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/546af8582b369e496ab99c27.m4a"
+    },
+    {
+      "id": "24e6bcec26b514f6e8d9a095",
+      "text": "The train was delayed by half an hour.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/24e6bcec26b514f6e8d9a095.m4a"
+    },
+    {
+      "id": "06e6dad2f07b824926eefecd",
+      "text": "My flight was canceled.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/06e6dad2f07b824926eefecd.m4a"
+    },
+    {
+      "id": "39793ecace1fdc1032dc1381",
+      "text": "The meeting was delayed by a day.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/39793ecace1fdc1032dc1381.m4a"
+    },
+    {
+      "id": "00a8695ddaf17667833534ab",
+      "text": "I would like to take a day off tomorrow.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/00a8695ddaf17667833534ab.m4a"
+    },
+    {
+      "id": "6821de1e7dda4b917b41de67",
+      "text": "I would like to take two days off next week.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/6821de1e7dda4b917b41de67.m4a"
+    },
+    {
+      "id": "375ff8c8d7e316e8c5809f54",
+      "text": "He took a day off yesterday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/375ff8c8d7e316e8c5809f54.m4a"
+    },
+    {
+      "id": "f2aff89db17f532e95864319",
+      "text": "Can I take half a day off?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/f2aff89db17f532e95864319.m4a"
+    },
+    {
+      "id": "d7aba7bbebc8ee1e6c193c48",
+      "text": "The meeting has been moved to next Wednesday.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/d7aba7bbebc8ee1e6c193c48.m4a"
+    },
+    {
+      "id": "791a6896dcc1e8508b8f403a",
+      "text": "The meeting has been moved to three.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/791a6896dcc1e8508b8f403a.m4a"
+    },
+    {
+      "id": "28519e1968c3079c214bc3d0",
+      "text": "The exam has been moved to next Monday.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/28519e1968c3079c214bc3d0.m4a"
+    },
+    {
+      "id": "23a6217718913b4aa23e81ea",
+      "text": "Can we move it to tomorrow?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/23a6217718913b4aa23e81ea.m4a"
+    },
+    {
+      "id": "599edd37d24dec105ab975b8",
+      "text": "When would be a good time for you?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/599edd37d24dec105ab975b8.m4a"
+    },
+    {
+      "id": "0bd4136efc62a2b49b32de1f",
+      "text": "Is tomorrow a good time for you?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/0bd4136efc62a2b49b32de1f.m4a"
+    },
+    {
+      "id": "c88f01601044d3cd3d6c2855",
+      "text": "Friday is a good time for me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/c88f01601044d3cd3d6c2855.m4a"
+    },
+    {
+      "id": "40360c5d927ed2da2472b654",
+      "text": "When are you free?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/40360c5d927ed2da2472b654.m4a"
+    },
+    {
+      "id": "cd933e456ae3a04d13cd5693",
+      "text": "I have sent you the file.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/cd933e456ae3a04d13cd5693.m4a"
+    },
+    {
+      "id": "dff831d7ad853e8cdbfaa6fe",
+      "text": "I have sent him the photos.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/dff831d7ad853e8cdbfaa6fe.m4a"
+    },
+    {
+      "id": "dd0e9113f98d61c8e0a889dc",
+      "text": "Please send me the address.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/dd0e9113f98d61c8e0a889dc.m4a"
+    },
+    {
+      "id": "af063b8c4a6dceb605258075",
+      "text": "She gave me the key.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/af063b8c4a6dceb605258075.m4a"
+    },
+    {
+      "id": "129354b64a3fbf7747496f9d",
+      "text": "This report has to be finished by Friday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/129354b64a3fbf7747496f9d.m4a"
+    },
+    {
+      "id": "52503f3bd522c192d23cd01f",
+      "text": "The homework has to be handed in by Monday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/52503f3bd522c192d23cd01f.m4a"
+    },
+    {
+      "id": "16b5efe27e2a5ece8be03539",
+      "text": "Please be here by six.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/16b5efe27e2a5ece8be03539.m4a"
+    },
+    {
+      "id": "03aa7bca9bbba00a191bd590",
+      "text": "This room has to be cleaned today.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/03aa7bca9bbba00a191bd590.m4a"
+    },
+    {
+      "id": "c65883675797749e4fc2d9fb",
+      "text": "I have had a headache for two days.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/c65883675797749e4fc2d9fb.m4a"
+    },
+    {
+      "id": "8ebd5a2495fd15a8882a0456",
+      "text": "I have had a cold for a week.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/8ebd5a2495fd15a8882a0456.m4a"
+    },
+    {
+      "id": "b4f8e204f022deff9b4b7dd6",
+      "text": "I have had a toothache for three days.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/b4f8e204f022deff9b4b7dd6.m4a"
+    },
+    {
+      "id": "8ef6ee0fe464fd022036e78c",
+      "text": "She has a fever.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/8ef6ee0fe464fd022036e78c.m4a"
+    },
+    {
+      "id": "f8d831e218198c49e55c213c",
+      "text": "I don't feel very well.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/f8d831e218198c49e55c213c.m4a"
+    },
+    {
+      "id": "79c275c4f5d88579db57d5cc",
+      "text": "He doesn't feel very well today.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/79c275c4f5d88579db57d5cc.m4a"
+    },
+    {
+      "id": "a628ea4f23790fee83c8f627",
+      "text": "I don't feel cold.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/a628ea4f23790fee83c8f627.m4a"
+    },
+    {
+      "id": "7f557abfc0c09dc488bba633",
+      "text": "Do you feel better?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/7f557abfc0c09dc488bba633.m4a"
+    },
+    {
+      "id": "f6445091cc58f92a7d0e30bb",
+      "text": "I am allergic to peanuts.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/f6445091cc58f92a7d0e30bb.m4a"
+    },
+    {
+      "id": "b31467bebd2421ef506887ad",
+      "text": "I am allergic to milk.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/b31467bebd2421ef506887ad.m4a"
+    },
+    {
+      "id": "8ba9f5918a3e91cfc1383bdb",
+      "text": "Are you allergic to anything?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/8ba9f5918a3e91cfc1383bdb.m4a"
+    },
+    {
+      "id": "6a5880dac6f4423d9712fc55",
+      "text": "She is allergic to seafood.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/6a5880dac6f4423d9712fc55.m4a"
+    },
+    {
+      "id": "cb38e92b9975c9e4064be057",
+      "text": "Take this medicine three times a day.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/cb38e92b9975c9e4064be057.m4a"
+    },
+    {
+      "id": "c222277bbd3b8b9a4d9d2982",
+      "text": "Take this medicine after meals.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/c222277bbd3b8b9a4d9d2982.m4a"
+    },
+    {
+      "id": "d5c6ddc38b21a24dbc67d78b",
+      "text": "I run twice a week.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/d5c6ddc38b21a24dbc67d78b.m4a"
+    },
+    {
+      "id": "3fcf65f4225e89264cd9fb06",
+      "text": "Brush your teeth twice a day.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/3fcf65f4225e89264cd9fb06.m4a"
+    },
+    {
+      "id": "9808441b9fbe98a2bb078eff",
+      "text": "You should get more rest.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/9808441b9fbe98a2bb078eff.m4a"
+    },
+    {
+      "id": "37ea9cc221b464f35c4b41d3",
+      "text": "You should drink more water.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/37ea9cc221b464f35c4b41d3.m4a"
+    },
+    {
+      "id": "b17043b79e2ca3731e802a36",
+      "text": "You should go to bed earlier.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/b17043b79e2ca3731e802a36.m4a"
+    },
+    {
+      "id": "9f824956c8b071888590e363",
+      "text": "We should practice more.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/9f824956c8b071888590e363.m4a"
+    },
+    {
+      "id": "65d227ebb03c46a2dce904f7",
+      "text": "Come over to my place this weekend if you are free.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/65d227ebb03c46a2dce904f7.m4a"
+    },
+    {
+      "id": "bb50091c1ddc6397e4edf169",
+      "text": "Call me when you are free.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/bb50091c1ddc6397e4edf169.m4a"
+    },
+    {
+      "id": "0b1b5339df7927dfa3f3f7e4",
+      "text": "Come over for dinner tomorrow.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/0b1b5339df7927dfa3f3f7e4.m4a"
+    },
+    {
+      "id": "d0da9d85758b0eb13cc27acd",
+      "text": "Take a break if you are tired.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/d0da9d85758b0eb13cc27acd.m4a"
+    },
+    {
+      "id": "e24aec2d28479cd4137a36f8",
+      "text": "We haven't seen each other for a long time.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e24aec2d28479cd4137a36f8.m4a"
+    },
+    {
+      "id": "eb92790ef7205a50a2c2f911",
+      "text": "I haven't seen a movie for a long time.",
+      "voice": "Daniel",
+      "rate": 145,
+      "url": "/media/sentence/eb92790ef7205a50a2c2f911.m4a"
+    },
+    {
+      "id": "37719e77ceef449e8c19d1ac",
+      "text": "I haven't seen him for a month.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/37719e77ceef449e8c19d1ac.m4a"
+    },
+    {
+      "id": "361cb5c7e2fe83589c47a7c5",
+      "text": "They haven't spoken for three years.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/361cb5c7e2fe83589c47a7c5.m4a"
+    },
+    {
+      "id": "ccf7d29472eee2698dd33fb4",
+      "text": "My younger brother is taller than me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/ccf7d29472eee2698dd33fb4.m4a"
+    },
+    {
+      "id": "c6cd6cdeefa5ae6bdc8be294",
+      "text": "My older sister is three years older than me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/c6cd6cdeefa5ae6bdc8be294.m4a"
+    },
+    {
+      "id": "5a7d8b470bdcff268af93345",
+      "text": "Today is colder than yesterday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/5a7d8b470bdcff268af93345.m4a"
+    },
+    {
+      "id": "5f7652705a53941ac3cb25ff",
+      "text": "Taking the subway is faster than taking the bus.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/5f7652705a53941ac3cb25ff.m4a"
+    },
+    {
+      "id": "54f78535dae6d36298f4314d",
+      "text": "I used to live near here.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/54f78535dae6d36298f4314d.m4a"
+    },
+    {
+      "id": "d8c5bc2c62b9df37a648b0a6",
+      "text": "I used to drink coffee every day.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/d8c5bc2c62b9df37a648b0a6.m4a"
+    },
+    {
+      "id": "ea48c913bd88bb3c64a1de28",
+      "text": "He used to be very shy.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/ea48c913bd88bb3c64a1de28.m4a"
+    },
+    {
+      "id": "e0540db90936fe272f482ee2",
+      "text": "We used to be colleagues.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e0540db90936fe272f482ee2.m4a"
+    },
+    {
+      "id": "58d01c0186b58900d045f78b",
+      "text": "Her English is getting better and better.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/58d01c0186b58900d045f78b.m4a"
+    },
+    {
+      "id": "d4d8935765b6bbfc06c4f003",
+      "text": "It is getting hotter and hotter.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/d4d8935765b6bbfc06c4f003.m4a"
+    },
+    {
+      "id": "69419a58281fad22cf66b96b",
+      "text": "Houses are getting more and more expensive.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/69419a58281fad22cf66b96b.m4a"
+    },
+    {
+      "id": "e3b55e175fffd12478ed5e58",
+      "text": "The days are getting longer and longer.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/e3b55e175fffd12478ed5e58.m4a"
+    },
+    {
+      "id": "d9d5c5111ded161fa0d171d4",
+      "text": "I don't think he will come.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/d9d5c5111ded161fa0d171d4.m4a"
+    },
+    {
+      "id": "2f9166ce724df223d750b91f",
+      "text": "I don't think it's a good idea.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/2f9166ce724df223d750b91f.m4a"
+    },
+    {
+      "id": "640ad57ce4839c5cf460926a",
+      "text": "I don't think it will rain tomorrow.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/640ad57ce4839c5cf460926a.m4a"
+    },
+    {
+      "id": "f08b0629c0dcc0ea1766a930",
+      "text": "I don't think she likes me.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/f08b0629c0dcc0ea1766a930.m4a"
+    },
+    {
+      "id": "cb0748f067149f83a08184a1",
+      "text": "I didn't catch that. Could you say it again?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/cb0748f067149f83a08184a1.m4a"
+    },
+    {
+      "id": "752d00b256ae9c4b9dc8d88f",
+      "text": "Could you speak more slowly?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/752d00b256ae9c4b9dc8d88f.m4a"
+    },
+    {
+      "id": "5a5834e32b0b4ba0842f1cc3",
+      "text": "I didn't catch your name.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/5a5834e32b0b4ba0842f1cc3.m4a"
+    },
+    {
+      "id": "41fe23f4986d6130ba3487bb",
+      "text": "Could you write it down?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/41fe23f4986d6130ba3487bb.m4a"
+    },
+    {
+      "id": "c3c9a8fac9e89247b8b3c459",
+      "text": "I forgot to bring my keys.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/c3c9a8fac9e89247b8b3c459.m4a"
+    },
+    {
+      "id": "badb204cc63cdb6ec21bc05f",
+      "text": "I forgot to turn off the light.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/badb204cc63cdb6ec21bc05f.m4a"
+    },
+    {
+      "id": "b9bb99761e7add10d19e71c0",
+      "text": "Don't forget to call me.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/b9bb99761e7add10d19e71c0.m4a"
+    },
+    {
+      "id": "65cfc0f315eb643d0cdafca8",
+      "text": "He forgot to bring his umbrella.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/65cfc0f315eb643d0cdafca8.m4a"
+    },
+    {
+      "id": "b2b42e46d8c336457b31dbfe",
+      "text": "He is so tired that he doesn't want to do anything.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b2b42e46d8c336457b31dbfe.m4a"
+    },
+    {
+      "id": "4294e915ac1dbd59c4f2755f",
+      "text": "I am so busy that I don't have time to eat.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/4294e915ac1dbd59c4f2755f.m4a"
+    },
+    {
+      "id": "8db05009aedea0d40f2cb44e",
+      "text": "The box is so heavy that I can't move it.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/8db05009aedea0d40f2cb44e.m4a"
+    },
+    {
+      "id": "b2e2ac9da2a31b1614324f6b",
+      "text": "I didn't say anything.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b2e2ac9da2a31b1614324f6b.m4a"
+    },
+    {
+      "id": "0c37a83d39a02cdd363c858d",
+      "text": "I would like to ask if I can park here.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/0c37a83d39a02cdd363c858d.m4a"
+    },
+    {
+      "id": "4f3e9992026d9d3b1b1ac353",
+      "text": "I would like to ask if there is a restroom here.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/4f3e9992026d9d3b1b1ac353.m4a"
+    },
+    {
+      "id": "748212628fbe694c3b3923e3",
+      "text": "He asked me if I was hungry.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/748212628fbe694c3b3923e3.m4a"
+    },
+    {
+      "id": "9835f23048b1e68b94e53fc3",
+      "text": "I don't know if he is a student.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/9835f23048b1e68b94e53fc3.m4a"
     }
   ]
 }

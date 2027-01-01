@@ -209,7 +209,11 @@ test("中英拆句: both ways light up, the two views share one explanation, and
   const state = setup(t);
   const page = state.page("sentence/index");
   page.onLoad({});
-  assert.equal(page.data.groups.flatMap(({ items }) => items).length, 30);
+  assert.deepEqual([page.data.by, page.data.groups.flatMap(({ items }) => items).length, page.data.total], ["scene", 30, 60]);
+  page.setBy(event({ by: "grammar" }));
+  assert.deepEqual([page.data.groups[0].name, page.data.groups.flatMap(({ items }) => items).length], ["基础句型", 30]);
+  page.search(typed("发烧"));
+  assert.deepEqual([page.data.found[0].id, page.data.found[0].via], ["headache", "她发烧了。"]);
   page.search(typed("下雨"));
   assert.equal(page.data.found[0].zh, "如果明天下雨，我就不出去了。");
   page.search(typed("宇宙飞船"));

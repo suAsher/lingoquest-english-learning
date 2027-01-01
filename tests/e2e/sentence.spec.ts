@@ -14,7 +14,7 @@ test("every prepared sentence opens, lights up both ways and fits the screen", a
   const sentences = await page
     .locator(".sentence-lessons strong")
     .allTextContents();
-  expect(sentences).toHaveLength(30);
+  expect(sentences).toHaveLength(60);
   for (const sentence of sentences) {
     await page.getByLabel(/你想说的中文/).fill(sentence);
     await page.getByRole("button", { name: "翻译并拆解" }).click();

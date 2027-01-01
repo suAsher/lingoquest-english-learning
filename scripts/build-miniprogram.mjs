@@ -212,7 +212,7 @@ await own(
 
 await own(
   "sentence/lessons.js",
-  `export { lessons, lessonGroups, lessonFor, openLesson } from "./src/sentence/library.ts";
+  `export { lessons, lessonGroups, lessonFor, findLessons, openLesson } from "./src/sentence/library.ts";
       export { blocksOf, detailOf, layersOf } from "./src/sentence/view-model.ts";
       export { checkPractice } from "./src/sentence/practice.ts";
       export { sentenceAudioUrl } from "./src/sentence/audio.ts";`,

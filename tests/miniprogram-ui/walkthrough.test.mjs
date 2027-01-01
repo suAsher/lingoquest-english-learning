@@ -650,6 +650,7 @@ test("中英拆句：从今天页进入，点词块两边一起亮，切换看�
   await openTab("today");
   await tap(".extra", "中英拆句");
   await onPage("sentence");
+  await tap(".range", "按语法");
   await tap(".line", "你今天忙吗？");
   await until(async () => (await data()).lesson, "没有打开这一句");
   await tap(".block", "吗");

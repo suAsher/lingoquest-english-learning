@@ -6,22 +6,17 @@ const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
 
 const MODE = "lq.sentence.mode";
-const plain = (text) => text.replace(/[\s。，？！、.,?!]/g, "");
-/** How much of what was typed a prepared sentence shares. */
-function near(typed, zh) {
-  const own = new Set(plain(zh));
-  const given = [...new Set(plain(typed))];
-  return given.length ? given.filter((char) => own.has(char)).length / given.length : 0;
-}
+/** The list by situation or by grammar. */
+const listed = (by) => core.lessonGroups[by].map((name) => ({ name, items: core.lessons.filter(({ group }) => group === name) }));
 
 Page({
   data: {
-    lesson: null, groups: [], query: "", found: null, mode: "simple", chosen: "", layer: "", detail: null,
+    lesson: null, by: "scene", groups: [], query: "", found: null, mode: "simple", chosen: "", layer: "", detail: null,
     zh: [], en: [], layers: [], playing: "", error: "", open: 0, others: false, practice: [],
   },
   onLoad({ id, zh } = {}) {
     const mode = wx.getStorageSync(MODE) === "deep" ? "deep" : "simple";
-    this.setData({ mode, groups: core.lessonGroups.map((name) => ({ name, items: core.lessons.filter(({ group }) => group === name) })) });
+    this.setData({ mode, groups: listed("scene"), total: core.lessons.length });
     // Another page can hand over a lesson or a sentence.
     const text = zh ? decodeURIComponent(zh) : "";
     const known = id || (text && core.lessonFor(text));
@@ -38,17 +33,16 @@ Page({
     audio.stop();
     if (this.data.playing) this.setData({ playing: "" });
   },
-  /** Looks among the prepared sentences. */
+  setBy(event) {
+    const { by } = event.currentTarget.dataset;
+    if (!core.lessonGroups[by]) return;
+    haptic.tap();
+    this.setData({ by, groups: listed(by) });
+  },
+  /** Looks among the prepared sentences and those of their practice. */
   search(event) {
     const query = event.detail.value;
-    const typed = plain(query);
-    const english = query.trim().toLowerCase();
-    const found = !typed ? null : core.lessons
-      .map((item) => ({ ...item, score: item.en.toLowerCase().includes(english) ? 1 : near(query, item.zh) }))
-      .filter(({ score }) => score >= 0.5)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6);
-    this.setData({ query, found });
+    this.setData({ query, found: query.trim() ? core.findLessons(query) : null });
   },
   clear() {
     this.setData({ query: "", found: null });

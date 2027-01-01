@@ -67,11 +67,13 @@ describe("中英拆句 on the website", () => {
     expect(asked()).toHaveLength(0);
     expect(screen.queryByText(/AI 生成/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^爱 ?做什么$/ }));
-    expect(screen.getByRole("button", { name: /^love ?做什么$/ }).className).toContain(
-      "is-pair",
-    );
+    expect(
+      screen.getByRole("button", { name: /^love ?做什么$/ }).className,
+    ).toContain("is-pair");
     fireEvent.click(screen.getByRole("button", { name: "深入学" }));
-    expect(screen.getByRole("button", { name: /^love ?谓语动词$/ })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /^love ?谓语动词$/ }),
+    ).toBeTruthy();
   });
   it("sends a sentence only after the learner agreed, and once", async () => {
     let finish!: (value: unknown) => void;

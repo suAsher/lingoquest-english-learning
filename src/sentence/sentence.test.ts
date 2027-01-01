@@ -3,6 +3,7 @@ import { buildDraft } from "./draft";
 import { basic } from "./library-basic";
 import {
   EXAMPLES,
+  findLessons,
   lessonFor,
   lessonGroups,
   lessons,
@@ -15,10 +16,21 @@ import { blocksOf, detailOf, layersOf } from "./view-model";
 const all = lessons.map(({ id }) => [id, openLesson(id)!] as const);
 
 describe("the prepared sentences", () => {
-  it("has the thirty that were asked for, and the six suggestions", () => {
-    expect(lessons).toHaveLength(30);
-    expect(new Set(lessons.map(({ zh }) => zh)).size).toBe(30);
-    expect(lessonGroups).toEqual([
+  it("has thirty by grammar, thirty by situation, and the six suggestions", () => {
+    expect(lessons).toHaveLength(60);
+    expect(new Set(lessons.map(({ zh }) => zh)).size).toBe(60);
+    expect(new Set(lessons.map(({ id }) => id)).size).toBe(60);
+    expect(lessonGroups.scene).toEqual([
+      "点餐和购物",
+      "出行和问路",
+      "工作和约时间",
+      "身体和看病",
+      "家人和朋友",
+      "想法和沟通",
+    ]);
+    for (const group of lessonGroups.scene)
+      expect(lessons.filter((item) => item.group === group)).toHaveLength(5);
+    expect(lessonGroups.grammar).toEqual([
       "基础句型",
       "中文特殊结构",
       "时态和语态",
@@ -89,6 +101,68 @@ describe("the prepared sentences", () => {
     expect(JSON.stringify(all)).not.toMatch(
       /只能这样(?:说|翻译)|唯一(?:的)?(?:正确|说法)/,
     );
+  });
+  it("never calls a sentence wrong that it gives as right elsewhere", () => {
+    const key = (text: string) =>
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9' ]/g, "")
+        .trim();
+    const right = new Set(
+      all.flatMap(([, item]) =>
+        [
+          item.translation,
+          ...item.alternativeTranslations.map(({ en }) => en),
+          ...item.practiceItems.flatMap(({ en, accepted }) => [
+            en,
+            ...accepted,
+          ]),
+          ...item.grammarPoints.map(({ example }) => example.en),
+        ].map(key),
+      ),
+    );
+    for (const [id, { grammarPoints }] of all)
+      for (const { mistake } of grammarPoints) {
+        if (!mistake) continue;
+        expect(right.has(key(mistake.wrong)), `${id}: ${mistake.wrong}`).toBe(
+          false,
+        );
+        expect(key(mistake.right)).not.toBe(key(mistake.wrong));
+      }
+  });
+  it("puts every part into the clause whose words it is", () => {
+    const bare = (text: string) =>
+      text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    for (const [id, item] of all)
+      for (const [side, parts] of [
+        ["zh", item.chineseSegments],
+        ["en", item.englishSegments],
+      ] as const)
+        for (const part of parts) {
+          const clause = item.clauses.find((one) => one.id === part.clause)!;
+          expect(bare(clause[side]), `${id}: ${part.text}`).toContain(
+            bare(part.text),
+          );
+        }
+  });
+  it("finds a sentence by its words, and a lesson by the sentences of its practice", () => {
+    const first = (query: string) => {
+      const [hit] = findLessons(query);
+      return hit && [hit.id, hit.via];
+    };
+    expect(first("下雨")).toEqual(["if-rain", ""]);
+    expect(first("请假")).toEqual(["day-off", ""]);
+    expect(first("我想请假")).toEqual(["day-off", ""]);
+    expect(first("过敏")).toEqual(["allergic", ""]);
+    expect(first("发烧")).toEqual(["headache", "她发烧了。"]);
+    expect(findLessons("发烧")).toHaveLength(1);
+    expect(findLessons("点餐")).toHaveLength(5);
+    expect(first("多少钱")![0]).toBe("how-much");
+    expect(first("allergic")![0]).toBe("allergic");
+    for (const nothing of ["宇宙飞船", "", "？！", "zebra"])
+      expect(findLessons(nothing), nothing).toEqual([]);
+    const ids = findLessons("我").map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
   it("shows the longer ones in layers", () => {
     expect(layersOf(openLesson("love")!)).toEqual([]);
