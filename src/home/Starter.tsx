@@ -20,6 +20,8 @@ import {
 } from "../vocab/engine";
 
 export type ContinueTo = {
+  /** A sentence to take apart. With its English, that very English is explained. */
+  sentence?: { zh: string; en?: string };
   exercise?: "practice" | "placement";
   passage?: string;
   /** Opens the passage at its wrong questions. */

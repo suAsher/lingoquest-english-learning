@@ -89,6 +89,7 @@
       <view class="card rows">
         <button class="line extra" bindtap="talk"><view class="info"><view class="name">接话闯关</view><view class="muted">点餐、问路、约时间，轮到你说</view></view><text class="go">›</text></button>
         <button class="line extra" bindtap="rush"><view class="info"><view class="name">单词快闯</view><view class="muted">90 秒，复习学过的词</view></view><text class="go">›</text></button>
+        <button class="line extra" bindtap="sentence"><view class="info"><view class="name">中英拆句</view><view class="muted">一句中文，看懂英语怎么说</view></view><text class="go">›</text></button>
         <button wx:if="{{!more}}" class="line extra" bindtap="toggleMore"><view class="info"><view class="name">全部玩法</view><view class="muted">地图、职场路线、讲稿</view></view><text class="go">展开</text></button>
       <block wx:if="{{more}}">
         <button class="line extra" bindtap="map"><view class="info"><view class="name">闯关地图</view><view class="muted">{{mapNote}}</view></view><text class="go">›</text></button>

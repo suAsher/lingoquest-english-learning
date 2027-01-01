@@ -122,12 +122,12 @@ async function sentence(state) {
   short.card = { ...short.card, prompt: "我有点冷。", reference: "I'm a little cold.", frame: ["I'm", "a little"] };
   return short;
 }
-test("the opposite of what was asked is changed first, and the learner can still disagree", async (t) => {
+test("the opposite of what was asked is named and has to be changed", async (t) => {
   const state = setup(t);
   const short = await sentence(state);
   short.input(typed("I'm a little hot."));
   short.submit();
-  assert.equal(short.data.result.self, true);
+  assert.equal(short.data.result.ok, false);
   assert.equal(short.data.fix, true);
   assert.match(short.data.result.message, /cold.*hot/);
   short.revise();

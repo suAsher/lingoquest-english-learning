@@ -1,6 +1,7 @@
 // Where a record or a suggestion leads, shared by the growth and the weekly page.
 const core = require("./core");
 const { practiceUrl } = require("./listen-action");
+const { askReview } = require("./day");
 
 /** `seen`: the English of the question stood on the page it is opened from. */
 function openItem(item, record, seen) {
@@ -18,7 +19,10 @@ function nextStep({ target }, record) {
   else if (target.type === "reader") wx.navigateTo({ url: `/pages/reader/index?id=${target.id}&retry=1` });
   else if (target.type === "review") wx.navigateTo({ url: practiceUrl(target.review, record.listen) });
   else if (target.type === "listen" && target.id) wx.navigateTo({ url: "/pages/episode/index?main=1&id=" + target.id });
-  else wx.switchTab({ url: target.type === "vocab" ? "/pages/vocab/index" : "/pages/listen/index" });
+  else {
+    if (target.type === "vocab" && target.review) askReview();
+    wx.switchTab({ url: target.type === "vocab" ? "/pages/vocab/index" : "/pages/listen/index" });
+  }
 }
 
 /** The number of new words a day chosen on the vocabulary page. */

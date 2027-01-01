@@ -177,6 +177,11 @@ export interface Details {
   /** What can be read two ways, with a way to make it clear. */
   unclear: string[];
 }
+/** A question that asks for the food, and one that only asks whether it is in there. */
+const ORDERS =
+  /\b(?:with|add|put|extra)\b|\b(?:can|could|may) (?:i|we) (?:please )?(?:have|get|order)\b/i;
+const WONDERS =
+  /\b(?:does|do|is there|are there|contains?|check|sure|know|made with|cooked with|come with)\b/i;
 export function checkDetails(
   { scene, slots, partner }: TalkContext,
   /** Wordings that may name another value on purpose: "two nights, not one". */
@@ -250,7 +255,7 @@ export function checkDetails(
   if (without) {
     const stance = stanceOf(
       answer.replace(/[^.!?]*\?/g, (question) =>
-        /\b(?:with|add|put)\b/i.test(question) ? question : "",
+        ORDERS.test(question) && !WONDERS.test(question) ? question : "",
       ),
       without,
     );

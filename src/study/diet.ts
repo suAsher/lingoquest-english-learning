@@ -25,6 +25,15 @@ const FOODS: Record<string, { zh: string; foods: string[] }> = {
       "peanut almond walnut cashew hazelnut pistachio pecan macadamia",
     ),
   },
+  eggs: { zh: "鸡蛋", foods: words("omelette omelet mayonnaise") },
+  seafood: {
+    zh: "海鲜",
+    foods: words(
+      "fish shrimp prawn crab lobster squid oyster clam mussel tuna salmon",
+    ),
+  },
+  peanuts: { zh: "花生", foods: [] },
+  gluten: { zh: "麸质", foods: words("wheat bread pasta noodle") },
 };
 /** Not everybody means the same by "no meat". */
 const SEAFOOD = words("fish seafood shrimp prawn tuna salmon crab");

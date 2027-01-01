@@ -70,8 +70,13 @@ test("8: all questions done again go on after leaving, without showing the old a
   again.again();
   again.choose(event({ q: 0, o: questions[0].answer }));
   const back = await reader(state);
-  back.dropRedo();
-  assert.equal(back.data.step, "summary");
+  // Looking at the results throws nothing away. Only starting again does.
+  back.seeLast();
+  assert.deepEqual([back.data.step, back.data.submitted], ["summary", true]);
+  back.again();
+  assert.deepEqual(back.data.choices, [questions[0].answer, -1]);
+  back.restart();
+  assert.deepEqual(back.data.choices, [-1, -1]);
   assert.equal((await reader(state)).data.submitted, true);
 });
 
@@ -92,8 +97,12 @@ test("8: so do the wrong ones, and a word of the word book still opens its sente
   // From Today "只练错题" asks for the same set.
   assert.deepEqual((await reader(state, { id: TEXT, retry: "1" })).data.choices, [questions[0].answer, -1]);
   // Nothing chosen yet: the results come first, as before.
-  page.dropRedo();
+  page.seeLast();
+  assert.equal(page.data.step, "summary");
   page.redoWrong();
+  assert.deepEqual(page.data.choices, [questions[0].answer, -1], "the results did not empty it");
+  page.restart();
+  assert.deepEqual(page.data.choices, [-1, -1]);
   assert.equal((await reader(state)).data.step, "summary");
 });
 

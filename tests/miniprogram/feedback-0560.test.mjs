@@ -106,12 +106,13 @@ test("8: each group says where all of its words were answered", (t) => {
   Object.assign(vocab, { store: state.progress.open(), day, words, vocab: core.createVocabState(), deferred: [], planDaily: 10 });
   const group = (from, misses) => {
     vocab.elsewhere = null;
+    vocab.planned = Array.from({ length: 10 }, (_, i) => from + i);
     vocab.tally = core.sessionTally();
     for (let rank = from; rank < from + 10; rank += 1) { vocab.vocab = core.introduce(vocab.vocab, rank, day); vocab.tally.fresh += 1; }
     for (let i = 0; i < 10; i += 1) {
       const right = !misses.includes(i);
       vocab.vocab = core.answer(vocab.vocab, from + i, right, day);
-      state.day.noteSource("guest", day, i < 8 ? "rush" : "cards");
+      state.day.noteSource("guest", day, i < 8 ? "rush" : "cards", from + i, right);
       if (i >= 8) vocab.tally = core.scoreAnswer(vocab.tally, { rank: from + i, kind: "sight", fresh: true }, right);
     }
     vocab.addGroup();
@@ -126,13 +127,15 @@ test("8: each group says where all of its words were answered", (t) => {
   ]);
   assert.deepEqual([whole.allRight, whole.all], [8, 10]);
   assert.deepEqual(today, { fresh: 20, answered: 20, correct: 16 });
-  // Answers from another device cannot be given to a group, so nothing is guessed.
+  // An answer to a word of no group is given to none.
   vocab.vocab = core.introduce(vocab.vocab, 21, day);
   vocab.vocab = core.answer(vocab.vocab, 21, true, day);
-  state.day.noteSource("guest", day, "rush");
+  state.day.noteSource("guest", day, "rush", 21, true);
   vocab.vocab = core.introduce(vocab.vocab, 22, day);
   vocab.vocab = core.answer(vocab.vocab, 22, true, day);
+  vocab.planned = [22];
   assert.deepEqual(vocab.answeredElsewhere(), {});
+  assert.equal(vocab.summary().loose, 1);
 });
 
 test("9: the overview and the list behind it have one name and one count", async (t) => {

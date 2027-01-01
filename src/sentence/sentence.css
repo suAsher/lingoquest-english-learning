@@ -1,0 +1,319 @@
+/* Colours only repeat what the label under each block says. */
+.sentence-studio {
+  --tone-subject: #2563c9;
+  --tone-verb: #b4540a;
+  --tone-object: #18794e;
+  --tone-state: #7a3fb0;
+  --tone-adverbial: #0b7285;
+  --tone-modifier: #b02a6b;
+  --tone-complement: #8a6100;
+  --tone-helper: #5f6b7c;
+}
+.sentence-input {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+}
+.sentence-input small {
+  justify-self: end;
+  color: var(--lq-muted);
+  font-weight: 400;
+}
+.sentence-studio textarea,
+.sentence-studio input:not([type="checkbox"]) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--lq-line);
+  border-radius: 12px;
+  background: var(--lq-surface);
+  color: var(--lq-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.sentence-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--lq-muted);
+}
+.sentence-consent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.sentence-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sentence-examples button,
+.sentence-modes button,
+.sentence-layers button,
+.sentence-lessons button,
+.sentence-tools button,
+.sentence-practice .lq-actions button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--lq-line);
+  border-radius: 12px;
+  background: var(--lq-surface);
+  color: var(--lq-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sentence-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sentence-lessons {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sentence-lessons button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+}
+.sentence-lessons small,
+.sentence-list small,
+.sentence-order small,
+.sentence-example small,
+.sentence-mistake small {
+  color: var(--lq-muted);
+}
+.sentence-zh {
+  margin: 0;
+  color: var(--lq-muted);
+  font-size: 17px;
+}
+.sentence-en {
+  margin: 4px 0 14px;
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.sentence-modes {
+  display: flex;
+  gap: 8px;
+}
+.sentence-modes button {
+  flex: 1;
+}
+.sentence-modes button[aria-pressed="true"],
+.sentence-layers button[aria-pressed="true"] {
+  border-color: var(--lq-primary);
+  background: var(--lq-primary-soft);
+  color: var(--lq-primary-strong);
+  font-weight: 650;
+}
+.sentence-view {
+  display: grid;
+  gap: 14px;
+}
+.sentence-layers {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.sentence-layers button {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  gap: 2px;
+  text-align: left;
+}
+.sentence-layers small {
+  color: var(--lq-muted);
+}
+.sentence-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--lq-line);
+}
+.sentence-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+.sentence-block {
+  display: grid;
+  gap: 2px;
+  min-height: 52px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-bottom: 3px solid var(--tone);
+  border-radius: 10px 10px 6px 6px;
+  background: color-mix(in srgb, var(--tone) 9%, var(--lq-surface));
+  color: var(--lq-ink);
+  font: inherit;
+  font-size: 18px;
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.sentence-block small {
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 650;
+}
+.sentence-block.is-on,
+.sentence-block.is-pair {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 22%, var(--lq-surface));
+}
+.sentence-block.is-dim {
+  opacity: 0.45;
+}
+.tone-subject {
+  --tone: var(--tone-subject);
+}
+.tone-verb {
+  --tone: var(--tone-verb);
+}
+.tone-object {
+  --tone: var(--tone-object);
+}
+.tone-state {
+  --tone: var(--tone-state);
+}
+.tone-adverbial {
+  --tone: var(--tone-adverbial);
+}
+.tone-modifier {
+  --tone: var(--tone-modifier);
+}
+.tone-complement {
+  --tone: var(--tone-complement);
+}
+.tone-helper {
+  --tone: var(--tone-helper);
+}
+.sentence-detail {
+  min-height: 76px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--lq-soft);
+}
+.sentence-detail p {
+  margin: 0 0 6px;
+}
+.sentence-detail p:last-child {
+  margin: 0;
+}
+.sentence-detail strong {
+  margin-right: 10px;
+  font-size: 18px;
+}
+.sentence-detail dl,
+.sentence-facts {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+}
+.sentence-detail dl div,
+.sentence-facts div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 8px;
+}
+.sentence-detail dt,
+.sentence-facts dt {
+  color: var(--lq-muted);
+}
+.sentence-detail dd,
+.sentence-facts dd {
+  margin: 0;
+}
+.sentence-order {
+  padding: 6px 0;
+}
+.sentence-order p {
+  margin: 0;
+  font-size: 17px;
+}
+.sentence-order .is-from {
+  color: var(--lq-muted);
+}
+.sentence-why h3 {
+  margin: 12px 0 2px;
+  font-size: 16px;
+}
+.sentence-why p {
+  margin: 0;
+}
+.sentence-studio details {
+  margin-top: 10px;
+}
+.sentence-studio summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+.sentence-studio summary::-webkit-details-marker {
+  display: none;
+}
+.sentence-studio summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--lq-muted);
+  border-bottom: 2px solid var(--lq-muted);
+  transform: rotate(45deg);
+}
+.sentence-studio details[open] > summary::after {
+  transform: rotate(-135deg);
+}
+.sentence-studio details p {
+  margin: 0 0 8px;
+}
+.sentence-formula {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--lq-soft);
+}
+.sentence-mistake,
+.sentence-example,
+.sentence-list li {
+  display: grid;
+  gap: 2px;
+}
+.sentence-mistake s {
+  color: var(--lq-muted);
+}
+.sentence-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sentence-practice {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--lq-line);
+}
+.sentence-practice p {
+  margin: 0;
+}

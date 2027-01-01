@@ -641,7 +641,7 @@ describe("ListenStudio", () => {
         answerWith("Let me show you the");
         expect(screen.getByText(/还没说完/)).toBeTruthy();
         answerWith("Let me show you the best way there.");
-        expect(screen.getByText(/和例句说法不同/)).toBeTruthy();
+        expect(screen.getByText(/说法和例句不同/)).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "意思对，算会了" }));
       } else {
         answerWith(pattern.examples[1].en);

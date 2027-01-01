@@ -10,7 +10,12 @@ import {
 } from "../learning/evidence";
 import { getProfileStorageKey } from "../learning/storage";
 import type { Progress } from "../learning/types";
-import { checkPattern, needsFix, type PatternCheck } from "../listen/answers";
+import {
+  checkPattern,
+  needsFix,
+  patternTitle,
+  type PatternCheck,
+} from "../listen/answers";
 import { parseEpisodeId } from "../listen/catalog";
 import { applyListenEvent, nextEpisodeId } from "../listen/state";
 import { loadStory } from "../listen/stories";
@@ -283,6 +288,8 @@ export default function ShortPractice({
           material.frame,
           material.pattern.examples[1].en,
           answer,
+          "",
+          material.pattern.en,
         )
       : { outcome: "wrong", message: "没关系，看看参考说法。" };
     if (outcome.outcome === "incomplete") return setUnfinished(outcome.message);
@@ -414,7 +421,9 @@ export default function ShortPractice({
       {step === 2 && pattern && (
         <section className="lq-card short-step" aria-label="第二步">
           <small>第 2 / 2 步 · 写一句话</small>
-          <h2 lang="en">{pattern.en}</h2>
+          <h2 lang="en">
+            {patternTitle(pattern.en, material!.frame, pattern.examples[1].en)}
+          </h2>
           <p>{pattern.zh}</p>
           <p className="short-example">
             <span lang="en">{pattern.examples[0].en}</span>

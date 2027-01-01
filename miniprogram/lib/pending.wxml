@@ -1,6 +1,5 @@
 <view class="error" wx:if="{{error}}">{{error}}</view>
-<view wx:if="{{saving || waiting}}" class="note sync">{{saving ? '正在保存…' : '已存在手机，马上同步'}}</view>
-<view class="notice" wx:elif="{{saveError}}">
+<view class="notice" wx:if="{{saveError}}">
   {{saveError}}
   <button class="btn ghost" bindtap="retry">现在重试</button>
 </view>

@@ -11,7 +11,7 @@ const { practiceUrl } = require("../../lib/listen-action");
 const { speakers } = require("../../lib/cast");
 const { stand } = require("../../lib/bar");
 const haptic = require("../../lib/haptic");
-const { isDone, markDone, isCorrecting, isRested, rest } = require("../../lib/day");
+const { isDone, markDone, isCorrecting, isRested, rest, heldSounds, askReview } = require("../../lib/day");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
 function talkPairs(owner) {
@@ -168,6 +168,11 @@ Page({
   onShow() {
     stand(this, 0);
     update.offer();
+    // Another account, or none any more: its day is read from the top.
+    const { user } = api.session();
+    const owner = (user && user.id) || "";
+    if (this.shownFor !== undefined && this.shownFor !== owner && wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    this.shownFor = owner;
     this.refresh();
     // Left open over midnight, the page would still show yesterday as done.
     const now = new Date();
@@ -234,8 +239,10 @@ Page({
       const correcting = vocab.done && (store.correctingDay === day || isCorrecting(store.id, day));
       const focus = suggestion(dashboard, listen, studying, record, correcting);
       const details = count
-        ? [vocab.fresh && `${vocab.fresh} 个新词`, vocab.reviews && `${vocab.reviews} 个待复习`]
+        ? [vocab.fresh && `${vocab.fresh} 个新词`, vocab.reviews && (dashboard.words.today > vocab.reviews ? `先复习 ${vocab.reviews} 个，到期共 ${dashboard.words.today} 个` : `${vocab.reviews} 个待复习`)]
         : [n && `新学 ${n} 个`, k && `自评已会 ${k} 个`];
+      const held = vocab.reviews ? heldSounds(store.id, day) : 0;
+      if (held) details.push(held >= vocab.reviews ? "都是要听的题" : `其中 ${held} 个要听`);
       const draft = core.loadDraftAnswers(
         wx.getStorageSync(core.placementDraftKey(store.id)),
       );
@@ -327,6 +334,8 @@ Page({
     try {
       await auth.wechatOneTap();
       await this.refresh(true);
+      this.shownFor = (api.session().user || {}).id || "";
+      if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     } catch (error) {
       this.setData({ error: error.message });
     } finally {
@@ -385,6 +394,7 @@ Page({
     if (!focus) return this.starter();
     if (focus.target === "reader") return this.reader();
     if (focus.target === "listen") return this.listen();
+    if (focus.title.startsWith("先复习")) askReview();
     return this.vocab();
   },
   reader() {
@@ -458,6 +468,9 @@ Page({
   },
   scripts() {
     wx.navigateTo({ url: "/pages/scripts/index" });
+  },
+  sentence() {
+    wx.navigateTo({ url: "/pages/sentence/index" });
   },
   vocab() {
     wx.switchTab({ url: "/pages/vocab/index" });

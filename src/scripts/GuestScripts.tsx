@@ -5,10 +5,15 @@ import type { ScriptDocument } from "./types";
 
 /** Reading local titles is opt-in. Only a subsequent explicit save contacts the account API. */
 export default function GuestScripts({
+  saved = [],
   onCopy,
+  onOpen,
   disabled,
 }: {
+  /** What the account holds already, so that nothing is copied twice without asking. */
+  saved?: readonly ScriptDocument[];
   onCopy: (item: ScriptDocument) => void;
+  onOpen?: (item: ScriptDocument) => void;
   disabled: boolean;
 }) {
   const [items, setItems] = useState<
@@ -16,6 +21,17 @@ export default function GuestScripts({
   >(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [asked, setAsked] = useState<{
+    item: ScriptDocument;
+    known: ScriptDocument;
+  } | null>(null);
+  const choose = (item: ScriptDocument) => {
+    const known =
+      saved.find(({ text }) => text === item.text) ??
+      saved.find(({ title }) => title === item.title);
+    if (known && onOpen) return setAsked({ item, known });
+    onCopy(item);
+  };
   const find = async () => {
     setLoading(true);
     setError("");
@@ -55,13 +71,32 @@ export default function GuestScripts({
           <button
             key={item.id}
             disabled={disabled}
-            onClick={() => onCopy(item)}
+            onClick={() => choose(item)}
           >
             预览副本 · {profile} / {item.title}
           </button>
         ))
       ) : (
         <p>未找到已保存的游客讲稿。</p>
+      )}
+      {asked && (
+        <div className="script-note" role="group" aria-label="已经复制过">
+          <p>
+            {asked.known.text === asked.item.text
+              ? "这篇已经在账号里了。"
+              : "账号里有一篇同名的，内容不一样，可能是复制后改过。"}
+          </p>
+          <button onClick={() => onOpen!(asked.known)}>打开账号里的那篇</button>
+          <button
+            onClick={() => {
+              setAsked(null);
+              onCopy(asked.item);
+            }}
+          >
+            另存为一份副本
+          </button>
+          <button onClick={() => setAsked(null)}>取消</button>
+        </div>
       )}
       {error && <p role="alert">{error}</p>}
     </details>

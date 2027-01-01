@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookA, Search, Star, Volume2 } from "lucide-react";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
@@ -607,10 +607,23 @@ function WordBrowser({
   const [find, setFind] = useState<((text: string) => VocabWord | null) | null>(
     null,
   );
+  // What a word saved from a text meant in its sentence.
+  const latestState = useRef(state);
+  latestState.current = state;
+  const [met, setMet] = useState<
+    ((rank: number, word: string) => { zh: string } | null) | null
+  >(null);
   useEffect(() => {
     let alive = true;
-    void loadLookup()
-      .then((lookup) => alive && setFind(() => lookup))
+    void Promise.all([loadLookup(), import("../reader/met")])
+      .then(([lookup, { meaningMet }]) => {
+        if (!alive) return;
+        setMet(
+          () => (rank: number, word: string) =>
+            meaningMet(latestState.current, rank, word, lookup),
+        );
+        setFind(() => lookup);
+      })
       .catch(() => {
         // Without it the listed word is shown, as before.
       });
@@ -700,6 +713,7 @@ function WordBrowser({
                   ) : support === "en" && word.def ? (
                     <span lang="en">{word.def}</span>
                   ) : (
+                    (filter === "book" && met?.(word.rank, word.word)?.zh) ||
                     word.zh
                   )}
                 </span>

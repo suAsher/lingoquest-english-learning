@@ -13,6 +13,7 @@
       "pages": ["index", "discuss", "short", "check", "talk", "rush"]
     },
     { "root": "pages/reader", "pages": ["index"] },
+    { "root": "pages/sentence", "pages": ["index"] },
     { "root": "pages/starter", "pages": ["index"] },
     { "root": "pages/saved", "pages": ["index"] },
     { "root": "pages/growth", "pages": ["index"] },

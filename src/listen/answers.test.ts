@@ -378,7 +378,7 @@ describe("a sentence that says the opposite", () => {
     checkPattern("translate", frame, reference, text);
   it("asks for a change before it is called right", () => {
     const result = check("I'm a little hot.");
-    expect(result.outcome).toBe("self");
+    expect(result.outcome).toBe("wrong");
     expect(needsFix(result)).toBe(true);
     expect(result.message).toContain("cold");
     expect(result.message).toContain("hot");

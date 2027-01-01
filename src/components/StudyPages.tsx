@@ -32,6 +32,7 @@ import HomeToday from "../home/HomeToday";
 import { growthStart, type GrowthPlace } from "../home/GrowthPage";
 import LegacyDetails from "../home/LegacyDetails";
 
+const SentenceStudio = lazy(() => import("../sentence/SentenceStudio"));
 const RoleplayStudio = lazy(() => import("../roleplay/RoleplayStudio"));
 const ReaderStudio = lazy(() => import("../reader/ReaderStudio"));
 const VocabStudio = lazy(() => import("../vocab/VocabStudio"));
@@ -81,13 +82,15 @@ export default function StudyPages({
       });
       return navigate("progress");
     }
-    const page = item.script
-      ? "scripts"
-      : item.passage
-        ? "reader"
-        : item.exercise
-          ? "vocab"
-          : "listen";
+    const page = item.sentence
+      ? "sentence"
+      : item.script
+        ? "scripts"
+        : item.passage
+          ? "reader"
+          : item.exercise
+            ? "vocab"
+            : "listen";
     setTarget({ ...item, page, profileId });
     navigate(page);
   };
@@ -111,6 +114,17 @@ export default function StudyPages({
         suspended={suspended}
         notify={notify}
       />
+    );
+  if (page === "sentence")
+    return (
+      <Suspense fallback={<p className="script-note">正在打开中英拆句…</p>}>
+        <SentenceStudio
+          key={profileId}
+          api={scriptsApi}
+          notify={notify}
+          source={launch?.sentence}
+        />
+      </Suspense>
     );
   if (page === "roleplay")
     return (

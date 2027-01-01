@@ -31,6 +31,10 @@
     </block>
     <view wx:elif="{{review}}" class="scene">重听原句，再答一次。不会改变第一次的成绩。</view>
     <view wx:else class="scene">{{episode.scene}}</view>
+    <!-- 放在题目上面：题目长短不同，它们也不移位，不会被播放台挡住 -->
+    <view wx:if="{{!review && !action}}" class="tools above">
+      <template is="aside" data="{{favorite, completed}}"/>
+    </view>
     <view wx:if="{{draftError}}" class="error">答题草稿无法保存在本机，请先完成本次练习。</view>
 
     <view wx:if="{{questions.length > 1}}" class="ranges" aria-role="tablist">
@@ -39,9 +43,6 @@
     <view wx:for="{{questions}}" wx:for-item="question" wx:for-index="qi" wx:key="prompt" wx:if="{{qi === q}}" class="appear">
       <view class="h2">{{question.prompt}}</view>
       <view wx:for="{{question.options}}" wx:key="index" class="option {{question.picked === item.index ? 'picked' : ''}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-q="{{qi}}" data-o="{{item.index}}" bindtap="pick" aria-role="radio" aria-checked="{{question.picked === item.index}}">{{item.text}}<text class="mark" wx:if="{{question.picked === item.index}}">已选</text></view>
-    </view>
-    <view wx:if="{{!review && !action}}" class="tools">
-      <template is="aside" data="{{favorite, completed}}"/>
     </view>
   </block>
 

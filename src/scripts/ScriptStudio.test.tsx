@@ -300,6 +300,9 @@ it("previews a guest copy before any cloud writes", async () => {
   fireEvent.click(screen.getByRole("button", { name: "查看本机游客讲稿" }));
   fireEvent.click(await screen.findByRole("button", { name: /预览副本/ }));
   expect(mocks.create).not.toHaveBeenCalled();
+  // The account holds the very same one already, so a second copy is asked for.
+  expect(screen.getByText("这篇已经在账号里了。")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "另存为一份副本" }));
   expect((screen.getByLabelText("英文原稿") as HTMLTextAreaElement).value).toBe(
     doc.text,
   );

@@ -1,7 +1,7 @@
 {
   "name": "lingoquest",
   "private": true,
-  "version": "0.58.0",
+  "version": "0.59.0",
   "type": "module",
   "scripts": {
     "check:project": "node scripts/check-project.mjs",
@@ -22,7 +22,7 @@
     "test:media": "node --test scripts/retired-audio.test.mjs scripts/check-media.test.mjs scripts/export-short-media.test.mjs",
     "media:export": "node scripts/export-short-media.mjs",
     "media:generate": "node scripts/export-short-media.mjs && python3 scripts/create-short-media.py --manifest scripts/expanded-short-media-script.json --skip-existing",
-    "test:practice-media": "node --test scripts/export-practice-audio.test.mjs",
+    "test:practice-media": "node --test scripts/export-sentence-audio.test.mjs scripts/export-practice-audio.test.mjs",
     "test:conversation-media": "node --test scripts/export-conversation-audio.test.mjs scripts/legacy-conversation.test.mjs"
   },
   "dependencies": {

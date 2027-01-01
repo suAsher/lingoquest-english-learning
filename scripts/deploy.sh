@@ -57,7 +57,7 @@ tar --no-xattrs -czf "$work/src.tgz" --exclude node_modules --exclude data --exc
 api_tag="$version-$(shasum -a 256 "$work/src.tgz" | cut -c1-8)"
 tar -tzf "$work/src.tgz" > "$work/files"
 for file in server/runtime/progress-validator.mjs server/runtime/scripts-validator.mjs \
-            server/runtime/roleplay-validator.mjs deploy/docker/release.sh; do
+            server/runtime/roleplay-validator.mjs server/runtime/sentence-validator.mjs deploy/docker/release.sh; do
   grep -Fxq "$file" "$work/files" || { echo "Missing $file" >&2; exit 1; }
 done
 if [ "$CHECK_ONLY" = 1 ]; then

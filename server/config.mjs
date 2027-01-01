@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { readPronunciationConfig } from "./pronunciation-config.mjs";
-import { readRoleplayConfig } from "./roleplay-config.mjs";
+import { readRoleplayConfig, readSentenceConfig } from "./roleplay-config.mjs";
 
 function integer(value, fallback, min, max) {
   const parsed = value === undefined ? fallback : Number(value);
@@ -149,6 +149,7 @@ export function readConfig(env = process.env) {
     smtp,
     pronunciation: readPronunciationConfig(env),
     roleplay: readRoleplayConfig(env, production),
+    sentence: readSentenceConfig(env),
     port: integer(env.PORT, 8787, 1, 65535),
     cookieName: production ? "__Host-lingoquest" : "lingoquest.dev",
     registrationEnabled: env.LINGOQUEST_REGISTRATION_ENABLED !== "false",

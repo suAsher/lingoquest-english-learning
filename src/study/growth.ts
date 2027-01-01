@@ -567,7 +567,7 @@ export interface NextStep {
   target:
     | { type: "reader"; id: string }
     | { type: "review"; review: ListenReview }
-    | { type: "vocab" }
+    | { type: "vocab"; review?: true }
     | { type: "listen"; id: string | null };
 }
 
@@ -596,7 +596,7 @@ export function growthNext(
     return {
       text: `有 ${vocab.reviews} 个词该复习了`,
       action: "去复习",
-      target: { type: "vocab" },
+      target: { type: "vocab", review: true },
     };
   if (vocab.fresh)
     return {

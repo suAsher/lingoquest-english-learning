@@ -669,6 +669,7 @@ function registerUserChanges(app, ctx) {
           "roleplay_sessions",
           "roleplay_usage",
           "roleplay_cards",
+          "sentence_usage",
         ]) {
           if (
             db

@@ -137,8 +137,17 @@ describe("ReaderStudio", () => {
       (screen.getByLabelText("七点四十五分") as HTMLInputElement).checked,
     ).toBe(true);
     expect(screen.queryByText(/选对了/)).toBeNull();
+    // Looking at the results throws nothing away.
     fireEvent.click(screen.getByRole("button", { name: "看上次的结果" }));
     again.unmount();
+    const third = render(<Harness from={latest} />);
+    fireEvent.click(screen.getByRole("button", { name: /^我的早晨/ }));
+    expect(screen.getByText(/上次重做到一半/)).toBeTruthy();
+    // Only starting again does.
+    fireEvent.click(
+      screen.getByRole("button", { name: "清掉选过的，重新开始" }),
+    );
+    third.unmount();
     render(<Harness from={latest} />);
     fireEvent.click(screen.getByRole("button", { name: /^我的早晨/ }));
     expect(screen.queryByText(/上次重做到一半/)).toBeNull();

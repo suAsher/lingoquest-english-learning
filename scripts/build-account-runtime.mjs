@@ -45,3 +45,15 @@ await build({
 process.stdout.write(
   "Built server role-play validation from the shared schema.\n",
 );
+await build({
+  entryPoints: [resolve(root, "src/sentence/runtime.ts")],
+  outfile: resolve(root, "server/runtime/sentence-validator.mjs"),
+  bundle: true,
+  platform: "node",
+  target: "node22",
+  format: "esm",
+  sourcemap: false,
+});
+process.stdout.write(
+  "Built server sentence-analysis checks from the shared schema.\n",
+);

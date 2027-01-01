@@ -5,6 +5,7 @@
  */
 import { NOUN_HAS, NOUN_IS } from "../listen/contractions";
 import { datesIn, HAD, HAS } from "../study/answer-key";
+import { spokenNumbers } from "../study/spoken-numbers";
 
 interface Token {
   kind: "word" | "number" | "time" | "date";
@@ -37,7 +38,7 @@ const SHORT: Record<string, string> = {
   "'ll": "will",
 };
 const PART =
-  /(\d{1,2})(?::(\d{2}))?\s?([ap])\.?\s?m\b\.?|(\d{1,2}):(\d{2})(?!\d)|((?:\b(?:minus|negative)\s+)|(?<![\w.,])-(?=\s?[$£€¥]?\d))?(?:([$£€¥])\s?)?(\d(?:[\d,]*\d)?(?:\.\d+)?|\.\d+)(?![a-z\d])(?:\s?(%|percent\b))?(?:\s(dollar|pound|euro|yuan)s?\b)?|((?:[A-Za-z]\.){2,})|([A-Za-z0-9]+(?:'[A-Za-z]+)*)/gi;
+  /(\d{1,2})(?::(\d{2}))?\s?([ap])\.?\s?m\b\.?|(\d{1,2}):(\d{2})(?!\d)|((?:\b(?:minus|negative)\s+)|(?<![\w.,])-(?=\s?[$£€¥]?\d))?(?:([$£€¥])\s?)?(\d(?:[\d,]*\d)?(?:\.\d+)?|\.\d+)(?![a-z\d])(?:\s?(%|per ?cent\b))?(?:\s(dollar|pound|euro|yuan)s?\b)?|((?:[A-Za-z]\.){2,})|([A-Za-z0-9]+(?:'[A-Za-z]+)*)/gi;
 
 const word = (show: string, key = show.toLowerCase()): Token => ({
   kind: "word",
@@ -136,7 +137,31 @@ function tokensOf(text: string): Token[] {
     ];
   });
 }
+/** "Fifteen dollars and fifty cents" is one sum, as "$15.50" is. */
 function plainTokens(source: string): Token[] {
+  let from = 0;
+  const said = spokenNumbers(source);
+  return [...said, null].flatMap((number) => {
+    const before = writtenTokens(
+      source.slice(from, number?.from),
+      source.slice(number?.from ?? source.length),
+    );
+    if (!number) return before;
+    from = number.from + number.show.length;
+    return [
+      ...before,
+      {
+        kind: "number",
+        show: number.show,
+        value: number.value,
+        key: `${number.value}${number.percent ? "%" : ""}`,
+        ...(number.currency ? { currency: number.currency } : {}),
+      } satisfies Token,
+    ];
+  });
+}
+/** `next` follows the source: "she's twenty" is read with what comes after "she's". */
+function writtenTokens(source: string, next: string): Token[] {
   return [...source.matchAll(PART)].flatMap((match): Token[] => {
     const [
       whole,
@@ -187,8 +212,7 @@ function plainTokens(source: string): Token[] {
       ? [{ ...word(plain), short: true }]
       : split(
           plain,
-          source
-            .slice(match.index + whole.length)
+          (source.slice(match.index + whole.length) + next)
             .replace(/^[^A-Za-z.!?;]+/, "")
             .split(/[.!?;]/)[0]
             .toLowerCase(),

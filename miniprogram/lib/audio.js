@@ -34,8 +34,8 @@ function createPlayer() {
   return wx.createInnerAudioContext({ useWebAudioImplement: false });
 }
 
-/** One shared player: starting a new clip stops the previous one. */
-function play(path, onEnd) {
+/** One shared player: starting a new clip stops the previous one. `speed` is for this clip only. */
+function play(path, onEnd, speed = 0) {
   const ticket = ++playback;
   if (!player) player = createPlayer();
   player.stop();
@@ -55,7 +55,7 @@ function play(path, onEnd) {
     tried.add(src);
     try {
       player.src = src;
-      player.playbackRate = rate().value;
+      player.playbackRate = speed || rate().value;
       player.play();
     } catch (error) {
       next();

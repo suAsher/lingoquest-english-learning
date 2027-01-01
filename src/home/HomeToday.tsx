@@ -8,6 +8,7 @@ import {
   Headphones,
   Play,
   RotateCcw,
+  SplitSquareVertical,
   Timer,
 } from "lucide-react";
 import { localDate } from "../learning/engine";
@@ -38,7 +39,14 @@ import { addDays, createVocabState, startFrom } from "../vocab/engine";
 import { readDaily } from "../vocab/minutes";
 import "./home.css";
 
-type Target = "vocab" | "listen" | "reader" | "feed" | "practice" | "progress";
+type Target =
+  | "sentence"
+  | "vocab"
+  | "listen"
+  | "reader"
+  | "feed"
+  | "practice"
+  | "progress";
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -482,6 +490,13 @@ export default function HomeToday({
               </span>
             </button>
           )}
+          <button type="button" onClick={() => navigate("sentence")}>
+            <SplitSquareVertical size={20} aria-hidden="true" />
+            <span>
+              <strong>中英拆句</strong>
+              <small>输入中文，看懂英语怎么说</small>
+            </span>
+          </button>
           <button type="button" onClick={() => navigate("feed")}>
             <Play size={20} aria-hidden="true" />
             <span>

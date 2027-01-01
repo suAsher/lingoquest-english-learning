@@ -1,0 +1,102 @@
+<template name="blocks"><view class="blocks">
+  <view wx:for="{{list}}" wx:key="id" class="cell"><view class="block tone-{{item.tone}} {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="choose" aria-role="button" aria-label="{{item.text}}，{{deep ? item.role : item.simple}}"><view class="{{item.side === 'en' ? 'en' : 'said'}}">{{item.text}}</view><view class="label">{{deep ? item.role : item.simple}}</view></view><text wx:if="{{item.after}}" class="after">{{item.after}}</text></view>
+</view></template>
+
+<view wx:if="{{!lesson}}" class="page">
+  <view class="muted under">挑一句中文，看英语怎么说、为什么这样说。</view>
+  <view class="card rows"><view class="line"><input class="info" value="{{query}}" bindinput="search" maxlength="60" placeholder="找一句，比如：下雨" placeholder-class="hint" confirm-type="search" aria-label="在准备好的句子里找" /><button wx:if="{{query}}" class="link" bindtap="clear">清空</button></view></view>
+  <block wx:if="{{found}}">
+    <view class="section">{{found.length ? '找到的句子' : '还没有这一句'}}</view>
+    <view wx:if="{{found.length}}" class="card rows"><view wx:for="{{found}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
+    <view class="footer">{{found.length ? '只在准备好的句子里找。' : '这里只有准备好的句子，先看看结构相近的。'}}想拆自己写的句子，可以在网页版里做，地址在「我的」最下面。</view>
+  </block>
+  <block wx:if="{{!found || !found.length}}"><block wx:for="{{groups}}" wx:for-item="group" wx:key="name">
+    <view class="section">{{group.name}}</view>
+    <view class="card rows"><view wx:for="{{group.items}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
+  </block></block>
+  <view class="footer">讲解都是事先写好的。看过讲解不算学会，记录里也不会加分。</view>
+</view>
+
+<view wx:else class="page docked">
+  <view class="ticket">
+    <view class="muted">{{lesson.originalText}}</view>
+    <view class="h1 english">{{lesson.translation}}</view>
+    <view class="tools">
+      <button class="small-btn" data-text="{{lesson.translation}}" bindtap="hear"><image src="/assets/{{playing === lesson.translation ? 'pause' : 'sound'}}.svg" aria-hidden="true"/>听英文</button>
+      <button class="small-btn" data-text="{{lesson.translation}}" data-slow="1" bindtap="hear"><image src="/assets/{{playing === 'slow:' + lesson.translation ? 'pause' : 'sound'}}.svg" aria-hidden="true"/>慢速</button>
+      <button class="link" bindtap="copy">复制</button>
+    </view>
+    <view wx:for="{{lesson.ambiguityNotes}}" wx:key="*this" class="note">{{item}}</view>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <view class="ranges switch gap">
+    <view class="range {{mode === 'simple' ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-mode="simple" bindtap="setMode" aria-role="tab" aria-selected="{{mode === 'simple'}}">简单看</view>
+    <view class="range {{mode === 'deep' ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-mode="deep" bindtap="setMode" aria-role="tab" aria-selected="{{mode === 'deep'}}">深入学</view>
+  </view>
+
+  <view class="section">对着看</view>
+  <view class="card">
+    <view wx:if="{{layers.length}}" class="layers"><view wx:for="{{layers}}" wx:key="id" class="layer {{layer === item.id ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="chooseLayer" aria-role="button" aria-pressed="{{layer === item.id}}"><view class="headline">{{item.name}}</view><view>{{item.zh}}</view><view class="line-en">{{item.en}}</view><view wx:if="{{item.note}}" class="note">{{item.note}}</view></view></view>
+    <template is="blocks" data="{{list: zh, deep: mode === 'deep'}}"/>
+    <template is="blocks" data="{{list: en, deep: mode === 'deep'}}"/>
+    <view class="detail" aria-live="polite">
+      <block wx:if="{{detail}}">
+        <view class="row head"><text class="headline">{{detail.text}}</text><text class="muted">{{detail.simple}}</text></view>
+        <view wx:if="{{mode === 'deep'}}" class="muted">{{detail.role}}{{detail.roleEn ? ' ' + detail.roleEn : ''}} · {{detail.pos}}{{detail.clause ? ' · 在' + detail.clause + '里' : ''}}</view>
+        <view wx:if="{{detail.detail}}">{{detail.detail}}</view>
+        <view wx:if="{{detail.others.length}}">{{detail.side === 'zh' ? '英文' : '中文'}}对应：<block wx:for="{{detail.others}}" wx:key="index">{{index ? ' … ' : ''}}{{item}}</block></view>
+        <view wx:else>{{detail.side === 'zh' ? '英文' : '中文'}}里没有单独对应的词。</view>
+        <view wx:for="{{detail.notes}}" wx:key="*this" class="muted">{{item}}</view>
+      </block>
+      <block wx:else><view>{{lesson.simpleExplanation}}</view><view class="note">点一个词块，对应的部分会一起亮起来。</view></block>
+    </view>
+  </view>
+
+  <block wx:if="{{lesson.wordOrderChanges.length}}">
+    <view class="section">顺序怎么变</view>
+    <view class="card"><view wx:for="{{lesson.wordOrderChanges}}" wx:key="from" class="order"><view class="en was">{{item.from}}</view><view class="muted" aria-hidden="true">↓</view><view class="en">{{item.to}}</view><view class="muted">{{item.note}}</view></view></view>
+  </block>
+
+  <view class="section">为什么英语这样说</view>
+  <view class="card"><view wx:for="{{lesson.languageDifferences}}" wx:key="title" class="why"><view class="headline">{{item.title}}</view><view>{{item.text}}</view></view></view>
+
+  <view class="section">{{mode === 'deep' ? '用到的语法' : '最要紧的一条'}}</view>
+  <view class="card rows">
+    <block wx:if="{{mode === 'deep'}}">
+      <view class="line"><view class="info"><view class="muted">句型</view><view wx:for="{{lesson.sentencePatterns}}" wx:key="name">{{item.name}}：{{item.formula}}</view></view></view>
+      <view class="line"><view class="info"><view class="muted">时态</view><view>{{lesson.tenseAndAspect.name}}。{{lesson.tenseAndAspect.why}}</view></view></view>
+      <view class="line"><view class="info"><view class="muted">句子类型</view><view>{{lesson.sentenceType}}，{{lesson.voice}}</view></view></view>
+    </block>
+    <block wx:for="{{lesson.grammarPoints}}" wx:key="name" wx:if="{{mode === 'deep' || index === 0}}">
+      <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-index="{{index}}" bindtap="point" aria-expanded="{{open === index}}"><view class="info name">{{item.name}}</view><text class="go">{{open === index ? '收起' : '展开'}}</text></view>
+      <view wx:if="{{open === index}}" class="line top"><view class="info point">
+        <view>{{item.summary}}</view>
+        <view wx:if="{{mode === 'deep'}}" class="formula">{{item.formula}}</view>
+        <view>{{item.here}}</view>
+        <view wx:if="{{item.mistake}}"><view class="muted">容易写成</view><view class="en was">{{item.mistake.wrong}}</view><view class="muted">应该是</view><view class="en">{{item.mistake.right}}</view><view class="muted">{{item.mistake.why}}</view></view>
+        <view><view class="muted">再看一句</view><view class="en">{{item.example.en}}</view><view class="muted">{{item.example.zh}}</view></view>
+      </view></view>
+    </block>
+  </view>
+  <view wx:if="{{mode === 'simple' && lesson.grammarPoints.length > 1}}" class="footer">还有 {{lesson.grammarPoints.length - 1}} 条，切到「深入学」看。</view>
+
+  <block wx:if="{{lesson.alternativeTranslations.length}}">
+    <view class="card rows gap"><view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="toggleOthers" aria-expanded="{{others}}"><view class="info">也可以这样说</view><text class="go">{{lesson.alternativeTranslations.length}} 种 · {{others ? '收起' : '展开'}}</text></view>
+      <block wx:if="{{others}}"><view wx:for="{{lesson.alternativeTranslations}}" wx:key="en" class="line"><view class="info"><view class="en">{{item.en}}</view><view class="muted">{{item.note}}</view></view></view></block></view>
+  </block>
+
+  <view class="section">换一句试试</view>
+  <view wx:for="{{practice}}" wx:key="zh" class="card try">
+    <view class="name">{{item.zh}}</view>
+    <textarea class="input" maxlength="200" auto-height cursor-spacing="120" value="{{item.text}}" data-index="{{index}}" bindinput="write" placeholder="先自己试着说，再核对" aria-label="{{item.zh}} 用英语怎么说" />
+    <view wx:if="{{item.message}}" class="notice" aria-role="status">{{item.message}}</view>
+    <view wx:if="{{item.shown}}" class="answer"><view class="muted">参考说法</view><view class="en">{{item.en}}</view><view wx:for="{{item.accepted}}" wx:for-item="other" wx:key="*this" class="muted">也可以：{{other}}</view>
+      <button class="small-btn" data-text="{{item.en}}" bindtap="hear"><image src="/assets/{{playing === item.en ? 'pause' : 'sound'}}.svg" aria-hidden="true"/>听参考</button></view>
+    <view class="pair"><button wx:if="{{item.shown}}" class="btn ghost" data-index="{{index}}" bindtap="again">重新试一次</button><button wx:else class="btn ghost" data-index="{{index}}" bindtap="reveal">看参考答案</button><button class="btn secondary" disabled="{{!item.text}}" data-index="{{index}}" bindtap="check">核对</button></view>
+  </view>
+  <view class="footer">说法不止一种，和参考不同不代表错。这里写的内容不保存，也不上传。</view>
+  <text class="report" bindtap="report" aria-role="button">这句有问题</text>
+
+  <view class="dock glass pair"><button class="btn ghost" bindtap="list">全部句子</button><button class="btn" data-id="{{next.id}}" bindtap="pick">下一句</button></view>
+</view>

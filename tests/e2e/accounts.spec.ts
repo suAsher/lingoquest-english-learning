@@ -681,6 +681,8 @@ test("guest progress and a private script require separate choices", async ({
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /先试一句/ }).click();
+  // The sentence is heard or read before the question can be answered.
+  await page.getByRole("button", { name: /看原句/ }).click();
   await page.getByRole("button", { name: "有点紧张" }).click();
   await page.getByRole("button", { name: "看看一种说法" }).click();
   await page.getByRole("button", { name: "我已练过，查看小结" }).click();

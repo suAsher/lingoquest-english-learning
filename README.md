@@ -4,6 +4,18 @@
 
 **接手项目**　先看[版本与待办](docs/maintenance.md#交接快照)、[四个项目技能](docs/maintenance.md#项目技能)和[本地运行与发布](#本地运行与发布)。用 `npm run check:project` 核对本机。确认 origin 指向 `suAsher/lingoquest-english-learning` 后，用 `npm run check:project -- --remote` 只读比对 Git 远端。提交、部署、微信开发版与正式版分别记录。
 
+## v0.59.0 · 0.57.0 体验反馈和「中英拆句」
+
+- **中英拆句**：点一个词块，另一种语言里对应的部分一起亮；讲清语序为什么变、英语为什么这样说。30 句写好的讲解，网页版登录后可以拆自己写的句子（AI 生成），小程序没有 AI。
+- 说 have a nut allergy 不再被当成要坚果；didn't catch the train 就是 missed the train，caught the train 会指出意思反了。
+- 「去复习」先到该复习的词；暂时不听的题写明还剩几个，随时能恢复。
+- 点单词看到的是这句话里的意思和读音：bookings、close to、two weeks left。
+- 首页、成长页和我的页用同一份待练数字；按单词、听写、句型分行，点进去就练。
+- 收藏 bookings，写 booking 也算用上；35%、fifteen dollars and fifty cents 这类写法互认。
+- 答题时不再反复提示保存；「我的」写着上次同步时间。
+- 看上次的阅读结果不会清掉没做完的选择；同一篇讲稿不会不知不觉复制两份。
+- 逐条处理结果见 [`design-lab/phase2/feedback-0.57.0.md`](design-lab/phase2/feedback-0.57.0.md)。
+
 ## v0.58.0 · 微信登录说清楚是哪个账号
 
 - 登录按钮不再写“没用过”：用微信登录过的，会回到原来的账号，并提示“欢迎回来，还是原来的账号”。

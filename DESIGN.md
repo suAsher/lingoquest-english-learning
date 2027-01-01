@@ -31,6 +31,7 @@
 | `--line` / `--edge` | | 半透明细分隔线 / 必须看清的边界 |
 | `--help` | `#edb440` | 有帮助才答对，只在记号里出现 |
 | `--alert` | `#a3281a` | 系统出错、不可撤销的操作。**不用来表示答错** |
+| `--tone-*` 八种 | 深色 | 只在「中英拆句」的词块里表示句子成分：主语、动词、宾语、表语、状语、定语、补语、辅助。只用在词块的下边线和标签上，标签一定写出成分，不能只靠颜色 |
 
 不加新颜色，不写死色值。答对不用绿，答错不用红。
 
@@ -165,3 +166,10 @@
 
 ## 依据
 苹果 Human Interface Guidelines 的 Typography、Layout、Materials、Tab bars、Sheets、Buttons、Motion、Playing haptics，以及 Adopting Liquid Glass。弹簧默认值见 SwiftUI `Animation.spring(duration:bounce:)`。
+- 「去复习」一律先调 `askReview`（`lib/day.js`），词汇页会把到期的词排到最前。因为要听而暂缓的题仍算今天到期，写清还剩几个，给「恢复听音复习」。
+- 待练的数字只从 `dueGroups` 的 `parts` 和 `total` 取，首页、成长页、我的页不各自去数。
+- 正常答题时不提示“已保存”。同步状态只写在「我的」；出错才在页面里提示（`lib/pending.wxml`）。
+- 句型题的答案是用户自己的话，旁边出现的英文一律标「参考说法」；用户点过保留的，才显示「我的回答」。
+- 单词卡的读音和词形只从 `wordCard`（`src/listen/senses.ts`）取：booking 不是 book，close to 读 /kloʊs/。
+- 「看上次的结果」不清掉没做完的选择，只有「重新开始」才清。
+- 「中英拆句」的讲解都经过 `readAnalysis`（`src/sentence/schema.ts`）核对。小程序里只有写好的句子，没有 AI；看过讲解不计入学会。

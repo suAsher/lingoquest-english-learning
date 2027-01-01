@@ -295,6 +295,13 @@ export function wrongQuestions(
  * How a text stands in a list, the same on every page: what was achieved comes first, and
  * reading aloud is a choice rather than something left undone.
  */
+/** The first try and the latest one, told apart where they differ. */
+function scores({ questions, firstQuestions }: ReaderPassageProgress): string {
+  const now = `${questions!.correct}/${questions!.answered}`;
+  const first =
+    firstQuestions && `${firstQuestions.correct}/${firstQuestions.answered}`;
+  return first && first !== now ? `首次 ${first}，最近 ${now}` : `答对 ${now}`;
+}
 export function readingMark(
   id: string,
   entry: ReaderPassageProgress | undefined,
@@ -314,7 +321,7 @@ export function readingMark(
   return {
     todo: !read ? "继续读" : wrong ? `${wrong} 题再练` : "",
     done: read
-      ? `✓ 精读完成${questions ? `，答对 ${questions.correct}/${questions.answered}` : ""}`
+      ? `✓ 精读完成${questions ? `，${scores(entry)}` : ""}`
       : "",
     aloud: !read
       ? ""

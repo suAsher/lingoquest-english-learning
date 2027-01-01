@@ -28,7 +28,7 @@
         <view wx:if="{{kind === 'speak'}}" class="label">先开口说一遍，再写下来</view>
         <textarea class="input" maxlength="1000" cursor-spacing="90" value="{{text}}" bindinput="input" placeholder="{{whole ? '写出整句' : kind === 'dictation' ? '按顺序写出缺少的词' : kind === 'speak' ? '输入英文，或用键盘语音输入' : '先开口说，再输入英文或用键盘语音输入'}}" />
       </block>
-      <view wx:if="{{card.retell}}" class="note">已写 {{said}} 句，建议 3 到 5 句。</view>
+      <view wx:if="{{card.retell}}" class="note">已写 {{said}} 句，建议 {{card.retell}}。</view>
       <view wx:if="{{unfinished}}" class="notice">{{unfinished}}</view>
       <button class="btn" disabled="{{!ready}}" bindtap="submit">核对</button>
       <button class="btn ghost" disabled="{{board && ready}}" bindtap="reveal">没想出来，先看参考</button>

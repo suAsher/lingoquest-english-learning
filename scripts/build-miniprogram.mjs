@@ -100,6 +100,7 @@ const result = await build({
       'export { applyReaderEvent, readerToday, wrongQuestions, begun, readingMark } from "./src/reader/state.ts";',
       'export { helpedQuestions } from "./src/reader/help.ts";',
       'export { optionOrder } from "./src/reader/order.ts";',
+      'export { meaningMet } from "./src/reader/met.ts";',
       'export { findPassage, readerPassages, passageWords, isSchoolText } from "./src/reader/content.ts";',
       // The manifest lists each sentence and glossary term once, in this order. Repeating the
       // texts here would cost tens of kilobytes; a test compares the result with the manifest.
@@ -108,7 +109,7 @@ const result = await build({
        const ids = "${narration.map(([, id]) => id).join("")}";
        export const readerAudio = { entries: [...lines].map((text, i) => ({ text, url: "/media/reader/" + ids.slice(i * 24, i * 24 + 24) + ".m4a" })) };`,
       'export { questionLine } from "./src/listen/lines.ts";',
-      'export { lineMeanings, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
+      'export { lineMeanings, wordCard, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
       'export { answerKey, sentencesIn } from "./src/study/answer-key.ts";',
       'export { discussionFor } from "./src/listen/discuss.ts";',
       'export { applyListenEvent, removeWordReviews, listenReviews, episodeReviews, canFinishEpisode, courseOf, nextEpisodeId, nextInStory, doneCount, recordCheck, checkSpoils } from "./src/listen/state.ts";',
@@ -182,7 +183,7 @@ await own(
 // that the rules can grow without filling the main package.
 await own(
   "drills/judge.js",
-  `export { keywordCoverage, compareToReference, checkPattern, settingText, needsFix, certain, contradiction, checkRetelling, isPersonalQuestion } from "./src/listen/answers.ts";
+  `export { keywordCoverage, compareToReference, checkPattern, settingText, needsFix, certain, contradiction, checkRetelling, isPersonalQuestion, patternTitle, retellLength } from "./src/listen/answers.ts";
       export { stanceOf } from "./src/study/stance.ts";
       export { grammarSlip, slipText } from "./src/study/grammar.ts";
       export { checkDictation, dictationCause, checkWhole, orderFeedback } from "./src/listen/spelling.ts";
@@ -207,6 +208,14 @@ await own("saved/judge.js", `export { checkUse } from "./src/study/use.ts";`);
 await own(
   "starter/judge.js",
   `export { checkScene } from "./src/study/directions.ts";`,
+);
+
+await own(
+  "sentence/lessons.js",
+  `export { lessons, lessonGroups, lessonFor, openLesson } from "./src/sentence/library.ts";
+      export { blocksOf, detailOf, layersOf } from "./src/sentence/view-model.ts";
+      export { checkPractice } from "./src/sentence/practice.ts";
+      export { sentenceAudioUrl } from "./src/sentence/audio.ts";`,
 );
 
 await import("./build-mini-lessons.mjs");

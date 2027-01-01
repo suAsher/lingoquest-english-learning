@@ -89,7 +89,14 @@ export const sentencesIn = (text: string): string[] =>
   text
     .replace(/\b([ap])\.\s?m\.?(?=\W|$)/gi, "$1m")
     .replace(/\b(e)\.g\.|\b(i)\.e\./gi, "$1$2")
-    .replace(SHORTENED, "$1")
+    .replace(SHORTENED, (whole, short: string, at: number, all: string) => {
+      const next = all.slice(at + whole.length).trimStart();
+      // "No. I can't." and "She sat. She ate." end a sentence, "No. 5" and "Sat. morning" do not.
+      const ends =
+        (/^no$/i.test(short) && !/^\d/.test(next)) ||
+        (/^(?:sat|sun|wed|mar|dec)$/.test(short) && /^[A-Z]/.test(next));
+      return ends ? whole : short;
+    })
     .split(/[.!?;]+(?=\s|$)|\n+/)
     .map((part) => part.trim())
     .filter(Boolean);

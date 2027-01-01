@@ -17,6 +17,7 @@
 .acts { margin: 10px 0 4px; }
 .acts .report { margin-left: auto; }
 .tools { margin: 6px 4px 0; }
+.tools.above { margin: -6px 4px 8px; }
 .tools .link { font-size: 15px; color: var(--muted); }
 .word { font-size: 40px; line-height: 48px; overflow-wrap: anywhere; margin: 8px 0 14px; }
 

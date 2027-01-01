@@ -15,12 +15,8 @@ const { DAILY_WORDS } = core;
 const SAVE_EVERY = 8;
 const EASY_RUN = 4;
 const AUTO = "lq.vocab.autoRead";
-const { markDone, missedToday, noteMiss, noteSource, wordSources, readGroup, keepGroup } = require("../../lib/day");
+const { markDone, missedToday, noteMiss, noteSource, wordSources, wordPlaces, readGroup, keepGroup, needsAudio, takeReview } = require("../../lib/day");
 const DOUBLE_TAP = 280;
-
-function needsAudio(item) {
-  return item.kind === "sound" || item.kind === "build";
-}
 
 // A new word appears twice. Count introductions and checks separately, and
 // keep corrections from inflating the number of words in either round.
@@ -169,6 +165,8 @@ Page({
       this.setWaiting(record.listen);
       const placement = wx.getStorageSync("lq.startPlacement");
       const book = wx.getStorageSync("lq.openBook");
+      // "去复习" means the words that are due, wherever the group was left.
+      const reviewing = takeReview() && !placement && !book;
       // The test opens from 今天 and the word book from 我的, and closing them leads back there.
       const { returning } = this;
       this.returning = null;
@@ -180,6 +178,7 @@ Page({
         ((this.data.current && this.data.index > 0) || this.planDaily === this.data.daily) && stamp(this.vocab) === stamp(vocab)) {
         // Words may have been put right elsewhere in the meantime.
         this.setData({ loading: false, ...(this.data.done && this.data.summary ? { summary: this.summary() } : {}) });
+        if (reviewing) this.reviewsFirst();
         return;
       }
       const sameDay = this.day === today;
@@ -199,12 +198,16 @@ Page({
       const plan = more ? core.moreWords(vocab, this.planDaily) : core.buildSession(vocab, today, this.planDaily);
       this.seed = group ? group.seed : Date.now() % 100000;
       const queue = group ? group.queue : core.sessionQueue(plan);
+      this.held = Boolean(group && group.held);
+      // The words of this group as it was planned, also those answered in the rush meanwhile.
+      this.planned = (group && group.planned) || [...new Set(queue.map(({ rank }) => rank))];
       const at = group ? group.index : 0;
       this.setData({ loading: false, queue, index: at, done: queue.length === 0, summary: null, remainingDue: group ? group.remainingDue : plan.remainingDue, bookCount: core.savedCount(this.vocab) });
       this.placementStatus();
       if (placement) wx.removeStorageSync("lq.startPlacement");
       if (book) wx.removeStorageSync("lq.openBook");
       this.show(at, Boolean(placement || book));
+      if (reviewing) this.reviewsFirst();
       if (placement) this.openPlacement();
       else if (book) {
         this.openBook();
@@ -235,7 +238,7 @@ Page({
   },
   /** `index` is the next question to ask. */
   saveGroup(index, queue = this.data.queue) {
-    keepGroup(this.store.id, { day: this.day, daily: this.planDaily, seed: this.seed, queue, index, tally: this.tally, deferred: this.deferred, knownRun: this.knownRun });
+    keepGroup(this.store.id, { day: this.day, daily: this.planDaily, seed: this.seed, queue, index, tally: this.tally, deferred: this.deferred, knownRun: this.knownRun, held: this.held, planned: this.planned });
   },
   // Only a completed playback of the current question can unlock an answer.
   stopClip() {
@@ -278,8 +281,40 @@ Page({
     const text = remaining.filter((item) => !needsAudio(item));
     if (!text.length) return;
     this.quiet = true;
+    this.held = true;
     this.setData({ queue: [...queue.slice(0, index), ...text, ...remaining.filter(needsAudio)] });
     this.show(index);
+  },
+  /** What is due comes next: in writing first, then what has to be heard. New words wait. */
+  reviewsFirst() {
+    const { queue, index, answered, current } = this.data;
+    if (!current) return;
+    const from = answered ? index + 1 : index;
+    const rest = queue.slice(from);
+    const due = rest.filter((item) => round(item) === "review");
+    if (!due.length || round(rest[0]) === "review") return;
+    const text = due.filter((item) => !needsAudio(item));
+    this.reorder(from, [...text, ...due.filter(needsAudio), ...rest.filter((item) => !due.includes(item))]);
+  },
+  /** The ones put off because they have to be heard come back at once. */
+  soundFirst() {
+    const { queue, index, answered } = this.data;
+    const from = answered ? index + 1 : index;
+    const rest = queue.slice(from);
+    const sounds = rest.filter((item) => needsAudio(item) && !item.retry);
+    this.held = false;
+    this.quiet = false;
+    this.reorder(from, [...sounds, ...rest.filter((item) => !sounds.includes(item))]);
+  },
+  keepText() {
+    this.setData({ heldOpen: false });
+  },
+  reorder(from, rest) {
+    const { queue, index, answered } = this.data;
+    this.setData({ queue: [...queue.slice(0, from), ...rest] });
+    if (!answered) return this.show(index);
+    this.saveGroup(from);
+    this.setData({ heldSound: 0, heldOpen: false });
   },
   show(index, silent = false) {
     this.stopClip();
@@ -294,8 +329,13 @@ Page({
     const group = this.data.queue.filter((entry) => round(entry) === round(item));
     current.step = group.indexOf(item) + 1;
     current.steps = group.length;
+    if (current.needsAudio) this.held = false;
+    const heldSound = this.held ? this.data.queue.slice(index).filter((entry) => needsAudio(entry) && !entry.retry).length : 0;
+    // Said in full once the written reviews are done and the first new word would come.
+    const heldOpen = heldSound > 0 && round(item) === "intro" && !this.heldTold;
+    if (heldOpen) this.heldTold = true;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
-    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
+    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), heldSound, heldOpen, answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
     this.saveGroup(index);
     this.changed();
     this.bar();
@@ -339,10 +379,12 @@ Page({
       // Saved by its sentence: the word it is filed under is not worth showing or playing.
       const loose = Boolean(as) && !as.term.split(/\s+/).some((part) => (this.find(part) || {}).rank === rank);
       const common = !as && Boolean(episode) && !episode.plain;
+      // Saved from a text before its sense there was described: the sentence still tells.
+      const here = as ? null : core.meaningMet(this.vocab, rank, word, this.find);
       const met = core.savedKey(rank, as);
       const from = (this.vocab.bookFrom || {})[met];
       const waits = !reminder && from && from.due ? dayText(from.due, progress.today()) + "原句复习" : reminder;
-      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder: waits };
+      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : here ? here.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder: waits };
     }));
     this.setData({ bookRows, fromMe: this.from === "me" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
@@ -489,7 +531,7 @@ Page({
       this.record({ t: "answer", rank: current.rank, correct: right, day });
       const before = this.vocab;
       this.vocab = core.answer(before, current.rank, right, day);
-      if (this.vocab !== before) noteSource(this.store.id, day, "cards");
+      if (this.vocab !== before) noteSource(this.store.id, day, "cards", current.rank, right);
     }
     // Left now, the next visit goes on after this answer.
     this.saveGroup(this.data.index + 1, current.retry && !right ? core.requeueMiss(queue, this.data.index) : queue);
@@ -552,19 +594,14 @@ Page({
     return saved && saved.day === this.day && Array.isArray(saved.list) ? saved.list : [];
   },
   /**
-   * Words of today answered in the rush or the three minutes since the group before: they belong
-   * to this one. How many were right is only said where the numbers of the day add up.
+   * Words of this very group that were answered in the rush or the three minutes. Others answered
+   * there belong to no group, and the page says so instead of adding them to the latest one.
    */
   answeredElsewhere() {
-    const day = this.vocab.log[this.day];
-    const before = this.groups();
-    const sum = (name) => before.reduce((total, item) => total + (item[name] || 0), 0);
-    const { cards, rush, short } = wordSources(this.store.id, this.day);
-    const more = { rush: Math.max(0, rush - sum("rush")), short: Math.max(0, short - sum("short")) };
-    const count = more.rush + more.short;
-    if (!count || !day || day.r !== cards + rush + short) return {};
-    const right = day.c - sum("correct") - sum("right") - this.tally.correct;
-    return right >= 0 && right <= count ? { ...more, right } : {};
+    const places = wordPlaces(this.store.id, this.day);
+    const found = (this.planned || []).flatMap((rank) => (places[rank] && places[rank][0] !== "cards" ? [places[rank]] : []));
+    const count = (source) => found.filter(([name]) => name === source).length;
+    return found.length ? { rush: count("rush"), short: count("short"), right: found.filter(([, ok]) => ok).length } : {};
   },
   addGroup() {
     const { fresh, known, answered, correct, missed, recovered } = this.tally;
@@ -599,6 +636,8 @@ Page({
         // Another device, the website, or an answer from before the place was noted.
         unknown && `没有记下来源 ${unknown} 次`,
       ].filter(Boolean).join("，") : "",
+      // Answered in the rush or the three minutes without being in any group of the day.
+      loose: Math.max(0, rush + short - [...this.groups()].reduce((sum, item) => sum + (item.rush || 0) + (item.short || 0), 0)),
       dayMissed,
       stillOpen: dayMissed.filter(({ ok }) => !ok).length,
       missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),

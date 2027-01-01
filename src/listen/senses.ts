@@ -13,7 +13,9 @@ import {
 import type { SavedAs, VocabState } from "../vocab/types";
 import { shortForm } from "./contractions";
 import lineUses from "./line-uses.json" with { type: "json" };
+import { sameLexeme } from "./forms";
 import { phraseTokens, type PhraseEntry } from "./phrases";
+import { soundAt } from "./sounds";
 import { applyListenEvent, episodeReviews, removeWordReviews } from "./state";
 import type { ListenEpisode, ListenReview, ListenState } from "./types";
 
@@ -192,6 +194,50 @@ const special: Use[] = [
 
 /** In the texts the words above are found too. These are the lines where they mean something else. */
 const inTexts: Use[] = [
+  { say: "two weeks left", on: "left", zh: "剩下的", base: "leave" },
+  { say: "seconds left", on: "left", zh: "剩下的", base: "leave" },
+  { say: "before we left", on: "left", zh: "离开", base: "leave" },
+  { say: "close to the", on: "close to", zh: "离…很近", term: "close to" },
+  { say: "later", zh: "之后；后来" },
+  ...["takes about", "takes time", "took about", "take about"].map((say) => ({
+    say,
+    on: say.split(" ")[0],
+    zh: "花费（时间）",
+    base: "take",
+  })),
+  { say: "take me an hour", on: "take", zh: "花费（时间）" },
+  { say: "long it took", on: "took", zh: "花费（时间）", base: "take" },
+  { say: "comes from", zh: "来自", term: "come from" },
+  {
+    say: "take a quick shower",
+    on: "take shower",
+    zh: "洗澡",
+    term: "take a shower",
+  },
+  { say: "around nine", on: "around", zh: "大约" },
+  { say: "was light", on: "light", zh: "轻的" },
+  { say: "a light mixture", on: "light", zh: "轻的" },
+  { say: "set of stairs", on: "set of", zh: "一段（楼梯）", term: "set of" },
+  { say: "strawberries do well", on: "do well", zh: "长得好；表现好" },
+  { say: "dries the leaves", on: "leaves", zh: "叶子", base: null },
+  { say: "break young plants", on: "break", zh: "折断" },
+  { say: "rain runs", on: "runs", zh: "流；流动" },
+  { say: "face a problem", on: "face", zh: "面对" },
+  { say: "stopping point", zh: "停下来的地方" },
+  { say: "one point behind", on: "point", zh: "分；得分" },
+  { say: "nine points", on: "points", zh: "分；得分" },
+  { say: "that shot", on: "shot", zh: "投篮" },
+  { say: "one shot", on: "shot", zh: "投篮" },
+  { say: "stood still", on: "still", zh: "一动不动地" },
+  { say: "since the judges", on: "since", zh: "因为；既然" },
+  { say: "gone wrong", zh: "出错", term: "go wrong" },
+  { say: "got to work", zh: "开始干活", term: "get to work" },
+  { say: "we cannot keep", on: "keep", zh: "遵守；兑现" },
+  { say: "result will last", on: "last", zh: "持续；维持" },
+  { say: "move our", on: "move", zh: "改（时间）" },
+  { say: "i turned seventeen", on: "turned", zh: "满（…岁）" },
+  { say: "my pay", on: "pay", zh: "工资" },
+  { say: "sound cold", on: "cold", zh: "冷淡的" },
   {
     say: "new part",
     on: "part",
@@ -246,6 +292,48 @@ export function unusedSenses(lines: { id: string; en: string }[]): string[] {
   return listed
     .filter((use) => !seen.has(use.meaning))
     .map((use) => use.say.join(" "));
+}
+
+export interface WordCard {
+  /** The sound here, without slashes. Empty when it is not known. */
+  ipa: string;
+  /** What kind of word it is here, where that decides the sound or the meaning. */
+  pos: string;
+  /** The recording of the word list is this very word. */
+  speaks: boolean;
+  /** The entry it is a form of: "leave" for "left". */
+  root: string;
+}
+/**
+ * What may be said about one tapped word besides its meaning. "Bookings" is an entry of its own:
+ * the "book" of the word list is something to read, and sounds otherwise.
+ */
+export function wordCard(
+  line: string,
+  at: number,
+  meaning: Meaning | null,
+  word: { word: string; ipa: string } | null,
+): WordCard {
+  const token = tokenize(line)[at].text.toLowerCase().replace(/’/g, "'");
+  const sound = soundAt(line, at);
+  const entry = word?.word.toLowerCase() ?? "";
+  const inflected =
+    Boolean(entry) && entry !== token && sameLexeme(token, entry);
+  // With a meaning of its own, a word in "-ing" or "-ed" is no mere form: "building", "tired".
+  const derived =
+    Boolean(meaning && !/\s/.test(meaning.term)) &&
+    (meaning!.base === null ||
+      (meaning!.base === undefined &&
+        /(?:ings?|ed|en|er)$/.test(token) &&
+        token.replace(/s$/, "") !== entry));
+  const own = !derived;
+  const root = inflected && own ? word!.word : "";
+  if (sound)
+    return { ...sound, speaks: false, root: root === entry ? root : "" };
+  const same = entry === token || entry === meaning?.term.toLowerCase();
+  return word && (same || root)
+    ? { ipa: word.ipa, pos: "", speaks: true, root }
+    : { ipa: "", pos: "", speaks: false, root: "" };
 }
 
 /** The meaning for each token of the line that has one. Longer matches win. */

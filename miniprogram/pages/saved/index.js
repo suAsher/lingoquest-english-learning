@@ -40,11 +40,12 @@ async function sentenceAt(at) {
 }
 
 /** Which words of the sentence are the saved one. */
-function marked(where, rank, as, find) {
+function marked(where, rank, as, find, strict = false) {
   const meanings = core.lineMeanings(where.id, where.en, where.glossary);
   const hit = ({ word, at, text }) => word && (as
     ? (meanings.get(at) || {}).term === as.term || text.toLowerCase() === as.term
-    : (find(text) || {}).rank === rank);
+    // Looked for in a line it was not saved from, "working on this" is no example of "on".
+    : (find(text) || {}).rank === rank && !(strict && meanings.has(at)));
   return wordsIn(where.en).map((part) => ({ ...part, hit: Boolean(hit(part)) }));
 }
 
@@ -56,7 +57,7 @@ async function search(listen, rank, as, find) {
     const { lines } = (await content.loadStory(storyId)).episodes.find((item) => item.n === n);
     for (let line = 0; line < lines.length; line++) {
       const where = await sentenceAt(`${id}:${line}`);
-      if (marked(where, rank, as, find).some(({ hit }) => hit)) return { ...where, place: `听过的${where.place}里也有` };
+      if (marked(where, rank, as, find, true).some(({ hit }) => hit)) return { ...where, place: `听过的${where.place}里也有` };
     }
   }
   return null;
@@ -87,10 +88,20 @@ Page({
       if (this.unloaded) return;
       this.where = where;
       const loose = Boolean(this.as) && !this.as.term.split(/\s+/).some((part) => (find(part) || {}).rank === this.rank);
+      const parts = where ? marked(where, this.rank, this.as, find) : [];
+      const spot = (parts.find(({ hit }) => hit) || {}).at;
+      const met = spot === undefined || this.as ? null : core.lineMeanings(where.id, where.en, where.glossary).get(spot) || null;
+      const here = met && !/\s/.test(met.term) ? met : null;
+      const phrase = Boolean(this.as) && /\s/.test(this.as.term);
+      // How the word sounds in this very sentence: "close to" ends in an "s".
+      const card = loose || phrase || spot === undefined ? null : core.wordCard(where.en, spot, this.as || here, word);
+      const zh = this.as ? this.as.zh : here ? here.zh : word.zh;
       this.setData({
-        loading: false, term: this.term, zh: this.as ? this.as.zh : word.zh, ipa: this.as ? "" : word.ipa,
-        base: loose ? "" : this.as && this.as.term !== word.word ? word.word : "", loose,
-        sentence: where && { parts: marked(where, this.rank, this.as, find), zh: where.zh, place: where.place, url: where.url, audio: where.audio },
+        loading: false, term: this.term, zh, loose,
+        sound: card ? card.speaks : !loose, ipa: card ? card.ipa : this.as ? "" : word.ipa, pos: card ? card.pos : "",
+        base: loose ? "" : phrase ? word.word : card ? card.root : "",
+        usual: !loose && !phrase && zh !== word.zh && (!card || card.root || this.term === word.word) ? `${card && card.root ? card.root + "：" : ""}${word.zh}` : "",
+        sentence: where && { parts, zh: where.zh, place: where.place, url: where.url, audio: where.audio },
         due: this.dueText(), mode: review === "1" && where ? "recall" : "view",
       });
     } catch (error) {

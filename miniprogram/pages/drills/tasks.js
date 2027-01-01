@@ -26,11 +26,12 @@ function cards(kind, episode, extra, entry, review) {
       const situation = drill.situations[variant];
       const hint = { title: pattern.en, hint: pattern.zh };
       const [first, second] = pattern.examples;
+      const titled = (example) => ({ title: judge.patternTitle(pattern.en, drill.frame, example), hint: pattern.zh, taught: pattern.en });
       items.push(
         { ...hint, arrange: true, prompt: "先听例句，再按顺序点词。", label: first.zh, explanation: first.zh,
           reference: first.en, clip: `p${n}-${i}-0`, sample: `p${n}-${i}-0` },
-        { ...hint, prompt: second.zh, label: second.zh, reference: second.en, check: "translate", frame: drill.frame, sample: `p${n}-${i}-1${second.take ? "v" + second.take : ""}` },
-        { ...hint, prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", setting: judge.settingText(situation.en, situation.zh), variant, frame: drill.frame, sample: `s${n}-${i}-${variant}` },
+        { ...titled(second.en), prompt: second.zh, label: second.zh, reference: second.en, check: "translate", frame: drill.frame, sample: `p${n}-${i}-1${second.take ? "v" + second.take : ""}` },
+        { ...titled(situation.sample), prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", setting: judge.settingText(situation.en, situation.zh), variant, frame: drill.frame, sample: `s${n}-${i}-${variant}` },
       );
     });
     return items;
@@ -44,8 +45,8 @@ function cards(kind, episode, extra, entry, review) {
     };
   });
   questions.push({
-    title: "用自己的话复述这一集", prompt: "用 3 到 5 句话讲讲人物、经过和结果。", label: "用自己的话复述这一集",
-    hint: extra.retell.keywords.join(" · "), keywords: extra.retell.keywords, retell: true,
+    title: "用自己的话复述这一集", prompt: `用 ${judge.retellLength(extra.retell.sample)}话讲讲人物、经过和结果。`, label: "用自己的话复述这一集",
+    hint: extra.retell.keywords.join(" · "), keywords: extra.retell.keywords, retell: judge.retellLength(extra.retell.sample),
     reference: extra.retell.sample, explanation: extra.retell.sampleZh, sample: `r${n}`,
   });
   return questions;
@@ -70,7 +71,7 @@ function feedback(card, text, whole = false) {
     return { hit, message: used + (retelling ? retelling.message : "对照参考，看看是否答到了重点。也可以用近义词。") };
   }
   if (card.check) {
-    const check = judge.checkPattern(card.check, card.frame, card.reference, text, card.setting);
+    const check = judge.checkPattern(card.check, card.frame, card.reference, text, card.setting, card.taught);
     const { outcome, message, cause } = check;
     const fix = judge.needsFix(check);
     if (outcome === "incomplete") return { incomplete: true, message };
@@ -87,7 +88,7 @@ function feedback(card, text, whole = false) {
     if (card.reference && count(text) > count(card.answer))
       return { incomplete: true, message: `只写空着的 ${count(card.answer)} 个词就行。想写整句也可以，要和听到的一样完整。这次不算错，改一下再核对。` };
   }
-  if (card.answer) return { ...judge.checkDictation(card.answer, text), cause: judge.dictationCause(card.answer, text) };
+  if (card.answer) return { ...judge.checkDictation(card.answer, text, card.reference), cause: judge.dictationCause(card.answer, text) };
   // The tiles hold exactly the words of the recording, so only their order can differ.
   return judge.compareToReference(card.reference, text).verdict === "match"
     ? { ok: true, message: "和原音一致。" }

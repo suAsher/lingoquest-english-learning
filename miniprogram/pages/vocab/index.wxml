@@ -110,6 +110,12 @@
           <view><text class="headline">{{current.label || '新词'}}</text><text class="muted tally">{{current.retry ? '还剩 ' + (current.steps - current.step + 1) + ' 个' : '第 ' + current.step + ' 个，共 ' + current.steps + ' 个'}}</text></view>
           <button class="link" bindtap="toggleSettings">设置</button>
         </view>
+        <view wx:if="{{heldSound && heldOpen}}" class="notice" aria-role="status">
+          <view class="headline">文字复习做完了，还有 {{heldSound}} 个要听的</view>
+          <view>它们今天也该复习。现在能听就接着做，不方便就先学新词。</view>
+          <view class="row"><button class="link" bindtap="soundFirst">恢复听音复习</button><button class="link" bindtap="keepText">继续文字学习</button></view>
+        </view>
+        <button wx:elif="{{heldSound}}" class="link held" bindtap="soundFirst">还有 {{heldSound}} 个听音复习没做，点这里恢复</button>
         <view wx:if="{{easy}}" class="notice">
           <view class="headline">这些词都会了？</view>
           <view>可以直接学更难的一段，或用 4 分钟测准起点。</view>
@@ -148,6 +154,7 @@
               <button class="btn ghost" bindtap="pauseAudio">返回今天，保留这道题</button>
             </view>
             <button wx:if="{{canDefer && (!current.board || !current.board.built.length)}}" class="btn secondary" bindtap="textFirst">先练文字，稍后再听</button>
+            <button wx:elif="{{current.needsAudio && !heard && !current.retry}}" class="link held" bindtap="pauseAudio">现在不方便听，先回今天</button>
             <view wx:if="{{current.board}}" class="dock glass above pair">
               <button class="btn ghost" disabled="{{!heard || !current.board.bank.length}}" data-rank="-1" bindtap="pick">排不出来</button>
               <button class="btn" disabled="{{current.board.bank.length > 0 || !heard}}" data-rank="0" bindtap="pick">确定</button>
@@ -202,7 +209,7 @@
           <view class="section">今天的每一组，首轮答对</view>
           <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view><view wx:if="{{item.places}}" class="muted">{{item.places}}</view></view><text class="count">{{item.allRight}}/{{item.all}}</text></view></view>
         </block>
-        <view wx:if="{{summary.sources}}" class="footer">今日累计的来源：{{summary.sources}}。{{summary.unknown ? '没有记下来源的，可能来自网页、另一台设备或更新前的作答。' : ''}}</view>
+        <view wx:if="{{summary.sources}}" class="footer">今日累计的来源：{{summary.sources}}。{{summary.unknown ? '没有记下来源的，可能来自网页、另一台设备或更新前的作答。' : ''}}{{summary.groups.length && summary.loose ? '其中 ' + summary.loose + ' 次不在上面的分组里，没有算进任何一组。' : ''}}</view>
         <block wx:if="{{summary.dayMissed.length}}">
           <view class="section">今天答错过的词，{{summary.dayMissed.length}} 个</view>
           <view class="card rows"><view wx:for="{{summary.dayMissed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.state}}</view></view></view>

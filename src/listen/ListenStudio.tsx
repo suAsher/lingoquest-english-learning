@@ -24,6 +24,7 @@ import {
   phraseMerges,
   removeSaved,
   savable,
+  wordCard,
   type Meaning,
 } from "./senses";
 import {
@@ -36,7 +37,7 @@ import {
   type Aid,
   type EvidenceEvent,
 } from "../learning/evidence";
-import { dictationCause, spellingHint } from "./spelling";
+import { dictationCause, endingReason, spellingHint } from "./spelling";
 import { applyFocus } from "../study/causes";
 import { scenes } from "../study/starter";
 import { tokenize } from "../reader/text";
@@ -1641,6 +1642,12 @@ function StudyStep({
       ...selection,
       meaning,
       word,
+      card: wordCard(
+        episode.lines[selection.line].en,
+        selection.at,
+        meaning,
+        word,
+      ),
       hook,
       as: target?.as ?? null,
       isName: Boolean(lookup && !target),
@@ -1797,14 +1804,15 @@ function StudyStep({
         <aside className="lq-sheet" aria-label="释义" aria-live="polite">
           <div>
             <strong lang="en">{pick.text}</strong>
-            {pick.word &&
-              pick.word.word.toLowerCase() !== pick.text.toLowerCase() && (
-                <small lang="en">
-                  {/\s/.test(pick.text)
-                    ? `单词 ${pick.word.word} · ${pick.word.zh}`
-                    : `原形 ${pick.word.word}`}
-                </small>
-              )}
+            {/\s/.test(pick.text)
+              ? pick.word && (
+                  <small lang="en">{`单词 ${pick.word.word}，单独用时常见：${pick.word.zh}`}</small>
+                )
+              : pick.card?.ipa && (
+                  <small lang="en">
+                    {`${pick.card.root ? `原形 ${pick.card.root} ` : ""}/${pick.card.ipa}/${pick.card.pos ? `，${pick.card.pos}` : ""}`}
+                  </small>
+                )}
             {english && pick.word?.def && !pick.meaning && !sheetZh ? (
               <>
                 <span lang="en">{pick.word.def}</span>
@@ -2016,7 +2024,9 @@ function DictationStep({
           个空还不对。
           {item.blanks.map(
             (word) =>
-              !correct(word) && spellingHint(clean(word), clean(values[word])),
+              !correct(word) &&
+              (spellingHint(clean(word), clean(values[word])) ?? "") +
+                endingReason(clean(word), clean(values[word]), line.en),
           )}
           {item.blanks.every(
             (word) =>

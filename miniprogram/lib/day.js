@@ -47,10 +47,18 @@ function wordSources(owner, day) {
   const count = (value) => (Number.isInteger(value) && value > 0 ? value : 0);
   return saved && saved.day === day ? { cards: count(saved.cards), rush: count(saved.rush), short: count(saved.short) } : { cards: 0, rush: 0, short: 0 };
 }
-function noteSource(owner, day, source) {
+/** Which words those were, and how the first answer of the day went: { rank: ["rush", true] }. */
+function wordPlaces(owner, day) {
+  const saved = wx.getStorageSync(sourceKey(owner));
+  return saved && saved.day === day && saved.words && typeof saved.words === "object" ? saved.words : {};
+}
+function noteSource(owner, day, source, rank, ok) {
   const counts = wordSources(owner, day);
+  const words = wordPlaces(owner, day);
   try {
-    wx.setStorageSync(sourceKey(owner), { day, ...counts, [source]: counts[source] + 1 });
+    wx.setStorageSync(sourceKey(owner), { day, ...counts, [source]: counts[source] + 1,
+      // The first answer stays. A second one on the same day is practice.
+      words: rank && !words[rank] ? { ...words, [rank]: [source, Boolean(ok)] } : words });
   } catch (error) {
     // Only the line that says where they came from would be short.
   }
@@ -70,9 +78,23 @@ function keepGroup(owner, group) {
     // The answers are in the record. Only the place in this group would be lost.
   }
 }
+const needsAudio = ({ kind }) => kind === "sound" || kind === "build";
+/** Reviews put off because they have to be heard. They are still due today. */
+const heldSounds = (owner, day) => {
+  const group = readGroup(owner, day);
+  return group && group.held ? group.queue.slice(group.index).filter((item) => needsAudio(item) && !item.retry).length : 0;
+};
+/** The vocabulary page opens with what is due, not with where the group was left. */
+const REVIEW = "lq.openReview";
+const askReview = () => wx.setStorageSync(REVIEW, true);
+function takeReview() {
+  const wanted = Boolean(wx.getStorageSync(REVIEW));
+  if (wanted) wx.removeStorageSync(REVIEW);
+  return wanted;
+}
 /** Words missed in this group still wait to be tried again. */
 const isCorrecting = (owner, day) => {
   const group = readGroup(owner, day);
   return Boolean(group && group.queue.slice(group.index).some(({ retry }) => retry));
 };
-module.exports = { isRested, rest, isDone, markDone, missedToday, noteMiss, noteSource, wordSources, readGroup, keepGroup, isCorrecting };
+module.exports = { isRested, rest, isDone, markDone, missedToday, noteMiss, noteSource, wordSources, wordPlaces, readGroup, keepGroup, isCorrecting, needsAudio, heldSounds, askReview, takeReview };

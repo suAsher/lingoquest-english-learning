@@ -81,12 +81,37 @@ Page({
       this.fail(error);
     }
   },
+  /** Which guest scripts were already copied into this account, by the id of the original. */
+  imports() {
+    const saved = wx.getStorageSync("lq.scriptImports." + (this.owner || "guest"));
+    return saved && typeof saved === "object" ? saved : {};
+  },
+  /** The copy in the account: noted on this phone, or the very same words from another one. */
+  copyOf(guest) {
+    const noted = this.imports()[guest.id];
+    return (this.items || []).find(({ id }) => id === noted) ||
+      (this.items || []).find(({ title, text }) => title === guest.title && text === guest.text) || null;
+  },
   copy(e) {
-    this.target = null;
-    this.edit(this.guestRows[e.currentTarget.dataset.index]);
+    const guest = this.guestRows[e.currentTarget.dataset.index];
+    const begin = () => {
+      this.target = null;
+      this.edit(guest);
+      this.source = guest.id;
+    };
+    const known = this.token && !this.data.draft ? this.copyOf(guest) : null;
+    if (!known) return begin();
+    const changed = known.text !== guest.text;
+    wx.showActionSheet({
+      alertText: `这篇已经复制到账号里了${changed ? "，账号里的那篇后来改过" : ""}。`,
+      itemList: ["打开账号里的那篇", "另存为一份副本"],
+      success: ({ tapIndex }) => (tapIndex === 0 ? this.practice(known) : begin()),
+      fail: () => {},
+    });
   },
   create() {
     this.target = null;
+    this.source = null;
     this.edit({ title: "", text: "", study: judge.emptyStudy() });
   },
   edit(item, requestId) {
@@ -101,6 +126,7 @@ Page({
     const { current } = this;
     if (this.data.draft) return this.setData({ error: "本机还有一份没保存的草稿。请先回到列表，恢复或丢弃它。" });
     this.target = { id: current.id, revision: current.revision };
+    this.source = null;
     this.edit(current);
     this.setData({ updating: true });
   },
@@ -150,8 +176,9 @@ Page({
   recover() {
     try {
       this.guard();
-      const { item, requestId, target } = wx.getStorageSync(this.key);
+      const { item, requestId, target, source } = wx.getStorageSync(this.key);
       this.target = target || null;
+      this.source = source || null;
       this.edit(item, requestId);
       this.setData({ updating: Boolean(target) });
     } catch (error) {
@@ -168,7 +195,7 @@ Page({
       this.guard();
       const { title, text } = this.data;
       const item = { title, text, study: judge.carryStudy(this.base, text) };
-      wx.setStorageSync(this.key, { item, requestId: this.requestId, ...(this.target ? { target: this.target } : {}) });
+      wx.setStorageSync(this.key, { item, requestId: this.requestId, ...(this.target ? { target: this.target } : {}), ...(this.source ? { source: this.source } : {}) });
       if (!this.data.draft) this.setData({ draft: true });
       return item;
     } catch (error) {
@@ -214,7 +241,15 @@ Page({
         }
       }
       wx.removeStorageSync(this.key);
+      if (this.source && this.token) {
+        try {
+          wx.setStorageSync("lq.scriptImports." + this.owner, { ...this.imports(), [this.source]: created.id });
+        } catch (error) {
+          // The same words are still recognised.
+        }
+      }
       this.target = null;
+      this.source = null;
       this.setData({ draft: false });
       haptic.done();
       this.practice(created);
@@ -373,7 +408,15 @@ Page({
   },
   /** What of each sentence may be seen, in the ticket and in the list below it alike. */
   place() {
-    const { mode, lines, index, flags, onlyFocus } = this.data;
+    const { mode, lines, index, flags } = this.data;
+    let { onlyFocus } = this.data;
+    // The last key sentence is gone: an empty list would leave nothing to practise.
+    if (onlyFocus && !flags.some(({ focus }) => focus)) {
+      onlyFocus = false;
+      this.setData({ onlyFocus });
+      this.keepPlace();
+      if (wx.showToast) wx.showToast({ title: "没有重点句了，已显示全部", icon: "none" });
+    }
     const next = lines.findIndex((_, i) => i > index && (!onlyFocus || flags[i].focus));
     const joined = this.joins()[this.current.id] || [];
     this.setData({

@@ -294,6 +294,8 @@ export default function ScriptStudio({
           {studio.cloud && (
             <GuestScripts
               disabled={studio.loading || studio.busy || suspended}
+              saved={studio.items}
+              onOpen={(item) => studio.open(item)}
               onCopy={studio.importInput}
             />
           )}

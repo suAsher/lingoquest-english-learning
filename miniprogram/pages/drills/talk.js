@@ -133,12 +133,13 @@ Page({
   list() {
     const done = this.done();
     const open = this.waitingDialogue();
+    const again = this.again();
     this.setData({
       open: open ? { title: open.scene.title, rounds: open.rounds } : null,
       scene: null, over: false, drill: null, turn: null, board: null, results: null, waiting: this.again().length,
       scenes: talkScenes.map(({ id, title, goal }) => ({
         id, title, goal,
-        note: done[id] ? `上次独立完成 ${done[id].alone}/${done[id].rounds} 句` : "",
+        note: done[id] ? `上次独立完成 ${done[id].alone}/${done[id].rounds} 句${done[id].rounds > done[id].alone && !again.some(({ scene }) => scene === done[id].title) ? "，其余已重练通过" : ""}` : "",
       })),
     });
   },
@@ -370,9 +371,18 @@ Page({
     // Only these come back when the learner goes on from here.
     this.round = again.filter(({ line }) => open.some((item) => item.line === line));
     this.save({ ...change, again: again.slice(0, 30), draft: null });
+    // The sentences came from these dialogues. Their own results stay, next to what was put right.
+    const scenes = drill ? [...new Set(this.said.map(({ line }) => from(line)).filter(Boolean))].flatMap((title) => {
+      const entry = Object.values(this.done()).find((item) => item.title === title);
+      if (!entry || !entry.last) return [];
+      const left = again.filter((item) => item.scene === title).length;
+      const { alone, rounds } = entry.last;
+      return [{ title, text: `那一局独立完成 ${alone}/${rounds}${left ? `，还有 ${left} 句没通过重练` : rounds > alone ? `，其余 ${rounds - alone} 句已重练通过` : ""}`, over: !left }];
+    }) : [];
     this.setData({
       waiting: Math.min(again.length, 30),
       results: {
+        scenes,
         alone: count("alone") + count("typed"), judged: count("judged"), fixed: count("fixed"), shown: count("shown"), open: open.length,
         lines: this.said.map(({ rule, before, ...item }, id) => ({ id, ...item })),
         ready: !this.data.typing && !open.length && !this.data.drill,

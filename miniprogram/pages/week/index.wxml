@@ -60,7 +60,7 @@
           <view wx:for="{{report.ahead}}" wx:key="*this">{{item}}。</view>
         </view>
       </block>
-      <view class="para">{{report.next.text}}。</view>
+      <view class="para"><view class="h2">现在的建议</view>{{choice === 'last' ? '按今天的进度给的，和上周的数据无关：' : ''}}{{report.next.text}}。</view>
       <button class="btn" bindtap="nextStep">{{report.next.action}}</button>
       <view wx:if="{{report.days && report.later}}" class="note">{{report.later}}：要隔几天再练才会出现，现在没有很正常。</view>
     </view>

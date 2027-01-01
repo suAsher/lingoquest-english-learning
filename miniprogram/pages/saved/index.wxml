@@ -8,7 +8,9 @@
       <view class="word print">{{term}}</view>
       <block wx:if="{{mode !== 'recall'}}">
         <view>{{zh}}</view>
-        <button wx:if="{{!loose}}" class="link word-sound" bindtap="say"><image src="/assets/sound.svg" aria-label="听发音"/>{{base ? '单词 ' + base : ipa || '听发音'}}</button>
+        <button wx:if="{{sound}}" class="link word-sound" bindtap="say"><image src="/assets/sound.svg" aria-label="听发音"/>{{base ? '单词 ' + base + ' ' : ''}}{{ipa ? '/' + ipa + '/' : base ? '' : '听发音'}}</button>
+        <view wx:elif="{{ipa}}" class="muted">这句里读 /{{ipa}}/{{pos ? '，' + pos : ''}}</view>
+        <view wx:if="{{usual}}" class="muted">常见意思：{{usual}}</view>
       </block>
       <view wx:else class="muted">先想一想，再对照。</view>
     </view>

@@ -3,6 +3,7 @@
  * "look into" or "held everything up" opens the meaning used here before the single word.
  */
 import { normalizeWord, tokenize } from "../reader/text";
+import { isFormOf } from "./forms";
 
 export interface PhraseEntry {
   term: string;
@@ -20,29 +21,7 @@ const DETERMINERS = new Set(
   "a an the this that my your our his her their".split(" "),
 );
 
-/** Base, then every form that is not regular. */
-const IRREGULAR: Record<string, string[]> = Object.fromEntries(
-  "be am is are was were been being,beat beaten,become became,begin began begun,bite bit bitten,blow blew blown,break broke broken,bring brought,build built,buy bought,catch caught,choose chose chosen,come came,cut cutting,deal dealt,do does did done,draw drew drawn,drink drank drunk,drive drove driven,eat ate eaten,fall fell fallen,feed fed,feel felt,fight fought,find found,fly flew flown flies,forget forgot forgotten,freeze froze frozen,get got gotten,give gave given,go went gone goes,grow grew grown,hang hung,have has had,hear heard,hide hid hidden,hold held,keep kept,know knew known,lay laid,lead led,leave left,lend lent,lie lay lain lying,lose lost,make made,mean meant,meet met,pay paid,put putting,ride rode ridden,ring rang rung,rise rose risen,run ran,say said,see saw seen,sell sold,send sent,set setting,shake shook shaken,show shown,sing sang sung,sit sat,sleep slept,speak spoke spoken,spend spent,stand stood,steal stole stolen,stick stuck,swim swam swum,take took taken,teach taught,tear tore torn,tell told,think thought,throw threw thrown,understand understood,wake woke woken,wear wore worn,win won,write wrote written"
-    .split(",")
-    .map((verb) => verb.split(" "))
-    .map(([base, ...forms]) => [base, forms]),
-);
-
-/** True when `word` is `base` or one of its regular or listed forms. */
-export function isFormOf(word: string, base: string): boolean {
-  if (word === base || word === `${base}'s`) return true;
-  if (IRREGULAR[base]?.includes(word)) return true;
-  if (base.length < 3) return false;
-  const stems = [base];
-  if (base.endsWith("e")) stems.push(base.slice(0, -1));
-  if (/[^aeiou]y$/.test(base)) stems.push(`${base.slice(0, -1)}i`);
-  if (/[aeiou][bdglmnprt]$/.test(base)) stems.push(base + base.at(-1));
-  return stems.some(
-    (stem) =>
-      word.startsWith(stem) &&
-      ["s", "es", "d", "ed", "ing"].includes(word.slice(stem.length)),
-  );
-}
+export { isFormOf } from "./forms";
 
 type TermPart = { word: string; gap: number };
 

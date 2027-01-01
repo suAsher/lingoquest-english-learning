@@ -486,7 +486,11 @@ export function grammarSlip(answer: string): Slip | null {
   return null;
 }
 function slipIn(answer: string): Slip | null {
-  const text = expandedSentence(answer);
+  // "Why didn't you called?" asks with the "not" in front: it is put back behind the person.
+  const text = expandedSentence(answer).replace(
+    /\b(do|does|did|can|could|will|would|should|have|has|had) not (i|you|we|they|he|she|it)\b/g,
+    "$1 $2 not",
+  );
   for (const [whole, word] of text.matchAll(PERFECT)) {
     const verb = VERBS.find(
       ([base, past, done]) =>

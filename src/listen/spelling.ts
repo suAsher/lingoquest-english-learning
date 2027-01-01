@@ -1,4 +1,5 @@
 /** Feedback for dictation: tells a slip of spelling from a word that was not heard. */
+import { isFormOf } from "./forms";
 import { answerTokens } from "./lines";
 
 /** Where two spellings first and last differ, once equal ends are set aside. */
@@ -40,6 +41,53 @@ export function spellingHint(target: string, written: string): string | null {
   if (at.wanted.length === 1 && at.typed.length === 1)
     return `拼写差一点：${you}，第 ${at.start + 1} 个字母不对。`;
   return null;
+}
+
+const SINGULAR =
+  /^(?:he|she|it|this|that|who|everyone|somebody|someone|nobody)$/;
+const SEVERAL =
+  /^(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|these|those|many|few|several|both|\d+)$/;
+const BE =
+  /^(?:am|is|are|was|were|be|been|i'm|you're|we're|they're|he's|she's|it's|not)$/;
+const HAVE = /^(?:have|has|had|i've|you've|we've|they've|never|already|just)$/;
+const BEFORE_ING =
+  /^(?:for|of|in|on|at|by|about|without|before|after|from|with|enjoy|keep|finish|stop|mind|avoid|start|started)$/;
+/**
+ * Why a word ends in "s", "ed" or "ing" in this sentence, when that end was left out. Only where
+ * the words before it tell: otherwise it stays a matter of spelling.
+ */
+export function endingReason(
+  target: string,
+  written: string,
+  sentence: string,
+): string {
+  const word = target.toLowerCase();
+  const typed = written.toLowerCase();
+  if (typed.length < 2 || word === typed || !isFormOf(word, typed)) return "";
+  const end = /(?:ing|ed|d|ies|es|s)$/.exec(word)?.[0];
+  if (!end || typed.endsWith(end)) return "";
+  const words = answerTokens(sentence);
+  const at = words.indexOf(word);
+  const [before = "", first = ""] = [words[at - 1], words[at - 2]];
+  if (at < 1) return "";
+  if (end.endsWith("s")) {
+    if (SEVERAL.test(before) || SEVERAL.test(first))
+      return `前面是 ${SEVERAL.test(before) ? before : first}，不止一个，名词要用复数 ${word}。`;
+    return SINGULAR.test(before)
+      ? `主语是 ${before}，说平常的事，动词要加 s：${word}。`
+      : "";
+  }
+  if (end === "ing")
+    return BE.test(before)
+      ? `${before} 后面用 ${word}，表示正在做或打算做。`
+      : BEFORE_ING.test(before)
+        ? `${before} 后面的动词要用 ing 形式：${word}。`
+        : "";
+  if (HAVE.test(before)) return `${before} 后面要用过去分词 ${word}。`;
+  if (BE.test(before)) return "";
+  return /^(?:i|you|he|she|it|we|they)$/.test(before)
+    ? `说的是过去的事，动词用过去式 ${word}。`
+    : "";
 }
 
 /** Whether every wrong gap was clearly heard and only misspelled, or the words were swapped. */
@@ -114,7 +162,7 @@ export function checkWhole(
 ): { ok: boolean; gaps: string; message: string; off?: true } | null {
   const found = lineUp(sentence, expected, answer);
   if (!found) return null;
-  const { ok, message } = checkDictation(expected, found.gaps);
+  const { ok, message } = checkDictation(expected, found.gaps, sentence);
   if (!found.off.length) return { ok, gaps: found.gaps, message };
   const rest = found.off
     .map(([wanted, written]) => `原文是 ${wanted}，你写的是 ${written}`)
@@ -131,6 +179,8 @@ export function checkWhole(
 export function checkDictation(
   expected: string,
   answer: string,
+  /** The whole sentence, to say why a word ends as it does. */
+  sentence = "",
 ): { ok: boolean; message: string } {
   const words = answerTokens(expected);
   const typed = answerTokens(answer);
@@ -143,8 +193,9 @@ export function checkDictation(
       word === typed[i]
         ? []
         : [
-            spellingHint(word, typed[i]) ??
-              `第 ${i + 1} 个空是 ${word}，你写的是 ${typed[i]}。`,
+            (spellingHint(word, typed[i]) ??
+              `第 ${i + 1} 个空是 ${word}，你写的是 ${typed[i]}。`) +
+              endingReason(word, typed[i], sentence),
           ],
     );
     return { ok: false, message: wrong.join("") };

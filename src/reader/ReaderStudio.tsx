@@ -805,19 +805,31 @@ function PassageView({
                   核对答案
                 </button>
                 {left && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      saveReaderDraft(accountId, passage.id, null);
-                      setOrders(orderNow(true));
-                      setAnswers(entry?.choices ?? []);
-                      setSubmitted(true);
-                      setRetry(null);
-                      setStep("summary");
-                    }}
-                  >
-                    看上次的结果
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // What was chosen since waits until the questions are opened again.
+                        setOrders(orderNow(true));
+                        setAnswers(entry?.choices ?? []);
+                        setSubmitted(true);
+                        setRetry(null);
+                        setStep("summary");
+                      }}
+                    >
+                      看上次的结果
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveReaderDraft(accountId, passage.id, null);
+                        if (retry) redoWrong();
+                        else again();
+                      }}
+                    >
+                      清掉选过的，重新开始
+                    </button>
+                  </>
                 )}
               </>
             ) : (

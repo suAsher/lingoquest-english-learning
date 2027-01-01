@@ -1,0 +1,35 @@
+/* 词块：颜色只重复下面那行字说的事，不看颜色也能懂 */
+.english { overflow-wrap: anywhere; margin: 2px 0 12px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tools .link, .tools .small-btn { margin: 0; }
+.blocks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 0; }
+.cell { display: flex; align-items: center; gap: 4px; max-width: 100%; }
+.blocks + .blocks { border-top: 1px solid var(--line); }
+.block { box-sizing: border-box; min-width: 44px; min-height: 52px; max-width: 100%; padding: 6px 10px 5px; border-bottom: 3px solid var(--tone); border-radius: 12px 12px 6px 6px; background: var(--fill); text-align: center; transition: opacity .2s, background-color .2s; }
+.block .en, .block .said { overflow-wrap: anywhere; }
+.block .said { font-size: 19px; line-height: 26px; }
+.block .label { color: var(--tone); font-size: 13px; line-height: 18px; font-weight: 600; }
+.block.on, .block.mate { background: var(--ticket); }
+.block.dim { opacity: .45; }
+.after { color: var(--muted); font-size: 19px; }
+.tone-subject { --tone: var(--tone-subject); }
+.tone-verb { --tone: var(--tone-verb); }
+.tone-object { --tone: var(--tone-object); }
+.tone-state { --tone: var(--tone-state); }
+.tone-adverbial { --tone: var(--tone-adverbial); }
+.tone-modifier { --tone: var(--tone-modifier); }
+.tone-complement { --tone: var(--tone-complement); }
+.tone-helper { --tone: var(--tone-helper); }
+.detail { min-height: 96px; box-sizing: border-box; padding: 14px 16px; border-radius: var(--r-inner); background: var(--paper); }
+.detail .head { justify-content: flex-start; gap: 10px; }
+.layers { display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; }
+.layer { padding: 10px 14px; border-radius: var(--r-inner); background: var(--paper); }
+.layer.on { background: var(--stub); }
+.why + .why, .order + .order { margin-top: 16px; }
+.was { color: var(--muted); }
+.point > view + view { margin-top: 10px; }
+.formula { padding: 8px 12px; border-radius: var(--r-inner); background: var(--paper); }
+.gap { margin-top: 16px; }
+.try .input { margin: 10px 0; min-height: 52px; }
+.try .pair { margin-top: 10px; }
+.answer { margin-top: 10px; }

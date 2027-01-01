@@ -12,6 +12,7 @@ import SentenceBuilder from "../vocab/SentenceBuilder";
 import {
   answerTokens,
   checkPattern,
+  patternTitle,
   settingText,
   checkRetelling,
   isPersonalQuestion,
@@ -324,6 +325,7 @@ export function PatternStep({
           kind === "situation"
             ? settingText(situation.en ?? "", situation.zh)
             : "",
+          pattern.en,
         )
       : { outcome: "wrong", message: "没关系，先看参考说法。" };
     if (check.outcome === "incomplete") return setUnfinished(check.message);
@@ -387,7 +389,11 @@ export function PatternStep({
             ]
           }
         </small>
-        <strong lang="en">{pattern.en}</strong>
+        <strong lang="en">
+          {item.kind === "translate"
+            ? patternTitle(pattern.en, drill.frame, pattern.examples[1].en)
+            : pattern.en}
+        </strong>
         <span>{pattern.zh}</span>
       </header>
 

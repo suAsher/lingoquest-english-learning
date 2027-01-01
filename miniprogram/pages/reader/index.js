@@ -25,8 +25,10 @@ const scrollToStart = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, d
 
 /** Answers chosen but not yet checked, kept on this phone until they are. */
 const draftKey = (store, id) => `lq.reading.${store.id || "guest"}.${id}`;
-function readDraft(key, passage) {
-  const draft = wx.getStorageSync(key);
+/** Doing all again and correcting the wrong ones are two drafts. Neither takes the other's place. */
+function readDraft(key, passage, retry) {
+  const saved = wx.getStorageSync(key);
+  const draft = retry === undefined || !saved || Boolean(saved.retry) === retry ? saved : saved.other;
   const valid = draft && Array.isArray(draft.choices) && draft.choices.length === passage.questions.length &&
     draft.choices.every((choice, i) => Number.isInteger(choice) && choice >= -1 && choice < passage.questions[i].options.length);
   return valid ? draft : null;
@@ -57,6 +59,38 @@ Page({
   },
   onHide() {
     this.hush();
+    this.keepSpot();
+  },
+  onUnload() {
+    this.keepSpot();
+    audio.stop();
+    if (study.onUnload) study.onUnload.call(this);
+  },
+  onPageScroll({ scrollTop }) {
+    this.scrolled = scrollTop;
+  },
+  /** How far down the whole text was read, by text, on this phone. */
+  spots() {
+    const saved = wx.getStorageSync("lq.readAt." + ((this.store && this.store.id) || "guest"));
+    return saved && typeof saved === "object" ? saved : {};
+  },
+  keepSpot() {
+    const { passage, step, mode, current } = this.data;
+    if (!passage || !this.store || step !== "read") return;
+    const { [passage.id]: _old, ...rest } = this.spots();
+    const spot = mode === "line" ? { mode, current } : { mode, top: Math.round(this.scrolled || 0) };
+    try {
+      wx.setStorageSync("lq.readAt." + (this.store.id || "guest"), Object.fromEntries([...Object.entries(rest), [passage.id, spot]].slice(-12)));
+    } catch (error) {
+      // It opens at the beginning.
+    }
+  },
+  /** Back to the place in the text it was left at. */
+  toSpot() {
+    const spot = this.spots()[this.data.passage.id];
+    if (!spot || this.data.step !== "read") return;
+    if (spot.mode === "line") return this.setData({ mode: "line", current: Number.isInteger(spot.current) ? spot.current : 0 });
+    if (spot.top > 200) setTimeout(() => !this.unloaded && this.data.step === "read" && wx.pageScrollTo && wx.pageScrollTo({ scrollTop: spot.top, duration: 0 }), 200);
   },
   /** Stops the sentence being read out, if there is one. */
   hush() {
@@ -119,6 +153,7 @@ Page({
     if (goOn && choices && this.resume(entry)) return;
     if (step === "questions") this.noteAnswers();
     scrollToStart();
+    this.toSpot();
   },
   /** Back to where the questions were being done again: the same set, with what was chosen. */
   resume({ choices }) {
@@ -136,10 +171,19 @@ Page({
     this.setData({ resumed: true });
     return true;
   },
-  /** The results of the last time after all. */
-  dropRedo() {
-    wx.removeStorageSync(this.draftKey);
-    this.open(this.data.passage.id);
+  /** The results of the last time. What was chosen since waits for the questions to be opened again. */
+  seeLast() {
+    this.open(this.data.passage.id, false);
+  },
+  /** Only this empties what was chosen. */
+  restart() {
+    const retry = Boolean(this.data.retry);
+    const saved = wx.getStorageSync(this.draftKey);
+    const other = saved && (Boolean(saved.retry) === retry ? saved.other : saved);
+    if (other) wx.setStorageSync(this.draftKey, other);
+    else wx.removeStorageSync(this.draftKey);
+    if (retry) this.redoWrong();
+    else this.again();
   },
   /** How often a question has been answered decides the order of its options. */
   order(passage, submitted = false) {
@@ -163,7 +207,10 @@ Page({
   },
   saveDraft() {
     try {
-      wx.setStorageSync(this.draftKey, { choices: this.data.choices, retry: Boolean(this.data.retry), seen: this.seen });
+      const retry = Boolean(this.data.retry);
+      const saved = wx.getStorageSync(this.draftKey);
+      const other = saved && (Boolean(saved.retry) === retry ? saved.other : { choices: saved.choices, retry: Boolean(saved.retry), seen: saved.seen });
+      wx.setStorageSync(this.draftKey, { choices: this.data.choices, retry, seen: this.seen, ...(other ? { other } : {}) });
     } catch (error) {
       // The answers stay on the page. Only leaving now would lose them.
     }
@@ -210,6 +257,7 @@ Page({
     wx.switchTab({ url: "/pages/today/index" });
   },
   back() {
+    this.keepSpot();
     this.hush();
     lookup.close(this);
     const { reader } = this.record;
@@ -374,9 +422,10 @@ Page({
     const wrong = passage.questions.map((q, i) => choices[i] !== q.answer);
     if (!this.data.mistakes) return;
     this.hush();
-    const draft = readDraft(this.draftKey, passage);
+    const draft = readDraft(this.draftKey, passage, true);
     const kept = draft && draft.retry ? draft.choices : null;
     const next = choices.map((choice, i) => (!wrong[i] ? choice : kept ? kept[i] : -1));
+    if (draft && Array.isArray(draft.seen)) this.seen = draft.seen;
     this.setData({
       step: "questions",
       retry: wrong,
@@ -384,7 +433,7 @@ Page({
       choices: next,
       orders: this.order(passage),
       submitted: false,
-      resumed: false,
+      resumed: wrong.some((value, i) => value && next[i] >= 0),
       canSubmit: !next.includes(-1),
       quietDay: "",
     });
@@ -392,15 +441,17 @@ Page({
   },
   again() {
     this.hush();
+    const draft = readDraft(this.draftKey, this.data.passage, false);
+    const kept = draft && !draft.retry && draft.choices.some((choice) => choice >= 0) ? draft.choices : null;
     this.setData({
       step: "questions",
       orders: this.order(this.data.passage),
       retry: null,
-      choices: this.data.passage.questions.map(() => -1),
+      choices: kept || this.data.passage.questions.map(() => -1),
       submitted: false,
-      resumed: false,
+      resumed: Boolean(kept),
       quietDay: "",
-      canSubmit: false,
+      canSubmit: Boolean(kept) && !kept.includes(-1),
     });
     scrollToStart();
   },

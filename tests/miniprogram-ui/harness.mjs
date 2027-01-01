@@ -162,7 +162,11 @@ export async function start({ prepare } = {}) {
     );
     mini.on("console", (entry) => {
       if (entry.type === "error")
-        problems.push(entry.args.map(String).join(" "));
+        problems.push(
+          entry.args
+            .map((arg) => (typeof arg === "string" ? arg : JSON.stringify(arg)))
+            .join(" "),
+        );
     });
   } catch (error) {
     await close();

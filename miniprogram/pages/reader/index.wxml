@@ -94,7 +94,8 @@
           <button wx:if="{{quietDay || finished || mistakes}}" class="btn secondary" bindtap="go" data-step="check">自行朗读</button>
         </view>
       </block>
-      <view class="pair"><button class="btn ghost" bindtap="go" data-step="read">回到原文</button><button wx:if="{{submitted}}" class="btn ghost" bindtap="again">重做全部理解题</button><button wx:elif="{{resumed}}" class="btn ghost" bindtap="dropRedo">看上次的结果</button></view>
+      <view class="pair"><button class="btn ghost" bindtap="go" data-step="read">回到原文</button><button wx:if="{{submitted}}" class="btn ghost" bindtap="again">重做全部理解题</button><button wx:elif="{{resumed}}" class="btn ghost" bindtap="seeLast">看上次的结果</button></view>
+      <button wx:if="{{resumed && !submitted}}" class="link restart" bindtap="restart">清掉选过的，重新开始</button>
     </block>
 
     <block wx:if="{{step==='summary'}}">

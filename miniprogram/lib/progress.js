@@ -39,6 +39,21 @@ function open() {
 
 const setAside = (store) => "lq.rejected." + (store.id || "guest");
 
+/** When this account and this phone last agreed. Only for the line on the 我的 page. */
+const syncedKey = (id) => "lq.synced." + id;
+function agreed(store) {
+  if (!store.id || store.ops.length) return;
+  try {
+    wx.setStorageSync(syncedKey(store.id), Date.now());
+  } catch (error) {
+    // Only the time would be missing.
+  }
+}
+function syncState(store = open()) {
+  const at = store.id ? Number(wx.getStorageSync(syncedKey(store.id))) || 0 : 0;
+  return { at, waiting: store.ops.length, error: store.saveError, saving: Boolean(store.flight) };
+}
+
 /** Records an earlier version could not replay get another chance after an update. */
 function reclaim(store) {
   const kept = wx.getStorageSync(setAside(store));
@@ -202,7 +217,9 @@ function remember(store, data) {
 async function fetchCloud(store, requestId) {
   check(store);
   const path = PATH + "?sync=1" + (requestId ? "&requestId=" + encodeURIComponent(requestId) : "");
-  return remember(store, await api.request(path));
+  const found = remember(store, await api.request(path));
+  agreed(store);
+  return found;
 }
 
 async function upload(store, current, progress, requestId) {
@@ -308,13 +325,14 @@ function retry(store) {
       check(store);
       store.saveError = "";
       store.failures = 0;
+      agreed(store);
     } catch (error) {
       store.saveError = error.status === 401 || error.code === "ACCOUNT_CHANGED" || error.message === SIGN_IN
         ? SIGN_IN
         : error.message === UPGRADE || error.code === "PROGRESS_UNSUPPORTED" ? UPGRADE
         : store.dirty || error.message === STORAGE ? STORAGE
-        : error.status ? "已保存在本机，尚未同步。" + error.message
-        : "已保存在本机，尚未同步。联网后会自动重试。";
+        : error.status ? "已保存到本机，尚未同步。" + error.message
+        : "已保存到本机，尚未同步。联网后会自动重试。";
     }
     store.flight = null;
     if (/尚未同步/.test(store.saveError)) later(store);
@@ -404,4 +422,4 @@ const reset = () => {
   active = null;
 };
 
-module.exports = { open, watch, load, record, retry, reconnect, reset, adoptGuest, isGuest, today: () => core.localDate() };
+module.exports = { syncState, open, watch, load, record, retry, reconnect, reset, adoptGuest, isGuest, today: () => core.localDate() };

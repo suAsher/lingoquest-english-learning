@@ -26,6 +26,15 @@ page {
   --help: #edb440;
   --alert: #a3281a;
   --alert-soft: #fbe4df;
+  /* 只给「中英拆句」的词块：一种句子成分一种颜色，词块下面一定写着它是什么 */
+  --tone-subject: #2f5597;
+  --tone-verb: #a8440f;
+  --tone-object: #2b6b46;
+  --tone-state: #6d3f91;
+  --tone-adverbial: #1f6672;
+  --tone-modifier: #a02d5e;
+  --tone-complement: #7a5600;
+  --tone-helper: #6b5a63;
   --r-group: 26px;           /* 分组、票 */
   --r-inner: 16px;           /* 组内的块：外圆角减去内边距 */
   --r-sheet: 34px;

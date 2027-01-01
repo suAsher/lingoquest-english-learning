@@ -28,18 +28,23 @@
 
   <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button">你的反馈有新回复，点这里看 →</view>
 
-  <!-- 今天要做的在前面；明天的、收藏的和可选的各归各，不加在一起 -->
-  <block wx:if="{{today && (today.items.length || groups.length)}}">
+  <!-- 按练什么分行，数字和首页、成长页同一个来源；明天和以后的各归各 -->
+  <block wx:if="{{today && (today.total || groups.length)}}">
     <view class="section">我的待练</view>
     <view class="card rows">
-      <view class="line"><view class="info name">{{today.name}}</view><text class="go">{{today.items.length ? today.items.length + ' 条' : '没有'}}</text></view>
-      <block wx:for="{{today.items}}" wx:key="key" wx:if="{{allDue || index < 2}}"><template is="waits" data="{{item, index, group: 'today'}}"/></block>
-      <button wx:if="{{today.items.length > 2}}" class="link" bindtap="toggleDue">{{allDue ? '收起' : '查看今天全部 ' + today.items.length + ' 条'}}</button>
+      <view class="line"><view class="info name">{{today.name}}</view><text class="go">{{today.total ? today.total + ' 项' : '全部完成'}}</text></view>
+      <block wx:for="{{today.parts}}" wx:for-item="part" wx:key="id">
+        <button class="line" data-part="{{part.id}}" data-count="{{part.count}}" bindtap="openPart" aria-expanded="{{openPart === part.id}}"><view class="info">{{part.name}}</view><text class="go">{{part.count}} {{part.unit}}{{part.id === 'words' || part.count === 1 ? ' ›' : openPart === part.id ? ' · 收起' : ' · 展开'}}</text></button>
+        <block wx:if="{{openPart === part.id}}"><block wx:for="{{today.items}}" wx:key="key" wx:if="{{item.part === part.id}}"><template is="waits" data="{{item, index, group: 'today'}}"/></block></block>
+      </block>
     </view>
     <view wx:if="{{groups.length}}" class="card rows">
       <block wx:for="{{groups}}" wx:for-item="part" wx:key="id">
-        <button class="line" data-id="{{part.id}}" bindtap="toggleGroup" aria-expanded="{{openGroup === part.id}}"><view class="info">{{part.name}}</view><text class="go">{{part.items.length}} {{part.id === 'optional' ? '篇' : '条'}} · {{openGroup === part.id ? '收起' : '展开'}}</text></button>
-        <block wx:if="{{openGroup === part.id}}"><block wx:for="{{part.items}}" wx:key="key"><template is="waits" data="{{item, index, group: part.id}}"/></block></block>
+        <button class="line" data-id="{{part.id}}" bindtap="toggleGroup" aria-expanded="{{openGroup === part.id}}"><view class="info">{{part.name}}<view wx:if="{{part.id === 'tomorrow'}}" class="muted">{{part.summary}}</view></view><text class="go">{{part.total}} 项 · {{openGroup === part.id ? '收起' : '展开'}}</text></button>
+        <block wx:if="{{openGroup === part.id}}">
+          <view wx:if="{{part.words}}" class="line"><view class="info"><view>单词复习 {{part.words}} 个</view><view class="muted">到那天在「词汇」里练，不用提前做</view></view></view>
+          <block wx:for="{{part.items}}" wx:key="key"><template is="waits" data="{{item, index, group: part.id}}"/></block>
+        </block>
       </block>
     </view>
     <view class="footer">安排到以后的会自己出现，今天不用管。朗读可选，不做也算读完。</view>
@@ -53,6 +58,10 @@
   </view>
 
   <view class="section">账号和连接</view>
+  <view wx:if="{{user && sync}}" class="card rows">
+    <view class="line"><view class="info">学习记录<view class="{{sync.late ? 'issue' : 'muted'}}">{{sync.text}}</view></view><button class="link" bindtap="syncNow">{{sync.late ? '现在同步' : '再同步一次'}}</button></view>
+    <view wx:if="{{sync.error}}" class="line"><view class="muted">{{sync.error}}</view></view>
+  </view>
   <block wx:if="{{user && user.passwordSet === false}}">
     <view class="card rows">
       <button class="line" bindtap="toggleWebForm" aria-expanded="{{webForm}}"><view class="info">在电脑上也能学</view><text class="go">{{webForm ? '收起' : '去设置'}}</text></button>

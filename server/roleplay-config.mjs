@@ -5,6 +5,20 @@ function limit(value, fallback, max) {
   return number;
 }
 
+/** The sentence page shares the service, its key and the monthly budget. Its daily number is its own. */
+export function readSentenceConfig(env) {
+  if (![undefined, "false", "true"].includes(env.LINGOQUEST_SENTENCE_ENABLED))
+    throw new Error("Invalid sentence analysis enable setting.");
+  const model = env.LINGOQUEST_SENTENCE_MODEL ?? "";
+  if (model && !/^[A-Za-z0-9._:/@-]{1,200}$/.test(model))
+    throw new Error("Sentence analysis requires a valid model name.");
+  return {
+    enabled: env.LINGOQUEST_SENTENCE_ENABLED !== "false",
+    userDaily: limit(env.LINGOQUEST_SENTENCE_USER_DAILY, 20, 500),
+    ...(model ? { model } : {}),
+  };
+}
+
 /** OpenAI-compatible chat completions; any compatible inference service works. */
 export function readRoleplayConfig(env, production) {
   if (![undefined, "false", "true"].includes(env.LINGOQUEST_LLM_ENABLED))

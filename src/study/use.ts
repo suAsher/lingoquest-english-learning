@@ -2,6 +2,7 @@
  * A sentence of one's own with a saved word or phrase. Whether it is there and whether a common
  * verb form is wrong can be told; whether it says what was meant cannot, and that is said.
  */
+import { basesOf } from "../listen/forms";
 import { phraseTokens } from "../listen/phrases";
 import { answerKey, expandedSentence } from "./answer-key";
 import { grammarSlip, isPlainVerb, slipText } from "./grammar";
@@ -15,13 +16,36 @@ export interface UseCheck {
   ok: boolean;
   message: string;
 }
+/**
+ * The places of the saved word, in any of its forms: what was saved as "bookings" or "went" is
+ * also used in "a booking" and "I go". A plural in "-ings" is a thing, so "booked" is not it.
+ */
+function placesOf(term: string, text: string): number[] {
+  const direct = [...phraseTokens(text, [{ term, zh: "" }]).keys()];
+  if (direct.length) return direct;
+  const thing = /ings$/.test(term);
+  for (const [whole, word] of [...term.matchAll(/([a-z]+)/gi)].map(
+    (found) => [found[0], found[0].toLowerCase()] as const,
+  ))
+    for (const base of basesOf(word)) {
+      if (base === word || (thing && !base.endsWith("ing"))) continue;
+      const found = [
+        ...phraseTokens(text, [
+          { term: term.replace(new RegExp(`\\b${whole}\\b`), base), zh: "" },
+        ]).keys(),
+      ];
+      if (found.length) return found;
+    }
+  return [];
+}
+
 export function checkUse(
   term: string,
   text: string,
   /** The sentence it was met in. */
   original: string,
 ): UseCheck {
-  const used = [...phraseTokens(text, [{ term, zh: "" }]).keys()];
+  const used = placesOf(term, text);
   if (!used.length) return { ok: false, message: `句子里还没有用到 ${term}。` };
   // Counted as they are said in full: "I'll show her around" has somebody, "will" and the phrase.
   const said = expandedSentence(text).split(" ");
@@ -36,7 +60,9 @@ export function checkUse(
     (said.length === own + 1 &&
       (inflected ||
         // "Take care of him." tells somebody what to do.
-        (own > 1 && (STARTS.test(said[0]) || isPlainVerb(said[0])))));
+        (own > 1 && (STARTS.test(said[0]) || isPlainVerb(said[0]))))) ||
+    // "Show her around." is one too: it tells somebody what to do.
+    (own > 2 && said.length >= own && isPlainVerb(said[0]));
   if (!whole)
     return {
       ok: false,

@@ -1,0 +1,824 @@
+{
+  "units": 30,
+  "entries": [
+    {
+      "id": "87f4f787ccc37c5b7d35851a",
+      "text": "I love you.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/87f4f787ccc37c5b7d35851a.m4a"
+    },
+    {
+      "id": "7b3d5734a5ff5ba6a6cb92ce",
+      "text": "He loves me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/7b3d5734a5ff5ba6a6cb92ce.m4a"
+    },
+    {
+      "id": "b55d8da395285db01c93daa1",
+      "text": "I like tea.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b55d8da395285db01c93daa1.m4a"
+    },
+    {
+      "id": "49f907531ed4f7c035b4cfe1",
+      "text": "She knows you.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/49f907531ed4f7c035b4cfe1.m4a"
+    },
+    {
+      "id": "2627ed9508462344230c1add",
+      "text": "I get up at seven every morning.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/2627ed9508462344230c1add.m4a"
+    },
+    {
+      "id": "5f9e1b2acf989811b4656b60",
+      "text": "I go to bed at ten every night.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/5f9e1b2acf989811b4656b60.m4a"
+    },
+    {
+      "id": "cafe54dab7c52a4c2a3374bb",
+      "text": "She goes to work at eight every morning.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/cafe54dab7c52a4c2a3374bb.m4a"
+    },
+    {
+      "id": "ae9c022a6770be7c081a3514",
+      "text": "We have a meeting on Monday.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/ae9c022a6770be7c081a3514.m4a"
+    },
+    {
+      "id": "f293ebe1dd7aa2d8fc6e00a9",
+      "text": "He is a doctor.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/f293ebe1dd7aa2d8fc6e00a9.m4a"
+    },
+    {
+      "id": "a283cca7d06dd58f272c0c23",
+      "text": "I am a student.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/a283cca7d06dd58f272c0c23.m4a"
+    },
+    {
+      "id": "9a0d4e749913c18d358c2731",
+      "text": "She is a nurse.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/9a0d4e749913c18d358c2731.m4a"
+    },
+    {
+      "id": "9ab939f6c98869ae6628eaa8",
+      "text": "This is an umbrella.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/9ab939f6c98869ae6628eaa8.m4a"
+    },
+    {
+      "id": "a8c05ddab4030f0d3e92982d",
+      "text": "Are you busy today?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/a8c05ddab4030f0d3e92982d.m4a"
+    },
+    {
+      "id": "16221a75b6a0ef4d4385deea",
+      "text": "Are you tired today?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/16221a75b6a0ef4d4385deea.m4a"
+    },
+    {
+      "id": "adcb4e0802c16cf45923d195",
+      "text": "Is he busy today?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/adcb4e0802c16cf45923d195.m4a"
+    },
+    {
+      "id": "18c0b3cddb15951b5bedef00",
+      "text": "Are they happy today?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/18c0b3cddb15951b5bedef00.m4a"
+    },
+    {
+      "id": "e3a41b3c23978d7b7e450566",
+      "text": "I bought a book yesterday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/e3a41b3c23978d7b7e450566.m4a"
+    },
+    {
+      "id": "9f387f61f2926c1d5774f2ff",
+      "text": "I watched a movie yesterday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/9f387f61f2926c1d5774f2ff.m4a"
+    },
+    {
+      "id": "e24ded6fa12a887b0bc5010d",
+      "text": "She bought a bag yesterday.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/e24ded6fa12a887b0bc5010d.m4a"
+    },
+    {
+      "id": "63fe54868d628d4eda0a0355",
+      "text": "We went to the beach last week.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/63fe54868d628d4eda0a0355.m4a"
+    },
+    {
+      "id": "8d54c29c3b06cdb2e9e29eca",
+      "text": "I gave him a book.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/8d54c29c3b06cdb2e9e29eca.m4a"
+    },
+    {
+      "id": "61fa4cac1ee599016e5e8bbe",
+      "text": "She gave me a glass of water.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/61fa4cac1ee599016e5e8bbe.m4a"
+    },
+    {
+      "id": "7a537d5fdce9a8b3d65c3ae5",
+      "text": "I gave them my address.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/7a537d5fdce9a8b3d65c3ae5.m4a"
+    },
+    {
+      "id": "0536251e3096cfe9cfb7cce5",
+      "text": "Please give me the menu.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/0536251e3096cfe9cfb7cce5.m4a"
+    },
+    {
+      "id": "b58db80f551b83a514712226",
+      "text": "This news made me very happy.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b58db80f551b83a514712226.m4a"
+    },
+    {
+      "id": "8c4a95e4212c95ec282bd696",
+      "text": "This song makes me very sad.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/8c4a95e4212c95ec282bd696.m4a"
+    },
+    {
+      "id": "9f19b57d2854829740a7209b",
+      "text": "His words made her very angry.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/9f19b57d2854829740a7209b.m4a"
+    },
+    {
+      "id": "4972c82ba6bb0b8db4464864",
+      "text": "I finished my homework.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/4972c82ba6bb0b8db4464864.m4a"
+    },
+    {
+      "id": "dfe7b6715a042e847ba36ce7",
+      "text": "I finished my meal.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/dfe7b6715a042e847ba36ce7.m4a"
+    },
+    {
+      "id": "8d6b2aea82ae3b4247a05f9c",
+      "text": "He closed the door.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/8d6b2aea82ae3b4247a05f9c.m4a"
+    },
+    {
+      "id": "7312a49aa66697efd277a84f",
+      "text": "I finished the book.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/7312a49aa66697efd277a84f.m4a"
+    },
+    {
+      "id": "4ea42d17bf43838343765050",
+      "text": "The door was opened by him.",
+      "voice": "Daniel",
+      "rate": 145,
+      "url": "/media/sentence/4ea42d17bf43838343765050.m4a"
+    },
+    {
+      "id": "60b8f461420bb88bf0032b5c",
+      "text": "The cup was broken by him.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/60b8f461420bb88bf0032b5c.m4a"
+    },
+    {
+      "id": "18b99294d305fb928a60fedd",
+      "text": "This letter was written by her.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/18b99294d305fb928a60fedd.m4a"
+    },
+    {
+      "id": "8e6910ebe4b52cbdfb6ef964",
+      "text": "He runs very fast.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/8e6910ebe4b52cbdfb6ef964.m4a"
+    },
+    {
+      "id": "8126ad5b9529414ad0ab160e",
+      "text": "She sings very well.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/8126ad5b9529414ad0ab160e.m4a"
+    },
+    {
+      "id": "5f86385cf0afd9c32ce230ac",
+      "text": "He speaks too fast.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/5f86385cf0afd9c32ce230ac.m4a"
+    },
+    {
+      "id": "585f5e0da8106e326a01b500",
+      "text": "I learn very slowly.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/585f5e0da8106e326a01b500.m4a"
+    },
+    {
+      "id": "6ddf8f037dc37ae7623fa3f6",
+      "text": "There is a book on the table.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/6ddf8f037dc37ae7623fa3f6.m4a"
+    },
+    {
+      "id": "f47df904ef6486c798d39b91",
+      "text": "There are two chairs in the room.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/f47df904ef6486c798d39b91.m4a"
+    },
+    {
+      "id": "8c4a477bf8ea0bf892fc6c9f",
+      "text": "Is there a bank nearby?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/8c4a477bf8ea0bf892fc6c9f.m4a"
+    },
+    {
+      "id": "010c50cee98c985ca7a16147",
+      "text": "There is a picture on the wall.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/010c50cee98c985ca7a16147.m4a"
+    },
+    {
+      "id": "d59672acad897245d9bda8a4",
+      "text": "It is getting dark.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/d59672acad897245d9bda8a4.m4a"
+    },
+    {
+      "id": "e0ade384b919f8dd9c235aa1",
+      "text": "It is getting cold.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e0ade384b919f8dd9c235aa1.m4a"
+    },
+    {
+      "id": "52b7cca5929182b40b4945f7",
+      "text": "I am tired.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/52b7cca5929182b40b4945f7.m4a"
+    },
+    {
+      "id": "7e79972c2431cee49e25a4ce",
+      "text": "It is raining.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/7e79972c2431cee49e25a4ce.m4a"
+    },
+    {
+      "id": "f057d9c6d4c7e65639309abf",
+      "text": "Why didn't you come yesterday?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/f057d9c6d4c7e65639309abf.m4a"
+    },
+    {
+      "id": "06e5ce92f449c3dd1b7cc3b2",
+      "text": "Why didn't you call yesterday?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/06e5ce92f449c3dd1b7cc3b2.m4a"
+    },
+    {
+      "id": "44ad36e6d3cca36bbfd4eb86",
+      "text": "Why didn't he eat breakfast?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/44ad36e6d3cca36bbfd4eb86.m4a"
+    },
+    {
+      "id": "d7f4dd6367eb526ffe1b6a72",
+      "text": "Where did you go yesterday?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/d7f4dd6367eb526ffe1b6a72.m4a"
+    },
+    {
+      "id": "651ffe04aa6657fa110e9561",
+      "text": "Let's go and eat together.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/651ffe04aa6657fa110e9561.m4a"
+    },
+    {
+      "id": "52f2e892fbf8375b73543620",
+      "text": "Let's go home.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/52f2e892fbf8375b73543620.m4a"
+    },
+    {
+      "id": "4405cf344ad4f6e54db8a619",
+      "text": "Let's watch a movie together.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/4405cf344ad4f6e54db8a619.m4a"
+    },
+    {
+      "id": "a5db0659c45749433e8bbe81",
+      "text": "Let's walk there.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/a5db0659c45749433e8bbe81.m4a"
+    },
+    {
+      "id": "b58ed16dcbd7a4997a3b3524",
+      "text": "I have worked here for three years.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b58ed16dcbd7a4997a3b3524.m4a"
+    },
+    {
+      "id": "07de23c5a289a3963cfe8640",
+      "text": "I have been learning English for two years.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/07de23c5a289a3963cfe8640.m4a"
+    },
+    {
+      "id": "72e38d7d3cc428a07b8cbb0e",
+      "text": "They have been married for ten years.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/72e38d7d3cc428a07b8cbb0e.m4a"
+    },
+    {
+      "id": "f56b23faf526351110192f1e",
+      "text": "I have known her for a long time.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/f56b23faf526351110192f1e.m4a"
+    },
+    {
+      "id": "4816eabea4e95946692063ec",
+      "text": "I have been to Beijing before.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/4816eabea4e95946692063ec.m4a"
+    },
+    {
+      "id": "7f44fd0435c37b9c816b9673",
+      "text": "I have been to that restaurant.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/7f44fd0435c37b9c816b9673.m4a"
+    },
+    {
+      "id": "91426041030b69bad5f12cae",
+      "text": "Have you been to Shanghai?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/91426041030b69bad5f12cae.m4a"
+    },
+    {
+      "id": "c78bb78d125b0d93a8fce740",
+      "text": "I have seen this movie.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/c78bb78d125b0d93a8fce740.m4a"
+    },
+    {
+      "id": "5996c45791147d36a8af053c",
+      "text": "I am watching TV.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/5996c45791147d36a8af053c.m4a"
+    },
+    {
+      "id": "8f9127b5fc00538c48740d3a",
+      "text": "I am eating.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/8f9127b5fc00538c48740d3a.m4a"
+    },
+    {
+      "id": "7c8d38a17d0abeb718b8a569",
+      "text": "She is on the phone.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/7c8d38a17d0abeb718b8a569.m4a"
+    },
+    {
+      "id": "9778d4cbf9af5820937db8fd",
+      "text": "What are you doing?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/9778d4cbf9af5820937db8fd.m4a"
+    },
+    {
+      "id": "cc5ea72c62cf45c147eed0e0",
+      "text": "I was cooking when he got home.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/cc5ea72c62cf45c147eed0e0.m4a"
+    },
+    {
+      "id": "2eef0353121d23eacf0213a9",
+      "text": "They were eating when I arrived.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/2eef0353121d23eacf0213a9.m4a"
+    },
+    {
+      "id": "e70ccac07950ab199a237661",
+      "text": "I was taking a shower when the phone rang.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e70ccac07950ab199a237661.m4a"
+    },
+    {
+      "id": "45a96c4bd0a126c6237958d9",
+      "text": "This problem has been solved.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/45a96c4bd0a126c6237958d9.m4a"
+    },
+    {
+      "id": "fe513a9267248c2f8df95a94",
+      "text": "The meeting has been cancelled.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/fe513a9267248c2f8df95a94.m4a"
+    },
+    {
+      "id": "f2a6532ea16ed20167f5cc6c",
+      "text": "The tickets are sold out.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/f2a6532ea16ed20167f5cc6c.m4a"
+    },
+    {
+      "id": "e70b0facc0f7205757a846f7",
+      "text": "Your parcel has been sent.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/e70b0facc0f7205757a846f7.m4a"
+    },
+    {
+      "id": "51fb24f42adefcd9c15c096e",
+      "text": "If it rains tomorrow, I won't go out.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/51fb24f42adefcd9c15c096e.m4a"
+    },
+    {
+      "id": "c944e85142b656d9280ce011",
+      "text": "If you are tired, take a break.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/c944e85142b656d9280ce011.m4a"
+    },
+    {
+      "id": "5245a634ba417a7e7a3c4b8c",
+      "text": "If he comes, I will tell you.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/5245a634ba417a7e7a3c4b8c.m4a"
+    },
+    {
+      "id": "2a7c6c01b83e8856d7ffe49f",
+      "text": "If I am free tomorrow, I will visit you.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/2a7c6c01b83e8856d7ffe49f.m4a"
+    },
+    {
+      "id": "b4e31eb450535c248ad828c0",
+      "text": "I don't know why he was late.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/b4e31eb450535c248ad828c0.m4a"
+    },
+    {
+      "id": "ca7b5fb73a0e1cf26259cc22",
+      "text": "I don't know where he lives.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/ca7b5fb73a0e1cf26259cc22.m4a"
+    },
+    {
+      "id": "9c87dd199d51d5f6dac25e1f",
+      "text": "Do you know when she is coming?",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/9c87dd199d51d5f6dac25e1f.m4a"
+    },
+    {
+      "id": "abf357d52b245e08cb79fd28",
+      "text": "I don't understand what he is saying.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/abf357d52b245e08cb79fd28.m4a"
+    },
+    {
+      "id": "1b4632b19cb6af58177831f5",
+      "text": "This is the book I bought yesterday.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/1b4632b19cb6af58177831f5.m4a"
+    },
+    {
+      "id": "75eb553b18fc0bd566d6bd5f",
+      "text": "This is the song I like.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/75eb553b18fc0bd566d6bd5f.m4a"
+    },
+    {
+      "id": "39cd6fe08a2014ca3f01fa25",
+      "text": "How was the movie you watched yesterday?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/39cd6fe08a2014ca3f01fa25.m4a"
+    },
+    {
+      "id": "c19702a144474bae230dbd50",
+      "text": "This is the letter he wrote.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/c19702a144474bae230dbd50.m4a"
+    },
+    {
+      "id": "a7efd7a846e41848473ba471",
+      "text": "It is important for me to learn English well.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/a7efd7a846e41848473ba471.m4a"
+    },
+    {
+      "id": "62c2f4e87e80f4180a965e85",
+      "text": "It is important for children to go to bed early.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/62c2f4e87e80f4180a965e85.m4a"
+    },
+    {
+      "id": "ffbd3d8db66ad68f75b8c325",
+      "text": "It is not difficult to learn to cook.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/ffbd3d8db66ad68f75b8c325.m4a"
+    },
+    {
+      "id": "9a8038cfeecaac0d52722eff",
+      "text": "It is hard for me to get up early.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/9a8038cfeecaac0d52722eff.m4a"
+    },
+    {
+      "id": "e93d8a542e910b3bf12c02d5",
+      "text": "Can you open the door for me?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e93d8a542e910b3bf12c02d5.m4a"
+    },
+    {
+      "id": "e5b1e0f44b636ee796b208e2",
+      "text": "Can you close the window?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e5b1e0f44b636ee796b208e2.m4a"
+    },
+    {
+      "id": "0b65cf8d1954e529fdb74304",
+      "text": "Can you take a photo for me?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/0b65cf8d1954e529fdb74304.m4a"
+    },
+    {
+      "id": "9eefd813e425567eeb988762",
+      "text": "Can you say that again?",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/9eefd813e425567eeb988762.m4a"
+    },
+    {
+      "id": "4eeaa18e7d474937f218cddb",
+      "text": "I wish I had known earlier.",
+      "voice": "Daniel",
+      "rate": 145,
+      "url": "/media/sentence/4eeaa18e7d474937f218cddb.m4a"
+    },
+    {
+      "id": "1dfe5f7aa22abf40d84bb4be",
+      "text": "I wish I had gone yesterday.",
+      "voice": "Daniel",
+      "rate": 145,
+      "url": "/media/sentence/1dfe5f7aa22abf40d84bb4be.m4a"
+    },
+    {
+      "id": "68e072151f66d2a8d9cd892d",
+      "text": "I wish I had brought an umbrella.",
+      "voice": "Daniel",
+      "rate": 145,
+      "url": "/media/sentence/68e072151f66d2a8d9cd892d.m4a"
+    },
+    {
+      "id": "ef9bf938ee8cbe4d4b16965c",
+      "text": "I wish I could drive.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/ef9bf938ee8cbe4d4b16965c.m4a"
+    },
+    {
+      "id": "de13816b85cff86235707733",
+      "text": "I hope you can come to the meeting.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/de13816b85cff86235707733.m4a"
+    },
+    {
+      "id": "2c3c2a5a9c92fa683fca3505",
+      "text": "I hope you like this gift.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/2c3c2a5a9c92fa683fca3505.m4a"
+    },
+    {
+      "id": "08e76959f79d6d9265c1fc65",
+      "text": "I hope it doesn't rain tomorrow.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/08e76959f79d6d9265c1fc65.m4a"
+    },
+    {
+      "id": "e32131f442957ef358311f0a",
+      "text": "I hope he can find a job.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/e32131f442957ef358311f0a.m4a"
+    },
+    {
+      "id": "07a26f8f175690362ddafa63",
+      "text": "I remember meeting him before.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/07a26f8f175690362ddafa63.m4a"
+    },
+    {
+      "id": "2dd3e12d682477d3289aa5bb",
+      "text": "I remember turning off the light.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/2dd3e12d682477d3289aa5bb.m4a"
+    },
+    {
+      "id": "96cf54f2b29eeb38bbc0ba03",
+      "text": "I remember going there.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/96cf54f2b29eeb38bbc0ba03.m4a"
+    },
+    {
+      "id": "a77de5d2149949e06d692a1b",
+      "text": "Remember to call me.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/a77de5d2149949e06d692a1b.m4a"
+    },
+    {
+      "id": "a11071c25ef7a6061fd3f22b",
+      "text": "He asked me to get to the office early tomorrow.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/a11071c25ef7a6061fd3f22b.m4a"
+    },
+    {
+      "id": "3e1e9c6ef1b8fc147318dc15",
+      "text": "Mom told me to go to bed early.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/3e1e9c6ef1b8fc147318dc15.m4a"
+    },
+    {
+      "id": "dd60c0c3f5ca534ad299f72e",
+      "text": "The teacher asked us to read more.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/dd60c0c3f5ca534ad299f72e.m4a"
+    },
+    {
+      "id": "a5eb868098500e66931fe3de",
+      "text": "Please ask him to call me.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/a5eb868098500e66931fe3de.m4a"
+    },
+    {
+      "id": "d6965e218700727f6966c8f5",
+      "text": "I haven't decided whether to go.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/d6965e218700727f6966c8f5.m4a"
+    },
+    {
+      "id": "5a248f81101fd4f4df4ca455",
+      "text": "I haven't decided which one to buy.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/5a248f81101fd4f4df4ca455.m4a"
+    },
+    {
+      "id": "c44df05fff0ab659c012d9d4",
+      "text": "He doesn't know whether to tell her.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/c44df05fff0ab659c012d9d4.m4a"
+    },
+    {
+      "id": "59b876a1fed8e750843554b7",
+      "text": "I haven't decided what to eat.",
+      "voice": "Samantha",
+      "rate": 150,
+      "url": "/media/sentence/59b876a1fed8e750843554b7.m4a"
+    },
+    {
+      "id": "9246f5cb5987e302dec467b1",
+      "text": "Although he was tired, he still finished the work.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/9246f5cb5987e302dec467b1.m4a"
+    },
+    {
+      "id": "106767340cb929ccfbdcc7ad",
+      "text": "Although it was raining, we still went.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/106767340cb929ccfbdcc7ad.m4a"
+    },
+    {
+      "id": "958f86ae8fca1968424f5f01",
+      "text": "Although it is expensive, it works well.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/958f86ae8fca1968424f5f01.m4a"
+    },
+    {
+      "id": "6d5122fb79223c94b4f0b234",
+      "text": "Although I don't know him, I have heard of him.",
+      "voice": "Daniel",
+      "rate": 150,
+      "url": "/media/sentence/6d5122fb79223c94b4f0b234.m4a"
+    }
+  ]
+}

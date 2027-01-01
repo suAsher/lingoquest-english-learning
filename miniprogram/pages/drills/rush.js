@@ -131,7 +131,7 @@ Page({
       const before = this.vocab;
       this.vocab = core.answer(before, task.rank, ok, day);
       this.reviewed += 1;
-      if (this.vocab !== before) noteSource(this.store.id, day, "rush");
+      if (this.vocab !== before) noteSource(this.store.id, day, "rush", task.rank, ok);
       if (!ok) noteMiss(this.store.id, day, task.rank, false);
     }
     // Put right here is put right on the vocabulary page too, and missed again is open again.

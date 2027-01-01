@@ -293,7 +293,7 @@ export function talkTyped(
   return {
     outcome: "self",
     message: details?.right.length
-      ? `${details.right.join("、")}${details.right.length > 1 ? "都" : ""}说对了，说法和参考不同。对照一下，对方能听懂吗？`
+      ? `${details.right.join("、")}${details.right.length > 1 ? "都" : ""}说对了。说法和参考不同没关系，对照一下，意思到了就可以继续。`
       : missing.length
         ? `和参考说法不同，参考还说到 ${missing.map(written).slice(0, 3).join("、")}。对照一下，你的意思也到了吗？`
         : "和参考说法不同。对照一下，对方能听懂你的意思吗？",

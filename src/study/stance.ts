@@ -7,7 +7,64 @@ import { expandedSentence } from "./answer-key";
 
 const NOT =
   /^(?:not|never|no|nobody|nothing|neither|nor|without|nowhere|none|hardly|otherthan)$/;
-const DIETS = "nut|dairy|meat|sugar|gluten|milk|egg|fish|peanut|salt|alcohol";
+const DIETS =
+  "tree nut|peanut|nut|almond|cashew|walnut|dairy|lactose|milk|cheese|cream|butter|egg|seafood|shellfish|fish|shrimp|prawn|crab|gluten|wheat|soya|soy|sesame|meat|pork|beef|chicken|sugar|salt|alcohol";
+const HOW =
+  "(?:(?:very |really |quite )?(?:bad|badly|severe|severely|serious|seriously|strong|strongly|mild|slight|terrible|very|really|highly|also) )?";
+const DENIES =
+  "(?:\\b(?:do|does|did|am|is|are|was|were|have|has)(?: not|n't)|\\bnot|\\bnever|\\bno longer)";
+const food = (source: string) => new RegExp(source, "gi");
+/**
+ * Every way of saying that somebody must not have a food, in one plain way: "can not eat nuts".
+ * An allergy names the food without asking for it, and "I'm not allergic to nuts" rules out
+ * nothing.
+ */
+const KEPT_OFF: [RegExp, string][] = [
+  [
+    food(
+      `${DENIES} (?:have |got )?(?:an? |any )?${HOW}(?:(?:${DIETS})s? )?(?:allergy|allergies|allergic|intoleran\\w+)(?: to (?:any |the )?(?:${DIETS})s?)?`,
+    ),
+    " ",
+  ],
+  [food("\\blactose[- ]intoleran\\w+"), "can not eat dairy"],
+  [
+    food(
+      `\\b(?:(?:have|has|having|had|with|got|there is|there's) )?(?:an? |any |the |my |his |her |our )?${HOW}(${DIETS})s?[- ](?:allergy|allergies|intolerance)\\b`,
+    ),
+    "can not eat $1",
+  ],
+  [
+    food(
+      `\\b(?:(?:have|has|having|had|with|got) )?(?:an? |any |the |my |his |her |our )?${HOW}(?:allergy|allergies|intolerance|(?:allergic )?reactions?) to (?=(?:any |the |all )?(?:${DIETS}))`,
+    ),
+    "can not eat ",
+  ],
+  [food(`\\b${HOW}(?:allergic|intolerant|sensitive) to\\b`), "can not eat"],
+  [
+    food(`\\b${HOW}(${DIETS})s?[- ](?:allergic|intolerant)\\b`),
+    "can not eat $1",
+  ],
+  [
+    food(
+      "\\b(?:am |is |are )?(?:unable|not able|not allowed) to (?:eat|have|drink)\\b",
+    ),
+    "can not eat",
+  ],
+  [
+    food(
+      "\\b(?:avoid(?:s|ing)?|(?:stay|keep|steer)(?:ing|s)? (?:away from|clear of|off)|react(?:s|ing)?(?: badly| very badly)? to)\\b(?= (?:any |the |all |eating |food with )?(?:" +
+        DIETS +
+        "))",
+    ),
+    "can not eat",
+  ],
+  [
+    food(
+      `\\b((?:eating )?(?:${DIETS})s?) (?:makes?|made) (me|him|her|us|them|my \\w+) (?:\\w+ )?(?:sick|ill|unwell)\\b`,
+    ),
+    "can not eat $1",
+  ],
+];
 
 /** A new clause begins with one of these. */
 const SUBJECT = "(?:i|we|you|he|she|it|they|can|could|please|then|let)";
@@ -15,8 +72,10 @@ const SUBJECT = "(?:i|we|you|he|she|it|they|can|could|please|then|let)";
 /** Fixed ways of saying it, in plain terms. The first group only looks like a "not". */
 function plainly(text: string): string {
   return (
-    text
-      .replace(/[’‘`]/g, "'")
+    KEPT_OFF.reduce(
+      (said, [from, to]) => said.replace(from, to),
+      text.replace(/[’‘`]/g, "'"),
+    )
       .replace(/\b([ap])\.\s?m\.?/gi, "$1m")
       .replace(/\bnot (?:very |too |that )?far(?: away)? from\b/gi, "near")
       .replace(
@@ -25,7 +84,6 @@ function plainly(text: string): string {
       )
       .replace(new RegExp(`\\b(${DIETS})s?[- ]free\\b`, "gi"), "without $1")
       .replace(/\bfree (?:of|from)\b/gi, "without")
-      .replace(/\b(?:i'm |i am )?allergic to\b/gi, "i can not eat")
       .replace(/\b(?:instead of|rather than)\b/gi, ", otherthan")
       // "with no meat and water to drink", "no nuts and a coffee": what follows "and" is a thing
       // of its own, so the "no" ends before it.
@@ -84,7 +142,9 @@ function read(text: string): Word[] {
       const at = words.findIndex((word) => NOT.test(word));
       const after = at < 0 ? [] : words.slice(at + 1);
       // "I'd love to come, but I can't": the "not" reaches back.
-      if (at > 0 && !after.some((word) => word.length > 2))
+      const nobody =
+        !after.length && /^(?:nobody|nothing|none|nowhere)$/.test(words[at]);
+      if (at > 0 && !nobody && !after.some((word) => word.length > 2))
         found.push(
           ...found.slice(from).map(({ word }) => ({ word, yes: false })),
         );
@@ -99,7 +159,8 @@ function read(text: string): Word[] {
         if (!NOT.test(word))
           found.push({
             word,
-            yes: at < 0 || i < at,
+            // "I learned a lot from nobody" denies all of it.
+            yes: at < 0 || (i < at && !nobody),
             ...(sure ? { sure: true as const } : {}),
             ...(and > at && i > and ? { maybe: true as const } : {}),
           });
@@ -183,3 +244,19 @@ export function turnedWord(
 /** The words that are affirmed. */
 export const affirmed = (text: string): string[] =>
   read(text).flatMap(({ word, yes }) => (yes ? [word] : []));
+/** The word a "not" stands before: "finished" in "I haven't finished the report". */
+export function deniedFirst(
+  text: string,
+  counts: (word: string) => boolean,
+): string | null {
+  for (const clause of clausesOf(text)) {
+    const words = wordsOf(clause);
+    const at = words.findIndex((word) => NOT.test(word));
+    if (at < 0) continue;
+    const found = words
+      .slice(at + 1)
+      .find((word) => !NOT.test(word) && word.length > 2 && counts(word));
+    if (found) return found;
+  }
+  return null;
+}

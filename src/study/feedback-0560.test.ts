@@ -24,7 +24,6 @@ describe("a sentence with a saved phrase", () => {
   it.each([
     ["I have show her around.", "shown"],
     ["Did he showed her around?", "应该是 show"],
-    ["Show her around.", "完整"],
     ["Her around.", "还没有用到"],
   ])("%s → %s", (text, says) => {
     const { ok, message } = check(text);

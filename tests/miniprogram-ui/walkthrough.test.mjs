@@ -89,10 +89,7 @@ const litTab = () =>
 async function openTab(name) {
   await session.mini.switchTab(`/pages/${name}/index`);
   await onPage(name);
-  assert.deepEqual(await litTab(), [
-    `pages/${name}/index`,
-    TABS.indexOf(name),
-  ]);
+  assert.deepEqual(await litTab(), [`pages/${name}/index`, TABS.indexOf(name)]);
 }
 
 /** 今天 keeps the rarer activities folded until they are asked for. */
@@ -325,7 +322,8 @@ test("阅读：看翻译、答错一题，再从待练只重做错题", async ()
   await onPage("today");
   await openTab("me");
   await shot("me-mistakes");
-  await tap(".option", "1 题再练一次");
+  // One kind a row. With a single thing in it the row leads straight there.
+  await tap(".line", "阅读");
   await onPage("reader");
   await until(async () => (await data()).retry, "没有进入错题重做");
   const visible = [];
@@ -361,8 +359,14 @@ test("成长：数字对得上刚才的练习，点进去能回到原题", async
   const { report } = await data();
   assert.equal(report.corrected, 1, "刚才订正了一道阅读题");
   // The one sentence read in translation holds neither answer.
-  assert.equal(report.groups.read.text, "共练习 2 题。独立作答 2 题，第一次答对 1 题。其余现在：看过答案后答对 1 题");
-  assert.equal(report.groups.listen.text, "共练习 2 题。独立作答 2 题，第一次答对 2 题");
+  assert.equal(
+    report.groups.read.text,
+    "共练习 2 题。独立作答 2 题，第一次答对 1 题。其余现在：看过答案后答对 1 题",
+  );
+  assert.equal(
+    report.groups.listen.text,
+    "共练习 2 题。独立作答 2 题，第一次答对 2 题",
+  );
   await noError();
   await shot("growth");
   await tap(".number", "已订正的题");
@@ -640,6 +644,35 @@ test("追问：无提示挑战和理由检查", async () => {
   );
   await shot("discuss");
   await openTab("today");
+});
+
+test("中英拆句：从今天页进入，点词块两边一起亮，切换看法，练习能核对", async () => {
+  await openTab("today");
+  await tap(".extra", "中英拆句");
+  await onPage("sentence");
+  await tap(".line", "你今天忙吗？");
+  await until(async () => (await data()).lesson, "没有打开这一句");
+  await tap(".block", "吗");
+  await until(
+    async () =>
+      (await data()).en
+        .find(({ text }) => text === "Are")
+        .look.includes("mate"),
+    async () =>
+      `点「吗」后 Are 没有亮：${JSON.stringify((await data()).en.map(({ text, look }) => [text, look]))}`,
+  );
+  assert.match((await data()).detail.notes[0], /提到 you 前面/);
+  await tap(".range", "深入学");
+  await has("mode", "deep");
+  await shot("sentence");
+  await tap("button", "看参考答案");
+  await until(async () => (await data()).practice[0].shown, "没有显示参考答案");
+  await noError();
+  await tap("button", "下一句");
+  await until(
+    async () => (await data()).lesson.translation !== "Are you busy today?",
+    "没有换到下一句",
+  );
 });
 
 test("我的：连接检查通过，协议能打开", async () => {

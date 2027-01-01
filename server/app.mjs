@@ -16,6 +16,7 @@ import { initializeProgress } from "./progress.mjs";
 import { initializePersonalScripts } from "./personal-scripts.mjs";
 import { initializePronunciation } from "./pronunciation.mjs";
 import { initializeRoleplay } from "./roleplay.mjs";
+import { initializeSentence } from "./sentence.mjs";
 
 export async function createApp({
   config = readConfig(),
@@ -102,6 +103,7 @@ export async function createApp({
     initializePersonalScripts(app, ctx);
     initializePronunciation(app, ctx);
     initializeRoleplay(app, ctx);
+    initializeSentence(app, ctx);
     app.get("/api/health", () => {
       db.prepare("SELECT 1").get();
       return { success: true, data: { status: "ok", version: VERSION } };

@@ -7,6 +7,7 @@ const config = require("../../config");
 const { reviewUrl, savedUrl } = require("../../lib/listen-action");
 const checkConnection = require("../../lib/connection-check");
 const recovery = require("../../lib/recovery-code");
+const { askReview } = require("../../lib/day");
 const { stand } = require("../../lib/bar");
 
 /** When the account was made, so that a learner can tell it is the same one as before. */
@@ -15,8 +16,18 @@ function sinceOf(user) {
   return made && !isNaN(made) ? `${made.getFullYear()} 年 ${made.getMonth() + 1} 月 ${made.getDate()} 日` : "";
 }
 
+const two = (value) => String(value).padStart(2, "0");
+/** "今天 14:32", "昨天 09:10", "12 月 30 日 08:00". */
+function timeText(at) {
+  const time = new Date(at);
+  const clock = `${two(time.getHours())}:${two(time.getMinutes())}`;
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
+  return days === 0 ? `今天 ${clock}` : days === 1 ? `昨天 ${clock}` : `${time.getMonth() + 1} 月 ${time.getDate()} 日 ${clock}`;
+}
+
 Page({
   data: {
+    sync: null,
     avatarSrc: "",
     since: "",
     user: null,
@@ -35,12 +46,38 @@ Page({
     today: null,
     groups: [],
     openGroup: "",
-    allDue: false,
+    openPart: "",
     webForm: false,
   },
-  /** Two things to practise are enough at first sight; the rest is one tap away. */
-  toggleDue() {
-    this.setData({ allDue: !this.data.allDue });
+  /** Whether this phone and the account hold the same. */
+  showSync(store) {
+    if (!store.id) return this.setData({ sync: null });
+    const { at, waiting, error, saving } = progress.syncState(store);
+    this.setData({ sync: {
+      text: saving ? "正在同步…" : waiting ? `有 ${waiting} 条记录还只在本机` : at ? `上次同步 ${timeText(at)}` : "还没有同步过",
+      late: Boolean(waiting || error), error,
+    } });
+  },
+  syncNow() {
+    const store = progress.open();
+    const done = progress.retry(store);
+    this.showSync(store);
+    return done.then((ok) => {
+      if (this.unloaded) return;
+      this.showSync(store);
+      wx.showToast({ title: ok ? "已同步" : "还没同步上，记录仍在本机", icon: "none" });
+    });
+  },
+  /** One of a kind opens at once, several are listed below. Words have their own page. */
+  openPart(event) {
+    const { part, count } = event.currentTarget.dataset;
+    if (part === "words") {
+      askReview();
+      return wx.switchTab({ url: "/pages/vocab/index" });
+    }
+    if (Number(count) > 1) return this.setData({ openPart: this.data.openPart === part ? "" : part });
+    const index = this.data.today.items.findIndex((item) => item.part === part);
+    this.openDue({ currentTarget: { dataset: { group: "today", index } } });
   },
   /** One group at a time, so that the list stays short. */
   toggleGroup(event) {
@@ -112,7 +149,12 @@ Page({
       const { progress: record } = await progress.load(false, store);
       if (this.request !== request) return;
       const day = progress.today();
-      const [today, ...groups] = core.dueGroups(core.studyToday(record, day, 10), day);
+      const [today, ...rest] = core.dueGroups(core.studyToday(record, day, 10), day);
+      const groups = rest.map((group) => ({
+        ...group, words: (group.parts.find(({ id }) => id === "words") || {}).count || 0,
+        summary: group.parts.map(({ name, count, unit }) => `${name} ${count} ${unit}`).join("，"),
+      }));
+      this.showSync(store);
       this.setData({
         today, groups,
         bookCount: core.savedCount(record.vocab),
@@ -264,7 +306,24 @@ Page({
       },
     });
   },
-  logout() {
+  /** What is not in the account yet is sent first. If that fails, the learner knows before leaving. */
+  async logout() {
+    const store = progress.open();
+    if (store.id && store.ops.length) {
+      this.setData({ busy: true });
+      await progress.retry(store);
+      this.setData({ busy: false });
+      if (store.ops.length) {
+        const { length } = store.ops;
+        const leave = await new Promise((resolve) => wx.showModal({
+          title: "还有记录没同步",
+          content: `有 ${length} 条学习记录还没传到账号。现在退出，它们会留在这台设备，下次在这里登录这个账号时接着同步。`,
+          confirmText: "仍然退出", cancelText: "先不退出",
+          success: ({ confirm }) => resolve(confirm), fail: () => resolve(true),
+        }));
+        if (!leave) return this.showSync(store);
+      }
+    }
     return api
       .request("/api/auth/logout", { method: "POST", data: {} })
       .catch(() => {})

@@ -153,7 +153,9 @@ test("3-1: only what is due today counts as waiting", async (t) => {
   const choices = passage.questions.map((q) => q.answer);
   state.record({ t: "reader", event: { type: "questions", id: passage.id, answered: choices.length, correct: choices.length, choices } }, { t: "reader", event: { type: "quiet", id: passage.id } });
   const groups = state.core.dueGroups(state.core.studyToday(await state.saved(), DAY, 10), DAY);
-  assert.deepEqual(groups.map(({ id, items }) => [id, items.length]), [["today", 1], ["tomorrow", 1], ["saved", 1], ["optional", 1]]);
+  assert.deepEqual(groups.map(({ id, items }) => [id, items.length]), [["today", 1], ["tomorrow", 2], ["optional", 1]]);
+  // By kind, with the same numbers as the line that ends the day.
+  assert.deepEqual(groups[1].parts.map(({ name, count, unit }) => `${name} ${count} ${unit}`), ["句型复习 1 道", "收藏的词句 1 条"]);
   assert.equal(state.core.tomorrowNote(await state.saved(), DAY), "明天先复习 2 道题、1 个收藏的原句。");
 });
 

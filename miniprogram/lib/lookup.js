@@ -44,9 +44,13 @@ async function look(page, { id, line, en, zh, glossary, text }, { token, at }) {
     const single = !phrase || loose ? null : tapped && !tapped.loose ? tapped : word ? { word, as: null, loose: false } : null;
     const spoken = single ? single.word : word;
     if (page.selection !== selection || page.unloaded) return;
+    const card = core.wordCard(en, Number(at), phrase, loose ? null : spoken);
+    const inPhrase = Boolean(phrase && /\s/.test(phrase.term));
     const definition = phrase ? phrase.zh : word && !loose ? word.zh : "词表未收录，可以对照整句中文理解。";
     page.setData({ selection: { ...selection, definition, word, spoken, loose, single, singleText: single ? (single.as ? single.as.term : single.word.word) : "", as: target && target.as, name: !target,
-      wordZh: phrase && spoken && !loose && phrase.term.toLowerCase() !== spoken.word.toLowerCase() ? spoken.zh : "",
+      card, soundName: card.root ? "原形 " + card.root : inPhrase && spoken ? "单词 " + spoken.word : "",
+      // Next to a phrase, what its word means by itself. "Bookings" is no "book" to read.
+      wordZh: inPhrase && spoken && !loose ? spoken.zh : "",
       // The sense of this line first, the usual one after it.
       usual: phrase && word && !loose && phrase.term.toLowerCase() === word.word.toLowerCase() && phrase.zh !== word.zh ? word.zh : "",
       // The sentence in Chinese can hold the answer to a question, so it waits for a tap.

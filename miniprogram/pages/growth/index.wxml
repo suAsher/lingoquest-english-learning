@@ -38,7 +38,7 @@
           <view class="info">已订正的题</view><text class="count">{{report.corrected}}</text><text class="go">›</text>
         </view>
         <view wx:for="{{turns}}" wx:key="key" class="turn">
-          <block wx:if="{{item.line}}"><view class="name">{{item.line.zh}}</view><view wx:if="{{item.line.en}}" class="line-en">{{item.line.en}}</view></block>
+          <block wx:if="{{item.line}}"><view class="name">{{item.line.zh}}</view><view wx:if="{{item.line.en && item.own}}" class="muted">参考说法</view><view wx:if="{{item.line.en}}" class="line-en">{{item.line.en}}</view></block>
           <view class="{{item.line ? 'note' : 'muted'}}">{{item.title}} {{item.label}}</view>
           <view class="side"><image class="seal small" src="/assets/mark-{{item.from}}.svg" aria-hidden="true"/>{{item.then}}</view>
           <view class="side"><image class="seal small" src="/assets/mark-redo.svg" aria-hidden="true"/>{{item.now}}</view>
@@ -114,6 +114,7 @@
     <view class="h1">{{title}}</view>
     <view class="muted under">{{view === 'words' ? hint : rangeLabel}}{{groupLines.length ? '' : ' · 共 ' + count + (view === 'words' ? ' 个' : ' 题')}}{{view === 'corrected' && count ? '。听力、阅读、听写和句型题里，第一次没答对' + (judged ? '或自己判断还要练、写完又改过' : '') + '、后来核对答对的都算。开口题和单词不在内。' : ''}}</view>
     <view wx:if="{{groupLines.length}}" class="card counts"><view wx:for="{{groupLines}}" wx:key="*this" class="{{index ? '' : 'name'}}">{{item}}</view></view>
+    <view wx:if="{{ownWords}}" class="note">标着「参考说法」的是示范句，不是你当时写的。写过的回答默认不保存，点过「保留这次回答」的才会显示在这里。</view>
     <view wx:if="{{!count}}" class="notice">{{view === 'words' ? '现在没有处在这一步的词。' : view === 'corrected' ? '这段时间没有订正过的题。' : '这段时间没有逐题记录。'}}</view>
     <view wx:else class="card rows">
       <view wx:for="{{items}}" wx:key="key" class="line" hover-class="{{view === 'words' ? 'none' : 'down'}}" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="item" aria-role="{{view === 'words' ? '' : 'button'}}">
@@ -124,7 +125,9 @@
         <block wx:else>
           <view class="seal small"><image wx:if="{{item.seal}}" class="seal small" src="/assets/mark-{{item.seal}}.svg" aria-hidden="true"/></view>
           <view class="info">
-            <block wx:if="{{item.line}}"><view class="name">{{item.line.zh}}</view><view wx:if="{{item.line.en}}" class="line-en">{{item.line.en}}</view></block>
+            <block wx:if="{{item.line}}"><view class="name">{{item.line.zh}}</view>
+              <view wx:if="{{item.mine}}" class="muted">我的回答</view><view wx:if="{{item.mine}}" class="en">{{item.mine}}</view>
+              <view wx:if="{{item.line.en && item.own}}" class="muted">参考说法</view><view wx:if="{{item.line.en}}" class="line-en">{{item.line.en}}</view></block>
             <view wx:else>{{item.title}} {{item.label}}</view>
             <view class="muted">{{item.when}} · {{item.result}}</view>
             <view wx:if="{{item.line}}" class="note">{{item.title}} {{item.label}}</view>

@@ -4,7 +4,14 @@
  */
 import { expandedSentence, sentencesIn } from "../study/answer-key";
 import { grammarSlip, slipText } from "../study/grammar";
-import { affirmed, claimOf, stanceOf, turnedWord } from "../study/stance";
+import {
+  affirmed,
+  claimOf,
+  deniedFirst,
+  stanceOf,
+  turnedWord,
+} from "../study/stance";
+import { basesOf, isFormOf, sameLexeme } from "./forms";
 import { answerTokens } from "./lines";
 
 export { answerTokens, questionLine, quotedLines } from "./lines";
@@ -47,18 +54,104 @@ export function compareToReference(
   return { verdict, missing, extra: pool };
 }
 
+/**
+ * Two verbs of which one is the other with a "not": who did not catch a train missed it. A "not"
+ * before one of them is read as the other one, so that the form of a sentence decides nothing.
+ */
+const COUNTER = [
+  ["catch", "miss"],
+  ["remember", "forget"],
+  ["pass", "fail"],
+  ["win", "lose"],
+  ["accept", "refuse"],
+  ["agree", "disagree"],
+  ["move", "stop"],
+  ["continue", "stop"],
+  ["like", "dislike"],
+  ["allow", "forbid"],
+] as const;
+const counterOf = (word: string): string | null => {
+  for (const [one, other] of COUNTER) {
+    if (isFormOf(word, one)) return other;
+    if (isFormOf(word, other)) return one;
+  }
+  return null;
+};
+/** "I didn't catch the train" as "i miss the train". Other sentences stay as they are. */
+export function straightened(text: string): string {
+  return sentencesIn(text)
+    .map((part) =>
+      expandedSentence(part).replace(
+        /\b(?:(?:do|does|did|can|could|will|would|have|has|had|am|is|are|was|were) )?(?:not|never)(?: (?:manage|able) to)? (\w+)\b/g,
+        (whole, verb: string) => counterOf(verb) ?? whole,
+      ),
+    )
+    .join(". ");
+}
+/** Between a "not" and what it denies: "no longer need", "not really like". */
+const HOW_MUCH = new Set(
+  "longer yet really any very much even quite actually ever all always".split(
+    " ",
+  ),
+);
+/**
+ * Whether an answer denies what the reference says, or says what it denies. What counts is the
+ * word the "not" stands before, never that there is a "not": "the traffic wasn't moving" denies
+ * no traffic, and "I'll never forget it" only adds something.
+ */
+export function turnedOver(
+  reference: string,
+  answer: string,
+): "surely" | "perhaps" | null {
+  const parts = (text: string) =>
+    sentencesIn(claimOf(straightened(text))).filter(Boolean);
+  const wanted = parts(reference);
+  const own = parts(answer);
+  const words = (text: string) => answerTokens(expandedSentence(text));
+  const bare = (text: string) =>
+    words(text)
+      .filter((word) => !/^(?:not|never|no)$/.test(word))
+      .join(" ");
+  let found: "perhaps" | null = null;
+  for (const [here, there] of [
+    [own, wanted],
+    [wanted, own],
+  ])
+    for (const denying of here) {
+      const verb = deniedFirst(
+        denying,
+        (word) => !FUNCTION_WORDS.has(word) && !HOW_MUCH.has(word),
+      );
+      for (const other of there) {
+        if (!changedNegation(denying, other)) continue;
+        // "I can't." for "I can.": nothing but the "not" is left to compare.
+        if (bare(denying) === bare(other)) return "surely";
+        if (!verb || !affirmed(other).some((word) => sameLexeme(word, verb)))
+          continue;
+        // Another sentence denies it too: both halves are there.
+        if (there.some((item) => stanceOf(item, verb) === "no")) continue;
+        if (overlap(words(denying), words(other)) >= 0.5) return "surely";
+        found = "perhaps";
+      }
+    }
+  return found;
+}
+
 /** Fixed words must occur in order, with an actual completion and no reversed polarity. */
 export function checkFrame(frame: string[], sample: string, answer: string) {
   const words = answerTokens(expandedSentence(answer));
   const expected = answerTokens(expandedSentence(frame.join(" ")));
   let cursor = 0;
   const missed = expected.filter((word) => {
-    const at = words.indexOf(word, cursor);
+    // "learnt" is "learned", however it is spelled.
+    const at = words.findIndex(
+      (own, i) => i >= cursor && usual(own) === usual(word),
+    );
     if (at === -1) return true;
     cursor = at + 1;
     return false;
   });
-  const negated = changedNegation(sample, answer);
+  const negated = turnedOver(sample, answer) === "surely";
   return {
     matched: !negated && !missed.length && words.length > expected.length,
     negated,
@@ -92,6 +185,58 @@ export function isPersonalQuestion(prompt: string) {
   return /\b(?:you|your|yourself|yours)\b/i.test(prompt);
 }
 
+const ONES =
+  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
+    " ",
+  );
+const ROUND = "twenty thirty forty fifty sixty seventy eighty ninety".split(
+  " ",
+);
+/** "35%" as it is said: "35 thirty five percent". The figure itself stays. */
+export const figuresSaid = (text: string) =>
+  text
+    .replace(/(\d)\s?%/g, "$1 percent")
+    .replace(/\bper cent\b/gi, "percent")
+    .replace(/(?<![\d.,:])\d{1,2}(?![\d:]|[.,]\d)/g, (figure) => {
+      const n = Number(figure);
+      const said =
+        n < 20
+          ? ONES[n]
+          : [ROUND[Math.floor(n / 10) - 2], n % 10 ? ONES[n % 10] : ""]
+              .join(" ")
+              .trim();
+      return `${figure} ${said}`;
+    });
+
+/** How long a retelling is asked to be: never shorter than the sample that is shown after it. */
+export function retellLength(sample: string): string {
+  const sentences = sentencesIn(
+    sample.replace(/\b(Mr|Mrs|Ms|Dr)\./g, "$1"),
+  ).length;
+  return `3 到 ${Math.max(5, sentences)} 句`;
+}
+/**
+ * The pattern as it is used in one example. "Is anything slowing you down?" is no help for "Is
+ * anything bothering you today?": there only the words both share are the pattern.
+ */
+export function patternTitle(
+  title: string,
+  frame: readonly string[],
+  example: string,
+): string {
+  const own = answerTokens(title).filter(
+    (word) => !FUNCTION_WORDS.has(word) && !MILD.has(word),
+  );
+  const used = answerTokens(example);
+  if (
+    !/^[A-Z][^…+]*[.!?]$/.test(title) ||
+    own.every((word) => used.some((item) => sameLexeme(item, word)))
+  )
+    return title;
+  const shared = answerTokens(frame.join(" ")).join(" ");
+  return `${shared[0].toUpperCase()}${shared.slice(1)} …${title.endsWith("?") ? "?" : ""}`;
+}
+
 /**
  * Which keywords the answer contains. `same` lets inflected forms count ("went" for
  * "go") when a lemma lookup is available.
@@ -99,13 +244,17 @@ export function isPersonalQuestion(prompt: string) {
 export function keywordCoverage(
   keywords: readonly string[],
   answer: string,
-  same: (a: string, b: string) => boolean = (a, b) => a === b,
+  same: (a: string, b: string) => boolean = () => false,
 ): { hit: string[]; missed: string[] } {
-  const given = answerTokens(answer);
+  const given = answerTokens(figuresSaid(answer));
   const hit: string[] = [],
     missed: string[] = [];
   for (const keyword of keywords)
-    (given.some((word) => same(word, keyword.toLowerCase()))
+    (given.some(
+      (word) =>
+        same(word, keyword.toLowerCase()) ||
+        sameLexeme(word, keyword.toLowerCase()),
+    )
       ? hit
       : missed
     ).push(keyword);
@@ -366,6 +515,26 @@ function switched(expected: string, answer: string): [string, string] | null {
     : null;
 }
 
+/** "I caught the train" where it was missed. */
+function countered(reference: string, answer: string): [string, string] | null {
+  const said = (text: string) => affirmed(straightened(text));
+  const given = said(answer);
+  for (const wanted of said(reference)) {
+    const other = counterOf(wanted);
+    if (!other || given.some((word) => sameLexeme(word, wanted))) continue;
+    const written = given.find((word) => isFormOf(word, other));
+    if (written)
+      // As it was put: "not miss", where "catch" was read out of it.
+      return [
+        wanted,
+        answerTokens(expandedSentence(answer)).some((word) => word === written)
+          ? written
+          : `not ${wanted}`,
+      ];
+  }
+  return null;
+}
+
 const NEAR =
   /\b(?:near|nearby|beside|next to|close to|not far(?: away)? from|by (?:the|a|my|your|his|her|our|their))\b/;
 const FAR =
@@ -398,7 +567,8 @@ function turnedRound(
   const found =
     switched(reference, answer) ??
     distance(reference, answer) ??
-    opposite(affirmed(reference), affirmed(answer));
+    opposite(affirmed(reference), affirmed(answer)) ??
+    countered(reference, answer);
   if (!found) return null;
   // "my new phone" and "my old phone": the same thing with the opposite said of it.
   const beside = (text: string, word: string) =>
@@ -474,6 +644,12 @@ const SYNONYMS = [
   "trousers pants",
   "goodbye bye",
   "children kids",
+  "learned learnt",
+  "burned burnt",
+  "dreamed dreamt",
+  "spelled spelt",
+  "smelled smelt",
+  "leaned leant",
   "yes yeah yep",
 ].map((group) => group.split(" "));
 export const usual = (word: string) => {
@@ -484,6 +660,11 @@ export const usual = (word: string) => {
 const SAID_SHORT: [RegExp, string][] = [
   [/\bnext to\b/g, "near"],
   [/\bthanks\b(?! to\b)/g, "thank you"],
+  [/\banother (\w+) (\w+s)\b/g, "$1 more $2"],
+  [
+    /\b(two|three|four|five|six|seven|eight|nine|ten|\d+) (\w+s) more\b/g,
+    "$1 more $2",
+  ],
   [/\bwanna\b/g, "want to"],
   [/\bgonna\b/g, "going to"],
   [/\b(?:(?:have|has) got to|(?:have |has )?gotta)\b/g, "have to"],
@@ -540,6 +721,8 @@ const SAME_THING = [
   "shop store market",
   "help favour hand",
   "partner spouse",
+  "expense reimbursement claim cost",
+  "number figure",
   "assistant clerk",
   "street road avenue",
   "garden yard",
@@ -561,10 +744,13 @@ const oneThing = (a: string, b: string) => {
   const base = (word: string) => plain(word).replace(/(?:ings?|ed|es|s)$/, "");
   return (
     base(a) === base(b) ||
+    sameLexeme(plain(a), plain(b)) ||
     usual(base(a)) === usual(base(b)) ||
     SAME_THING.some((set) =>
       [a, b].every((word) =>
-        [...set].some((item) => base(item) === base(word)),
+        [...set].some(
+          (item) => base(item) === base(word) || isFormOf(plain(word), item),
+        ),
       ),
     )
   );
@@ -693,14 +879,31 @@ export function contradiction(
     message: "肯定和否定与参考相反，检查一下有没有说反。",
     cause: "negation" as const,
   };
-  const turnedOver = turnedWord(
+  // "Didn't catch" is "missed" from here on.
+  const evenly = (text: string) =>
+    COUNTER.some((pair) =>
+      answerTokens(text).some((word) =>
+        pair.some((verb) => isFormOf(word, verb)),
+      ),
+    )
+      ? straightened(text)
+      : text;
+  const own0 = answerTokens(expandedSentence(written));
+  whole = evenly(whole);
+  written = evenly(written);
+  // A word that was only read out of "didn't …" is not shown as if it had been written.
+  const asPut = (turned: [string, string]) =>
+    own0.includes(turned[1].split(" ").at(-1)!)
+      ? { message: opposed(turned) }
+      : reversed;
+  const ruledOut = turnedWord(
     whole,
     written,
     (word) => !FUNCTION_WORDS.has(word) && word.length > 2,
     oneThing,
   );
   // "by the door, not by the window" where the window was meant.
-  if (turnedOver?.sure) return reversed;
+  if (ruledOut?.sure) return reversed;
   const reference = claimOf(whole);
   const answer = claimOf(written);
   const courteous = /\b(?:thank you|thanks|please)\b[^.!?]*[.!?]?/gi;
@@ -745,25 +948,30 @@ export function contradiction(
         }),
       )
       .find(Boolean);
-    if (other) return { message: opposed(other) };
-    return denies && own.length === 1 ? reversed : null;
+    if (other) return asPut(other);
+    if (denies && own.length === 1) return reversed;
+    // Each sentence is held against the one it repeats: "I missed the bus" after the same excuse.
+    for (const said of own) {
+      const [part] = [...parts].sort((a, b) => near(b, said) - near(a, said));
+      const against =
+        part && near(part, said) >= 0.5 ? contradiction(part, said) : null;
+      if (certain(against)) return against;
+    }
+    return null;
   }
   const expected = answerTokens(expandedSentence(reference));
   const given = answerTokens(expandedSentence(answer));
   // "I've lost it" and "I can't find it" agree. Only the same words with a "not" turn round.
   if (
-    (turnedOver || changedNegation(reference, answer)) &&
-    overlap(expected, given) >= 0.6
+    turnedOver(reference, answer) === "surely" ||
+    (ruledOut && overlap(expected, given) >= 0.6)
   )
     return reversed;
   const turned =
     opposite(affirmed(reference), affirmed(answer)) ??
     switched(reference, answer) ??
     (turnedRound(reference, answer) as [string, string] | null);
-  if (turned)
-    return {
-      message: opposed(turned),
-    };
+  if (turned) return asPut(turned);
   // The same sentence with another number, day or time of day.
   for (const group of FACTS.keys()) {
     const wanted = factsIn(expected, group);
@@ -1009,6 +1217,9 @@ export const certain = (
   against: ReturnType<typeof contradiction>,
 ): ReturnType<typeof contradiction> => (against?.perhaps ? null : against);
 
+/** Which one of them only says how far away something is. */
+const POINTING = /\b(?:the|this|these|those)\b/g;
+
 export interface PatternCheck {
   /** `self` asks the learner, `incomplete` lets them finish the same sentence. */
   outcome: "match" | "wrong" | "self" | "incomplete";
@@ -1034,6 +1245,8 @@ export function checkPattern(
   answer: string,
   /** The situation in English, as it is told to the learner. What it names is no other matter. */
   setting = "",
+  /** The pattern as it stands above the exercise. Its own words are never a mistake. */
+  title = "",
 ): PatternCheck {
   const expected = answerTokens(expandedSentence(reference));
   const given = answerTokens(expandedSentence(answer));
@@ -1041,6 +1254,45 @@ export function checkPattern(
     return { outcome: "match", message: "和例句一致。" };
   if (kind === "translate" && canonical(reference) === canonical(answer))
     return { outcome: "match", message: "意思和例句一样，换的词也对。" };
+  // "Didn't catch" is "missed", and "these numbers" are "the numbers".
+  const level = (text: string) =>
+    canonical(straightened(text))
+      .split(" ")
+      .map((word) =>
+        counterOf(word)
+          ? (basesOf(word).find((base) =>
+              COUNTER.some((pair) =>
+                (pair as readonly string[]).includes(base),
+              ),
+            ) ?? word)
+          : word,
+      )
+      .join(" ");
+  const turnedInto = [reference, answer].some(
+    (text) =>
+      answerTokens(straightened(text)).length <
+      answerTokens(expandedSentence(text)).length,
+  );
+  if (
+    kind === "translate" &&
+    turnedInto &&
+    !grammarSlip(answer) &&
+    level(reference) === level(answer)
+  )
+    return {
+      outcome: "match",
+      message: "意思对了，只是换了个说法：一个从正面说，一个用“没有”来说。",
+    };
+  if (
+    kind === "translate" &&
+    !grammarSlip(answer) &&
+    canonical(reference).replace(POINTING, "the") ===
+      canonical(answer).replace(POINTING, "the")
+  )
+    return {
+      outcome: "match",
+      message: "说对了。the、this、those 这类词指的远近不同，这里都能听懂。",
+    };
   /** "5" is "five", and "please" only makes it more polite. */
   const bare = (text: string) =>
     canonical(text)
@@ -1088,6 +1340,12 @@ export function checkPattern(
       !changedNegation(reference, answer) &&
       !certain(contradiction(reference, answer)) &&
       !grammarSlip(answer);
+    if (turnedOver(reference, answer) === "surely")
+      return {
+        outcome: "wrong",
+        message: "肯定和否定与参考相反，检查一下有没有说反。",
+        cause: "negation",
+      };
     return covered
       ? {
           outcome: "self",
@@ -1194,7 +1452,12 @@ export function checkPattern(
   if (turned) return { outcome: "self", message: opposed(turned), doubt: true };
   const against = kind === "translate" && contradiction(reference, answer);
   if (against && !against.perhaps)
-    return { outcome: "self", message: against.message, doubt: true };
+    return {
+      // Turned round word for word is no matter of taste.
+      outcome: turnedRound(reference, answer) ? "wrong" : "self",
+      message: against.message,
+      ...(turnedRound(reference, answer) ? {} : { doubt: true as const }),
+    };
   const slip = grammarSlip(answer);
   if (slip)
     return kind === "translate"
@@ -1270,7 +1533,7 @@ export function checkPattern(
         ? `句型用上了。${who}`
         : unsaid.length
           ? `句型用上了。例句还说到 ${unsaid.slice(0, 3).join("、")}，你也说清了吗？`
-          : "句型用上了。意思说完整了吗，符合这个情境吗？",
+          : "句型用上了，题目里的事也说到了。和例句说法不同没关系，意思符合这个情境就算会了。",
       ...(who ? { doubt: true as const } : {}),
     };
   if (who)
@@ -1298,10 +1561,24 @@ export function checkPattern(
       ),
     ),
   ];
+  const taught = answerTokens(title).filter(
+    (word) =>
+      !FUNCTION_WORDS.has(word) &&
+      !expected.some((item) => sameLexeme(item, word)),
+  );
+  if (
+    absent.length &&
+    taught.length &&
+    taught.every((word) => given.includes(word))
+  )
+    return {
+      outcome: "self",
+      message: `句型用上了。你用的是句型原来的 ${taught.join(" … ")}，例句换成了 ${absent.slice(0, 2).join("、")}，两种都可以说。对照中文，意思到了就算会了。`,
+    };
   return {
     outcome: "self",
     message: absent.length
       ? `和例句说法不同。例句还用了 ${absent.slice(0, 4).join("、")}，你的句子也说清这层意思了吗？`
-      : "和例句说法不同，但用词都对得上。再看看是谁做、做什么，意思一样吗？",
+      : "句型用上了，用词也对得上，说法和例句不同没关系。看一眼是谁做、做什么，一样就算会了。",
   };
 }

@@ -76,6 +76,7 @@ export { default } from "./account/cloud-app-root";
 const PAGES: Page[] = [
   "scripts",
   "roleplay",
+  "sentence",
   "reader",
   "vocab",
   "listen",

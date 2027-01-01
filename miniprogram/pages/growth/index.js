@@ -135,6 +135,7 @@ Page({
       focusOff: Boolean(this.record.focus && this.record.focus.off),
       foxOff: fox.off(),
       items: this.page(),
+      ownWords: Boolean(view) && view !== "words" && rows.some(({ review }) => review && review.kind === "pattern" && review.index % 3 !== 0),
     });
     this.name();
   },
@@ -145,7 +146,7 @@ Page({
     const found = await lines(items.filter(({ key }) => !this.lines[key]), situations("all"));
     if (this.request !== request) return;
     this.lines = { ...this.lines, ...found };
-    this.setData(this.data.view ? { items: this.page() } : { turns: this.data.turns.map((item) => ({ ...item, line: this.lines[item.key] || null })) });
+    this.setData(this.data.view ? { items: this.page() } : { turns: this.data.turns.map((item) => ({ ...item, ...this.ownWords(item, new Map()), line: this.lines[item.key] || null })) });
   },
   doors(today) {
     const keptNote = this.keptNote();
@@ -167,7 +168,22 @@ Page({
   },
   page() {
     const today = progress.today();
-    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, line: this.lines[item.key] || null, when: item.day === today ? "今天" : short(item.day), seal: sealOf(item) } : item));
+    const mine = this.keptBy();
+    return this.rows.slice(0, this.data.shown).map((item) => (item.first ? { ...item, ...this.ownWords(item, mine), line: this.lines[item.key] || null, when: item.day === today ? "今天" : short(item.day), seal: sealOf(item) } : item));
+  },
+  /** What the learner chose to keep, by the question it answered. The latest one counts. */
+  keptBy() {
+    try {
+      return new Map([...kept.read().items].sort((a, b) => a.at.localeCompare(b.at)).map((item) => [item.prompt + "|" + item.sample, item.answer]));
+    } catch (error) {
+      return new Map();
+    }
+  },
+  /** Patterns are said in the learner's own words, so the sentence of the course is no answer of theirs. */
+  ownWords({ key, review }, mine) {
+    const line = this.lines[key];
+    const own = Boolean(review && review.kind === "pattern" && review.index % 3 !== 0);
+    return { own, mine: (own && line && mine.get(line.zh + "|" + line.en)) || "" };
   },
   keptNote() {
     try {

@@ -10,6 +10,7 @@ const { nextListenId } = require("../../lib/listen-action");
 const { feedback } = require("./tasks");
 const { noteMiss, noteSource } = require("../../lib/day");
 const extraFor = require("./lesson-extras");
+const judge = require("./judge");
 
 Page({
   ...study,
@@ -37,7 +38,8 @@ Page({
     const met = this.record.evidence?.items[set.id]?.[this.slot()];
     // The reference, or what was off, was on the screen on an earlier visit that ended without an answer.
     this.seen = core.freshAids(met).filter((aid) => aid === "answer" || aid === "hint");
-    this.card = { title: pattern.en, prompt: target.zh, reference: target.en, check: "translate", frame };
+    const title = judge.patternTitle(pattern.en, frame, target.en);
+    this.card = { title, taught: pattern.en, prompt: target.zh, reference: target.en, check: "translate", frame };
     const seed = Date.now() % 100000;
     const { cards = {} } = this.record.vocab || {};
     const choice = set.step !== 1 ? null : set.word
@@ -48,7 +50,7 @@ Page({
     this.setData({
       loading: false, error: "", step: set.step, first: set.word ? "复习一个词" : "看懂一句话",
       choice, picked: null, right: false,
-      pattern: { en: pattern.en, zh: pattern.zh, example }, prompt: target.zh,
+      pattern: { en: title, zh: pattern.zh, example }, prompt: target.zh,
       text, ready: /[A-Za-z]/.test(text), unfinished: "", result: null, fix: false, keep: "", later: "", redone: false,
     });
   },
@@ -71,7 +73,7 @@ Page({
       if (!progress.record(this.store, [op]) && !this.store.dirty) return;
       const before = this.record.vocab;
       this.record.vocab = core.answer(before, op.rank, right, op.day);
-      if (this.record.vocab !== before) noteSource(this.store.id, op.day, "short");
+      if (this.record.vocab !== before) noteSource(this.store.id, op.day, "short", op.rank, op.correct);
       noteMiss(this.store.id, op.day, op.rank, right);
       progress.retry(this.store);
     }

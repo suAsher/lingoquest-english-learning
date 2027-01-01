@@ -70,6 +70,7 @@
       <image class="ear" src="/assets/sound.svg" aria-hidden="true"/>
     </view>
     </view>
+    <view wx:if="{{results.scenes.length}}" class="card rows"><view wx:for="{{results.scenes}}" wx:key="title" class="line"><view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.text}}</view></view><text wx:if="{{item.over}}" class="tag">巩固完成</text></view></view>
     <view wx:if="{{results.open}}" class="note">改过才对的和看过示范的，{{drill ? '还有' : '这一局有'}} {{results.open}} 句，留在「接话闯关」首页再练。独立完成和你自己判断说清楚的，不用再练。</view>
     <button wx:if="{{results.open}}" class="btn" data-round="1" bindtap="practise">只重练这 {{results.open}} 句</button>
     <button wx:if="{{waiting > results.open}}" class="btn secondary" bindtap="practise">重练全部没独立完成的 {{waiting}} 句</button>
