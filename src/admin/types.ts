@@ -21,6 +21,8 @@ export type AdminUser = PublicUser & {
   /** Counts from the uploaded record. Null before the first upload. */
   learning?: Learning | null;
   wechatBound?: boolean;
+  /** WeChat's automatic review has signed in to this account. */
+  reviewer?: boolean;
   /** The device last used to sign in, to help someone back in. */
   device?: { device: string | null; at: string } | null;
   membership?: { planName: string; expiresAt?: string | null };

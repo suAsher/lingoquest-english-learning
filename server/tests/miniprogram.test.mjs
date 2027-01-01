@@ -538,3 +538,40 @@ test("an administrator can rename, disable and restore someone who only signs in
   assert.match((await signIn()).json().error.message, /邀请/);
   assert.equal((await change({ status: "active" })).statusCode, 409);
 });
+
+test("accounts that WeChat's own review signed in to are told apart from people", async (t) => {
+  const { app, call } = await fixture(
+    t,
+    { LINGOQUEST_WECHAT_APPID: APPID, LINGOQUEST_WECHAT_SECRET: SECRET },
+    { "code-person": "openid-person", "code-check": "openid-check" },
+  );
+  const check = {
+    ...mini,
+    "user-agent":
+      "Mozilla/5.0 MicroMessenger/7.0 XWEB/1000/Tencent Security Team",
+  };
+  const join = async (code, headers) => {
+    const { ticket } = (
+      await call("POST", "/api/auth/wechat/login", { code }, headers)
+    ).json().data;
+    return (
+      await call("POST", "/api/auth/wechat/register", { ticket }, headers)
+    ).json().data.user.id;
+  };
+  const person = await join("code-person", mini);
+  const reviewer = await join("code-check", check);
+  // Signing in again keeps the account and its date.
+  const again = (
+    await call("POST", "/api/auth/wechat/login", { code: "code-person" })
+  ).json().data;
+  assert.equal(again.user.id, person);
+  const { db } = app.context;
+  const marked = db
+    .prepare(
+      "SELECT DISTINCT target_id FROM audit_events WHERE json_extract(details,'$.client')='wechat-review'",
+    )
+    .pluck()
+    .all();
+  assert.deepEqual(marked, [reviewer]);
+  assert.equal(db.prepare("SELECT count(*) n FROM users").get().n, 2);
+});

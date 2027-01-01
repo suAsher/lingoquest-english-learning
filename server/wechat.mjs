@@ -15,6 +15,17 @@ const TICKET_MS = 10 * 60000;
 const CODE2SESSION = "https://api.weixin.qq.com/sns/jscode2session";
 
 /**
+ * WeChat's own security check signs in by itself right after every version sent for review, and
+ * names itself in the user agent. Only this mark is kept, so that the owner can tell those
+ * accounts from people.
+ */
+export const REVIEWER = "wechat-review";
+const visitor = (req) =>
+  /Tencent Security Team/i.test(String(req.headers["user-agent"] ?? ""))
+    ? { client: REVIEWER }
+    : {};
+
+/**
  * WeChat sign-in for the mini program. A WeChat identity is only a shortcut to an account that
  * also has an account name and password, so the same learner can sign in on the web too.
  * First visit: wx.login code → openid → a short ticket, which the learner then spends on
@@ -146,7 +157,7 @@ export function registerWechatRoutes(app, ctx, tools) {
             ? "这个账号正在重设登录，请先用管理员给你的邀请设置密码。"
             : "这个账号已停用，请联系管理员。",
         );
-      ctx.audit?.(user.id, "auth.wechat_login", user.id, {});
+      ctx.audit?.(user.id, "auth.wechat_login", user.id, visitor(req));
       return ok({ linked: true, ...sessions.issue(user, reply) });
     }
     const ticket = token();
@@ -243,7 +254,7 @@ export function registerWechatRoutes(app, ctx, tools) {
         "INSERT INTO users(id,username,name,role,status,created_at,updated_at) VALUES(?,?,?,'user','active',?,?)",
       ).run(id, username, input.name ?? "微信学习者", stamp, stamp);
       link(openid, id, ticket.ticket_hash);
-      ctx.audit?.(id, "auth.register_wechat", id, {});
+      ctx.audit?.(id, "auth.register_wechat", id, visitor(req));
       return {
         linked: true,
         created: true,

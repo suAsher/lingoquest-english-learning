@@ -713,8 +713,54 @@ test("one-tap sign-in asks for consent once and then reaches the server", async 
   login.oneTap();
   await settle();
   assert.equal(login.data.error, "");
-  assert.equal(asked, 1);
+  // Once for the terms, once because this WeChat has no account yet.
+  assert.equal(asked, 2);
   assert.ok(storage.get("lq.token"));
+});
+
+test("the same WeChat always comes back to the same account, and a new one is never made unasked", async (t) => {
+  const { app, storage, wx } = await fixture(t, {
+    LINGOQUEST_WECHAT_APPID: "wx0123456789abcdef",
+    LINGOQUEST_WECHAT_SECRET: "0123456789abcdef0123456789abcdef",
+  });
+  const { db } = app.context;
+  const count = () => db.prepare("SELECT count(*) n FROM users").get().n;
+  const open = wx.showModal;
+  const dialogs = [];
+  const toasts = [];
+  wx.showToast = ({ title }) => toasts.push(title);
+  wx.showModal = (options) => { dialogs.push(options.title); options.success({ confirm: !options.title.includes("第一次") }); };
+  const login = loadPage("login");
+  login.oneTap();
+  await settle();
+  assert.match(login.data.error, /没有新建账号/);
+  assert.equal(count(), 0);
+  assert.equal(storage.get("lq.token"), undefined);
+
+  wx.showModal = (options) => { dialogs.push(options.title); open(options); };
+  login.oneTap();
+  await settle();
+  assert.equal(toasts.at(-1), "已新建账号");
+  const first = storage.get("lq.user");
+  const me = loadPage("me");
+  await me.onShow();
+  assert.match(me.data.since, /^\d{4} 年 \d+ 月 \d+ 日$/);
+
+  // A new version, another phone or signing out: whatever was on the device is gone.
+  for (let round = 0; round < 3; round += 1) {
+    await me.logout();
+    assert.equal(me.data.since, "");
+    storage.clear();
+    storage.set("lq.consent", require(resolve(root, "miniprogram/lib/core.js")).LEGAL_VERSION);
+    dialogs.length = 0;
+    await me.oneTap();
+    await settle();
+    assert.equal(storage.get("lq.user").id, first.id);
+    assert.equal(storage.get("lq.user").createdAt, first.createdAt);
+    assert.deepEqual(dialogs, [], "a returning learner is not asked anything");
+    assert.equal(toasts.at(-1), "欢迎回来，还是原来的账号");
+  }
+  assert.equal(count(), 1);
 });
 
 test("feedback: guests are asked to sign in, learners send it once, see the answer and can delete it", async (t) => {

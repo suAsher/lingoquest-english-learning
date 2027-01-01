@@ -592,6 +592,38 @@ describe("global administration", () => {
     for (const name of ["退出所有设备", "禁用账号", "删除账号"])
       expect(screen.queryByRole("button", { name })).toBeNull();
   });
+  it("tells accounts of WeChat's own review from people, and shows when an account was last used", async () => {
+    const { api } = setup((path) =>
+      path.includes("/users?")
+        ? {
+            items: [
+              {
+                ...learner,
+                wechatBound: true,
+                reviewer: true,
+                device: { device: "微信小程序", at: new Date().toISOString() },
+              },
+            ],
+            total: 1,
+          }
+        : undefined,
+    );
+    await tab("用户");
+    expect(await screen.findByText("微信审核")).toBeTruthy();
+    expect(screen.getByText(/注册，刚刚用过/)).toBeTruthy();
+    await details();
+    expect(screen.getByText(/不是真实用户/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    fireEvent.change(screen.getByLabelText("显示"), {
+      target: { value: "people" },
+    });
+    await waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringContaining("show=people"),
+        expect.anything(),
+      ),
+    );
+  });
   it("lists what waits for the owner and leads there", async () => {
     setup();
     fireEvent.click(await screen.findByRole("button", { name: "去核款" }));

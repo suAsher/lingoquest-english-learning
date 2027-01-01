@@ -13,6 +13,7 @@
       <view class="info">
         <input class="name-input" type="nickname" value="{{user.name}}" maxlength="60" bindblur="saveName" bindconfirm="saveName" placeholder="点这里设置昵称" aria-label="昵称" />
         <view class="muted">账号：{{user.username || user.email}}</view>
+        <view class="muted" wx:if="{{since}}">{{since}}注册</view>
         <view class="muted" wx:if="{{user.membership && user.membership.planId !== 'free'}}">会员：{{user.membership.planName}}</view>
       </view>
     </view>
@@ -20,9 +21,9 @@
   </view>
   <view wx:else class="card">
     <view class="h2">学习记录只在这台设备上</view>
-    <view class="muted">登录后换手机也能接着学。登录新账号时，这里的学习记录会一起带过去，讲稿要另外复制。</view>
+    <view class="muted">登录后换手机也能接着学。用微信登录过的，会回到原来的账号；第一次登录会新建账号，带上这里的学习记录，讲稿要另外复制。</view>
     <button class="btn secondary" bindtap="login">用过网页版，用账号密码登录</button>
-    <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '没用过，微信一键登录'}}</button>
+    <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
   </view>
 
   <view class="notice replied" wx:if="{{replies}}" bindtap="feedback" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button">你的反馈有新回复，点这里看 →</view>

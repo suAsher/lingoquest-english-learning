@@ -103,9 +103,9 @@
     </block>
     <view wx:if="{{!user && !welcome && !firstStep}}" class="card account">
       <view class="h2">学习记录只在这台设备上</view>
-      <view class="muted">登录后换手机也能接着学。登录新账号时，这里的学习记录会一起带过去，讲稿要另外复制。</view>
+      <view class="muted">登录后换手机也能接着学。用微信登录过的，会回到原来的账号；第一次登录会新建账号，带上这里的学习记录，讲稿要另外复制。</view>
       <button class="btn secondary" bindtap="login">用过网页版，用账号密码登录</button>
-      <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '没用过，微信一键登录'}}</button>
+      <button class="btn secondary" disabled="{{busy}}" bindtap="oneTap">{{busy ? '正在登录…' : '微信一键登录'}}</button>
       <view class="note">登录即表示同意用户协议和隐私政策，可在「我的」查看。</view>
     </view>
   </block>

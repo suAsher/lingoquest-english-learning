@@ -165,4 +165,21 @@ test("the owner sees who practised, counted from uploaded records", async (t) =>
     (await call("GET", "/api/admin/overview", active)).status,
     200,
   );
+  // Accounts WeChat's own review signed in to carry a mark and can be left out.
+  const everyone = (await call("GET", "/api/admin/users?show=all", owner)).data;
+  assert.ok(everyone.items.every((item) => item.reviewer === false));
+  const robot = everyone.items.find((item) => item.role === "user");
+  app.context.audit(robot.id, "auth.wechat_login", robot.id, {
+    client: "wechat-review",
+  });
+  const people = (await call("GET", "/api/admin/users?show=people", owner))
+    .data;
+  assert.equal(people.total, everyone.total - 1);
+  assert.ok(people.items.every((item) => item.id !== robot.id));
+  assert.equal(
+    (await call("GET", "/api/admin/users?show=all", owner)).data.items.find(
+      (item) => item.id === robot.id,
+    ).reviewer,
+    true,
+  );
 });

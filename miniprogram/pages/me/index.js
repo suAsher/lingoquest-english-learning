@@ -9,9 +9,16 @@ const checkConnection = require("../../lib/connection-check");
 const recovery = require("../../lib/recovery-code");
 const { stand } = require("../../lib/bar");
 
+/** When the account was made, so that a learner can tell it is the same one as before. */
+function sinceOf(user) {
+  const made = user && user.createdAt ? new Date(user.createdAt) : null;
+  return made && !isNaN(made) ? `${made.getFullYear()} 年 ${made.getMonth() + 1} 月 ${made.getDate()} 日` : "";
+}
+
 Page({
   data: {
     avatarSrc: "",
+    since: "",
     user: null,
     wechat: null,
     version: config.version,
@@ -90,6 +97,7 @@ Page({
     if (this.request !== request) return;
     this.setData({
       user,
+      since: sinceOf(user),
       wechat: null,
       error: "",
       today: null,

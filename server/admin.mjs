@@ -16,6 +16,7 @@ import {
   textValue,
   userTarget,
 } from "./billing-validation.mjs";
+import { REVIEWER } from "./wechat.mjs";
 
 function cancelChallenges(db, userId) {
   if (
@@ -134,6 +135,8 @@ const SHOWN = {
   pending: (user) => user.status === "pending",
   disabled: (user) => user.status === "disabled",
   deleted: (user) => user.status === "deleted",
+  people: (user, last, today, reviewer) =>
+    user.status !== "deleted" && !reviewer,
 };
 /** What the log is filtered by: the owner's own work, or people's sign-ins. */
 const AUDITED = {
@@ -382,9 +385,25 @@ function registerUserReads(app, ctx) {
       return found ? { ...found, syncedAt: record.at } : null;
     };
     const today = dayOf(ctx.now());
+    // Accounts that WeChat's automatic review has signed in to.
+    const reviewers = new Set(
+      db
+        .prepare(
+          "SELECT DISTINCT target_id FROM audit_events WHERE action IN ('auth.wechat_login','auth.register_wechat') AND json_extract(details,'$.client')=?",
+        )
+        .pluck()
+        .all(REVIEWER),
+    );
     const list = rows
       .map((user) => ({ user, learning: learning(user.id) }))
-      .filter((item) => SHOWN[show](item.user, item.learning?.last, today));
+      .filter((item) =>
+        SHOWN[show](
+          item.user,
+          item.learning?.last,
+          today,
+          reviewers.has(item.user.id),
+        ),
+      );
     if (sort === "practised")
       list.sort((a, b) =>
         (b.learning?.last ?? "").localeCompare(a.learning?.last ?? ""),
@@ -394,6 +413,7 @@ function registerUserReads(app, ctx) {
         ...auth.publicUser(item.user),
         membership: memberships.get(item.user),
         wechatBound: Boolean(hasWechat?.get(item.user.id)),
+        reviewer: reviewers.has(item.user.id),
         device: device.get(item.user.id) ?? null,
         learning: item.learning,
       })),

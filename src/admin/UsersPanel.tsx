@@ -14,6 +14,7 @@ import { LoadingError, Pagination, useAdminData } from "./shared";
 
 const shown = [
   ["all", "全部用户"],
+  ["people", "不含微信审核账号"],
   ["week", "近 7 天练过"],
   ["away", "练过，近 7 天没来"],
   ["never", "还没练过"],
@@ -162,7 +163,7 @@ export default function UsersPanel({
         <div>
           <h2>用户</h2>
           <p>
-            微信用户的初始昵称都是「微信学习者」，请按账号名区分。对方可以在小程序「我的」里看到自己的账号名。
+            同一个微信每次登录都是同一个账号，请按账号名区分。标着「微信审核」的，是提审后微信自动登录检查的账号。
           </p>
         </div>
         {manage && (
@@ -243,6 +244,7 @@ export default function UsersPanel({
                     <small>
                       {new Date(person.createdAt).toLocaleDateString("zh-CN")}{" "}
                       注册
+                      {person.device && `，${agoText(person.device.at)}用过`}
                     </small>
                   </span>
                   <span className="admin-user-badges">
@@ -253,6 +255,7 @@ export default function UsersPanel({
                         <b className="admin-badge">{roleNames[person.role]}</b>
                       )
                     )}
+                    {person.reviewer && <b className="admin-badge">微信审核</b>}
                     {person.status !== "active" && (
                       <b className="admin-badge">{statusText(person)}</b>
                     )}
@@ -467,6 +470,7 @@ function Details({ person }: { person: AdminUser }) {
     ],
     ["注册时间", dateText(person.createdAt)],
     ["登录方式", loginMethods(person)],
+    ["来源", person.reviewer && "微信提审后自动登录检查的账号，不是真实用户"],
     [
       "登录设备",
       person.device
