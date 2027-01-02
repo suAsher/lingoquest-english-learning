@@ -3,6 +3,7 @@ import { localDate } from "../learning/activity-dates";
 import {
   allowKeeping,
   KEPT_UNREADABLE,
+  keptTitle,
   removeKept,
   type KeptAnswers,
 } from "../study/kept";
@@ -76,7 +77,7 @@ export default function KeptList({
           {state.items.map((item) => (
             <article key={item.at} className="lq-card kept-answer">
               <small>
-                {localDate(new Date(item.at))} · {item.title}
+                {localDate(new Date(item.at))} · {keptTitle(item.title)}
               </small>
               <p>{item.prompt}</p>
               <small>我的回答</small>

@@ -256,7 +256,7 @@ describe("weekReport", () => {
     // Writing its patterns is not hearing the episode.
     expect(effort["听过的场景"]).toBeUndefined();
     expect(report.ahead).toEqual(["1 个词到了复习时间"]);
-    expect(report.later).toBe("独立做到的新情境、订正的题、稳定掌握的词");
+    expect(report.later).toBe("独立做到的新情景、订正的题、稳定掌握的词");
   });
   it("compares two weeks only with five first tries in each", () => {
     const evidence = record(

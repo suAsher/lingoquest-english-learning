@@ -6,7 +6,7 @@
     <view class="muted under">每满一个月开放一次。新的听力、阅读和表达各一项，可以分几次做，也可以不做。</view>
 
     <view wx:if="{{none}}" class="card">
-      <view>从第一道「换个情境试试」算起，满 30 天后开放。</view>
+      <view>从第一道「换个情景试试」算起，满 30 天后开放。</view>
       <button class="btn" bindtap="challenge">去做第一道</button>
     </view>
     <view wx:elif="{{report && !report.open}}" class="card">

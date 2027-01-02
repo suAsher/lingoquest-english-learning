@@ -385,7 +385,7 @@ export function PatternStep({
         <small>
           句型 {item.pattern + 1}/3 ·{" "}
           {
-            { arrange: "照样说", translate: "换词说", situation: "看情境说" }[
+            { arrange: "照样说", translate: "换词说", situation: "看情景说" }[
               item.kind
             ]
           }
@@ -517,7 +517,7 @@ export function PatternStep({
           </p>
           <AnswerBox
             key={index}
-            label="这个情境下你会怎么说？"
+            label="这个情景下你会怎么说？"
             disabled={result !== null}
             sessionKey={`${sessionKey}:s${index}`}
             notify={notify}

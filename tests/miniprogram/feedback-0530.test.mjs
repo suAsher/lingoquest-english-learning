@@ -106,7 +106,7 @@ test("2: the parts of the corrected questions add up to the headline", async (t)
   assert.equal(growth.data.report.corrected, 5);
   assert.deepEqual(parts, [1, 1, 3]);
   const write = growth.data.tickets.list[2];
-  assert.equal(write.detail, "共练习 6 题。写完又改过 1 题。其余现在：按提示改对 2 题，看过答案后答对 2 题，还要练 1 题。其中订正 3 题");
+  assert.equal(write.detail, "共练习 6 题。写完又改过 1 题。第一次没独立答对的，现在：按提示改对 2 题，看过答案后答对 2 题，还要练 1 题。订正了 3 题");
   assert.equal(Object.values(write.count).reduce((sum, n) => sum + n, 0), write.total);
   const list = state.page("growth/index");
   list.onLoad({ view: "corrected" });

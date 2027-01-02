@@ -244,10 +244,10 @@ describe("the map", () => {
     const report = mapReport(learner({ route, challenge: start }));
     expect(report.badge).toEqual({
       earned: true,
-      text: "七次任务都走完了，其中 6 次看了提示",
+      text: "七站都走完了，其中 6 站看了提示",
     });
     expect(report.abilities).toEqual([
-      "邀请同事参加电话会议：独立做到 1 个新情境",
+      "邀请同事参加电话会议：独立做到 1 个新情景",
     ]);
     expect(mapReport(learner({ route })).badge.earned).toBe(false);
   });

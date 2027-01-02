@@ -70,7 +70,7 @@ test("numbers open their records, and a record opens its question", async (t) =>
   }));
   const growth = await visit();
   assert.equal(growth.data.report.corrected, 1);
-  assert.equal(growth.data.report.groups.write.text, "共练习 2 题。独立作答 2 题，第一次答对 1 题。其余现在：还要练 1 题");
+  assert.equal(growth.data.report.groups.write.text, "共练习 2 题。独立作答 2 题，第一次答对 1 题。第一次没独立答对的，现在：还要练 1 题");
   growth.open(event({ view: "corrected" }));
   const corrected = await visit(urls.at(-1));
   assert.equal(corrected.data.range, "week");
@@ -313,7 +313,7 @@ test("two situations are compared, and the week lists what it counts", async (t)
   assert.equal(challenge.data.again, true);
   challenge.onUnload();
   const growth = await visit();
-  assert.match(growth.data.challengeNote, /独立做到 1 个新情境/);
+  assert.match(growth.data.challengeNote, /独立做到 1 个新情景/);
   growth.week();
   assert.equal(urls.at(-1), "/pages/week/index?choice=this");
   const week = page("week");

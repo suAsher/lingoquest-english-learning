@@ -34,7 +34,7 @@ function tickets({ groups }) {
       id, name, count, total: items.length,
       result: !items.length ? (all ? `再练了 ${all} 题` : "还没有练") : own ? `独立答对 ${own} 题` : helped ? "待独立验证" : "还没有独立答对的",
       // Put right is a count of its own: the same questions as in the headline.
-      detail: [...lines.filter((line) => !/^独立作答|^还没有独立/.test(line)), corrected && `其中订正 ${corrected} 题`].filter(Boolean).join("。"),
+      detail: [...lines.filter((line) => !/^独立作答|^还没有独立/.test(line)), corrected && `订正了 ${corrected} 题`].filter(Boolean).join("。"),
       tip: helped ? "都是看过原文、翻译，或还没听到就先选的。下次不看提示做一遍，就能验证。" : "",
     };
   });
@@ -155,7 +155,7 @@ Page({
     return { keptNote, monthNote, challengeNote, doors: [
       { id: "week", name: "这周学会了什么", note: "会说的、听懂的、读懂的，和每周小结" },
       { id: "month", name: "月度挑战", note: monthNote },
-      { id: "challenge", name: "换个情境试试", note: challengeNote },
+      { id: "challenge", name: "换个情景试试", note: challengeNote },
       { id: "openRoute", name: "职场路线", note: core.routeNote(this.record) },
       { id: "map", name: "闯关地图", note: core.mapNote(this.record) },
       { id: "kept", name: "我保留的回答", note: keptNote },
@@ -198,7 +198,7 @@ Page({
       const { items, mode } = state || kept.read();
       this.setData({
         loading: false, error: "", broken: false, off: mode === "off",
-        kept: items.map((item) => ({ ...item, day: core.localDate(new Date(item.at)) })),
+        kept: items.map((item) => ({ ...item, title: core.keptTitle(item.title), day: core.localDate(new Date(item.at)) })),
       });
     } catch (error) {
       this.setData({ loading: false, error: error.message, broken: error.message === core.KEPT_UNREADABLE });

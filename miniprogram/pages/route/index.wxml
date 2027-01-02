@@ -3,7 +3,7 @@
   <include src="../../lib/pending.wxml"/>
 
   <block wx:if="{{history}}">
-    <view class="h1">每次的结果</view>
+    <view class="h1">每站的结果</view>
     <view class="muted under">职场路线里交过的任务，最近的在前面。</view>
     <view wx:if="{{!history.length}}" class="notice">还没有交过任务。</view>
     <view wx:for="{{history}}" wx:key="id" id="r-{{item.id}}" class="card">
@@ -24,16 +24,16 @@
 
   <block wx:if="{{report}}">
     <view class="h1"><view>从入职第一天，</view>到和客户协商</view>
-    <view class="muted">七次任务，每次听或读一点，再自己说一件事。做完就能往下走，也可以先跳过。</view>
+    <view class="muted">一共七站，每站听或读一点，再自己说一件事。做完就能往下走，也可以先跳过。</view>
     <block wx:if="{{report.finished}}">
-      <view class="ticket finish"><view class="h2">七次任务都做完了</view><view>{{report.closing}}</view></view>
-      <view class="note">做完路线不等于都记住了。过几天再做一道「换个情境试试」，看看还能不能自己说。</view>
-      <button class="btn secondary" bindtap="invite">换个情境试试</button>
+      <view class="ticket finish"><view class="h2">七站都走完了</view><view>{{report.closing}}</view></view>
+      <view class="note">做完路线不等于都记住了。过几天再做一道「换个情景试试」，看看还能不能自己说。</view>
+      <button class="btn secondary" bindtap="invite">换个情景试试</button>
     </block>
-    <button wx:else class="btn" data-id="{{report.current.id}}" bindtap="go">{{report.done || report.started ? '接着做' : '从第一次开始'}}：{{report.current.title}}</button>
-    <view wx:if="{{report.passed}}" class="note">上次打开到这里，前面还有 {{report.passed}} 次没做。</view>
+    <button wx:else class="btn" data-id="{{report.current.id}}" bindtap="go">{{report.done || report.started ? '接着做' : '从第一站开始'}}：{{report.current.title}}</button>
+    <view wx:if="{{report.passed}}" class="note">上次打开到这里，前面还有 {{report.passed}} 站没做。</view>
 
-    <button wx:if="{{report.done}}" class="link" bindtap="seeResults">看每次的结果</button>
+    <button wx:if="{{report.done}}" class="link" bindtap="seeResults">看每站的结果</button>
     <view wx:if="{{!report.finished}}" class="section">已完成 {{report.done}} / {{total}}</view>
     <view class="card rows stops">
       <view wx:for="{{report.steps}}" wx:key="id" class="line {{report.current && report.current.id === item.id ? 'now' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="go" aria-role="button">
@@ -46,7 +46,7 @@
 
   <block wx:if="{{step}}">
     <block wx:if="{{!result}}">
-      <view class="muted">第 {{index + 1}} / {{total}} 次 · {{step.goal}}</view>
+      <view class="muted">第 {{index + 1}} / {{total}} 站 · {{step.goal}}</view>
       <view class="h1">{{step.title}}</view>
       <view wx:if="{{step.inputs.length}}" class="card rows">
         <view wx:for="{{inputs}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-index="{{index}}" bindtap="material" aria-role="button">
@@ -63,7 +63,7 @@
     <block wx:if="{{step.kind === 'invite'}}">
       <view wx:if="{{status === 'done'}}" class="notice">{{statusText}}</view>
       <button class="btn {{status === 'done' && next ? 'secondary' : ''}}" bindtap="invite">{{status === 'done' ? '看结果' : '去写邀约'}}</button>
-      <button wx:if="{{status === 'done' && next}}" class="btn" bindtap="nextStep">下一次：{{next}}</button>
+      <button wx:if="{{status === 'done' && next}}" class="btn" bindtap="nextStep">下一站：{{next}}</button>
       <button wx:if="{{status === 'todo'}}" class="btn ghost" bindtap="skip">先跳过</button>
     </block>
 
@@ -83,7 +83,7 @@
     </block>
 
     <block wx:else>
-      <view class="muted">第 {{index + 1}} / {{total}} 次 · {{step.title}}</view>
+      <view class="muted">第 {{index + 1}} / {{total}} 站 · {{step.title}}</view>
       <block wx:if="{{result.parts}}">
         <view class="h1">说清了 {{result.passed}} / {{result.parts.length}} 项</view>
         <view wx:for="{{result.parts}}" wx:key="label" class="card">
@@ -109,7 +109,7 @@
       </block>
       <view class="dock glass pair">
         <button wx:if="{{!result.all}}" class="btn secondary" bindtap="change">改一改再提交</button>
-        <button class="btn" bindtap="nextStep">{{fromResults ? '回到每次的结果' : next ? '下一次：' + next : '回到路线'}}</button>
+        <button class="btn" bindtap="nextStep">{{fromResults ? '回到每站的结果' : next ? '下一站：' + next : '回到路线'}}</button>
       </view>
       <view wx:if="{{keep === 'kept'}}" class="note">已保留在这台设备，可以在「我的成长」里看。</view>
       <button wx:elif="{{keep}}" class="btn secondary" bindtap="keepAnswer">保留这次回答</button>

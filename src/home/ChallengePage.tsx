@@ -273,7 +273,7 @@ export default function ChallengePage({
               完成
             </button>
           </div>
-          <ReportLink where={`换个情境试试 · ${task.prompt}`} />
+          <ReportLink where={`换个情景试试 · ${task.prompt}`} />
         </section>
       )}
 

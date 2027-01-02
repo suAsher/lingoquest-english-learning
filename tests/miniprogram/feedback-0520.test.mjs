@@ -147,7 +147,7 @@ test("3-1: only what is due today counts as waiting", async (t) => {
   const state = setup(t);
   state.record(heard(),
     { t: "listen", event: { type: "review", id: "work-1", kind: "pattern", index: 1, label: "我有点冷", due: DAY, day: DAY } },
-    { t: "listen", event: { type: "review", id: "work-1", kind: "pattern", index: 2, label: "看情境说", due: NEXT, day: DAY } },
+    { t: "listen", event: { type: "review", id: "work-1", kind: "pattern", index: 2, label: "看情景说", due: NEXT, day: DAY } },
     { t: "listen", event: { type: "review", id: "work-1", kind: "word", index: 300, label: "write down", line: 2, due: NEXT, day: DAY } });
   const [passage] = state.core.readerPassages;
   const choices = passage.questions.map((q) => q.answer);

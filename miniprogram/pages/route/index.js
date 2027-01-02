@@ -83,7 +83,7 @@ Page({
         current: report.current && { id: report.current.step.id, title: report.current.step.title },
         steps: report.steps.map(({ step, status, text }) => ({ id: step.id, title: step.title, goal: step.goal, status, text })),
         closing: report.finished
-          ? `没看提示完成 ${report.done - report.hinted} 次${report.hinted ? `，看了提示 ${report.hinted} 次` : ""}。综合挑战：${final.text}。`
+          ? `没看提示完成 ${report.done - report.hinted} 站${report.hinted ? `，看了提示 ${report.hinted} 站` : ""}。综合挑战：${final.text}。`
           : "",
       },
     });

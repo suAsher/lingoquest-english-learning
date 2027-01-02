@@ -508,7 +508,7 @@ export default function HomeToday({
             <RotateCcw size={20} aria-hidden="true" />
             <span>
               <strong>表达复习</strong>
-              <small>换个情境再说一次</small>
+              <small>换个情景再说一次</small>
             </span>
           </button>
         </div>

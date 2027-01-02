@@ -148,7 +148,7 @@ Page({
     wx.pageScrollTo({ scrollTop: 0 });
   },
   report() {
-    report(`换个情境试试 · ${this.data.task.prompt}`);
+    report(`换个情景试试 · ${this.data.task.prompt}`);
   },
   done() {
     this.show();

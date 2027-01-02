@@ -231,7 +231,7 @@ export function weekReport(
       .slice(0, 3),
     later: listed(
       [
-        !scenes.length && "独立做到的新情境",
+        !scenes.length && "独立做到的新情景",
         !corrected.length && "订正的题",
         !solid.length && "稳定掌握的词",
       ].filter((text): text is string => Boolean(text)),
@@ -247,7 +247,7 @@ export function weekReport(
     changes,
     next: offered
       ? {
-          text: `换个情境试试：邀请 ${offered.to} 参加会议`,
+          text: `换个情景试试：邀请 ${offered.to} 参加会议`,
           action: "去试试",
           target: { type: "challenge", task: offered },
         }

@@ -125,13 +125,13 @@ export function mapReport(progress: Progress): MapReport {
   return {
     places: places(progress),
     abilities: [
-      ...(invited ? [`${CHALLENGE_GOAL}：独立做到 ${invited} 个新情境`] : []),
+      ...(invited ? [`${CHALLENGE_GOAL}：独立做到 ${invited} 个新情景`] : []),
       ...(route.finalAlone ? ["和客户协商日期：三项都独立说清"] : []),
     ],
     badge: {
       earned: route.finished,
       text: route.finished
-        ? `七次任务都走完了${route.hinted ? `，其中 ${route.hinted} 次看了提示` : ""}`
+        ? `七站都走完了${route.hinted ? `，其中 ${route.hinted} 站看了提示` : ""}`
         : `职场路线已完成 ${route.done}/${routeSteps.length}`,
     },
   };

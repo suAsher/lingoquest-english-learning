@@ -147,9 +147,9 @@ export default function WeekPage({
             </section>
           )}
           {(report.scenes.length > 0 || report.pair) && (
-            <section className="lq-card week-part" aria-label="新情境">
+            <section className="lq-card week-part" aria-label="新情景">
               <h2>
-                独立做到的新情境 <b>{report.scenes.length}</b>
+                独立做到的新情景 <b>{report.scenes.length}</b>
               </h2>
               <ul className="growth-rows">
                 {report.scenes.map(({ id, prompt }) => (

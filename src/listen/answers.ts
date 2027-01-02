@@ -1533,7 +1533,7 @@ export function checkPattern(
         ? `句型用上了。${who}`
         : unsaid.length
           ? `句型用上了。例句还说到 ${unsaid.slice(0, 3).join("、")}，你也说清了吗？`
-          : "句型用上了，题目里的事也说到了。和例句说法不同没关系，意思符合这个情境就算会了。",
+          : "句型用上了，题目里的事也说到了。和例句说法不同没关系，意思符合这个情景就算会了。",
       ...(who ? { doubt: true as const } : {}),
     };
   if (who)

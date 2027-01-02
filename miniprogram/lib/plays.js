@@ -26,13 +26,13 @@ const TALKS = [
  * 0 stands alone. `tip` is what one sees after touching it.
  */
 const LINES = [
-  ["busy", [["你", 1, "subject"], ["今天", 2, "adverbial"], ["忙", 3, "verb"], ["吗", 0, "helper"]], [["Are", 0, "verb"], ["you", 1, "subject"], ["busy", 3, "state"], ["today", 2, "adverbial"]], "？", "?", "“今天”到了英语的最后，“吗”变成了开头的 Are。"],
-  ["bought", [["我", 1, "subject"], ["昨天", 2, "adverbial"], ["买了", 3, "verb"], ["一本", 4, "modifier"], ["书", 5, "object"]], [["I", 1, "subject"], ["bought", 3, "verb"], ["a", 4, "modifier"], ["book", 5, "object"], ["yesterday", 2, "adverbial"]], "。", ".", "“昨天”走到了最后，“买了”两个字只用一个 bought。"],
-  ["table", [["桌子上", 1, "subject"], ["有", 2, "verb"], ["一本", 3, "modifier"], ["书", 4, "object"]], [["There", 2, "subject"], ["is", 2, "verb"], ["a", 3, "modifier"], ["book", 4, "subject"], ["on the table", 1, "adverbial"]], "。", ".", "“有”要用 There is 两个词，“桌子上”到了最后。"],
-  ["taller", [["我", 1, "modifier"], ["弟弟", 2, "subject"], ["比", 3, "helper"], ["我", 4, "object"], ["高", 5, "verb"]], [["My", 1, "modifier"], ["younger brother", 2, "subject"], ["is", 0, "verb"], ["taller", 5, "state"], ["than", 3, "helper"], ["me", 4, "object"]], "。", ".", "中文先说“比我”再说“高”，英语先说 taller。"],
-  ["no-sugar", [["我", 1, "subject"], ["想要", 2, "verb"], ["一杯", 3, "modifier"], ["不加糖", 4, "modifier"], ["的", 0, "helper"], ["咖啡", 5, "object"]], [["I", 1, "subject"], ["would like", 2, "verb"], ["a", 3, "modifier"], ["coffee", 5, "object"], ["without sugar", 4, "modifier"]], "。", ".", "“不加糖”在中文里站在咖啡前面，英语放到后面。"],
-  ["delayed", [["飞机", 1, "subject"], ["晚点了", 2, "verb"], ["两个小时", 3, "complement"]], [["The", 0, "modifier"], ["flight", 1, "subject"], ["was", 2, "helper"], ["delayed", 2, "verb"], ["by two hours", 3, "adverbial"]], "。", ".", "飞机是“被耽误”的，所以用 was delayed，晚多久用 by。"],
-  ["eat-together", [["我们", 1, "subject"], ["一起", 2, "adverbial"], ["去", 3, "verb"], ["吃饭", 4, "verb"], ["吧", 1, "helper"]], [["Let's", 1, "verb"], ["go", 3, "verb"], ["and", 0, "helper"], ["eat", 4, "verb"], ["together", 2, "adverbial"]], "。", ".", "“我们……吧”合起来就是一个 Let's。"],
+  ["busy", [["你", 1], ["今天", 2], ["忙", 3], ["吗", 0]], [["Are", 0], ["you", 1], ["busy", 3], ["today", 2]], "？", "?", "“今天”到了英语的最后，“吗”变成了开头的 Are。"],
+  ["bought", [["我", 1], ["昨天", 2], ["买了", 3], ["一本", 4], ["书", 5]], [["I", 1], ["bought", 3], ["a", 4], ["book", 5], ["yesterday", 2]], "。", ".", "“昨天”走到了最后，“买了”两个字只用一个 bought。"],
+  ["table", [["桌子上", 1], ["有", 2], ["一本", 3], ["书", 4]], [["There", 2], ["is", 2], ["a", 3], ["book", 4], ["on the table", 1]], "。", ".", "“有”要用 There is 两个词，“桌子上”到了最后。"],
+  ["taller", [["我", 1], ["弟弟", 2], ["比", 3], ["我", 4], ["高", 5]], [["My", 1], ["younger brother", 2], ["is", 0], ["taller", 5], ["than", 3], ["me", 4]], "。", ".", "中文先说“比我”再说“高”，英语先说 taller。"],
+  ["no-sugar", [["我", 1], ["想要", 2], ["一杯", 3], ["不加糖", 4], ["的", 0], ["咖啡", 5]], [["I", 1], ["would like", 2], ["a", 3], ["coffee", 5], ["without sugar", 4]], "。", ".", "“不加糖”在中文里站在咖啡前面，英语放到后面。"],
+  ["delayed", [["飞机", 1], ["晚点了", 2], ["两个小时", 3]], [["The", 0], ["flight", 1], ["was", 2], ["delayed", 2], ["by two hours", 3]], "。", ".", "飞机是“被耽误”的，所以用 was delayed，晚多久用 by。"],
+  ["eat-together", [["我们", 1], ["一起", 2], ["去", 3], ["吃饭", 4], ["吧", 1]], [["Let's", 1], ["go", 3], ["and", 0], ["eat", 4], ["together", 2]], "。", ".", "“我们……吧”合起来就是一个 Let's。"],
 ];
 
 /** What came lately. It says so until it is opened once. */
@@ -72,7 +72,7 @@ function talkOf(owner, day) {
 
 const lineOf = (day) => {
   const [id, zh, en, zhEnd, enEnd, tip] = LINES[dayNumber(day) % LINES.length];
-  const blocks = (list, side) => list.map(([text, mate, tone], i) => ({ id: side + i, text, mate, tone, look: "" }));
+  const blocks = (list, side) => list.map(([text, mate], i) => ({ id: side + i, text, mate, look: "" }));
   return { id, zh: blocks(zh, "z"), en: blocks(en, "e"), zhEnd, enEnd, tip, touched: false };
 };
 

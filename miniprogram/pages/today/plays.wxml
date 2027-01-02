@@ -12,8 +12,8 @@
 
 <!-- 中英拆句：在这里就能点 -->
 <view class="play white">
-  <view class="words"><view wx:for="{{games.line.zh}}" wx:key="id" class="word tone-{{item.tone}} {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="touchWord" aria-role="button">{{item.text}}</view><text class="end">{{games.line.zhEnd}}</text></view>
-  <view class="words"><view wx:for="{{games.line.en}}" wx:key="id" class="word latin tone-{{item.tone}} {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="touchWord" aria-role="button">{{item.text}}</view><text class="end">{{games.line.enEnd}}</text></view>
+  <view class="words"><view wx:for="{{games.line.zh}}" wx:key="id" class="bit"><view class="word {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="touchWord" aria-role="button">{{item.text}}</view><text wx:if="{{index === games.line.zh.length - 1}}" class="end">{{games.line.zhEnd}}</text></view></view>
+  <view class="words"><view wx:for="{{games.line.en}}" wx:key="id" class="bit"><view class="word latin {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="touchWord" aria-role="button">{{item.text}}</view><text wx:if="{{index === games.line.en.length - 1}}" class="end">{{games.line.enEnd}}</text></view></view>
   <view class="tip {{games.line.touched ? '' : 'muted'}}">{{games.line.touched ? games.line.tip : '点一个词，看它到英语里去了哪儿。'}}</view>
   <view class="foot-line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-play="sentence" data-id="{{games.line.id}}" bindtap="playSentence" aria-role="button"><view class="info"><view class="name">中英拆句<text wx:if="{{games.line.fresh}}" class="tag fresh">新</text></view><view class="muted">60 句，讲清英语为什么这样说</view></view><text class="go">讲这句</text></view>
 </view>

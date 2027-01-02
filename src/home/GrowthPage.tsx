@@ -474,7 +474,7 @@ export default function GrowthPage({
         <li>
           <button type="button" onClick={() => go("challenge")}>
             <span>
-              <strong>换个情境试试</strong>
+              <strong>换个情景试试</strong>
               <small>{challengeNote(progress.challenge, today)}</small>
             </span>
             <ArrowRight size={18} aria-hidden="true" />

@@ -324,7 +324,7 @@ const monthDay = (day: string) =>
   `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日`;
 export function monthNote(progress: Progress, today: string): string {
   const report = monthReport(progress, today);
-  if (!report) return "做完第一道「换个情境试试」，满 30 天后开放";
+  if (!report) return "做完第一道「换个情景试试」，满 30 天后开放";
   if (!report.open) return `${monthDay(report.opens)}开放`;
   if (report.finished) return `这个月已完成，下一次 ${monthDay(report.opens)}`;
   return report.started ? report.status : "这个月的可以开始了";

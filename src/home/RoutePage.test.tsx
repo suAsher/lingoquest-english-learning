@@ -46,7 +46,7 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 
 it("starts with the first task, asks once for more, and leaves the verdict to the learner", async () => {
   const { open, saved } = setup();
-  fireEvent.click(button("从第一次开始：第一天"));
+  fireEvent.click(button("从第一站开始：第一天"));
   fireEvent.click(button(/先听.*第一天/));
   expect(open).toHaveBeenCalledWith({ episode: "work-1" });
   fireEvent.change(screen.getByLabelText("我的回答"), {
@@ -59,9 +59,9 @@ it("starts with the first task, asks once for more, and leaves the verdict to th
   fireEvent.click(await screen.findByRole("button", { name: "都说到了" }));
   await vi.waitFor(() => expect(saved()?.items["first-day"].self).toBe(true));
   expect(localStorage.length).toBe(0);
-  fireEvent.click(button("下一次：认识同事"));
+  fireEvent.click(button("下一站：认识同事"));
   expect(screen.getByRole("heading", { name: "认识同事" })).toBeTruthy();
-  fireEvent.click(button("先跳过这一次"));
+  fireEvent.click(button("先跳过这一站"));
   expect(await screen.findByRole("heading", { name: "团队会议" })).toBeTruthy();
   fireEvent.click(button("← 职场路线"));
   expect(screen.getByText(/已完成 1 \/ 7/)).toBeTruthy();

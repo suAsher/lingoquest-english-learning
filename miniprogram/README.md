@@ -22,7 +22,7 @@
 - `pages/month` 和 `pages/map` 是月度挑战和漫游地图，规则来自 `src/study/month.ts` 和 `map.ts`。「今天」的建议由 `src/study/suggest.ts` 决定，同一时间只有一个。`lib/fox.js` 存狐狸的开关，键为 `lq.fox.off`。
 - `pages/drills/short` 是「只练 3 分钟」，放在练习分包，因为要用句型的判定资料。规则来自 `src/study/short.ts`，当天进度由 `lib/short.js` 存在本机。
 - `pages/route` 是职场路线。列表和每次任务是同一页面的不同打开，参数为 `id`，下一次用 `redirectTo`，所以返回总是回到列表。规则来自 `src/study/route.ts` 和 `negotiate-check.ts`。
-- `pages/challenge` 是新情境挑战，`pages/week` 是每周小结，规则来自 `src/study/challenge.ts`、`invite-check.ts` 和 `week.ts`。未提交的文字只放在内存里。`lib/growth-links.js` 决定成长页和周报里的记录打开哪一页。
+- `pages/challenge` 是新情景挑战，`pages/week` 是每周小结，规则来自 `src/study/challenge.ts`、`invite-check.ts` 和 `week.ts`。未提交的文字只放在内存里。`lib/growth-links.js` 决定成长页和周报里的记录打开哪一页。
 - `lib/kept.js` 存放用户选择保留的英文回答，键为 `lq.kept.<账号或 guest>`，只在本机，不写入学习记录，也不上传。规则来自 `src/study/kept.ts`。
 - `lib/evidence.js` 记录首次作答和提示，对应 `progress.evidence`。上传时用 `knows` 说明本版认识哪些新字段，服务器据此保留旧版漏掉的内容。以后新增可选字段时，同时更新 `src/learning/storage.ts` 的 `KNOWN_FIELDS` 和 `server/progress.mjs` 的 `carryOver`。
 - 同一个词可以有多条收藏。复习地址带 `label`，用 `lib/listen-action.js` 的 `reviewUrl` 生成。

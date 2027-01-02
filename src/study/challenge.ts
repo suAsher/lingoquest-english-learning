@@ -374,7 +374,7 @@ export function challengeNote(
     : next.opens && next.opens > today
       ? `下一题 ${monthDay(next.opens)}开放`
       : "有一题可以试";
-  return count ? `独立做到 ${count} 个新情境 · ${when}` : when;
+  return count ? `独立做到 ${count} 个新情景 · ${when}` : when;
 }
 
 /** What a kept answer to a task is filed under. */
@@ -386,6 +386,7 @@ export const challengeKept = (
 ) => {
   const attempt = entry?.last ?? entry?.first;
   return {
+    // Answers kept before carry this name and are known by it. `keptTitle` says it as shown.
     title: `新情境 · ${CHALLENGE_GOAL}`,
     prompt: item.prompt,
     answer,

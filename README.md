@@ -4,6 +4,13 @@
 
 **接手项目**　先看[版本与待办](docs/maintenance.md#交接快照)、[四个项目技能](docs/maintenance.md#项目技能)和[本地运行与发布](#本地运行与发布)。用 `npm run check:project` 核对本机。确认 origin 指向 `suAsher/lingoquest-english-learning` 后，用 `npm run check:project -- --remote` 只读比对 Git 远端。提交、部署、微信开发版与正式版分别记录。
 
+## v0.64.0 · 0.63.0 自查体验
+
+- 接话闯关自己打字：提示不再出现半个词；认得「size M」「backpack」；说「周一很忙」不会再说日期对了。
+- 第一次练习：「看原句」打开的句子就在选项上面；小结里的记号和它说的那一句放在一起。
+- 首页拆句的句号不再单独掉行，没写成分就不用成分的颜色；成长页和职场路线的说法更清楚、更统一。
+- 逐条处理结果见 [`design-lab/phase2/feedback-0.63.0.md`](design-lab/phase2/feedback-0.63.0.md)。
+
 ## v0.63.0 · 新的「换个玩法」
 
 - 「换个玩法」每个玩法一张票，票面就是它自己：今天的对话、当场能点的拆句、90 秒、一排人物、七站路线。

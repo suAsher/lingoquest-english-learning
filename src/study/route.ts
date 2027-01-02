@@ -523,10 +523,10 @@ export function nextRouteStep(
 export function routeNote(progress: Progress): string {
   const { started, done, finished, current } = routeReport(progress);
   return finished
-    ? "七次都做完了"
+    ? "七站都走完了"
     : started && current
       ? `已完成 ${done}/${routeSteps.length} · 接着做「${current.step.title}」`
-      : "七次任务，从入职第一天到和客户协商";
+      : "一共七站，从入职第一天到和客户协商";
 }
 
 /** What a kept answer is filed under. */

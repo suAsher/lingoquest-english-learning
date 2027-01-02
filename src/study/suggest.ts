@@ -35,7 +35,7 @@ export function suggestion(
     ? {
         kind: "challenge",
         small: "每周一题 · 约 1 分钟",
-        title: `换个情境：邀请 ${task.to} 参加会议`,
+        title: `换个情景：邀请 ${task.to} 参加会议`,
         action: "去试试",
       }
     : null;

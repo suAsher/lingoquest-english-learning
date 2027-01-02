@@ -15,12 +15,14 @@
 .words { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
 .words + .words { margin-top: 14px; }
 .word { min-height: 44px; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; background: var(--paper); border-bottom: 3px solid var(--edge); font-size: 17px; line-height: 23px; transition: opacity .2s, background-color .2s, transform .25s var(--spring); }
+/* 句末标点跟着最后一个词换行，不单独掉下去 */
+.bit { display: flex; align-items: center; gap: 6px; }
 .latin { font-size: 19px; }
 .end { font-size: 19px; }
-.word.on, .word.mate { background: var(--ticket); }
+/* 票上没有写成分，所以不用成分的颜色。点了才填色 */
+.word.on, .word.mate { background: var(--ticket); border-color: var(--table); }
 .word.on { transform: translateY(-3px); }
 .word.dim { opacity: .38; }
-.tone-subject { border-color: var(--tone-subject); } .tone-verb { border-color: var(--tone-verb); } .tone-object { border-color: var(--tone-object); } .tone-state { border-color: var(--tone-state); } .tone-adverbial { border-color: var(--tone-adverbial); } .tone-modifier { border-color: var(--tone-modifier); } .tone-complement { border-color: var(--tone-complement); } .tone-helper { border-color: var(--tone-helper); }
 .tip { min-height: 44px; margin-top: 14px; font-size: 15px; line-height: 22px; }
 .white .foot-line { margin-top: 6px; }
 .two { display: flex; gap: 12px; }

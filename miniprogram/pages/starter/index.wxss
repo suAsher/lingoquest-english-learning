@@ -4,6 +4,9 @@
 .stamp { flex: none; width: 92px; text-align: center; }
 .stamp .seal { display: block; width: 60px; height: 60px; margin: 0 auto 2px; }
 .phrase { font-weight: 600; }
+.heard { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.see { margin: 0 4px !important; }
+.see + .notice { margin-top: 0; }
 .ask { margin: 22px 4px 0; }
 .ticket + .card { margin-top: 12px; }
 .said { margin: 12px 0; }

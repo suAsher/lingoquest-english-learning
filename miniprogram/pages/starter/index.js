@@ -23,6 +23,14 @@ const markOf = (kind) => {
 /** Every step begins at its heading. */
 const toTop = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 
+/** The sentence opens above the choices. On a small screen it may still be below the edge. */
+const showLine = () => {
+  if (!wx.createSelectorQuery) return;
+  wx.createSelectorQuery().select("#line").boundingClientRect().selectViewport().boundingClientRect().exec(([line, view]) => {
+    if (line && view && line.bottom > view.height - 12) wx.pageScrollTo({ selector: "#ask", offsetTop: -12, duration: 250 });
+  });
+};
+
 /** What the sentence chosen a moment ago decided, and where to change it. */
 function startNote(id) {
   const level = core.findLevel(id);
@@ -128,12 +136,13 @@ Page({
         return this.setData({ playing: false, heard: true, nudge: false });
       }
       tried.seen = true;
-      this.setData({ playing: false, visible: true, read: true, error: "暂时无法播放，可以先读原句。" });
+      this.setData({ playing: false, visible: true, read: true, error: "暂时无法播放，可以先读原句。" }, showLine);
     });
   },
   toggle() {
     this.tried().seen = true;
-    this.setData({ visible: !this.data.visible, read: true, nudge: false });
+    const visible = !this.data.visible;
+    this.setData({ visible, read: true, nudge: false }, visible ? showLine : undefined);
   },
   submit(event) {
     this.record.starter = core.applyStarterEvent(this.record.starter, event);

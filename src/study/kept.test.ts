@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { CHALLENGE_GOAL, challengeKept, challengeTasks } from "./challenge";
 import {
   allowKeeping,
   isKept,
+  keptTitle,
   keepAnswer,
   KEPT_UNREADABLE,
   MAX_KEPT,
@@ -20,6 +22,14 @@ const at = "2026-12-26T10:00:00.000Z";
 const empty = parseKept(null);
 
 describe("kept answers", () => {
+  it("knows an answer to a challenge kept before its name was written another way", () => {
+    const now = challengeKept(challengeTasks[0], "Could you join us?");
+    const before = { ...now, title: `新情境 · ${CHALLENGE_GOAL}` };
+    expect(isKept(keepAnswer(empty, before, at), now)).toBe(true);
+    expect(keptTitle(before.title)).toBe(`新情景 · ${CHALLENGE_GOAL}`);
+    expect(keptTitle(entry.title)).toBe(entry.title);
+  });
+
   it("starts by asking, and keeps one trimmed copy of the same answer", () => {
     expect(empty).toEqual({ mode: "ask", items: [] });
     const once = keepAnswer(empty, entry, at);

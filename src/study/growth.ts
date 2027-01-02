@@ -475,14 +475,14 @@ export function growthReport(
             ...helped
               .filter(({ count }) => count)
               .map(({ label, count }) => `${label} ${count} 题`),
-            before && `再练以前的 ${before} 题`,
+            before && `以前练过 ${before} 题`,
           ]
             .filter(Boolean)
             .join("，"),
           // What became of those that were not right alone at once.
           tallyText(tally.rows.filter((row) => !told.has(row.name))).replace(
             /^(?=.)/,
-            "其余现在：",
+            "第一次没独立答对的，现在：",
           ),
         ].filter(Boolean)
       : [];

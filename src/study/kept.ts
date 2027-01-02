@@ -61,6 +61,9 @@ const clean = (entry: KeptEntry): KeptEntry => ({
   ...(entry.mark ? { mark: entry.mark } : {}),
 });
 
+/** What the learner reads. The name in the file stays, or an old answer would count as a new one. */
+export const keptTitle = (title: string) => title.replace(/^新情境/, "新情景");
+
 export const isKept = (state: KeptAnswers, entry: KeptEntry) =>
   state.items.some((item) => same(item, clean(entry)));
 

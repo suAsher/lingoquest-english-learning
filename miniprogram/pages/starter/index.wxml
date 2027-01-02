@@ -13,11 +13,12 @@
         <view class="rip" aria-hidden="true"><view class="pin cur"></view><view class="pin"></view><view class="pin"></view></view>
         <button class="btn {{heard ? 'secondary' : ''}}" bindtap="play">{{playing ? '正在播放…' : heard ? '再听一次' : '听一句'}}</button>
       </view>
-      <view class="h2 ask">{{item.question}}</view>
-      <view class="muted under {{nudge ? 'appear' : ''}}" aria-live="polite">{{read ? '看懂了就选一个。' : heard ? '听懂了就选一个。' : playing ? '听完这一句就能选。' : '先听完一句，再选。不方便听，可以看原句。'}}</view>
+      <view id="ask" class="h2 ask">{{item.question}}</view>
+      <view class="muted under {{nudge ? 'appear' : ''}}" aria-live="polite">{{read ? '看懂了就选一个。' : heard ? '听懂了就选一个。' : playing ? '听完这一句就能选。' : '先听完一句，再选。'}}</view>
+      <!-- 放在选项上面：点了马上看得到，读完就能选 -->
+      <button class="link see" bindtap="toggle">{{visible ? '收起原句' : '不方便听？看原句'}}</button>
+      <view wx:if="{{visible}}" id="line" class="notice en appear">{{item.phrase}}</view>
       <view class="option {{heard || read ? '' : 'waiting'}}" hover-class="press" hover-start-time="20" hover-stay-time="70" wx:for="{{item.options}}" wx:key="*this" data-index="{{index}}" bindtap="choose" aria-role="button">{{item}}</view>
-      <button class="btn ghost" bindtap="toggle">{{visible?'收起原句':'不方便听？看原句'}}</button>
-      <view wx:if="{{visible}}" class="notice en">{{item.phrase}}</view>
     </block>
     <block wx:elif="{{item.phase === 'answer' || item.phase === 'recall'}}">
       <block wx:if="{{item.phase === 'answer'}}">
@@ -58,10 +59,13 @@
       <view class="eyebrow">{{item.due ? '第 3 步，共 3 步' : '换位练习'}}</view>
       <view class="h1">{{item.due?'情景练习完成':'换位练习完成'}}</view>
       <view class="ticket">
-        <view class="told">
-          <view wx:if="{{mark && item.due}}" class="stamp"><image class="seal" src="/assets/mark-{{mark.icon}}.svg" aria-hidden="true"/><view class="mark">{{mark.label}}</view></view>
-          <view class="info"><view class="en phrase">{{item.due?item.model:item.reply}}</view></view>
+        <!-- 记号说的是听的那一句，和回答的说法分开写 -->
+        <view wx:if="{{mark && item.due}}" class="told heard">
+          <view class="stamp"><image class="seal" src="/assets/mark-{{mark.icon}}.svg" aria-hidden="true"/><view class="mark">{{mark.label}}</view></view>
+          <view class="info"><view class="en phrase">{{item.phrase}}</view><view>{{item.options[item.answer]}}</view></view>
         </view>
+        <view class="eyebrow">一种说法</view>
+        <view class="en phrase">{{item.due?item.model:item.reply}}</view>
         <view class="note">{{item.due?back+'回来换个角色，不看提示再说一次。':'两种角色都练过了，可以换成自己的说法。'}}</view>
       </view>
       <view wx:if="{{compare}}" class="card said">

@@ -169,7 +169,7 @@ function targets(
 }
 
 function placeOf(target: FocusTarget): string {
-  if (target.type === "challenge") return "换个情境写一条邀请";
+  if (target.type === "challenge") return "换个情景写一条邀请";
   const { storyId, n } = parseEpisodeId(target.review.id);
   const story = listenCatalog.find((item) => item.id === storyId);
   const title = story?.episodes.find((item) => item.n === n)?.titleZh;

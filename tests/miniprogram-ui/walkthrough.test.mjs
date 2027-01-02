@@ -176,6 +176,27 @@ test("首课：看原句、作答、对照说法，小结改成讲稿并保存",
   await onPage("starter");
   await tap("button", "看原句");
   await has("visible", true);
+  // The sentence has to be seen at once, whatever the size of the screen.
+  await until(
+    () =>
+      session.mini.evaluate(
+        () =>
+          new Promise((done) =>
+            wx
+              .createSelectorQuery()
+              .select("#line")
+              .boundingClientRect()
+              .selectViewport()
+              .boundingClientRect()
+              .exec(([line, view]) =>
+                done(
+                  Boolean(line) && line.top >= 0 && line.bottom <= view.height,
+                ),
+              ),
+          ),
+      ),
+    "看原句打开后，句子不在屏幕里",
+  );
   const { item } = await data();
   await tap(".option", item.options[item.answer]);
   await until(
@@ -360,7 +381,7 @@ test("成长：数字对得上刚才的练习，点进去能回到原题", async
   // The one sentence read in translation holds neither answer.
   assert.equal(
     report.groups.read.text,
-    "共练习 2 题。独立作答 2 题，第一次答对 1 题。其余现在：看过答案后答对 1 题",
+    "共练习 2 题。独立作答 2 题，第一次答对 1 题。第一次没独立答对的，现在：看过答案后答对 1 题",
   );
   assert.equal(
     report.groups.listen.text,
@@ -421,12 +442,12 @@ test("保留回答：先说明再保存，在成长页能看到并删除", async
     await session.mini.restoreWxMethod("showModal");
   }
 });
-test("新情境：写错星期再订正，第一次的结果不变，每周小结能打开", async () => {
+test("新情景：写错星期再订正，第一次的结果不变，每周小结能打开", async () => {
   await openTab("today");
   await more("我的成长");
   await onPage("growth");
   // The note of another row mentions this one, so its own name is tapped.
-  await tap(".line .name", "换个情境试试");
+  await tap(".line .name", "换个情景试试");
   await onPage("challenge");
   await shot("challenge-task");
   const { task } = await data();
@@ -476,7 +497,7 @@ test("职场路线：做第一次、跳过一次，综合挑战按三项给反�
   await shot("route-own");
   await tap("button", "都说到了");
   await has("self", "yes");
-  await tap("button", "下一次：认识同事");
+  await tap("button", "下一站：认识同事");
   await until(
     async () => (await data()).step?.id === "colleagues",
     "没有进入下一次",

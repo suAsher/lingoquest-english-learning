@@ -1,5 +1,6 @@
 // The tickets of 换个玩法: each shows a small, true piece of its own page.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 
@@ -56,4 +57,18 @@ test("the tickets on 今天 show what their pages really hold", (t) => {
   assert.equal(isNew("sentence"), true);
   opened("sentence");
   assert.deepEqual([isNew("sentence"), isNew("map")], [false, false]);
+});
+
+test("the sentence ticket shows no colour it does not explain, and keeps the last word and its full stop together", () => {
+  const read = (file) => readFileSync(new URL(`../../miniprogram/pages/today/${file}`, import.meta.url), "utf8");
+  // Colours stand for parts of the sentence, and only where the part is written on the block.
+  assert.doesNotMatch(read("plays.wxml") + read("plays.wxss"), /tone-/);
+  for (const side of ["zh", "en"]) assert.match(read("plays.wxml"), new RegExp(`class="bit">.*<text wx:if="{{index === games\\.line\\.${side}\\.length - 1}}" class="end">{{games\\.line\\.${side}End}}</text></view>`));
+});
+
+test("the warm-up opens its line above the choices, and the mark stands by the line that was heard", () => {
+  const page = readFileSync(new URL("../../miniprogram/pages/starter/index.wxml", import.meta.url), "utf8");
+  const at = (text) => { const found = page.indexOf(text); assert.ok(found >= 0, text); return found; };
+  assert.ok(at('id="ask"') < at('id="line"') && at('id="line"') < at('wx:for="{{item.options}}"'));
+  assert.match(page, /class="told heard">\s*<view class="stamp">.*<\/view><\/view>\s*<view class="info"><view class="en phrase">{{item\.phrase}}<\/view>/);
 });

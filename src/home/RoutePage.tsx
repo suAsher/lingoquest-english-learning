@@ -80,20 +80,20 @@ function Overview({
       <header className="lq-heading">
         <h1>职场路线</h1>
         <p>
-          从入职第一天到和客户协商，共七次任务。每次听或读一点，再自己说一件事。可以先跳过，随时回来。
+          从入职第一天到和客户协商，一共七站。每站听或读一点，再自己说一件事。可以先跳过，随时回来。
         </p>
       </header>
       <section className="lq-card" aria-label="进度">
         {report.finished ? (
           <>
-            <h2>七次任务都做完了</h2>
+            <h2>七站都走完了</h2>
             <p>
-              没看提示完成 {done - hinted} 次
-              {hinted > 0 && `，看了提示 ${hinted} 次`}。综合挑战：{final.text}
+              没看提示完成 {done - hinted} 站
+              {hinted > 0 && `，看了提示 ${hinted} 站`}。综合挑战：{final.text}
               。
             </p>
             <p className="lq-note">
-              做完路线不等于都记住了。过几天再做一道「换个情境试试」，看看还能不能自己说。
+              做完路线不等于都记住了。过几天再做一道「换个情景试试」，看看还能不能自己说。
             </p>
             <div className="lq-actions">
               <button
@@ -101,7 +101,7 @@ function Overview({
                 className="lq-secondary"
                 onClick={onChallenge}
               >
-                换个情境试试
+                换个情景试试
               </button>
             </div>
           </>
@@ -117,7 +117,7 @@ function Overview({
                   className="lq-primary"
                   onClick={() => go(current.step.id)}
                 >
-                  {done || report.started ? "接着做" : "从第一次开始"}：
+                  {done || report.started ? "接着做" : "从第一站开始"}：
                   {current.step.title}
                 </button>
               </div>
@@ -125,7 +125,7 @@ function Overview({
           </>
         )}
       </section>
-      <ol className="lq-card growth-rows route-list" aria-label="七次任务">
+      <ol className="lq-card growth-rows route-list" aria-label="七站">
         {report.steps.map(({ step, status, text }, index) => (
           <li key={step.id}>
             <button type="button" onClick={() => go(step.id)}>
@@ -143,8 +143,8 @@ function Overview({
         ))}
       </ol>
       {results.length > 0 && (
-        <section className="lq-card week-part" aria-label="每次的结果">
-          <h2>每次的结果</h2>
+        <section className="lq-card week-part" aria-label="每站的结果">
+          <h2>每站的结果</h2>
           {results.map(({ id, title, first, last, tries }) => (
             <p key={id}>
               <strong>{title}</strong> 第一次 {first.day}：{first.text}
@@ -268,7 +268,7 @@ function StepPage({
       </button>
       <header className="lq-heading">
         <span className="lq-eyebrow">
-          第 {index + 1} / {routeSteps.length} 次
+          第 {index + 1} / {routeSteps.length} 站
         </span>
         <h1>{step.title}</h1>
         <p>{step.goal}</p>
@@ -315,7 +315,7 @@ function StepPage({
             </button>
             {view.status === "done" && next && (
               <button type="button" className="lq-primary" onClick={onward}>
-                下一次：{next.step.title}
+                下一站：{next.step.title}
               </button>
             )}
           </div>
@@ -462,7 +462,7 @@ function StepPage({
           {error && <p role="alert">{error}</p>}
           <div className="lq-actions">
             <button type="button" className="lq-primary" onClick={onward}>
-              {next ? `下一次：${next.step.title}` : "回到路线"}
+              {next ? `下一站：${next.step.title}` : "回到路线"}
             </button>
             {!(result.checks && passed === routeParts.length) && (
               <button
@@ -490,7 +490,7 @@ function StepPage({
             if (await save({ type: "skip", id: step.id })) onward();
           }}
         >
-          先跳过这一次
+          先跳过这一站
         </button>
       )}
     </div>

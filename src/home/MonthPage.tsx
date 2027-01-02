@@ -64,7 +64,7 @@ export default function MonthPage({
       {error && <p role="alert">{error}</p>}
       {!report ? (
         <section className="lq-card" aria-label="还没开始">
-          <p>从第一道「换个情境试试」算起，满 30 天后开放。</p>
+          <p>从第一道「换个情景试试」算起，满 30 天后开放。</p>
           <div className="lq-actions">
             <button type="button" className="lq-primary" onClick={onChallenge}>
               去做第一道

@@ -8,6 +8,7 @@ import { answerKey, expandedSentence } from "./answer-key";
 import { foodInPlace } from "./diet";
 import { grammarSlip, slipText } from "./grammar";
 import { claimOf, stanceOf } from "./stance";
+import { spelledOut, turnedRound } from "./talk-claims";
 import { checkDetails, type TalkContext } from "./talk-details";
 import { naturalOrders, plainWords } from "./talk-order";
 
@@ -87,12 +88,14 @@ const DIGITS =
   "zero one two three four five six seven eight nine ten eleven twelve".split(
     " ",
   );
+/** "threepm" is a time. "Team", "exam" and "ice cream" are words. */
+const CLOCK = new RegExp(`^(${DIGITS.join("|")}|\\d+)(am|pm)$`);
 const tokens = (text: string) =>
   plainWords(text)
     .replace(/\b(\d{1,2}) ?(am|pm)\b/g, "$1 $2")
     .split(" ")
     .map((word) => DIGITS[Number(word)] ?? word)
-    .flatMap((word) => /^(.+)(am|pm)$/.exec(word)?.slice(1) ?? [word]);
+    .flatMap((word) => CLOCK.exec(word)?.slice(1) ?? [word]);
 const same = (word: string, other: string) =>
   word === other || word === `${other}s` || other === `${word}s`;
 /** One letter missing, added or changed in a word long enough to tell. */
@@ -121,10 +124,11 @@ export function talkTyped(
   accepted: readonly string[],
   /** Accepted wordings of the other answers of this turn. */
   others: readonly string[],
-  text: string,
+  typed: string,
   /** What the dialogue has settled so far. Left out for a sentence on its own. */
   context?: TalkContext,
 ): TypedCheck {
+  const text = spelledOut(typed, context);
   const denying = context?.scene === "restaurant" ? foodInPlace(text) : text;
   // "Orange juice, not water" asks for juice.
   const claim = claimOf(denying);
@@ -267,6 +271,8 @@ export function talkTyped(
       outcome: "fix",
       message: `肯定和否定说反了：你说的是不要 ${written(denied)}。`,
     };
+  const round = turnedRound(text, context);
+  if (round) return { outcome: "fix", message: round };
   const slip = grammarSlip(text);
   if (slip) return { outcome: "fix", message: slipText(slip) };
   // "Large, please." and "Water would be great, thanks!" say all of it. What is left without the
@@ -293,7 +299,7 @@ export function talkTyped(
   return {
     outcome: "self",
     message: details?.right.length
-      ? `${details.right.join("、")}${details.right.length > 1 ? "都" : ""}说对了。说法和参考不同没关系，对照一下，意思到了就可以继续。`
+      ? `${details.right.join("、")}${details.right.length > 1 ? "都" : ""}说对了。其余的说法和参考不同，对照一下，意思一样就可以继续。`
       : missing.length
         ? `和参考说法不同，参考还说到 ${missing.map(written).slice(0, 3).join("、")}。对照一下，你的意思也到了吗？`
         : "和参考说法不同。对照一下，对方能听懂你的意思吗？",
