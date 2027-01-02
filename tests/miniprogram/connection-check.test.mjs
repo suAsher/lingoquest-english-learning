@@ -9,7 +9,7 @@ const origin = "https://ashersucloud.xyz";
 function fixture() {
   let page;
   const requests = [], timers = new Set(), aborted = [];
-  const config = { apiBase: origin, env: "trial", version: "0.28.3" };
+  const config = { apiBase: origin, webUrl: origin + "/", env: "trial", version: "0.28.3" };
   const issue = (options) => {
     requests.push(options);
     return { abort: () => aborted.push(options.url) };

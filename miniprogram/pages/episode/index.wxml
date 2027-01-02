@@ -160,10 +160,11 @@
     <view class="row state">
       <text wx:if="{{slow}}" class="info">声音还没到，可能是网络慢。可以等等，或先暂停。</text>
       <block wx:else>
-        <text>{{review ? (plays ? '原句听过了' : '只听这一句') : resumeFrom >= 0 ? '第 ' + (resumeFrom + 1) + ' 句，共 ' + lines.length + ' 句' : plays ? '完整听过 ' + plays + ' 遍' : '共 ' + lines.length + ' 句'}}</text>
+        <text wx:if="{{questions.length && !plays && answered === questions.length}}">选好了，听完再提交</text>
+        <text wx:else>{{review ? (plays ? '原句听过了' : '只听这一句') : resumeFrom >= 0 ? '第 ' + (resumeFrom + 1) + ' 句，共 ' + lines.length + ' 句' : plays ? '完整听过 ' + plays + ' 遍' : '共 ' + lines.length + ' 句'}}</text>
         <button wx:if="{{!review && playing < 0 && resumeFrom > 0}}" class="link" bindtap="restart">从头听</button>
-        <text wx:if="{{review ? questions.length && !plays : questions.length && !plays && answered === questions.length}}" class="muted">{{answered === questions.length ? '选好了，听完再提交' : '听完才能提交'}}</text>
-        <button wx:elif="{{!review && !interrupted}}" class="link muted" bindtap="toggleAsk">先看对话</button>
+        <text wx:if="{{review && questions.length && !plays && answered < questions.length}}" class="muted">听完才能提交</text>
+        <button wx:if="{{!review && !interrupted}}" class="link muted" bindtap="toggleAsk">先看对话</button>
       </block>
     </view>
     <view class="keys">

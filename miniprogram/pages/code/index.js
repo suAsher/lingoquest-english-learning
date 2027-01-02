@@ -1,4 +1,5 @@
 const recovery = require("../../lib/recovery-code");
+const copy = require("../../lib/copy");
 
 Page({
   data: { code: "", kept: false },
@@ -20,7 +21,7 @@ Page({
   },
   copy() {
     if (!this.data.code || !recovery.current(this.owner)) return this.clear();
-    wx.setClipboardData({ data: this.data.code });
+    copy(this.data.code, { byHand: "也可以照着屏幕抄下来。" });
   },
   toggle(event) {
     this.setData({ kept: event.detail.value.length > 0 });

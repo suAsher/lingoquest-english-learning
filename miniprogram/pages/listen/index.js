@@ -13,7 +13,7 @@ function textGroups(entries = {}) {
   const groups = Object.entries(LEVELS).map(([key, title]) => ({ key, title, list: [] }));
   for (const p of core.readerPassages)
     groups.find((g) => g.key === (core.isSchoolText(p.id) ? "school" : p.stage)).list.push({
-      id: p.id, title: p.titleZh, en: p.titleEn, words: core.passageWords(p), ...core.readingMark(p.id, entries[p.id]),
+      id: p.id, title: p.titleZh, en: p.titleEn, words: core.passageWords(p), ...core.readingMark(p.id, entries[p.id]), canAloud: Boolean(entries[p.id]?.pendingAloud),
     });
   return groups;
 }
@@ -124,6 +124,10 @@ Page({
   },
   read(event) {
     wx.navigateTo({ url: `/pages/reader/index?id=${event.currentTarget.dataset.id}` });
+  },
+  /** The line names it, so it opens there. The rest of the row opens the text. */
+  readAloud(event) {
+    wx.navigateTo({ url: `/pages/reader/index?id=${event.currentTarget.dataset.id}&aloud=1` });
   },
   toggleFavorites() {
     this.setData({ allFavorites: !this.data.allFavorites });

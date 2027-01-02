@@ -298,9 +298,11 @@ export function wrongQuestions(
 /** The first try and the latest one, told apart where they differ. */
 function scores({ questions, firstQuestions }: ReaderPassageProgress): string {
   const now = `${questions!.correct}/${questions!.answered}`;
-  const first =
-    firstQuestions && `${firstQuestions.correct}/${firstQuestions.answered}`;
-  return first && first !== now ? `首次 ${first}，最近 ${now}` : `答对 ${now}`;
+  // The first result is kept apart from the second try on. Until then there is only one.
+  const first = firstQuestions
+    ? `${firstQuestions.correct}/${firstQuestions.answered}`
+    : now;
+  return `第一次答对 ${first}${first === now ? "" : `，最近 ${now}`}`;
 }
 export function readingMark(
   id: string,
@@ -320,9 +322,7 @@ export function readingMark(
   const { questions } = entry;
   return {
     todo: !read ? "继续读" : wrong ? `${wrong} 题再练` : "",
-    done: read
-      ? `✓ 精读完成${questions ? `，${scores(entry)}` : ""}`
-      : "",
+    done: read ? `✓ 精读完成${questions ? `，${scores(entry)}` : ""}` : "",
     aloud: !read
       ? ""
       : entry.pendingAloud

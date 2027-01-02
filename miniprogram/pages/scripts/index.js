@@ -2,6 +2,7 @@ const core = require("../../lib/core");
 const judge = require("./judge");
 const api = require("../../lib/api");
 const haptic = require("../../lib/haptic");
+const level = require("../../lib/level");
 const guestKey = "lq.guestScripts.v1";
 const readGuest = () => {
   const rows = wx.getStorageSync(guestKey) || [];
@@ -20,7 +21,7 @@ const initials = (text) => text.replace(/[A-Za-z]+(?:['’][A-Za-z]+)*/g, (word)
 
 Page({
   data: { modes: [{ id: "show", name: "显示原句" }, { id: "hint", name: "只留首字母" }, { id: "hide", name: "全部遮住" }], mode: "show", onlyFocus: false, view: "list", cloud: false, items: [], busy: false, error: "", draft: false, guestItems: null, title: "", text: "" },
-  async onLoad({ scene, mine } = {}) {
+  async onLoad({ scene, mine, open, begin } = {}) {
     const { token, user } = api.session();
     this.token = token;
     this.owner = token && user && user.id;
@@ -35,7 +36,28 @@ Page({
       this.setData({ sample: !own });
     }
     if (lesson && this.data.draft) this.setData({ error: "本机有未保存的讲稿，请先恢复或丢弃草稿。" });
-    await this.load();
+    // Opened from the list: what it already holds is shown at once.
+    const list = level.above();
+    if (begin === "new") return this.create();
+    if (begin === "draft") return this.recover();
+    if (open && list && list.items) this.items = list.items;
+    if (!this.items) await this.load();
+    const picked = open && (this.items || []).find(({ id }) => id === open);
+    if (picked) this.practice(picked);
+  },
+  onShow() {
+    if (!level.returned(this) || this.data.view !== "list") return;
+    this.setData(this.drafted());
+    return this.load();
+  },
+  /** From the list: a page of its own, so the way back leads to the list. */
+  visit(event) {
+    const { how, index } = event.currentTarget.dataset;
+    const [query, inPlace] = how === "new" ? ["begin=new", () => this.create()]
+      : how === "draft" ? ["begin=draft", () => this.recover()]
+      : ["open=" + encodeURIComponent(this.items[index].id), () => this.practice(this.items[index])];
+    this.setData({ error: "" });
+    level.down(this, "/pages/scripts/index?" + query, inPlace);
   },
   fail(error) {
     this.setData({ error: error.message });
@@ -145,6 +167,7 @@ Page({
           if (this.token) await api.request("/api/me/scripts/" + current.id, { method: "DELETE", data: { expectedRevision: current.revision } });
           else wx.setStorageSync(guestKey, readGuest().filter(({ id }) => id !== current.id));
           this.current = null;
+          if (level.up()) return;
           this.setData({ view: "list" });
           await this.load();
           this.top();
@@ -480,8 +503,9 @@ Page({
   back() {
     const { busy, view, title, text } = this.data;
     if (busy) return;
-    if (view === "practice") this.load();
     if (view === "edit" && (title || text) && !this.stage()) return;
+    if (level.up()) return;
+    if (view === "practice") this.load();
     this.setData({ view: "list", error: "", ...this.drafted() });
     this.top();
   },

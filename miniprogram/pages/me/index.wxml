@@ -59,7 +59,7 @@
 
   <view class="section">账号和连接</view>
   <view wx:if="{{user && sync}}" class="card rows">
-    <view class="line"><view class="info">学习记录<view class="{{sync.late ? 'issue' : 'muted'}}">{{sync.text}}</view></view><button class="link" bindtap="syncNow">{{sync.late ? '现在同步' : '再同步一次'}}</button></view>
+    <view class="line"><view class="info">学习记录<view class="{{sync.late ? 'issue' : 'muted'}}">{{sync.text}}</view></view><button class="link" disabled="{{syncing}}" bindtap="syncNow">{{syncing ? '正在同步…' : sync.late ? '现在同步' : '再同步一次'}}</button></view>
     <view wx:if="{{sync.error}}" class="line"><view class="muted">{{sync.error}}</view></view>
   </view>
   <block wx:if="{{user && user.passwordSet === false}}">
@@ -68,7 +68,7 @@
       <view wx:if="{{webForm}}" class="web appear">
         <view class="line"><text class="field">账号名</text><input class="info" value="{{username}}" data-field="username" bindinput="input" maxlength="20" cursor-spacing="160" /></view>
         <view class="line"><text class="field">密码</text><input class="info" password value="{{password}}" data-field="password" bindinput="input" maxlength="128" cursor-spacing="120" placeholder="网页登录密码" /></view>
-        <view class="note">至少 8 个字符，不能是纯数字或常见密码。</view>
+        <view class="note">至少 8 位，至少 4 种不同字符，不能是纯数字或常见密码。</view>
         <view wx:if="{{error}}" class="error">{{error}}</view>
         <button class="btn secondary" disabled="{{busy || !password}}" bindtap="setPassword">{{busy ? '正在保存…' : '保存'}}</button>
       </view>
@@ -84,9 +84,9 @@
     <view class="footer">{{wechat.bound ? '这个账号可以直接用微信登录小程序。' : '绑定后，下次点“微信一键登录”就直接进入这个账号。'}}</view>
   </block>
   <view class="card rows">
-    <button class="line" bindtap="copyWeb">复制网页版地址</button>
+    <button class="line" bindtap="copyWeb"><view class="info">网页版地址<view class="muted">{{webHost}}</view></view><text class="go">复制</text></button>
   </view>
-  <view class="footer">用同一个账号登录网页版可同步学习记录。改密码、找回码和设备管理在网页版的“账号与安全”。</view>
+  <view class="footer">这就是英语漫游自己的网址。用电脑浏览器打开，再用{{user && user.passwordSet === false ? '上面设好的' : '你的'}}账号名和密码登录，学习记录会同步。改密码、找回码和设备管理在网页版的“账号与安全”。</view>
   <view class="card rows">
     <button class="line" disabled="{{checking}}" bindtap="checkConnection">{{checking ? '检查中…' : '检查连接'}}</button>
     <block wx:if="{{connection}}">

@@ -6,13 +6,13 @@
       <view class="eyebrow">{{lead.todo ? '上次读到一半' : '接下来读'}}</view>
       <view class="h1">{{lead.titleEn}}</view>
       <view>{{lead.titleZh}} · {{lead.words}} 词</view>
-      <button class="btn" data-id="{{lead.id}}" bindtap="pick">{{lead.todo ? '接着读' : '打开这篇'}}</button>
+      <button class="btn" data-id="{{lead.id}}" bindtap="visit">{{lead.todo ? '接着读' : '打开这篇'}}</button>
     </view>
     <block wx:for="{{levels}}" wx:for-item="level" wx:key="*this">
       <view class="section">{{level}}</view>
       <view class="card rows">
-        <view wx:for="{{list}}" wx:key="id" wx:if="{{item.level===level}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick">
-          <view class="info"><view class="name">{{item.titleZh}}</view><view class="muted">{{item.titleEn}}</view><view wx:if="{{item.done}}">{{item.done}}</view><view wx:if="{{item.aloud}}" class="note">{{item.aloud}}</view></view>
+        <view wx:for="{{list}}" wx:key="id" wx:if="{{item.level===level}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="visit">
+          <view class="info"><view class="name">{{item.titleZh}}</view><view class="muted">{{item.titleEn}}</view><view wx:if="{{item.done}}">{{item.done}}</view><view wx:if="{{item.canAloud}}" class="aside"><text class="aloud" data-id="{{item.id}}" catchtap="readAloud" aria-role="button">朗读练习，可选 ›</text></view><view wx:elif="{{item.aloud}}" class="note">{{item.aloud}}</view></view>
           <text class="{{item.todo ? 'tag' : 'muted'}}">{{item.todo || item.words + ' 词'}}</text>
         </view>
       </view>
@@ -66,7 +66,8 @@
         <view class="muted ask">读完一遍了吗？由你自己判断，只记下读过，不打分。</view>
         <button class="btn" bindtap="aloud">我已经朗读全文（自评）</button>
       </block>
-      <view class="{{step==='read' ? 'dock glass pair' : ''}}"><button class="btn {{step==='check' || (mode==='line' && !heardCount && !submitted && !retry) ? 'secondary' : ''}}" bindtap="go" data-step="questions">{{submitted ? '查看理解题' : retry ? '回到错题 · ' + retryCount + ' 题' : '阅读理解 · ' + passage.questions.length + ' 题'}}</button><button wx:if="{{step==='read' && mode==='line' && !heardCount && !submitted && !retry}}" class="btn" data-index="0" bindtap="play">{{playing===0 ? '停止' : '从第一句开始听'}}</button></view>
+      <view wx:if="{{finished && submitted}}" class="{{step==='read' ? 'dock glass pair' : 'pair'}}"><button class="btn secondary" bindtap="toQuestions">看答案</button><button class="btn {{step==='check' ? 'secondary' : ''}}" data-again="1" bindtap="toQuestions">重做理解题</button></view>
+      <view wx:else class="{{step==='read' ? 'dock glass pair' : ''}}"><button class="btn {{step==='check' || (mode==='line' && !heardCount && !submitted && !retry) ? 'secondary' : ''}}" bindtap="toQuestions">{{submitted ? '回到理解题' : retry ? '回到错题 · ' + retryCount + ' 题' : resumed ? '接着做理解题' : '阅读理解 · ' + passage.questions.length + ' 题'}}</button><button wx:if="{{step==='read' && mode==='line' && !heardCount && !submitted && !retry}}" class="btn" data-index="0" bindtap="play">{{playing===0 ? '停止' : '从第一句开始听'}}</button></view>
       <button class="btn ghost" wx:if="{{step==='check' && quietDay}}" bindtap="quiet">安静精读，朗读以后再说</button>
     </block>
 
@@ -94,7 +95,7 @@
           <button wx:if="{{quietDay || finished || mistakes}}" class="btn secondary" bindtap="go" data-step="check">自行朗读</button>
         </view>
       </block>
-      <view class="pair"><button class="btn ghost" bindtap="go" data-step="read">回到原文</button><button wx:if="{{submitted}}" class="btn ghost" bindtap="again">重做全部理解题</button><button wx:elif="{{resumed}}" class="btn ghost" bindtap="seeLast">看上次的结果</button></view>
+      <view class="pair"><button class="btn ghost" bindtap="toText">回到原文</button><button wx:if="{{submitted}}" class="btn ghost" bindtap="again">重做全部理解题</button><button wx:elif="{{resumed}}" class="btn ghost" bindtap="seeLast">看上次的结果</button></view>
       <button wx:if="{{resumed && !submitted}}" class="link restart" bindtap="restart">清掉选过的，重新开始</button>
     </block>
 
@@ -111,16 +112,16 @@
         <view class="info"><view class="name">{{item.promptZh}}</view><view class="muted">{{marks[index].text ? marks[index].text + '。' : ''}}{{explained ? item.whyZh : ''}}</view></view>
       </view>
       </view>
-      <button wx:if="{{mistakes}}" class="btn" bindtap="redoWrong">只练错题 · {{mistakes}} 题</button>
+      <button wx:if="{{mistakes}}" class="btn" data-part="wrong" bindtap="toPart">只练错题 · {{mistakes}} 题</button>
       <view wx:if="{{back && !explained}}" class="note">{{justSeen ? '答案先不显示。你刚看过答案，现在重做可以巩固；隔天不看答案再做对，才算记住。' : '答案先不显示。现在重做，答对才算真的记住；看过答案再做，会记成“看过答案后答对”。'}}</view>
-      <button wx:if="{{back}}" class="btn {{mistakes ? 'secondary' : ''}}" bindtap="go" data-step="read">重读原文</button>
+      <button wx:if="{{back}}" class="btn {{mistakes ? 'secondary' : ''}}" bindtap="toText">重读原文</button>
       <button wx:else class="btn {{mistakes ? 'secondary' : ''}}" bindtap="today">返回今日三项</button>
       <view class="card rows words">
-        <view wx:if="{{back && !explained}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="again"><view class="info">不看答案，重做理解题</view><text class="go">›</text></view>
-        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="questions"><view class="info">{{back && !explained ? '查看理解题和答案' : '查看理解题'}}</view><text class="go">›</text></view>
+        <view wx:if="{{back && !explained}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-part="again" bindtap="toPart"><view class="info">不看答案，重做理解题</view><text class="go">›</text></view>
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-part="answers" bindtap="toPart"><view class="info">{{back && !explained ? '查看理解题和答案' : '查看理解题'}}</view><text class="go">›</text></view>
         <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="nextPassage"><view class="info">{{next ? '接着读《' + next.titleZh + '》' : '选其他文章'}}</view><text class="go">›</text></view>
-        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="check"><view class="info">{{pendingAloud?'朗读练习，可选':'再朗读一遍'}}</view><text class="go">›</text></view>
-        <view wx:if="{{!back}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="go" data-step="read"><view class="info">重读原文</view><text class="go">›</text></view>
+        <view class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-part="check" bindtap="toPart"><view class="info">{{pendingAloud?'朗读练习，可选':'再朗读一遍'}}</view><text class="go">›</text></view>
+        <view wx:if="{{!back}}" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="toText"><view class="info">重读原文</view><text class="go">›</text></view>
       </view>
     </block>
   </block>

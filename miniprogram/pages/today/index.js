@@ -56,7 +56,7 @@ function suggestion(dashboard, listen, studying, record, correcting) {
     return pick("reader", reading.title, hint[step], "继续阅读");
   }
   if (correcting)
-    return pick("vocab", "再看一遍错词", "首轮已完成，重练不改变首轮成绩。", "继续重练");
+    return pick("vocab", "再看一遍错词", "今天的词都答过一遍了。重练不改变第一次的成绩。", "继续重练");
   if (studying && count)
     return pick("vocab", "接着练词汇", "回到上次的词卡，接着练。", "继续背词");
   if (starter.phase === "recall" || (starter.phase === "listen" && !warmup && !finished && !vocab.reviews))
@@ -305,6 +305,7 @@ Page({
     const day = progress.today();
     rest(day);
     haptic.done();
+    this.calm();
     this.setData({ rested: true, tomorrow: core.tomorrowNote(this.record, day) });
     wx.pageScrollTo({ scrollTop: 0, duration: 200 });
   },
@@ -325,9 +326,24 @@ Page({
   },
   goOn() {
     rest();
-    if (this.data.over) this.moreDay = progress.today();
-    return this.refresh();
+    haptic.tap();
+    this.calm();
+    if (this.data.over) {
+      this.moreDay = progress.today();
+      // The choices are known already. Waiting for the account first would look like nothing happened.
+      this.setData({ rested: false, complete: false });
+      wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    } else this.setData({ waking: true });
+    return this.refresh().then(() => this.setData({ waking: false }));
   },
+  /** Everything moves under the finger now. The second half of a double tap must not open what came there. */
+  calm() {
+    clearTimeout(this.calming);
+    this.setData({ still: true });
+    this.calming = setTimeout(() => this.setData({ still: false }), 450);
+    if (this.calming.unref) this.calming.unref();
+  },
+  hold() {},
   async oneTap() {
     if (this.data.busy) return;
     this.setData({ busy: true, error: "" });

@@ -28,6 +28,7 @@ async function open(doc, contact) {
   runInNewContext(source, {
     require(path) {
       if (path === "../../lib/api") return api;
+      if (path === "../../lib/copy") return (text) => writes.push(text);
       assert.equal(path, "../../lib/core");
       return core;
     },
@@ -41,9 +42,6 @@ async function open(doc, contact) {
     },
     wx: {
       setNavigationBarTitle() {},
-      setClipboardData({ data }) {
-        writes.push(data);
-      },
     },
   });
   await page.onLoad({ doc });

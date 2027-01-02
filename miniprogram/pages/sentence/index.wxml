@@ -11,7 +11,7 @@
     <block wx:for="{{sections}}" wx:for-item="part" wx:key="title">
       <view class="section">{{part.title}}</view>
       <view wx:if="{{part.note}}" class="notice">{{part.note}}</view>
-      <view class="card rows"><view wx:for="{{part.items}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" data-via="{{item.via}}" bindtap="pick"><view class="info"><view wx:if="{{item.differs}}" class="differs {{item.opposite ? 'strong' : ''}}">{{item.differs}}</view><view class="name">{{item.via || item.zh}}</view><view wx:if="{{item.via}}" class="muted">在「{{item.zh}}」的练习里</view><view wx:else class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
+      <view class="card rows"><view wx:for="{{part.items}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" data-via="{{item.via}}" bindtap="visit"><view class="info"><view wx:if="{{item.differs}}" class="differs {{item.opposite ? 'strong' : ''}}">{{item.differs}}</view><view class="name">{{item.via || item.zh}}</view><view wx:if="{{item.via}}" class="muted">在「{{item.zh}}」的练习里</view><view wx:else class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
     </block>
     <view class="footer">{{found.length ? '只在准备好的句子里找。' : '这里只有准备好的句子，先看看结构相近的。'}}想拆自己写的句子，可以在网页版里做，地址在「我的」最下面。</view>
   </block>
@@ -22,7 +22,7 @@
   </view>
   <block wx:for="{{groups}}" wx:for-item="group" wx:key="name">
     <view class="section">{{group.name}}</view>
-    <view class="card rows"><view wx:for="{{group.items}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
+    <view class="card rows"><view wx:for="{{group.items}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="visit"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
   </block></block>
   <view class="footer">一共 {{total}} 句，讲解都是事先写好的。看过讲解不算学会，记录里也不会加分。</view>
 </view>

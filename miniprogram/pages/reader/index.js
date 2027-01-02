@@ -5,6 +5,8 @@ const note = require("../../lib/evidence");
 const lookup = require("../../lib/lookup");
 const verdict = require("../../lib/verdict");
 const haptic = require("../../lib/haptic");
+const level = require("../../lib/level");
+const progress = require("../../lib/progress");
 const { report } = require("../../lib/report");
 const narration = new Map(core.readerAudio.entries.map((r) => [r.text, r.url]));
 const levels = { foundation: "基础短文", sentences: "句型练习", connected: "连贯阅读", school: "校园中长文" };
@@ -23,6 +25,9 @@ const wordsOf = (sentence) => {
 };
 const scrollToStart = () => wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 
+/** Texts whose questions were answered today and not yet counted, while the app is open. */
+const answered = new Map();
+
 /** Answers chosen but not yet checked, kept on this phone until they are. */
 const draftKey = (store, id) => `lq.reading.${store.id || "guest"}.${id}`;
 /** Doing all again and correcting the wrong ones are two drafts. Neither takes the other's place. */
@@ -37,12 +42,16 @@ function readDraft(key, passage, retry) {
 Page({
   ...study,
   data: { list: [], passage: null, levels: Object.values(levels) },
-  async onLoad({ id, aloud, retry, line } = {}) {
+  async onLoad({ id, aloud, retry, line, part } = {}) {
     try {
-      await this.initStudy();
+      await this.initStudy(Boolean(level.above()));
       // Opened for one sentence or to read aloud, a correction left half done waits.
-      if (id && core.findPassage(id)) this.open(id, line === undefined && aloud !== "1");
-      else this.back();
+      if (id && core.findPassage(id)) this.open(id, line === undefined && aloud !== "1" && (!part || part === "questions"));
+      else this.showList();
+      // One part of a text, as a page on top of it.
+      const step = { questions: "questions", answers: "questions", read: "read", check: "check" }[part];
+      if (part === "again") this.again();
+      if (step && this.data.step !== step) this.go({ currentTarget: { dataset: { step } } });
       if (aloud === "1" && this.data.pendingAloud) {
         this.setData({ current: -1 });
         this.dispatch({ type: "step", step: "check" });
@@ -100,9 +109,83 @@ Page({
   onShow() {
     if (this.data.quietDay && this.data.quietDay !== core.localDate())
       this.setData({ quietDay: "" });
+    const { wanted } = this;
+    this.wanted = null;
+    if (!level.returned(this) && !wanted) return;
+    // What was answered on the page above is in the record of this phone.
+    this.record = progress.peek(this.store) || this.record;
+    if (wanted && wanted.id) return this.open(wanted.id);
+    if (!this.data.passage || (wanted && wanted.list)) return this.showList(!this.data.passage);
+    this.sameText();
+  },
+  /** Seen again after its questions: what they came to, and nothing on the screen moves. */
+  sameText() {
+    const { passage } = this.data;
+    const entry = this.record.reader.passages[passage.id];
+    const { choices } = entry;
+    this.vocab = this.record.vocab || core.createVocabState();
+    const draft = readDraft(this.draftKey, passage);
+    const wrong = choices && passage.questions.map((q, i) => choices[i] !== q.answer);
+    const redoing = Boolean(choices && draft && draft.choices.some((choice, i) => choice >= 0 && (!draft.retry || wrong[i])));
+    const retry = redoing && draft.retry ? wrong : null;
+    this.setData({
+      ...this.answers(passage, choices),
+      ...(redoing ? { submitted: false, canSubmit: false, choices: retry ? choices.map((choice, i) => (wrong[i] ? draft.choices[i] : choice)) : draft.choices } : {}),
+      retry, retryCount: retry ? retry.filter(Boolean).length : 0, resumed: redoing,
+      ...this.results(entry, passage.id),
+      checks: entry.checks.length,
+      quietDay: this.openDay(entry, passage.id),
+      justSeen: core.justShown(this.record.evidence, passage.id, passage.questions.map((_, i) => core.evidenceSlot("reader", i))),
+    });
+    if (redoing) this.seen = Array.isArray(draft.seen) ? draft.seen : [];
+    if (!this.data.finished) this.dispatch({ type: "step", step: "read" });
+  },
+  /** The day the answers on the screen were given, as long as they can still be counted for it. */
+  openDay(entry, id) {
+    const day = core.localDate();
+    if (!entry || !entry.choices || entry.checks.length || entry.quietDays?.length) return "";
+    return core.localDate(new Date(entry.openedAt)) === day || answered.get((this.store.id || "") + id) === day ? day : "";
   },
   pick(e) {
     this.open(e.currentTarget.dataset.id);
+  },
+  /** From the list: a page of its own, so the way back leads to the list. */
+  visit(e) {
+    const { id } = e.currentTarget.dataset;
+    level.down(this, `/pages/reader/index?id=${id}`, () => this.open(id));
+  },
+  /** The list names it, so it opens there, not at the results. */
+  readAloud(e) {
+    const { id } = e.currentTarget.dataset;
+    level.down(this, `/pages/reader/index?id=${id}&aloud=1`, () => this.open(id));
+  },
+  /** From the text to its questions. The text stays below, where it was. */
+  toQuestions(e) {
+    const { passage, submitted, retry, finished } = this.data;
+    const again = Boolean(e.currentTarget.dataset.again) || (finished && !submitted && !retry);
+    const query = again ? "part=again" : retry && !submitted ? "retry=1" : finished ? "part=answers" : "part=questions";
+    this.hush();
+    lookup.close(this);
+    level.down(this, `/pages/reader/index?id=${passage.id}&${query}`, () => (again ? this.again() : this.go({ currentTarget: { dataset: { step: "questions" } } })));
+  },
+  /** From the results to one part of the text. Already on top of it, the part shows here. */
+  toPart(e) {
+    const { part } = e.currentTarget.dataset;
+    const inPlace = () => (part === "again" ? this.again() : part === "wrong" ? this.redoWrong() : this.go({ currentTarget: { dataset: { step: part === "answers" ? "questions" : part } } }));
+    const below = level.above();
+    if (below && below.data.passage) return inPlace();
+    this.hush();
+    level.down(this, `/pages/reader/index?id=${this.data.passage.id}&${part === "wrong" ? "retry=1" : "part=" + part}`, inPlace);
+  },
+  /** Back to the text these questions are about. */
+  toText() {
+    this.hush();
+    const text = level.above();
+    if (text && text.data.passage && text.data.passage.id === this.data.passage.id && text.data.step === "read" && level.up()) return;
+    // Questions that were opened by themselves keep their choices on this very page.
+    const read = { currentTarget: { dataset: { part: "read", step: "read" } } };
+    if (this.data.step === "summary") this.toPart(read);
+    else this.go(read);
   },
   /** `goOn`: questions being done again when this text was left come first, not their old answers. */
   open(id, goOn = true) {
@@ -116,9 +199,6 @@ Page({
     // A text that is done opens on its results, with every way back into it.
     const over = Boolean(entry && choices && (entry.checks.length || (entry.quietDays || []).length));
     const step = over ? "summary" : (entry && entry.step) || "preview";
-    // An open or a translation also changes lastAt. Only a first visit today
-    // proves that restored, uncredited answers were submitted today.
-    const day = core.localDate();
     this.setData({
       passage,
       words: core.passageWords(passage),
@@ -128,8 +208,9 @@ Page({
       selection: null,
       failedLine: -1,
       back: over,
-      quietDay: choices && !entry.checks.length && !entry.quietDays?.length &&
-        core.localDate(new Date(entry.openedAt)) === day ? day : "",
+      // An open or a translation also changes lastAt. Only a first visit today, or answering
+      // while the app is open, proves that restored, uncredited answers were submitted today.
+      quietDay: this.openDay(entry, id),
       step,
       error: "",
       revealed: [],
@@ -254,27 +335,33 @@ Page({
     };
   },
   today() {
-    wx.switchTab({ url: "/pages/today/index" });
+    level.today();
   },
   back() {
+    this.hush();
+    if (level.out({ list: true })) return;
+    this.showList();
+  },
+  showList(still = false) {
     this.keepSpot();
     this.hush();
     lookup.close(this);
     const { reader } = this.record;
     const read = Object.entries(reader?.passages || {}).sort((a, b) => (a[1].lastAt < b[1].lastAt ? 1 : -1));
     const list = titles.map((p) => {
-      return { ...p, ...core.readingMark(p.id, reader?.passages[p.id]) };
+      return { ...p, ...core.readingMark(p.id, reader?.passages[p.id]), canAloud: Boolean(reader?.passages[p.id]?.pendingAloud) };
     });
     const half = read.map(([id]) => list.find((p) => p.id === id)).find((p) => p && p.todo === "继续读");
     const next = half || this.suggested();
     this.setData({ passage: null, list, lead: next && list.find((p) => p.id === next.id) });
-    scrollToStart();
+    if (!still) scrollToStart();
   },
   nextPassage() {
     const { next, pendingAloud, step } = this.data;
     if (step !== "summary" && !(pendingAloud && step === "check")) return;
     if (step === "check")
       this.dispatch({ type: "step", step: "summary" });
+    if (next && level.above()?.data.passage && level.up({ id: next.id })) return;
     if (next) this.open(next.id);
     else this.back();
   },
@@ -306,6 +393,7 @@ Page({
   },
   go(e) {
     this.hush();
+    if (this.data.step === "read" && !level.above()) this.keepSpot();
     const { step } = e.currentTarget.dataset;
     // Looking something up in the text does not widen the set of questions being corrected.
     const correcting = this.data.retry && !this.data.submitted && ["read", "questions"].includes(step);
@@ -313,6 +401,8 @@ Page({
     this.dispatch({ type: "step", step });
     if (step === "questions") this.noteAnswers();
     scrollToStart();
+    // Read again, the text opens where it was left.
+    if (step === "read") this.toSpot();
   },
   /** The meaning used in this text, its sound, and keeping it with this sentence. */
   lookup(event) {
@@ -400,6 +490,7 @@ Page({
       correct: passage.questions.filter((q, i) => q.answer === choices[i])
         .length,
     });
+    answered.set((this.store.id || "") + passage.id, core.localDate());
     // The answers stay on the screen from here on.
     this.setData({ submitted: true });
     this.noteAnswers();

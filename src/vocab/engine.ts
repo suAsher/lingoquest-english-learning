@@ -334,7 +334,7 @@ export function reviewPreview(state: VocabState, today: string): string {
     const extra = saved ? `（含 ${saved} 个生词本收藏）` : "";
     lines.push(
       pending
-        ? `${when}抽查 ${count} 个自评熟词${cards.length > count ? `，其余 ${cards.length - count} 个在之后` : ""}。`
+        ? `${when}抽查 ${count} 个自己说会的词${cards.length > count ? `，其余 ${cards.length - count} 个在之后` : ""}。`
         : `${when}复习 ${count} 个词${extra}。`,
     );
   }

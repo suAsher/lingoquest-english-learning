@@ -4,6 +4,8 @@ const core = require("./lessons");
 const audio = require("../../lib/audio");
 const haptic = require("../../lib/haptic");
 const { report } = require("../../lib/report");
+const copy = require("../../lib/copy");
+const level = require("../../lib/level");
 
 const MODE = "lq.sentence.mode";
 /** The list by situation or by grammar. */
@@ -14,13 +16,13 @@ Page({
     lesson: null, by: "scene", groups: [], query: "", found: null, sections: [], sought: -1, orders: [], zhRows: [], enRows: [], mode: "simple", chosen: "", layer: "", detail: null,
     zh: [], en: [], layers: [], playing: "", error: "", open: 0, others: false, practice: [],
   },
-  onLoad({ id, zh } = {}) {
+  onLoad({ id, zh, via } = {}) {
     const mode = wx.getStorageSync(MODE) === "deep" ? "deep" : "simple";
     this.setData({ mode, groups: listed("scene"), total: core.lessons.length });
     // Another page can hand over a lesson or a sentence.
     const text = zh ? decodeURIComponent(zh) : "";
     const known = id || (text && core.lessonFor(text));
-    if (known) this.show(known);
+    if (known) this.show(known, via ? decodeURIComponent(via) : "");
     else if (text) this.search({ detail: { value: text } });
   },
   onHide() {
@@ -53,6 +55,13 @@ Page({
     const { id, via } = event.currentTarget.dataset;
     this.show(id, via);
   },
+  /** From the list: a page of its own, so the way back leads to the same place in the list. */
+  visit(event) {
+    const { id, via } = event.currentTarget.dataset;
+    haptic.tap();
+    this.hush();
+    level.down(this, `/pages/sentence/index?id=${id}${via ? "&via=" + encodeURIComponent(via) : ""}`, () => this.show(id, via));
+  },
   /** `via` is the sentence of the practice that was looked for: the page opens there. */
   show(id, via = "") {
     const lesson = core.openLesson(id);
@@ -74,6 +83,7 @@ Page({
   },
   list() {
     this.hush();
+    if (level.out(null)) return;
     this.setData({ lesson: null });
     this.top();
   },
@@ -134,7 +144,7 @@ Page({
     }, slow ? 0.7 : 0);
   },
   copy() {
-    wx.setClipboardData({ data: this.data.lesson.translation });
+    copy(this.data.lesson.translation);
   },
   report() {
     report(`中英拆句 · ${this.data.lesson.originalText}`);

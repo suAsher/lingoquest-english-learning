@@ -1,3 +1,4 @@
+<view wx:if="{{still}}" class="still" catchtap="hold" aria-hidden="true"></view>
 <view class="page tabbed">
   <view class="eyebrow date">{{date}}</view>
   <view class="large">今天</view>
@@ -24,7 +25,7 @@
         <block wx:for="{{result}}" wx:key="text"><view wx:if="{{item.open}}" class="gain link-line" bindtap="corrected" aria-role="button">{{item.text}} ›</view><view wx:elif="{{item.all}}" class="gain" data-text="{{item.text}}" bindtap="showGain" aria-role="button" aria-expanded="{{gainOpen === item.text}}">{{gainOpen === item.text ? item.all : item.text}}<text class="more">{{gainOpen === item.text ? '收起' : '看全部'}}</text></view><view wx:else class="gain">{{item.text}}</view></block>
         <view wx:if="{{tomorrow}}" class="gain">{{result.length ? '' : '今天来过就很好。'}}{{tomorrow}}</view>
         <button wx:if="{{!rested}}" class="btn" bindtap="enough">今天学到这里</button>
-        <button class="btn ghost" bindtap="goOn">{{rested ? '还想再学一点' : '继续挑战'}}</button>
+        <button class="btn ghost" disabled="{{waking}}" bindtap="goOn">{{waking ? '正在打开…' : rested ? '还想再学一点' : '再练一点别的'}}</button>
       </view>
       <block wx:elif="{{highlight || focus}}">
         <view wx:if="{{cast.length}}" class="cast" aria-hidden="true">

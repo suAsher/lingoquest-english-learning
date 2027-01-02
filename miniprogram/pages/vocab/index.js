@@ -56,6 +56,18 @@ function task(item, words, seed) {
   return { ...card, prompt, sentence, english, context: grammar && !cloze ? parts : null, showWord: item.kind === "sight" && !cloze, options, grid: twoByTwo(options) };
 }
 
+/** What the button after an answer leads to. Missed words come back in between, and the last one ends the group. */
+function onward(queue, index) {
+  const [item, next] = [queue[index], queue[index + 1]];
+  if (!next) return "看结果";
+  if (next.retry) {
+    const rest = queue.slice(index + 1);
+    const other = rest.findIndex((entry) => !entry.retry);
+    return item.retry ? "下一个" : `先重练 ${other < 0 ? rest.length : other} 个错词`;
+  }
+  return item.retry ? { check: "接着自测", review: "接着复习", intro: "接着学新词" }[round(next)] : "下一个";
+}
+
 /** A group of words in numbers: all its answers, and where each part of them was given. */
 function groupText(item) {
   const { answered = 0, correct = 0, rush = 0, short = 0, right = 0 } = item;
@@ -320,6 +332,7 @@ Page({
     const { queue, index, answered } = this.data;
     this.setData({ queue: [...queue.slice(0, from), ...rest] });
     if (!answered) return this.show(index);
+    this.setData({ onward: onward(this.data.queue, index) });
     this.saveGroup(from);
     this.setData({ heldSound: 0, heldOpen: false });
   },
@@ -336,6 +349,8 @@ Page({
     const group = this.data.queue.filter((entry) => round(entry) === round(item));
     current.step = group.indexOf(item) + 1;
     current.steps = group.length;
+    // Missed words come back between the others, and the page says that the others go on afterwards.
+    current.between = Boolean(item.retry) && this.data.queue.slice(index + 1).some((entry) => !entry.retry);
     if (current.needsAudio) this.held = false;
     const heldSound = this.held ? this.data.queue.slice(index).filter((entry) => needsAudio(entry) && !entry.retry).length : 0;
     // Said in full once the written reviews are done and the first new word would come.
@@ -468,7 +483,7 @@ Page({
       this.bookChanged = true;
       this.openBook();
     }
-    if (value && saved) wx.showToast({ title: "已收藏，明天复习", icon: "none" });
+    if (value && saved) wx.showToast({ title: "已收进生词本，明天复习", icon: "none" });
     if (!value && row) this.offerUndo({ rank, as, word: row ? row.word : (this.words[rank - 1] || {}).word, before });
     this.flush();
   },
@@ -534,8 +549,10 @@ Page({
     }
     this.tally = core.scoreAnswer(this.tally, current, right);
     const queue = right || current.retry ? this.data.queue : core.requeueMiss(this.data.queue, this.data.index);
+    // Tried again at once, or after the next few words.
+    current.later = Boolean(queue[this.data.index + 1]) && queue[this.data.index + 1].rank !== current.rank;
     // The result is on its way to the screen while the answer is written, all in this one step.
-    this.setData({ current, queue, answered: true });
+    this.setData({ current, queue, answered: true, onward: onward(queue, this.data.index) });
     this.changed();
     this.bar();
     if (!current.retry) {
@@ -558,16 +575,14 @@ Page({
       const query = this.createSelectorQuery();
       // The reason and what happens to the word next stand below the sentence.
       query.select(".next").boundingClientRect();
-      query.select(".report").boundingClientRect();
       query.select(".use").boundingClientRect();
       query.select(".dock").boundingClientRect();
       query.select(".lead .big").boundingClientRect();
       query.selectViewport().scrollOffset();
-      query.exec(([why, link, use, bar, word, view]) => {
+      query.exec(([why, use, bar, word, view]) => {
         if (!use || !bar || !view || !this.data.answered) return;
-        const below = (item) => item.bottom + 12 - bar.top;
-        // Down to the link for a wrong question, as long as the sentence itself stays in sight.
-        const wanted = link && use.top - below(link) > 24 ? below(link) : below(why || use);
+        // Only as far as the explanation needs: a page that moves for less makes the next tap miss.
+        const wanted = (why || use).bottom + 12 - bar.top;
         // The word itself and its right meaning come first. What does not fit is a scroll away.
         const hidden = word ? Math.min(wanted, word.top - 12) : wanted;
         if (hidden > 0) wx.pageScrollTo({ scrollTop: view.scrollTop + hidden, duration: 250 });
@@ -633,12 +648,17 @@ Page({
     // Answers given elsewhere count for the day as well. Each is named by where it was given.
     const { cards, rush, short } = wordSources(this.store.id, this.day);
     const unknown = day ? Math.max(0, day.r - cards - rush - short) : 0;
+    // What the questions of this group were. Said only when it adds up to what was answered.
+    const asked = (kind) => this.data.queue.filter((item) => round(item) === kind).length;
+    const [reviews, checks] = [asked("review"), asked("check")];
+    const kinds = !log && reviews && checks && reviews + checks === this.tally.answered ? `${reviews + checks} 题里，到期复习 ${reviews} 题，新词自测 ${checks} 题。` : "";
     const more = Boolean(day && !log && (day.r > this.tally.answered || day.n > this.tally.fresh));
     return {
       ...this.tally,
       ...(log ? { daily: true, fresh: log.n, known: log.k || 0, answered: log.r, correct: log.c } : {}),
       // Another group was done today as well, so the day and this group are told apart.
       today: more ? { fresh: day.n, answered: day.r, correct: day.c } : null,
+      kinds,
       groups: this.groups().map(groupText),
       // The group just finished with what was answered elsewhere for it.
       whole: !log && this.elsewhere && this.elsewhere.right !== undefined ? groupText({ ...this.tally, missed: 0, ...this.elsewhere }) : null,
@@ -655,6 +675,10 @@ Page({
       missed: this.tally.missed.map((rank) => ({ ...this.words[rank - 1], deferred: this.deferred.includes(rank) })),
       preview: core.reviewPreview(this.vocab, progress.today()),
     };
+  },
+  /** Where the numbers of the day come from, for whoever wants to check them. */
+  toggleWhence() {
+    this.setData({ whence: !this.data.whence });
   },
   /** These words may have been the last of the three parts. What follows is extra. */
   async dayDone() {
@@ -696,7 +720,7 @@ Page({
     this.addGroup();
     this.dayDone();
     const extra = core.moreWords(this.vocab, this.planDaily).fresh.length;
-    this.setData({ audioFailed: false, done: true, current: null, extra, summary: this.summary() });
+    this.setData({ audioFailed: false, done: true, whence: false, current: null, extra, summary: this.summary() });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     this.bar();
     this.flush();

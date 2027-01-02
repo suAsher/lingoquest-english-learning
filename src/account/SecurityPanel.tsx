@@ -239,7 +239,8 @@ function PasswordCard({
           onChange={(e) => setNew(e.target.value)}
         />
         <p className="account-hint">
-          至少 8 个字符，不能是纯数字或常见密码。修改后所有设备都会退出登录。
+          至少 8 位，至少 4
+          种不同字符，不能是纯数字或常见密码。修改后所有设备都会退出登录。
         </p>
         {user.mfaEnabled && (
           <Field

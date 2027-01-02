@@ -9,6 +9,7 @@ const checkConnection = require("../../lib/connection-check");
 const recovery = require("../../lib/recovery-code");
 const { askReview } = require("../../lib/day");
 const { stand } = require("../../lib/bar");
+const copy = require("../../lib/copy");
 
 /** When the account was made, so that a learner can tell it is the same one as before. */
 function sinceOf(user) {
@@ -37,6 +38,8 @@ Page({
     checking: false,
     connection: null,
     webUrl: config.webUrl,
+    webHost: config.webUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
+    syncing: false,
     error: "",
     username: "",
     password: "",
@@ -58,15 +61,28 @@ Page({
       late: Boolean(waiting || error), error,
     } });
   },
-  syncNow() {
+  /** Always asks the account, also when nothing waits here: the time shown is that of this very check. */
+  async syncNow() {
+    if (this.data.syncing) return;
     const store = progress.open();
-    const done = progress.retry(store);
+    this.setData({ syncing: true });
+    const { ok, message } = await progress.sync(store);
+    if (this.unloaded) return;
+    this.setData({ syncing: false });
     this.showSync(store);
-    return done.then((ok) => {
-      if (this.unloaded) return;
-      this.showSync(store);
-      wx.showToast({ title: ok ? "已同步" : "还没同步上，记录仍在本机", icon: "none" });
-    });
+    // Something may have come from the website or another device.
+    if (ok) this.fill((await progress.load(false, store)).progress);
+    wx.showToast({ title: ok ? "已同步" : message, icon: "none" });
+  },
+  /** What waits to be practised, from the record. */
+  fill(record) {
+    const day = progress.today();
+    const [today, ...rest] = core.dueGroups(core.studyToday(record, day, 10), day);
+    const groups = rest.map((group) => ({
+      ...group, words: (group.parts.find(({ id }) => id === "words") || {}).count || 0,
+      summary: group.parts.map(({ name, count, unit }) => `${name} ${count} ${unit}`).join("，"),
+    }));
+    this.setData({ today, groups, bookCount: core.savedCount(record.vocab) });
   },
   /** One of a kind opens at once, several are listed below. Words have their own page. */
   openPart(event) {
@@ -148,17 +164,8 @@ Page({
       const store = progress.open();
       const { progress: record } = await progress.load(false, store);
       if (this.request !== request) return;
-      const day = progress.today();
-      const [today, ...rest] = core.dueGroups(core.studyToday(record, day, 10), day);
-      const groups = rest.map((group) => ({
-        ...group, words: (group.parts.find(({ id }) => id === "words") || {}).count || 0,
-        summary: group.parts.map(({ name, count, unit }) => `${name} ${count} ${unit}`).join("，"),
-      }));
       this.showSync(store);
-      this.setData({
-        today, groups,
-        bookCount: core.savedCount(record.vocab),
-      });
+      this.fill(record);
     } catch (error) {
       if (this.request !== request) return;
       this.setData({ error: error.message });
@@ -289,7 +296,7 @@ Page({
     wx.navigateTo({ url: "/pages/login/index" });
   },
   copyWeb() {
-    wx.setClipboardData({ data: this.data.webUrl });
+    copy(this.data.webUrl, { byHand: `也可以在浏览器里输入 ${this.data.webHost}。` });
   },
   unbind() {
     wx.showModal({

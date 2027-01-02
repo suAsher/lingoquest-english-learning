@@ -27,7 +27,7 @@
         <input class="info" password="{{!showPassword}}" value="{{password}}" data-field="password" bindinput="input" maxlength="128" cursor-spacing="110" />
         <button class="link" bindtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</button></view>
     </view>
-    <view class="footer" wx:if="{{mode !== 'login'}}">至少 8 个字符，不能是纯数字或常见密码，也不要包含账号名。</view>
+    <view class="footer" wx:if="{{mode !== 'login'}}">至少 8 位，至少 4 种不同字符，不能是纯数字或常见密码，也不要包含账号名。</view>
     <checkbox-group wx:if="{{mode === 'register'}}" bindchange="toggleAgree">
       <label class="agree"><checkbox value="yes" color="#2e0f24" />我已阅读并同意<text class="link" data-doc="terms" catchtap="openDoc">《用户协议》</text>和<text class="link" data-doc="privacy" catchtap="openDoc">《隐私政策》</text></label>
     </checkbox-group>

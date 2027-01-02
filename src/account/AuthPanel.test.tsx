@@ -62,7 +62,7 @@ it("registers with a name and password, then insists the recovery code is saved"
   const password = screen.getByLabelText("设置密码") as HTMLInputElement;
   expect(password.minLength).toBe(8);
   expect(password.maxLength).toBe(128);
-  expect(screen.getByText(/至少 8 个字符/)).toBeTruthy();
+  expect(screen.getByText(/至少 8 位，至少 4 种不同字符/)).toBeTruthy();
   expect(
     screen.getByText(/获授权的管理员可为提供服务和管理查看已上传的学习记录/),
   ).toBeTruthy();
@@ -152,9 +152,7 @@ it("resets a forgotten password with the recovery code and shows the replacement
 });
 
 it("surfaces server errors, supports the authenticator recovery code and returns to sign-in", async () => {
-  const api = vi
-    .fn()
-    .mockRejectedValue(new Error("账号或验证信息不正确。"));
+  const api = vi.fn().mockRejectedValue(new Error("账号或验证信息不正确。"));
   render(<AuthPanel api={api} config={config} onAuthenticated={vi.fn()} />);
   // Learners never see the authenticator fields; they appear after a failed sign-in.
   expect(screen.queryByLabelText("或使用验证器恢复码")).toBeNull();

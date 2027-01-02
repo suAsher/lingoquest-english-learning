@@ -365,7 +365,8 @@ export function AuthPanel({
         )}
         {choosingPassword && (mode !== "activate" || prepared) && (
           <p className="account-hint">
-            至少 8 个字符，不能是纯数字或常见密码，也不要包含账号名。
+            至少 8 位，至少 4
+            种不同字符，不能是纯数字或常见密码，也不要包含账号名。
           </p>
         )}
         {mode !== "register" &&

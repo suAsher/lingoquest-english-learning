@@ -5,6 +5,7 @@ const { report } = require("../../lib/report");
 const haptic = require("../../lib/haptic");
 const { sentenceBoard } = require("../vocab/board");
 const room = require("../../lib/room");
+const level = require("../../lib/level");
 const { talkScenes, talkVariants, talkStart, talkTurn, talkCheck, talkTwist, twistOf, talkTyped, talkAudio, wordingsOf, ruleOf } = require("./talk-content");
 
 const KEY = "lq.talk.";
@@ -61,14 +62,29 @@ function unheardOf({ line, label }, rule) {
 
 Page({
   data: { scenes: [], scene: null, turn: null, choice: null, board: null, right: false, wrong: false, shown: false, rounds: 0, alone: 0, log: [], over: false, results: null, waiting: 0, drill: null, typing: false, twist: "", text: "", doubt: false, keys: 0 },
-  onLoad({ id } = {}) {
+  onLoad({ id, fresh, drill } = {}) {
     room.watch(this);
     this.store = progress.open();
     this.setData({ typing: wx.getStorageSync(TYPE) === true });
     this.list();
     const open = this.waitingDialogue();
-    if (id && open && open.id === id) this.goOn();
+    if (drill) this.practise();
+    else if (id && open && open.id === id && !fresh) this.goOn();
     else if (id) this.enter(id);
+  },
+  onShow() {
+    // Something was done on the page that this list opened.
+    if (level.returned(this) && !this.data.scene) this.list();
+  },
+  /** From the list: a page of its own, so the way back leads to the list. */
+  visit(event) {
+    const { id, how } = event.currentTarget.dataset;
+    const saved = this.waitingDialogue();
+    const [query, inPlace] = how === "drill" ? ["drill=1", () => this.practise()]
+      : how === "on" ? ["id=" + saved.id, () => this.goOn()]
+      : how === "over" ? [`id=${saved.id}&fresh=1`, () => this.startOver()]
+      : [`id=${id}&fresh=1`, () => this.enter(id)];
+    level.down(this, "/pages/drills/talk?" + query, inPlace);
   },
   onUnload() {
     this.keep();
@@ -472,6 +488,7 @@ Page({
   back() {
     this.keep();
     audio.stop();
+    if (level.out(null)) return;
     this.list();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },

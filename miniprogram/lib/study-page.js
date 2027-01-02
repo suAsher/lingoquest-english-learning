@@ -2,13 +2,13 @@
 const progress = require("./progress");
 const audio = require("./audio");
 module.exports = {
-  async initStudy() {
+  /** `known`: opened from a page that has loaded the record already, so nothing is waited for. */
+  async initStudy(known = false) {
     this.store = progress.open();
     this.unsubscribe = progress.watch(this.store, (patch) =>
       this.setData(patch),
     );
-    const { progress: record } = await progress.load(false, this.store);
-    this.record = record;
+    this.record = (known && progress.peek(this.store)) || (await progress.load(false, this.store)).progress;
   },
   saveStudy(ops) {
     progress.record(this.store, ops);

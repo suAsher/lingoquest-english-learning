@@ -160,12 +160,12 @@ describe("scheduling", () => {
     expect(buildSession(state, today, 10).fresh).toEqual([6, 7, 8, 9, 10, 11]);
     expect(state.log[today]).toEqual({ n: 4, k: 1, r: 4, c: 3 });
     expect(reviewPreview(state, today)).toBe(
-      "明天复习 4 个词。12 月 15 日抽查 1 个自评熟词。",
+      "明天复习 4 个词。12 月 15 日抽查 1 个自己说会的词。",
     );
     // Later checks are counted too, so the line adds up to the number waiting.
     expect(
       reviewPreview(markKnown(state, 7, addDays(today, 2)), today),
-    ).toContain("12 月 15 日抽查 1 个自评熟词，其余 1 个在之后。");
+    ).toContain("12 月 15 日抽查 1 个自己说会的词，其余 1 个在之后。");
     expect(reviewPreview(state, addDays(today, 1))).toContain(
       "今天还有 4 个词待复习。",
     );
@@ -283,7 +283,7 @@ describe("scheduling", () => {
     );
     expect(dueRanks(state, tomorrow)).toEqual([1, 2]);
     expect(reviewPreview(state, today)).toBe(
-      "明天复习 2 个词（含 2 个生词本收藏）。12 月 15 日抽查 1 个自评熟词。",
+      "明天复习 2 个词（含 2 个生词本收藏）。12 月 15 日抽查 1 个自己说会的词。",
     );
     state = answer(state, 1, true, tomorrow);
     expect(state.cards[1]).toMatchObject({

@@ -107,7 +107,7 @@
     <block wx:elif="{{!error}}">
       <block wx:if="{{current}}">
         <view class="row">
-          <view><text class="headline">{{current.label || '新词'}}</text><text class="muted tally">{{current.retry ? '还剩 ' + (current.steps - current.step + 1) + ' 个' : '第 ' + current.step + ' 个，共 ' + current.steps + ' 个'}}</text></view>
+          <view><text class="headline">{{current.label || '新词'}}</text><text class="muted tally">{{current.retry ? '还剩 ' + (current.steps - current.step + 1) + ' 个' + (current.between ? '，之后接着做' : '') : '第 ' + current.step + ' 个，共 ' + current.steps + ' 个'}}</text></view>
           <button class="link" bindtap="toggleSettings">设置</button>
         </view>
         <view wx:if="{{reviewsDone}}" class="notice" aria-role="status">
@@ -173,13 +173,13 @@
             <view class="zh">{{current.word.exampleZh}}</view>
           </view>
           <view wx:if="{{current.prompt && (!current.right || current.retry)}}" class="next">
-            {{current.right ? '明天再巩固。' : current.retry ? '明天会复习这个词，也可以在本组再试一次。' : current.unknown ? '不认识没关系，稍后再练。' : '稍后再练一次。'}}
+            {{current.right ? '明天再巩固。' : current.retry ? '明天会复习这个词，也可以在本组再试一次。' : (current.unknown ? '不认识没关系，' : '') + (current.later ? '隔几个词再练一次。' : '接着再练一次。')}}
             <text wx:if="{{current.mixed}}">{{current.english ? current.mixed.word + ' 是“' + current.mixed.zh + '”。' : '“' + current.mixed.zh + '”是 ' + current.mixed.word + '。'}}</text>
           </view>
         </block>
         <block wx:if="{{answered}}">
           <text class="report" bindtap="report" aria-role="button">这题有问题</text>
-          <view class="dock glass {{aside ? '' : 'above'}} {{current.retry && !current.right ? 'pair' : ''}}"><button wx:if="{{current.retry && !current.right}}" class="btn secondary" data-defer="1" bindtap="next">明天再练</button><button class="btn" bindtap="next">{{current.retry && !current.right ? '本组再练' : '下一个'}}</button></view>
+          <view class="dock glass {{aside ? '' : 'above'}} {{current.retry && !current.right ? 'pair' : ''}}"><button wx:if="{{current.retry && !current.right}}" class="btn secondary" data-defer="1" bindtap="next">明天再练</button><button class="btn" bindtap="next">{{current.retry && !current.right ? '本组再练' : onward}}</button></view>
         </block>
         <block wx:if="{{!current.prompt}}">
           <view wx:if="{{index === 0}}" class="note">点「我已经会了」会换成下一个生词，不占今天的份量，两周后抽查一次。</view>
@@ -195,32 +195,30 @@
         <view class="row"><view class="large">词汇</view><button class="link" bindtap="toggleSettings">设置</button></view>
         <view class="ticket">
           <view class="h2">{{summary.daily ? '今日词汇小结' : remainingDue || summary.today ? '这一组完成了' : '今天的词练完了'}}</view>
-          <block wx:if="{{summary.today}}">
-            <view class="eyebrow">今日累计</view>
-            <view class="figures"><view><view class="figure print">{{summary.today.correct}}/{{summary.today.answered}}</view><view class="muted">首轮答对</view></view><view><view class="figure print">{{summary.today.fresh}}</view><view class="muted">个新学的词</view></view></view>
-            <view class="eyebrow">这一组</view>
-          </block>
-          <view wx:if="{{summary.answered || summary.fresh}}" class="figures {{summary.today ? 'less' : ''}}">
-            <view wx:if="{{summary.whole || summary.answered}}"><view class="figure print">{{summary.whole ? summary.whole.allRight + '/' + summary.whole.all : summary.correct + '/' + summary.answered}}</view><view class="muted">首轮答对</view></view>
+          <view wx:if="{{summary.answered || summary.fresh}}" class="figures">
+            <view wx:if="{{summary.whole || summary.answered}}"><view class="figure print">{{summary.whole ? summary.whole.allRight + '/' + summary.whole.all : summary.correct + '/' + summary.answered}}</view><view class="muted">第一次答对</view></view>
             <view wx:if="{{summary.fresh}}"><view class="figure print">{{summary.fresh}}</view><view class="muted">个新学的词</view></view>
             <view wx:if="{{summary.missed.length && !summary.daily}}"><view class="figure print">{{summary.recovered}}/{{summary.missed.length}}</view><view class="muted">错词已订正</view></view>
           </view>
+          <view wx:if="{{summary.kinds}}">{{summary.kinds}}</view>
           <view wx:if="{{summary.whole}}">这一组的词：{{summary.whole.places}}。</view>
           <view wx:if="{{summary.missed.length && !summary.daily}}">{{summary.recovered === summary.missed.length ? '答错的词都重练到答对了' : '还有 ' + (summary.missed.length - summary.recovered) + ' 个错词没答对'}}，一共重练 {{summary.retries}} 次。</view>
           <view wx:if="{{summary.known}}">自评已会 {{summary.known}} 个，待验证。</view>
           <view>{{summary.preview}}</view>
+          <view wx:if="{{summary.today}}" class="allday">今天一共答了 {{summary.today.answered}} 题，第一次答对 {{summary.today.correct}} 题{{summary.today.fresh ? '，新学 ' + summary.today.fresh + ' 个词' : ''}}。</view>
         </view>
         <block wx:if="{{summary.groups.length > 1}}">
-          <view class="section">今天的每一组，首轮答对</view>
+          <view class="section">今天的每一组，第一次答对</view>
           <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view><view wx:if="{{item.places}}" class="muted">{{item.places}}</view></view><text class="count">{{item.allRight}}/{{item.all}}</text></view></view>
         </block>
-        <view wx:if="{{summary.sources}}" class="footer">今日累计的来源：{{summary.sources}}。{{summary.unknown ? '没有记下来源的，可能来自网页、另一台设备或更新前的作答。' : ''}}{{summary.groups.length && summary.loose ? '其中 ' + summary.loose + ' 次不在上面的分组里，没有算进任何一组。' : ''}}</view>
+        <button wx:if="{{summary.sources}}" class="link whence" bindtap="toggleWhence" aria-expanded="{{whence}}">{{whence ? '收起' : '今天的题是在哪里答的'}}</button>
+        <view wx:if="{{summary.sources && whence}}" class="footer">{{summary.sources}}。{{summary.unknown ? '没有记下来源的，可能来自网页、另一台设备或更新前的作答。' : ''}}{{summary.groups.length && summary.loose ? '其中 ' + summary.loose + ' 次不在词汇页的分组里，只算进今天的总数。' : ''}}</view>
         <block wx:if="{{summary.dayMissed.length}}">
           <view class="section">今天答错过的词，{{summary.dayMissed.length}} 个</view>
           <view class="card rows"><view wx:for="{{summary.dayMissed}}" wx:key="rank" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="playMiss" aria-role="button"><view class="info"><view class="en">{{item.word}}<image class="ear" src="/assets/sound.svg" aria-hidden="true"/></view><view class="muted">{{item.zh}}</view></view><view class="go">{{item.state}}</view></view></view>
           <button wx:if="{{summary.stillOpen}}" class="btn secondary" data-open="1" bindtap="practiseMissed">只重练还没答对的 {{summary.stillOpen}} 个</button>
           <button class="btn {{summary.stillOpen && summary.stillOpen < summary.dayMissed.length ? 'ghost' : 'secondary'}}" wx:if="{{summary.stillOpen < summary.dayMissed.length}}" bindtap="practiseMissed">重练全部 {{summary.dayMissed.length}} 个</button>
-          <view class="footer">点一下听发音。重练不改变首轮成绩，明天仍会复习。</view>
+          <view class="footer">点一下听发音。重练不改变第一次的成绩，明天仍会复习。</view>
         </block>
         <button wx:if="{{remainingDue}}" class="btn secondary" bindtap="listen">去练听力</button>
         <block wx:elif="{{extra}}"><button class="btn secondary" bindtap="learnMore">再学 {{extra}} 个新词</button><view class="footer">多学的词明天也要复习，量力而行。</view></block>

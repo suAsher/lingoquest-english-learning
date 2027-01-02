@@ -4,6 +4,7 @@ const audio = require("../../lib/audio");
 const study = require("../../lib/study-page");
 const kept = require("../../lib/kept");
 const haptic = require("../../lib/haptic");
+const { today: toToday } = require("../../lib/level");
 
 // How each line was met while the app is open: heard, or read first. Never part of the record.
 const tries = new Map();
@@ -257,6 +258,6 @@ Page({
     wx.navigateTo({ url: "/pages/episode/index?main=1&id=" + this.data.item.episode });
   },
   today() {
-    wx.switchTab({ url: "/pages/today/index" });
+    toToday();
   },
 });

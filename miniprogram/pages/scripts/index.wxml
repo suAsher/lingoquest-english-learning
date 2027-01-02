@@ -5,14 +5,14 @@
     <view wx:if="{{draft}}" class="ticket draft">
       <view class="eyebrow">有一份没保存的草稿</view>
       <view class="h2">{{draftTitle || '还没有标题'}}</view>
-      <button class="btn" bindtap="recover">恢复本机草稿</button>
+      <button class="btn" data-how="draft" bindtap="visit">恢复本机草稿</button>
       <button class="btn ghost" bindtap="discard">丢弃本机草稿</button>
     </view>
     <view wx:if="{{items.length}}" class="card rows list">
-      <view class="line" wx:for="{{items}}" wx:key="id" data-index="{{index}}" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="pick"><view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view>
+      <view class="line" wx:for="{{items}}" wx:key="id" data-index="{{index}}" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" bindtap="visit"><view class="info"><view class="name">{{item.title}}</view><view class="muted">{{item.note}}</view></view><text class="go">›</text></view>
     </view>
     <view wx:if="{{loaded && !items.length && !draft}}" class="notice">还没有讲稿。把要讲的英文放进来，就能一句一句练到能脱稿说。</view>
-    <view class="dock glass" wx:if="{{!draft}}"><button class="btn" bindtap="create">新建讲稿</button></view>
+    <view class="dock glass" wx:if="{{!draft}}"><button class="btn" data-how="new" bindtap="visit">新建讲稿</button></view>
     <block wx:if="{{cloud}}">
       <button wx:if="{{!guestItems}}" class="btn ghost" bindtap="guests">查看本机游客讲稿</button>
       <block wx:else>
@@ -28,7 +28,7 @@
     <view class="row"><view class="eyebrow">{{draft?'草稿已存在本机':'准备自己的讲稿'}}</view><button class="link" bindtap="back" disabled="{{busy}}">返回讲稿列表</button></view>
     <view wx:if="{{sample}}" class="notice">这是示例。里面的人名、日期和承诺都不是你的，请改成自己的再保存。</view>
     <view class="card">
-      <input class="h2" placeholder="讲稿标题" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
+      <input class="name-line" placeholder="讲稿标题" placeholder-class="blank" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
       <textarea class="body" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" auto-height disable-default-padding cursor-spacing="100" data-field="text" bindinput="input" disabled="{{busy}}"/>
     </view>
     <view class="footer">{{text.length}} / 10000 字符。没改动的句子保留自查和重点标记，改过的句子重新练。{{updating ? '保存后替换原来这篇。' : cloud ? '保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。' : '讲稿只保存在本机。'}}没保存前是草稿，只在这台设备上。</view>

@@ -565,6 +565,8 @@ test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听�
   await shot("talk-right");
   await tap("button", "继续");
   await until(async () => (await data()).log.length === 3, "对方没有接着说");
+  await session.mini.navigateBack();
+  await until(async () => (await data()).open, "返回后没有回到场景列表");
 
   await openTab("today");
   await tap(".extra", "单词快闯");
@@ -914,6 +916,15 @@ test("账号：注册后带入游客进度，退出后回到游客", async () =>
   await session.mini.restoreWxMethod("showModal");
   assert.equal((await data()).submitted, true);
   await shot("reader-report");
+  // WeChat's own way back: the results, then the text from there, its questions, and the text again.
+  await session.mini.navigateBack();
+  await has("step", "summary");
+  await tap("button", "重读原文");
+  await has("step", "read");
+  await tap("button", "重做理解题");
+  await has("submitted", false);
+  await session.mini.navigateBack();
+  await has("step", "read");
 
   await openTab("me");
   await tap(".feedback", "问题和建议");

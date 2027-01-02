@@ -352,6 +352,23 @@ function later(store) {
   store.failures += 1;
 }
 
+/** Asked for by the learner. With nothing to send, the account is still read, or "synced" would be a guess. */
+async function sync(store = open()) {
+  try {
+    if (store.ops.length || store.dirty) {
+      if (!(await retry(store))) return { ok: false, message: store.saveError || "还没同步上，记录仍在本机" };
+    } else {
+      await fetchCloud(store);
+      store.saveError = "";
+      notify(store);
+    }
+    return { ok: true, message: "" };
+  } catch (error) {
+    const signedOut = error.status === 401 || error.message === SIGN_IN;
+    return { ok: false, message: signedOut ? "登录已失效，请重新登录" : error.status ? "服务暂时不可用，请稍后再试" : "没连上网络，记录仍在本机" };
+  }
+}
+
 // WeChat may signal a reconnection before the old request reports its timeout.
 function reconnect() {
   const store = active;
@@ -381,6 +398,13 @@ async function load(force = false, store = open()) {
   const base = store.cloud ? store.cloud.progress : { ...core.createInitialProgress(), ...JSON.parse(fallback) };
   // What is saved on the phone counts everywhere at once, uploaded or not.
   return { revision: store.cloud ? store.cloud.revision : 0, progress: shown(base, store.ops) };
+}
+
+/** The record as this phone knows it, at once. For a page opened from another one that has loaded it. */
+function peek(store) {
+  const kept = store.id && !store.cloud && wx.getStorageSync("lq.study." + store.id);
+  if (store.id && !store.cloud && !kept) return null;
+  return shown(!store.id ? readGuest() : store.cloud ? store.cloud.progress : { ...core.createInitialProgress(), ...JSON.parse(kept) }, store.ops);
 }
 
 function shown(base, ops) {
@@ -422,4 +446,4 @@ const reset = () => {
   active = null;
 };
 
-module.exports = { syncState, open, watch, load, record, retry, reconnect, reset, adoptGuest, isGuest, today: () => core.localDate() };
+module.exports = { syncState, sync, peek, open, watch, load, record, retry, reconnect, reset, adoptGuest, isGuest, today: () => core.localDate() };

@@ -146,7 +146,7 @@ test("the last available passage leads to the list and keeps pending narration v
   reader.nextPassage();
   assert.equal(reader.data.passage, null);
   assert.deepEqual([reader.data.list[0].todo, reader.data.list[0].aloud], ["", "可选 · 朗读练习"]);
-  assert.match(reader.data.list[0].done, /^✓ 精读完成，答对 \d\/\d$/);
+  assert.match(reader.data.list[0].done, /^✓ 精读完成，第一次答对 \d\/\d$/);
   assert.equal(entry().pendingAloud, true);
 });
 

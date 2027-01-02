@@ -1,5 +1,6 @@
 const core = require("../../lib/core");
 const api = require("../../lib/api");
+const copy = require("../../lib/copy");
 const publicLabel = "项目公开反馈（请勿提交个人信息、密码或找回码）";
 
 Page({
@@ -32,9 +33,6 @@ Page({
   },
   copyFeedback() {
     if (!this.data.publicFeedback) return;
-    wx.setClipboardData({
-      data: core.PUBLIC_FEEDBACK_URL,
-      fail: () => wx.showToast({ title: "复制失败，请重试", icon: "none" }),
-    });
+    copy(core.PUBLIC_FEEDBACK_URL);
   },
 });
