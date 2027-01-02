@@ -656,13 +656,11 @@ test("中英拆句：从今天页进入，点词块两边一起亮，切换看�
   await tap(".block", "吗");
   await until(
     async () =>
-      (await data()).en
-        .find(({ text }) => text === "Are")
-        .look.includes("mate"),
+      (await data()).en.find(({ text }) => text === "Are").look.includes("kin"),
     async () =>
       `点「吗」后 Are 没有亮：${JSON.stringify((await data()).en.map(({ text, look }) => [text, look]))}`,
   );
-  assert.match((await data()).detail.notes[0], /提到 you 前面/);
+  assert.match((await data()).detail.relations[0].note, /are 不是“吗”的翻译/);
   await tap(".range", "深入学");
   await has("mode", "deep");
   await shot("sentence");
@@ -707,9 +705,13 @@ test("复测：生词本显示短语，进行中的定级能改做文字题", as
   await onPage("vocab");
   await until(async () => (await data()).bookRows, "没有打开生词本");
   assert.deepEqual(
-    (await data()).bookRows.map((row) => [row.word, row.zh, row.base]),
+    (await data()).bookRows.map((row) => [
+      row.word,
+      row.zh,
+      row.base ? row.base.text : "",
+    ]),
     [
-      ["Don't worry", "别担心", "worry"],
+      ["Don't worry", "别担心", "单词 worry"],
       ["worry", "担心", ""],
     ],
   );

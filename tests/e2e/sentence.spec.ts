@@ -31,14 +31,14 @@ test("every prepared sentence opens, lights up both ways and fits the screen", a
         block.click();
         await new Promise((done) => requestAnimationFrame(done));
         const pairs = all().filter((item) =>
-          item.classList.contains("is-pair"),
+          /is-pair|is-kin/.test(item.className),
         );
         const text = document.querySelector(".sentence-detail")!.textContent!;
         const wrongSide = pairs.some(
           (item) => item.closest(".sentence-row")!.getAttribute("lang") === own,
         );
         // Either something lights up, or it says that there is no counterpart.
-        if (wrongSide || (!pairs.length && !/没有单独对应的词/.test(text)))
+        if (wrongSide || (!pairs.length && !/没有对应的词/.test(text)))
           silent.push(block.textContent!);
         all()[i].click();
         await new Promise((done) => requestAnimationFrame(done));

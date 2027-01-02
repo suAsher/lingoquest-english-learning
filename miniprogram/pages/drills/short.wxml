@@ -58,7 +58,7 @@
   <block wx:if="{{step === 3}}">
     <view class="ticket">
       <view class="h1">{{!later ? '短练已完成' : wrote ? '写对了，明天再独立写一次' : '这句还要再练'}}</view>
-      <view wx:if="{{later}}">{{wrote ? '刚看过参考或提示，还不算记住。' : ''}}「{{prompt}}」已放进待练，{{later}}会出现在「今天」的到期内容里。想现在就练，也可以马上再写一次。</view>
+      <view wx:if="{{later}}">{{!wrote ? '' : near ? '没看答案就写对了，只是离上次练习不到 6 小时，还看不出有没有记住。' : '刚看过参考或提示，还不算记住。'}}「{{prompt}}」已放进待练，{{later}}会出现在「今天」的到期内容里。想现在就练，也可以马上再写一次。</view>
       <view wx:else>{{redone ? '同一句又写了一次，这次写出来了。' : first + '，又写了一句话。'}}</view>
       <view class="note">今日三项仍按实际完成算，现在是 {{finished}} / 3。</view>
     </view>

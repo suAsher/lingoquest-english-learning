@@ -1,0 +1,3322 @@
+{
+  "他爱我。": {
+    "good": [
+      "He's in love with me.",
+      "He does love me.",
+      "He loved me.",
+      "He is in love with me.",
+      "He has loved me."
+    ],
+    "bad": ["He love me.", "He loves I.", "He is love me."]
+  },
+  "我喜欢茶。": {
+    "good": [
+      "I enjoy tea.",
+      "I love tea.",
+      "I'm fond of tea.",
+      "I like drinking tea.",
+      "I do like tea.",
+      "I like to drink tea."
+    ],
+    "bad": ["I am like tea.", "I likes tea.", "I very like tea."]
+  },
+  "她认识你。": {
+    "good": ["She's met you.", "She does know you."],
+    "bad": ["She know you.", "She is know you.", "Her knows you."]
+  },
+  "我每天晚上十点睡觉。": {
+    "good": [
+      "I go to bed at 10 every night.",
+      "I go to bed at ten o'clock every night.",
+      "Every night I go to bed at ten.",
+      "I sleep at ten every night.",
+      "I go to bed at ten each night.",
+      "I always go to bed at ten.",
+      "I am in bed by ten every night.",
+      "I go to bed every night at ten."
+    ],
+    "bad": [
+      "I every night ten sleep.",
+      "I go to bed in ten every night.",
+      "I am going to bed at ten every night.",
+      "I go to bed ten every night."
+    ]
+  },
+  "她每天早上八点上班。": {
+    "good": [
+      "She goes to work at 8 every morning.",
+      "She gets to work at eight every morning.",
+      "She starts work at eight o'clock every morning.",
+      "Every morning she goes to work at eight.",
+      "She goes to work every morning at eight.",
+      "She is at work at eight every morning.",
+      "She starts working at eight every morning.",
+      "She has to be at work at eight every morning."
+    ],
+    "bad": [
+      "She go to work at eight every morning.",
+      "She goes to work in eight every morning.",
+      "She is go to work at eight every morning."
+    ]
+  },
+  "我们周一开会。": {
+    "good": [
+      "We're having a meeting on Monday.",
+      "We have a meeting Monday.",
+      "We meet on Mondays.",
+      "We've got a meeting on Monday.",
+      "Our meeting is on Monday.",
+      "We have meetings on Monday.",
+      "We have a meeting on Mondays.",
+      "We are having a meeting on Monday.",
+      "We will have a meeting on Monday.",
+      "We hold a meeting on Monday.",
+      "We have a meeting every Monday."
+    ],
+    "bad": [
+      "We have a meeting in Monday.",
+      "We have meeting on Monday.",
+      "We Monday have a meeting.",
+      "We open a meeting on Monday."
+    ]
+  },
+  "我是一名学生。": {
+    "good": ["I'm still a student.", "I am a pupil.", "I was a student."],
+    "bad": ["I a student.", "I am a students."]
+  },
+  "她是一名护士。": {
+    "good": [
+      "She works as a nurse.",
+      "She was a nurse.",
+      "She is a nurse at a hospital."
+    ],
+    "bad": ["She is nurse.", "She a nurse.", "She are a nurse."]
+  },
+  "这是一把雨伞。": {
+    "good": [
+      "This is an umbrella.",
+      "It's an umbrella.",
+      "It is an umbrella.",
+      "Here is an umbrella."
+    ],
+    "bad": ["This is a umbrella.", "This is umbrella.", "This an umbrella."]
+  },
+  "你今天累吗？": {
+    "good": [
+      "Are you feeling tired today?",
+      "Were you tired today?",
+      "Do you feel tired today?",
+      "Are you getting tired today?",
+      "Are you worn out today?",
+      "Have you had a tiring day?"
+    ],
+    "bad": [
+      "You are tired today?",
+      "Is you tired today?",
+      "Are you tired in today?"
+    ]
+  },
+  "他今天忙吗？": {
+    "good": [
+      "Is he having a busy day?",
+      "Was he busy today?",
+      "Is he working hard today?",
+      "Does he have a busy day today?"
+    ],
+    "bad": [
+      "He is busy today?",
+      "Is he busying today?",
+      "He busy today?",
+      "Do he busy today?",
+      "Is he busy in today?"
+    ]
+  },
+  "他们今天开心吗？": {
+    "good": [
+      "Were they happy today?",
+      "Are they in a good mood today?",
+      "Do they feel happy today?",
+      "Are they having fun today?",
+      "Did they have a good time today?"
+    ],
+    "bad": ["Is they happy today?", "Are they happily today?"]
+  },
+  "我昨天看了一部电影。": {
+    "good": [
+      "I went to see a movie yesterday.",
+      "I saw a film yesterday.",
+      "I was watching a movie yesterday.",
+      "I went to the cinema yesterday.",
+      "I watched one movie yesterday."
+    ],
+    "bad": [
+      "I have watched a movie yesterday.",
+      "I did watched a movie yesterday.",
+      "I was watch a movie yesterday.",
+      "I yesterday watched a movie.",
+      "I looked a movie yesterday."
+    ]
+  },
+  "她昨天买了一个包。": {
+    "good": [
+      "She bought a handbag yesterday.",
+      "Yesterday she bought a bag.",
+      "She got a bag yesterday.",
+      "She bought one bag yesterday.",
+      "She bought herself a bag yesterday."
+    ],
+    "bad": [
+      "She buy a bag yesterday.",
+      "She buyed a bag yesterday.",
+      "She bought bag yesterday.",
+      "She has bought a bag yesterday."
+    ]
+  },
+  "我们上周去了海边。": {
+    "good": [
+      "We went to the coast last week.",
+      "We went to the sea last week.",
+      "Last week we went to the beach.",
+      "We were at the beach last week.",
+      "We had gone to the beach last week."
+    ],
+    "bad": [
+      "We go to the beach last week.",
+      "We have gone to the beach last week.",
+      "We went the beach last week.",
+      "We goed to the beach last week.",
+      "We went to the beach in last week.",
+      "We were went to the beach last week."
+    ]
+  },
+  "她给了我一杯水。": {
+    "good": [
+      "She gave me some water.",
+      "She gave a glass of water to me.",
+      "She handed me a glass of water.",
+      "She has given me a glass of water.",
+      "She gave me a glass of some water.",
+      "She brought me a glass of water."
+    ],
+    "bad": [
+      "She gave a glass of water me.",
+      "She gave I a glass of water.",
+      "She give me a glass of water yesterday.",
+      "She gave me a water cup.",
+      "She gave me glass of water."
+    ]
+  },
+  "我给了他们我的地址。": {
+    "good": [
+      "I gave my address to them.",
+      "I've given them my address.",
+      "I have given them my address.",
+      "I have already given them my address.",
+      "I told them my address.",
+      "I did give them my address."
+    ],
+    "bad": [
+      "I gave they my address.",
+      "I gave my address them.",
+      "I gived them my address."
+    ]
+  },
+  "请给我菜单。": {
+    "good": [
+      "Can I have the menu, please?",
+      "Please give me a menu.",
+      "Could you give me the menu, please?",
+      "The menu, please.",
+      "Please hand me the menu.",
+      "Please bring me the menu.",
+      "Give me a menu, please.",
+      "May I have the menu?"
+    ],
+    "bad": [
+      "Please give I the menu.",
+      "Please give the menu me.",
+      "Please to give me the menu.",
+      "Please give me menu."
+    ]
+  },
+  "这首歌让我很难过。": {
+    "good": [
+      "This song makes me really sad.",
+      "This song makes me feel sad.",
+      "I feel sad when I hear this song.",
+      "This song has made me very sad.",
+      "This song makes me so sad."
+    ],
+    "bad": [
+      "This song make me very sad.",
+      "This song makes me very sadly.",
+      "This song makes I very sad.",
+      "This song makes me to be sad.",
+      "This song lets me very sad.",
+      "This song makes me am sad."
+    ]
+  },
+  "他的话让她很生气。": {
+    "good": [
+      "What he said made her really angry.",
+      "His words make her very angry.",
+      "His words made her very mad.",
+      "His words made her very upset.",
+      "She was very angry at what he said.",
+      "His words have made her very angry.",
+      "His words had made her very angry.",
+      "What he said made her angry.",
+      "His words made her so angry."
+    ],
+    "bad": [
+      "His words made she very angry.",
+      "His words made her very angrily.",
+      "His word made her angry.",
+      "He words made her very angry."
+    ]
+  },
+  "我把饭吃完了。": {
+    "good": [
+      "I finished eating.",
+      "I finished my dinner.",
+      "I ate all my food.",
+      "I've finished eating.",
+      "I have eaten.",
+      "I had finished my meal.",
+      "I have finished eating my meal.",
+      "I have finished all my food."
+    ],
+    "bad": [
+      "I ate finish my meal.",
+      "I my meal finished.",
+      "I finish my meal yesterday.",
+      "I finished eat my meal.",
+      "I have finish my meal."
+    ]
+  },
+  "他把门关上了。": {
+    "good": [
+      "He's closed the door.",
+      "He closed the door behind him.",
+      "He has shut the door.",
+      "He had closed the door.",
+      "He has closed the door already."
+    ],
+    "bad": [
+      "He the door closed.",
+      "He close the door yesterday.",
+      "He closed door.",
+      "He was closed the door."
+    ]
+  },
+  "我把书看完了。": {
+    "good": [
+      "I've finished the book.",
+      "I've finished reading the book.",
+      "I finished reading my book.",
+      "I've read the whole book.",
+      "I had finished the book.",
+      "I have finished reading this book."
+    ],
+    "bad": [
+      "I finished to read the book.",
+      "I finished read the book.",
+      "I the book finished reading.",
+      "I have finish the book."
+    ]
+  },
+  "杯子被他打破了。": {
+    "good": [
+      "The cup was broken by him.",
+      "The mug was broken by him.",
+      "The cup has been broken by him.",
+      "The cup got broken by him.",
+      "The glass was smashed by him.",
+      "The cup was broken by him yesterday.",
+      "He has broken the cup."
+    ],
+    "bad": [
+      "The cup was broken by he.",
+      "The cup broken by him.",
+      "The cup was break by him.",
+      "The cup was broke by him.",
+      "The cup broke by him.",
+      "The cup is broke by him.",
+      "The cup was broken him."
+    ]
+  },
+  "这封信是她写的。": {
+    "good": [
+      "She wrote this letter.",
+      "It was she who wrote this letter.",
+      "This letter is written by her.",
+      "She's the one who wrote this letter.",
+      "The letter is written by her.",
+      "It was her who wrote this letter.",
+      "This letter has been written by her."
+    ],
+    "bad": [
+      "This letter was wrote by her.",
+      "This letter was written by she.",
+      "This letter is she wrote.",
+      "This letter written by her.",
+      "This letter was write by her."
+    ]
+  },
+  "她唱得很好。": {
+    "good": [
+      "She sings really well.",
+      "She can sing very well.",
+      "She's a very good singer.",
+      "She sings beautifully.",
+      "She sang well.",
+      "She can sing well.",
+      "She has sung very well.",
+      "She is singing very well."
+    ],
+    "bad": [
+      "She sings very good.",
+      "She sing very well.",
+      "She sings good.",
+      "She is sing very well.",
+      "She sings very goodly."
+    ]
+  },
+  "他说得太快了。": {
+    "good": [
+      "He's speaking too fast.",
+      "He spoke too fast.",
+      "He speaks too quickly.",
+      "He talks way too fast.",
+      "He is talking too fast.",
+      "He was speaking too fast.",
+      "He said it too fast.",
+      "He talked too fast."
+    ],
+    "bad": [
+      "He speak too fast.",
+      "He speaks too fastly.",
+      "He says too fast.",
+      "He speaks too much fast."
+    ]
+  },
+  "我学得很慢。": {
+    "good": [
+      "I'm a slow learner.",
+      "I learn really slowly.",
+      "I'm learning very slowly.",
+      "I study very slowly.",
+      "I learned very slowly.",
+      "I am learning slowly.",
+      "I am a slow learner.",
+      "I'm slow to learn."
+    ],
+    "bad": [
+      "I learn very slow.",
+      "I learns very slowly.",
+      "I am learn very slowly.",
+      "I learning very slowly."
+    ]
+  },
+  "房间里有两把椅子。": {
+    "good": [
+      "There're two chairs in the room.",
+      "In the room there are two chairs.",
+      "Two chairs are in the room.",
+      "There are 2 chairs in the room.",
+      "There were two chairs in the room.",
+      "There are two chairs in that room."
+    ],
+    "bad": [
+      "There is two chairs in the room.",
+      "There have two chairs in the room.",
+      "There are two chair in the room.",
+      "The room have two chairs.",
+      "In the room has two chairs.",
+      "There are two chairs on the room."
+    ]
+  },
+  "附近有银行吗？": {
+    "good": [
+      "Are there any banks nearby?",
+      "Is there any bank near here?",
+      "Is there a bank close by?",
+      "Was there a bank nearby?",
+      "Are there banks nearby?",
+      "Do you know if there's a bank nearby?"
+    ],
+    "bad": [
+      "Is there have a bank nearby?",
+      "There is a bank nearby?",
+      "Have a bank nearby?",
+      "Are there a bank nearby?",
+      "Does there a bank nearby?",
+      "Is there bank nearby?"
+    ]
+  },
+  "墙上有一张画。": {
+    "good": [
+      "There is a painting on the wall.",
+      "There's a picture on the wall.",
+      "A picture is hanging on the wall.",
+      "There is a picture hanging on the wall.",
+      "There was a picture on the wall.",
+      "There is a drawing on the wall."
+    ],
+    "bad": [
+      "There is a picture in the wall.",
+      "There are a picture on the wall.",
+      "The wall has a picture.",
+      "On the wall has a picture.",
+      "There has a picture on the wall."
+    ]
+  },
+  "天冷了。": {
+    "good": [
+      "It's cold now.",
+      "The weather is getting cold.",
+      "It's turning cold.",
+      "It got cold.",
+      "It has gotten cold.",
+      "It is cold.",
+      "It is becoming cold.",
+      "It is turning colder.",
+      "It has become cold.",
+      "It was getting cold."
+    ],
+    "bad": [
+      "Is getting cold.",
+      "It getting cold.",
+      "The sky is cold.",
+      "It is colding.",
+      "It was colded."
+    ]
+  },
+  "我累了。": {
+    "good": [
+      "I'm exhausted.",
+      "I got tired.",
+      "I feel tired.",
+      "I was tired.",
+      "I have gotten tired.",
+      "I am so tired."
+    ],
+    "bad": ["I tired.", "I am tire.", "I was tire.", "I am tiring."]
+  },
+  "下雨了。": {
+    "good": [
+      "It's started raining.",
+      "It started to rain.",
+      "It's started to rain.",
+      "It's starting to rain.",
+      "It rained.",
+      "Is it raining?",
+      "It has started to rain.",
+      "It has begun to rain.",
+      "The rain has started."
+    ],
+    "bad": [
+      "It raining.",
+      "Is raining.",
+      "It is rain.",
+      "The sky is raining.",
+      "It rains now.",
+      "It is raining now."
+    ]
+  },
+  "你昨天为什么没打电话？": {
+    "good": [
+      "Why didn't you ring yesterday?",
+      "Why did you not call yesterday?",
+      "Why didn't you call me yesterday?",
+      "Why didn't you make the call yesterday?",
+      "Why did you fail to call yesterday?",
+      "Why did you forget to call yesterday?"
+    ],
+    "bad": [
+      "Why you didn't call yesterday?",
+      "Why didn't you called yesterday?",
+      "Why don't you call yesterday?",
+      "Why not you call yesterday?",
+      "Why did you didn't call yesterday?",
+      "You why didn't call yesterday?"
+    ]
+  },
+  "他为什么没吃早饭？": {
+    "good": [
+      "Why did he skip breakfast?",
+      "Why hasn't he had breakfast?",
+      "Why hasn't he eaten breakfast?",
+      "Why did he miss breakfast?",
+      "Why did he not eat breakfast?",
+      "Why didn't he have any breakfast?",
+      "How come he didn't eat breakfast?"
+    ],
+    "bad": [
+      "Why he didn't eat breakfast?",
+      "Why didn't he ate breakfast?",
+      "Why didn't he eat the breakfast?",
+      "Why don't he eat breakfast?",
+      "Why didn't him eat breakfast?"
+    ]
+  },
+  "你昨天去哪里了？": {
+    "good": [
+      "Where'd you go yesterday?",
+      "Where have you been yesterday?",
+      "Where were you going yesterday?",
+      "Where had you gone yesterday?",
+      "Where did you go off to yesterday?"
+    ],
+    "bad": [
+      "Where you went yesterday?",
+      "Where did you went yesterday?",
+      "Where did you go to yesterday?",
+      "Where do you go yesterday?",
+      "You went where yesterday?",
+      "Where are you go yesterday?",
+      "Where was you yesterday?"
+    ]
+  },
+  "我们回家吧。": {
+    "good": [
+      "Let's head home.",
+      "Shall we go home?",
+      "Let us go home.",
+      "Let's go back home.",
+      "Let's get going home.",
+      "Let's be going home.",
+      "Why don't we go home?"
+    ],
+    "bad": [
+      "Let's going home.",
+      "Let's to go home.",
+      "Let's go to home.",
+      "We go home."
+    ]
+  },
+  "我们一起看电影吧。": {
+    "good": [
+      "Let's go to the movies together.",
+      "Shall we watch a movie together?",
+      "Let's go and see a film together.",
+      "Let's watch a movie."
+    ],
+    "bad": [
+      "Let's watching a movie together.",
+      "Let's to watch a movie together.",
+      "Let's together watch a movie.",
+      "Let's watch movie together.",
+      "Let we watch a movie together."
+    ]
+  },
+  "我们走路去吧。": {
+    "good": [
+      "Let's go there on foot.",
+      "Shall we walk there?",
+      "Why don't we walk?",
+      "Let us walk there.",
+      "Let's go on foot then.",
+      "We could walk there."
+    ],
+    "bad": [
+      "Let's walk to there.",
+      "Let's go by foot.",
+      "Let's walking there.",
+      "Let's go to walk."
+    ]
+  },
+  "我已经学英语两年了。": {
+    "good": [
+      "I've studied English for two years.",
+      "I have learned English for two years.",
+      "I have been learning English for 2 years.",
+      "I've already been learning English for two years.",
+      "It's been two years since I started learning English.",
+      "I have already studied English for two years.",
+      "I have already been studying English for two years.",
+      "I've now been learning English for two years.",
+      "I started learning English two years ago.",
+      "I have been learning English the past two years."
+    ],
+    "bad": [
+      "I have learn English for two years.",
+      "I have been learn English for two years.",
+      "I am learning English for two years.",
+      "I learned English two years.",
+      "I have studied English two years."
+    ]
+  },
+  "他们结婚十年了。": {
+    "good": [
+      "They've been married ten years.",
+      "They have been married for 10 years.",
+      "They got married ten years ago.",
+      "They have been married for a decade.",
+      "They married ten years ago.",
+      "They have now been married for ten years.",
+      "They've already been married for ten years.",
+      "It's been ten years since they got married."
+    ],
+    "bad": [
+      "They have married for ten years.",
+      "They are married for ten years.",
+      "They have been married since ten years.",
+      "They were married for ten years.",
+      "They have been marry for ten years."
+    ]
+  },
+  "我认识她很久了。": {
+    "good": [
+      "I've known her for ages.",
+      "I have known her a long time.",
+      "I've known her for years.",
+      "I have already known her for a long time.",
+      "She and I have known each other for a long time.",
+      "We've known each other for a long time.",
+      "I met her a long time ago."
+    ],
+    "bad": [
+      "I have knew her for a long time.",
+      "I have know her for a long time.",
+      "I am knowing her for a long time.",
+      "I have known she for a long time.",
+      "I have known her since a long time."
+    ]
+  },
+  "我去过那家餐厅。": {
+    "good": [
+      "I've been to that restaurant before.",
+      "I have visited that restaurant.",
+      "I went to that restaurant before.",
+      "I have been to that restaurant once.",
+      "I have eaten at that restaurant.",
+      "I have already been to that restaurant.",
+      "I had been to that restaurant."
+    ],
+    "bad": [
+      "I have gone to that restaurant.",
+      "I have been that restaurant.",
+      "I have went to that restaurant.",
+      "I have be to that restaurant.",
+      "I have been in that restaurant."
+    ]
+  },
+  "你去过上海吗？": {
+    "good": [
+      "Have you been to Shanghai before?",
+      "Have you visited Shanghai?",
+      "Have you ever visited Shanghai?",
+      "Did you ever go to Shanghai?",
+      "Have you ever gone to Shanghai?"
+    ],
+    "bad": [
+      "Are you been to Shanghai?",
+      "Have you went to Shanghai?",
+      "Do you have been to Shanghai?",
+      "You have been to Shanghai?",
+      "Have you been Shanghai?"
+    ]
+  },
+  "我看过这部电影。": {
+    "good": [
+      "I've watched this movie.",
+      "I've already seen this movie.",
+      "I saw this movie before.",
+      "I've seen this movie before.",
+      "I have already seen this movie.",
+      "I have seen that movie.",
+      "I had seen this movie.",
+      "I did see this movie."
+    ],
+    "bad": [
+      "I have saw this movie.",
+      "I have see this movie.",
+      "I seen this movie.",
+      "I see this movie."
+    ]
+  },
+  "我正在吃饭。": {
+    "good": [
+      "I am having lunch.",
+      "I'm having dinner.",
+      "I'm eating right now.",
+      "I'm in the middle of eating.",
+      "I am having my dinner.",
+      "I was eating."
+    ],
+    "bad": [
+      "I eating.",
+      "I am eat.",
+      "I am eating rice now.",
+      "I eat now.",
+      "I is eating.",
+      "I am having eat.",
+      "We was eating."
+    ]
+  },
+  "她正在打电话。": {
+    "good": [
+      "She's on a call.",
+      "She's making a phone call.",
+      "She is calling someone.",
+      "She is on the telephone.",
+      "She is in the middle of a call.",
+      "She's talking on the phone.",
+      "She was talking on the phone."
+    ],
+    "bad": [
+      "She is make a phone call.",
+      "She is talk on the phone.",
+      "She are talking on the phone.",
+      "She is playing phone.",
+      "She making a phone call."
+    ]
+  },
+  "你在做什么？": {
+    "good": [
+      "What're you doing?",
+      "What are you doing now?",
+      "What do you do?",
+      "What are you up to?",
+      "What is it you're doing?"
+    ],
+    "bad": [
+      "What you are doing?",
+      "What are you do?",
+      "What you doing?",
+      "What is you doing?",
+      "You are doing what?",
+      "You doing what?"
+    ]
+  },
+  "我到的时候，他们正在吃饭。": {
+    "good": [
+      "They were having dinner when I arrived.",
+      "When I got there, they were eating.",
+      "When I arrived, they were having lunch.",
+      "They were eating as I arrived.",
+      "They were in the middle of dinner when I arrived.",
+      "They were eating when I came.",
+      "They were eating when I had arrived.",
+      "When I got there, they were having a meal.",
+      "When I came, they were eating."
+    ],
+    "bad": [
+      "They are eating when I arrived.",
+      "They were eating when I arrive.",
+      "They were eat when I arrived.",
+      "They eating when I arrived.",
+      "They was eating when I arrived.",
+      "I arrived when, they were eating.",
+      "They ate when I arrived."
+    ]
+  },
+  "电话响的时候，我正在洗澡。": {
+    "good": [
+      "I was showering when the phone rang.",
+      "I was in the shower when the phone rang.",
+      "I was taking a bath when the phone rang.",
+      "I was having a bath when the phone rang.",
+      "The phone rang while I was taking a shower.",
+      "While I was taking a shower, the phone rang.",
+      "I was bathing when the phone rang."
+    ],
+    "bad": [
+      "I am taking a shower when the phone rang.",
+      "I was taking a shower when the phone ring.",
+      "I was taking a shower when the phone ringed.",
+      "I taking a shower when the phone rang.",
+      "I was take a shower when the phone rang."
+    ]
+  },
+  "会议取消了。": {
+    "good": [
+      "The meeting is cancelled.",
+      "The meeting is canceled.",
+      "They cancelled the meeting.",
+      "The meeting's been cancelled.",
+      "The meeting has just been cancelled.",
+      "The meeting had been cancelled.",
+      "The meeting got cancelled.",
+      "They've called off the meeting."
+    ],
+    "bad": [
+      "The meeting cancelled.",
+      "The meeting has cancelled.",
+      "The meeting has been cancel.",
+      "Meeting was cancelled.",
+      "The meeting is cancel."
+    ]
+  },
+  "票已经卖完了。": {
+    "good": [
+      "The tickets have been sold out.",
+      "Tickets are sold out.",
+      "The tickets are already sold out.",
+      "All tickets are sold.",
+      "The tickets were all sold.",
+      "All the tickets are sold out.",
+      "All the tickets were sold.",
+      "The tickets were sold out."
+    ],
+    "bad": [
+      "The tickets have been sell out.",
+      "The tickets is sold out.",
+      "The tickets sell out.",
+      "The ticket have sold out.",
+      "The tickets are sell out."
+    ]
+  },
+  "你的包裹已经寄出了。": {
+    "good": [
+      "Your parcel has been posted.",
+      "Your package is on its way.",
+      "Your package was sent.",
+      "We have sent your package.",
+      "Your package has been mailed.",
+      "Your package has already been sent.",
+      "Your parcel was already sent.",
+      "Your package has been sent out."
+    ],
+    "bad": [
+      "Your package has sent.",
+      "Your package have been sent.",
+      "Your package has been send.",
+      "Your package is send.",
+      "Your package sent."
+    ]
+  },
+  "如果你累了，就休息一下。": {
+    "good": [
+      "If you're tired, get some rest.",
+      "If you get tired, take a break.",
+      "Take a break if you're tired.",
+      "If you feel tired, rest for a while.",
+      "If you're tired, just rest.",
+      "If you are tired, rest a bit.",
+      "When you're tired, take a break.",
+      "If you were tired, you should rest.",
+      "You can take a break if you're tired."
+    ],
+    "bad": [
+      "If you are tired, then to rest.",
+      "If you are tire, take a break.",
+      "If you will be tired, take a break.",
+      "If you are tired, take break.",
+      "If you are tired, you should to rest."
+    ]
+  },
+  "如果他来，我会告诉你。": {
+    "good": [
+      "If he's coming, I'll tell you.",
+      "If he comes, I'm going to tell you.",
+      "I will let you know if he comes.",
+      "If he does come, I'll tell you.",
+      "Should he come, I'll tell you.",
+      "If he comes I will tell you.",
+      "When he comes, I'll tell you.",
+      "If he came, I would tell you."
+    ],
+    "bad": [
+      "If he comes, I tell you.",
+      "If he comes, I will told you.",
+      "If he comes, I will tell to you.",
+      "If he is come, I will tell you.",
+      "If he comes, so I will tell you.",
+      "If he would come, I will tell you."
+    ]
+  },
+  "如果明天有空，我就去看你。": {
+    "good": [
+      "If I have time tomorrow, I'll come see you.",
+      "If I'm free tomorrow, I'll go and see you.",
+      "I'll visit you tomorrow if I'm free.",
+      "I'll come and see you if I'm free tomorrow.",
+      "If I'm not busy tomorrow, I'll visit you.",
+      "If I get some free time tomorrow, I'll visit you.",
+      "If I'm free tomorrow, I'll drop by."
+    ],
+    "bad": [
+      "If I am free tomorrow, I visit you.",
+      "If tomorrow free, I will visit you.",
+      "If I free tomorrow, I will visit you.",
+      "If I have free tomorrow, I will visit you.",
+      "If I am free tomorrow, I will to visit you.",
+      "If tomorrow I am free, I will visit you."
+    ]
+  },
+  "我不知道他住在哪里。": {
+    "good": [
+      "I have no idea where he lives.",
+      "I don't know where he's living.",
+      "I don't know where he lived.",
+      "I do not know where he lives.",
+      "I'm not sure where he lives.",
+      "I've no idea where he lives.",
+      "I don't know where his home is.",
+      "I don't know his address."
+    ],
+    "bad": [
+      "I don't know where does he live.",
+      "I don't know he lives where.",
+      "I don't know where he live.",
+      "I don't know where is he live.",
+      "I not know where he lives."
+    ]
+  },
+  "你知道她什么时候来吗？": {
+    "good": [
+      "Do you know what time she's coming?",
+      "Do you know when she'll be here?",
+      "Do you know when she comes?",
+      "Do you know when she's going to come?",
+      "Do you know when she will arrive?",
+      "Do you know when she was coming?",
+      "Do you know when she arrives?",
+      "Any idea when she's coming?",
+      "Do you know what time she will come?"
+    ],
+    "bad": [
+      "Do you know when will she come?",
+      "Do you know when is she coming?",
+      "Do you know when does she come?",
+      "Do you know she when comes?",
+      "Are you know when she is coming?",
+      "Do you know when she come?"
+    ]
+  },
+  "我不明白他在说什么。": {
+    "good": [
+      "I don't know what he's talking about.",
+      "I can't understand what he's saying.",
+      "I don't understand what he says.",
+      "I don't get what he's saying.",
+      "I have no idea what he is saying.",
+      "I have no idea what he's talking about.",
+      "I don't understand what he was saying.",
+      "I can't follow what he's saying.",
+      "What he is saying makes no sense to me.",
+      "I am not sure what he is saying."
+    ],
+    "bad": [
+      "I don't understand what is he saying.",
+      "I don't understand what he is say.",
+      "I don't understand he is saying what.",
+      "I don't understand what he saying.",
+      "I am not understand what he is saying.",
+      "I not understand what he is saying."
+    ]
+  },
+  "这是我喜欢的歌。": {
+    "good": [
+      "This is a song that I like.",
+      "This is the song which I like.",
+      "This is a song I love.",
+      "This is my favorite song.",
+      "These are the songs I like.",
+      "This is the song I love.",
+      "This is the song I liked.",
+      "This is one of the songs I like.",
+      "I like this song."
+    ],
+    "bad": [
+      "This is I like song.",
+      "This is I like the song.",
+      "This is the song I like it.",
+      "This is the song what I like.",
+      "This is my like song."
+    ]
+  },
+  "你昨天看的电影怎么样？": {
+    "good": [
+      "How was the movie that you saw yesterday?",
+      "How was the film you saw yesterday?",
+      "What was the movie you watched yesterday like?",
+      "How did you like the movie you saw yesterday?",
+      "Was the movie you watched yesterday any good?",
+      "What was the film you saw yesterday like?",
+      "What did you think of the movie you saw yesterday?",
+      "Was the movie you saw yesterday good?"
+    ],
+    "bad": [
+      "How was you watched yesterday movie?",
+      "How was the movie you watched it yesterday?",
+      "How was the movie you watch yesterday?",
+      "How the movie you watched yesterday?",
+      "How about the movie you watched yesterday?",
+      "How is the movie you watched yesterday?",
+      "You yesterday watched movie how?"
+    ]
+  },
+  "这是他写的信。": {
+    "good": [
+      "This is a letter he wrote.",
+      "This is the letter which he wrote.",
+      "He wrote this letter.",
+      "This letter was written by him.",
+      "This is a letter that he wrote.",
+      "This is the letter he was writing.",
+      "This is the letter he has written.",
+      "This is the letter written by him."
+    ],
+    "bad": [
+      "This is he wrote letter.",
+      "This is the letter he write.",
+      "This is the letter he wrote it.",
+      "This is the letter he writed.",
+      "This is the letter him wrote."
+    ]
+  },
+  "早睡对孩子很重要。": {
+    "good": [
+      "Going to bed early is important for kids.",
+      "An early bedtime is important for children.",
+      "It is important that children go to bed early.",
+      "It is very important for children to go to bed early.",
+      "Sleeping early is important for children.",
+      "It is essential for children to go to bed early.",
+      "It's important that kids get to bed early.",
+      "For children, going to bed early is very important.",
+      "Children need to go to bed early."
+    ],
+    "bad": [
+      "Go to bed early is important for children.",
+      "Early sleep for children is important.",
+      "It is important for children go to bed early.",
+      "Is important for children to go to bed early.",
+      "It important for children to go to bed early.",
+      "It is important for children going to bed early."
+    ]
+  },
+  "学会做饭不难。": {
+    "good": [
+      "Learning to cook isn't hard.",
+      "Learning how to cook is not difficult.",
+      "It's not difficult to learn how to cook.",
+      "Learning to cook isn't difficult.",
+      "Learning to cook is easy.",
+      "It's easy to learn to cook.",
+      "Learning to cook is not hard.",
+      "It isn't that hard to learn to cook.",
+      "Cooking isn't hard to learn.",
+      "It is not hard to learn how to cook."
+    ],
+    "bad": [
+      "Learn to cook is not difficult.",
+      "It is not difficult learn to cook.",
+      "It is not difficult to learn cook.",
+      "Is not difficult to learn to cook.",
+      "It doesn't difficult to learn to cook."
+    ]
+  },
+  "对我来说早起很难。": {
+    "good": [
+      "Getting up early is hard for me.",
+      "It's tough for me to get up early.",
+      "It's hard for me to wake up early.",
+      "I find it hard to get up early.",
+      "For me, getting up early is hard.",
+      "It isn't easy for me to get up early.",
+      "Getting up early isn't easy for me.",
+      "Getting up early is not easy for me.",
+      "It's not easy for me to get up early.",
+      "It is very hard for me to get up early.",
+      "I have trouble getting up early."
+    ],
+    "bad": [
+      "Get up early is hard for me.",
+      "I am hard to get up early.",
+      "For me get up early is hard.",
+      "It is hard for me get up early.",
+      "It is hard for I to get up early.",
+      "It hard for me to get up early."
+    ]
+  },
+  "你能关一下窗户吗？": {
+    "good": [
+      "Would you close the window?",
+      "Can you shut the window?",
+      "Could you please close the window?",
+      "Would you mind closing the window?",
+      "Can you please shut the window?",
+      "Would you please close the window?"
+    ],
+    "bad": [
+      "Can you close window?",
+      "Can you to close the window?",
+      "Can you closes the window?",
+      "You can close the window?",
+      "Do you can close the window?",
+      "Can you closing the window?"
+    ]
+  },
+  "你能帮我拍张照吗？": {
+    "good": [
+      "Can you take my picture?",
+      "Can you help me take a photo?",
+      "Could you take a photo of me?",
+      "Would you take a picture for me?",
+      "Can you help me to take a picture?",
+      "Can you take a photo of us?"
+    ],
+    "bad": [
+      "Can you take a photo to me?",
+      "Can you take photo for me?",
+      "Can you help me to take photo?",
+      "Can you help me taking a photo?",
+      "Can you for me take a photo?",
+      "Can you take a photo for I?"
+    ]
+  },
+  "你能再说一遍吗？": {
+    "good": [
+      "Can you repeat that?",
+      "Could you say that one more time?",
+      "Can you say that again, please?",
+      "Pardon?",
+      "Would you repeat that, please?",
+      "Can you say it one more time?",
+      "Could you please repeat that?",
+      "Sorry, what did you say?"
+    ],
+    "bad": [
+      "Can you say again?",
+      "Can you again say it?",
+      "Can you to say it again?",
+      "Can you says it again?",
+      "Can you say one time again?"
+    ]
+  },
+  "要是我昨天去了就好了。": {
+    "good": [
+      "If only I had gone yesterday.",
+      "I wish I had been there yesterday.",
+      "I should have gone yesterday.",
+      "It would have been better if I had gone yesterday.",
+      "I regret not going yesterday."
+    ],
+    "bad": [
+      "I wish I went yesterday.",
+      "I wish I go yesterday.",
+      "I wish I had went yesterday.",
+      "I hope I had gone yesterday.",
+      "I wish I have gone yesterday.",
+      "If I went yesterday, it is good."
+    ]
+  },
+  "要是我带了伞就好了。": {
+    "good": [
+      "I wish I'd brought my umbrella.",
+      "If only I had brought an umbrella.",
+      "I should have brought an umbrella.",
+      "I wish I had an umbrella with me.",
+      "I wish I hadn't forgotten my umbrella.",
+      "If only I had my umbrella.",
+      "I should've brought my umbrella."
+    ],
+    "bad": [
+      "I wish I brought an umbrella.",
+      "I wish I had bring an umbrella.",
+      "I wish I bring an umbrella.",
+      "I wish I have brought an umbrella.",
+      "I wish I had brought umbrella.",
+      "I hope I bring an umbrella."
+    ]
+  },
+  "要是我会开车就好了。": {
+    "good": [
+      "I wish I knew how to drive.",
+      "I wish I was able to drive.",
+      "I wish I were able to drive.",
+      "I wish I could drive a car.",
+      "It would be great if I could drive."
+    ],
+    "bad": [
+      "I wish I can drive.",
+      "I hope I can drive.",
+      "I wish I could driving.",
+      "I wish I will drive.",
+      "I wish I could to drive."
+    ]
+  },
+  "我希望你喜欢这份礼物。": {
+    "good": [
+      "I hope you like your gift.",
+      "I hope you'll like this gift.",
+      "I hope that you like this gift.",
+      "I hope you enjoy the present.",
+      "Hope you like it.",
+      "I hope you liked the gift.",
+      "I hope you will like this gift.",
+      "I hope this gift is to your liking."
+    ],
+    "bad": [
+      "I hope you to like this gift.",
+      "I wish you like this gift.",
+      "I hope you likes this gift.",
+      "I hope you liking this gift.",
+      "I want you like this gift."
+    ]
+  },
+  "我希望明天不下雨。": {
+    "good": [
+      "I hope it's not going to rain tomorrow.",
+      "I hope it will not rain tomorrow.",
+      "I hope it isn't rainy tomorrow.",
+      "I hope there's no rain tomorrow.",
+      "I hope it does not rain tomorrow.",
+      "I hope it stays dry tomorrow.",
+      "I hope the rain stays away tomorrow.",
+      "I hope that it doesn't rain tomorrow."
+    ],
+    "bad": [
+      "I hope tomorrow doesn't rain.",
+      "I hope it don't rain tomorrow.",
+      "I hope it not rain tomorrow.",
+      "I wish it doesn't rain tomorrow.",
+      "I hope it isn't rain tomorrow.",
+      "I don't hope it rains tomorrow.",
+      "I hope tomorrow is not rain."
+    ]
+  },
+  "我希望他能找到工作。": {
+    "good": [
+      "I hope he gets a job.",
+      "I hope he'll find a job.",
+      "I hope he can find work.",
+      "I hope he is able to find a job.",
+      "I hope he has found a job.",
+      "I hope he will be able to find a job.",
+      "I hope he could find a job."
+    ],
+    "bad": [
+      "I hope he to find a job.",
+      "I hope him can find a job.",
+      "I hope he can finds a job.",
+      "I hope he find a job.",
+      "I hope he can find job.",
+      "I hope he can found a job.",
+      "I wish he can find a job."
+    ]
+  },
+  "我记得关了灯。": {
+    "good": [
+      "I remember switching off the light.",
+      "I remember I turned off the light.",
+      "I remember that I turned off the light.",
+      "I remember having turned off the light.",
+      "I remember shutting off the light.",
+      "I do remember turning off the light.",
+      "I remembered to turn off the light."
+    ],
+    "bad": [
+      "I remember to turn off the light.",
+      "I remember turn off the light.",
+      "I remember turned off the light.",
+      "I remember closed the light.",
+      "I remember turning off light."
+    ]
+  },
+  "我记得去过那里。": {
+    "good": [
+      "I remember I've been there.",
+      "I remember that I have been there.",
+      "I remember having been there.",
+      "I remember visiting there.",
+      "I remember I went there.",
+      "I do remember going there.",
+      "I remembered going there."
+    ],
+    "bad": [
+      "I remember to go there.",
+      "I remember go there.",
+      "I remember went there.",
+      "I remember been there.",
+      "I remember going to there."
+    ]
+  },
+  "记得给我打电话。": {
+    "good": [
+      "Don't forget to call me.",
+      "Remember to give me a call.",
+      "Remember to phone me.",
+      "Please remember to call me.",
+      "Do remember to call me.",
+      "Make sure to call me."
+    ],
+    "bad": [
+      "Remember calling me.",
+      "Remember call me.",
+      "Remember to call to me.",
+      "Remember to call I.",
+      "Remember to calling me."
+    ]
+  },
+  "妈妈让我早点睡。": {
+    "good": [
+      "My mother asked me to go to bed earlier.",
+      "Mom wants me to go to bed early.",
+      "My mom told me to sleep early.",
+      "Mom tells me to go to bed early.",
+      "My mom had me go to bed early.",
+      "Mom made me go to bed early.",
+      "Mom told me to go to sleep early.",
+      "Mom has told me to go to bed early."
+    ],
+    "bad": [
+      "Mom told me go to bed early.",
+      "Mom let me go to bed early.",
+      "Mom let me to go to bed early.",
+      "Mom told me to go bed early.",
+      "Mom told I to go to bed early.",
+      "Mom made me to go to bed early.",
+      "Mom asked me sleep early."
+    ]
+  },
+  "老师让我们多读书。": {
+    "good": [
+      "The teacher asked us to read more books.",
+      "The teacher wants us to read more.",
+      "Our teacher encouraged us to read more.",
+      "The teacher asks us to read more.",
+      "The teacher had us read more.",
+      "The teacher has asked us to read more.",
+      "Our teacher tells us to read more."
+    ],
+    "bad": [
+      "The teacher let us read more.",
+      "The teacher asked us read more.",
+      "The teacher told us more read.",
+      "The teacher asked we to read more.",
+      "The teacher told to us read more.",
+      "The teacher asked us to more read."
+    ]
+  },
+  "请让他给我打电话。": {
+    "good": [
+      "Please get him to call me.",
+      "Please ask him to give me a call.",
+      "Could you ask him to call me?",
+      "Please let him call me.",
+      "Please tell him to give me a call.",
+      "Please have him phone me.",
+      "Please make him call me."
+    ],
+    "bad": [
+      "Please ask him call me.",
+      "Please let him to call me.",
+      "Please tell him call me.",
+      "Please ask he to call me.",
+      "Please have him to call me."
+    ]
+  },
+  "我还没决定买哪个。": {
+    "good": [
+      "I haven't decided which one I want to buy.",
+      "I haven't decided which one to get.",
+      "I have not decided which to buy yet.",
+      "I still haven't decided which one to buy.",
+      "I'm still deciding which one to buy.",
+      "I can't decide which one to buy.",
+      "I haven't yet decided which one to buy."
+    ],
+    "bad": [
+      "I haven't decided buy which one.",
+      "I don't decide which one to buy.",
+      "I haven't decide which one to buy.",
+      "I haven't decided which one buy.",
+      "I didn't decided which one to buy.",
+      "I haven't decided to buy which one."
+    ]
+  },
+  "他不知道要不要告诉她。": {
+    "good": [
+      "He doesn't know if he should tell her.",
+      "He isn't sure whether to tell her.",
+      "He doesn't know whether he should tell her.",
+      "He has no idea whether to tell her.",
+      "He is not sure whether to tell her.",
+      "He does not know whether to tell her."
+    ],
+    "bad": [
+      "He don't know whether to tell her.",
+      "He doesn't know if to tell her.",
+      "He doesn't know want to tell her or not.",
+      "He doesn't know whether tell her.",
+      "He doesn't know whether to tell she.",
+      "He doesn't know whether to say her."
+    ]
+  },
+  "我还没想好吃什么。": {
+    "good": [
+      "I still don't know what to eat.",
+      "I haven't figured out what to eat.",
+      "I haven't made up my mind what to eat.",
+      "I haven't decided what I want to eat.",
+      "I'm still deciding what to eat.",
+      "I have no idea what to eat.",
+      "I have not decided what to eat.",
+      "I don't know what to eat yet."
+    ],
+    "bad": [
+      "I haven't decided eat what.",
+      "I haven't decide what to eat.",
+      "I haven't decided what eat.",
+      "I didn't decided what to eat.",
+      "I haven't think what to eat."
+    ]
+  },
+  "虽然下雨了，但是我们还是去了。": {
+    "good": [
+      "Even though it was raining, we still went.",
+      "We still went although it was raining.",
+      "We went even though it was raining.",
+      "Although it was raining, we went anyway.",
+      "It rained, but we still went.",
+      "It was raining, but we went anyway.",
+      "Although it rained, we went.",
+      "We went out despite the rain."
+    ],
+    "bad": [
+      "Although it rained, but we still went.",
+      "Although rained, we still went.",
+      "Although it was rain, we still went.",
+      "Although it raining, we still went.",
+      "Although it was raining, we still go."
+    ]
+  },
+  "虽然很贵，但是很好用。": {
+    "good": [
+      "Although it's pricey, it's very useful.",
+      "It's expensive but very useful.",
+      "Although expensive, it works well.",
+      "Although it was expensive, it works well.",
+      "It is expensive, but very good to use.",
+      "Although it's very expensive, it works very well.",
+      "Though expensive, it works well.",
+      "While it's expensive, it works really well."
+    ],
+    "bad": [
+      "Although is expensive, it works well.",
+      "Although it expensive, it works well.",
+      "Although it is expensive, it work well.",
+      "Although it is expensive, it works good.",
+      "Although very expensive, but very good use."
+    ]
+  },
+  "虽然我不认识他，但是我听说过他。": {
+    "good": [
+      "Although I don't know him, I've heard of him.",
+      "Though I don't know him, I have heard about him.",
+      "I don't know him personally, but I've heard of him.",
+      "I've heard of him, although I don't know him.",
+      "I do not know him, but I have heard of him.",
+      "Although I have never met him, I have heard of him.",
+      "I have heard about him, but I don't know him.",
+      "Though I didn't know him, I had heard of him."
+    ],
+    "bad": [
+      "Although I don't know him, I have heard him.",
+      "Although I don't know he, I have heard of him.",
+      "Although I not know him, I have heard of him.",
+      "Although I don't know him, I have hear of him.",
+      "Although I am not know him, I have heard of him."
+    ]
+  },
+  "我想要一碗不加辣的面。": {
+    "good": [
+      "I'd like a bowl of noodles that isn't spicy.",
+      "Can I have a bowl of noodles, not spicy?",
+      "I want a bowl of noodles without chilli.",
+      "I'd like a bowl of noodles with no chili.",
+      "I want noodles that are not spicy.",
+      "I would like some noodles without chili.",
+      "I would like a bowl of noodles without any chili.",
+      "I'd like my noodles not spicy."
+    ],
+    "bad": [
+      "I would like a without chili noodles.",
+      "I would like a bowl of not spicy noodles.",
+      "I would like a bowl noodles without chili.",
+      "I would like a bowl of noodles no chili.",
+      "I would like to a bowl of noodles without chili.",
+      "I am like a bowl of noodles without chili."
+    ]
+  },
+  "我想要一杯加冰的水。": {
+    "good": [
+      "I'd like a glass of ice water.",
+      "I'd like a glass of water with some ice.",
+      "Could I have some water with ice?",
+      "I would like a cup of water with ice.",
+      "I would like some ice water.",
+      "I want a glass of water with ice.",
+      "Can I get a glass of water with ice, please?"
+    ],
+    "bad": [
+      "I would like a with ice water.",
+      "I would like a add ice water.",
+      "I would like a glass of water without ice.",
+      "I would like a glass water with ice.",
+      "I would like glass of water with ice."
+    ]
+  },
+  "我们想要一张靠窗的桌子。": {
+    "good": [
+      "We'd like a window table.",
+      "We want a table by the window.",
+      "We would like a table next to the window.",
+      "Could we have a table by the window?",
+      "We'd like to have a table by the window.",
+      "We would like a table by a window.",
+      "We want to sit by the window."
+    ],
+    "bad": [
+      "We would like a by the window table.",
+      "We would like table by the window.",
+      "We would like a table by window.",
+      "We would like a table on the window.",
+      "We would like sit a table by the window."
+    ]
+  },
+  "这本书多少钱？": {
+    "good": [
+      "How much does this book cost?",
+      "What's the price of this book?",
+      "How much is the book?",
+      "What does this book cost?",
+      "What is the price of this book?",
+      "How much was this book?",
+      "How much do you want for this book?"
+    ],
+    "bad": [
+      "How much does this book?",
+      "How much is this books?",
+      "How much does this book is?",
+      "This book how much?",
+      "How much are this book?",
+      "How many is this book?"
+    ]
+  },
+  "这些苹果多少钱？": {
+    "good": [
+      "How much are the apples?",
+      "How much are these?",
+      "What do these apples cost?",
+      "How much were these apples?"
+    ],
+    "bad": [
+      "How much does these apples cost?",
+      "How much these apples?",
+      "How much are these apple?",
+      "How many are these apples?",
+      "How much are this apples?",
+      "How much is this apples?"
+    ]
+  },
+  "一张票多少钱？": {
+    "good": [
+      "How much are the tickets?",
+      "How much is a single ticket?",
+      "How much for one ticket?",
+      "How much are tickets?",
+      "What does a ticket cost?",
+      "What is the price of a ticket?",
+      "How much would a ticket cost?"
+    ],
+    "bad": [
+      "How much a ticket?",
+      "How much does a ticket?",
+      "How much is one tickets?",
+      "How much is ticket?",
+      "How many money is a ticket?"
+    ]
+  },
+  "有没有大一点的？": {
+    "good": [
+      "Do you have a bigger size?",
+      "Have you got a bigger one?",
+      "Is there a bigger one?",
+      "Do you have this in a larger size?",
+      "Do you have any bigger ones?",
+      "Do you have one that's bigger?",
+      "Do you have anything bigger?",
+      "Have you got this in a larger size?"
+    ],
+    "bad": [
+      "Do you have bigger one?",
+      "Do you have a more big one?",
+      "Do you have a big one?",
+      "Do you have a more bigger one?",
+      "Have you a bigger?",
+      "Is there have a bigger one?"
+    ]
+  },
+  "有没有便宜一点的？": {
+    "good": [
+      "Have you got anything cheaper?",
+      "Is there a cheaper one?",
+      "Do you have any cheaper ones?",
+      "Do you have a less expensive one?",
+      "Is there anything cheaper?",
+      "Do you have anything less expensive?",
+      "Do you have cheaper ones?"
+    ],
+    "bad": [
+      "Do you have a more cheap one?",
+      "Do you have cheaper one?",
+      "Do you have a cheaper?",
+      "Have cheaper one?",
+      "Do you have a cheap one?",
+      "Do you have more cheaper?"
+    ]
+  },
+  "有没有别的颜色？": {
+    "good": [
+      "Do you have it in another color?",
+      "Are there any other colors?",
+      "Have you got any other colours?",
+      "Do you have another color?",
+      "Does this come in any other colors?",
+      "What other colors do you have?",
+      "What other colors are there?"
+    ],
+    "bad": [
+      "Do you have other color?",
+      "Have other colors?",
+      "Do you have others colors?",
+      "Do you have another colors?",
+      "There is other colors?"
+    ]
+  },
+  "我可以刷卡吗？": {
+    "good": [
+      "Do you take credit cards?",
+      "Can I use my card?",
+      "Is it OK to pay by card?",
+      "May I pay by card?",
+      "Can I pay with card?",
+      "Do you accept cards?",
+      "Can I pay using my card?"
+    ],
+    "bad": [
+      "I can pay by card?",
+      "Can I paid by card?",
+      "Can I brush my card?",
+      "Can I use card?",
+      "Can I paying by card?"
+    ]
+  },
+  "我们可以坐外面吗？": {
+    "good": [
+      "Can we sit outdoors?",
+      "May we sit outside?",
+      "Is it okay if we sit outside?",
+      "Can we have a table outside?",
+      "Could we sit outside, please?",
+      "Could we be seated outside?"
+    ],
+    "bad": [
+      "Can we to sit outside?",
+      "We can sit outside?",
+      "Do we can sit outside?",
+      "Can we sitting outside?",
+      "Can we sit in outside?",
+      "Can we outside sit?"
+    ]
+  },
+  "我可以试一下吗？": {
+    "good": [
+      "Can I have a try?",
+      "Can I give it a try?",
+      "May I try it?",
+      "Can I try?",
+      "Can I try them on?",
+      "Can I try this?",
+      "Could I try it?",
+      "May I have a try?"
+    ],
+    "bad": [
+      "I can try it?",
+      "Can I to try it?",
+      "Can I trying it?",
+      "Can I tried it?",
+      "Do I can try it on?"
+    ]
+  },
+  "这条裤子对我来说太长了。": {
+    "good": [
+      "The pants are too long for me.",
+      "This pair of pants is too long for me.",
+      "These pants were too long for me.",
+      "These trousers were too long for me.",
+      "These jeans are too long for me."
+    ],
+    "bad": [
+      "These pants is too long for me.",
+      "These pants are too long for I.",
+      "These pants too long for me.",
+      "These pants are very long for me.",
+      "These pants are too longer for me.",
+      "This pant is too long for me.",
+      "These pants for me are too long."
+    ]
+  },
+  "这个包对她来说太重了。": {
+    "good": [
+      "The bag is too heavy for her.",
+      "That bag is too heavy for her.",
+      "This bag was too heavy for her.",
+      "This bag's too heavy for her.",
+      "This bag is too heavy for her to carry."
+    ],
+    "bad": [
+      "This bag too heavy for her.",
+      "This bag is too heavy to her.",
+      "This bag is too much heavy for her.",
+      "This bag are too heavy for her.",
+      "This bag for her is too heavy."
+    ]
+  },
+  "这道菜对我来说太辣了。": {
+    "good": [
+      "This dish is too hot for me.",
+      "It's too spicy for me.",
+      "This is a bit too spicy for me.",
+      "This dish was too spicy for me.",
+      "This is too hot for me."
+    ],
+    "bad": [
+      "This dish too spicy for me.",
+      "This dish is too spicy to me.",
+      "This dish is too spicy for I.",
+      "This dish is too spice for me.",
+      "This dish are too spicy for me."
+    ]
+  },
+  "请问去医院怎么走？": {
+    "good": [
+      "Excuse me, how do I get to the hospital from here?",
+      "Excuse me, which way is the hospital?",
+      "Excuse me, where is the hospital?",
+      "Excuse me, how do you get to the hospital?",
+      "Sorry, how do I get to the hospital?",
+      "Excuse me, how should I get to the hospital?",
+      "Excuse me, how would I get to the hospital?",
+      "Excuse me, what is the way to the hospital?",
+      "Excuse me, can you tell me how to get to the hospital?",
+      "Excuse me, could you tell me where the hospital is?"
+    ],
+    "bad": [
+      "Excuse me, how do I get the hospital?",
+      "Excuse me, how do I get to hospital?",
+      "Excuse me, how do I to get to the hospital?",
+      "Excuse me, how can I got to the hospital?",
+      "Excuse me, how do I go the hospital?",
+      "Excuse me, I get to the hospital how?",
+      "Please ask how to get to the hospital?",
+      "Excuse me, how to get to the hospital?"
+    ]
+  },
+  "请问去火车站怎么走？": {
+    "good": [
+      "Excuse me, how do I get to the railway station?",
+      "Excuse me, what's the best way to the train station?",
+      "Excuse me, could you tell me the way to the train station?",
+      "Excuse me, can you tell me how to get to the train station?",
+      "Excuse me, what is the way to the train station?"
+    ],
+    "bad": [
+      "Excuse me, how do I get train station?",
+      "Excuse me, how do I go train station?",
+      "Excuse me, how to get to the train station?",
+      "Excuse me, how do I walk to the train station?",
+      "Excuse me, how does I get to the train station?"
+    ]
+  },
+  "去你家怎么走？": {
+    "good": [
+      "How do I get to your home from here?",
+      "What's the way to your house?",
+      "How do we get to your place?",
+      "What is the way to your house?",
+      "What is the best way to get to your place?"
+    ],
+    "bad": [
+      "How do I get to home?",
+      "How do I get your house?",
+      "How to get to your house?",
+      "How I get to your house?",
+      "How do I go your home?"
+    ]
+  },
+  "去公司要多久？": {
+    "good": [
+      "How long does it take to go to work?",
+      "How long does it take to get to the company?",
+      "How long does it take you to get to work?",
+      "How long is the trip to the office?",
+      "How long is your commute?",
+      "How long will it take to get to the office?",
+      "How long did it take to get to the office?",
+      "How long does it take to reach the office?"
+    ],
+    "bad": [
+      "How long does it take to the office?",
+      "How long need to get to the office?",
+      "How long does it takes to get to the office?",
+      "How long do it take to get to the office?",
+      "How long is it take to get to the office?",
+      "How long does it take get to the office?",
+      "How long does take to get to the office?"
+    ]
+  },
+  "做这个菜要多久？": {
+    "good": [
+      "How long does it take to prepare this dish?",
+      "How long does this dish take?",
+      "How long does it take to make that dish?",
+      "How long will it take to make this dish?",
+      "How long do you need to make this dish?"
+    ],
+    "bad": [
+      "How long does it take make this dish?",
+      "How long does it take making this dish?",
+      "How long does it takes to make this dish?",
+      "How long does make this dish take?",
+      "How long need to cook this dish?",
+      "How long it takes to cook this dish?"
+    ]
+  },
+  "走到那里要十分钟。": {
+    "good": [
+      "It's a 10-minute walk there.",
+      "It takes about ten minutes to walk there.",
+      "Walking there takes ten minutes.",
+      "It's ten minutes on foot.",
+      "It'll take ten minutes to walk there.",
+      "It is a ten minute walk.",
+      "You need ten minutes to walk there.",
+      "It took ten minutes to walk there.",
+      "It will take ten minutes to walk there."
+    ],
+    "bad": [
+      "It needs ten minutes to walk there.",
+      "It takes ten minute to walk there.",
+      "It takes ten minutes walk there.",
+      "It takes ten minutes to walk to there.",
+      "Walk there takes ten minutes.",
+      "Walk there need ten minutes.",
+      "It's a ten-minutes walk."
+    ]
+  },
+  "我应该坐哪条线？": {
+    "good": [
+      "Which line do I take?",
+      "Which line do I need to take?",
+      "Which subway line should I take?",
+      "What line do I need to take?",
+      "Which one should I take?"
+    ],
+    "bad": [
+      "Which line should I to take?",
+      "Which line should I sit?",
+      "I should take which line?",
+      "Which line do I should take?",
+      "Which line should I takes?",
+      "Which line should I by?",
+      "What line I should take?"
+    ]
+  },
+  "我应该在哪一站下车？": {
+    "good": [
+      "Where do I get off?",
+      "Which station should I get off at?",
+      "What stop should I get off at?",
+      "Which stop do I get off at?",
+      "What is my stop?",
+      "At what stop should I get off?",
+      "Which stop is mine?"
+    ],
+    "bad": [
+      "Which stop I should get off at?",
+      "Which stop should I get off?",
+      "I should get off at which stop?",
+      "Where I should get off?",
+      "Which stop should I to get off at?",
+      "Where should I get down?"
+    ]
+  },
+  "我们应该点哪个菜？": {
+    "good": [
+      "Which one should we order?",
+      "Which dish shall we order?",
+      "What should we get?",
+      "What are we going to order?",
+      "What do we order?",
+      "What dishes should we order?"
+    ],
+    "bad": [
+      "Which dish we should order?",
+      "We should order which dish?",
+      "Which should we order dish?",
+      "Which dish should we to order?",
+      "Which dish should we ordering?"
+    ]
+  },
+  "我差点迟到。": {
+    "good": [
+      "I nearly arrived late.",
+      "I almost didn't make it on time.",
+      "I was almost late for work.",
+      "I almost got there late.",
+      "I almost arrived late.",
+      "I was very nearly late.",
+      "I was just in time.",
+      "I had almost been late."
+    ],
+    "bad": [
+      "I almost was late.",
+      "I am almost late yesterday.",
+      "I almost lated.",
+      "I almost didn't late.",
+      "I was almost not late.",
+      "I almost wasn't late."
+    ]
+  },
+  "他差点忘了带护照。": {
+    "good": [
+      "He almost forgot to take his passport.",
+      "He nearly forgot to bring his passport.",
+      "He very nearly forgot his passport.",
+      "He had almost forgotten his passport.",
+      "He almost forgot to pack his passport.",
+      "He almost left his passport behind.",
+      "He nearly forgot to take his passport with him."
+    ],
+    "bad": [
+      "He almost forget his passport.",
+      "He almost forgot bring his passport.",
+      "He almost forgot bringing his passport.",
+      "He almost forgets to bring his passport.",
+      "He almost didn't forget his passport.",
+      "He almost forgot to bring passport."
+    ]
+  },
+  "我差点没赶上飞机。": {
+    "good": [
+      "I almost didn't catch my flight.",
+      "I barely caught my flight.",
+      "I just made my flight.",
+      "I nearly missed the plane.",
+      "I almost didn't make my flight.",
+      "I almost didn't make it to my flight.",
+      "I only just caught the plane.",
+      "I just barely caught my flight."
+    ],
+    "bad": [
+      "I almost didn't miss my flight.",
+      "I almost miss my flight.",
+      "I almost lost my flight.",
+      "I missed my flight.",
+      "I almost caught my flight.",
+      "I almost missed flight."
+    ]
+  },
+  "火车晚点了半个小时。": {
+    "good": [
+      "The train was 30 minutes late.",
+      "The train was delayed by thirty minutes.",
+      "The train arrived half an hour late.",
+      "The train is delayed by half an hour.",
+      "The train was half an hour behind schedule.",
+      "The train ran half an hour late.",
+      "The train has been delayed by half an hour.",
+      "The train got delayed by half an hour.",
+      "The train came half an hour late."
+    ],
+    "bad": [
+      "The train delayed half an hour.",
+      "The train delayed by half an hour.",
+      "The train was delay by half an hour.",
+      "The train was late half an hour.",
+      "The train was delayed by half hour.",
+      "The train lated half an hour."
+    ]
+  },
+  "我的航班取消了。": {
+    "good": [
+      "My flight got cancelled.",
+      "My flight's been canceled.",
+      "The airline cancelled my flight.",
+      "My flight is cancelled.",
+      "My flight is canceled.",
+      "My flight had been canceled."
+    ],
+    "bad": [
+      "My flight was cancel.",
+      "My flight has canceled.",
+      "My flight is cancel.",
+      "My flight have been canceled."
+    ]
+  },
+  "会议推迟了一天。": {
+    "good": [
+      "The meeting was put off for a day.",
+      "The meeting has been postponed by one day.",
+      "The meeting has been delayed by a day.",
+      "The meeting was postponed one day.",
+      "The meeting is delayed by a day.",
+      "The meeting is postponed by a day.",
+      "The meeting was delayed a day.",
+      "The meeting has been pushed back by a day."
+    ],
+    "bad": [
+      "The meeting delayed one day.",
+      "The meeting was delay by a day.",
+      "The meeting postponed a day.",
+      "The meeting was delayed by one days.",
+      "The meeting was delayed by day."
+    ]
+  },
+  "我下周想请两天假。": {
+    "good": [
+      "I'd like two days off next week.",
+      "I'd like to have two days off next week.",
+      "I want to have two days off next week.",
+      "I'd like to take a couple of days off next week.",
+      "I would like to have two days off next week.",
+      "I am hoping to take two days off next week.",
+      "I need to take two days off next week.",
+      "I would like to take two days' leave next week."
+    ],
+    "bad": [
+      "I would like to take two days holiday in next week.",
+      "I would like to take two day off next week.",
+      "I would like taking two days off next week.",
+      "I would like to ask two days off next week.",
+      "I next week want to take two days off.",
+      "I am want to take two days off next week."
+    ]
+  },
+  "他昨天请了一天假。": {
+    "good": [
+      "He was off yesterday.",
+      "He took one day off yesterday.",
+      "He took the day off yesterday.",
+      "He asked for a day off yesterday.",
+      "He had taken a day off yesterday.",
+      "He was on leave yesterday.",
+      "He had yesterday off."
+    ],
+    "bad": [
+      "He take a day off yesterday.",
+      "He taked a day off yesterday.",
+      "He has taken a day off yesterday.",
+      "He asked a day off yesterday.",
+      "He took day off yesterday.",
+      "He took a day off in yesterday."
+    ]
+  },
+  "我可以请半天假吗？": {
+    "good": [
+      "Can I have half a day off?",
+      "May I take half a day off, please?",
+      "Can I get half a day off?",
+      "Can I have the afternoon off?",
+      "Would it be OK to take half a day off?",
+      "Can I take the morning off?"
+    ],
+    "bad": [
+      "Can I take half day off?",
+      "Can I take a half day holiday?",
+      "Can I to take half a day off?",
+      "I can take half a day off?",
+      "Can I ask half a day off?",
+      "Can I took half a day off?"
+    ]
+  },
+  "会议改到三点了。": {
+    "good": [
+      "The meeting has been moved to 3.",
+      "The meeting has been changed to three o'clock.",
+      "The meeting has been rescheduled for three.",
+      "The meeting's been moved to three.",
+      "The meeting is now at three.",
+      "The meeting has been pushed to three.",
+      "The meeting is moved to three.",
+      "The meeting has been moved back to three.",
+      "The meeting got moved to three."
+    ],
+    "bad": [
+      "The meeting has moved to three.",
+      "The meeting has been move to three.",
+      "The meeting has been moved three.",
+      "The meeting has been moved at three.",
+      "The meeting changed three.",
+      "The meeting is move to three."
+    ]
+  },
+  "考试改到下周一了。": {
+    "good": [
+      "The exam has been changed to next Monday.",
+      "The exam has been rescheduled to next Monday.",
+      "The exam is now next Monday.",
+      "The exam is moved to next Monday.",
+      "The exam has moved to next Monday."
+    ],
+    "bad": [
+      "The exam has been moved to on next Monday.",
+      "The exam has been moved next Monday.",
+      "The exam has been moved to the next Monday.",
+      "The exam have been moved to next Monday.",
+      "The exam has been changed next Monday."
+    ]
+  },
+  "我们能改到明天吗？": {
+    "good": [
+      "Can we reschedule for tomorrow?",
+      "Can we do it tomorrow instead?",
+      "Can we move this to tomorrow?",
+      "Could we change it to tomorrow?",
+      "Could we make it tomorrow instead?",
+      "Can it be moved to tomorrow?",
+      "Can we change to tomorrow?",
+      "Is it possible to move it to tomorrow?"
+    ],
+    "bad": [
+      "Can we move to tomorrow?",
+      "Can we to move it to tomorrow?",
+      "Can we move it tomorrow?",
+      "Can we moved it to tomorrow?",
+      "We can move it to tomorrow?"
+    ]
+  },
+  "你明天方便吗？": {
+    "good": [
+      "Is tomorrow convenient for you?",
+      "Are you available tomorrow?",
+      "Would tomorrow suit you?",
+      "Does tomorrow suit you?",
+      "Is tomorrow OK for you?",
+      "Does tomorrow work?",
+      "Will you be free tomorrow?",
+      "Are you going to be free tomorrow?"
+    ],
+    "bad": [
+      "Do you convenient tomorrow?",
+      "Is you free tomorrow?",
+      "Do you free tomorrow?",
+      "Is tomorrow a good time for your?",
+      "You convenient tomorrow?",
+      "Is you convenient tomorrow?"
+    ]
+  },
+  "星期五对我来说很方便。": {
+    "good": [
+      "Friday is convenient for me.",
+      "Friday is fine for me.",
+      "Friday suits me.",
+      "Friday's good for me.",
+      "Friday is a great time for me.",
+      "Friday will be good for me.",
+      "Friday would work for me.",
+      "I'm free on Friday."
+    ],
+    "bad": [
+      "I am convenient on Friday.",
+      "I'm very convenient on Friday.",
+      "Friday I am convenient.",
+      "Friday is convenient for I.",
+      "Friday work for me.",
+      "Friday is good time for me."
+    ]
+  },
+  "你什么时候有空？": {
+    "good": [
+      "When will you be available?",
+      "When do you have free time?",
+      "When are you going to be free?",
+      "What time will you be free?",
+      "What time are you available?",
+      "When are you available?",
+      "When do you have some free time?",
+      "What day are you free?"
+    ],
+    "bad": [
+      "When you are free?",
+      "When do you free?",
+      "When you have time?",
+      "When are you have time?",
+      "You are free when?",
+      "When is you free?",
+      "When are you convenient?",
+      "What time you are free?"
+    ]
+  },
+  "我把照片发给他了。": {
+    "good": [
+      "I sent him the pictures.",
+      "I've sent the photos to him.",
+      "I sent him the picture.",
+      "I've sent him the pictures.",
+      "I have already sent him the photos.",
+      "I had sent him the photos.",
+      "I did send him the photos."
+    ],
+    "bad": [
+      "I sent he the photos.",
+      "I sended him the photos.",
+      "I sent to him the photos.",
+      "I have sent the photos to he.",
+      "I send him the photos yesterday.",
+      "I the photos sent him.",
+      "I sent him photo."
+    ]
+  },
+  "请把地址发给我。": {
+    "good": [
+      "Could you send me the address, please?",
+      "Please text me the address.",
+      "Please send me your address.",
+      "Please send me the address, thank you.",
+      "Would you send me the address?",
+      "Please send the address over to me.",
+      "Please email me the address."
+    ],
+    "bad": [
+      "Please send the address me.",
+      "Please send I the address.",
+      "Please sent me the address.",
+      "Please to send me the address.",
+      "Please send me address.",
+      "Please the address send me.",
+      "Please send to me the address."
+    ]
+  },
+  "她把钥匙给我了。": {
+    "good": [
+      "She gave me her keys.",
+      "She's given me the keys.",
+      "She has given the key to me.",
+      "She had given me the key.",
+      "She gave me a key."
+    ],
+    "bad": [
+      "She gave the key me.",
+      "She gave I the key.",
+      "She give the key to me yesterday.",
+      "She the key gave me.",
+      "She has gave me the key.",
+      "She has give me the keys."
+    ]
+  },
+  "作业周一之前要交。": {
+    "good": [
+      "The homework is due before Monday.",
+      "The homework should be handed in by Monday.",
+      "The homework needs to be handed in by Monday.",
+      "You have to hand in the homework by Monday.",
+      "Homework must be submitted by Monday.",
+      "The homework has to be handed in before Monday.",
+      "The homework has to be in by Monday.",
+      "The homework will be due on Monday.",
+      "Hand in the homework by Monday.",
+      "The homework has to be submitted by Monday.",
+      "The homework is to be handed in by Monday."
+    ],
+    "bad": [
+      "The homework has to hand in by Monday.",
+      "The homework have to be handed in by Monday.",
+      "The homework has to be hand in by Monday.",
+      "The homework has to be handed in until Monday.",
+      "The homework must to be handed in by Monday.",
+      "The homework must hand in by Monday.",
+      "Homework before Monday must hand in.",
+      "The homework is due until Monday."
+    ]
+  },
+  "请在六点之前到这里。": {
+    "good": [
+      "Please be here by 6.",
+      "Please get here by six o'clock.",
+      "Please come here by six.",
+      "Please arrive before six.",
+      "Be here by six, please.",
+      "Please be here no later than six.",
+      "Please make sure you're here by six."
+    ],
+    "bad": [
+      "Please arrive to here by six.",
+      "Please before six arrive here.",
+      "Please be here in six.",
+      "Please to be here by six.",
+      "Please are here by six.",
+      "Please get to here by six."
+    ]
+  },
+  "这个房间今天要打扫好。": {
+    "good": [
+      "This room has got to be cleaned today.",
+      "This room should be cleaned today.",
+      "The room has to be cleaned today.",
+      "We have to clean this room today.",
+      "This room has to be clean today.",
+      "This room is to be cleaned today.",
+      "This room has to be cleaned up today.",
+      "This room needs to be clean today.",
+      "This room will have to be cleaned today."
+    ],
+    "bad": [
+      "This room has to be clean by today finish.",
+      "This room must clean today.",
+      "This room must to be cleaned today.",
+      "This room needs clean today.",
+      "This room today has to be cleaned.",
+      "This room need to be cleaned today."
+    ]
+  },
+  "我感冒一个星期了。": {
+    "good": [
+      "I've been sick with a cold for a week.",
+      "I've had this cold for a week.",
+      "I have been having a cold for a week.",
+      "I've got a cold and it's been a week.",
+      "I have already had a cold for a week.",
+      "I've been ill with a cold for a week.",
+      "I've been down with a cold for a week."
+    ],
+    "bad": [
+      "I have had cold for a week.",
+      "I had a cold for a week.",
+      "I have a cold since a week.",
+      "I have caught a cold for a week.",
+      "I am cold for a week.",
+      "I have had a cold since a week.",
+      "I catch a cold for one week."
+    ]
+  },
+  "我牙疼三天了。": {
+    "good": [
+      "My tooth has been hurting for three days.",
+      "I've had toothache for three days.",
+      "My teeth have been hurting for three days.",
+      "I have had a toothache for 3 days.",
+      "My tooth has been aching for three days.",
+      "My tooth has hurt for three days.",
+      "I have had tooth pain for three days.",
+      "I've been having a toothache for three days."
+    ],
+    "bad": [
+      "I have a toothache for three days.",
+      "I have had toothache three days.",
+      "My tooth hurts for three days.",
+      "My tooth pain three days.",
+      "I had a toothache for three days.",
+      "I have had a toothache for three day."
+    ]
+  },
+  "她发烧了。": {
+    "good": [
+      "She has got a fever.",
+      "She's running a fever.",
+      "She has a high temperature.",
+      "She's got a temperature.",
+      "She had a fever.",
+      "She is running a temperature.",
+      "She has had a fever.",
+      "She came down with a fever."
+    ],
+    "bad": [
+      "She is fever.",
+      "She fevers.",
+      "She is a fever.",
+      "She has a fevers.",
+      "She is having fever.",
+      "She got fever."
+    ]
+  },
+  "他今天不太舒服。": {
+    "good": [
+      "He's not feeling very well today.",
+      "He's feeling a bit under the weather today.",
+      "He isn't well today.",
+      "He's a bit unwell today.",
+      "He didn't feel very well today.",
+      "He is feeling unwell today.",
+      "He is not feeling too well today.",
+      "He is not well today.",
+      "He hasn't been feeling well today."
+    ],
+    "bad": [
+      "He feels not very well today.",
+      "He is not feel well today.",
+      "He isn't feel well today.",
+      "He not feel well today.",
+      "He doesn't feel very good today.",
+      "He is not very comfortable today.",
+      "He doesn't feeling well today."
+    ]
+  },
+  "我不觉得冷。": {
+    "good": [
+      "I don't think it's cold.",
+      "I do not feel cold.",
+      "I'm not feeling cold.",
+      "I don't feel chilly.",
+      "I feel warm enough.",
+      "I don't feel the cold.",
+      "I don't feel cold at all."
+    ],
+    "bad": [
+      "I feel not cold.",
+      "I not feel cold.",
+      "I am not feel cold.",
+      "I don't feel coldly.",
+      "I don't cold.",
+      "I doesn't feel cold.",
+      "I don't feel it is cold."
+    ]
+  },
+  "你感觉好点了吗？": {
+    "good": [
+      "Do you feel any better?",
+      "Are you any better?",
+      "Feeling better now?",
+      "Have you been feeling better?",
+      "Is he feeling better?",
+      "You feeling better?",
+      "Are you feeling a little better?",
+      "Are you better now?"
+    ],
+    "bad": [
+      "Are you feel better?",
+      "Do you feeling better?",
+      "You feel better?",
+      "Do you feel more better?",
+      "Do you feel more good?",
+      "Does you feel better?",
+      "Do you feel good?",
+      "Do you better?"
+    ]
+  },
+  "我对牛奶过敏。": {
+    "good": [
+      "I've got a milk allergy.",
+      "I am allergic to dairy.",
+      "I have an allergy to milk.",
+      "I have an allergy to dairy.",
+      "Milk gives me an allergic reaction.",
+      "I can't drink milk because I'm allergic."
+    ],
+    "bad": [
+      "I am allergic for milk.",
+      "I am allergic with milk.",
+      "I to milk allergic.",
+      "I am allergy to milk.",
+      "I have allergic to milk.",
+      "I allergic to milk.",
+      "I am allergic to milks."
+    ]
+  },
+  "你对什么东西过敏吗？": {
+    "good": [
+      "Do you have an allergy to anything?",
+      "Are you allergic to something?",
+      "Have you got any allergies?",
+      "Do you have allergies?",
+      "Are there any foods you are allergic to?"
+    ],
+    "bad": [
+      "Do you allergic to anything?",
+      "Are you allergy to anything?",
+      "You are allergic to what?",
+      "What are you allergic to?",
+      "Are you allergic anything?",
+      "Are you allergic for anything?"
+    ]
+  },
+  "她对海鲜过敏。": {
+    "good": [
+      "She has an allergy to seafood.",
+      "She's got a seafood allergy.",
+      "She has a seafood allergy.",
+      "She can't eat seafood because she's allergic.",
+      "Seafood makes her sick."
+    ],
+    "bad": [
+      "She allergic to seafood.",
+      "She is allergic seafood.",
+      "She is allergy to seafood.",
+      "She is allergic to seafoods.",
+      "She is allergic with seafood.",
+      "She has allergic to seafood."
+    ]
+  },
+  "这个药饭后吃。": {
+    "good": [
+      "This medicine should be taken after meals.",
+      "Take this medicine after you eat.",
+      "Take this after meals.",
+      "Have this medicine after meals.",
+      "You should take this medicine after meals.",
+      "Take this medicine after you have eaten.",
+      "This medicine is taken after meals.",
+      "This medicine is to be taken after meals.",
+      "Take the medicine after meals."
+    ],
+    "bad": [
+      "This medicine take after meals.",
+      "Take this medicine after eat.",
+      "Take this medicine after meal.",
+      "This medicine after meals eat.",
+      "Drink this medicine after meals.",
+      "Taking this medicine after meals.",
+      "Take these medicine after meals."
+    ]
+  },
+  "我一周跑两次步。": {
+    "good": [
+      "I go running two times a week.",
+      "I run twice every week.",
+      "I jog twice a week.",
+      "I go jogging twice a week.",
+      "I run 2 times a week.",
+      "I run twice weekly.",
+      "I have been running twice a week.",
+      "I do run twice a week."
+    ],
+    "bad": [
+      "I run twice one week.",
+      "I one week run twice.",
+      "I run two times week.",
+      "I running twice a week.",
+      "I run two time a week.",
+      "I am run twice a week.",
+      "I run twice in a week.",
+      "A week I run twice."
+    ]
+  },
+  "每天刷两次牙。": {
+    "good": [
+      "You should brush your teeth twice a day.",
+      "Brush your teeth twice daily.",
+      "I brush my teeth twice a day.",
+      "Brush your teeth two times every day.",
+      "Brush your teeth twice each day.",
+      "Brush teeth twice a day."
+    ],
+    "bad": [
+      "Brush your tooth twice a day.",
+      "Brush teeth two times one day.",
+      "Every day brush two times teeth.",
+      "Brush your teeth twice one day.",
+      "Brushing your teeth twice a day.",
+      "Brush your teeths twice a day."
+    ]
+  },
+  "你应该多喝水。": {
+    "good": [
+      "You should drink more.",
+      "You should be drinking more water.",
+      "You ought to drink more water.",
+      "You need to drink more water.",
+      "You should have drunk more water.",
+      "You should be drinking lots of water.",
+      "You should drink a lot of water.",
+      "You should drink plenty of water."
+    ],
+    "bad": [
+      "You should drinking more water.",
+      "You should more drink water.",
+      "You should drinks more water.",
+      "You should drink much water.",
+      "You should drink many water.",
+      "You should drink water more."
+    ]
+  },
+  "你应该早点睡。": {
+    "good": [
+      "You should sleep earlier.",
+      "You ought to go to bed earlier.",
+      "You should get some sleep earlier.",
+      "You should go to bed sooner.",
+      "You should be going to bed earlier.",
+      "You should have gone to bed earlier."
+    ],
+    "bad": [
+      "You should early sleep.",
+      "You should go to bed more early.",
+      "You should to go to bed earlier.",
+      "You should go bed earlier.",
+      "You should going to bed earlier.",
+      "You should earlier go to bed."
+    ]
+  },
+  "我们应该多练习。": {
+    "good": [
+      "We ought to practise more.",
+      "We should do more practice.",
+      "We should practice more often.",
+      "We should be practicing more.",
+      "We should have practiced more."
+    ],
+    "bad": [
+      "We should more practice.",
+      "We should to practice more.",
+      "We should practicing more.",
+      "We should do more practices.",
+      "We should practiced more."
+    ]
+  },
+  "有空给我打电话。": {
+    "good": [
+      "Ring me when you're free.",
+      "Call me when you get a chance.",
+      "Phone me when you have time.",
+      "Give me a call if you have time.",
+      "When you're free, call me.",
+      "Call me when you have a minute.",
+      "Call me whenever you're free.",
+      "If you're free, give me a call.",
+      "When you have time, call me.",
+      "When you are free, call me.",
+      "When you get a chance, give me a call."
+    ],
+    "bad": [
+      "Have free time call me.",
+      "Call me when you free.",
+      "When you free, call me.",
+      "Call me if you will be free.",
+      "Call me when you have free.",
+      "Call me when you will be free.",
+      "Free call me.",
+      "Call to me when you are free."
+    ]
+  },
+  "明天来我家吃饭吧。": {
+    "good": [
+      "Come to my house for dinner tomorrow night.",
+      "Why don't you come over for dinner tomorrow?",
+      "Come have dinner at my place tomorrow.",
+      "Come eat at my place tomorrow.",
+      "Come to my place to eat tomorrow.",
+      "Come and have dinner at my house tomorrow.",
+      "Why not come to my place for dinner tomorrow?",
+      "Let's have dinner at my place tomorrow."
+    ],
+    "bad": [
+      "Come my home eat tomorrow.",
+      "Tomorrow come to my home eat rice.",
+      "Come to my home eat dinner tomorrow.",
+      "Coming to my house for dinner tomorrow.",
+      "Come over to dinner at tomorrow.",
+      "Come to my house for dinner yesterday."
+    ]
+  },
+  "累了就休息吧。": {
+    "good": [
+      "Rest if you're tired.",
+      "If you're tired, get some rest.",
+      "If you're tired, rest.",
+      "Take a break when you're tired.",
+      "If you feel tired, take a rest.",
+      "Have a break if you're tired.",
+      "You should rest if you're tired.",
+      "When you're tired, rest.",
+      "Take a rest when you are tired.",
+      "When you are tired, take a break.",
+      "When you feel tired, take a break."
+    ],
+    "bad": [
+      "If tired, rest.",
+      "If you tired, take a break.",
+      "If you are tire, take a break.",
+      "Tired then rest.",
+      "Take a break if you tired.",
+      "Take break if you are tired.",
+      "Take a break if you will be tired."
+    ]
+  },
+  "我好久没看电影了。": {
+    "good": [
+      "It's been a long time since I saw a movie.",
+      "I haven't seen a film in ages.",
+      "I haven't been to the cinema for a long time.",
+      "I haven't watched any movies for a long time.",
+      "I haven't seen a film for a long time.",
+      "I haven't gone to the movies for a long time.",
+      "I haven't been to the movies for a long time.",
+      "I have not watched a movie for a long time.",
+      "It has been a long time since I watched a movie.",
+      "It's been ages since I watched a movie.",
+      "I haven't watched a film for ages."
+    ],
+    "bad": [
+      "I didn't see a movie for a long time.",
+      "I haven't see a movie for a long time.",
+      "I haven't saw a movie for a long time.",
+      "I long time haven't seen a movie.",
+      "I haven't watch movie for a long time.",
+      "I haven't seen a movie since a long time.",
+      "I have seen a movie for a long time."
+    ]
+  },
+  "我一个月没见他了。": {
+    "good": [
+      "I haven't seen him in over a month.",
+      "It's been a month since I last saw him.",
+      "I haven't seen him for one month.",
+      "It has been a month since I saw him.",
+      "I have not seen him for a month.",
+      "I last saw him a month ago.",
+      "I haven't met him for a month."
+    ],
+    "bad": [
+      "I don't see him for a month.",
+      "I didn't see him for a month.",
+      "I haven't seen he for a month.",
+      "I haven't saw him for a month.",
+      "I have not see him for a month.",
+      "I one month haven't seen him.",
+      "I haven't seen him since a month."
+    ]
+  },
+  "他们三年没说话了。": {
+    "good": [
+      "They haven't spoken to each other in three years.",
+      "They haven't been on speaking terms for three years.",
+      "It's been three years since they spoke.",
+      "They've not spoken for three years.",
+      "It has been three years since they talked.",
+      "They stopped talking three years ago.",
+      "They have not talked for three years.",
+      "They haven't said a word to each other for three years.",
+      "They have not spoken to each other for three years."
+    ],
+    "bad": [
+      "They didn't speak for three years.",
+      "They don't speak for three years.",
+      "They haven't speak for three years.",
+      "They haven't spoke for three years.",
+      "They haven't spoken for three year.",
+      "They haven't spoken since three years.",
+      "They hasn't spoken for three years."
+    ]
+  },
+  "我姐姐比我大三岁。": {
+    "good": [
+      "My big sister is three years older than me.",
+      "My sister is 3 years older than me.",
+      "My sister is older than me by three years.",
+      "My older sister is three years older than I am.",
+      "My sister's three years older than me.",
+      "My older sister is three years my senior.",
+      "I'm three years younger than my sister."
+    ],
+    "bad": [
+      "My sister is three years older than I.",
+      "My sister is three years big than me.",
+      "My sister is three years old than me.",
+      "My sister is bigger than me three years.",
+      "My sister than me is three years older.",
+      "My sister three years older than me.",
+      "My sister is three year older than me.",
+      "My sister is more older than me three years."
+    ]
+  },
+  "今天比昨天冷。": {
+    "good": [
+      "Today's colder than yesterday.",
+      "It's colder than it was yesterday.",
+      "Today is much colder than yesterday.",
+      "Today is a bit colder than yesterday.",
+      "It's cooler today than yesterday.",
+      "Yesterday was warmer than today.",
+      "It is colder today than it was yesterday.",
+      "Today is colder than yesterday was.",
+      "Today feels colder than yesterday.",
+      "Yesterday wasn't as cold as today."
+    ],
+    "bad": [
+      "Today is more colder than yesterday.",
+      "Today colder than yesterday.",
+      "Today than yesterday cold.",
+      "Today is very colder than yesterday.",
+      "Today is colder yesterday.",
+      "Today is colder then yesterday.",
+      "Today is colder to yesterday."
+    ]
+  },
+  "坐地铁比坐公交车快。": {
+    "good": [
+      "Taking the subway is quicker than taking the bus.",
+      "The metro is faster than the bus.",
+      "Going by subway is faster than going by bus.",
+      "It's faster by subway than by bus.",
+      "The underground is faster than the bus.",
+      "It's quicker to take the subway than to take the bus.",
+      "Taking the subway is faster than the bus.",
+      "The subway is a lot faster than the bus.",
+      "It is faster to go by subway than by bus.",
+      "The bus is slower than the subway.",
+      "Buses are slower than the subway.",
+      "The bus isn't as fast as the subway."
+    ],
+    "bad": [
+      "Take the subway is faster than take the bus.",
+      "The subway is more fast than the bus.",
+      "The subway is fast than the bus.",
+      "Sit subway is faster than sit bus.",
+      "The subway is more faster than the bus.",
+      "Subway than bus fast.",
+      "Taking the subway is faster than take the bus.",
+      "The subway faster than the bus."
+    ]
+  },
+  "我以前每天喝咖啡。": {
+    "good": [
+      "I used to drink coffee daily.",
+      "I drank coffee every day before.",
+      "I would drink coffee every day.",
+      "Every day I used to drink coffee.",
+      "I had coffee every day before.",
+      "I always used to drink coffee every day."
+    ],
+    "bad": [
+      "I used drink coffee every day.",
+      "I was used to drink coffee every day.",
+      "I before drink coffee every day.",
+      "I drink coffee every day before.",
+      "I used to drank coffee every day.",
+      "I used to drinks coffee every day."
+    ]
+  },
+  "他以前很害羞。": {
+    "good": [
+      "He was shy before.",
+      "He used to be quite shy.",
+      "He used to be so shy.",
+      "He was very shy in the past.",
+      "He used to be very timid.",
+      "He had been very shy."
+    ],
+    "bad": [
+      "He used to very shy.",
+      "He used to shy.",
+      "He use to be very shy.",
+      "He is used to be very shy.",
+      "He used to being very shy.",
+      "He before very shy.",
+      "He was used to be shy.",
+      "He used to is very shy."
+    ]
+  },
+  "我们以前是同事。": {
+    "good": [
+      "We used to be co-workers.",
+      "We were colleagues before.",
+      "We used to work at the same company.",
+      "We were once colleagues.",
+      "We used to work with each other.",
+      "We were coworkers."
+    ],
+    "bad": [
+      "We used to are colleagues.",
+      "We used to colleagues.",
+      "We are used to be colleagues.",
+      "We use to be colleagues.",
+      "We used to be colleague.",
+      "We before are colleagues.",
+      "We used to being colleagues."
+    ]
+  },
+  "天越来越热了。": {
+    "good": [
+      "The days are getting hotter and hotter.",
+      "It's getting hotter.",
+      "It's becoming hotter and hotter.",
+      "It keeps getting hotter.",
+      "The weather's getting warmer and warmer.",
+      "It has been getting hotter and hotter.",
+      "It was getting hotter and hotter.",
+      "It gets hotter and hotter.",
+      "It is getting hotter every day."
+    ],
+    "bad": [
+      "It is getting more and more hot.",
+      "It is more and more hot.",
+      "It getting hotter and hotter.",
+      "The weather is getting hoter and hoter.",
+      "It gets hot and hot.",
+      "The sky is getting hotter and hotter.",
+      "It is getting more hot and more hot.",
+      "It is hotter and hotter."
+    ]
+  },
+  "房子越来越贵了。": {
+    "good": [
+      "Homes are getting more and more expensive.",
+      "House prices keep going up.",
+      "Houses are getting more expensive.",
+      "The houses are getting more and more expensive.",
+      "Property is getting more and more expensive.",
+      "Houses are more and more expensive now.",
+      "Houses get more and more expensive.",
+      "Housing is becoming more and more expensive."
+    ],
+    "bad": [
+      "Houses are more and more expensive.",
+      "House is getting more and more expensive.",
+      "Houses getting more and more expensive.",
+      "Houses are getting expensive and expensive.",
+      "Houses are getting more expensive and more expensive.",
+      "Houses is getting more and more expensive."
+    ]
+  },
+  "白天越来越长了。": {
+    "good": [
+      "The days are becoming longer and longer.",
+      "It's staying light longer.",
+      "The days keep getting longer.",
+      "The days get longer and longer.",
+      "The days have been getting longer and longer.",
+      "Each day is getting longer."
+    ],
+    "bad": [
+      "The day is getting longer and longer.",
+      "The days are getting more and more long.",
+      "The days is getting longer and longer.",
+      "The days are getting long and long.",
+      "The days getting longer and longer.",
+      "White day is getting longer and longer."
+    ]
+  },
+  "我觉得这不是个好主意。": {
+    "good": [
+      "I don't think it's such a good idea.",
+      "I don't think this is a great idea.",
+      "I don't feel this is a good idea.",
+      "In my opinion, this is not a good idea.",
+      "I think it's a bad idea.",
+      "I think this is a bad idea.",
+      "It's not a good idea, I think.",
+      "I don't think that is a good idea.",
+      "I think that's not a good idea."
+    ],
+    "bad": [
+      "I think this not is a good idea.",
+      "I think this is not good idea.",
+      "I don't think it's good idea.",
+      "I don't think it isn't a good idea.",
+      "I not think it's a good idea.",
+      "I don't think this a good idea.",
+      "I am not think it's a good idea."
+    ]
+  },
+  "我觉得明天不会下雨。": {
+    "good": [
+      "I think it's not going to rain tomorrow.",
+      "I don't think it is going to rain tomorrow.",
+      "I don't think there'll be rain tomorrow.",
+      "It probably won't rain tomorrow.",
+      "I doubt it will rain tomorrow.",
+      "I think it will stay dry tomorrow.",
+      "I don't think it's going to be rainy tomorrow.",
+      "I don't think that it will rain tomorrow."
+    ],
+    "bad": [
+      "I don't think tomorrow will rain.",
+      "I don't think it will raining tomorrow.",
+      "I don't think it will rains tomorrow.",
+      "I think tomorrow won't rain.",
+      "I think it will rain not tomorrow.",
+      "I don't think will rain tomorrow.",
+      "I no think it will rain tomorrow."
+    ]
+  },
+  "我觉得她不喜欢我。": {
+    "good": [
+      "I feel like she doesn't like me.",
+      "I don't feel she likes me.",
+      "I don't believe she likes me.",
+      "I think she dislikes me.",
+      "I don't think she likes me very much.",
+      "I think she doesn't really like me.",
+      "I don't think that she likes me.",
+      "I think she does not like me.",
+      "She doesn't like me, I think."
+    ],
+    "bad": [
+      "I think she not like me.",
+      "I think she don't like me.",
+      "I don't think she like me.",
+      "I don't think she doesn't like me.",
+      "I think she likes me not.",
+      "I don't think she likes I.",
+      "I don't think her likes me."
+    ]
+  },
+  "你能说慢一点吗？": {
+    "good": [
+      "Could you slow down, please?",
+      "Could you speak more slowly, please?",
+      "Can you talk slower?",
+      "Would you mind speaking more slowly?",
+      "Could you speak slowly?",
+      "Could you please slow down?",
+      "Can you speak a bit slower?",
+      "Could you talk more slowly?"
+    ],
+    "bad": [
+      "Could you speak more slow?",
+      "Could you speak slow a little?",
+      "Could you speaks more slowly?",
+      "Could you speaking more slowly?",
+      "Could you slowly speak?",
+      "Could you speak more slower?",
+      "You can speak more slowly?",
+      "Could you say slowly?"
+    ]
+  },
+  "我没听清你的名字。": {
+    "good": [
+      "I didn't quite catch your name.",
+      "I couldn't hear your name clearly.",
+      "Sorry, I missed your name.",
+      "I did not catch your name.",
+      "I couldn't catch your name.",
+      "I failed to catch your name."
+    ],
+    "bad": [
+      "I didn't heard your name clearly.",
+      "I don't catch your name.",
+      "I not catch your name.",
+      "I didn't hear clear your name.",
+      "I didn't listen your name clearly.",
+      "I don't hear your name clearly.",
+      "I didn't catch you name."
+    ]
+  },
+  "你能写下来吗？": {
+    "good": [
+      "Could you write this down?",
+      "Could you write it down for me?",
+      "Would you write it down, please?",
+      "Can you please write it down?",
+      "Would you mind writing it down?",
+      "Can you write it for me?",
+      "Could you please write that down?"
+    ],
+    "bad": [
+      "Could you write down?",
+      "Could you write down it?",
+      "Could you to write it down?",
+      "Could you wrote it down?",
+      "Could you writing it down?",
+      "Could you down write it?"
+    ]
+  },
+  "我忘了关灯。": {
+    "good": [
+      "I forgot to switch off the light.",
+      "I forgot about the lights.",
+      "I've forgotten to turn off the light.",
+      "I have forgotten to turn off the light.",
+      "I had forgotten to turn off the light.",
+      "I forgot to turn out the light.",
+      "I forgot to put the light off."
+    ],
+    "bad": [
+      "I forgot to close the light.",
+      "I forget to turn off the light.",
+      "I forgot to turning off the light.",
+      "I forgot turned off the light.",
+      "I forgot to turn off light.",
+      "I forgetted to turn off the light."
+    ]
+  },
+  "别忘了给我打电话。": {
+    "good": [
+      "Remember to call me.",
+      "Do not forget to call me.",
+      "Don't forget to ring me.",
+      "Don't forget to give me a ring.",
+      "Don't forget to phone me.",
+      "Don't you forget to call me."
+    ],
+    "bad": [
+      "Don't forget calling me.",
+      "Don't forget to call to me.",
+      "Don't forgot to call me.",
+      "Not forget to call me.",
+      "Don't forget to calling me.",
+      "Don't forget give me a call.",
+      "Don't forget to call I."
+    ]
+  },
+  "他忘了带雨伞。": {
+    "good": [
+      "He forgot to take his umbrella.",
+      "He left his umbrella at home.",
+      "He's forgotten his umbrella.",
+      "He didn't remember to bring his umbrella.",
+      "He has forgotten to bring his umbrella.",
+      "He forgot to bring the umbrella.",
+      "He forgot to bring his umbrella with him."
+    ],
+    "bad": [
+      "He forgot bring his umbrella.",
+      "He forgot bringing his umbrella.",
+      "He forget to bring his umbrella.",
+      "He forgot to bring umbrella.",
+      "He forgot to bring a umbrella.",
+      "He forgot to brought his umbrella.",
+      "He forgot to bring he umbrella."
+    ]
+  },
+  "我太忙了，没时间吃饭。": {
+    "good": [
+      "I'm too busy to have a meal.",
+      "I am so busy I have no time to eat.",
+      "I've been so busy that I haven't had time to eat.",
+      "I was so busy that I didn't have time to eat.",
+      "I'm very busy, so I don't have time to eat.",
+      "I am too busy to have lunch.",
+      "I have no time to eat because I'm too busy.",
+      "Because I am so busy, I don't have time to eat.",
+      "I'm so busy, I have no time to eat.",
+      "I'm too busy and have no time to eat."
+    ],
+    "bad": [
+      "I am too busy that I don't have time to eat.",
+      "I too busy, no time eat.",
+      "I am so busy that I don't have time eat.",
+      "I am so busy that I don't have time eating.",
+      "I am too busy to eating.",
+      "I so busy that I don't have time to eat.",
+      "I am so busy that I not have time to eat.",
+      "I am so busy that don't have time to eat.",
+      "Because I am too busy, so I don't have time to eat."
+    ]
+  },
+  "箱子太重了，我搬不动。": {
+    "good": [
+      "The box is too heavy to lift.",
+      "This case is so heavy that I can't lift it.",
+      "The suitcase is so heavy that I can't carry it.",
+      "The box is so heavy I can't move it.",
+      "The box was so heavy that I couldn't move it.",
+      "The box is very heavy and I can't move it.",
+      "The box is too heavy to move.",
+      "The box is too heavy, I can't move it.",
+      "The box is too heavy, so I can't move it.",
+      "The box is so heavy that I am unable to move it.",
+      "I can't move the box because it's too heavy."
+    ],
+    "bad": [
+      "The box is too heavy that I can't move it.",
+      "The box is very heavy that I can't move it.",
+      "The box is so heavy that I can't moving it.",
+      "The box so heavy that I can't move it.",
+      "The box is so heavy that I don't can move it.",
+      "The box is so heavy that I can't to move it.",
+      "The box is so heavy that I no move it.",
+      "The box is too heavy for I to move."
+    ]
+  },
+  "我什么都没说。": {
+    "good": [
+      "I didn't say anything at all.",
+      "I haven't said anything.",
+      "I've said nothing.",
+      "I never said anything.",
+      "I kept quiet.",
+      "I said nothing at all.",
+      "I have said nothing.",
+      "I did not say anything.",
+      "I have not said anything."
+    ],
+    "bad": [
+      "I didn't said anything.",
+      "I don't say anything.",
+      "I anything didn't say.",
+      "I didn't say something.",
+      "I say nothing.",
+      "I not say anything.",
+      "I didn't speak nothing.",
+      "I said anything.",
+      "I haven't said nothing."
+    ]
+  },
+  "我想问一下这里有没有洗手间。": {
+    "good": [
+      "I'd like to ask whether there's a toilet here.",
+      "I want to ask if there's a washroom here.",
+      "Could you tell me if there's a bathroom here?",
+      "I wanted to ask if there is a restroom here.",
+      "Excuse me, is there a restroom here?",
+      "I was wondering if there's a toilet here.",
+      "I would like to ask if there are any restrooms here.",
+      "I would like to ask if you have a restroom here.",
+      "I would like to know if there is a restroom here.",
+      "Is there a bathroom here?"
+    ],
+    "bad": [
+      "I would like to ask is there a restroom here.",
+      "I would like to ask if is there a restroom here.",
+      "I would like to ask if here has a restroom.",
+      "I would like to ask if there have a restroom here.",
+      "I would like ask if there is a restroom here.",
+      "I would like to ask there is a restroom here.",
+      "I would like to ask if there is restroom here.",
+      "I would like to ask does here have a restroom.",
+      "I want to ask is there a restroom here."
+    ]
+  },
+  "他问我饿不饿。": {
+    "good": [
+      "He asked me if I'm hungry.",
+      "He asked whether I was hungry or not.",
+      "He asks me if I am hungry.",
+      "He asked me if I were hungry.",
+      "He asked me, \"Are you hungry?\"",
+      "He asked me if I was hungry or not.",
+      "He asked me if I'd eaten."
+    ],
+    "bad": [
+      "He asked me am I hungry.",
+      "He asked me if I hungry.",
+      "He asked me I was hungry or not.",
+      "He asked me do I hungry.",
+      "He asked I if I was hungry.",
+      "He ask me if I was hungry.",
+      "He asked to me if I was hungry.",
+      "He asked me that I was hungry.",
+      "He asked me if I was hunger."
+    ]
+  },
+  "我不知道他是不是学生。": {
+    "good": [
+      "I don't know if he's a student or not.",
+      "I don't know whether he's a student.",
+      "I have no idea whether he is a student.",
+      "I don't know if he was a student.",
+      "I have no idea if he's a student.",
+      "I am not sure if he is a student.",
+      "I do not know if he is a student."
+    ],
+    "bad": [
+      "I don't know he is a student or not.",
+      "I don't know whether is he a student.",
+      "I don't know if he is student.",
+      "I don't know if he a student.",
+      "I don't know that he is a student.",
+      "I don't know is he a student or not.",
+      "I don't know does he is a student.",
+      "I don't know if he are a student.",
+      "I don't know if him is a student."
+    ]
+  }
+}

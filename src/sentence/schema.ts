@@ -31,6 +31,7 @@ export const ZH_ROLES: Record<string, Tone> = {
   补语: "complement",
   结果补语: "complement",
   程度补语: "complement",
+  状态补语: "complement",
   趋向补语: "complement",
   数量补语: "complement",
   语气助词: "helper",
@@ -39,6 +40,10 @@ export const ZH_ROLES: Record<string, Tone> = {
   介词: "helper",
   关联词: "helper",
   省略成分: "helper",
+  礼貌用语: "helper",
+  // Only inside a phrase: there the verb is no predicate of the sentence.
+  动词: "verb",
+  中心语: "object",
 };
 export const EN_ROLES: Record<string, Tone> = {
   主语: "subject",
@@ -61,7 +66,16 @@ export const EN_ROLES: Record<string, Tone> = {
   否定词: "helper",
   引导词: "helper",
   省略成分: "helper",
+  连接词: "helper",
+  礼貌用语: "helper",
+  // Only inside a phrase, which as a whole has a role of its own.
+  不定式: "verb",
+  动名词: "verb",
+  动词原形: "verb",
+  介词: "helper",
 };
+/** Parts that are nothing in the sentence by themselves. */
+export const INNER = ["动词", "中心语", "不定式", "动名词", "动词原形", "介词"];
 export const ROLE_EN: Record<string, string> = {
   主语: "Subject",
   形式主语: "Empty subject",
@@ -83,6 +97,12 @@ export const ROLE_EN: Record<string, string> = {
   否定词: "Negative",
   引导词: "Linking word",
   省略成分: "Left out",
+  连接词: "Conjunction",
+  礼貌用语: "Polite phrase",
+  不定式: "Infinitive",
+  动名词: "Gerund",
+  动词原形: "Base verb",
+  介词: "Preposition",
 };
 export const CLAUSES = {
   main: "主句",
@@ -121,6 +141,20 @@ export interface Segment {
   clause: string;
   /** The clause this part belongs to hangs on that one. */
   parent: string | null;
+  /** The phrase it is a part of. Then the role is its job within that phrase. */
+  phrase?: string;
+}
+/** Parts that do one job together: "to bring my keys" is the object of "forgot". */
+export interface Phrase {
+  id: string;
+  side: "zh" | "en";
+  text: string;
+  /** 不定式短语, 介词短语 */
+  kind: string;
+  role: string;
+  /** What it says and what it hangs on, in plain words. */
+  note: string;
+  parts: string[];
 }
 export type LinkKind = "word" | "order" | "structure" | "none";
 export interface Alignment {
@@ -157,6 +191,8 @@ export interface SentenceAnalysis {
   translation: string;
   chineseSegments: Segment[];
   englishSegments: Segment[];
+  /** Left out where no part is made of several. */
+  phrases?: Phrase[];
   alignments: Alignment[];
   clauses: Clause[];
   sentencePatterns: { name: string; formula: string }[];
@@ -164,7 +200,13 @@ export interface SentenceAnalysis {
   tenseAndAspect: { name: string; why: string };
   voice: string;
   sentenceType: string;
-  wordOrderChanges: { from: string; to: string; note: string }[];
+  /** `right` marks a starting point that is good English itself. */
+  wordOrderChanges: {
+    from: string;
+    to: string;
+    note: string;
+    right?: boolean;
+  }[];
   /** "为什么英语这样说". */
   languageDifferences: { title: string; text: string }[];
   commonMistakes: { wrong: string; right: string; why: string }[];
@@ -185,8 +227,17 @@ export interface RawSegment {
 }
 export interface RawAnalysis extends Omit<
   SentenceAnalysis,
-  "chineseSegments" | "englishSegments" | "alignments" | "clauses"
+  "chineseSegments" | "englishSegments" | "alignments" | "clauses" | "phrases"
 > {
+  /** First and last part, numbered from 1. */
+  phrases?: {
+    side: "zh" | "en";
+    from: number;
+    to: number;
+    kind: string;
+    role: string;
+    note: string;
+  }[];
   chineseSegments: RawSegment[];
   englishSegments: RawSegment[];
   /** Numbers from 1, in the order of the parts. */
@@ -273,6 +324,45 @@ function place(
   if (COUNTS.test(sentence.slice(from)))
     fail(`"${sentence.slice(from)}" is in no part`);
   return found;
+}
+
+/** Parts that belong together. A part is in one phrase at most, and a phrase has no gaps. */
+function phrasesOf(
+  raw: unknown,
+  sides: { zh: [string, Segment[]]; en: [string, Segment[]] },
+): Phrase[] {
+  return list(raw ?? [], "phrases", 8).map((item, i): Phrase => {
+    const one = record(item, "phrase");
+    const side =
+      one.side === "zh" || one.side === "en" ? one.side : fail("side");
+    const [sentence, all] = sides[side];
+    const parts = all.slice(Number(one.from) - 1, Number(one.to));
+    if (
+      parts.length < 2 ||
+      parts.length !== Number(one.to) - Number(one.from) + 1
+    )
+      fail("a phrase of less than two parts");
+    const id = `p${i + 1}`;
+    for (const part of parts) {
+      if (part.phrase) fail(`${part.text} is in two phrases`);
+      part.phrase = id;
+    }
+    const role = text(one.role, "phrase role", 12);
+    if (
+      !Object.hasOwn(side === "zh" ? ZH_ROLES : EN_ROLES, role) ||
+      INNER.includes(role)
+    )
+      fail(`${role} is no role of a phrase`);
+    return {
+      id,
+      side,
+      text: sentence.slice(parts[0].start, parts[parts.length - 1].end),
+      kind: text(one.kind, "phrase kind", 12),
+      role,
+      note: text(one.note, "phrase note", 120),
+      parts: parts.map((part) => part.id),
+    };
+  });
 }
 
 const LINKS: LinkKind[] = ["word", "order", "structure", "none"];
@@ -384,6 +474,10 @@ export function readAnalysis(
     fail("a clause hangs on nothing");
   const zh = place(originalText, value.chineseSegments, "zh", clauses);
   const en = place(translation, value.englishSegments, "en", clauses);
+  const phrases = phrasesOf(value.phrases, {
+    zh: [originalText, zh],
+    en: [translation, en],
+  });
   const tense = record(value.tenseAndAspect, "tense");
   const sentenceType = text(value.sentenceType, "type", 10);
   if (!(SENTENCE_TYPES as readonly string[]).includes(sentenceType))
@@ -395,6 +489,7 @@ export function readAnalysis(
     translation,
     chineseSegments: zh,
     englishSegments: en,
+    ...(phrases.length ? { phrases } : {}),
     alignments: links(value.alignments, zh, en),
     clauses,
     sentencePatterns: list(value.sentencePatterns, "patterns", 4, 1).map(
@@ -436,6 +531,7 @@ export function readAnalysis(
           from: text(one.from, "from", 200),
           to: text(one.to, "to", 200),
           note: text(one.note, "order note", 300),
+          ...(one.right === true ? { right: true } : {}),
         };
       },
     ),

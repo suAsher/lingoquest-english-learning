@@ -176,6 +176,19 @@ export function scriptSentences(
 export const hasPiece = (marks: readonly number[], sentence: ScriptSentence) =>
   sentence.pieces.some((piece) => marks.includes(piece));
 
+/**
+ * Checked as a whole: where the learner put sentences together, each of them has to be. `all` are
+ * the sentences as they were before.
+ */
+export const wholeChecked = (
+  marks: readonly number[],
+  sentence: ScriptSentence,
+  all: readonly ScriptSentence[],
+) =>
+  all
+    .filter(({ pieces }) => pieces.some((at) => sentence.pieces.includes(at)))
+    .every((item) => hasPiece(marks, item));
+
 /** Marks or clears a whole sentence in the stored numbering. */
 export function togglePieces(
   marks: readonly number[],

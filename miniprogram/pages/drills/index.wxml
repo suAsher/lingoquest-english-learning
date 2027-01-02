@@ -38,7 +38,7 @@
         <view wx:if="{{mark}}" class="verdict"><image wx:if="{{mark.seal}}" class="seal {{mark.seal === 'own' ? 'punch' : ''}}" src="/assets/mark-{{mark.seal}}.svg" aria-hidden="true"/><text>{{mark.text}}</text></view>
         <block wx:if="{{text}}"><view class="muted">你写的</view><view class="en own">{{text}}</view></block>
         <view class="muted {{text ? 'gap' : ''}}">{{result.message}}</view>
-        <view wx:if="{{back && result.ok}}" class="note">{{result.off ? '整句还有差异' : '刚看过参考或提示'}}，所以明天再独立写一次。</view>
+        <view wx:if="{{back && result.ok}}" class="note">{{again}}</view>
         <view wx:if="{{shown}}" class="reference">
           <view class="muted">参考说法</view>
           <view class="en">{{card.reference}}</view>

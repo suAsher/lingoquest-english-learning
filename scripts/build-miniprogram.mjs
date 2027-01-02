@@ -109,7 +109,7 @@ const result = await build({
        const ids = "${narration.map(([, id]) => id).join("")}";
        export const readerAudio = { entries: [...lines].map((text, i) => ({ text, url: "/media/reader/" + ids.slice(i * 24, i * 24 + 24) + ".m4a" })) };`,
       'export { questionLine } from "./src/listen/lines.ts";',
-      'export { lineMeanings, wordCard, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
+      'export { lineMeanings, wordCard, baseNote, savable, savedMeaning, phraseMerges, applyPhraseMerges, removeSaved } from "./src/listen/senses.ts";',
       'export { answerKey, sentencesIn } from "./src/study/answer-key.ts";',
       'export { discussionFor } from "./src/listen/discuss.ts";',
       'export { applyListenEvent, removeWordReviews, listenReviews, episodeReviews, canFinishEpisode, courseOf, nextEpisodeId, nextInStory, doneCount, recordCheck, checkSpoils } from "./src/listen/state.ts";',
@@ -192,7 +192,7 @@ await own(
 await own(
   "scripts/judge.js",
   `export { scriptReport } from "./src/scripts/report.ts";
-      export { parseScriptDocument, scriptSentences, hasPiece, togglePieces, normalizeScriptInput, carryStudy, emptyStudy } from "./src/scripts/model.ts";`,
+      export { parseScriptDocument, scriptSentences, hasPiece, wholeChecked, togglePieces, normalizeScriptInput, carryStudy, emptyStudy } from "./src/scripts/model.ts";`,
 );
 await own(
   "route/judge.js",
@@ -212,8 +212,9 @@ await own(
 
 await own(
   "sentence/lessons.js",
-  `export { lessons, lessonGroups, lessonFor, findLessons, openLesson } from "./src/sentence/library.ts";
-      export { blocksOf, detailOf, layersOf } from "./src/sentence/view-model.ts";
+  `export { lessons, lessonGroups, lessonFor, openLesson } from "./src/sentence/library.ts";
+      export { foundSections } from "./src/sentence/find.ts";
+      export { blocksOf, detailOf, layersOf, ordersOf, rowsOf } from "./src/sentence/view-model.ts";
       export { checkPractice } from "./src/sentence/practice.ts";
       export { sentenceAudioUrl } from "./src/sentence/audio.ts";`,
 );

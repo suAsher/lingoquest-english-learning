@@ -1,13 +1,18 @@
 <template name="blocks"><view class="blocks">
-  <view wx:for="{{list}}" wx:key="id" class="cell"><view class="block tone-{{item.tone}} {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="choose" aria-role="button" aria-label="{{item.text}}，{{deep ? item.role : item.simple}}"><view class="{{item.side === 'en' ? 'en' : 'said'}}">{{item.text}}</view><view class="label">{{deep ? item.role : item.simple}}</view></view><text wx:if="{{item.after}}" class="after">{{item.after}}</text></view>
+  <view wx:for="{{rows}}" wx:for-item="row" wx:key="key" class="{{row.phrase ? 'phrase' : 'cell'}}"><view wx:if="{{row.phrase}}" class="muted caption">{{row.phrase.role}} · {{row.phrase.kind}}</view>
+  <view wx:for="{{row.blocks}}" wx:key="id" class="cell"><view class="block tone-{{item.tone}} {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="choose" aria-role="button" aria-label="{{item.text}}，{{deep ? item.role : item.simple}}"><view class="{{item.side === 'en' ? 'en' : 'said'}}">{{item.text}}</view><view class="label">{{deep ? item.role : item.simple}}</view></view><text wx:if="{{item.after}}" class="after">{{item.after}}</text></view></view>
 </view></template>
 
 <view wx:if="{{!lesson}}" class="page">
   <view class="muted under">挑一句中文，看英语怎么说、为什么这样说。</view>
   <view class="card rows"><view class="line"><input class="info" value="{{query}}" bindinput="search" maxlength="60" placeholder="找一句，比如：下雨" placeholder-class="hint" confirm-type="search" aria-label="在准备好的句子里找" /><button wx:if="{{query}}" class="link" bindtap="clear">清空</button></view></view>
   <block wx:if="{{found}}">
-    <view class="section">{{found.length ? '找到的句子' : '还没有这一句'}}</view>
-    <view wx:if="{{found.length}}" class="card rows"><view wx:for="{{found}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" bindtap="pick"><view class="info"><view class="name">{{item.zh}}</view><view class="line-en">{{item.en}}</view><view wx:if="{{item.via}}" class="muted">练习里有：{{item.via}}</view></view><text class="go">›</text></view></view>
+    <view wx:if="{{!found.length}}" class="section">没有收录这一句</view>
+    <block wx:for="{{sections}}" wx:for-item="part" wx:key="title">
+      <view class="section">{{part.title}}</view>
+      <view wx:if="{{part.note}}" class="notice">{{part.note}}</view>
+      <view class="card rows"><view wx:for="{{part.items}}" wx:key="id" class="line" hover-class="down" hover-start-time="20" hover-stay-time="70" aria-role="button" data-id="{{item.id}}" data-via="{{item.via}}" bindtap="pick"><view class="info"><view wx:if="{{item.differs}}" class="differs {{item.opposite ? 'strong' : ''}}">{{item.differs}}</view><view class="name">{{item.via || item.zh}}</view><view wx:if="{{item.via}}" class="muted">在「{{item.zh}}」的练习里</view><view wx:else class="line-en">{{item.en}}</view></view><text class="go">›</text></view></view>
+    </block>
     <view class="footer">{{found.length ? '只在准备好的句子里找。' : '这里只有准备好的句子，先看看结构相近的。'}}想拆自己写的句子，可以在网页版里做，地址在「我的」最下面。</view>
   </block>
   <block wx:if="{{!found || !found.length}}">
@@ -43,24 +48,26 @@
   <view class="section">对着看</view>
   <view class="card">
     <view wx:if="{{layers.length}}" class="layers"><view wx:for="{{layers}}" wx:key="id" class="layer {{layer === item.id ? 'on' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="chooseLayer" aria-role="button" aria-pressed="{{layer === item.id}}"><view class="headline">{{item.name}}</view><view>{{item.zh}}</view><view class="line-en">{{item.en}}</view><view wx:if="{{item.note}}" class="note">{{item.note}}</view></view></view>
-    <template is="blocks" data="{{list: zh, deep: mode === 'deep'}}"/>
-    <template is="blocks" data="{{list: en, deep: mode === 'deep'}}"/>
+    <template is="blocks" data="{{rows: zhRows, deep: mode === 'deep'}}"/>
+    <template is="blocks" data="{{rows: enRows, deep: mode === 'deep'}}"/>
     <view class="detail" aria-live="polite">
       <block wx:if="{{detail}}">
         <view class="row head"><text class="headline">{{detail.text}}</text><text class="muted">{{detail.simple}}</text></view>
         <view wx:if="{{mode === 'deep'}}" class="muted">{{detail.role}}{{detail.roleEn ? ' ' + detail.roleEn : ''}} · {{detail.pos}}{{detail.clause ? ' · 在' + detail.clause + '里' : ''}}</view>
         <view wx:if="{{detail.detail}}">{{detail.detail}}</view>
-        <view wx:if="{{detail.others.length}}">{{detail.side === 'zh' ? '英文' : '中文'}}对应：<block wx:for="{{detail.others}}" wx:key="index">{{index ? ' … ' : ''}}{{item}}</block></view>
-        <view wx:else>{{detail.side === 'zh' ? '英文' : '中文'}}里没有单独对应的词。</view>
-        <view wx:for="{{detail.notes}}" wx:key="*this" class="muted">{{item}}</view>
+        <view wx:if="{{mode === 'deep' && detail.phrase}}">在短语「{{detail.phrase.text}}」里。{{detail.phrase.kind}}，整体作{{detail.phrase.role}}：{{detail.phrase.note}}。</view>
+        <view wx:for="{{detail.relations}}" wx:key="index" class="relation"><view class="muted">{{item.label}}</view><view wx:if="{{item.others}}">{{item.others}}</view><view wx:if="{{item.note}}" class="muted">{{item.note}}</view></view>
       </block>
       <block wx:else><view>{{lesson.simpleExplanation}}</view><view class="note">点一个词块，对应的部分会一起亮起来。</view></block>
     </view>
   </view>
 
-  <block wx:if="{{lesson.wordOrderChanges.length}}">
+  <block wx:if="{{orders.length}}">
     <view class="section">顺序怎么变</view>
-    <view class="card"><view wx:for="{{lesson.wordOrderChanges}}" wx:key="from" class="order"><view class="en was">{{item.from}}</view><view class="muted" aria-hidden="true">↓</view><view class="en">{{item.to}}</view><view class="muted">{{item.note}}</view></view></view>
+    <view class="card"><view wx:for="{{orders}}" wx:key="to" class="order">
+      <block wx:if="{{item.from}}"><view class="muted">换位置之前，这句本身也对</view><view class="en">{{item.from}}</view></block>
+      <block wx:else><view class="muted">按中文的顺序排，只帮助理解，不是正确的英语</view><view class="words"><text wx:for="{{item.words}}" wx:for-item="word" wx:key="index" class="word-chip">{{word}}</text></view></block>
+      <view class="muted">英语这样说</view><view class="en to">{{item.to}}</view><view class="muted">{{item.note}}</view></view></view>
   </block>
 
   <view class="section">为什么英语这样说</view>
@@ -92,7 +99,8 @@
   </block>
 
   <view class="section">换一句试试</view>
-  <view wx:for="{{practice}}" wx:key="zh" class="card try">
+  <view wx:for="{{practice}}" wx:key="zh" id="try{{index}}" class="card try {{sought === index ? 'sought' : ''}}">
+    <view wx:if="{{sought === index}}" class="muted">你找的是这一句</view>
     <view class="name">{{item.zh}}</view>
     <textarea class="input" maxlength="200" auto-height cursor-spacing="120" value="{{item.text}}" data-index="{{index}}" bindinput="write" placeholder="先自己试着说，再核对" aria-label="{{item.zh}} 用英语怎么说" />
     <view wx:if="{{item.message}}" class="notice" aria-role="status">{{item.message}}</view>

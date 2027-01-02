@@ -245,7 +245,8 @@ export function PatternStep({
     const { take } = pattern.examples[example];
     return `p${episode.n}-${item.pattern}-${example}${take ? `v${take}` : ""}`;
   };
-  const situationAudio = `s${episode.n}-${item.pattern}-${variant}`;
+  const { take } = situation;
+  const situationAudio = `s${episode.n}-${item.pattern}-${variant}${take ? `v${take}` : ""}`;
 
   useEffect(() => {
     if (item.kind === "arrange")

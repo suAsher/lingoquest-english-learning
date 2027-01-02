@@ -306,6 +306,13 @@ Page({
     this.quiet = false;
     this.reorder(from, [...sounds, ...rest.filter((item) => !sounds.includes(item))]);
   },
+  /** On with the new words, or later: the group stays where it is. */
+  goOn() {
+    this.setData({ reviewsDone: null });
+  },
+  rest() {
+    wx.switchTab({ url: "/pages/today/index" });
+  },
   keepText() {
     this.setData({ heldOpen: false });
   },
@@ -334,8 +341,13 @@ Page({
     // Said in full once the written reviews are done and the first new word would come.
     const heldOpen = heldSound > 0 && round(item) === "intro" && !this.heldTold;
     if (heldOpen) this.heldTold = true;
+    // The reviews are an achievement of their own, so the first new word does not just follow.
+    const before = this.data.queue.slice(0, index);
+    const reviewed = before.filter((entry) => round(entry) === "review" && !entry.retry).length;
+    const reviewsDone = round(item) === "intro" && reviewed > 0 && !heldSound && !before.some((entry) => round(entry) === "intro")
+      ? { all: !this.data.remainingDue, count: reviewed, right: Math.min(this.tally.correct, reviewed) } : null;
     const canDefer = current.needsAudio && this.data.queue.slice(index + 1).some((item) => !needsAudio(item));
-    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), heldSound, heldOpen, answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
+    this.setData({ index, current, audioFailed: false, heard: false, canDefer: Boolean(canDefer), heldSound, heldOpen, reviewsDone, answered: false, starred: core.isSavedAs(this.vocab, current.rank) });
     this.saveGroup(index);
     this.changed();
     this.bar();
@@ -384,7 +396,7 @@ Page({
       const met = core.savedKey(rank, as);
       const from = (this.vocab.bookFrom || {})[met];
       const waits = !reminder && from && from.due ? dayText(from.due, progress.today()) + "原句复习" : reminder;
-      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : here ? here.zh : zh, base: as && as.term !== word && !loose ? word : "", loose, reminder: waits };
+      return { key: rank + (as ? as.term : ""), rank, as, common, word: as ? as.term : word, zh: as ? as.zh : here ? here.zh : zh, base: as && !loose ? core.baseNote(as.term, word) : null, loose, reminder: waits };
     }));
     this.setData({ bookRows, fromMe: this.from === "me" });
     if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });

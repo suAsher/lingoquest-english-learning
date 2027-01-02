@@ -11,7 +11,7 @@ const listed = (by) => core.lessonGroups[by].map((name) => ({ name, items: core.
 
 Page({
   data: {
-    lesson: null, by: "scene", groups: [], query: "", found: null, mode: "simple", chosen: "", layer: "", detail: null,
+    lesson: null, by: "scene", groups: [], query: "", found: null, sections: [], sought: -1, orders: [], zhRows: [], enRows: [], mode: "simple", chosen: "", layer: "", detail: null,
     zh: [], en: [], layers: [], playing: "", error: "", open: 0, others: false, practice: [],
   },
   onLoad({ id, zh } = {}) {
@@ -42,16 +42,19 @@ Page({
   /** Looks among the prepared sentences and those of their practice. */
   search(event) {
     const query = event.detail.value;
-    this.setData({ query, found: query.trim() ? core.findLessons(query) : null });
+    const sections = query.trim() ? core.foundSections(query) : [];
+    this.setData({ query, sections, found: query.trim() ? sections.flatMap(({ items }) => items) : null });
   },
   clear() {
-    this.setData({ query: "", found: null });
+    this.setData({ query: "", found: null, sections: [] });
   },
   pick(event) {
     haptic.tap();
-    this.show(event.currentTarget.dataset.id);
+    const { id, via } = event.currentTarget.dataset;
+    this.show(id, via);
   },
-  show(id) {
+  /** `via` is the sentence of the practice that was looked for: the page opens there. */
+  show(id, via = "") {
     const lesson = core.openLesson(id);
     if (!lesson) return;
     this.hush();
@@ -60,12 +63,14 @@ Page({
     const next = core.lessons[(at + 1) % core.lessons.length];
     this.id = id;
     this.setData({
-      lesson, zh, en, layers: core.layersOf(lesson), chosen: "", layer: "", detail: null, error: "", open: 0, others: false,
+      lesson, zh, en, sought: via ? lesson.practiceItems.findIndex((item) => item.zh === via) : -1, orders: core.ordersOf(lesson), layers: core.layersOf(lesson), chosen: "", layer: "", detail: null, error: "", open: 0, others: false,
       next: { id: next.id, zh: next.zh },
       practice: lesson.practiceItems.map((item) => ({ ...item, text: "", message: "", ok: false, shown: false })),
     });
     this.paint();
-    this.top();
+    if (this.data.sought < 0) return this.top();
+    // Only once the lesson is on the screen does its practice have a place to go to.
+    this.setData({ error: "" }, () => wx.pageScrollTo({ selector: `#try${this.data.sought}`, offsetTop: -60, duration: 0 }));
   },
   list() {
     this.hush();
@@ -77,13 +82,17 @@ Page({
   },
   /** Only the look of the blocks: what is tapped, what goes with it, and which clause is looked at. */
   paint() {
-    const { chosen, layer, detail } = this.data;
+    const { chosen, layer, detail, mode, lesson } = this.data;
     const look = (block) => {
       const on = block.id === chosen;
       const pair = Boolean(detail && detail.ids.includes(block.id));
-      return { ...block, look: [on ? "on" : "", pair ? "mate" : "", (chosen && !on && !pair) || (layer && block.clause !== layer) ? "dim" : ""].join(" ") };
+      const kin = Boolean(detail && detail.kin.includes(block.id));
+      return { ...block, look: [on ? "on" : "", pair ? "mate" : "", kin ? "kin" : "", (chosen && !on && !pair && !kin) || (layer && block.clause !== layer) ? "dim" : ""].join(" ") };
     };
-    this.setData({ zh: this.data.zh.map(look), en: this.data.en.map(look) });
+    const [zh, en] = [this.data.zh.map(look), this.data.en.map(look)];
+    // Phrases are a matter of grammar, so the simple view shows the parts alone.
+    const rows = (list) => core.rowsOf(mode === "deep" ? list : list.map((block) => ({ ...block, phrase: "" })), lesson.phrases);
+    this.setData({ zh, en, zhRows: rows(zh), enRows: rows(en) });
   },
   choose(event) {
     const { id } = event.currentTarget.dataset;
@@ -104,6 +113,7 @@ Page({
     haptic.tap();
     wx.setStorageSync(MODE, mode);
     this.setData({ mode, open: 0 });
+    if (this.data.lesson) this.paint();
   },
   point(event) {
     const index = Number(event.currentTarget.dataset.index);

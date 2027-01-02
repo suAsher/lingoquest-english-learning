@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookA, Search, Star, Volume2 } from "lucide-react";
 import { localDate } from "../learning/engine";
 import type { Progress } from "../learning/types";
-import { removeSaved } from "../listen/senses";
+import { baseNote, removeSaved } from "../listen/senses";
 import { settleMeanings } from "../listen/settle";
 import { playWord, stopVocabAudio } from "./audio";
 import { loadLookup } from "./lookup";
@@ -702,7 +702,8 @@ function WordBrowser({
                   <small lang="en">
                     {as
                       ? isPart(as.term, word.rank)
-                        ? `单词 ${word.word}`
+                        ? baseNote(as.term, word.word).text ||
+                          `单词 ${word.word}`
                         : "按原句收藏"
                       : `/${word.ipa}/`}
                   </small>

@@ -250,7 +250,21 @@
   font-size: 17px;
 }
 .sentence-order .is-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.sentence-order .is-from span {
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: var(--lq-soft);
   color: var(--lq-muted);
+  font-size: 15px;
+}
+.sentence-order .is-to {
+  font-size: 19px;
+  font-weight: 700;
 }
 .sentence-why h3 {
   margin: 12px 0 2px;
@@ -321,4 +335,37 @@
 .sentence-studio .lq-card h3 {
   margin: 18px 0 4px;
   font-size: 15px;
+}
+
+.sentence-phrase {
+  max-width: 100%;
+  padding: 6px 8px 8px;
+  border: 1px dashed var(--lq-line-strong, var(--lq-muted));
+  border-radius: 12px;
+}
+.sentence-phrase > small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--lq-muted);
+  font-weight: 650;
+}
+.sentence-phrase > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* 结构对应：只描边，不和“意思对应”一样填色 */
+.sentence-block.is-kin {
+  border: 1px dashed var(--tone);
+  border-bottom: 3px solid var(--tone);
+}
+.sentence-relation {
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--lq-muted);
+  font-weight: 650;
+}
+.sentence-note {
+  display: block;
+  color: var(--lq-muted);
 }

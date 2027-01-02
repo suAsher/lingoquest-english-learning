@@ -54,7 +54,8 @@ def jobs():
                     take = f"v{example['take']}" if "take" in example else ""
                     yield f"{sid}/p{n}-{pi}-{ei}{take}", example["en"], narrators[(pi + ei) % 3], rate
                 for si, situation in enumerate(drill["situations"]):
-                    yield f"{sid}/s{n}-{pi}-{si}", situation["sample"], narrators[(pi + si + 1) % 3], rate
+                    take = f"v{situation['take']}" if "take" in situation else ""
+                    yield f"{sid}/s{n}-{pi}-{si}{take}", situation["sample"], narrators[(pi + si + 1) % 3], rate
             for qi, item in enumerate(extra["speak"]):
                 yield f"{sid}/q{n}-{qi}", item["qEn"], "Daniel", rate
                 yield f"{sid}/a{n}-{qi}", item["sample"], "Samantha", rate

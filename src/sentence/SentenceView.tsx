@@ -2,7 +2,14 @@ import { useState } from "react";
 import { Copy, Turtle, Volume2 } from "lucide-react";
 import { checkPractice, type PracticeCheck } from "./practice";
 import type { PracticeItem, SentenceAnalysis } from "./schema";
-import { blocksOf, detailOf, layersOf, type Block } from "./view-model";
+import {
+  blocksOf,
+  detailOf,
+  layersOf,
+  ordersOf,
+  rowsOf,
+  type Block,
+} from "./view-model";
 
 type Mode = "simple" | "deep";
 
@@ -37,28 +44,43 @@ export default function SentenceView({
       notify("没能复制，请长按英文选择后复制。");
     }
   };
+  const cell = (block: Block) => {
+    const on = block.id === chosen;
+    const pair = detail?.ids.includes(block.id);
+    const kin = detail?.kin.includes(block.id);
+    const dim =
+      (chosen && !on && !pair && !kin) || (layer && block.clause !== layer);
+    return (
+      <span key={block.id} className="sentence-cell">
+        <button
+          type="button"
+          className={`sentence-block tone-${block.tone}${on ? " is-on" : ""}${pair ? " is-pair" : ""}${kin ? " is-kin" : ""}${dim ? " is-dim" : ""}`}
+          aria-pressed={on}
+          onClick={() => setChosen(on ? null : block.id)}
+        >
+          <span>{block.text}</span>
+          <small lang="zh">{deep ? block.role : block.simple}</small>
+        </button>
+        {block.after}
+      </span>
+    );
+  };
   const row = (list: Block[], label: string, lang: string) => (
     <div className="sentence-row" role="group" aria-label={label} lang={lang}>
-      {list.map((block) => {
-        const on = block.id === chosen;
-        const pair = detail?.ids.includes(block.id);
-        const dim =
-          (chosen && !on && !pair) || (layer && block.clause !== layer);
-        return (
-          <span key={block.id} className="sentence-cell">
-            <button
-              type="button"
-              className={`sentence-block tone-${block.tone}${on ? " is-on" : ""}${pair ? " is-pair" : ""}${dim ? " is-dim" : ""}`}
-              aria-pressed={on}
-              onClick={() => setChosen(on ? null : block.id)}
-            >
-              <span>{block.text}</span>
-              <small lang="zh">{deep ? block.role : block.simple}</small>
-            </button>
-            {block.after}
-          </span>
-        );
-      })}
+      {deep
+        ? rowsOf(list, analysis.phrases).map(({ key, phrase, blocks }) =>
+            phrase ? (
+              <div key={key} className="sentence-phrase" role="group">
+                <small lang="zh">
+                  {phrase.role} · {phrase.kind}
+                </small>
+                <div>{blocks.map(cell)}</div>
+              </div>
+            ) : (
+              blocks.map(cell)
+            ),
+          )
+        : list.map(cell)}
     </div>
   );
   const points = deep
@@ -184,14 +206,21 @@ export default function SentenceView({
                 </dl>
               )}
               {detail.detail && <p>{detail.detail}</p>}
-              <p>
-                {detail.others.length
-                  ? `${detail.side === "zh" ? "英文" : "中文"}对应：${detail.others.join(" … ")}`
-                  : `${detail.side === "zh" ? "英文" : "中文"}里没有单独对应的词。`}
-              </p>
-              {detail.notes.map((note) => (
-                <p key={note} className="lq-note">
-                  {note}
+              {deep && detail.phrase && (
+                <p>
+                  在短语
+                  <b lang={detail.side}>「{detail.phrase.text}」</b>里。
+                  {detail.phrase.kind}，整体作{detail.phrase.role}：
+                  {detail.phrase.note}。
+                </p>
+              )}
+              {detail.relations.map((item, i) => (
+                <p key={i}>
+                  <small className="sentence-relation">{item.label}</small>
+                  {item.others && <span>{item.others}</span>}
+                  {item.note && (
+                    <small className="sentence-note">{item.note}</small>
+                  )}
                 </p>
               ))}
             </>
@@ -204,13 +233,27 @@ export default function SentenceView({
       {analysis.wordOrderChanges.length > 0 && (
         <section className="lq-card">
           <h2>顺序怎么变</h2>
-          {analysis.wordOrderChanges.map((change) => (
-            <div key={change.from} className="sentence-order">
-              <p lang="en" className="is-from">
-                {change.from}
+          {ordersOf(analysis).map((change) => (
+            <div key={change.to} className="sentence-order">
+              {change.from ? (
+                <>
+                  <small>换位置之前，这句本身也对</small>
+                  <p lang="en">{change.from}</p>
+                </>
+              ) : (
+                <>
+                  <small>按中文的顺序排，只帮助理解，不是正确的英语</small>
+                  <p lang="en" className="is-from">
+                    {change.words.map((word, i) => (
+                      <span key={i}>{word} </span>
+                    ))}
+                  </p>
+                </>
+              )}
+              <small>英语这样说</small>
+              <p lang="en" className="is-to">
+                {change.to}
               </p>
-              <p aria-hidden="true">↓</p>
-              <p lang="en">{change.to}</p>
               <small>{change.note}</small>
             </div>
           ))}

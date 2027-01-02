@@ -261,6 +261,13 @@ Page({
     const text = !ok ? "明天再练" : kind === "speak" ? "自评能说清楚" : this.revising ? "改过后，自己判断会了" : "自己判断会了";
     return { index, ok, label: card.label, ...(mark || { text }), ...(ok && back ? { text: near ? "答对了，离上次不到 6 小时，明天再写一次" : (mark ? mark.text : "改过后答对") + "，明天再独立写一次" } : {}) };
   },
+  /** Why a right answer comes back tomorrow. The result, the summary and the record say the same. */
+  why() {
+    if (this.data.result?.off) return "空格写对了，整句还有差异，所以明天再独立写一次。";
+    return this.near()
+      ? "没看答案就写对了。离上次练习不到 6 小时，间隔太短还看不出有没有记住，所以明天再写一次。"
+      : "写对了。刚看过参考或提示，所以明天再独立写一次。";
+  },
   /** Right without any help, but the last time was only hours ago. */
   near() {
     const last = this.evidence?.items[this.id]?.[this.slot()]?.last;
@@ -313,7 +320,7 @@ Page({
   plan() {
     const back = core.comesBack(this.evidence?.items[this.id]?.[this.slot()]);
     this.recordResult(!back);
-    this.setData({ back });
+    this.setData({ back, again: back ? this.why() : "" });
   },
   peek(aid) {
     this.evidence = note(this.store, this.evidence, [{ type: "aid", id: this.id, slot: this.slot(), aid }]);
@@ -413,7 +420,7 @@ Page({
       });
     }
     const right = this.log.filter((item) => item.ok).length;
-    const summary = review ? (ok ? (this.data.back ? (near ? "写对了，没看答案。离上次练习不到 6 小时，间隔太短还看不出有没有记住，所以明天再写一次。" : "写对了，明天再独立写一次。") : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
+    const summary = review ? (ok ? (this.data.back ? this.data.again || "写对了，明天再独立写一次。" : review.due > progress.today() ? "这道题练过了。到期那天还会再来，看看有没有真的记住。" : "这道题练过了。") : "明天再练这道题。")
       : kind === "speak" ? `回答了 ${tally.answers} 题，自评能说出来 ${tally.selfOk} 题。`
       : later ? `这次做完 ${total} 题，${right} 题通过` : `第一次答对 ${overall ? overall.first : tally.firstTry} / ${total}`;
     // One account of every question, in the same words as in the growth list.

@@ -237,7 +237,7 @@ test("5: putting the whole sentence right asks for the whole sentence, and tomor
   page.input(typed(found.en)); page.submit();
   assert.match(page.data.result.message, /整句都写对了/);
   page.next(event());
-  assert.equal(page.data.summary, "写对了，明天再独立写一次。");
+  assert.equal(page.data.summary, "写对了。刚看过参考或提示，所以明天再独立写一次。");
   const saved = await state.saved();
   const { first, last } = saved.evidence.items[id][`d${found.index}`];
   assert.deepEqual([first.ok, first.loose, last.ok, last.loose], [true, true, true, undefined]);

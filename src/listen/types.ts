@@ -45,7 +45,7 @@ export interface ListenEpisode {
 /** Speaking drill for one pattern: the fixed words and two situations to use it in. */
 export interface ListenDrill {
   frame: string[];
-  situations: { zh: string; en?: string; sample: string }[];
+  situations: { zh: string; en?: string; sample: string; take?: number }[];
 }
 export interface ListenSpeak {
   qEn: string;

@@ -153,7 +153,9 @@ Page({
     short.writeDraft(this.store.id, this.set, "");
     haptic.done();
     const { finished } = core.studyToday(this.record, progress.today(), 10);
-    this.setData({ step: 3, finished, wrote: ok, later: this.planned ? "明天" : "" });
+    const entry = this.record.evidence.items[this.set.id]?.[this.slot()];
+    const near = Boolean(entry && entry.last && entry.last.near && entry.last.ok && !entry.last.aids);
+    this.setData({ step: 3, finished, wrote: ok, near, later: this.planned ? "明天" : "" });
     wx.pageScrollTo({ scrollTop: 0 });
   },
   /** The sentence waits with everything else that is due, and is offered on Today from tomorrow. */

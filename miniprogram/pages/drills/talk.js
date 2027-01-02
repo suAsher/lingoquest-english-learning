@@ -11,6 +11,19 @@ const KEY = "lq.talk.";
 const TYPE = "lq.talk.type";
 const MISHEARD = "对方没听清";
 const HOW = { alone: "独立拼对", typed: "自己写对", judged: "自己判断说清楚了", fixed: "修改后说对", shown: "看了示范" };
+/**
+ * How a dialogue went and what came of it. Only what was changed or shown is practised again, so a
+ * sentence the learner judged fine is never counted as practised.
+ */
+function outcome({ alone, rounds, judged, redo }, left) {
+  const parts = [`独立完成 ${alone}/${rounds} 句`];
+  // Older results kept no more than the two numbers.
+  if (redo === undefined) return parts.concat(left ? `还有 ${left} 句要重练` : alone < rounds ? "没有要重练的句子了" : []).join("，");
+  if (judged) parts.push(`自己判断通过 ${judged} 句`);
+  if (redo > left) parts.push(`重练通过 ${redo - left} 句`);
+  if (left) parts.push(`还有 ${left} 句要重练`);
+  return parts.join("，");
+}
 /** Said alone or judged fine by the learner: done. Changed or shown first: once more another day. */
 const AGAIN = ["fixed", "shown"];
 const ICON = { alone: "own", typed: "own", fixed: "redo", shown: "help" };
@@ -139,7 +152,7 @@ Page({
       scene: null, over: false, drill: null, turn: null, board: null, results: null, waiting: this.again().length,
       scenes: talkScenes.map(({ id, title, goal }) => ({
         id, title, goal,
-        note: done[id] ? `上次独立完成 ${done[id].alone}/${done[id].rounds} 句${done[id].rounds > done[id].alone && !again.some(({ scene }) => scene === done[id].title) ? "，其余已重练通过" : ""}` : "",
+        note: done[id] ? "上次" + outcome(done[id].last || done[id], again.filter(({ scene }) => scene === done[id].title).length) : "",
       })),
     });
   },
@@ -349,7 +362,8 @@ Page({
     }
     const { scene, rounds, alone } = this.data;
     const before = this.done()[scene.id] || {};
-    const last = { day: progress.today(), alone, rounds };
+    const count = (...how) => this.said.filter((item) => how.includes(item.how)).length;
+    const last = { day: progress.today(), alone, rounds, judged: count("judged"), redo: count(...AGAIN) };
     // The first and the latest result, for the comparison on Today.
     this.settle({ [scene.id]: { rounds, alone, times: (before.times || 0) + 1, title: scene.title, first: before.first || last, last } });
     progress.record(this.store, [{ t: "talk", day: progress.today() }]);
@@ -376,8 +390,7 @@ Page({
       const entry = Object.values(this.done()).find((item) => item.title === title);
       if (!entry || !entry.last) return [];
       const left = again.filter((item) => item.scene === title).length;
-      const { alone, rounds } = entry.last;
-      return [{ title, text: `那一局独立完成 ${alone}/${rounds}${left ? `，还有 ${left} 句没通过重练` : rounds > alone ? `，其余 ${rounds - alone} 句已重练通过` : ""}`, over: !left }];
+      return [{ title, text: "那一局" + outcome(entry.last, left), over: !left }];
     }) : [];
     this.setData({
       waiting: Math.min(again.length, 30),

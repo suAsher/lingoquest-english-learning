@@ -153,7 +153,9 @@ test("2: right after midnight says how short the gap was, not that the answer wa
   page.submit();
   assert.equal(page.data.mark.text, "答对了，离上次不到 6 小时");
   page.next(event());
-  assert.match(page.data.summary, /没看答案。离上次练习不到 6 小时/);
+  // On the result, in the summary and in the record: the same account.
+  assert.equal(page.data.again, page.data.summary);
+  assert.match(page.data.summary, /没看答案就写对了。离上次练习不到 6 小时/);
   assert.equal(await state.standing("p1", "work-1"), "隔了不到 6 小时答对");
   assert.equal(state.core.comesBack(await state.entry("p1", "work-1")), true);
   const growth = state.page("growth/index");

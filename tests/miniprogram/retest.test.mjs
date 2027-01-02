@@ -79,7 +79,7 @@ test("either word of held … up saves one phrase, and every later view keeps it
   const words = page("vocab");
   await words.start();
   words.openBook();
-  assert.deepEqual(words.data.bookRows.map((row) => [row.word, row.zh, row.base]), [["hold up", "拖延，耽误", "hold"]]);
+  assert.deepEqual(words.data.bookRows.map((row) => [row.word, row.zh, row.base.text]), [["hold up", "拖延，耽误", "单词 hold"]]);
   words.onUnload();
 
   const again = page("episode");

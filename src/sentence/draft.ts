@@ -13,6 +13,8 @@ export interface Draft {
   en: string;
   z: string[];
   e: string[];
+  /** "e3-5|kind|role|note": parts 3 to 5 are one phrase with a role of its own. */
+  g?: string[];
   link: string[];
   /** Left out where there is only one clause. */
   c?: string[];
@@ -57,6 +59,19 @@ function link(line: string) {
     note,
   };
 }
+function phrase(line: string) {
+  const [place, kind, role, note = ""] = cut(line);
+  const found = /^([ze])(\d+)-(\d+)$/.exec(place);
+  if (!found) throw new AnalysisError(`"${place.slice(0, 20)}" is no phrase`);
+  return {
+    side: found[1] === "z" ? ("zh" as const) : ("en" as const),
+    from: Number(found[2]),
+    to: Number(found[3]),
+    kind,
+    role,
+    note,
+  };
+}
 const bare = (text: string) => text.replace(/[。？！.?!]$/, "");
 export function buildDraft(draft: Draft): RawAnalysis {
   const [tense, why] = cut(draft.tense);
@@ -65,6 +80,7 @@ export function buildDraft(draft: Draft): RawAnalysis {
     translation: draft.en,
     chineseSegments: parts(draft.z),
     englishSegments: parts(draft.e),
+    ...(draft.g ? { phrases: draft.g.map(phrase) } : {}),
     alignments: draft.link.map(link),
     clauses: (draft.c ?? [`main|${bare(draft.zh)}|${bare(draft.en)}`]).map(
       (line) => {
@@ -94,8 +110,10 @@ export function buildDraft(draft: Draft): RawAnalysis {
     voice: draft.voice ?? "主动语态",
     sentenceType: draft.type,
     wordOrderChanges: (draft.order ?? []).map((line) => {
-      const [from, to, note] = cut(line);
-      return { from, to, note };
+      // "=" stands before a starting point that is good English, such as a statement.
+      const right = line.startsWith("=");
+      const [from, to, note] = cut(right ? line.slice(1) : line);
+      return { from, to, note, ...(right ? { right } : {}) };
     }),
     languageDifferences: draft.why.map((line) => {
       const [title, text] = cut(line);

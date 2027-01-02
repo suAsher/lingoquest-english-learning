@@ -292,8 +292,9 @@ Page({
     this.saveJoins((this.joins()[this.current.id] || []).filter((part) => !parts.includes(part)));
   },
   flags(item) {
+    const all = judge.scriptSentences(item.text);
     return this.sentences(item).map((sentence) => ({
-      checked: judge.hasPiece(item.study.sentenceChecks, sentence),
+      checked: judge.wholeChecked(item.study.sentenceChecks, sentence, all),
       focus: judge.hasPiece(item.study.focusSentences, sentence),
     }));
   },
@@ -313,7 +314,7 @@ Page({
       this.guard();
       const item = this.current;
       const sentence = this.sentences(item)[this.data.index];
-      const study = { ...item.study, [field]: judge.togglePieces(item.study[field], sentence) };
+      const study = { ...item.study, [field]: judge.togglePieces(item.study[field], sentence, field === "sentenceChecks" ? !this.data.flags[this.data.index].checked : undefined) };
       const clean = judge.normalizeScriptInput({ ...item, study });
       let next;
       if (this.token) {

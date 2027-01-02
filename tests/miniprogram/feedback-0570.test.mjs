@@ -222,7 +222,9 @@ test("中英拆句: both ways light up, the two views share one explanation, and
   const before = JSON.stringify([...state.storage]);
   const of = (text) => [...page.data.zh, ...page.data.en].find((block) => block.text === text);
   page.choose(event({ id: of("吗").id }));
-  assert.match(of("Are").look, /mate/);
+  // 吗 is no word of the English: the whole question goes with it, marked apart from a translation.
+  assert.match(of("Are").look, /kin/);
+  assert.match(of("you").look, /kin/);
   assert.match(of("busy").look, /dim/);
   page.choose(event({ id: of("busy").id }));
   assert.match(of("忙").look, /mate/);

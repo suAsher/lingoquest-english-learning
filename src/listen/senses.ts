@@ -90,6 +90,275 @@ const special: Use[] = [
   { say: "fair enough", zh: "有道理；说得过去" },
   { say: "that's fair", on: "fair", zh: "有道理的" },
   { say: "to be fair", zh: "说句公道话" },
+  // The readings, each word as it is meant there.
+  { say: "shots", zh: "投篮", in: "school-last-second-shot" },
+  {
+    say: "she handed me",
+    on: "handed",
+    zh: "递给",
+    in: "school-last-second-shot",
+  },
+  {
+    say: "we had missed",
+    on: "missed",
+    zh: "没投中",
+    in: "school-last-second-shot",
+  },
+  { say: "are missing email", on: "missing", zh: "缺少", in: "project-update" },
+  {
+    say: "need more room",
+    on: "room",
+    zh: "空间；地方",
+    in: "school-rooftop-farm",
+  },
+  {
+    say: "surround every bed",
+    on: "bed",
+    zh: "菜床；苗床",
+    in: "school-rooftop-farm",
+  },
+  {
+    say: "only hold so much",
+    on: "hold",
+    zh: "承受（重量）",
+    in: "school-rooftop-farm",
+  },
+  {
+    say: "forgot a line",
+    on: "line",
+    zh: "台词",
+    in: "school-club-that-scares-you",
+  },
+  {
+    say: "it holds nothing",
+    on: "holds",
+    zh: "装；盛",
+    in: "school-bamboo-afternoon",
+  },
+  {
+    say: "about to break",
+    on: "break",
+    zh: "断；折断",
+    in: "school-bamboo-afternoon",
+  },
+  {
+    say: "phone stands on",
+    on: "stands",
+    zh: "立着；竖放着",
+    in: "school-calls-with-the-ceiling",
+  },
+  {
+    say: "played soft piano",
+    on: "played",
+    zh: "播放",
+    in: "school-bean-experiment",
+  },
+  {
+    say: "played the moment again",
+    on: "played",
+    zh: "（在脑中）回放",
+    in: "school-last-second-shot",
+  },
+  { say: "battery died", on: "died", zh: "（电池）没电", in: "new-phone" },
+  {
+    say: "while others made",
+    on: "while",
+    zh: "而（表示对比）",
+    in: "school-broken-bench",
+  },
+  {
+    say: "while pumpkins need",
+    on: "while",
+    zh: "而（表示对比）",
+    in: "school-rooftop-farm",
+  },
+  {
+    say: "and their shopping",
+    on: "shopping",
+    zh: "买的东西",
+    in: "school-broken-bench",
+  },
+  {
+    say: "strong enough",
+    on: "strong",
+    zh: "结实的；牢固的",
+    in: "school-broken-bench",
+  },
+  {
+    say: "roof is strongest",
+    on: "strongest",
+    zh: "最结实的",
+    in: "school-rooftop-farm",
+  },
+  {
+    say: "story became stronger",
+    on: "stronger",
+    zh: "更有说服力的",
+    in: "school-sports-day-rumor",
+  },
+  { say: "offer", zh: "工作邀请；录用", in: "choosing-a-job" },
+  {
+    say: "i copied facts",
+    on: "copied",
+    zh: "抄写；抄下",
+    in: "school-museum-voices",
+  },
+  {
+    say: "one testing theirs",
+    on: "testing",
+    zh: "考验",
+    in: "school-club-that-scares-you",
+  },
+  {
+    say: "my knees shake",
+    on: "shake",
+    zh: "发抖",
+    in: "school-club-that-scares-you",
+  },
+  {
+    say: "you keep looking",
+    on: "keep",
+    zh: "总是；不停地（做）",
+    in: "school-club-that-scares-you",
+  },
+  {
+    say: "keep doing that",
+    on: "keep",
+    zh: "继续（做）",
+    in: "school-last-second-shot",
+  },
+  {
+    say: "group sat by",
+    on: "sat",
+    zh: "放在；位于",
+    in: "school-bean-experiment",
+  },
+  {
+    say: "fair opened",
+    on: "opened",
+    zh: "开幕；开始",
+    in: "school-bean-experiment",
+  },
+  {
+    say: "stopping it does",
+    on: "stopping",
+    zh: "阻止；制止",
+    in: "school-sports-day-rumor",
+  },
+  { say: "what to fix", on: "fix", zh: "改正；改进", in: "year-of-english" },
+  {
+    say: "music works",
+    on: "works",
+    zh: "有用；起作用",
+    in: "school-bean-experiment",
+  },
+  {
+    say: "rarely work",
+    on: "work",
+    zh: "管用；起作用",
+    in: "school-five-more-minutes",
+  },
+  {
+    say: "exactly the point",
+    on: "point",
+    zh: "关键；要点",
+    in: "school-sports-day-rumor",
+  },
+  {
+    say: "does little harm",
+    on: "little",
+    zh: "几乎没有",
+    in: "school-sports-day-rumor",
+  },
+  {
+    say: "means little if",
+    on: "little",
+    zh: "很少；几乎没有",
+    in: "school-saying-no",
+  },
+  { say: "i own two", on: "own", zh: "拥有", in: "school-bamboo-afternoon" },
+  {
+    say: "students simply point",
+    on: "point",
+    zh: "用手指",
+    in: "school-canteen-leftovers",
+  },
+  {
+    say: "by next wednesday",
+    on: "by",
+    zh: "在……之前；不迟于",
+    in: "project-update",
+  },
+  { say: "by noon", on: "by", zh: "在……之前；不迟于", in: "store-outage" },
+  { say: "not taking", on: "taking", zh: "接受（工作）", in: "choosing-a-job" },
+  {
+    say: "down the street",
+    on: "down",
+    zh: "沿着（街道）",
+    in: "asking-the-way",
+  },
+  {
+    say: "most helpful",
+    on: "helpful",
+    zh: "爱帮忙的；热心的",
+    in: "school-saying-no",
+  },
+  {
+    say: "burned only",
+    on: "burned",
+    zh: "烧糊；烧焦",
+    in: "school-calls-with-the-ceiling",
+  },
+  { say: "in wet months", on: "wet", zh: "多雨的", in: "school-rooftop-farm" },
+  {
+    say: "repaired it since",
+    on: "since",
+    zh: "从那以后",
+    in: "school-broken-bench",
+  },
+  {
+    say: "the first half",
+    on: "half",
+    zh: "半场",
+    in: "school-last-second-shot",
+  },
+  {
+    say: "she had listed",
+    on: "listed",
+    zh: "列出",
+    in: "school-last-second-shot",
+  },
+  { say: "dozens of", zh: "几十个" },
+  { say: "living room", zh: "客厅" },
+  { say: "in the end", zh: "最后；最终" },
+  { say: "no longer", zh: "不再" },
+  { say: "even so", zh: "即便如此" },
+  { say: "in time", zh: "及时" },
+  { say: "on time", zh: "按时" },
+  { say: "looked for", zh: "寻找" },
+  { say: "walked up to", zh: "走到……跟前" },
+  {
+    say: "was about to",
+    on: "about to",
+    zh: "就要；快要",
+    in: "school-bamboo-afternoon",
+  },
+  { say: "walked on", zh: "继续往前走", in: "school-bean-experiment" },
+  {
+    say: "clouds of steam",
+    on: "clouds of",
+    zh: "一团团（热气）",
+    in: "school-calls-with-the-ceiling",
+  },
+  { say: "part of the story", zh: "部分原因", in: "school-five-more-minutes" },
+  {
+    say: "giving that freedom away",
+    on: "giving away",
+    zh: "交出去；让出",
+    in: "school-five-more-minutes",
+  },
+  { say: "when the fair opened", on: "fair", zh: "展会；集市（这里指科技节）" },
+  { say: "still whenever", on: "still", zh: "不过；尽管如此（表示转折）" },
   { say: "runs all", on: "runs", zh: "负责；管理" },
   { say: "runs a small shop", on: "runs", zh: "经营" },
   { say: "running the project", on: "running", zh: "负责；管理" },
@@ -334,6 +603,27 @@ export function wordCard(
   return word && (same || root)
     ? { ipa: word.ipa, pos: "", speaks: true, root }
     : { ipa: "", pos: "", speaks: false, root: "" };
+}
+
+/**
+ * What a saved word has to do with the entry it is filed under. "Bookings" is the plural of
+ * "booking", and "book" only the verb both come from.
+ */
+export function baseNote(
+  term: string,
+  entry: string,
+): { text: string; same: boolean } {
+  const own = term.toLowerCase();
+  const base = entry.toLowerCase();
+  if (own === base) return { text: "", same: true };
+  if (/\s/.test(term)) return { text: `单词 ${entry}`, same: true };
+  if (/[a-z]{2}ings$/.test(own))
+    return { text: `单数 ${term.slice(0, -1)}`, same: false };
+  if (/[a-z]{2}ing$/.test(own))
+    return { text: `相关动词 ${entry}`, same: false };
+  return sameLexeme(own, base)
+    ? { text: `原形 ${entry}`, same: true }
+    : { text: `相关的词 ${entry}`, same: false };
 }
 
 /** The meaning for each token of the line that has one. Longer matches win. */

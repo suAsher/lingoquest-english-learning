@@ -691,7 +691,8 @@
       },
       {
        "zh": "你上课迟到了，想向老师道歉。",
-       "sample": "Sorry I'm late. I forgot my keys at home.",
+       "sample": "Sorry I'm late. I left my keys at home.",
+       "take": 2,
        "en": "You were late for class. You want to say sorry to the teacher."
       }
      ]
@@ -726,7 +727,8 @@
      "situations": [
       {
        "zh": "你想感谢以前的老板，说他教了你很多。",
-       "sample": "I learned a lot from my old boss.",
+       "sample": "I learned a lot from you. Thank you for everything.",
+       "take": 2,
        "en": "You want to thank your old boss and say he taught you a lot."
       },
       {

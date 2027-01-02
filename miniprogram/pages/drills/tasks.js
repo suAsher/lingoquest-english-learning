@@ -31,7 +31,7 @@ function cards(kind, episode, extra, entry, review) {
         { ...hint, arrange: true, prompt: "先听例句，再按顺序点词。", label: first.zh, explanation: first.zh,
           reference: first.en, clip: `p${n}-${i}-0`, sample: `p${n}-${i}-0` },
         { ...titled(second.en), prompt: second.zh, label: second.zh, reference: second.en, check: "translate", frame: drill.frame, sample: `p${n}-${i}-1${second.take ? "v" + second.take : ""}` },
-        { ...titled(situation.sample), prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", setting: judge.settingText(situation.en, situation.zh), variant, frame: drill.frame, sample: `s${n}-${i}-${variant}` },
+        { ...titled(situation.sample), prompt: situation.zh, label: situation.zh, reference: situation.sample, check: "situation", setting: judge.settingText(situation.en, situation.zh), variant, frame: drill.frame, sample: `s${n}-${i}-${variant}${situation.take ? "v" + situation.take : ""}` },
       );
     });
     return items;

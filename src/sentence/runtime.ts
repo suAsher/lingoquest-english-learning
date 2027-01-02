@@ -8,6 +8,7 @@ export {
   AnalysisError,
   CLAUSES,
   EN_ROLES,
+  INNER,
   MAX_SENTENCE,
   SENTENCE_TYPES,
   VOICES,
