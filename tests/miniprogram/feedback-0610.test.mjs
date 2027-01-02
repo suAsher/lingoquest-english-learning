@@ -251,12 +251,12 @@ test("F06: synced means that the account was asked just now", async (t) => {
   const state = setup(t, { signedIn: true });
   const me = await state.open("/pages/me/index");
   await wait();
-  assert.equal(me.data.sync.text, "上次同步 今天 10:11");
+  assert.equal(me.data.sync.text, "刚刚同步过");
   t.mock.timers.setTime(new Date(2027, 0, 2, 10, 20).getTime());
   const before = state.requests.length;
   await me.syncNow();
   assert.ok(state.requests.slice(before).some(({ url }) => url.includes("/progress")));
-  assert.deepEqual([me.data.sync.text, state.toasts.at(-1), me.data.syncing], ["上次同步 今天 10:20", "已同步", false]);
+  assert.deepEqual([me.data.sync.text, state.toasts.at(-1), me.data.syncing], ["刚刚同步过", "已同步", false]);
   state.online = false;
   t.mock.timers.setTime(new Date(2027, 0, 2, 10, 30).getTime());
   await me.syncNow();

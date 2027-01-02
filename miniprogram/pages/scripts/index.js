@@ -208,6 +208,13 @@ Page({
       this.fail(error);
     }
   },
+  /** Anywhere on the line of the title, also where the box itself does not take the tap. */
+  nameTap() {
+    if (!this.data.busy && !this.data.naming) this.setData({ naming: true });
+  },
+  nameLeft() {
+    this.setData({ naming: false });
+  },
   input(e) {
     this.setData({ [e.currentTarget.dataset.field]: e.detail.value, error: "" });
     this.requestId = api.uuid();

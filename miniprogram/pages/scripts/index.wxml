@@ -28,7 +28,7 @@
     <view class="row"><view class="eyebrow">{{draft?'草稿已存在本机':'准备自己的讲稿'}}</view><button class="link" bindtap="back" disabled="{{busy}}">返回讲稿列表</button></view>
     <view wx:if="{{sample}}" class="notice">这是示例。里面的人名、日期和承诺都不是你的，请改成自己的再保存。</view>
     <view class="card">
-      <input class="name-line" placeholder="讲稿标题" placeholder-class="blank" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/>
+      <view class="name-box" bindtap="nameTap"><input class="name-line" focus="{{naming}}" bindblur="nameLeft" placeholder="讲稿标题" placeholder-class="blank" value="{{title}}" maxlength="100" data-field="title" bindinput="input" disabled="{{busy}}"/></view>
       <textarea class="body" placeholder="输入英文原稿" value="{{text}}" maxlength="10000" auto-height disable-default-padding cursor-spacing="100" data-field="text" bindinput="input" disabled="{{busy}}"/>
     </view>
     <view class="footer">{{text.length}} / 10000 字符。没改动的句子保留自查和重点标记，改过的句子重新练。{{updating ? '保存后替换原来这篇。' : cloud ? '保存时会上传讲稿与随稿练习记录，作为新稿加入当前账号。' : '讲稿只保存在本机。'}}没保存前是草稿，只在这台设备上。</view>

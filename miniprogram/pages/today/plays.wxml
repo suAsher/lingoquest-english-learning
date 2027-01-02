@@ -1,0 +1,50 @@
+<!-- 换个玩法：一种练法一张票，票面就是它自己的一小块，不用猜名字 -->
+<view class="h1 games">换个玩法</view>
+<view class="muted under gamesay">不算在今天三项里，想玩哪个都行。</view>
+
+<!-- 接话闯关：对方已经开口，空着的那句等你 -->
+<view class="play dark" hover-class="press" hover-start-time="20" hover-stay-time="70" data-play="talk" data-id="{{games.talk.id}}" bindtap="playTalk" aria-role="button" aria-label="接话闯关，{{games.talk.title}}">
+  <view class="bubble en">{{games.talk.line}}</view>
+  <view class="mine"><view class="blank">轮到你了</view></view>
+  <view class="foot-line"><view class="info"><view class="name">接话闯关</view><view class="soft">{{games.talk.title}}，{{games.talk.note}}</view></view><text class="soft">{{games.talk.on ? '接着聊' : '聊这个'}}</text></view>
+</view>
+<button class="link all" data-play="talk" bindtap="talk">看全部 {{games.talk.total}} 个场景</button>
+
+<!-- 中英拆句：在这里就能点 -->
+<view class="play white">
+  <view class="words"><view wx:for="{{games.line.zh}}" wx:key="id" class="word tone-{{item.tone}} {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="touchWord" aria-role="button">{{item.text}}</view><text class="end">{{games.line.zhEnd}}</text></view>
+  <view class="words"><view wx:for="{{games.line.en}}" wx:key="id" class="word latin tone-{{item.tone}} {{item.look}}" hover-class="press" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="touchWord" aria-role="button">{{item.text}}</view><text class="end">{{games.line.enEnd}}</text></view>
+  <view class="tip {{games.line.touched ? '' : 'muted'}}">{{games.line.touched ? games.line.tip : '点一个词，看它到英语里去了哪儿。'}}</view>
+  <view class="foot-line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-play="sentence" data-id="{{games.line.id}}" bindtap="playSentence" aria-role="button"><view class="info"><view class="name">中英拆句<text wx:if="{{games.line.fresh}}" class="tag fresh">新</text></view><view class="muted">60 句，讲清英语为什么这样说</view></view><text class="go">讲这句</text></view>
+</view>
+
+<view class="two">
+  <!-- 单词快闯：九十秒 -->
+  <view class="play pink" hover-class="press" hover-start-time="20" hover-stay-time="70" bindtap="rush" aria-role="button">
+    <view class="clock print" aria-hidden="true">{{games.rush.seconds}}</view>
+    <view class="name">单词快闯</view><view class="muted">{{games.rush.seconds}} 秒一局，{{games.rush.note}}</view>
+  </view>
+  <!-- 我的讲稿：只留首字母 -->
+  <view class="play lined" hover-class="press" hover-start-time="20" hover-stay-time="70" bindtap="scripts" aria-role="button">
+    <view class="covered" aria-hidden="true"><view>G___ m______,</view><view>e________. T____</view><view>y__ f__ c_____.</view></view>
+    <view class="name">我的讲稿</view><view class="muted">放进自己的英文，练到能脱稿</view>
+  </view>
+</view>
+
+<!-- 闯关地图：一排人，滑着看，点谁去谁那儿 -->
+<view class="play pale">
+  <scroll-view class="people" scroll-x enhanced show-scrollbar="{{false}}"><view class="walk"><view wx:for="{{games.places}}" wx:key="id" class="person {{item.here ? 'here' : item.been ? 'been' : ''}}" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="playPlace" aria-role="button" aria-label="{{item.title}}{{item.here ? '，现在在这里' : ''}}"><view class="ring"><image wx:if="{{!noFaces}}" src="{{item.photo}}" mode="aspectFill" lazy-load binderror="noFaces" aria-hidden="true"/><view wx:else class="print letter" aria-hidden="true">{{item.title[0]}}</view></view><view class="where">{{item.title}}</view></view></view></scroll-view>
+  <view class="foot-line" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="map" aria-role="button"><view class="info"><view class="name">闯关地图</view><view class="muted">{{games.visited ? '去过 ' + games.visited + ' / ' + games.places.length + ' 个地方' : games.places.length + ' 个地方，从哪里开始都行'}}</view></view><text class="go">看地图</text></view>
+</view>
+
+<!-- 职场路线：七站 -->
+<view class="play white" hover-class="press" hover-start-time="20" hover-stay-time="70" bindtap="openRoute" aria-role="button">
+  <view class="stations" aria-hidden="true"><view wx:for="{{games.route.stops}}" wx:key="index" class="station {{item}}"></view></view>
+  <view class="foot-line"><view class="info"><view class="name">职场路线</view><view class="muted">{{games.route.done ? '到过 ' + games.route.done + ' / ' + games.route.total + ' 站' : '从入职第一天，到和客户协商'}}</view></view><text class="go">{{games.route.done === games.route.total ? '再走一次' : games.route.now}}</text></view>
+</view>
+
+<view class="card rows">
+  <button wx:if="{{!highlight}}" class="line extra" bindtap="starter"><view class="info"><view class="name">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}}</view><view class="muted">{{starter.title}}</view></view><text class="go">›</text></button>
+  <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="line extra" bindtap="placement"><view class="info"><view class="name">{{placementLabel}}</view></view><text class="go">›</text></button>
+  <button class="line extra" bindtap="growth"><view class="info"><view class="name">我的成长</view><view class="muted">{{growthLine || '看看哪些是自己听懂的'}}</view></view><text class="go">›</text></button>
+</view>

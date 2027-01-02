@@ -2,13 +2,17 @@
 <view class="page">
   <block wx:if="{{!scene}}">
     <view class="h1">轮到你接话</view>
-    <view class="muted under">对方说一句，你决定怎么回。选的不一样，后面的对话也不一样。同一句话换个自然的语序也算对。</view>
+    <view class="muted under">对方先开口，你来拼词或打字回答。怎么回，后面的对话就怎么走。</view>
     <view wx:if="{{open}}" class="ticket under"><view class="eyebrow">上次没聊完</view><view class="h2">{{open.title}}</view><view>已经说了 {{open.rounds}} 句，可以接着聊。</view><button class="btn" data-how="on" bindtap="visit">接着聊</button><button class="btn ghost" data-how="over" bindtap="visit">重新开始</button></view>
     <button wx:if="{{waiting}}" class="btn secondary under" data-how="drill" bindtap="visit">重练全部没独立完成的 {{waiting}} 句</button>
+    <!-- 像消息列表：每个场景是一段等你回的对话 -->
     <view class="rows scenes">
-      <view wx:for="{{scenes}}" wx:key="id" class="card line" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="visit" aria-role="button">
-        <view class="info"><view>{{item.title}}</view><view class="muted">{{item.note || item.goal}}</view></view>
-        <text wx:if="{{item.note}}" class="tag">已完成</text><text wx:else class="go">›</text>
+      <view wx:for="{{scenes}}" wx:key="id" class="card line scene" hover-class="down" hover-start-time="20" hover-stay-time="70" data-id="{{item.id}}" bindtap="visit" aria-role="button">
+        <view class="avatar print {{item.fresh ? '' : 'met'}}" aria-hidden="true">{{item.face}}</view>
+        <view class="info"><view class="name">{{item.title}}</view><view class="opening">{{item.line}}</view>
+          <view wx:if="{{item.pins.length}}" class="holes" aria-hidden="true"><view wx:for="{{item.pins}}" wx:for-item="on" wx:key="index" class="pin {{on ? 'on' : ''}}"></view></view>
+          <view wx:if="{{item.note}}" class="muted">{{item.note}}</view></view>
+        <view wx:if="{{item.fresh}}" class="unread" aria-label="还没聊过"></view>
       </view>
     </view>
   </block>

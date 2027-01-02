@@ -92,10 +92,9 @@ async function openTab(name) {
   assert.deepEqual(await litTab(), [`pages/${name}/index`, TABS.indexOf(name)]);
 }
 
-/** 今天 keeps the rarer activities folded until they are asked for. */
+/** The ways to practise at the end of 今天: a ticket each, and rows for the rest. */
 async function more(words) {
-  if (!(await data()).more) await tap(".extra", "全部玩法");
-  await tap(".extra", words);
+  await tap(words === "我的成长" ? ".extra" : ".play", words);
 }
 
 test("新用户：只回答一个问题就开始第一次练习", async () => {
@@ -110,7 +109,7 @@ test("新用户：只回答一个问题就开始第一次练习", async () => {
   await find("button", "先试一句");
   await shot("welcome-back");
   await tap("button", "先看看全部内容");
-  await find("button", "单词快闯");
+  await find(".play", "单词快闯");
   assert.equal((await data()).listen.id, "work-1");
   await noError();
 });
@@ -541,7 +540,7 @@ test("地图和月度挑战：能进一个地方，未到时间写明哪天开�
 });
 test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听后答", async () => {
   await openTab("today");
-  await tap(".extra", "接话闯关");
+  await tap("button", "看全部 12 个场景");
   await until(
     async () => (await data()).scenes?.length === 12,
     "没有列出接话场景",
@@ -569,7 +568,7 @@ test("玩法：接话能自己拼句，单词快闯能计时，挑战关先听�
   await until(async () => (await data()).open, "返回后没有回到场景列表");
 
   await openTab("today");
-  await tap(".extra", "单词快闯");
+  await more("单词快闯");
   await until(async () => (await data()).loading === false, "没有准备好单词");
   await tap("button", "切换到安静模式");
   await tap("button", "开始");
@@ -650,8 +649,28 @@ test("追问：无提示挑战和理由检查", async () => {
 
 test("中英拆句：从今天页进入，点词块两边一起亮，切换看法，练习能核对", async () => {
   await openTab("today");
-  await tap(".extra", "中英拆句");
+  // The ticket itself can be played with: a word and its English light up together.
+  const { games } = await data();
+  const first = games.line.zh.find(({ mate }) => mate);
+  await tap(".word", first.text);
+  await until(
+    async () =>
+      (await data()).games.line.en.some(
+        ({ mate, look }) => mate === first.mate && look === "mate",
+      ),
+    "点了中文词，英文没有跟着亮",
+  );
+  await shot("plays");
+  await tap(".foot-line", "中英拆句");
   await onPage("sentence");
+  await until(
+    async () =>
+      (await data()).lesson?.originalText ===
+      games.line.zh.map(({ text }) => text).join("") + games.line.zhEnd,
+    "没有打开票面上的这一句",
+  );
+  await tap("button", "全部句子");
+  await has("lesson", null);
   await tap(".range", "按语法");
   await tap(".line", "你今天忙吗？");
   await until(async () => (await data()).lesson, "没有打开这一句");

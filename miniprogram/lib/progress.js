@@ -43,6 +43,7 @@ const setAside = (store) => "lq.rejected." + (store.id || "guest");
 const syncedKey = (id) => "lq.synced." + id;
 function agreed(store) {
   if (!store.id || store.ops.length) return;
+  store.at = Date.now();
   try {
     wx.setStorageSync(syncedKey(store.id), Date.now());
   } catch (error) {
@@ -50,7 +51,7 @@ function agreed(store) {
   }
 }
 function syncState(store = open()) {
-  const at = store.id ? Number(wx.getStorageSync(syncedKey(store.id))) || 0 : 0;
+  const at = store.id ? store.at || Number(wx.getStorageSync(syncedKey(store.id))) || 0 : 0;
   return { at, waiting: store.ops.length, error: store.saveError, saving: Boolean(store.flight) };
 }
 

@@ -56,8 +56,9 @@ Page({
   showSync(store) {
     if (!store.id) return this.setData({ sync: null });
     const { at, waiting, error, saving } = progress.syncState(store);
+    // Within the same minute the clock would look as if nothing had happened.
     this.setData({ sync: {
-      text: saving ? "正在同步…" : waiting ? `有 ${waiting} 条记录还只在本机` : at ? `上次同步 ${timeText(at)}` : "还没有同步过",
+      text: saving ? "正在同步…" : waiting ? `有 ${waiting} 条记录还只在本机` : at ? (Date.now() - at < 60000 ? "刚刚同步过" : `上次同步 ${timeText(at)}`) : "还没有同步过",
       late: Boolean(waiting || error), error,
     } });
   },

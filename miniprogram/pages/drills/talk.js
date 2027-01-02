@@ -29,6 +29,13 @@ function outcome({ alone, rounds, judged, redo }, left) {
 const AGAIN = ["fixed", "shown"];
 const ICON = { alone: "own", typed: "own", fixed: "redo", shown: "help" };
 
+/** What one glyph says of each scene, like a face in a list of conversations. */
+const FACES = { cafe: "咖", directions: "路", appointment: "约", shopping: "衣", hotel: "宿", restaurant: "餐", transport: "车", help: "帮", social: "聊", work: "工", story: "事", weekend: "末" };
+const opening = (id) => {
+  const { nodeId, slots } = talkStart(id, talkVariants[0]);
+  return talkTurn(id, talkVariants[0], nodeId, slots).partner;
+};
+
 /**
  * The learner's own order of the tiles, written out. Two sentences stay two, whichever comes
  * first. The recording may say it another way.
@@ -167,7 +174,9 @@ Page({
       open: open ? { title: open.scene.title, rounds: open.rounds } : null,
       scene: null, over: false, drill: null, turn: null, board: null, results: null, waiting: this.again().length,
       scenes: talkScenes.map(({ id, title, goal }) => ({
-        id, title, goal,
+        id, title, goal, face: FACES[id], line: opening(id), fresh: !done[id],
+        // One hole for each sentence of the last time, punched where it was said alone.
+        pins: done[id] && done[id].last && done[id].last.rounds ? Array.from({ length: Math.min(12, done[id].last.rounds) }, (_, i) => i < done[id].last.alone) : [],
         note: done[id] ? "上次" + outcome(done[id].last || done[id], again.filter(({ scene }) => scene === done[id].title).length) : "",
       })),
     });

@@ -2,8 +2,11 @@
   <view wx:if="{{loading}}" class="muted">正在准备单词…</view>
   <include src="../../lib/pending.wxml"/>
   <block wx:if="{{!loading && !error && state === 'ready'}}">
-    <view class="h1">{{seconds}} 秒，能答对几个？</view>
-    <view>只出你学过的词，时间到就结束。</view>
+    <view class="ticket start">
+      <view class="print seconds" aria-hidden="true">{{seconds}}</view>
+      <view class="h2">{{seconds}} 秒，能答对几个？</view>
+      <view>只出你学过的词。{{best ? '最好答对 ' + best.right + ' 个，连对 ' + best.run + ' 个。' : ''}}</view>
+    </view>
     <block wx:if="{{need}}">
       <view class="notice">再学 {{need}} 个词就能玩了。</view>
       <view class="dock glass"><button class="btn" bindtap="learn">去学几个词</button></view>
@@ -20,7 +23,6 @@
         <button wx:if="{{last.left}}" class="btn secondary" bindtap="rest">不计时，做完剩下 {{last.left}} 题</button>
         <button wx:if="{{last.still}}" class="btn secondary" bindtap="again">重练这 {{last.still}} 个词</button>
       </view>
-      <view wx:if="{{best}}" class="note">最好成绩：答对 {{best.right}} 个，连对 {{best.run}} 个</view>
       <view class="dock glass"><button class="btn" bindtap="start">开始</button></view>
       <button class="btn secondary top" bindtap="toggleQuiet">{{quiet ? '现在是安静模式，不出听音题' : '不方便听？切换到安静模式'}}</button>
     </block>
@@ -38,7 +40,8 @@
     <view class="grid">
       <view wx:for="{{task.options}}" wx:key="rank" class="option {{item.long ? 'long' : ''}} {{item.state}} {{picked !== -1 && !item.state ? 'waiting' : ''}}" hover-class="{{picked === -1 ? 'press' : ''}}" hover-start-time="20" hover-stay-time="70" data-rank="{{item.rank}}" bindtap="pick" aria-role="button"><text>{{item.text}}</text><text wx:if="{{item.state}}" class="mark">{{item.state === 'wrong' ? '你选了' : picked === item.rank ? '你选对了' : '正确答案'}}</text></view>
     </view>
-    <view class="note">答对 {{score.right}} 个{{score.run > 2 ? '，连对 ' + score.run + ' 个' : ''}}</view>
+    <!-- 连对一个打一个孔，断了就从头打 -->
+    <view class="streak"><view class="chain" aria-hidden="true"><view wx:for="{{10}}" wx:key="*this" class="pin {{index < score.run % 10 || (score.run && score.run % 10 === 0) ? 'on punch' : ''}}"></view></view><text class="muted">{{score.run > 2 ? '连对 ' + score.run + ' 个' : '答对 ' + score.right + ' 个'}}</text></view>
   </block>
   <block wx:if="{{state === 'over'}}">
     <view class="h1">{{cut ? (left || calm ? '先练到这里' : '时间到') : open || still ? '这一部分做完了' : '这一局做完了'}}</view>

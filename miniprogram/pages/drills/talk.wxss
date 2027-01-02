@@ -1,6 +1,14 @@
 @import "../vocab/board.wxss";
 .scenes { background: var(--surface); border-radius: var(--r-group); }
-.scenes .line { margin: 0; padding: 11px 0; border-radius: 0; background: transparent; }
+.scenes .line { margin: 0; padding: 14px 0; border-radius: 0; background: transparent; }
+/* 每段对话一个字当头像，没聊过的有一个点 */
+.scene { align-items: flex-start; }
+.avatar { flex: none; width: 48px; height: 48px; margin-top: 2px; border-radius: 50%; background: var(--ticket); font-size: 21px; line-height: 48px; text-align: center; }
+.met { background: var(--table); color: var(--on-table); }
+.scene .name { font-weight: 600; }
+.opening { margin-top: 2px; font-size: 15px; line-height: 21px; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.holes { display: flex; gap: 5px; margin: 7px 0 3px; }
+.unread { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--table); }
 /* 像「信息」：对方在左，你在右，结果写在自己那句下面 */
 .turn { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .turn.me { justify-content: flex-end; }

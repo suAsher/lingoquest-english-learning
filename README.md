@@ -4,6 +4,13 @@
 
 **接手项目**　先看[版本与待办](docs/maintenance.md#交接快照)、[四个项目技能](docs/maintenance.md#项目技能)和[本地运行与发布](#本地运行与发布)。用 `npm run check:project` 核对本机。确认 origin 指向 `suAsher/lingoquest-english-learning` 后，用 `npm run check:project -- --remote` 只读比对 Git 远端。提交、部署、微信开发版与正式版分别记录。
 
+## v0.63.0 · 新的「换个玩法」
+
+- 「换个玩法」每个玩法一张票，票面就是它自己：今天的对话、当场能点的拆句、90 秒、一排人物、七站路线。
+- 接话闯关的列表像消息列表，看得到对方第一句话和上次独立完成几句；单词快闯连对一个打一个孔。
+- 同步完马上写「刚刚同步过」；词汇小结的按钮不再压住列表；讲稿标题整行都能点。
+- 逐条处理结果见 [`design-lab/phase2/feedback-0.62.0.md`](design-lab/phase2/feedback-0.62.0.md)。
+
 ## v0.62.0 · 0.61.0 体验走查
 
 - 返回会回到上一层：从题目回到原文原来的位置，从场景、讲解和讲稿回到列表。

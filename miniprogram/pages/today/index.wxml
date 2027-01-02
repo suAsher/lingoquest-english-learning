@@ -86,21 +86,7 @@
         </view>
       </view>
 
-      <view class="section">换个玩法</view>
-      <view class="card rows">
-        <button class="line extra" bindtap="talk"><view class="info"><view class="name">接话闯关</view><view class="muted">点餐、问路、约时间，轮到你说</view></view><text class="go">›</text></button>
-        <button class="line extra" bindtap="rush"><view class="info"><view class="name">单词快闯</view><view class="muted">90 秒，复习学过的词</view></view><text class="go">›</text></button>
-        <button class="line extra" bindtap="sentence"><view class="info"><view class="name">中英拆句</view><view class="muted">一句中文，看懂英语怎么说</view></view><text class="go">›</text></button>
-        <button wx:if="{{!more}}" class="line extra" bindtap="toggleMore"><view class="info"><view class="name">全部玩法</view><view class="muted">地图、职场路线、讲稿</view></view><text class="go">展开</text></button>
-      <block wx:if="{{more}}">
-        <button class="line extra" bindtap="map"><view class="info"><view class="name">闯关地图</view><view class="muted">{{mapNote}}</view></view><text class="go">›</text></button>
-        <button class="line extra" bindtap="openRoute"><view class="info"><view class="name">职场路线</view><view class="muted">{{routeNote}}</view></view><text class="go">›</text></button>
-        <button wx:if="{{!highlight}}" class="line extra" bindtap="starter"><view class="info"><view class="name">{{starter.phase === 'summary' ? '回看热身' : starter.phase === 'recall' ? '换位练习' : warmup ? '再练一句' : '两分钟热身'}}</view><view class="muted">{{starter.title}}</view></view><text class="go">›</text></button>
-        <button wx:if="{{draft !== null || (!placed && !vocab.done)}}" class="line extra" bindtap="placement"><view class="info"><view class="name">{{placementLabel}}</view></view><text class="go">›</text></button>
-        <button class="line extra" bindtap="scripts"><view class="info"><view class="name">我的讲稿</view><view class="muted">练自己写的英文</view></view><text class="go">›</text></button>
-        <button class="line extra" bindtap="growth"><view class="info"><view class="name">我的成长</view><view class="muted">{{growthLine || '看看哪些是自己听懂的'}}</view></view><text class="go">›</text></button>
-      </block>
-      </view>
+      <include src="./plays.wxml"/>
       </block>
     </block>
     <view wx:if="{{!user && !welcome && !firstStep}}" class="card account">

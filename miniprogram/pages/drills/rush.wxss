@@ -6,3 +6,7 @@
 .long { font-size: 15px; line-height: 20px; }
 .figures { display: flex; justify-content: space-between; margin-bottom: 10px; }
 .figure { font-size: 30px; line-height: 38px; }
+.start { overflow: hidden; }
+.seconds { margin: -14px 0 2px -6px; font-size: 148px; line-height: 132px; letter-spacing: -.06em; }
+.streak { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 30px; margin: 12px 4px 0; }
+.chain { display: flex; gap: 8px; }

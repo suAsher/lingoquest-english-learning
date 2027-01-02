@@ -122,7 +122,8 @@ Page({
     if (state !== "play" || picked >= 0) return;
     const rank = Number(event.currentTarget.dataset.rank);
     const ok = rank === task.rank;
-    haptic.tap();
+    // Every fifth in a row is felt.
+    haptic[ok && (score.run + 1) % 5 === 0 ? "done" : "tap"]();
     const item = this.round[this.at];
     if (item.due) {
       // The first answer of the day counts, exactly as in the vocabulary page.

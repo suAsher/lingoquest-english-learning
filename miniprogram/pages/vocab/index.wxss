@@ -15,6 +15,7 @@
 .figures { display: flex; gap: 28px; margin: 4px 0 8px; }
 .figure { font-size: 40px; line-height: 48px; }
 .allday { margin-top: 10px; padding-top: 10px; border-top: .5px solid var(--line); }
+.onward { margin: 12px 0 6px; }
 .whence { margin: 0 16px !important; font-size: 15px; }
 /* 撤销条：和底部操作条同一个位置，几秒后自己消失 */
 .undo { position: fixed; z-index: 11; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 34px; }

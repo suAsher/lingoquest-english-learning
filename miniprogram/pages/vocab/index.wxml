@@ -19,7 +19,7 @@
 <template name="hear">
   <view class="hear" hover-class="down" hover-start-time="20" hover-stay-time="70" bindtap="{{tap}}" aria-role="button"><view class="round {{first ? 'first' : ''}}"><image src="/assets/{{sounding ? 'wait' : 'sound'}}.svg" aria-hidden="true"/></view><text>{{audioFailed ? '重试播放' : sounding ? '正在播放…' : idle || (first ? '播放，听完后作答' : '再听一遍')}}</text></view>
 </template>
-<view class="page {{aside ? '' : 'tabbed'}} docked">
+<view class="page {{aside ? '' : 'tabbed'}} {{done && !current && !placement && !bookRows ? '' : 'docked'}}">
   <view wx:if="{{loading || error}}" class="large">词汇</view>
   <view wx:if="{{loading}}" class="muted">正在准备今天的词…</view>
   <block wx:else>
@@ -207,6 +207,8 @@
           <view>{{summary.preview}}</view>
           <view wx:if="{{summary.today}}" class="allday">今天一共答了 {{summary.today.answered}} 题，第一次答对 {{summary.today.correct}} 题{{summary.today.fresh ? '，新学 ' + summary.today.fresh + ' 个词' : ''}}。</view>
         </view>
+        <!-- 跟着内容走，不悬在列表上面 -->
+        <button class="btn onward" bindtap="{{remainingDue ? 'start' : 'listen'}}">{{remainingDue ? '继续复习' : '去练听力'}}</button>
         <block wx:if="{{summary.groups.length > 1}}">
           <view class="section">今天的每一组，第一次答对</view>
           <view class="card rows"><view wx:for="{{summary.groups}}" wx:key="index" class="line"><view class="info">第 {{index + 1}} 组<view class="muted">{{item.fresh ? '新学 ' + item.fresh + ' 个' : '复习'}}{{item.missed ? '，错词订正 ' + item.recovered + '/' + item.missed : ''}}</view><view wx:if="{{item.places}}" class="muted">{{item.places}}</view></view><text class="count">{{item.allRight}}/{{item.all}}</text></view></view>
@@ -224,7 +226,6 @@
         <block wx:elif="{{extra}}"><button class="btn secondary" bindtap="learnMore">再学 {{extra}} 个新词</button><view class="footer">多学的词明天也要复习，量力而行。</view></block>
         <view class="card rows top"><template is="places" data="{{bookCount, placementLabel}}"/></view>
         <view wx:if="{{!saveError}}" class="footer">{{saving || pending ? '正在保存…' : (signedIn ? '已同步到你的账号' : '已保存在本机')}}</view>
-        <view class="dock glass above"><button class="btn" bindtap="{{remainingDue ? 'start' : 'listen'}}">{{remainingDue ? '继续复习' : '去练听力'}}</button></view>
       </block>
     </block>
   </block>

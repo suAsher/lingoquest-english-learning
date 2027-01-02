@@ -11,6 +11,7 @@ const { practiceUrl } = require("../../lib/listen-action");
 const { speakers } = require("../../lib/cast");
 const { stand } = require("../../lib/bar");
 const haptic = require("../../lib/haptic");
+const { plays, touch, opened } = require("../../lib/plays");
 const { isDone, markDone, isCorrecting, isRested, rest, heldSounds, askReview } = require("../../lib/day");
 
 /** Dialogues done more than once, as the dialogue page left them on this phone. */
@@ -271,6 +272,7 @@ Page({
         routeNote: core.routeNote(record),
         shortNote: core.shortNote(record, day, short.read(store.id)),
         foxLine: fox.line(store.id, record, listen, day),
+        games: plays(record, store.id, day, listen && listen.storyId),
         moment: core.progressMoment(record, day, talkPairs(store.id)),
         listen,
       };
@@ -382,13 +384,14 @@ Page({
     this.setData({ showAll: true });
     return this.refresh();
   },
+  /** Without the portraits the names of the places stand in the rings. */
+  noFaces() {
+    if (!this.data.noFaces) this.setData({ noFaces: true });
+  },
   /** Names and titles say everything, so a portrait that cannot load simply goes away. */
   noPhotos() {
     this.photosFailed = true;
     this.setData({ cast: [] });
-  },
-  toggleMore() {
-    this.setData({ more: !this.data.more });
   },
   openTask(event) {
     const { id } = event.currentTarget.dataset;
@@ -441,6 +444,22 @@ Page({
   talk() {
     wx.navigateTo({ url: "/pages/drills/talk" });
   },
+  /** Straight into the dialogue that is on the ticket. */
+  playTalk() {
+    const { id, on } = this.data.games.talk;
+    wx.navigateTo({ url: `/pages/drills/talk?id=${id}${on ? "" : "&fresh=1"}` });
+  },
+  touchWord(event) {
+    haptic.tap();
+    this.setData({ "games.line": touch(this.data.games.line, event.currentTarget.dataset.id) });
+  },
+  playSentence() {
+    opened("sentence");
+    wx.navigateTo({ url: "/pages/sentence/index?id=" + this.data.games.line.id });
+  },
+  playPlace(event) {
+    wx.navigateTo({ url: "/pages/map/index?place=" + event.currentTarget.dataset.id });
+  },
   rush() {
     wx.navigateTo({ url: "/pages/drills/rush" });
   },
@@ -486,6 +505,7 @@ Page({
     wx.navigateTo({ url: "/pages/scripts/index" });
   },
   sentence() {
+    opened("sentence");
     wx.navigateTo({ url: "/pages/sentence/index" });
   },
   vocab() {

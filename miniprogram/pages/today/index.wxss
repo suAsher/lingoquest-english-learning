@@ -1,3 +1,4 @@
+@import "./plays.wxss";
 /* 票叠：像钱包里的卡，一张压一张。第一张和撕条最亮 */
 .date { margin: 0 4px; font-weight: 600; }
 .first { padding: 24px 20px; }

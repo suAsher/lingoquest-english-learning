@@ -1,0 +1,50 @@
+/* 换个玩法：每张票的票面是玩法自己，形状和底色都不同，一眼分得开 */
+.games { margin: 34px 4px 2px; }
+.gamesay { padding: 0 4px; }
+.play { position: relative; overflow: hidden; margin-bottom: 12px; padding: 18px; border-radius: var(--r-group); transition: transform .25s var(--spring); }
+.play .name { font-weight: 600; }
+.foot-line { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; }
+.fresh { margin-left: 8px; background: var(--ink); color: var(--on-table); vertical-align: 2px; }
+.dark { background: var(--table); color: var(--on-table); margin-bottom: 0; }
+.soft { font-size: 15px; line-height: 21px; color: var(--on-table-soft); }
+.bubble { max-width: 84%; box-sizing: border-box; padding: 10px 16px; border-radius: 22px 22px 22px 6px; background: var(--surface); color: var(--ink); line-height: 27px; }
+.mine { display: flex; align-items: center; justify-content: flex-end; margin-top: 10px; }
+.blank { padding: 10px 18px; border: 1.5px dashed var(--on-table-soft); border-radius: 22px 22px 6px 22px; color: var(--on-table-soft); font-size: 17px; line-height: 24px; }
+.all { margin: 0 4px 10px !important; font-size: 15px; }
+.white { background: var(--surface); }
+.words { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+.words + .words { margin-top: 14px; }
+.word { min-height: 44px; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; background: var(--paper); border-bottom: 3px solid var(--edge); font-size: 17px; line-height: 23px; transition: opacity .2s, background-color .2s, transform .25s var(--spring); }
+.latin { font-size: 19px; }
+.end { font-size: 19px; }
+.word.on, .word.mate { background: var(--ticket); }
+.word.on { transform: translateY(-3px); }
+.word.dim { opacity: .38; }
+.tone-subject { border-color: var(--tone-subject); } .tone-verb { border-color: var(--tone-verb); } .tone-object { border-color: var(--tone-object); } .tone-state { border-color: var(--tone-state); } .tone-adverbial { border-color: var(--tone-adverbial); } .tone-modifier { border-color: var(--tone-modifier); } .tone-complement { border-color: var(--tone-complement); } .tone-helper { border-color: var(--tone-helper); }
+.tip { min-height: 44px; margin-top: 14px; font-size: 15px; line-height: 22px; }
+.white .foot-line { margin-top: 6px; }
+.two { display: flex; gap: 12px; }
+.two .play { flex: 1; min-width: 0; box-sizing: border-box; }
+.pink { background: var(--ticket); }
+/* 数字大到顶着票边，像印上去的 */
+.clock { height: 92px; margin: -8px 0 6px -4px; font-size: 104px; line-height: 92px; letter-spacing: -.06em; }
+/* 横格纸：线只画在字下面 */
+.lined { background: var(--surface); }
+.covered { height: 90px; margin: 0 -18px 8px; padding: 0 18px; background: repeating-linear-gradient(transparent 0 28px, var(--line) 28px 29px, transparent 29px 30px); font-size: 15px; line-height: 30px; letter-spacing: .04em; white-space: nowrap; color: var(--table); }
+.pale { background: var(--under-3); }
+.people { width: calc(100% + 36px); margin: 0 -18px; }
+.walk { display: inline-flex; gap: 6px; padding: 0 14px; }
+.person { flex: none; width: 82px; text-align: center; }
+.ring { width: 64px; height: 64px; margin: 0 auto 6px; box-sizing: border-box; padding: 3px; border: 3px solid var(--under-1); border-radius: 50%; background: var(--surface); }
+.ring image { width: 52px; height: 52px; border-radius: 50%; opacity: .6; }
+.letter { font-size: 22px; line-height: 52px; }
+.been .ring, .here .ring { border-color: var(--table); background: var(--ticket); }
+.been image, .here image { opacity: 1; }
+.here .where { font-weight: 600; color: var(--ink); }
+.where { font-size: 13px; line-height: 18px; color: var(--muted); }
+/* 七站一条线，走过的填实 */
+.stations { position: relative; display: flex; align-items: center; justify-content: space-between; height: 28px; }
+.stations::before { content: ""; position: absolute; left: 10px; right: 10px; top: 13px; height: 2px; background: var(--edge); }
+.station { position: relative; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--edge); border-radius: 50%; background: var(--surface); }
+.station.on { border-color: var(--table); background: var(--table); }
+.station.cur { width: 28px; height: 28px; border: 7px solid var(--table); background: var(--ticket); }
